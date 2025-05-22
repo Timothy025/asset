@@ -1,0 +1,183 @@
+.app-sidebar {
+  background: linear-gradient(180deg, #E23151 0%, #E74803 50%, #CD8603 100%) !important;
+  min-height: 100vh !important;
+  position: fixed !important;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 999;
+}
+
+.app-sidebar .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: 64px;
+}
+
+.sidebar-toggle {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+}
+
+.sidebar-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sidebar-menu {
+  flex: 1;
+  background: transparent !important;
+  border-right: none !important;
+  padding: 24px 10px 0 !important;
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logout-button {
+  width: 100%;
+  height: 40px;
+  color: rgba(255, 255, 255, 0.65) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: all 0.3s;
+}
+
+.logout-button:hover {
+  color: white !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.logout-button span {
+  margin-left: 8px;
+}
+
+/* Menu Item Styles */
+.sidebar-menu .ant-menu-item {
+  height: 40px !important;
+  line-height: 40px !important;
+  margin: 4px 0 !important;
+  padding: 0 10px !important;
+  border-radius: 4px !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.sidebar-menu .ant-menu-item:hover {
+  color: white !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.sidebar-menu .ant-menu-item-selected {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+}
+
+.sidebar-menu .ant-menu-item-selected::after {
+  display: none !important;
+}
+
+.sidebar-menu .ant-menu-item .menu-item-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-menu .ant-menu-item .anticon,
+.sidebar-menu .ant-menu-item svg {
+  font-size: 18px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  color: currentColor !important;
+}
+
+/* Collapsed state styles */
+.ant-layout-sider-collapsed {
+  width: 60px !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
+}
+
+.ant-layout-sider-collapsed .sidebar-menu {
+  padding: 24px 10px 0 !important;
+}
+
+.ant-layout-sider-collapsed .ant-menu-item {
+  padding: 0 !important;
+  height: 40px !important;
+  width: 40px !important;
+  margin: 4px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.ant-layout-sider-collapsed .ant-menu-item .anticon,
+.ant-layout-sider-collapsed .ant-menu-item svg {
+  margin: 0 !important;
+  font-size: 16px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+}
+
+.ant-layout-sider-collapsed .menu-item-content {
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Fix text overflow in expanded state */
+.ant-menu-title-content {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hide title content in collapsed state */
+.ant-layout-sider-collapsed .ant-menu-title-content {
+  display: none !important;
+  width: 0 !important;
+  opacity: 0 !important;
+}
+
+/* Override Ant Design's default styles */
+.ant-layout-sider-trigger {
+  display: none !important;
+}
+
+.ant-menu-inline-collapsed {
+  width: 60px !important;
+}
+
+.ant-menu-inline-collapsed .ant-menu-item {
+  padding: 0 !important;
+  text-align: center !important;
+}
+
+.ant-menu-inline-collapsed .ant-menu-item .anticon,
+.ant-menu-inline-collapsed .ant-menu-item svg {
+  margin: 0 !important;
+  font-size: 16px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+} 

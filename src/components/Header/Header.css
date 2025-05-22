@@ -1,0 +1,92 @@
+.app-header {
+  background: #fff;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  height: 64px;
+  position: fixed;
+  top: 0;
+  left: 240px;
+  right: 0;
+  z-index: 1000;
+  transition: left 0.2s;
+}
+
+.ant-layout-sider-collapsed ~ .main-layout .app-header {
+  left: 60px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 12px 0;
+}
+
+.logo-image {
+  height: 40%;
+  width: auto;
+}
+
+.logo-text {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--primary-color);
+  font-family: "sul-dupla";
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.notification-icon {
+  color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.notification-icon:hover {
+  color: #E23151;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.user-info .ant-typography {
+  font-family: var(--font-family-mono);
+}
+
+.user-role {
+  font-size: 12px;
+  font-family: var(--font-family-sans) !important;
+}
+
+@media (max-width: 768px) {
+  .user-info .ant-typography {
+    font-size: 14px;
+  }
+  
+  .user-role {
+    font-size: 11px;
+  }
+  
+  .app-header {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 576px) {
+  .user-info {
+    display: none;
+  }
+  
+  .app-header {
+    left: 60px;
+  }
+} 

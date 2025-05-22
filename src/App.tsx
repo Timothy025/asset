@@ -1,0 +1,64 @@
+import React from 'react';
+import { ConfigProvider, Layout } from 'antd';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Header from './components/Header/Header';
+import Sidebar from './components/Sidebar/Sidebar';
+import Installation from './pages/Installation/Installation';
+import { colors } from './styles/theme';
+import './App.css';
+
+const { Content } = Layout;
+
+// Apply theme colors to root element
+const rootStyle = {
+  '--status-completed-background': colors.status.completed.background,
+  '--status-completed-text': colors.status.completed.text,
+  '--status-on-track-background': colors.status['on-track'].background,
+  '--status-on-track-text': colors.status['on-track'].text,
+  '--status-at-risk-background': colors.status['at-risk'].background,
+  '--status-at-risk-text': colors.status['at-risk'].text,
+  '--status-delayed-background': colors.status.delayed.background,
+  '--status-delayed-text': colors.status.delayed.text,
+  '--status-na-background': colors.status.na.background,
+  '--status-na-text': colors.status.na.text,
+} as React.CSSProperties;
+
+const App = () => {
+  return (
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: colors.primary.main,
+          borderRadius: 8,
+          fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+          fontFamilyCode: 'IBM Plex Mono, monospace',
+        },
+        components: {
+          Button: {
+            primaryColor: colors.primary.main,
+          },
+          Input: {
+            activeBorderColor: colors.primary.main,
+          },
+        },
+      }}
+    >
+      <Router>
+        <Layout className="app-layout" style={rootStyle}>
+          <Sidebar />
+          <Layout className="main-layout">
+            <Header />
+            <Content className="app-content">
+              <Routes>
+                <Route path="/" element={<Navigate to="/installation" replace />} />
+                <Route path="/installation" element={<Installation />} />
+              </Routes>
+            </Content>
+          </Layout>
+        </Layout>
+      </Router>
+    </ConfigProvider>
+  );
+};
+
+export default App;

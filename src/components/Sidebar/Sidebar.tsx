@@ -1,0 +1,101 @@
+import React, { useState } from 'react';
+import { Layout, Menu, Button } from 'antd';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+    faGlobe,
+    faBell,
+    faWrench,
+    faMapPin,
+    faChargingStation,
+    faBox,
+    faDatabase,
+    faBars,
+    faXmark,
+    faSignOutAlt,
+} from '@fortawesome/free-solid-svg-icons';
+import './Sidebar.css';
+
+const { Sider } = Layout;
+
+const Sidebar: React.FC = () => {
+    const [collapsed, setCollapsed] = useState(true);
+
+    const menuItems = [
+        {
+            key: '1',
+            icon: <FontAwesomeIcon icon={faGlobe} />,
+            label: 'Installation',
+        },
+        {
+            key: '2',
+            icon: <FontAwesomeIcon icon={faBell} />,
+            label: 'Alerts',
+        },
+        {
+            key: '3',
+            icon: <FontAwesomeIcon icon={faWrench} />,
+            label: 'Work Management',
+        },
+        {
+            key: '4',
+            icon: <FontAwesomeIcon icon={faMapPin} />,
+            label: 'Charging Station',
+        },
+        {
+            key: '5',
+            icon: <FontAwesomeIcon icon={faChargingStation} />,
+            label: 'Charge Points',
+        },
+        {
+            key: '6',
+            icon: <FontAwesomeIcon icon={faBox} />,
+            label: 'Inventory',
+        },
+        {
+            key: '7',
+            icon: <FontAwesomeIcon icon={faDatabase} />,
+            label: 'Master Data',
+        },
+    ];
+
+    const handleLogout = () => {
+        // Logout functionality would go here
+        console.log('Logout clicked');
+    };
+
+    return (
+        <Sider
+            collapsible
+            collapsed={collapsed}
+            onCollapse={setCollapsed}
+            trigger={null}
+            width={240}
+            collapsedWidth={60}
+            className="app-sidebar"
+        >
+            <div className="sidebar-toggle" onClick={() => setCollapsed(!collapsed)}>
+                <FontAwesomeIcon icon={collapsed ? faBars : faXmark} />
+            </div>
+            <div className="sidebar-content">
+                <Menu
+                    mode="inline"
+                    defaultSelectedKeys={['1']}
+                    items={menuItems}
+                    className="sidebar-menu"
+                />
+                <div className="sidebar-footer">
+                    <Button
+                        type="text"
+                        className="logout-button"
+                        onClick={handleLogout}
+                    >
+                        <FontAwesomeIcon icon={faSignOutAlt} />
+                        {!collapsed && <span>Logout</span>}
+                    </Button>
+                </div>
+            </div>
+        </Sider>
+    );
+};
+
+export default Sidebar; 
