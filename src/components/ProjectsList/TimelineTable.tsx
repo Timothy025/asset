@@ -1,5 +1,5 @@
-import React, { useRef, useEffect } from 'react';
-import { format, addDays, addMonths, isBefore, isAfter, parseISO, startOfMonth, endOfMonth } from 'date-fns';
+import React, { useRef, useEffect, useState } from 'react';
+import { format, addDays, addMonths, isAfter, parseISO, startOfMonth } from 'date-fns';
 import { colors } from '../../styles/theme';
 
 // Types copied from ProjectsList for prop typing
@@ -36,29 +36,10 @@ interface TimelineTableProps {
 
 const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, setTimelineMode, overallTimelineRange, programsData, groupByProgram }) => {
     const timelineScrollRef = useRef<HTMLDivElement>(null);
+    const subheaderRef = useRef<HTMLDivElement>(null);
+    const [subheaderWidth, setSubheaderWidth] = useState<number | undefined>(undefined);
     // Use the overall timeline range passed from parent
     const { minDate, maxDate } = overallTimelineRange;
-    // Timeline logic copied from ProjectsList
-    const getTimelineRange = () => {
-        let minDate: Date | null = null;
-        let maxDate: Date | null = null;
-        projects.forEach(p => {
-            if (p.plannedStart) {
-                const d = parseISO(p.plannedStart);
-                if (!minDate || isBefore(d, minDate)) minDate = d;
-                if (!maxDate || isAfter(d, maxDate)) maxDate = d;
-            }
-            if (p.plannedEnd) {
-                const d = parseISO(p.plannedEnd);
-                if (!minDate || isBefore(d, minDate)) minDate = d;
-                if (!maxDate || isAfter(d, maxDate)) maxDate = d;
-            }
-        });
-        const today = new Date();
-        if (!minDate || isBefore(today, minDate)) minDate = today;
-        if (!maxDate || isAfter(today, maxDate)) maxDate = today;
-        return { minDate, maxDate };
-    };
 
     const timelineStart: Date | null = minDate;
     const timelineEnd: Date | null = maxDate;
@@ -68,29 +49,32 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
         : 1;
 
     const getBarStyle = (start: string, end: string, mode: 'day' | 'month') => {
-        // Use overallTimelineRange for timelineStart and timelineEnd
         if (!overallTimelineRange.minDate || !overallTimelineRange.maxDate) return { left: '0%', width: '0%' };
         const s = parseISO(start);
         const e = parseISO(end);
+        const gapPx = 8;
+        let cellWidth = mode === 'day' ? 48 : 64;
+        let left, right;
         if (mode === 'day') {
-            const left = Math.max(0, Math.round((+s - +(overallTimelineRange.minDate as Date)) / (1000 * 60 * 60 * 24)));
-            const right = Math.max(0, Math.round((+e - +(overallTimelineRange.minDate as Date)) / (1000 * 60 * 60 * 24)));
-            const leftPct = (left / totalDays) * 100;
-            const widthPct = ((right - left + 1) / totalDays) * 100;
-            return { left: `${leftPct}%`, width: `${widthPct}%` };
-        } else if (overallTimelineRange.minDate && overallTimelineRange.maxDate) {
-            // month mode
-            const left = (s.getFullYear() - (overallTimelineRange.minDate as Date).getFullYear()) * 12 + (s.getMonth() - (overallTimelineRange.minDate as Date).getMonth());
-            const right = (e.getFullYear() - (overallTimelineRange.minDate as Date).getFullYear()) * 12 + (e.getMonth() - (overallTimelineRange.minDate as Date).getMonth());
-            const leftPct = (left / totalMonths) * 100;
-            const widthPct = ((right - left + 1) / totalMonths) * 100;
-            return { left: `${leftPct}%`, width: `${widthPct}%` };
+            left = Math.max(0, Math.round((+s - +(overallTimelineRange.minDate as Date)) / (1000 * 60 * 60 * 24)));
+            right = Math.max(0, Math.round((+e - +(overallTimelineRange.minDate as Date)) / (1000 * 60 * 60 * 24)));
         } else {
-            return { left: '0%', width: '0%' };
+            left = (s.getFullYear() - (overallTimelineRange.minDate as Date).getFullYear()) * 12 + (s.getMonth() - (overallTimelineRange.minDate as Date).getMonth());
+            right = (e.getFullYear() - (overallTimelineRange.minDate as Date).getFullYear()) * 12 + (e.getMonth() - (overallTimelineRange.minDate as Date).getMonth());
         }
+        // Align to center of cell
+        const leftPx = left * (cellWidth + gapPx) + cellWidth / 2;
+        const rightPx = right * (cellWidth + gapPx) + cellWidth / 2;
+        const barLeft = leftPx;
+        const barWidth = Math.max(0, rightPx - leftPx);
+        return { left: `${barLeft}px`, width: `${barWidth}px` };
     };
 
     const getActualBarColor = (project: ProjectData) => {
+        // Completed projects should be blue
+        if (project.lifecycleStatus === 'completed') {
+            return colors.status.completed.primary;
+        }
         // In-progress: no actualEnd, has plannedStart and plannedEnd
         if (project.plannedStart && project.plannedEnd && project.actualStart) {
             const plannedStart = parseISO(project.plannedStart);
@@ -115,29 +99,19 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
 
     const getActualBarDates = (project: ProjectData) => {
         const start = project.actualStart || project.plannedStart;
-        // Always use today as end if actualEnd is not present
-        const end = project.actualEnd ? project.actualEnd : format(new Date(), 'yyyy-MM-dd');
+        let end;
+        if (project.lifecycleStatus === 'completed' && project.actualEnd) {
+            end = project.actualEnd;
+        } else {
+            // In-progress or not completed: bar ends at today
+            end = format(new Date(), 'yyyy-MM-dd');
+        }
         return { start, end };
     };
 
     // Timeline header/subheader logic
     const gap = 8; // px (should match the gap used in renderTimelineLabels)
     const unitWidth = timelineMode === 'day' ? 48 : 64;
-    const getTodayIndex = () => {
-        // Use overallTimelineRange.minDate for calculation
-        if (!overallTimelineRange.minDate) return 0;
-        const today = new Date();
-        if (timelineMode === 'day') {
-            return Math.round((+today - +(overallTimelineRange.minDate as Date)) / (1000 * 60 * 60 * 24));
-        } else {
-            return (today.getFullYear() - (overallTimelineRange.minDate as Date).getFullYear()) * 12 + (today.getMonth() - (overallTimelineRange.minDate as Date).getMonth());
-        }
-    };
-    const todayIndex = getTodayIndex();
-    const todayLeft = todayIndex * (unitWidth + gap);
-    // Separate offsets for line and label
-    const lineOffset = timelineMode === 'day' ? 12 : 32; // center of cell
-    const labelOffset = timelineMode === 'day' ? -6 : 28; // visually center label above line
     const timelineUnitCount = (() => {
         // Use overallTimelineRange for calculation
         if (!overallTimelineRange.minDate || !overallTimelineRange.maxDate) return 0;
@@ -147,6 +121,24 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
             return ((overallTimelineRange.maxDate as Date).getFullYear() - (overallTimelineRange.minDate as Date).getFullYear()) * 12 + ((overallTimelineRange.maxDate as Date).getMonth() - (overallTimelineRange.minDate as Date).getMonth()) + 1;
         }
     })();
+    const getTodayIndex = () => {
+        if (!overallTimelineRange.minDate || !overallTimelineRange.maxDate) return null;
+        const today = new Date();
+        let idx;
+        if (timelineMode === 'day') {
+            idx = Math.round((+today - +(overallTimelineRange.minDate as Date)) / (1000 * 60 * 60 * 24));
+        } else {
+            idx = (today.getFullYear() - (overallTimelineRange.minDate as Date).getFullYear()) * 12 + 1 + (today.getMonth() - (overallTimelineRange.minDate as Date).getMonth());
+        }
+        // Clamp to [0, timelineUnitCount-1]
+        if (idx < 0 || idx >= timelineUnitCount) return null;
+        return idx;
+    };
+    const todayIndex = getTodayIndex();
+    const todayLeft = todayIndex !== null ? todayIndex * (unitWidth + gap) : null;
+    // Separate offsets for line and label
+    const lineOffset = timelineMode === 'day' ? 12 : 0; // center of cell
+    const labelOffset = timelineMode === 'day' ? -6 : -18; // visually center label above line
     const timelineMinWidth = timelineUnitCount * unitWidth;
 
     // Timeline labels
@@ -319,7 +311,7 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
     };
 
     useEffect(() => {
-        if (timelineScrollRef.current) {
+        if (timelineScrollRef.current && todayLeft !== null) {
             // Center today in the visible area
             const container = timelineScrollRef.current;
             const todayCenter = todayLeft + lineOffset;
@@ -328,21 +320,36 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
         }
     }, [todayLeft, lineOffset, timelineMode, timelineMinWidth]);
 
+    // Measure subheader width after render
+    useEffect(() => {
+        if (subheaderRef.current) {
+            setSubheaderWidth(subheaderRef.current.offsetWidth);
+        }
+    }, [timelineMode, overallTimelineRange, projects, programsData, groupByProgram]);
+
     return (
-        <div ref={timelineScrollRef} style={{ flex: 1, overflowX: 'auto' }}>
+        <div ref={timelineScrollRef} style={{ flex: 1, overflowX: 'auto', width: '100%' }}>
             {/* Timeline header */}
-            <div className="timeline-header" style={{ minWidth: timelineMinWidth }}>
+            <div className="timeline-header" style={{ width: subheaderWidth ? subheaderWidth : undefined, minWidth: subheaderWidth ? subheaderWidth : undefined }}>
                 Timeline
             </div>
             {/* Timeline subheader */}
-            <div className="timeline-subheader" style={{ minWidth: timelineMinWidth }}>
+            <div
+                className="timeline-subheader"
+                ref={subheaderRef}
+                style={{ width: 'fit-content', minWidth: timelineMinWidth }}
+            >
                 {renderTimelineLabels()}
                 {/* Today vertical line and label */}
-                <span className="timeline-today-label" style={{ left: `calc(${todayLeft}px + ${labelOffset}px)` }}>Today</span>
-                <div className="timeline-today-line" style={{ left: `calc(${todayLeft}px + ${lineOffset}px)` }} />
+                {todayIndex !== null && todayLeft !== null && (
+                    <>
+                        <span className="timeline-today-label" style={{ left: `calc(${todayLeft}px + ${labelOffset}px)` }}>Today</span>
+                        <div className="timeline-today-line" style={{ left: `calc(${todayLeft}px + ${lineOffset}px)` }} />
+                    </>
+                )}
             </div>
             {/* Timeline rows */}
-            <div style={{ width: '100%' }}>
+            <div style={{ width: subheaderWidth ? subheaderWidth : undefined, minWidth: subheaderWidth ? subheaderWidth : undefined }}>
                 {renderTimelineRows()}
             </div>
         </div>

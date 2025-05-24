@@ -1,5 +1,5 @@
 import React from 'react';
-import { Select } from 'antd';
+import { Select, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCaretDown, faCheck, faCheckDouble, faPlay, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme';
@@ -45,6 +45,14 @@ interface ProjectsListProps {
     statusOptions?: { value: string; label: string }[];
 }
 
+// Predefined stages in order
+const STAGE_ORDER = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
+
+// Only allow these statuses for stages
+const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed'];
+
+type AllowedStageStatus = 'on-track' | 'delayed' | 'completed';
+
 const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, timelineMode, setTimelineMode, overallTimelineRange, programsData, groupByProgram, hideStatusColumn, statusOptions }) => {
     const getStatusStyles = (status: StatusType) => {
         const statusColors = colors.status[status];
@@ -58,28 +66,49 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
     };
 
     const getStageColor = (stage: StageStatusType) => {
-        if (stage === 'not-started') {
-            return '#D9D9D9';
+        switch (stage) {
+            case 'on-track':
+                return colors.status['on-track'].primary;
+            case 'delayed':
+                return colors.status.delayed.primary;
+            case 'completed':
+                return colors.status.completed.primary;
+            default:
+                return '#D9D9D9'; // fallback gray
         }
-        if (stage === 'in-progress') {
-            return colors.primary.main;
-        }
-        return colors.status[stage].primary;
     };
 
     const getStageIcon = (stage: StageStatusType) => {
         switch (stage) {
             case 'on-track':
-                return <FontAwesomeIcon icon={faCheck} style={{ color: 'white', fontSize: '10px' }} />;
-            case 'completed':
-                return <FontAwesomeIcon icon={faCheckDouble} style={{ color: 'white', fontSize: '10px' }} />;
-            case 'not-started':
-                return <FontAwesomeIcon icon={faPlay} style={{ color: 'white', fontSize: '10px' }} />;
+                return <FontAwesomeIcon icon={faCheck} style={{ color: 'white', fontSize: '12px' }} />;
             case 'delayed':
-                return <FontAwesomeIcon icon={faHourglassStart} style={{ color: 'white', fontSize: '10px' }} />;
+                return <FontAwesomeIcon icon={faHourglassStart} style={{ color: 'white', fontSize: '12px' }} />;
+            case 'completed':
+                return <FontAwesomeIcon icon={faCheckDouble} style={{ color: 'white', fontSize: '12px' }} />;
             default:
                 return null;
         }
+    };
+
+    const getStageStatusLabel = (stage: StageStatusType, stageName: string) => {
+        let label = '';
+        switch (stage) {
+            case 'on-track':
+                label = 'On Track';
+                break;
+            case 'delayed':
+                label = 'Delayed';
+                break;
+            case 'completed':
+                label = 'Completed';
+                break;
+            default:
+                label = 'On Track';
+        }
+        // Capitalize stage name
+        const stageLabel = stageName.charAt(0).toUpperCase() + stageName.slice(1);
+        return `${stageLabel}: ${label}`;
     };
 
     // Helper to render fixed columns rows (including group rows)
@@ -98,18 +127,22 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
                         <div className="project-name">{project.stationName}</div>
                         <div className="project-stages">
                             <div className="stages-container">
-                                {Object.entries(project.stages)
-                                    .filter(([stageName]) => !(hideStatusColumn && stageName === 'commissioning'))
-                                    .map(([stageName, stage]) => (
+                                {STAGE_ORDER.map((stageName) => {
+                                    let stageStatus = (project.stages[stageName as keyof typeof project.stages] as StageStatusType) || 'on-track';
+                                    if (!ALLOWED_STAGE_STATUSES.includes(stageStatus)) stageStatus = 'on-track';
+                                    return (
                                         <div key={stageName} className="stage-item">
-                                            <div
-                                                className="stage-circle"
-                                                style={{ backgroundColor: getStageColor(stage) }}
-                                            >
-                                                {getStageIcon(stage)}
-                                            </div>
+                                            <Tooltip title={getStageStatusLabel(stageStatus as AllowedStageStatus, stageName)} placement="top">
+                                                <div
+                                                    className="stage-circle"
+                                                    style={{ backgroundColor: getStageColor(stageStatus as AllowedStageStatus) }}
+                                                >
+                                                    {getStageIcon(stageStatus as AllowedStageStatus)}
+                                                </div>
+                                            </Tooltip>
                                         </div>
-                                    ))}
+                                    );
+                                })}
                             </div>
                         </div>
                         {!hideStatusColumn && (
@@ -160,18 +193,22 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
                     <div className="project-name">{project.stationName}</div>
                     <div className="project-stages">
                         <div className="stages-container">
-                            {Object.entries(project.stages)
-                                .filter(([stageName]) => !(hideStatusColumn && stageName === 'commissioning'))
-                                .map(([stageName, stage]) => (
+                            {STAGE_ORDER.map((stageName) => {
+                                let stageStatus = (project.stages[stageName as keyof typeof project.stages] as StageStatusType) || 'on-track';
+                                if (!ALLOWED_STAGE_STATUSES.includes(stageStatus)) stageStatus = 'on-track';
+                                return (
                                     <div key={stageName} className="stage-item">
-                                        <div
-                                            className="stage-circle"
-                                            style={{ backgroundColor: getStageColor(stage) }}
-                                        >
-                                            {getStageIcon(stage)}
-                                        </div>
+                                        <Tooltip title={getStageStatusLabel(stageStatus as AllowedStageStatus, stageName)} placement="top">
+                                            <div
+                                                className="stage-circle"
+                                                style={{ backgroundColor: getStageColor(stageStatus as AllowedStageStatus) }}
+                                            >
+                                                {getStageIcon(stageStatus as AllowedStageStatus)}
+                                            </div>
+                                        </Tooltip>
                                     </div>
-                                ))}
+                                );
+                            })}
                         </div>
                     </div>
                     {!hideStatusColumn && (
@@ -233,13 +270,11 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
                     <div className="project-name"></div>
                     <div className="project-stages">
                         <div className="stages-container">
-                            {Object.keys(projects[0]?.stages || {})
-                                .filter(stageName => !(hideStatusColumn && stageName === 'commissioning'))
-                                .map((stageName) => (
-                                    <div key={stageName} className="stage-item">
-                                        <span className="stage-label">{stageName}</span>
-                                    </div>
-                                ))}
+                            {STAGE_ORDER.map((stageName) => (
+                                <div key={stageName} className="stage-item">
+                                    <span className="stage-label">{stageName.charAt(0).toUpperCase() + stageName.slice(1)}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
                     {!hideStatusColumn && <div className="project-status"></div>}

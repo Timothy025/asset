@@ -1,0 +1,165 @@
+{
+  "stages": ["planning", "design", "procurement", "installation", "commissioning"],
+  "allowedStageStatuses": ["on-track", "delayed", "completed"],
+  "projects": [
+    {
+      "key": "1",
+      "stationName": "Airport Metro Station",
+      "status": "on-track",
+      "stages": {
+        "planning": "completed",
+        "design": "completed",
+        "procurement": "on-track",
+        "installation": "on-track",
+        "commissioning": "on-track"
+      },
+      "plannedStart": "2025-04-27",
+      "plannedEnd": "2025-05-15",
+      "actualStart": "2025-04-28",
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "ac", "count": 3 },
+        { "type": "dc", "count": 1 }
+      ]
+    },
+    {
+      "key": "2",
+      "stationName": "City Mall Parking",
+      "status": "at-risk",
+      "stages": {
+        "planning": "completed",
+        "design": "delayed",
+        "procurement": "on-track",
+        "installation": "on-track",
+        "commissioning": "on-track"
+      },
+      "plannedStart": "2025-05-01",
+      "plannedEnd": "2025-06-01",
+      "actualStart": "2025-05-02",
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "ac", "count": 2 },
+        { "type": "hpc", "count": 1 }
+      ]
+    },
+    {
+      "key": "3",
+      "stationName": "Tech Park",
+      "status": "delayed",
+      "stages": {
+        "planning": "completed",
+        "design": "completed",
+        "procurement": "delayed",
+        "installation": "on-track",
+        "commissioning": "on-track"
+      },
+      "plannedStart": "2025-05-10",
+      "plannedEnd": "2025-06-10",
+      "actualStart": "2025-05-12",
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "dc", "count": 2 }
+      ]
+    },
+    {
+      "key": "4",
+      "stationName": "Hospital Zone",
+      "status": "on-track",
+      "stages": {
+        "planning": "completed",
+        "design": "completed",
+        "procurement": "completed",
+        "installation": "completed",
+        "commissioning": "completed"
+      },
+      "plannedStart": "2025-02-15",
+      "plannedEnd": "2025-03-10",
+      "actualStart": "2025-02-16",
+      "lifecycleStatus": "completed",
+      "chargers": [
+        { "type": "ac", "count": 1 },
+        { "type": "hpc", "count": 2 }
+      ]
+    },
+    {
+      "key": "5",
+      "stationName": "SEZ Phase 2",
+      "status": "on-track",
+      "stages": {
+        "planning": "on-track",
+        "design": "on-track",
+        "procurement": "on-track",
+        "installation": "on-track",
+        "commissioning": "on-track"
+      },
+      "plannedStart": "2025-06-01",
+      "plannedEnd": "2025-07-01",
+      "actualStart": null,
+      "lifecycleStatus": "draft",
+      "chargers": [
+        { "type": "ac", "count": 2 },
+        { "type": "dc", "count": 1 },
+        { "type": "hpc", "count": 1 }
+      ]
+    },
+    {
+      "key": "6",
+      "stationName": "Old Town Bus Depot",
+      "status": "delayed",
+      "stages": {
+        "planning": "completed",
+        "design": "completed",
+        "procurement": "completed",
+        "installation": "delayed",
+        "commissioning": "on-track"
+      },
+      "plannedStart": "2025-03-20",
+      "plannedEnd": "2025-04-15",
+      "actualStart": "2025-03-21",
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "dc", "count": 3 }
+      ]
+    },
+    {
+      "key": "7",
+      "stationName": "Tech Expo Grounds",
+      "status": "archived",
+      "stages": {
+        "planning": "completed",
+        "design": "delayed",
+        "procurement": "on-track",
+        "installation": "on-track",
+        "commissioning": "on-track"
+      },
+      "plannedStart": "2024-11-01",
+      "plannedEnd": "2024-12-01",
+      "actualStart": "2024-11-03",
+      "lifecycleStatus": "archived",
+      "chargers": [
+        { "type": "ac", "count": 1 },
+        { "type": "dc", "count": 1 }
+      ]
+    },
+    {
+      "key": "8",
+      "stationName": "Hospital Zone 2",
+      "status": "on-track",
+      "stages": {
+        "planning": "completed",
+        "design": "completed",
+        "procurement": "completed",
+        "installation": "completed",
+        "commissioning": "completed"
+      },
+      "plannedStart": "2025-02-15",
+      "plannedEnd": "2025-03-10",
+      "actualStart": "2025-02-16",
+      "lifecycleStatus": "completed",
+      "chargers": [
+        { "type": "ac", "count": 1 },
+        { "type": "hpc", "count": 2 }
+      ]
+    }
+  ]
+}

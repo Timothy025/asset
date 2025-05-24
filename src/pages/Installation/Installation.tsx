@@ -1,11 +1,14 @@
-import React, { useState, useMemo, useCallback } from 'react';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Dropdown, Menu, Tabs } from 'antd';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs } from 'antd';
 import { HomeOutlined } from '@ant-design/icons';
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
 import ProjectsList, { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import './Installation.css';
-import { isBefore, isAfter, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
+import { subDays, addDays } from 'date-fns';
+import prototypeData from '../../assets/prototypeData.json';
+import Lottie from 'lottie-react';
 
 type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
 type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
@@ -32,13 +35,15 @@ const ProjectChart = React.memo(({
     hoveredSegment: { name: string, value: number, color: string } | null,
     setHoveredSegment: (segment: { name: string, value: number, color: string } | null) => void
 }) => {
-    const chartBarData = useMemo(() => [{
+    const total = chartData.reduce((sum, item) => sum + item.value, 0);
+    // Prepare percentage data for the chart
+    const percentChartData = [{
         name: 'Projects',
         ...chartData.reduce((acc, item) => ({
             ...acc,
-            [item.name]: item.value
+            [item.name]: total > 0 ? (item.value / total) * 100 : 0
         }), {})
-    }], [chartData]);
+    }];
 
     const handleMouseEnter = useCallback((name: string, value: number, color: string) => {
         setHoveredSegment({ name, value, color });
@@ -51,18 +56,19 @@ const ProjectChart = React.memo(({
     return (
         <ResponsiveContainer width="100%" height={40}>
             <BarChart
-                data={chartBarData}
+                data={percentChartData}
                 layout="vertical"
                 margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                barCategoryGap={0}
             >
-                <XAxis type="number" hide />
+                <XAxis type="number" domain={[0, 100]} hide />
                 <YAxis type="category" dataKey="name" hide />
                 {hoveredSegment && (
                     <RechartsTooltip
                         cursor={{ fill: 'transparent' }}
                         content={() => {
                             const totalValue = chartData.reduce((sum, item) => sum + item.value, 0);
-                            const percentage = Math.round((hoveredSegment.value / totalValue) * 100);
+                            const percentage = totalValue > 0 ? Math.round((hoveredSegment.value / totalValue) * 100) : 0;
 
                             return (
                                 <div className="custom-tooltip" style={{ borderColor: hoveredSegment.color }}>
@@ -88,7 +94,7 @@ const ProjectChart = React.memo(({
                     fill={colors.status['on-track'].primary}
                     radius={[4, 0, 0, 4]}
                     isAnimationActive={false}
-                    onMouseEnter={() => handleMouseEnter('On Track', projectStats.onTrack, colors.status['on-track'].primary)}
+                    onMouseEnter={() => handleMouseEnter('On Track', chartData[0].value, colors.status['on-track'].primary)}
                     onMouseLeave={handleMouseLeave}
                 />
                 <Bar
@@ -96,7 +102,7 @@ const ProjectChart = React.memo(({
                     stackId="a"
                     fill={colors.status['at-risk'].primary}
                     isAnimationActive={false}
-                    onMouseEnter={() => handleMouseEnter('At Risk', projectStats.atRisk, colors.status['at-risk'].primary)}
+                    onMouseEnter={() => handleMouseEnter('At Risk', chartData[1].value, colors.status['at-risk'].primary)}
                     onMouseLeave={handleMouseLeave}
                 />
                 <Bar
@@ -104,7 +110,7 @@ const ProjectChart = React.memo(({
                     stackId="a"
                     fill={colors.status.delayed.primary}
                     isAnimationActive={false}
-                    onMouseEnter={() => handleMouseEnter('Delayed', projectStats.delayed, colors.status.delayed.primary)}
+                    onMouseEnter={() => handleMouseEnter('Delayed', chartData[2].value, colors.status.delayed.primary)}
                     onMouseLeave={handleMouseLeave}
                 />
                 <Bar
@@ -113,7 +119,7 @@ const ProjectChart = React.memo(({
                     fill={colors.status.completed.primary}
                     radius={[0, 4, 4, 0]}
                     isAnimationActive={false}
-                    onMouseEnter={() => handleMouseEnter('Completed', projectStats.completed, colors.status.completed.primary)}
+                    onMouseEnter={() => handleMouseEnter('Completed', chartData[3].value, colors.status.completed.primary)}
                     onMouseLeave={handleMouseLeave}
                 />
             </BarChart>
@@ -121,16 +127,35 @@ const ProjectChart = React.memo(({
     );
 });
 
+// Helper to cast project data from JSON to correct types
+function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
+    return rawProjects.map((p) => ({
+        ...p,
+        status: p.status as StatusType,
+        stages: {
+            planning: p.stages.planning as StageStatusType,
+            design: p.stages.design as StageStatusType,
+            procurement: p.stages.procurement as StageStatusType,
+            installation: p.stages.installation as StageStatusType,
+            commissioning: p.stages.commissioning as StageStatusType,
+        },
+        lifecycleStatus: p.lifecycleStatus as ProjectData['lifecycleStatus'],
+        archivedType: p.archivedType as ProjectData['archivedType'] | undefined,
+    }));
+}
+
 const Installation: React.FC = () => {
-    // Mock data for the progress chart
+    // Load prototype data from JSON
+    const { projects } = prototypeData;
+
+    // Calculate project stats for the chart
     const projectStats = {
-        onTrack: 50,
-        atRisk: 40,
-        delayed: 5,
-        completed: 25,
+        onTrack: projects.filter(p => p.status === 'on-track' && p.lifecycleStatus !== 'completed').length,
+        atRisk: projects.filter(p => p.status === 'at-risk' && p.lifecycleStatus !== 'completed').length,
+        delayed: projects.filter(p => p.status === 'delayed' && p.lifecycleStatus !== 'completed').length,
+        completed: projects.filter(p => p.lifecycleStatus === 'completed').length,
     };
 
-    // Move chartData outside of render to maintain stable reference
     const chartData: ChartDataItem[] = [
         { name: 'On Track', value: projectStats.onTrack, color: colors.status['on-track'].primary },
         { name: 'At Risk', value: projectStats.atRisk, color: colors.status['at-risk'].primary },
@@ -140,345 +165,24 @@ const Installation: React.FC = () => {
 
     const [hoveredSegment, setHoveredSegment] = useState<ChartDataItem | null>(null);
 
-    // Mock data for chargers
-    const chargerStats = {
-        total: 240,
-        ac: 150,
-        dc: 60,
-        hpc: 30
-    };
+    // Calculate charger stats from all projects
+    const chargerStats = useMemo(() => {
+        const stats = { total: 0, ac: 0, dc: 0, hpc: 0 };
+        projects.forEach(project => {
+            if (Array.isArray(project.chargers)) {
+                project.chargers.forEach(charger => {
+                    stats.total += charger.count;
+                    if (charger.type === 'ac') stats.ac += charger.count;
+                    if (charger.type === 'dc') stats.dc += charger.count;
+                    if (charger.type === 'hpc') stats.hpc += charger.count;
+                });
+            }
+        });
+        return stats;
+    }, [projects]);
 
-    // Mock data for projects list
-    const [projectsData, setProjectsData] = useState<ProjectData[]>(
-        [
-            {
-                key: '1',
-                stationName: 'Airport Metro Station',
-                status: 'on-track',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'on-track',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-04-27',
-                plannedEnd: '2025-05-15',
-                actualStart: '2025-04-28',
-                lifecycleStatus: 'in-progress',
-            },
-            {
-                key: '2',
-                stationName: 'IT Expressway North',
-                status: 'delayed',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'delayed',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-04-29',
-                plannedEnd: '2025-05-20',
-                actualStart: '2025-05-02',
-                lifecycleStatus: 'archived',
-                archivedType: 'on-hold',
-            },
-            {
-                key: '3',
-                stationName: 'Tambaram Bus Stand',
-                status: 'at-risk',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'on-track',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-04-30',
-                plannedEnd: '2025-05-25',
-                actualStart: '2025-05-01',
-                actualEnd: '2025-05-06',
-                lifecycleStatus: 'completed',
-            },
-            {
-                key: '4',
-                stationName: 'Perungudi Station',
-                status: 'na',
-                stages: {
-                    planning: 'on-track',
-                    design: 'not-started',
-                    procurement: 'not-started',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-05-05',
-                plannedEnd: '2025-05-25',
-                actualStart: '2025-05-05',
-                lifecycleStatus: 'draft',
-            },
-            {
-                key: '5',
-                stationName: 'Guindy Industrial Estate',
-                status: 'on-track',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'on-track',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-04-27',
-                plannedEnd: '2025-05-20',
-                actualStart: '2025-04-28',
-                lifecycleStatus: 'archived',
-                archivedType: 'deactivated',
-            },
-            {
-                key: '6',
-                stationName: 'Central Bus Depot',
-                status: 'completed',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'completed',
-                    commissioning: 'completed'
-                },
-                plannedStart: '2025-03-01',
-                plannedEnd: '2025-04-01',
-                actualStart: '2025-03-01',
-                actualEnd: '2025-03-30',
-                lifecycleStatus: 'completed',
-            },
-            {
-                key: '7',
-                stationName: 'City Mall Parking',
-                status: 'at-risk',
-                stages: {
-                    planning: 'completed',
-                    design: 'at-risk',
-                    procurement: 'not-started',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-06-01',
-                plannedEnd: '2025-07-01',
-                actualStart: '2025-06-01',
-                lifecycleStatus: 'in-progress',
-            },
-            {
-                key: '8',
-                stationName: 'Tech Park',
-                status: 'delayed',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'delayed',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-05-10',
-                plannedEnd: '2025-06-10',
-                actualStart: '2025-05-12',
-                lifecycleStatus: 'in-progress',
-            },
-            {
-                key: '9',
-                stationName: 'Suburban Station',
-                status: 'on-track',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'on-track',
-                    installation: 'on-track',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-05-15',
-                plannedEnd: '2025-06-15',
-                actualStart: '2025-05-15',
-                lifecycleStatus: 'in-progress',
-            },
-            {
-                key: '10',
-                stationName: 'Old Town Square',
-                status: 'na',
-                stages: {
-                    planning: 'not-started',
-                    design: 'not-started',
-                    procurement: 'not-started',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-07-01',
-                plannedEnd: '2025-08-01',
-                lifecycleStatus: 'draft',
-            },
-            {
-                key: '11',
-                stationName: 'Harbor View',
-                status: 'on-track',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'completed',
-                    commissioning: 'in-progress'
-                },
-                plannedStart: '2025-04-10',
-                plannedEnd: '2025-05-10',
-                actualStart: '2025-04-10',
-                lifecycleStatus: 'in-progress',
-            },
-            {
-                key: '12',
-                stationName: 'University Campus',
-                status: 'at-risk',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'at-risk',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-05-20',
-                plannedEnd: '2025-06-20',
-                actualStart: '2025-05-21',
-                lifecycleStatus: 'in-progress',
-            },
-            {
-                key: '13',
-                stationName: 'Science Park',
-                status: 'delayed',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'delayed',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-06-01',
-                plannedEnd: '2025-07-01',
-                actualStart: '2025-06-02',
-                lifecycleStatus: 'in-progress',
-            },
-            {
-                key: '14',
-                stationName: 'Green Energy Hub',
-                status: 'completed',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'completed',
-                    commissioning: 'completed'
-                },
-                plannedStart: '2025-02-01',
-                plannedEnd: '2025-03-01',
-                actualStart: '2025-02-01',
-                actualEnd: '2025-02-28',
-                lifecycleStatus: 'completed',
-            },
-            {
-                key: '15',
-                stationName: 'Downtown Plaza',
-                status: 'on-track',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'on-track',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-05-01',
-                plannedEnd: '2025-06-01',
-                actualStart: '2025-05-01',
-                lifecycleStatus: 'in-progress',
-            },
-            {
-                key: '16',
-                stationName: 'Airport Terminal 2',
-                status: 'delayed',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'delayed',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-06-10',
-                plannedEnd: '2025-07-10',
-                actualStart: '2025-06-12',
-                lifecycleStatus: 'archived',
-                archivedType: 'on-hold',
-            },
-            {
-                key: '17',
-                stationName: 'Tech City',
-                status: 'at-risk',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'at-risk',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-06-15',
-                plannedEnd: '2025-07-15',
-                actualStart: '2025-06-16',
-                lifecycleStatus: 'archived',
-                archivedType: 'deactivated',
-            },
-            {
-                key: '18',
-                stationName: 'City Center',
-                status: 'completed',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'completed',
-                    installation: 'completed',
-                    commissioning: 'completed'
-                },
-                plannedStart: '2025-01-01',
-                plannedEnd: '2025-02-01',
-                actualStart: '2025-01-01',
-                actualEnd: '2025-01-30',
-                lifecycleStatus: 'completed',
-            },
-            {
-                key: '19',
-                stationName: 'Expressway South',
-                status: 'na',
-                stages: {
-                    planning: 'not-started',
-                    design: 'not-started',
-                    procurement: 'not-started',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-08-01',
-                plannedEnd: '2025-09-01',
-                lifecycleStatus: 'draft',
-            },
-            {
-                key: '20',
-                stationName: 'Harbor Terminal',
-                status: 'on-track',
-                stages: {
-                    planning: 'completed',
-                    design: 'completed',
-                    procurement: 'on-track',
-                    installation: 'not-started',
-                    commissioning: 'not-started'
-                },
-                plannedStart: '2025-05-20',
-                plannedEnd: '2025-06-20',
-                actualStart: '2025-05-20',
-                lifecycleStatus: 'in-progress',
-            },
-        ]
-    );
+    // Use state for projects if you want to allow editing in the UI
+    const [projectsData, setProjectsData] = useState<ProjectData[]>(castProjectsFromJson(projects));
 
     const handleStatusChange = (key: string, newStatus: StatusType) => {
         setProjectsData(prevData =>
@@ -493,32 +197,8 @@ const Installation: React.FC = () => {
     const [timelineMode, setTimelineMode] = useState<'day' | 'month'>('day');
     const [groupByProgram, setGroupByProgram] = useState(false);
 
-    // Calculate overall timeline range
-    const getOverallTimelineRange = useCallback(() => {
-        let minDate: Date | null = null;
-        let maxDate: Date | null = null;
-        projectsData.forEach(p => {
-            if (p.plannedStart) {
-                const d = parseISO(p.plannedStart);
-                if (!minDate || isBefore(d, minDate)) minDate = d;
-                if (!maxDate || isAfter(d, maxDate)) maxDate = d;
-            }
-            if (p.plannedEnd) {
-                const d = parseISO(p.plannedEnd);
-                if (!minDate || isBefore(d, minDate)) minDate = d;
-                if (!maxDate || isAfter(d, maxDate)) maxDate = d;
-            }
-        });
-        const today = new Date();
-        if (!minDate || isBefore(today, minDate)) minDate = today;
-        if (!maxDate || isAfter(today, maxDate)) maxDate = today;
-        return { minDate, maxDate };
-    }, [projectsData]);
-
-    const overallTimelineRange = useMemo(() => getOverallTimelineRange(), [getOverallTimelineRange]);
-
     // Example grouped data for demonstration
-    const programsData: ProgramData[] = [
+    const programsData: ProgramData[] = useMemo(() => [
         {
             name: 'Metro Expansion',
             projects: projectsData.slice(0, 2),
@@ -531,7 +211,7 @@ const Installation: React.FC = () => {
             name: 'Industrial Upgrades',
             projects: projectsData.slice(4),
         },
-    ];
+    ], [projectsData]);
 
     const [statusFilter, setStatusFilter] = useState('all');
     const [stageFilter, setStageFilter] = useState('all'); // for legacy reset
@@ -578,7 +258,7 @@ const Installation: React.FC = () => {
                 return statusMatch && stageMatch && searchMatch && stageProcessMatch;
             })
         })).filter(program => program.projects.length > 0);
-    }, [projectsData, statusFilter, stageFilter, programFilter, searchTerm, selectedStageProcess]);
+    }, [programsData, statusFilter, stageFilter, programFilter, searchTerm, selectedStageProcess]);
 
     const [selectedTab, setSelectedTab] = useState('in-progress');
 
@@ -617,6 +297,52 @@ const Installation: React.FC = () => {
         ],
     };
 
+    const [lottieData, setLottieData] = useState<any>(null);
+    useEffect(() => {
+        fetch('https://assets-v2.lottiefiles.com/a/2b2e2e3d-116b-4e7e-8e2e-2e2e2e2e2e2e/empty-state-illustration.json')
+            .then(res => res.json())
+            .then(setLottieData)
+            .catch(() => setLottieData(null));
+    }, []);
+
+    // Calculate timeline range for the current tab
+    const getTabTimelineRange = useCallback(() => {
+        // Collect all relevant start and end dates from the current tab's projects
+        const startDates: Date[] = [];
+        const endDates: Date[] = [];
+        tabFilteredProjects.forEach(p => {
+            if (p.plannedStart) {
+                const d = parseISO(p.plannedStart);
+                if (!isNaN(d.getTime())) startDates.push(d);
+            }
+            if (p.actualStart) {
+                const d = parseISO(p.actualStart);
+                if (!isNaN(d.getTime())) startDates.push(d);
+            }
+            if (p.plannedEnd) {
+                const d = parseISO(p.plannedEnd);
+                if (!isNaN(d.getTime())) endDates.push(d);
+            }
+            if (p.actualEnd) {
+                const d = parseISO(p.actualEnd);
+                if (!isNaN(d.getTime())) endDates.push(d);
+            }
+        });
+        const today = new Date();
+        // Always include today - 10 days for min, today + 10 days for max
+        startDates.push(subDays(today, 10));
+        endDates.push(addDays(today, 10));
+        // If no projects, just use today-10 and today+10
+        if (startDates.length === 0 || endDates.length === 0) {
+            return { minDate: subDays(today, 10), maxDate: addDays(today, 10) };
+        }
+        const minDate = new Date(Math.min(...startDates.map(d => d.getTime())));
+        const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
+        return { minDate, maxDate };
+    }, [tabFilteredProjects]);
+
+    const tabTimelineRange = useMemo(() => getTabTimelineRange(), [getTabTimelineRange]);
+
     return (
         <div className="installation-page">
             <div className="page-header">
@@ -631,8 +357,8 @@ const Installation: React.FC = () => {
                     <Col xs={24} md={24} lg={10}>
                         <Card className="stats-card metrics-card">
                             <div className="total-chargers">
-                                <div className="number">120</div>
-                                <div className="label">Total Projects</div>
+                                <div className="number">{projects.length}</div>
+                                <div className="label">Active Projects</div>
                             </div>
                             <div className="progress-chart">
                                 <div className="chart-container">
@@ -808,40 +534,48 @@ const Installation: React.FC = () => {
                                 />
                             </div>
                         </div>
-                        {tabFilteredProjects.length === 0 && (
+                        {tabFilteredProjects.length === 0 ? (
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 0', background: 'white', borderRadius: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: 24 }}>
-                                <img src="https://assets-v2.lottiefiles.com/a/2b2e2e3d-116b-4e7e-8e2e-2e2e2e2e2e2e/empty-state-illustration.json" alt="No projects found" style={{ width: 180, marginBottom: 24 }} />
+                                {lottieData && (
+                                    <Lottie
+                                        animationData={lottieData}
+                                        style={{ width: 180, marginBottom: 24 }}
+                                        loop
+                                        autoplay
+                                    />
+                                )}
                                 <div style={{ fontSize: 20, fontWeight: 600, color: '#222', marginBottom: 8 }}>No projects found</div>
                                 <div style={{ color: '#888', fontSize: 16, marginBottom: 16 }}>Try adjusting your filters or search to see more results.</div>
                             </div>
-                        )}
-                        {groupByProgram ? (
-                            <Card className="projects-list-card">
-                                <ProjectsList
-                                    projects={tabFilteredProjects}
-                                    onStatusChange={handleStatusChange}
-                                    timelineMode={timelineMode}
-                                    setTimelineMode={setTimelineMode}
-                                    overallTimelineRange={overallTimelineRange}
-                                    programsData={tabFilteredProgramsData}
-                                    groupByProgram={groupByProgram}
-                                    hideStatusColumn={selectedTab === 'completed' || selectedTab === 'draft'}
-                                    statusOptions={statusOptionsByTab[selectedTab]}
-                                />
-                            </Card>
-                        ) : (
-                            <Card className="projects-list-card">
-                                <ProjectsList
-                                    projects={tabFilteredProjects}
-                                    onStatusChange={handleStatusChange}
-                                    timelineMode={timelineMode}
-                                    setTimelineMode={setTimelineMode}
-                                    overallTimelineRange={overallTimelineRange}
-                                    hideStatusColumn={selectedTab === 'completed' || selectedTab === 'draft'}
-                                    statusOptions={statusOptionsByTab[selectedTab]}
-                                />
-                            </Card>
-                        )}
+                        ) :
+                            groupByProgram ? (
+                                <Card className="projects-list-card">
+                                    <ProjectsList
+                                        projects={tabFilteredProjects}
+                                        onStatusChange={handleStatusChange}
+                                        timelineMode={timelineMode}
+                                        setTimelineMode={setTimelineMode}
+                                        overallTimelineRange={tabTimelineRange}
+                                        programsData={tabFilteredProgramsData}
+                                        groupByProgram={groupByProgram}
+                                        hideStatusColumn={selectedTab === 'completed' || selectedTab === 'draft'}
+                                        statusOptions={statusOptionsByTab[selectedTab]}
+                                    />
+                                </Card>
+                            ) : (
+                                <Card className="projects-list-card">
+                                    <ProjectsList
+                                        projects={tabFilteredProjects}
+                                        onStatusChange={handleStatusChange}
+                                        timelineMode={timelineMode}
+                                        setTimelineMode={setTimelineMode}
+                                        overallTimelineRange={tabTimelineRange}
+                                        hideStatusColumn={selectedTab === 'completed' || selectedTab === 'draft'}
+                                        statusOptions={statusOptionsByTab[selectedTab]}
+                                    />
+                                </Card>
+                            )
+                        }
                     </Col>
                 </Row>
             </div>
