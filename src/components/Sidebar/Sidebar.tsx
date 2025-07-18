@@ -14,22 +14,27 @@ import {
     faSignOutAlt,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const { Sider } = Layout;
 
 const Sidebar: React.FC = () => {
     const [collapsed, setCollapsed] = useState(true);
+    const location = useLocation()
+    const navigate = useNavigate()
 
     const menuItems = [
         {
             key: '1',
             icon: <FontAwesomeIcon icon={faGlobe} />,
             label: 'Installation',
+            path: '/installation',
         },
         {
             key: '2',
             icon: <FontAwesomeIcon icon={faBell} />,
             label: 'Alerts',
+            path: '/alerts',
         },
         {
             key: '3',
@@ -79,9 +84,13 @@ const Sidebar: React.FC = () => {
             <div className="sidebar-content">
                 <Menu
                     mode="inline"
-                    defaultSelectedKeys={['1']}
+                    selectedKeys={[location.pathname === '/alerts' ? '2' : location.pathname === '/installation' ? '1' : '']}
                     items={menuItems}
                     className="sidebar-menu"
+                    onClick={({ key }) => {
+                        const item = menuItems.find(i => i.key === key)
+                        if (item && item.path) navigate(item.path)
+                    }}
                 />
                 <div className="sidebar-footer">
                     <Button

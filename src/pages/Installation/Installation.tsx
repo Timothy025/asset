@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs } from 'antd';
+import { DownOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -469,6 +470,7 @@ const Installation: React.FC = () => {
                                             setSelectedStageProcess({ stage, status });
                                         }
                                     }}
+                                    suffixIcon={<DownOutlined />}
                                     dropdownStyle={{ borderRadius: 8 }}
                                 >
                                     <Select.Option value="all">All Stages</Select.Option>
@@ -488,6 +490,7 @@ const Installation: React.FC = () => {
                                         style={{ width: 120, marginLeft: 16 }}
                                         value={statusFilter}
                                         onChange={setStatusFilter}
+                                        suffixIcon={<DownOutlined />}
                                         options={[{ value: 'all', label: 'All Statuses' }, ...statusOptionsByTab['in-progress']]}
                                         dropdownStyle={{ borderRadius: 8 }}
                                     />
@@ -498,6 +501,7 @@ const Installation: React.FC = () => {
                                         style={{ width: 120, marginLeft: 16 }}
                                         value={statusFilter}
                                         onChange={setStatusFilter}
+                                        suffixIcon={<DownOutlined />}
                                         options={[{ value: 'all', label: 'All Statuses' }, ...statusOptionsByTab['archived']]}
                                         dropdownStyle={{ borderRadius: 8 }}
                                     />
@@ -507,6 +511,7 @@ const Installation: React.FC = () => {
                                     style={{ width: 140, marginLeft: 8 }}
                                     value={programFilter}
                                     onChange={setProgramFilter}
+                                    suffixIcon={<DownOutlined />}
                                     options={programsData.map(p => ({ value: p.name, label: p.name })).concat({ value: 'all', label: 'All Programs' })}
                                     dropdownStyle={{ borderRadius: 8 }}
                                 />
@@ -518,6 +523,7 @@ const Installation: React.FC = () => {
                                 <Select
                                     value={timelineMode}
                                     onChange={v => setTimelineMode(v)}
+                                    suffixIcon={<DownOutlined />}
                                     options={[
                                         { value: 'day', label: 'Day' },
                                         { value: 'month', label: 'Month' }

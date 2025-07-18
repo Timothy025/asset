@@ -1,0 +1,112 @@
+.alerts-page {
+  padding: 0;
+}
+
+.page-header {
+  padding: 16px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.page-header .ant-btn {
+  color: white;
+}
+
+.page-header .ant-btn:hover {
+  color: white;
+}
+
+.page-header .ant-btn-primary {
+  color: white;
+}
+
+.page-header .ant-btn-primary:hover,
+.page-header .ant-btn-primary:focus {
+  color: white !important;
+}
+
+.page-breadcrumb {
+  padding: 0;
+}
+
+.page-breadcrumb .ant-breadcrumb {
+  font-size: 14px;
+}
+
+.page-breadcrumb .ant-breadcrumb-link {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.page-content {
+  padding: 0;
+}
+
+/* Priority Cards */
+.priority-card {
+  height: 100%;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.priority-card .ant-card-body {
+  padding: 16px !important;
+}
+
+.priority-title {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.priority-total {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.priority-details {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+/* Alerts Table Card */
+.alerts-table-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.alerts-table-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .page-header {
+    padding: 12px 0 0 0;
+  }
+  
+  .page-header h1 {
+    font-size: 20px;
+  }
+  
+  .priority-card .ant-card-body {
+    padding: 16px !important;
+  }
+  
+  .alerts-table-header {
+    padding: 12px 16px;
+  }
+} 

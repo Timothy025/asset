@@ -285,6 +285,25 @@ export const components = {
   },
 };
 
+// Shared button styles
+export const primaryButtonStyle = {
+  borderRadius: 4,
+  fontSize: 14,
+  color: '#fff',
+  fontWeight: 500,
+}
+
+export const secondaryButtonStyle = {
+  height: 32,
+  fontSize: 14,
+  fontWeight: 500,
+  padding: '4px 16px',
+  borderRadius: 6,
+  border: '1px solid #d9d9d9',
+  background: '#fff',
+  color: '#222',
+}
+
 // Create a named theme object
 const theme = {
   typography,

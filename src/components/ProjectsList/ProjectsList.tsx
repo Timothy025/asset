@@ -1,7 +1,8 @@
 import React from 'react';
 import { Select, Tooltip } from 'antd';
+import { DownOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCaretDown, faCheck, faCheckDouble, faPlay, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme';
 import './ProjectsList.css';
 import TimelineTable from './TimelineTable';
@@ -166,7 +167,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
                                         dropdownStyle={{ backgroundColor: 'white', borderRadius: 12, zIndex: 2000 }}
                                         className={`status-select archived-status-select ${project.archivedType}`}
                                         data-status={project.archivedType}
-                                        suffixIcon={<FontAwesomeIcon icon={faCaretDown} style={{ color: project.archivedType === 'on-hold' ? '#956400' : '#878787' }} />}
+                                        suffixIcon={<DownOutlined style={{ color: project.archivedType === 'on-hold' ? '#956400' : '#878787' }} />}
                                         getPopupContainer={trigger => document.body}
                                         dropdownMatchSelectWidth={false}
                                     />
@@ -176,10 +177,10 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
                                         onChange={(value) => onStatusChange(project.key, value as StatusType)}
                                         options={statusOptions?.length ? statusOptions : []}
                                         style={getStatusStyles(project.status)}
-                                        suffixIcon={<FontAwesomeIcon icon={faCaretDown} style={{ color: colors.status[project.status].text }} />}
-                                        dropdownStyle={{ backgroundColor: 'white', borderRadius: 12 }}
-                                        className="status-select"
-                                        data-status={project.status}
+                                                                        suffixIcon={<DownOutlined style={{ color: colors.status[project.status].text }} />}
+                                dropdownStyle={{ backgroundColor: 'white', borderRadius: 12 }}
+                                className="status-select"
+                                data-status={project.status}
                                     />
                                 )}
                             </div>
@@ -232,7 +233,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
                                     dropdownStyle={{ backgroundColor: 'white', borderRadius: 12, zIndex: 2000 }}
                                     className={`status-select archived-status-select ${project.archivedType}`}
                                     data-status={project.archivedType}
-                                    suffixIcon={<FontAwesomeIcon icon={faCaretDown} style={{ color: project.archivedType === 'on-hold' ? '#956400' : '#878787' }} />}
+                                    suffixIcon={<DownOutlined style={{ color: project.archivedType === 'on-hold' ? '#956400' : '#878787' }} />}
                                     getPopupContainer={trigger => document.body}
                                     dropdownMatchSelectWidth={false}
                                 />
@@ -242,7 +243,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
                                     onChange={(value) => onStatusChange(project.key, value as StatusType)}
                                     options={statusOptions?.length ? statusOptions : []}
                                     style={getStatusStyles(project.status)}
-                                    suffixIcon={<FontAwesomeIcon icon={faCaretDown} style={{ color: colors.status[project.status].text }} />}
+                                    suffixIcon={<DownOutlined style={{ color: colors.status[project.status].text }} />}
                                     dropdownStyle={{ backgroundColor: 'white', borderRadius: 12 }}
                                     className="status-select"
                                     data-status={project.status}
