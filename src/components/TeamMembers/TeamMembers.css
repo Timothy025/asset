@@ -1,0 +1,80 @@
+.team-members {
+  padding: 24px;
+}
+
+.team-member-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.team-member-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Border styles for different team members */
+.team-member-card.jesu-loji {
+  border: 2px solid #E23151;
+  border-radius: 16px;
+}
+
+.team-member-card.jinish-grace-jerine {
+  border: 2px solid #1890ff;
+  border-radius: 16px;
+}
+
+.avatar-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.member-info {
+  text-align: center;
+}
+
+.member-info h5 {
+  margin: 16px 0 8px 0;
+  font-weight: 600;
+  color: #333;
+}
+
+.member-info .ant-typography {
+  color: #666;
+  font-size: 14px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .team-members {
+    padding: 16px;
+  }
+  
+  .team-member-card .ant-card-body {
+    padding: 16px !important;
+  }
+  
+  .avatar-container .ant-avatar {
+    width: 60px !important;
+    height: 60px !important;
+    font-size: 18px !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .team-members {
+    padding: 12px;
+  }
+  
+  .team-member-card .ant-card-body {
+    padding: 12px !important;
+  }
+  
+  .avatar-container .ant-avatar {
+    width: 50px !important;
+    height: 50px !important;
+    font-size: 16px !important;
+  }
+} 
