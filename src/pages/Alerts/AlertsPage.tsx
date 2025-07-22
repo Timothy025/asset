@@ -1318,6 +1318,7 @@ function AlertsPage() {
                                         {/* Set Configuration Button */}
                     <Button
                       type="default"
+                      icon={<SettingOutlined />}
                       style={{
                         position: 'absolute',
                         top: 24,
@@ -1340,7 +1341,7 @@ function AlertsPage() {
                     <div><b>Alert type</b><br />{detailsModal.alert.type || '—'}</div>
                     <div><b>WID details</b><br />{detailsModal.alert.wid || detailsModal.alert.linked || '—'}</div>
                     <div><b>WP Assignee</b><br />{detailsModal.alert.assignee || 'Pratheep'}</div>
-                    <div><b>WP Status</b><br /><span style={{ background: '#fffbe6', color: '#faad14', borderRadius: 4, padding: '2px 10px', fontWeight: 600, border: '1px solid #faad14' }}>{detailsModal.alert.status || 'Open'}</span></div>
+                    {/* <div><b>WP Status</b><br /><span style={{ background: '#fffbe6', color: '#faad14', borderRadius: 4, padding: '2px 10px', fontWeight: 600, border: '1px solid #faad14' }}>{detailsModal.alert.status || 'Open'}</span></div> */}
                   </div>
                   {/* Occurrences Accordion */}
                   <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
