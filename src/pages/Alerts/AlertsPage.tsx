@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { Card, Row, Col, Breadcrumb, Button, Input, Tabs, Table, Tag, Space, Progress, message, Select, Modal, Tooltip, Radio, DatePicker, Form, Input as AntdInput, Checkbox, Select as AntdSelect, Tooltip as AntdTooltip, Tree, Layout, Typography } from 'antd'
+import { Card, Row, Col, Breadcrumb, Button, Input, Tabs, Table, Tag, Space, Progress, message, Select, Modal, Tooltip, Radio, DatePicker, Form, Input as AntdInput, Checkbox, Select as AntdSelect, Tooltip as AntdTooltip, Tree, Layout, Typography, Collapse } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, SearchOutlined, BarChartOutlined, BellOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, SearchOutlined, BarChartOutlined, BellOutlined, SettingOutlined, WarningOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 import SegmentedBar from './SegmentedBar'
@@ -366,6 +366,17 @@ function AlertsPage() {
   const [detailsModal, setDetailsModal] = useState<{ open: boolean, alert: any | null }>({ open: false, alert: null })
   // 1. Add state for OCPP logs modal
   const [ocppLogsModal, setOcppLogsModal] = useState<{ open: boolean, logs: any[] }>({ open: false, logs: [] })
+  const [blinkState, setBlinkState] = useState(false)
+  const [expandedAccordionKey, setExpandedAccordionKey] = useState<string | null>(null)
+
+  // Blinking effect for warning icon
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setBlinkState(prev => !prev)
+    }, 1000) // Blink every 1 second
+
+    return () => clearInterval(interval)
+  }, [])
 
   // Filter states
   const [hierarchyFilter, setHierarchyFilter] = useState<string[]>([])
@@ -629,6 +640,27 @@ function AlertsPage() {
     return alerts.filter(a => a.alertId === alert.alertId && Math.abs(new Date(a.received).getTime() - now.getTime()) < 24*60*60*1000).length
   }
 
+  function handleConnectorClick(cpid: string, connectorId: number) {
+    // Navigate to connector details or open a modal
+    message.info(`Opening connector details for ${cpid}_${connectorId}`)
+    // You can implement navigation to a connector details page here
+    // navigate(`/connector/${cpid}_${connectorId}`)
+  }
+
+  function createWorkForAlert(alert: any) {
+    // Create work for a single alert
+    setAlerts(prev => prev.map(a => 
+      a.key === alert.key ? { ...a, state: 'promoted' } : a
+    ))
+    message.success(`Work created successfully for alert: ${alert.alertId}`)
+    closeDetailsModal()
+  }
+
+  function handleGraphAlertClick(occurrenceIndex: number) {
+    setExpandedAccordionKey(occurrenceIndex.toString())
+    message.info(`Opening occurrence ${occurrenceIndex + 1} details`)
+  }
+
   const columns = [
     {
       title: 'Charger Details',
@@ -637,11 +669,18 @@ function AlertsPage() {
       width: 240,
       ellipsis: true,
       render: (charger: any) => (
-        <Tooltip title={`${charger.station} | ${charger.make} ${charger.model} | CPID: ${charger.cpid}, Connector: ${charger.connectorId}`}>
+        <Tooltip title={`${charger.station} | ${charger.make} ${charger.model} | CPID: ${charger.cpid}_${charger.connectorId}`}>
           <div>
-            <div className="font-semibold">{charger.station}</div>
-            <div className="text-xs text-gray-400">{charger.make} {charger.model}</div>
-            <div className="text-xs text-gray-400">CPID: {charger.cpid}, Connector: {charger.connectorId}</div>
+            <div>{charger.station}</div>
+            <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 600 }}>{charger.make} {charger.model}</div>
+            <div className="text-xs text-gray-400">
+              <Typography.Link 
+                style={{ fontSize: 'inherit', padding: 0, height: 'auto' }}
+                onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
+              >
+                CPID: {charger.cpid}_{charger.connectorId}
+              </Typography.Link>
+            </div>
           </div>
         </Tooltip>
       ),
@@ -762,10 +801,16 @@ function AlertsPage() {
       key: 'station',
       render: (station: any) => (
         <div>
-          <div style={{ fontWeight: 600 }}>{station.name}</div>
-          <div style={{ fontSize: 13, color: '#888' }}>{station.oem}</div>
-          <div style={{ fontSize: 13, color: '#888' }}>{station.model}</div>
-          <div style={{ fontSize: 13, color: '#888' }}>CPID: {station.cpid}.{station.connectorId}</div>
+          <div>{station.name}</div>
+          <div style={{ fontSize: 13, color: '#888', fontWeight: 600 }}>{station.oem} {station.model}</div>
+          <div style={{ fontSize: 13, color: '#888' }}>
+            <Typography.Link 
+              style={{ fontSize: 'inherit', padding: 0, height: 'auto' }}
+              onClick={() => handleConnectorClick(station.cpid, station.connectorId)}
+            >
+              CPID: {station.cpid}_{station.connectorId}
+            </Typography.Link>
+          </div>
         </div>
       ),
       width: 200,
@@ -864,6 +909,38 @@ function AlertsPage() {
     { start: 780, end: 840, status: 'Offline' },      // 13:00-14:00
     { start: 840, end: 1440, status: 'Available' },   // 14:00-24:00
   ]
+
+  // Static alert occurrences for the graph with counts
+  function generateAlertOccurrences() {
+    const baseTime = new Date(detailsModal.alert?.received || new Date())
+    
+    // Static alert times throughout the day with alert counts
+    const staticOccurrences = [
+      { hour: 2, minute: 15, severity: 'High', count: 3 },     // 02:15 - 3 alerts
+      { hour: 4, minute: 30, severity: 'Medium', count: 1 },   // 04:30 - 1 alert
+      { hour: 8, minute: 45, severity: 'High', count: 5 },     // 08:45 - 5 alerts
+      { hour: 11, minute: 20, severity: 'Medium', count: 2 },  // 11:20 - 2 alerts
+      { hour: 14, minute: 10, severity: 'High', count: 4 },    // 14:10 - 4 alerts
+      { hour: 16, minute: 55, severity: 'Medium', count: 1 },  // 16:55 - 1 alert
+      { hour: 19, minute: 30, severity: 'High', count: 6 },    // 19:30 - 6 alerts
+      { hour: 22, minute: 5, severity: 'Medium', count: 2 }    // 22:05 - 2 alerts
+    ]
+    
+    return staticOccurrences.map((occurrence, index) => {
+      const occurrenceTime = new Date(baseTime)
+      occurrenceTime.setHours(occurrence.hour, occurrence.minute, 0, 0)
+      
+      const minutesFromStart = occurrence.hour * 60 + occurrence.minute
+      
+      return {
+        time: occurrenceTime,
+        minutesFromStart,
+        alertId: detailsModal.alert?.alertId || 'ERR_101',
+        severity: occurrence.severity,
+        count: occurrence.count
+      }
+    }).sort((a, b) => a.minutesFromStart - b.minutesFromStart)
+  }
 
   // 3. OCPP logs table columns
   const ocppLogsColumns = [
@@ -1053,7 +1130,7 @@ function AlertsPage() {
                       <Table
                         columns={columns}
                         dataSource={filteredAlerts}
-                        pagination={false}
+                        pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
                         rowSelection={rowSelection}
                         scroll={{ x: 'max-content' }}
                         style={{ borderRadius: 4, overflow: 'hidden' }}
@@ -1080,7 +1157,7 @@ function AlertsPage() {
                       <Button disabled={!canCreateBulkWork()} onClick={bulkCreateWork}>Create Work</Button>
                     </div>
                     {filteredAlerts.length > 0 ? (
-                      <Table columns={columns} dataSource={filteredAlerts} pagination={false} rowSelection={rowSelection} scroll={{ x: 'max-content' }} style={{ borderRadius: 4, overflow: 'hidden' }} />
+                      <Table columns={columns} dataSource={filteredAlerts} pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }} rowSelection={rowSelection} scroll={{ x: 'max-content' }} style={{ borderRadius: 4, overflow: 'hidden' }} />
                     ) : (
                       <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
                         No matching records found
@@ -1094,7 +1171,7 @@ function AlertsPage() {
                 children: (
                   <div style={{ overflowX: 'auto' }}>
                     {filteredAlerts.length > 0 ? (
-                      <Table columns={columns} dataSource={filteredAlerts} pagination={false} rowSelection={rowSelection} scroll={{ x: 'max-content' }} style={{ borderRadius: 4, overflow: 'hidden' }} />
+                      <Table columns={columns} dataSource={filteredAlerts} pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }} rowSelection={rowSelection} scroll={{ x: 'max-content' }} style={{ borderRadius: 4, overflow: 'hidden' }} />
                     ) : (
                       <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
                         No matching records found
@@ -1139,7 +1216,8 @@ function AlertsPage() {
               onCancel={handleConfigCancel}
               footer={null}
               width={480}
-              style={{ top: 32 }}
+              style={{ top: 32, zIndex: 1001 }}
+              maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }}
             >
               {configModal.alert && (
                 <Form layout="vertical">
@@ -1220,22 +1298,38 @@ function AlertsPage() {
               onCancel={closeDetailsModal}
               footer={null}
               width={960}
-              style={{ top: 32 }}
+              style={{ top: 32, zIndex: 1000 }}
+              maskStyle={{ backgroundColor: configModal.open ? 'rgba(0, 0, 0, 0.1)' : 'rgba(0, 0, 0, 0.45)' }}
             >
               {detailsModal.alert && (
                 <div style={{ background: '#fff', borderRadius: 8, padding: '0 24px', width: '100%', boxSizing: 'border-box' }}>
                   {/* Header */}
-                  <div style={{ padding: '24px 0 8px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
+                  <div style={{ padding: '24px 0 8px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
                     <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 4 }}>
                       {detailsModal.alert.alert || 'Alert'}
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 4 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 4 }}>
+                      <span style={{ color: '#b71c1c', fontWeight: 600, fontSize: 16 }}>Serial Number {detailsModal.alert.serialId || '2190192948213221'}</span>
                       <span style={{ color: '#d72660', fontWeight: 600, fontSize: 16 }}>Alert ID {detailsModal.alert.alertId}</span>
-                      <span style={{ color: '#b71c1c', fontWeight: 600, fontSize: 16 }}>Serial ID {detailsModal.alert.serialId || '2190192948213221'}</span>
                     </div>
                     <div style={{ color: '#666', fontSize: 15, marginBottom: 8 }}>
                       {detailsModal.alert.description || 'The web socket connection to the charge point has been lost and the system could not communicate to the charger to collect data'}
                     </div>
+                                        {/* Set Configuration Button */}
+                    <Button
+                      type="default"
+                      style={{
+                        position: 'absolute',
+                        top: 24,
+                        right: 0,
+                        ...secondaryButtonStyle
+                      }}
+                      onClick={() => {
+                        openConfigModal(detailsModal.alert)
+                      }}
+                    >
+                      Set Configuration
+                    </Button>
                   </div>
                   {/* Summary Row */}
                   <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0', display: 'flex', gap: 24, fontSize: 15, width: '100%' }}>
@@ -1248,44 +1342,103 @@ function AlertsPage() {
                     <div><b>WP Assignee</b><br />{detailsModal.alert.assignee || 'Pratheep'}</div>
                     <div><b>WP Status</b><br /><span style={{ background: '#fffbe6', color: '#faad14', borderRadius: 4, padding: '2px 10px', fontWeight: 600, border: '1px solid #faad14' }}>{detailsModal.alert.status || 'Open'}</span></div>
                   </div>
-                  {/* Occurrences Table (placeholder) */}
+                  {/* Occurrences Accordion */}
                   <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
-                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 8 }}>Occurrences <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 12, padding: '2px 10px', fontWeight: 600, fontSize: 14, marginLeft: 8 }}>{detailsModal.alert.occurrences?.toString().padStart(2, '0') || '01'}</span></div>
-                    <div style={{ background: '#fafafa', borderRadius: 6, padding: 12, marginBottom: 8 }}>
-                      <b>{detailsModal.alert.lastOccurred || '15 June 2024 03:09:35 AM'}</b> &nbsp; {detailsModal.alert.faultCode || '142536-Contactor wear'} &nbsp; <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 4, padding: '2px 10px', fontWeight: 600 }}>1 Highest</span> &nbsp; {detailsModal.alert.occurrences || '5'} times
-                    </div>
-                    <div style={{ background: '#fff', borderRadius: 6, border: '1px solid #eee', padding: 0 }}>
-                      {/* Table header */}
-                      <div style={{ display: 'flex', fontWeight: 600, color: '#888', fontSize: 14, borderBottom: '1px solid #eee' }}>
-                        <div style={{ flex: 2, padding: 8 }}>Received on</div>
-                        <div style={{ flex: 2, padding: 8 }}>Transaction Id</div>
-                        <div style={{ flex: 2, padding: 8 }}>Cust ID</div>
-                        <div style={{ flex: 2, padding: 8 }}>Vehicle D...</div>
-                        <div style={{ flex: 2, padding: 8 }}>Error code</div>
-                      </div>
-                      {/* Table rows (static for now) */}
-                      {[1,2,3].map(i => (
-                        <div key={i} style={{ display: 'flex', fontSize: 15, borderBottom: i<3 ? '1px solid #f5f5f5' : 'none' }}>
-                          <div style={{ flex: 2, padding: 8 }}>{detailsModal.alert.lastOccurred || '15 June 2024 03:09:35 AM'}</div>
-                          <div style={{ flex: 2, padding: 8 }}>{detailsModal.alert.transaction || '19283'}</div>
-                          <div style={{ flex: 2, padding: 8, color: '#d72660', textDecoration: 'underline', cursor: 'pointer' }}>{detailsModal.alert.customerId || '8248829188'}</div>
-                          <div style={{ flex: 2, padding: 8 }}>{detailsModal.alert.vehicle || 'Tata Nexon'}</div>
-                          <div style={{ flex: 2, padding: 8 }}>
-                            {detailsModal.alert.errorCode || 'Preparing: 172628829'}
-                            <span
-                              style={{ color: '#d72660', textDecoration: 'underline', cursor: 'pointer', marginLeft: 8 }}
-                              onClick={() => handleViewLogs(mockOcppLogs)}
-                            >
-                              View Logs
+                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 8 }}>Alert Occurrences <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 12, padding: '2px 10px', fontWeight: 600, fontSize: 14, marginLeft: 8 }}>{generateAlertOccurrences().length}</span></div>
+                    
+                    <Collapse 
+                      ghost
+                      style={{ background: 'transparent' }}
+                      activeKey={expandedAccordionKey ? [expandedAccordionKey] : []}
+                      onChange={(keys) => setExpandedAccordionKey(keys.length > 0 ? keys[0] as string : null)}
+                      items={generateAlertOccurrences().map((occurrence, index) => ({
+                        key: index,
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <span style={{ fontWeight: 600, color: '#ff4d4f' }}>
+                              {occurrence.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                            <span style={{ color: '#666' }}>{occurrence.alertId}</span>
+                            <span style={{ 
+                              background: '#ff4d4f', 
+                              color: '#fff', 
+                              borderRadius: 4, 
+                              padding: '2px 8px', 
+                              fontSize: 12, 
+                              fontWeight: 600 
+                            }}>
+                              {occurrence.count} event{occurrence.count > 1 ? 's' : ''}
                             </span>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ),
+                        children: (
+                          <div style={{ 
+                            background: '#fff', 
+                            borderRadius: 6, 
+                            border: '1px solid #eee', 
+                            padding: 0,
+                            marginTop: 8
+                          }}>
+                            {/* Table header */}
+                            <div style={{ display: 'flex', fontWeight: 600, color: '#888', fontSize: 14, borderBottom: '1px solid #eee' }}>
+                              <div style={{ flex: 2, padding: 8 }}>Received on</div>
+                              <div style={{ flex: 2, padding: 8 }}>Transaction Id</div>
+                              <div style={{ flex: 2, padding: 8 }}>Cust ID</div>
+                              <div style={{ flex: 2, padding: 8 }}>Vehicle D...</div>
+                              <div style={{ flex: 2, padding: 8 }}>Error code</div>
+                            </div>
+                            {/* Table rows for this occurrence */}
+                            {Array.from({ length: occurrence.count }, (_, i) => (
+                              <div key={i} style={{ display: 'flex', fontSize: 15, borderBottom: i < occurrence.count - 1 ? '1px solid #f5f5f5' : 'none' }}>
+                                <div style={{ flex: 2, padding: 8 }}>
+                                  {new Date(occurrence.time.getTime() + i * 60000).toLocaleString('en-GB', { 
+                                    day: '2-digit', 
+                                    month: 'long', 
+                                    year: 'numeric', 
+                                    hour: '2-digit', 
+                                    minute: '2-digit', 
+                                    second: '2-digit', 
+                                    hour12: false 
+                                  })}
+                                </div>
+                                <div style={{ flex: 2, padding: 8 }}>{detailsModal.alert.transaction || '19283'}</div>
+                                <div style={{ flex: 2, padding: 8, color: '#d72660', textDecoration: 'underline', cursor: 'pointer' }}>
+                                  {detailsModal.alert.customerId || '8248829188'}
+                                </div>
+                                <div style={{ flex: 2, padding: 8 }}>{detailsModal.alert.vehicle || 'Tata Nexon'}</div>
+                                <div style={{ flex: 2, padding: 8 }}>
+                                  {detailsModal.alert.errorCode || 'Preparing: 172628829'}
+                                  <span
+                                    style={{ color: '#d72660', textDecoration: 'underline', cursor: 'pointer', marginLeft: 8 }}
+                                    onClick={() => handleViewLogs(mockOcppLogs)}
+                                  >
+                                    View Logs
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )
+                      }))}
+                    />
                   </div>
-                  {/* Availability Bar (reuse previous code) */}
+                  {/* Availability Bar with Alert Occurrences */}
                   <div style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
-                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 8 }}>Availability</div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                      <div style={{ fontWeight: 600, fontSize: 16 }}>Availability</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <WarningOutlined 
+                          style={{ 
+                            fontSize: 18, 
+                            color: blinkState ? '#ff4d4f' : '#faad14',
+                            transition: 'color 0.5s ease'
+                          }} 
+                        />
+                        <span style={{ fontSize: 14, color: '#666' }}>
+                          {generateAlertOccurrences().length} Alert Occurrences
+                        </span>
+                      </div>
+                    </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8 }}>
                       {Object.entries(AVAILABILITY_COLORS).map(([label, color]) => (
                         <span key={label} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13 }}>
@@ -1309,28 +1462,73 @@ function AlertsPage() {
                           }} />
                         )
                       })}
-                      {/* Now marker */}
-                      {(() => {
-                        const now = new Date()
-                        const mins = now.getHours() * 60 + now.getMinutes()
-                        const leftPct = (mins / 1440) * 100
+                      
+                      {/* Alert Occurrence Lines */}
+                      {detailsModal.alert && generateAlertOccurrences().map((occurrence, index) => {
+                        const leftPct = (occurrence.minutesFromStart / 1440) * 100
                         return (
-                          <div style={{
+                          <div key={index} style={{
                             position: 'absolute',
-                            left: `calc(${leftPct}% - 1px)`,
+                            left: `calc(${leftPct}% - 2px)`,
                             top: 0,
-                            width: 2,
+                            width: 4,
                             height: '100%',
-                            background: '#d72660',
-                            zIndex: 2,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                          }}>
-                            <div style={{ width: 16, height: 16, background: '#d72660', borderRadius: '50%', marginTop: -8, marginBottom: 2, border: '2px solid #fff', boxShadow: '0 0 4px #d72660' }} />
+                            background: '#ff4d4f',
+                            zIndex: 3,
+                            cursor: 'pointer',
+                            boxShadow: '0 0 8px #ff4d4f',
+                            borderRadius: '2px'
+                          }}
+                          onClick={() => handleGraphAlertClick(index)}
+                          >
+                            {/* Numeric indicator on the graph */}
+                            <div style={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              width: '20px',
+                              height: '20px',
+                              background: '#ff4d4f',
+                              borderRadius: '50%',
+                              border: '2px solid #fff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '10px',
+                              fontWeight: 'bold',
+                              color: '#fff',
+                              boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
+                              zIndex: 4
+                            }}>
+                              {occurrence.count}
+                            </div>
+                            
+                            <Tooltip title={`${occurrence.count} alerts at ${occurrence.time.toLocaleTimeString()} - ${occurrence.severity} severity`}>
+                              <div style={{
+                                position: 'absolute',
+                                top: '100%',
+                                left: '50%',
+                                transform: 'translateX(-50%)',
+                                fontSize: '11px',
+                                color: '#ff4d4f',
+                                fontWeight: 'bold',
+                                whiteSpace: 'nowrap',
+                                marginTop: '4px',
+                                textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                                backgroundColor: 'rgba(255,255,255,0.9)',
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                border: '1px solid #ff4d4f'
+                              }}>
+                                {occurrence.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ({occurrence.count})
+                              </div>
+                            </Tooltip>
                           </div>
                         )
-                      })()}
+                      })}
+                      
+
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#888', marginTop: 2 }}>
                       <span>00:00</span>
@@ -1355,63 +1553,18 @@ function AlertsPage() {
                       {detailsModal.alert.suggestedAction || 'Check network connectivity & web-socket connection from the charger. Possibly an issue on the GSM/Ethernet/WiFi module in the charger if its not a network issue.'}
                     </div>
                   </div>
-                  {/* Set Configuration Section: branch by type */}
-                  <div style={{ padding: '16px 0 24px 0', width: '100%' }}>
-                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 12 }}>Set Configuration</div>
-                    {detailsModal.alert.type === 'Logged Fault' ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 16 }}>
-                        <span style={{ fontWeight: 700, minWidth: 140 }}>Alert Criticality</span>
-                        <AntdSelect
-                          value={detailsModal.alert.criticality || detailsModal.alert.priority || ''}
-                          style={{ width: 120, border: '1.5px solid #d72660', color: '#d72660', fontWeight: 600, borderRadius: 8, background: '#fff' }}
-                          dropdownStyle={{ color: '#d72660' }}
-                          options={['High', 'Medium', 'Low'].map(l => ({ value: l, label: l }))}
-                          placeholder="Select"
-                          className="red-criticality-select"
-                        />
-                        <span style={{ fontWeight: 700, minWidth: 140 }}>Time Interval (min)</span>
-                        <AntdInput
-                          type="number"
-                          min={1}
-                          value={detailsModal.alert.interval || ''}
-                          style={{ width: 100, fontWeight: 600, border: '1.5px solid #d72660', borderRadius: 8, background: '#fff', color: '#222', padding: '4px 12px' }}
-                        />
-                        <span style={{ fontWeight: 700, minWidth: 100 }}>Frequency</span>
-                        <AntdInput
-                          type="number"
-                          min={1}
-                          value={detailsModal.alert.frequency || ''}
-                          style={{ width: 100, fontWeight: 600, border: '1.5px solid #d72660', borderRadius: 8, background: '#fff', color: '#222', padding: '4px 12px' }}
-                        />
-                        <Button
-                          style={{ ...secondaryButtonStyle, marginLeft: 8 }}
-                        >
-                          Upgrade Derived
-                        </Button>
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
-                        <span style={{ minWidth: 120 }}>Time Interval (min)</span>
-                        <AntdInput
-                          type="number"
-                          min={1}
-                          value={detailsModal.alert.interval || ''}
-                          style={{ width: 80, border: '1.5px solid #d72660', borderRadius: 8, background: '#fff', color: '#222', padding: '4px 12px', fontWeight: 600 }}
-                        />
-                        <span style={{ minWidth: 80 }}>Frequency</span>
-                        <AntdInput
-                          type="number"
-                          min={1}
-                          value={detailsModal.alert.frequency || ''}
-                          style={{ width: 80, border: '1.5px solid #d72660', borderRadius: 8, background: '#fff', color: '#222', padding: '4px 12px', fontWeight: 600 }}
-                        />
-                      </div>
-                    )}
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                      <Button>Snooze</Button>
-                      <Button type="primary" size="large" style={primaryButtonStyle}>View work-pack</Button>
-                    </div>
+                  {/* Create Work Button */}
+                  <div style={{ padding: '24px 0', width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
+                    <Button 
+                      type="primary" 
+                      size="large" 
+                      style={primaryButtonStyle}
+                      onClick={() => createWorkForAlert(detailsModal.alert)}
+                    >
+                      Create Work
+                    </Button>
                   </div>
+
                 </div>
               )}
             </Modal>
@@ -1431,7 +1584,7 @@ function AlertsPage() {
         <Table
           columns={ocppLogsColumns}
           dataSource={ocppLogsModal.logs}
-          pagination={false}
+          pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
           rowKey="id"
           style={{ marginTop: 16 }}
           scroll={{ x: 'max-content' }}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Card, Breadcrumb, Button, Table, Select, message } from 'antd'
+import { Card, Breadcrumb, Button, Table, Select, message, Typography } from 'antd'
 import { DownOutlined } from '@ant-design/icons';
 import type { SortOrder } from 'antd/es/table/interface'
 import { HomeOutlined } from '@ant-design/icons'
@@ -120,6 +120,13 @@ function OcppAlertsPage() {
     message.success('Alert criticality updated successfully.')
   }
 
+  function handleConnectorClick(cpid: string, connectorId: number) {
+    // Navigate to connector details or open a modal
+    message.info(`Opening connector details for ${cpid}_${connectorId}`)
+    // You can implement navigation to a connector details page here
+    // navigate(`/connector/${cpid}_${connectorId}`)
+  }
+
   const ocppColumns = [
     {
       title: 'Station',
@@ -127,10 +134,16 @@ function OcppAlertsPage() {
       key: 'station',
       render: (station: any) => (
         <div>
-          <div style={{ fontWeight: 600 }}>{station.name}</div>
-          <div style={{ fontSize: 13, color: '#888' }}>{station.oem}</div>
-          <div style={{ fontSize: 13, color: '#888' }}>{station.model}</div>
-          <div style={{ fontSize: 13, color: '#888' }}>CPID: {station.cpid}.{station.connectorId}</div>
+          <div>{station.name}</div>
+          <div style={{ fontSize: 13, color: '#888', fontWeight: 600 }}>{station.oem} {station.model}</div>
+          <div style={{ fontSize: 13, color: '#888' }}>
+            <Typography.Link 
+              style={{ fontSize: 'inherit', padding: 0, height: 'auto' }}
+              onClick={() => handleConnectorClick(station.cpid, station.connectorId)}
+            >
+              CPID: {station.cpid}_{station.connectorId}
+            </Typography.Link>
+          </div>
         </div>
       ),
       width: 200,
@@ -197,7 +210,7 @@ function OcppAlertsPage() {
       <div className="page-content">
         <Card className="alerts-table-card">
           <div style={{ overflowX: 'auto' }}>
-            <Table columns={ocppColumns} dataSource={ocppAlerts} pagination={false} scroll={{ x: 'max-content' }} />
+            <Table columns={ocppColumns} dataSource={ocppAlerts} pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }} scroll={{ x: 'max-content' }} />
           </div>
         </Card>
       </div>
