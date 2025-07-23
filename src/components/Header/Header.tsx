@@ -1,6 +1,5 @@
 import React from 'react';
 import { Layout, Avatar, Space, Badge, Typography } from 'antd';
-import { BellFilled } from '@ant-design/icons';
 import { faBell } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logo from '../../assets/logo.svg';
