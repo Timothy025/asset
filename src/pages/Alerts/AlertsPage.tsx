@@ -1130,7 +1130,12 @@ function AlertsPage() {
                       <Table
                         columns={columns}
                         dataSource={filteredAlerts}
-                        pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+                        pagination={{ 
+                          pageSize: 10, 
+                          showSizeChanger: true, 
+                          showQuickJumper: true,
+                          style: { padding: '16px 24px 16px 0' }
+                        }}
                         rowSelection={rowSelection}
                         scroll={{ x: 'max-content' }}
                         style={{ borderRadius: 4, overflow: 'hidden' }}
@@ -1157,7 +1162,19 @@ function AlertsPage() {
                       <Button disabled={!canCreateBulkWork()} onClick={bulkCreateWork}>Create Work</Button>
                     </div>
                     {filteredAlerts.length > 0 ? (
-                      <Table columns={columns} dataSource={filteredAlerts} pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }} rowSelection={rowSelection} scroll={{ x: 'max-content' }} style={{ borderRadius: 4, overflow: 'hidden' }} />
+                      <Table 
+                        columns={columns} 
+                        dataSource={filteredAlerts} 
+                        pagination={{ 
+                          pageSize: 10, 
+                          showSizeChanger: true, 
+                          showQuickJumper: true,
+                          style: { padding: '16px 24px 16px 0' }
+                        }} 
+                        rowSelection={rowSelection} 
+                        scroll={{ x: 'max-content' }} 
+                        style={{ borderRadius: 4, overflow: 'hidden' }} 
+                      />
                     ) : (
                       <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
                         No matching records found
@@ -1171,7 +1188,19 @@ function AlertsPage() {
                 children: (
                   <div style={{ overflowX: 'auto' }}>
                     {filteredAlerts.length > 0 ? (
-                      <Table columns={columns} dataSource={filteredAlerts} pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }} rowSelection={rowSelection} scroll={{ x: 'max-content' }} style={{ borderRadius: 4, overflow: 'hidden' }} />
+                      <Table 
+                        columns={columns} 
+                        dataSource={filteredAlerts} 
+                        pagination={{ 
+                          pageSize: 10, 
+                          showSizeChanger: true, 
+                          showQuickJumper: true,
+                          style: { padding: '16px 24px 16px 0' }
+                        }} 
+                        rowSelection={rowSelection} 
+                        scroll={{ x: 'max-content' }} 
+                        style={{ borderRadius: 4, overflow: 'hidden' }} 
+                      />
                     ) : (
                       <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
                         No matching records found
@@ -1585,7 +1614,12 @@ function AlertsPage() {
         <Table
           columns={ocppLogsColumns}
           dataSource={ocppLogsModal.logs}
-          pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+          pagination={{ 
+            pageSize: 10, 
+            showSizeChanger: true, 
+            showQuickJumper: true,
+            style: { padding: '16px 24px 16px 0' }
+          }}
           rowKey="id"
           style={{ marginTop: 16 }}
           scroll={{ x: 'max-content' }}

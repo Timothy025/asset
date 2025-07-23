@@ -378,7 +378,12 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
             <Table
               dataSource={selectedCell.chargers}
               columns={chargerColumns}
-              pagination={{ pageSize: 5, showSizeChanger: true, showQuickJumper: true }}
+              pagination={{ 
+              pageSize: 5, 
+              showSizeChanger: true, 
+              showQuickJumper: true,
+              style: { padding: '16px 24px 16px 0' }
+            }}
               size="small"
               rowKey="cpid"
             />

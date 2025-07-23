@@ -210,7 +210,17 @@ function OcppAlertsPage() {
       <div className="page-content">
         <Card className="alerts-table-card">
           <div style={{ overflowX: 'auto' }}>
-            <Table columns={ocppColumns} dataSource={ocppAlerts} pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }} scroll={{ x: 'max-content' }} />
+            <Table 
+          columns={ocppColumns} 
+          dataSource={ocppAlerts} 
+          pagination={{ 
+            pageSize: 10, 
+            showSizeChanger: true, 
+            showQuickJumper: true,
+            style: { padding: '16px 24px 16px 0' }
+          }} 
+          scroll={{ x: 'max-content' }} 
+        />
           </div>
         </Card>
       </div>
