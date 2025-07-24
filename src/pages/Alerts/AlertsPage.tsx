@@ -814,7 +814,7 @@ function AlertsPage() {
             <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 600 }}>{charger.make} {charger.model}</div>
             <div className="text-xs text-gray-400">
               <Typography.Link 
-                style={{ fontSize: 'inherit', padding: 0, height: 'auto' }}
+                style={{ fontSize: 'inherit', padding: 0, height: 'auto', color: '#E23151' }}
                 onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
               >
                 CPID: {charger.cpid}_{charger.connectorId}
@@ -942,18 +942,18 @@ function AlertsPage() {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, minWidth: 140 }}>
           {activeTab === 'active' && <>
                                     <Button style={{ ...secondaryButtonStyle, width: 120 }} onClick={e => { e.stopPropagation(); promoteAlert(record.key) }}>Create Work</Button>
-            <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); snoozeAlert(record.key) }}>Snooze</Button>
+            <Button type="link" style={{ color: '#E23151', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); snoozeAlert(record.key) }}>Snooze</Button>
             {(record.type === 'Logged Fault' || record.type === 'Derived Fault') && (
-              <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); openConfigModal(record) }}>
+              <Button type="link" style={{ color: '#E23151', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); openConfigModal(record) }}>
                 {hasConfiguration(record) ? 'Edit Configuration' : 'Set Configuration'}
               </Button>
             )}
           </>}
           {activeTab === 'snoozed' && <>
-            <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); handleMakeActive(record.key) }}>Make Active</Button>
+            <Button type="link" style={{ color: '#E23151', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); handleMakeActive(record.key) }}>Make Active</Button>
           </>}
           {activeTab === 'promoted' && <>
-            <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); openConfigModal(record) }}>
+            <Button type="link" style={{ color: '#E23151', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); openConfigModal(record) }}>
               Edit Configuration
             </Button>
             <Button style={{ ...secondaryButtonStyle, width: 120 }} onClick={e => { e.stopPropagation(); viewWork(record.key) }}>
