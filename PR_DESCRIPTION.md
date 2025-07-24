@@ -15,7 +15,12 @@ This PR addresses layout improvements and functionality enhancements for the ale
 - **✅ Improved UX** - primary action is now prominently placed
 - **✅ Cleaner filters section** without download button clutter
 
-### **3. Layout Structure Improvements**
+### **3. Alert ID Sorting Enhancement**
+- **✅ Added sort functionality for Alert ID column** - users can now sort by alert ID in ascending or descending order
+- **✅ Improved data organization** - easier to find specific alerts by ID
+- **✅ Consistent with existing Received On column sorting**
+
+### **4. Layout Structure Improvements**
 ```
 Page Header (Alerts title)
 ↓
@@ -32,6 +37,7 @@ Alerts Table Card
 ## 🎨 **Benefits**
 - **Better Accessibility**: Download button prominently placed at top
 - **Improved Organization**: Filters logically grouped with table content
+- **Enhanced Data Sorting**: Alert ID column now supports sorting for better data organization
 - **Cleaner Design**: Reduced clutter and better visual hierarchy
 - **Enhanced UX**: Follows common UI patterns for primary actions
 
@@ -52,6 +58,6 @@ Alerts Table Card
 - Maintains consistency with design system
 
 ## 📊 **Files Changed**
-- `src/pages/Alerts/AlertsPage.tsx` - Layout improvements and button repositioning
+- `src/pages/Alerts/AlertsPage.tsx` - Layout improvements, button repositioning, and Alert ID sorting functionality
 
 ## 🚀 **Ready for review and merge** 
