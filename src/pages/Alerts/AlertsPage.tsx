@@ -806,7 +806,15 @@ function AlertsPage() {
         </Tooltip>
       ),
     },
-    { title: 'Alert ID', dataIndex: 'alertId', key: 'alertId', width: 100, ellipsis: true },
+    { 
+      title: 'Alert ID', 
+      dataIndex: 'alertId', 
+      key: 'alertId', 
+      width: 100, 
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.alertId.localeCompare(b.alertId),
+      sortDirections: ['ascend', 'descend'] as SortOrder[]
+    },
     {
       title: 'Received On',
       dataIndex: 'received',
