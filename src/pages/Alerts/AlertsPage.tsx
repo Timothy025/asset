@@ -1060,6 +1060,12 @@ function AlertsPage() {
         <h1>Alerts</h1>
       </div>
       
+      {/* Download Alert Report Button - Top of Page */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+        <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />} onClick={openDownloadModal}>
+          Download Alert report
+        </Button>
+      </div>
 
       <div className="page-content">
         {/* Priority Cards - Always Visible */}
@@ -1180,7 +1186,6 @@ function AlertsPage() {
                 </Space>
                 <Space size="middle">
                   <Button onClick={() => navigate('/alerts/ocpp')}>View OCPP Alerts</Button>
-                  <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />} onClick={openDownloadModal}>Download Alert report</Button>
                 </Space>
               </div>
             </div>
