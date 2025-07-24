@@ -1,15 +1,15 @@
 #!/bin/bash
 
 # PR Title
-PR_TITLE="fix: improve alerts module layout and functionality"
+PR_TITLE="feat: comprehensive alerts module improvements - layout, sorting, filtering, and styling"
 
 # PR Body
-PR_BODY="## 🎯 Alerts Module Layout Improvements
+PR_BODY="## 🎯 **Comprehensive Alerts Module Improvements**
 
-### 📋 Summary
-This PR addresses layout improvements and functionality enhancements for the alerts module, focusing on better user experience and cleaner design.
+### 📋 **Summary**
+This PR delivers a comprehensive set of improvements to the alerts module, focusing on enhanced user experience, better data organization, improved filtering capabilities, and consistent visual design.
 
-### 🔧 Changes Made
+### 🔧 **Changes Made**
 
 #### 1. Filters Repositioning
 - ✅ Moved filters back to original position inside the alerts table card
@@ -21,7 +21,24 @@ This PR addresses layout improvements and functionality enhancements for the ale
 - ✅ Improved UX - primary action is now prominently placed
 - ✅ Cleaner filters section without download button clutter
 
-#### 3. Layout Structure Improvements
+#### 3. Alert ID Sorting Enhancement
+- ✅ Added sort functionality for Alert ID column - users can now sort by alert ID in ascending or descending order
+- ✅ Improved data organization - easier to find specific alerts by ID
+- ✅ Consistent with existing Received On column sorting
+
+#### 4. Custom Date Range Filter
+- ✅ Added custom date range picker - when \"Custom Range\" is selected, shows a date range picker
+- ✅ Dynamic filter switching - seamlessly switches between dropdown and range picker
+- ✅ User-friendly navigation - includes \"Back\" button to return to dropdown options
+- ✅ Proper date formatting - uses YYYY-MM-DD format for consistency
+
+#### 5. Hyperlink Color Standardization
+- ✅ Updated all hyperlink text to primary color (#E23151) - consistent branding across the interface
+- ✅ Typography.Link components - CPID links in charger details column
+- ✅ Button link components - Snooze, Configuration, Make Active, and Edit Configuration buttons
+- ✅ Improved visual hierarchy - clear distinction for interactive elements
+
+#### 6. Layout Structure Improvements
 - Page Header (Alerts title)
 - Download Alert Report Button (Top Right)
 - Priority Cards (High, Medium, Low)
@@ -30,32 +47,47 @@ This PR addresses layout improvements and functionality enhancements for the ale
   - Tabs (Active, Snoozed, Promoted)
   - Table Content
 
-### 🎨 Benefits
-- Better Accessibility: Download button prominently placed at top
-- Improved Organization: Filters logically grouped with table content
-- Cleaner Design: Reduced clutter and better visual hierarchy
-- Enhanced UX: Follows common UI patterns for primary actions
+### 🎨 **Benefits**
+- **Better Accessibility**: Download button prominently placed at top
+- **Improved Organization**: Filters logically grouped with table content
+- **Enhanced Data Sorting**: Alert ID column now supports sorting for better data organization
+- **Advanced Date Filtering**: Custom date range picker for precise date selection
+- **Consistent Branding**: All hyperlinks use primary color for unified appearance
+- **Cleaner Design**: Reduced clutter and better visual hierarchy
+- **Enhanced UX**: Follows common UI patterns for primary actions
 
-### 🚀 Technical Details
+### 🚀 **Technical Details**
 - All existing functionality preserved
 - Maintains responsive design principles
 - Follows established coding patterns
 - No breaking changes introduced
+- Full TypeScript support with proper typing
 
-### 📝 Testing
+### 📝 **Testing**
 - ✅ All filter functionality working correctly
 - ✅ Download modal functionality preserved
+- ✅ Alert ID sorting working properly
+- ✅ Custom date range picker functioning correctly
+- ✅ Hyperlink colors displaying correctly
 - ✅ Responsive design maintained
 - ✅ No console errors or warnings
 
-### 🔗 Related Issues
+### 🔗 **Related Issues**
 - Addresses layout improvements for better user experience
 - Maintains consistency with design system
+- Improves data organization and filtering capabilities
 
-### 📊 Files Changed
-- src/pages/Alerts/AlertsPage.tsx - Layout improvements and button repositioning
+### 📊 **Files Changed**
+- src/pages/Alerts/AlertsPage.tsx - Layout improvements, button repositioning, Alert ID sorting functionality, custom date range picker, and hyperlink color standardization
 
-🚀 Ready for review and merge"
+### 🎯 **Key Features Added**
+1. **Smart Filter Positioning**: Filters now logically grouped with table content
+2. **Enhanced Data Sorting**: Alert ID column supports ascending/descending sorting
+3. **Advanced Date Filtering**: Custom date range picker with dynamic switching
+4. **Consistent Visual Design**: All hyperlinks use primary brand color
+5. **Improved Accessibility**: Download button prominently positioned
+
+🚀 **Ready for review and merge**"
 
 # Create PR using GitHub CLI
 echo "Creating Pull Request..."

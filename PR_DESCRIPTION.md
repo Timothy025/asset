@@ -26,7 +26,13 @@ This PR addresses layout improvements and functionality enhancements for the ale
 - **✅ User-friendly navigation** - includes "Back" button to return to dropdown options
 - **✅ Proper date formatting** - uses YYYY-MM-DD format for consistency
 
-### **5. Layout Structure Improvements**
+### **5. Hyperlink Color Standardization**
+- **✅ Updated all hyperlink text to primary color (#E23151)** - consistent branding across the interface
+- **✅ Typography.Link components** - CPID links in charger details column
+- **✅ Button link components** - Snooze, Configuration, Make Active, and Edit Configuration buttons
+- **✅ Improved visual hierarchy** - clear distinction for interactive elements
+
+### **6. Layout Structure Improvements**
 ```
 Page Header (Alerts title)
 ↓
@@ -45,6 +51,7 @@ Alerts Table Card
 - **Improved Organization**: Filters logically grouped with table content
 - **Enhanced Data Sorting**: Alert ID column now supports sorting for better data organization
 - **Advanced Date Filtering**: Custom date range picker for precise date selection
+- **Consistent Branding**: All hyperlinks use primary color for unified appearance
 - **Cleaner Design**: Reduced clutter and better visual hierarchy
 - **Enhanced UX**: Follows common UI patterns for primary actions
 
@@ -65,6 +72,6 @@ Alerts Table Card
 - Maintains consistency with design system
 
 ## 📊 **Files Changed**
-- `src/pages/Alerts/AlertsPage.tsx` - Layout improvements, button repositioning, Alert ID sorting functionality, and custom date range picker
+- `src/pages/Alerts/AlertsPage.tsx` - Layout improvements, button repositioning, Alert ID sorting functionality, custom date range picker, and hyperlink color standardization
 
 ## 🚀 **Ready for review and merge** 
