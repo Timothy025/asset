@@ -39,14 +39,9 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
     const subheaderRef = useRef<HTMLDivElement>(null);
     const [subheaderWidth, setSubheaderWidth] = useState<number | undefined>(undefined);
     // Use the overall timeline range passed from parent
-    const { minDate, maxDate } = overallTimelineRange;
+    // const { minDate, maxDate } = overallTimelineRange;
 
-    const timelineStart: Date | null = minDate;
-    const timelineEnd: Date | null = maxDate;
-    const totalDays = timelineStart && timelineEnd ? Math.max(1, Math.ceil((+timelineEnd - +timelineStart) / (1000 * 60 * 60 * 24)) + 1) : 1;
-    const totalMonths = (timelineStart && timelineEnd)
-        ? Math.max(1, ((timelineEnd as Date).getFullYear() - (timelineStart as Date).getFullYear()) * 12 + ((timelineEnd as Date).getMonth() - (timelineStart as Date).getMonth()) + 1)
-        : 1;
+
 
     const getBarStyle = (start: string, end: string, mode: 'day' | 'month') => {
         if (!overallTimelineRange.minDate || !overallTimelineRange.maxDate) return { left: '0%', width: '0%' };

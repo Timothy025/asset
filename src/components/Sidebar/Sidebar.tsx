@@ -14,7 +14,7 @@ import {
     faSignOutAlt,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 const { Sider } = Layout;
 

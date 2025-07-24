@@ -15,7 +15,6 @@ const { RangePicker } = DatePicker
 
 function AlertsPage() {
   const navigate = useNavigate()
-  const [viewMode, setViewMode] = useState<'dashboard' | 'alerts'>('alerts')
   const [activeTab, setActiveTab] = useState('active')
   const [priorityFilter, setPriorityFilter] = useState<'high' | 'medium' | 'low' | null>(null)
   const [statusFilter, setStatusFilter] = useState<'active' | 'snoozed' | 'promoted' | null>(null)
@@ -80,23 +79,9 @@ function AlertsPage() {
     errors: {},
   })
 
-  function handleCriticalityChange(key: string, value: string) {
-    setOcppAlerts(prev => prev.map(alert => alert.key === key ? { ...alert, criticality: value } : alert))
-    message.success('Alert criticality updated successfully.')
-  }
 
-  function handleHeatmapNavigation(filters: {
-    cpids: string[]
-    priority: 'high' | 'medium' | 'low'
-    hierarchy?: string
-  }) {
-    setHeatmapFilters(filters)
-    setViewMode('alerts')
-    setPriorityFilter(filters.priority)
-    // Apply CPID filter to alerts table
-    // This would be implemented based on your alert data structure
-    message.success(`Navigated to alerts with ${filters.cpids.length} charger(s) and ${filters.priority} priority`)
-  }
+
+
 
   // Core alert state management
   const [alerts, setAlerts] = useState([
@@ -353,13 +338,6 @@ function AlertsPage() {
     ]
   }, [alerts])
 
-  // Handle priority card segment clicks
-  function handleSegmentClick(priority: 'high' | 'medium' | 'low', status: 'active' | 'snoozed' | 'promoted') {
-    setPriorityFilter(priority)
-    setStatusFilter(status)
-    setActiveTab(status)
-    setViewMode('alerts') // Auto-switch to alerts view for drill-down
-  }
 
   // Clear filters
   function clearFilters() {
@@ -606,10 +584,7 @@ function AlertsPage() {
     setSelectedRowKeys([])
     message.success('Work created successfully for selected alerts.')
   }
-  function makeActiveAlert(key: string) {
-    setAlerts(prev => prev.map(a => a.key === key ? { ...a, state: 'active' } : a))
-    message.success('Alert activated successfully')
-  }
+
   function handleMakeActive(key: string) {
     setMakeActiveModal({ open: true, key })
   }
@@ -964,74 +939,7 @@ function AlertsPage() {
     },
   ]
 
-  const ocppColumns = [
-    {
-      title: 'Station',
-      dataIndex: 'station',
-      key: 'station',
-      render: (station: any) => (
-        <div>
-          <div>{station.name}</div>
-          <div style={{ fontSize: 13, color: '#888', fontWeight: 600 }}>{station.oem} {station.model}</div>
-          <div style={{ fontSize: 13, color: '#888' }}>
-            <Typography.Link 
-              style={{ fontSize: 'inherit', padding: 0, height: 'auto' }}
-              onClick={() => handleConnectorClick(station.cpid, station.connectorId)}
-            >
-              CPID: {station.cpid}_{station.connectorId}
-            </Typography.Link>
-          </div>
-        </div>
-      ),
-      width: 200,
-      ellipsis: true,
-    },
-    { title: 'Alert ID', dataIndex: 'alertId', key: 'alertId', width: 100, ellipsis: true },
-    {
-      title: 'Received On',
-      dataIndex: 'receivedOn',
-      key: 'receivedOn',
-      width: 180,
-      ellipsis: true,
-      sorter: (a: any, b: any) => new Date(b.receivedOn).getTime() - new Date(a.receivedOn).getTime(),
-      defaultSortOrder: 'descend' as SortOrder,
-      render: (val: string) => {
-        const d = new Date(val)
-        return d.toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
-      },
-    },
-    { title: 'Alert Title', dataIndex: 'alertTitle', key: 'alertTitle', width: 160, ellipsis: true },
-    {
-      title: 'Criticality',
-      dataIndex: 'criticality',
-      key: 'criticality',
-      width: 120,
-      render: (val: string, record: any) => (
-        <Select
-          value={val}
-          style={{ width: 100 }}
-          onChange={v => handleCriticalityChange(record.key, v)}
-          options={['High', 'Medium', 'Low'].map(l => ({ value: l, label: l }))}
-        />
-      ),
-    },
-    {
-      title: 'Transaction ID',
-      dataIndex: 'tids',
-      key: 'tids',
-      width: 160,
-      ellipsis: true,
-      render: (tids: string[]) => tids && tids.length ? tids.join(', ') : <span>-</span>,
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      width: 120,
-      render: (_: any, record: any) => record.hasWork
-        ? <Button type="link" style={{ color: '#1677ff', padding: 0 }}>View Work</Button>
-        : <Button style={{ width: 100 }}>Create Work</Button>,
-    },
-  ]
+
 
   const rowSelection = activeTab === 'active' ? {
     selectedRowKeys,
