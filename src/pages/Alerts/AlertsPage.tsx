@@ -398,6 +398,24 @@ function AlertsPage() {
   const [hierarchyFilter, setHierarchyFilter] = useState<string[]>([])
   const [typeFilter, setTypeFilter] = useState<string | null>(null)
   const [dateFilterDropdown, setDateFilterDropdown] = useState<string>('Today')
+  const [customDateRange, setCustomDateRange] = useState<[string, string] | null>(null)
+
+  // Handle date filter change
+  function handleDateFilterChange(value: string) {
+    setDateFilterDropdown(value)
+    if (value !== 'Custom Range') {
+      setCustomDateRange(null)
+    }
+  }
+
+  // Handle custom date range change
+  function handleCustomDateRangeChange(dates: any) {
+    if (dates && dates.length === 2) {
+      setCustomDateRange([dates[0].format('YYYY-MM-DD'), dates[1].format('YYYY-MM-DD')])
+    } else {
+      setCustomDateRange(null)
+    }
+  }
 
 
   // Hierarchy tree data
@@ -1176,21 +1194,39 @@ function AlertsPage() {
                       { value: 'Rule-Based Derived Fault', label: 'Rule-Based Derived Fault' },
                     ]}
                   />
-                  <Select
-                    placeholder="Date"
-                    style={{ width: 140 }}
-                    value={dateFilterDropdown}
-                    onChange={setDateFilterDropdown}
-                    suffixIcon={<DownOutlined />}
-                    options={[
-                      { value: 'Today', label: 'Today' },
-                      { value: 'This Week', label: 'This Week' },
-                      { value: 'This Month', label: 'This Month' },
-                      { value: 'Last 30 days', label: 'Last 30 days' },
-                      { value: 'Last 90 days', label: 'Last 90 days' },
-                      { value: 'Custom Range', label: 'Custom Range' },
-                    ]}
-                  />
+                  {dateFilterDropdown === 'Custom Range' ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <RangePicker
+                        style={{ width: 240 }}
+                        placeholder={['Start Date', 'End Date']}
+                        onChange={handleCustomDateRangeChange}
+                        format="YYYY-MM-DD"
+                      />
+                      <Button 
+                        size="small" 
+                        onClick={() => handleDateFilterChange('Today')}
+                        style={{ padding: '4px 8px' }}
+                      >
+                        Back
+                      </Button>
+                    </div>
+                  ) : (
+                    <Select
+                      placeholder="Date"
+                      style={{ width: 140 }}
+                      value={dateFilterDropdown}
+                      onChange={handleDateFilterChange}
+                      suffixIcon={<DownOutlined />}
+                      options={[
+                        { value: 'Today', label: 'Today' },
+                        { value: 'This Week', label: 'This Week' },
+                        { value: 'This Month', label: 'This Month' },
+                        { value: 'Last 30 days', label: 'Last 30 days' },
+                        { value: 'Last 90 days', label: 'Last 90 days' },
+                        { value: 'Custom Range', label: 'Custom Range' },
+                      ]}
+                    />
+                  )}
                 </Space>
                 <Space size="middle">
                   <Button onClick={() => navigate('/alerts/ocpp')}>View OCPP Alerts</Button>
