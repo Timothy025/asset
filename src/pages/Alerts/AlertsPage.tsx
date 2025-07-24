@@ -1060,89 +1060,7 @@ function AlertsPage() {
         <h1>Alerts</h1>
       </div>
       
-      {/* Filters Section - Moved from table header */}
-      <div style={{ marginBottom: 24, padding: '16px 0' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-          <Space size="middle" wrap>
-            <Input prefix={<SearchOutlined />} placeholder="Search alerts" style={{ width: 200 }} />
-            <Select
-              placeholder="Hierarchy"
-              style={{ width: 200 }}
-              value={hierarchyFilter}
-              onChange={(values) => setHierarchyFilter(values || [])}
-              allowClear
-              mode="multiple"
-              maxTagCount="responsive"
-              suffixIcon={<DownOutlined />}
-              dropdownRender={(menu) => (
-                <div style={{ padding: '8px' }}>
-                  <Tree
-                    treeData={hierarchyTreeData}
-                    checkable
-                    checkedKeys={hierarchyFilter}
-                    onCheck={(checkedKeys) => setHierarchyFilter(checkedKeys as string[])}
-                    defaultExpandAll={false}
-                    style={{ 
-                      maxHeight: 300,
-                      overflow: 'auto',
-                      fontSize: '14px'
-                    }}
-                  />
-                </div>
-              )}
-              dropdownStyle={{ 
-                maxHeight: 350,
-                overflow: 'hidden'
-              }}
-            />
-            <Select
-              placeholder="Priority"
-              style={{ width: 120 }}
-              value={priorityFilter}
-              onChange={setPriorityFilter}
-              allowClear
-              suffixIcon={<DownOutlined />}
-              options={[
-                { value: 'high', label: 'High' },
-                { value: 'medium', label: 'Medium' },
-                { value: 'low', label: 'Low' },
-              ]}
-            />
-            <Select
-              placeholder="Type"
-              style={{ width: 140 }}
-              value={typeFilter}
-              onChange={setTypeFilter}
-              allowClear
-              suffixIcon={<DownOutlined />}
-              options={[
-                { value: 'Logged Fault', label: 'Logged Fault' },
-                { value: 'Derived Fault', label: 'Derived Fault' },
-                { value: 'Rule-Based Derived Fault', label: 'Rule-Based Derived Fault' },
-              ]}
-            />
-            <Select
-              placeholder="Date"
-              style={{ width: 140 }}
-              value={dateFilterDropdown}
-              onChange={setDateFilterDropdown}
-              suffixIcon={<DownOutlined />}
-              options={[
-                { value: 'Today', label: 'Today' },
-                { value: 'This Week', label: 'This Week' },
-                { value: 'This Month', label: 'This Month' },
-                { value: 'Last 30 days', label: 'Last 30 days' },
-                { value: 'Last 90 days', label: 'Last 90 days' },
-                { value: 'Custom Range', label: 'Custom Range' },
-              ]}
-            />
-          </Space>
-          <Space size="middle">
-            <Button onClick={() => navigate('/alerts/ocpp')}>View OCPP Alerts</Button>
-            <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />} onClick={openDownloadModal}>Download Alert report</Button>
-          </Space>
-        </div>
-      </div>
+
       <div className="page-content">
         {/* Priority Cards - Always Visible */}
         <Row gutter={[24, 24]} style={{ marginTop: 16 }}>
@@ -1183,6 +1101,89 @@ function AlertsPage() {
           </div>
         ) : ( */}
           <Card className="alerts-table-card" style={{ marginTop: 24, borderRadius: 4, overflow: 'hidden' }} bodyStyle={{ borderRadius: 4, padding: 0 }}>
+            {/* Filters Section */}
+            <div style={{ padding: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+                <Space size="middle" wrap>
+                  <Input prefix={<SearchOutlined />} placeholder="Search alerts" style={{ width: 200 }} />
+                  <Select
+                    placeholder="Hierarchy"
+                    style={{ width: 200 }}
+                    value={hierarchyFilter}
+                    onChange={(values) => setHierarchyFilter(values || [])}
+                    allowClear
+                    mode="multiple"
+                    maxTagCount="responsive"
+                    suffixIcon={<DownOutlined />}
+                    dropdownRender={(menu) => (
+                      <div style={{ padding: '8px' }}>
+                        <Tree
+                          treeData={hierarchyTreeData}
+                          checkable
+                          checkedKeys={hierarchyFilter}
+                          onCheck={(checkedKeys) => setHierarchyFilter(checkedKeys as string[])}
+                          defaultExpandAll={false}
+                          style={{ 
+                            maxHeight: 300,
+                            overflow: 'auto',
+                            fontSize: '14px'
+                          }}
+                        />
+                      </div>
+                    )}
+                    dropdownStyle={{ 
+                      maxHeight: 350,
+                      overflow: 'hidden'
+                    }}
+                  />
+                  <Select
+                    placeholder="Priority"
+                    style={{ width: 120 }}
+                    value={priorityFilter}
+                    onChange={setPriorityFilter}
+                    allowClear
+                    suffixIcon={<DownOutlined />}
+                    options={[
+                      { value: 'high', label: 'High' },
+                      { value: 'medium', label: 'Medium' },
+                      { value: 'low', label: 'Low' },
+                    ]}
+                  />
+                  <Select
+                    placeholder="Type"
+                    style={{ width: 140 }}
+                    value={typeFilter}
+                    onChange={setTypeFilter}
+                    allowClear
+                    suffixIcon={<DownOutlined />}
+                    options={[
+                      { value: 'Logged Fault', label: 'Logged Fault' },
+                      { value: 'Derived Fault', label: 'Derived Fault' },
+                      { value: 'Rule-Based Derived Fault', label: 'Rule-Based Derived Fault' },
+                    ]}
+                  />
+                  <Select
+                    placeholder="Date"
+                    style={{ width: 140 }}
+                    value={dateFilterDropdown}
+                    onChange={setDateFilterDropdown}
+                    suffixIcon={<DownOutlined />}
+                    options={[
+                      { value: 'Today', label: 'Today' },
+                      { value: 'This Week', label: 'This Week' },
+                      { value: 'This Month', label: 'This Month' },
+                      { value: 'Last 30 days', label: 'Last 30 days' },
+                      { value: 'Last 90 days', label: 'Last 90 days' },
+                      { value: 'Custom Range', label: 'Custom Range' },
+                    ]}
+                  />
+                </Space>
+                <Space size="middle">
+                  <Button onClick={() => navigate('/alerts/ocpp')}>View OCPP Alerts</Button>
+                  <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />} onClick={openDownloadModal}>Download Alert report</Button>
+                </Space>
+              </div>
+            </div>
             <Tabs
               defaultActiveKey={activeTab}
               activeKey={activeTab}
