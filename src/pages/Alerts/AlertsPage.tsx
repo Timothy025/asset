@@ -11,12 +11,15 @@ import { TopFailingChargers } from './TopFailingChargers'
 // import AlertsDashboardGraph from './AlertsDashboardGraph'
 import { primaryButtonStyle, secondaryButtonStyle } from '../../styles/theme'
 
+const { RangePicker } = DatePicker
+
 function AlertsPage() {
   const navigate = useNavigate()
   const [viewMode, setViewMode] = useState<'dashboard' | 'alerts'>('alerts')
   const [activeTab, setActiveTab] = useState('active')
   const [priorityFilter, setPriorityFilter] = useState<'high' | 'medium' | 'low' | null>(null)
   const [statusFilter, setStatusFilter] = useState<'active' | 'snoozed' | 'promoted' | null>(null)
+  const [chartFilter, setChartFilter] = useState<'active' | 'snoozed' | 'promoted' | null>(null)
   const [ocppTabActive, setOcppTabActive] = useState(false)
   const [heatmapFilters, setHeatmapFilters] = useState<{
     cpids: string[]
@@ -99,7 +102,7 @@ function AlertsPage() {
   const [alerts, setAlerts] = useState([
     {
       key: '1',
-      alertId: 'ERR_101',
+      alertId: '1001',
       charger: {
         station: 'Ornate Restaurant Station',
         make: 'Tesla',
@@ -114,12 +117,22 @@ function AlertsPage() {
       priority: 'High',
       status: 'Faulted',
       linked: '#136',
-      transaction: '123456789',
+      transaction: 'CUST123456789',
       state: 'active',
+      messageStatus: 'Sent',
+      workStatus: 'Not Started',
+      configuration: {
+        alertName: 'Contactor Wear Alert',
+        description: 'Alert for contactor wear detection',
+        criticality: 'High',
+        frequency: '3',
+        interval: '1 hour',
+        upgrade: false
+      }
     },
     {
       key: '2',
-      alertId: 'OCPP_OFFLINE',
+      alertId: '1002',
       charger: {
         station: 'The Gateway Station',
         make: 'Evgo',
@@ -132,14 +145,24 @@ function AlertsPage() {
       type: 'Logged Fault',
       occurrences: 12,
       priority: 'High',
-      status: 'New',
+      status: 'Available',
       linked: '#143',
-      transaction: '345678901',
+      transaction: 'CUST345678901',
       state: 'active',
+      messageStatus: 'Sent',
+      workStatus: 'Not Started',
+      configuration: {
+        alertName: 'Charger Offline Alert',
+        description: 'Alert when charger goes offline',
+        criticality: 'High',
+        frequency: '1',
+        interval: '30 minutes',
+        upgrade: true
+      }
     },
     {
       key: '3',
-      alertId: 'OCPP_TEMP_HIGH',
+      alertId: '1003',
       charger: {
         station: 'E Square Mall Station',
         make: 'ABB',
@@ -152,14 +175,16 @@ function AlertsPage() {
       type: 'Logged Fault',
       occurrences: 8,
       priority: 'High',
-      status: 'New',
+      status: 'Charging',
       linked: '#136',
-      transaction: '567890123',
+      transaction: 'CUST567890123',
       state: 'snoozed',
+      messageStatus: 'Sent',
+      workStatus: 'Not Started',
     },
     {
       key: '4',
-      alertId: 'OCPP_POWER_FLUCTUATION',
+      alertId: '1004',
       charger: {
         station: 'M.M Cooks Restaurant',
         make: 'Chargepoint',
@@ -172,14 +197,16 @@ function AlertsPage() {
       type: 'Logged Fault',
       occurrences: 3,
       priority: 'Medium',
-      status: 'New',
+      status: 'Unavailable',
       linked: 'None',
-      transaction: '678901234',
+      transaction: 'CUST678901234',
       state: 'promoted',
+      messageStatus: 'Delivered',
+      workStatus: 'In Progress',
     },
     {
       key: '5',
-      alertId: 'ERR_106',
+      alertId: '1005',
       charger: {
         station: 'New Station',
         make: 'Tritium',
@@ -192,14 +219,14 @@ function AlertsPage() {
       type: 'Derived Fault',
       occurrences: 1,
       priority: 'High',
-      status: 'New',
+      status: 'Faulted',
       linked: 'None',
-      transaction: '890123456',
+      transaction: 'CUST890123456',
       state: 'active',
     },
     {
       key: '6',
-      alertId: 'ERR_107',
+      alertId: '1006',
       charger: {
         station: 'Downtown Station',
         make: 'Siemens',
@@ -212,14 +239,14 @@ function AlertsPage() {
       type: 'Logged Fault',
       occurrences: 2,
       priority: 'Medium',
-      status: 'New',
+      status: 'Available',
       linked: 'None',
-      transaction: '901234567',
+      transaction: 'CUST901234567',
       state: 'active',
     },
     {
       key: '7',
-      alertId: 'ERR_108',
+      alertId: '1007',
       charger: {
         station: 'Airport Station',
         make: 'ABB',
@@ -232,14 +259,14 @@ function AlertsPage() {
       type: 'Logged Fault',
       occurrences: 4,
       priority: 'Low',
-      status: 'New',
+      status: 'Charging',
       linked: 'None',
-      transaction: '012345678',
+      transaction: 'CUST012345678',
       state: 'snoozed',
     },
     {
       key: '8',
-      alertId: 'ERR_109',
+      alertId: '1008',
       charger: {
         station: 'Airport Station',
         make: 'ABB',
@@ -252,14 +279,14 @@ function AlertsPage() {
       type: 'Logged Fault',
       occurrences: 2,
       priority: 'Medium',
-      status: 'New',
+      status: 'Unavailable',
       linked: 'None',
-      transaction: '123456789',
+      transaction: 'CUST123456789',
       state: 'active',
     },
     {
       key: '9',
-      alertId: 'ERR_110',
+      alertId: '1009',
       charger: {
         station: 'Airport Station',
         make: 'ABB',
@@ -272,9 +299,9 @@ function AlertsPage() {
       type: 'Derived Fault',
       occurrences: 1,
       priority: 'High',
-      status: 'New',
+      status: 'Available',
       linked: 'None',
-      transaction: '234567890',
+      transaction: 'CUST234567890',
       state: 'active',
     },
   ])
@@ -338,9 +365,17 @@ function AlertsPage() {
   function clearFilters() {
     setPriorityFilter(null)
     setStatusFilter(null)
+    setChartFilter(null)
     setHierarchyFilter([])
     setTypeFilter(null)
     setDateFilterDropdown('Today')
+  }
+
+  // Handle chart segment clicks
+  function handleChartSegmentClick(segment: 'active' | 'snoozed' | 'promoted') {
+    setChartFilter(segment)
+    setActiveTab(segment)
+    message.info(`Filtered to ${segment} alerts`)
   }
 
 
@@ -350,8 +385,9 @@ function AlertsPage() {
     const matchesTab = a.state === activeTab
     const matchesPriority = !priorityFilter || a.priority.toLowerCase() === priorityFilter
     const matchesStatus = !statusFilter || a.state === statusFilter
+    const matchesChartFilter = !chartFilter || a.state === chartFilter
     
-    return matchesTab && matchesPriority && matchesStatus
+    return matchesTab && matchesPriority && matchesStatus && matchesChartFilter
   })
 
   // State update functions
@@ -361,11 +397,13 @@ function AlertsPage() {
   const [makeActiveModal, setMakeActiveModal] = useState<{ open: boolean, key: string | null }>({ open: false, key: null })
   const [dateFilter, setDateFilter] = useState('Today')
   // Add state for config modal
-  const [configModal, setConfigModal] = useState<{ open: boolean, alert: any | null }>({ open: false, alert: null })
+  const [configModal, setConfigModal] = useState<{ open: boolean, alert: any | null, isEdit?: boolean }>({ open: false, alert: null, isEdit: false })
   // Add openDetailsModal function and state
   const [detailsModal, setDetailsModal] = useState<{ open: boolean, alert: any | null }>({ open: false, alert: null })
   // 1. Add state for OCPP logs modal
   const [ocppLogsModal, setOcppLogsModal] = useState<{ open: boolean, logs: any[] }>({ open: false, logs: [] })
+  // Add state for download report modal
+  const [downloadModal, setDownloadModal] = useState<{ open: boolean, dateRange: [any, any] | null }>({ open: false, dateRange: null })
   const [blinkState, setBlinkState] = useState(false)
   const [expandedAccordionKey, setExpandedAccordionKey] = useState<string | null>(null)
 
@@ -509,9 +547,30 @@ function AlertsPage() {
       setConfigForm(prev => ({ ...prev, errors }))
       return
     }
+    
+    // Update the alert with the new configuration
+    if (configModal.alert) {
+      setAlerts(prev => prev.map(alert => 
+        alert.key === configModal.alert.key 
+          ? { 
+              ...alert, 
+              configuration: {
+                alertName: configForm.alertName,
+                description: configForm.description,
+                criticality: configForm.criticality,
+                frequency: configForm.frequency,
+                interval: configForm.interval,
+                upgrade: configForm.upgrade
+              }
+            } as any
+          : alert
+      ))
+    }
+    
     // Simulate backend update and apply to all chargers with same make & model
     setTimeout(() => {
-      message.success('Alert configuration updated successfully.')
+      const action = configModal.isEdit ? 'updated' : 'saved'
+      message.success(`Alert configuration ${action} successfully.`)
       closeConfigModal()
       setConfigForm({ alertName: '', description: '', criticality: '', frequency: '', interval: '', upgrade: false, errors: {} })
     }, 600)
@@ -599,10 +658,42 @@ function AlertsPage() {
     message.success('Alert reactivated due to recurrence')
   }
   function openConfigModal(alert: any) {
-    setConfigModal({ open: true, alert })
+    // Check if configuration already exists for this alert
+    const hasExistingConfig = alert.configuration && (
+      alert.configuration.alertName || 
+      alert.configuration.criticality || 
+      alert.configuration.frequency || 
+      alert.configuration.interval
+    )
+    
+    // Pre-populate form if configuration exists
+    if (hasExistingConfig) {
+      setConfigForm({
+        alertName: alert.configuration.alertName || '',
+        description: alert.configuration.description || '',
+        criticality: alert.configuration.criticality || '',
+        frequency: alert.configuration.frequency || '',
+        interval: alert.configuration.interval || '',
+        upgrade: alert.configuration.upgrade || false,
+        errors: {},
+      })
+    } else {
+      // Reset form for new configuration
+      setConfigForm({
+        alertName: '',
+        description: '',
+        criticality: '',
+        frequency: '',
+        interval: '',
+        upgrade: false,
+        errors: {},
+      })
+    }
+    
+    setConfigModal({ open: true, alert, isEdit: hasExistingConfig })
   }
   function closeConfigModal() {
-    setConfigModal({ open: false, alert: null })
+    setConfigModal({ open: false, alert: null, isEdit: false })
   }
   function openDetailsModal(alert: any) {
     setDetailsModal({ open: true, alert })
@@ -616,6 +707,24 @@ function AlertsPage() {
     setOcppLogsModal({ open: true, logs })
   }
 
+  // Download report modal handlers
+  function openDownloadModal() {
+    setDownloadModal({ open: true, dateRange: null })
+  }
+
+  function closeDownloadModal() {
+    setDownloadModal({ open: false, dateRange: null })
+  }
+
+  function handleDownloadReport() {
+    if (downloadModal.dateRange) {
+      message.success('Alert report downloaded successfully!')
+      closeDownloadModal()
+    } else {
+      message.error('Please select a date range')
+    }
+  }
+
   // Advanced logic helpers
   function getPriority(alert: any) {
     if (alert.type === 'Logged Fault') return alert.criticality || alert.priority || 'Medium'
@@ -623,8 +732,13 @@ function AlertsPage() {
     return alert.priority || 'Medium'
   }
   function getStatus(alert: any) {
-    if (alert.state === 'promoted') return alert.hasWorkDone ? 'Closed' : 'Open'
-    return alert.status
+    // Fallback logic for work management
+    if (alert.state === 'promoted') {
+      return alert.hasWorkDone ? 'Closed' : 'Open'
+    }
+    
+    // Default to alert status
+    return alert.status || 'Unknown'
   }
   function getLinkedAlert(alert: any) {
     // Mock: if linked exists, show it; else show '-'
@@ -633,6 +747,18 @@ function AlertsPage() {
   function getTransactionId(alert: any) {
     // Mock: if transaction exists, show it; else show '-'
     return alert.transaction || '-'
+  }
+
+  function maskCustomerId(customerId: string) {
+    if (!customerId || customerId === '-') return '-'
+    if (customerId.length <= 4) return customerId
+    
+    // Show first 2 and last 2 characters, mask the rest
+    const firstTwo = customerId.slice(0, 2)
+    const lastTwo = customerId.slice(-2)
+    const maskedPart = '*'.repeat(customerId.length - 4)
+    
+    return `${firstTwo}${maskedPart}${lastTwo}`
   }
   function getOccurrences(alert: any) {
     // Count how many times the same alertId occurred in last 24h
@@ -656,9 +782,29 @@ function AlertsPage() {
     closeDetailsModal()
   }
 
+  function viewWork(alertKey: string) {
+    // View work for a promoted alert
+    const alert = alerts.find(a => a.key === alertKey)
+    if (alert) {
+      message.info(`Opening work details for alert: ${alert.alertId}`)
+      // You can implement navigation to a work details page here
+      // navigate(`/work/${alertKey}`)
+      // Or open a work details modal
+    }
+  }
+
   function handleGraphAlertClick(occurrenceIndex: number) {
     setExpandedAccordionKey(occurrenceIndex.toString())
     message.info(`Opening occurrence ${occurrenceIndex + 1} details`)
+  }
+
+  function hasConfiguration(alert: any) {
+    return alert.configuration && (
+      alert.configuration.alertName || 
+      alert.configuration.criticality || 
+      alert.configuration.frequency || 
+      alert.configuration.interval
+    )
   }
 
   const columns = [
@@ -692,6 +838,8 @@ function AlertsPage() {
       key: 'received',
       width: 180,
       ellipsis: true,
+      sorter: (a: any, b: any) => new Date(a.received).getTime() - new Date(b.received).getTime(),
+      defaultSortOrder: 'descend' as SortOrder,
       render: (val: string) => new Date(val).toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
     },
     {
@@ -742,10 +890,19 @@ function AlertsPage() {
       ellipsis: true,
       render: (_: any, record: any) => {
         const status = getStatus(record)
-        return <>
-          <Tag color={status === 'New' ? 'green' : status === 'Faulted' ? 'red' : status === 'Open' ? 'orange' : status === 'Closed' ? 'blue' : 'default'}>{status}</Tag>
-          {status === 'New' && record.state === 'active' && <Tag color="green">New</Tag>}
-        </>
+        return (
+          <Tag color={
+            status === 'Available' ? 'green' : 
+            status === 'Charging' ? 'blue' : 
+            status === 'Unavailable' ? 'orange' : 
+            status === 'Faulted' ? 'red' : 
+            status === 'Open' ? 'orange' : 
+            status === 'Closed' ? 'blue' : 
+            'default'
+          }>
+            {status}
+          </Tag>
+        )
       },
     },
     {
@@ -764,7 +921,17 @@ function AlertsPage() {
       key: 'transaction',
       width: 120,
       ellipsis: true,
-      render: (_: any, record: any) => <Tooltip title={getTransactionId(record)}><span>{getTransactionId(record)}</span></Tooltip>,
+      render: (_: any, record: any) => {
+        const originalId = getTransactionId(record)
+        const maskedId = maskCustomerId(originalId)
+        return (
+          <Tooltip title={`Original ID: ${originalId}\nClick to view full ID`}>
+            <span style={{ cursor: 'pointer' }} onClick={() => message.info(`Full Transaction ID: ${originalId}`)}>
+              {maskedId}
+            </span>
+          </Tooltip>
+        )
+      },
     },
     {
       title: 'Actions',
@@ -777,17 +944,20 @@ function AlertsPage() {
             <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); snoozeAlert(record.key) }}>Snooze</Button>
             {(record.type === 'Logged Fault' || record.type === 'Derived Fault') && (
               <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); openConfigModal(record) }}>
-                Set Configuration
+                {hasConfiguration(record) ? 'Edit Configuration' : 'Set Configuration'}
               </Button>
             )}
           </>}
           {activeTab === 'snoozed' && <>
             <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); handleMakeActive(record.key) }}>Make Active</Button>
-                                    <Button style={{ ...secondaryButtonStyle, width: 120 }} onClick={e => { e.stopPropagation(); snoozedCreateWork(record.key) }}>Create Work</Button>
-            <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); simulateRecurrence(record.key) }}>Simulate Recurrence</Button>
           </>}
           {activeTab === 'promoted' && <>
-            <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }}>Edit Configuration</Button>
+            <Button type="link" style={{ color: '#1677ff', padding: 0, width: 120, textAlign: 'left', fontWeight: 500 }} onClick={e => { e.stopPropagation(); openConfigModal(record) }}>
+              Edit Configuration
+            </Button>
+            <Button style={{ ...secondaryButtonStyle, width: 120 }} onClick={e => { e.stopPropagation(); viewWork(record.key) }}>
+              View Work
+            </Button>
           </>}
         </div>
       ),
@@ -980,27 +1150,94 @@ function AlertsPage() {
           { title: 'Alerts' }
         ]} />
         <h1>Alerts</h1>
-        <div style={{ display: 'flex', justifyContent: 'end', alignItems: 'center', marginTop: 16 }}>
-          <Space size="middle">
+      </div>
+      
+      {/* Filters Section - Moved from table header */}
+      <div style={{ marginBottom: 24, padding: '16px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+          <Space size="middle" wrap>
+            <Input prefix={<SearchOutlined />} placeholder="Search alerts" style={{ width: 200 }} />
             <Select
-              value={dateFilter}
-              onChange={setDateFilter}
-              style={{ width: 140, borderRadius: 4, height: 36, fontSize: 14 }}
+              placeholder="Hierarchy"
+              style={{ width: 200 }}
+              value={hierarchyFilter}
+              onChange={(values) => setHierarchyFilter(values || [])}
+              allowClear
+              mode="multiple"
+              maxTagCount="responsive"
+              suffixIcon={<DownOutlined />}
+              dropdownRender={(menu) => (
+                <div style={{ padding: '8px' }}>
+                  <Tree
+                    treeData={hierarchyTreeData}
+                    checkable
+                    checkedKeys={hierarchyFilter}
+                    onCheck={(checkedKeys) => setHierarchyFilter(checkedKeys as string[])}
+                    defaultExpandAll={false}
+                    style={{ 
+                      maxHeight: 300,
+                      overflow: 'auto',
+                      fontSize: '14px'
+                    }}
+                  />
+                </div>
+              )}
+              dropdownStyle={{ 
+                maxHeight: 350,
+                overflow: 'hidden'
+              }}
+            />
+            <Select
+              placeholder="Priority"
+              style={{ width: 120 }}
+              value={priorityFilter}
+              onChange={setPriorityFilter}
+              allowClear
+              suffixIcon={<DownOutlined />}
+              options={[
+                { value: 'high', label: 'High' },
+                { value: 'medium', label: 'Medium' },
+                { value: 'low', label: 'Low' },
+              ]}
+            />
+            <Select
+              placeholder="Type"
+              style={{ width: 140 }}
+              value={typeFilter}
+              onChange={setTypeFilter}
+              allowClear
+              suffixIcon={<DownOutlined />}
+              options={[
+                { value: 'Logged Fault', label: 'Logged Fault' },
+                { value: 'Derived Fault', label: 'Derived Fault' },
+                { value: 'Rule-Based Derived Fault', label: 'Rule-Based Derived Fault' },
+              ]}
+            />
+            <Select
+              placeholder="Date"
+              style={{ width: 140 }}
+              value={dateFilterDropdown}
+              onChange={setDateFilterDropdown}
               suffixIcon={<DownOutlined />}
               options={[
                 { value: 'Today', label: 'Today' },
                 { value: 'This Week', label: 'This Week' },
                 { value: 'This Month', label: 'This Month' },
                 { value: 'Last 30 days', label: 'Last 30 days' },
+                { value: 'Last 90 days', label: 'Last 90 days' },
+                { value: 'Custom Range', label: 'Custom Range' },
               ]}
             />
-            <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />}>Download Alert report</Button>
+          </Space>
+          <Space size="middle">
+            <Button onClick={() => navigate('/alerts/ocpp')}>View OCPP Alerts</Button>
+            <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />} onClick={openDownloadModal}>Download Alert report</Button>
           </Space>
         </div>
       </div>
       <div className="page-content">
         {/* Priority Cards - Always Visible */}
-        <Row gutter={[24, 24]}>
+        <Row gutter={[24, 24]} style={{ marginTop: 16 }}>
           {priorityStats.map(stat => (
             <Col xs={24} md={8} key={stat.title}>
               <Card className="priority-card" style={{ borderRadius: 4 }} bodyStyle={{ padding: '16px !important' }}>
@@ -1011,7 +1248,13 @@ function AlertsPage() {
                   <span>Snoozed: {stat.snoozed}</span>
                   <span>Promoted: {stat.promoted}</span>
                 </div>
-                <SegmentedBar active={stat.active} ackd={stat.snoozed} promoted={stat.promoted} height={12} />
+                <SegmentedBar 
+                  active={stat.active} 
+                  ackd={stat.snoozed} 
+                  promoted={stat.promoted} 
+                  height={12}
+                  onSegmentClick={handleChartSegmentClick}
+                />
                 <div style={{ display: 'flex', gap: 16, marginTop: 8, fontSize: 12, alignItems: 'center' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} /> Active</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: '50%', background: '#2563eb', display: 'inline-block' }} /> Snoozed</span>
@@ -1032,85 +1275,6 @@ function AlertsPage() {
           </div>
         ) : ( */}
           <Card className="alerts-table-card" style={{ marginTop: 24, borderRadius: 4, overflow: 'hidden' }} bodyStyle={{ borderRadius: 4, padding: 0 }}>
-            <div className="alerts-table-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, padding: '16px 24px' }}>
-              <Space size="middle">
-                <Select
-                  placeholder="Hierarchy"
-                  style={{ width: 200 }}
-                  value={hierarchyFilter}
-                  onChange={(values) => setHierarchyFilter(values || [])}
-                  allowClear
-                  mode="multiple"
-                  maxTagCount="responsive"
-                  suffixIcon={<DownOutlined />}
-                  dropdownRender={(menu) => (
-                    <div style={{ padding: '8px' }}>
-                      <Tree
-                        treeData={hierarchyTreeData}
-                        checkable
-                        checkedKeys={hierarchyFilter}
-                        onCheck={(checkedKeys) => setHierarchyFilter(checkedKeys as string[])}
-                        defaultExpandAll={false}
-                        style={{ 
-                          maxHeight: 300,
-                          overflow: 'auto',
-                          fontSize: '14px'
-                        }}
-                      />
-                    </div>
-                  )}
-                  dropdownStyle={{ 
-                    maxHeight: 350,
-                    overflow: 'hidden'
-                  }}
-                />
-                <Select
-                  placeholder="Priority"
-                  style={{ width: 120 }}
-                  value={priorityFilter}
-                  onChange={setPriorityFilter}
-                  allowClear
-                  suffixIcon={<DownOutlined />}
-                  options={[
-                    { value: 'high', label: 'High' },
-                    { value: 'medium', label: 'Medium' },
-                    { value: 'low', label: 'Low' },
-                  ]}
-                />
-                <Select
-                  placeholder="Type"
-                  style={{ width: 140 }}
-                  value={typeFilter}
-                  onChange={setTypeFilter}
-                  allowClear
-                  suffixIcon={<DownOutlined />}
-                  options={[
-                    { value: 'Logged Fault', label: 'Logged Fault' },
-                    { value: 'Derived Fault', label: 'Derived Fault' },
-                    { value: 'Rule-Based Derived Fault', label: 'Rule-Based Derived Fault' },
-                  ]}
-                />
-                <Select
-                  placeholder="Date"
-                  style={{ width: 140 }}
-                  value={dateFilterDropdown}
-                  onChange={setDateFilterDropdown}
-                  suffixIcon={<DownOutlined />}
-                  options={[
-                    { value: 'Today', label: 'Today' },
-                    { value: 'This Week', label: 'This Week' },
-                    { value: 'This Month', label: 'This Month' },
-                    { value: 'Last 30 days', label: 'Last 30 days' },
-                    { value: 'Last 90 days', label: 'Last 90 days' },
-                    { value: 'Custom Range', label: 'Custom Range' },
-                  ]}
-                />
-              </Space>
-              <Space>
-                <Button onClick={() => navigate('/alerts/ocpp')}>View OCPP Alerts</Button>
-                <Input prefix={<SearchOutlined />} placeholder="Search alerts" style={{ width: 200 }} />
-              </Space>
-            </div>
             <Tabs
               defaultActiveKey={activeTab}
               activeKey={activeTab}
@@ -1215,6 +1379,7 @@ function AlertsPage() {
               title="Snooze Alert"
               onCancel={() => setSnoozeModal({ open: false, key: null })}
               footer={null}
+              zIndex={999}
             >
               <p>How would you like to snooze this alert?</p>
               <Button style={{ marginRight: 8 }} onClick={() => confirmSnooze('day')}>Snooze for a Day</Button>
@@ -1225,6 +1390,7 @@ function AlertsPage() {
               title="Snooze Selected Alerts"
               onCancel={() => setBulkSnoozeModal(false)}
               footer={null}
+              zIndex={999}
             >
               <p>How would you like to snooze the selected alerts?</p>
               <Button style={{ marginRight: 8 }} onClick={() => bulkSnooze('day')}>Snooze for a Day</Button>
@@ -1235,18 +1401,22 @@ function AlertsPage() {
               title="Activate Alert"
               onCancel={() => setMakeActiveModal({ open: false, key: null })}
               footer={null}
+              zIndex={999}
             >
               <p>Are you sure you want to activate this alert?</p>
                               <Button type="primary" size="large" style={primaryButtonStyle} onClick={confirmMakeActive}>Yes, Activate</Button>
             </Modal>
             <Modal
               open={configModal.open}
-              title={<span style={{ fontWeight: 700, fontSize: 20 }}>Set Configuration</span>}
+              title={<span style={{ fontWeight: 700, fontSize: 20 }}>{configModal.isEdit ? 'Edit Configuration' : 'Set Configuration'}</span>}
               onCancel={handleConfigCancel}
               footer={null}
               width={480}
-              style={{ top: 32, zIndex: 1001 }}
-              maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }}
+              style={{ top: 32 }}
+              zIndex={1005}
+              maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+              destroyOnClose={false}
+              centered={false}
             >
               {configModal.alert && (
                 <Form layout="vertical">
@@ -1256,10 +1426,15 @@ function AlertsPage() {
                       maxLength={100}
                       onChange={e => handleConfigChange('alertName', e.target.value)}
                       placeholder="Enter alert name"
+                      style={{ border: '1.5px solid #d72660', borderRadius: 8, background: '#fff', color: '#222', padding: '4px 12px', fontWeight: 600 }}
                     />
                   </Form.Item>
                   <Form.Item label="Charger Make & Model">
-                    <Input value={`${configModal.alert.charger.make} ${configModal.alert.charger.model}`} disabled />
+                    <Input 
+                      value={`${configModal.alert.charger.make} ${configModal.alert.charger.model}`} 
+                      disabled 
+                      style={{ border: '1.5px solid #d72660', borderRadius: 8, background: '#f5f5f5', color: '#666', padding: '4px 12px', fontWeight: 600 }}
+                    />
                   </Form.Item>
                   <Form.Item label="Alert Description" validateStatus={configForm.errors.description ? 'error' : ''} help={configForm.errors.description}>
                     <Input.TextArea
@@ -1268,9 +1443,10 @@ function AlertsPage() {
                       onChange={e => handleConfigChange('description', e.target.value)}
                       placeholder="Enter alert description (optional)"
                       autoSize={{ minRows: 2, maxRows: 4 }}
+                      style={{ border: '1.5px solid #d72660', borderRadius: 8, background: '#fff', color: '#222', padding: '4px 12px', fontWeight: 600 }}
                     />
                   </Form.Item>
-                  {configModal.alert.type === 'Logged Fault' && (
+                  {(configModal.alert.type === 'Logged Fault' || configModal.alert.type === 'Derived Fault') && (
                     <Form.Item label="Alert Criticality" required validateStatus={configForm.errors.criticality ? 'error' : ''} help={configForm.errors.criticality}>
                       <AntdSelect
                         showSearch
@@ -1316,7 +1492,9 @@ function AlertsPage() {
                   )}
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
                     <Button onClick={handleConfigCancel}>Cancel</Button>
-                    <Button type="primary" size="large" style={primaryButtonStyle} onClick={handleConfigSave}>Save</Button>
+                    <Button type="primary" size="large" style={primaryButtonStyle} onClick={handleConfigSave}>
+                    {configModal.isEdit ? 'Update Configuration' : 'Save Configuration'}
+                  </Button>
                   </div>
                 </Form>
               )}
@@ -1327,8 +1505,11 @@ function AlertsPage() {
               onCancel={closeDetailsModal}
               footer={null}
               width={960}
-              style={{ top: 32, zIndex: 1000 }}
-              maskStyle={{ backgroundColor: configModal.open ? 'rgba(0, 0, 0, 0.1)' : 'rgba(0, 0, 0, 0.45)' }}
+              style={{ top: 32 }}
+              zIndex={1000}
+              maskStyle={{ backgroundColor: (configModal.open || ocppLogsModal.open) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(0, 0, 0, 0.45)' }}
+              destroyOnClose={false}
+              centered={false}
             >
               {detailsModal.alert && (
                 <div style={{ background: '#fff', borderRadius: 8, padding: '0 24px', width: '100%', boxSizing: 'border-box' }}>
@@ -1358,7 +1539,7 @@ function AlertsPage() {
                         openConfigModal(detailsModal.alert)
                       }}
                     >
-                      Set Configuration
+                      {hasConfiguration(detailsModal.alert) ? 'Edit Configuration' : 'Set Configuration'}
                     </Button>
                   </div>
                   {/* Summary Row */}
@@ -1583,12 +1764,21 @@ function AlertsPage() {
                       {detailsModal.alert.suggestedAction || 'Check network connectivity & web-socket connection from the charger. Possibly an issue on the GSM/Ethernet/WiFi module in the charger if its not a network issue.'}
                     </div>
                   </div>
-                  {/* Create Work Button */}
-                  <div style={{ padding: '24px 0', width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
+                  {/* Create Work and Snooze Buttons */}
+                  <div style={{ padding: '24px 0', width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+                    {detailsModal.alert.state === 'active' && (
+                      <Button 
+                        size="large" 
+                        style={{ ...secondaryButtonStyle, height: 40, width: 120 }}
+                        onClick={() => snoozeAlert(detailsModal.alert.key)}
+                      >
+                        Snooze
+                      </Button>
+                    )}
                     <Button 
                       type="primary" 
                       size="large" 
-                      style={primaryButtonStyle}
+                      style={{ ...primaryButtonStyle, height: 40, width: 120 }}
                       onClick={() => createWorkForAlert(detailsModal.alert)}
                     >
                       Create Work
@@ -1609,6 +1799,7 @@ function AlertsPage() {
         onCancel={() => setOcppLogsModal({ open: false, logs: [] })}
         footer={null}
         width={1100}
+        zIndex={1005}
         closeIcon={<span style={{ color: '#d72660', fontSize: 28, fontWeight: 700 }}>&times;</span>}
       >
         <Table
@@ -1624,6 +1815,46 @@ function AlertsPage() {
           style={{ marginTop: 16 }}
           scroll={{ x: 'max-content' }}
         />
+      </Modal>
+
+      {/* Download Alert Report Modal */}
+      <Modal
+        open={downloadModal.open}
+        title={<span style={{ fontWeight: 700, fontSize: 20 }}>Download Alert report</span>}
+        onCancel={closeDownloadModal}
+        footer={null}
+        width={480}
+        style={{ top: 32 }}
+        zIndex={1005}
+        maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+        destroyOnClose={false}
+        centered={false}
+      >
+        <div style={{ padding: '0' }}>
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8, color: '#222' }}>Start date & end date</div>
+          <RangePicker
+            style={{ 
+              width: '100%', 
+              height: 40,
+              border: '1.5px solid #d72660', 
+              borderRadius: 8, 
+              background: '#fff', 
+              color: '#222', 
+              padding: '4px 12px', 
+              fontWeight: 600 
+            }}
+            placeholder={['Start date', 'End date'] as any}
+            onChange={(dates: any) => setDownloadModal(prev => ({ ...prev, dateRange: dates }))}
+            format="YYYY-MM-DD"
+            size="large"
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
+            <Button size="large" style={{ height: 40, width: 120 }} onClick={closeDownloadModal}>Cancel</Button>
+            <Button type="primary" size="large" style={{ ...primaryButtonStyle, height: 40, width: 120 }} onClick={handleDownloadReport}>
+              Download
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   )
