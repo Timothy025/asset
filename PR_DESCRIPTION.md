@@ -20,7 +20,13 @@ This PR addresses layout improvements and functionality enhancements for the ale
 - **✅ Improved data organization** - easier to find specific alerts by ID
 - **✅ Consistent with existing Received On column sorting**
 
-### **4. Layout Structure Improvements**
+### **4. Custom Date Range Filter**
+- **✅ Added custom date range picker** - when "Custom Range" is selected, shows a date range picker
+- **✅ Dynamic filter switching** - seamlessly switches between dropdown and range picker
+- **✅ User-friendly navigation** - includes "Back" button to return to dropdown options
+- **✅ Proper date formatting** - uses YYYY-MM-DD format for consistency
+
+### **5. Layout Structure Improvements**
 ```
 Page Header (Alerts title)
 ↓
@@ -38,6 +44,7 @@ Alerts Table Card
 - **Better Accessibility**: Download button prominently placed at top
 - **Improved Organization**: Filters logically grouped with table content
 - **Enhanced Data Sorting**: Alert ID column now supports sorting for better data organization
+- **Advanced Date Filtering**: Custom date range picker for precise date selection
 - **Cleaner Design**: Reduced clutter and better visual hierarchy
 - **Enhanced UX**: Follows common UI patterns for primary actions
 
@@ -58,6 +65,6 @@ Alerts Table Card
 - Maintains consistency with design system
 
 ## 📊 **Files Changed**
-- `src/pages/Alerts/AlertsPage.tsx` - Layout improvements, button repositioning, and Alert ID sorting functionality
+- `src/pages/Alerts/AlertsPage.tsx` - Layout improvements, button repositioning, Alert ID sorting functionality, and custom date range picker
 
 ## 🚀 **Ready for review and merge** 
