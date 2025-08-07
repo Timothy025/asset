@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { Card, Row, Col, Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, Collapse, TreeSelect } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
 import { HomeOutlined, DownloadOutlined, BellOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons'
@@ -779,9 +779,6 @@ function AlertsPage() {
     setPriorityFilter(null)
     setStatusFilter(null)
     setChartFilter(null)
-    setHierarchyFilter([])
-    setTypeFilter(null)
-    setDateFilterDropdown('Today')
     setHeaderDateFilter('today')
     setTableFilters({})
     setMatrixFilter(null)
@@ -815,12 +812,7 @@ function AlertsPage() {
     setTableFilters(newTableFilters)
   }
 
-  // Handle chart segment clicks
-  function handleChartSegmentClick(segment: 'active' | 'promoted') {
-    setChartFilter(segment)
-    setActiveTab(segment)
-    message.info(`Filtered to ${segment} alerts`)
-  }
+
 
 
 
@@ -883,11 +875,8 @@ function AlertsPage() {
       matchesLinkedFilter && matchesTransactionFilter && matchesSearch
   })
 
-  // State update functions
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([])
-  // Snooze removed
-  const [makeActiveModal, setMakeActiveModal] = useState<{ open: boolean, key: string | null }>({ open: false, key: null })
-  const [dateFilter, setDateFilter] = useState('Today')
+
+
   // Add state for config modal
   const [configModal, setConfigModal] = useState<{ open: boolean, alert: any | null, isEdit?: boolean }>({ open: false, alert: null, isEdit: false })
   // Add openDetailsModal function and state
@@ -900,7 +889,7 @@ function AlertsPage() {
   const [expandedAccordionKey, setExpandedAccordionKey] = useState<string | null>(null)
   const [headerDateFilter, setHeaderDateFilter] = useState<string>('today')
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false)
-  const [customDate, setCustomDate] = useState<string | null>(null)
+
 
   // Blinking effect for warning icon
   useEffect(() => {
@@ -911,111 +900,10 @@ function AlertsPage() {
     return () => clearInterval(interval)
   }, [])
 
-  // Filter states
-  const [hierarchyFilter, setHierarchyFilter] = useState<string[]>([])
-  const [typeFilter, setTypeFilter] = useState<string | null>(null)
-  const [dateFilterDropdown, setDateFilterDropdown] = useState<string>('Today')
-  const [customDateRange, setCustomDateRange] = useState<[string, string] | null>(null)
-
-  // Handle date filter change
-  function handleDateFilterChange(value: string) {
-    setDateFilterDropdown(value)
-    if (value !== 'Custom Range') {
-      setCustomDateRange(null)
-    }
-  }
-
-  // Handle custom date range change
-  function handleCustomDateRangeChange(dates: any) {
-    if (dates && dates.length === 2) {
-      setCustomDateRange([dates[0].format('YYYY-MM-DD'), dates[1].format('YYYY-MM-DD')])
-    } else {
-      setCustomDateRange(null)
-    }
-  }
 
 
-  // Hierarchy tree data
-  const hierarchyTreeData = [
-    {
-      title: 'India',
-      key: 'india',
-      children: [
-        {
-          title: 'North',
-          key: 'north',
-          children: [
-            {
-              title: 'Delhi',
-              key: 'delhi',
-              children: [
-                { title: 'CPID001', key: 'cpid001' },
-                { title: 'CPID002', key: 'cpid002' },
-              ]
-            },
-            {
-              title: 'Mumbai',
-              key: 'mumbai',
-              children: [
-                { title: 'CPID003', key: 'cpid003' },
-                { title: 'CPID004', key: 'cpid004' },
-              ]
-            }
-          ]
-        },
-        {
-          title: 'South',
-          key: 'south',
-          children: [
-            {
-              title: 'Tamil Nadu',
-              key: 'tamil-nadu',
-              children: [
-                {
-                  title: 'Chennai',
-                  key: 'chennai',
-                  children: [
-                    { title: 'CPID005', key: 'cpid005' },
-                    { title: 'CPID006', key: 'cpid006' },
-                  ]
-                },
-                {
-                  title: 'Coimbatore',
-                  key: 'coimbatore',
-                  children: [
-                    { title: 'CPID007', key: 'cpid007' },
-                    { title: 'CPID008', key: 'cpid008' },
-                  ]
-                },
-                {
-                  title: 'Madurai',
-                  key: 'madurai',
-                  children: [
-                    { title: 'CPID009', key: 'cpid009' },
-                    { title: 'CPID010', key: 'cpid010' },
-                  ]
-                }
-              ]
-            },
-            {
-              title: 'Karnataka',
-              key: 'karnataka',
-              children: [
-                {
-                  title: 'Bangalore',
-                  key: 'bangalore',
-                  children: [
-                    { title: 'CPID011', key: 'cpid011' },
-                    { title: 'CPID012', key: 'cpid012' },
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  ]
+
+
 
   useEffect(() => {
     if (configModal.open && configModal.alert) {
@@ -1139,56 +1027,13 @@ function AlertsPage() {
     setAlerts(prev => prev.map(a => a.key === key ? { ...a, state: 'promoted' } : a))
     message.success('Work created successfully.')
   }
-  function bulkPromote() {
-    setAlerts(prev => prev.map(a => selectedRowKeys.includes(a.key) ? { ...a, state: 'promoted' } : a))
-    setSelectedRowKeys([])
-    message.success('Work created successfully for selected alerts.')
-  }
 
-  function handleMakeActive(key: string) {
-    setMakeActiveModal({ open: true, key })
-  }
-  function confirmMakeActive() {
-    if (makeActiveModal.key) {
-      setAlerts(prev => prev.map(a => a.key === makeActiveModal.key ? { ...a, state: 'active' } : a))
-      setMakeActiveModal({ open: false, key: null })
-      message.success('Alert activated successfully')
-    }
-  }
+
+
   // removed snoozedCreateWork: snooze feature deprecated
 
-  function bulkCreateWork() {
-    if (selectedRowKeys.length === 0) return
 
-    // Get the selected alerts
-    const selectedAlerts = alerts.filter(alert => selectedRowKeys.includes(alert.key))
 
-    // Check if all selected alerts have the same CPID
-    const cpids = Array.from(new Set(selectedAlerts.map(alert => alert.charger.cpid)))
-
-    if (cpids.length === 1) {
-      // All alerts have the same CPID, create work for all
-      setAlerts(prev => prev.map(alert =>
-        selectedRowKeys.includes(alert.key) ? { ...alert, state: 'promoted' } : alert
-      ))
-      message.success(`Work created successfully for ${selectedRowKeys.length} alerts from CPID: ${cpids[0]}`)
-    } else {
-      message.error('Selected alerts must be from the same CPID to create work')
-    }
-  }
-
-  function canCreateBulkWork() {
-    if (selectedRowKeys.length < 2) return false
-
-    const selectedAlerts = alerts.filter(alert => selectedRowKeys.includes(alert.key))
-    const cpids = Array.from(new Set(selectedAlerts.map(alert => alert.charger.cpid)))
-
-    return cpids.length === 1
-  }
-  function simulateRecurrence(key: string) {
-    setAlerts(prev => prev.map(a => a.key === key ? { ...a, state: 'active', occurrences: a.occurrences + 1 } : a))
-    message.success('Alert reactivated due to recurrence')
-  }
   function openConfigModal(alert: any) {
     // Check if configuration already exists for this alert
     const hasExistingConfig = alert.configuration && (
@@ -1241,38 +1086,14 @@ function AlertsPage() {
     if (alert.type === 'Derived Fault') return 'High'
     return alert.priority || 'Medium'
   }
-  function getStatus(alert: any) {
-    // Fallback logic for work management
-    if (alert.state === 'promoted') {
-      return alert.hasWorkDone ? 'Closed' : 'Open'
-    }
 
-    // Default to alert status
-    return alert.status || 'Unknown'
-  }
   function getLinkedAlert(alert: any) {
     // Mock: if linked exists, show it; else show '-'
     return alert.linked || '-'
   }
-  function getTransactionId(alert: any) {
-    // Handle both single transaction and array of transactions
-    if (Array.isArray(alert.transaction)) {
-      return alert.transaction[0] || '-'
-    }
-    return alert.transaction || '-'
-  }
 
-  function maskCustomerId(customerId: string) {
-    if (!customerId || customerId === '-') return '-'
-    if (customerId.length <= 4) return customerId
 
-    // Show first 2 and last 2 characters, mask the rest
-    const firstTwo = customerId.slice(0, 2)
-    const lastTwo = customerId.slice(-2)
-    const maskedPart = '*'.repeat(customerId.length - 4)
 
-    return `${firstTwo}${maskedPart}${lastTwo}`
-  }
   function getOccurrences(alert: any) {
     // Return the occurrences value from the alert data
     return alert.occurrences || 1
@@ -1310,14 +1131,7 @@ function AlertsPage() {
     message.info(`Opening occurrence ${occurrenceIndex + 1} details`)
   }
 
-  function hasConfiguration(alert: any) {
-    return alert.configuration && (
-      alert.configuration.alertName ||
-      alert.configuration.criticality ||
-      alert.configuration.frequency ||
-      alert.configuration.interval
-    )
-  }
+
 
   // Helper function to get filter tag styling - no longer needed as CSS handles it
   // function getFilterTagStyle() {
@@ -1844,7 +1658,6 @@ function AlertsPage() {
                     format="YYYY-MM-DD"
                     open={true}
                     onChange={(date, dateString) => {
-                      setCustomDate(dateString as string)
                       setHeaderDateFilter(`custom:${dateString}`)
                       setShowCustomDatePicker(false)
                     }}
@@ -2702,16 +2515,7 @@ function AlertsPage() {
           />
         </div>
 
-        <Modal
-          open={makeActiveModal.open}
-          title="Activate Alert"
-          onCancel={() => setMakeActiveModal({ open: false, key: null })}
-          footer={null}
-          zIndex={999}
-        >
-          <p>Are you sure you want to activate this alert?</p>
-          <Button type="primary" size="large" style={primaryButtonStyle} onClick={confirmMakeActive}>Yes, Activate</Button>
-        </Modal>
+
         <Modal
           open={configModal.open}
           title={null}
