@@ -3,11 +3,11 @@
 }
 
 .page-header {
-  padding: 16px 0 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 16px;
+  margin: 0;
 }
 
 .page-header h1 {
@@ -57,7 +57,7 @@
 }
 
 .priority-card .ant-card-body {
-  padding: 16px !important;
+  padding: 12px !important;
 }
 
 .priority-title {
@@ -80,22 +80,337 @@
   color: #666;
 }
 
-/* Alerts Table Card */
-.alerts-table-card {
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+
+/* Table Filter Popup Button Styles */
+.alerts-page .ant-table-filter-dropdown .ant-btn-primary {
+  color: #fff !important;
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
 }
 
-.alerts-table-header {
-  padding: 16px 24px;
-  border-bottom: 1px solid #f0f0f0;
-  background: #fafafa;
+.alerts-page .ant-table-filter-dropdown .ant-btn-primary:hover {
+  color: #fff !important;
+  background-color: #F04161 !important;
+  border-color: #F04161 !important;
 }
 
-/* Responsive adjustments */
+.alerts-page .ant-table-filter-dropdown .ant-btn-primary:active {
+  color: #fff !important;
+  background-color: #D12141 !important;
+  border-color: #D12141 !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary) {
+  color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary):hover {
+  color: #F04161 !important;
+  border-color: #F04161 !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary):active {
+  color: #D12141 !important;
+  border-color: #D12141 !important;
+}
+
+/* Table Column Filter Dropdown - More specific targeting */
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary {
+  color: #fff !important;
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover {
+  color: #fff !important;
+  background-color: #F04161 !important;
+  border-color: #F04161 !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active {
+  color: #fff !important;
+  background-color: #D12141 !important;
+  border-color: #D12141 !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) {
+  color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover {
+  color: #F04161 !important;
+  border-color: #F04161 !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active {
+  color: #D12141 !important;
+  border-color: #D12141 !important;
+}
+
+/* Force white text for OK button in filter dropdown */
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary,
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary span,
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary .ant-btn-text {
+  color: #fff !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover,
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover span,
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover .ant-btn-text {
+  color: #fff !important;
+}
+
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active,
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active span,
+.alerts-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active .ant-btn-text {
+  color: #fff !important;
+}
+
+/* Global override for table filter dropdown OK button */
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary {
+  color: #fff !important;
+}
+
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary span,
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary .ant-btn-text {
+  color: #fff !important;
+}
+
+/* Reset button in filter dropdown - link style with primary color when enabled */
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) {
+  color: #E23151 !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) span,
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) .ant-btn-text {
+  color: #E23151 !important;
+}
+
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover {
+  color: #F04161 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover span,
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover .ant-btn-text {
+  color: #F04161 !important;
+}
+
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active {
+  color: #D12141 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active span,
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active .ant-btn-text {
+  color: #D12141 !important;
+}
+
+/* Disabled Reset button - should be grayed out when no filters are selected */
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled,
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] {
+  color: #d9d9d9 !important;
+  border: none !important;
+  background: transparent !important;
+  cursor: not-allowed !important;
+}
+
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled span,
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled .ant-btn-text,
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] span,
+.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] .ant-btn-text {
+  color: #d9d9d9 !important;
+}
+
+/* Filter Tags - Primary color with 25% opacity background and 100% opacity text */
+.alerts-page .ant-tag.filter-tag,
+.alerts-page .ant-tag.filter-tag[style] {
+  background: rgba(0, 0, 0, 0.10) !important;
+  color: #000000 !important;
+  border: none !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  padding: 1px 12px !important;
+  border-radius: 50px !important;
+  font-weight: 400 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.alerts-page .ant-tag.filter-tag .ant-tag-close-icon,
+.alerts-page .ant-tag.filter-tag .ant-tag-close-icon[style] {
+  color: #000000 !important;
+}
+
+.alerts-page .ant-tag.filter-tag .ant-tag-close-icon:hover {
+  color: #E23151 !important;
+}
+
+/* Reset table tags to original styling */
+.alerts-page .ant-table .ant-tag {
+  background: #f5f5f5 !important;
+  color: #666666 !important;
+  border: 1px solid #e0e0e0 !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  padding: 2px 8px !important;
+  border-radius: 4px !important;
+}
+
+/* Override for Type column tags to show distinct colors */
+.alerts-page .ant-table .ant-tag.logged-fault-tag {
+  background: #e6f7ff !important;
+  color: #1890ff !important;
+  border: 1px solid #1890ff !important;
+  font-weight: 400 !important;
+  font-size: 12px !important;
+  padding: 3px 10px !important;
+  border-radius: 4px !important;
+  line-height: 18px !important;
+  height: 24px !important;
+}
+
+.alerts-page .ant-table .ant-tag.derived-fault-tag {
+  background: #fff2f0 !important;
+  color: #ff4d4f !important;
+  border: 1px solid #ff4d4f !important;
+  font-weight: 400 !important;
+  font-size: 12px !important;
+  padding: 3px 10px !important;
+  border-radius: 4px !important;
+  line-height: 18px !important;
+  height: 24px !important;
+}
+
+/* Priority column tags - Red, Amber, Green colors with increased height */
+.alerts-page .ant-table .ant-tag.priority-high-tag {
+  background: #fff2f0 !important;
+  color: #ff4d4f !important;
+  border: 1px solid #ff4d4f !important;
+  font-weight: 400 !important;
+  font-size: 12px !important;
+  padding: 3px 10px !important;
+  border-radius: 4px !important;
+  line-height: 18px !important;
+  height: 24px !important;
+}
+
+.alerts-page .ant-table .ant-tag.priority-medium-tag {
+  background: #fffbe6 !important;
+  color: #faad14 !important;
+  border: 1px solid #faad14 !important;
+  font-weight: 400 !important;
+  font-size: 12px !important;
+  padding: 3px 10px !important;
+  border-radius: 4px !important;
+  line-height: 18px !important;
+  height: 24px !important;
+}
+
+.alerts-page .ant-table .ant-tag.priority-low-tag {
+  background: #f6ffed !important;
+  color: #52c41a !important;
+  border: 1px solid #52c41a !important;
+  font-weight: 400 !important;
+  font-size: 12px !important;
+  padding: 3px 10px !important;
+  border-radius: 4px !important;
+  line-height: 18px !important;
+  height: 24px !important;
+}
+
+/* Table row height reduction for more compact display */
+.alerts-page .ant-table-thead > tr > th {
+  padding: 2px 8px !important;
+  height: 40px !important;
+  line-height: 24px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.alerts-page .ant-table-tbody > tr > td {
+  padding: 2px 8px !important;
+  height: 36px !important;
+  line-height: 24px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+/* Remove gap between header and data rows */
+.alerts-page .ant-table-thead > tr:last-child > th {
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.alerts-page .ant-table-tbody > tr:first-child > td {
+  border-top: none !important;
+}
+
+/* Ensure no extra spacing in table container */
+.alerts-page .ant-table {
+  border-spacing: 0 !important;
+  border-collapse: collapse !important;
+}
+
+.alerts-page .ant-table-container {
+  border-spacing: 0 !important;
+}
+
+/* Remove any default margins/padding that might create gaps */
+.alerts-page .ant-table-thead {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.alerts-page .ant-table-tbody {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Reduce font size for table content to fit better in smaller rows */
+.alerts-page .ant-table-thead > tr > th {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.alerts-page .ant-table-tbody > tr > td {
+  font-size: 13px !important;
+}
+
+/* Ensure tags and other elements in table cells are properly sized */
+.alerts-page .ant-table .ant-tag {
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  line-height: 18px !important;
+  height: 22px !important;
+}
+
+/* Adjust button sizes in table cells */
+.alerts-page .ant-table .ant-btn {
+  height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+
+/* Ensure proper alignment in compact rows */
+.alerts-page .ant-table-cell {
+  vertical-align: middle !important;
+}
+
+/* Responsive adjustments for table row height */
 @media (max-width: 768px) {
   .page-header {
-    padding: 12px 0 0 0;
+    padding: 0;
   }
   
   .page-header h1 {
@@ -105,8 +420,110 @@
   .priority-card .ant-card-body {
     padding: 16px !important;
   }
-  
-  .alerts-table-header {
-    padding: 12px 16px;
+
+  .alerts-page .ant-table-thead > tr > th {
+    padding: 6px 8px !important;
+    height: 36px !important;
+    font-size: 12px !important;
   }
+  
+  .alerts-page .ant-table-tbody > tr > td {
+    padding: 4px 8px !important;
+    height: 32px !important;
+    font-size: 12px !important;
+  }
+} 
+
+/* Hide empty or selection columns that might appear as first column */
+.alerts-page .ant-table-thead > tr > th:first-child:empty,
+.alerts-page .ant-table-tbody > tr > td:first-child:empty {
+  display: none !important;
+  width: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+/* Hide selection column if present */
+.alerts-page .ant-table-selection-column {
+  display: none !important;
+  width: 0 !important;
+}
+
+.alerts-page .ant-table-selection-column .ant-table-selection {
+  display: none !important;
+}
+
+/* Ensure first visible column starts from the beginning */
+.alerts-page .ant-table-thead > tr > th:first-child,
+.alerts-page .ant-table-tbody > tr > td:first-child {
+  padding-left: 12px !important;
+}
+
+/* Remove any default selection styling */
+.alerts-page .ant-table .ant-table-selection {
+  display: none !important;
+}
+
+/* Hide empty first row specifically */
+.alerts-page .ant-table-tbody > tr:first-child:empty,
+.alerts-page .ant-table-tbody > tr:first-child:has(td:empty),
+.alerts-page .ant-table-tbody > tr:first-child:has(td:not(:empty):empty) {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* Hide first row if all cells are empty or have no content */
+.alerts-page .ant-table-tbody > tr:first-child:has(td:not(:has(*))) {
+  display: none !important;
+}
+
+/* Alternative approach - hide first row if it doesn't have proper data */
+.alerts-page .ant-table-tbody > tr:first-child:not(:has(td[data-key])) {
+  display: none !important;
+}
+
+/* Force hide any row that appears to be empty or placeholder */
+.alerts-page .ant-table-tbody > tr:first-child td:only-child:empty,
+.alerts-page .ant-table-tbody > tr:first-child td:first-child:empty:last-child {
+  display: none !important;
+}
+
+/* Hide any row that doesn't have the expected structure */
+.alerts-page .ant-table-tbody > tr:first-child:has(td:empty:only-child) {
+  display: none !important;
+}
+
+/* More aggressive approach - hide any row that looks like a placeholder */
+.alerts-page .ant-table-tbody > tr:first-child:has(td:empty),
+.alerts-page .ant-table-tbody > tr:first-child:has(td:not(:has(*))),
+.alerts-page .ant-table-tbody > tr:first-child:has(td:only-child) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+}
+
+/* Hide any row that doesn't have content in the first cell */
+.alerts-page .ant-table-tbody > tr:first-child:has(td:first-child:empty) {
+  display: none !important;
+}
+
+/* Hide any row that has only empty cells */
+.alerts-page .ant-table-tbody > tr:first-child:has(td:empty:only-child),
+.alerts-page .ant-table-tbody > tr:first-child:has(td:empty:last-child:first-child) {
+  display: none !important;
+}
+
+/* Nuclear option - hide the first row entirely if it seems problematic */
+.alerts-page .ant-table-tbody > tr:first-child:not(:has(td:has(*))) {
+  display: none !important;
 } 
