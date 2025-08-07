@@ -17,14 +17,15 @@
 
 .projects-list-header, .projects-list-subheader, .project-row {
     display: grid;
-    grid-template-columns: 220px 1fr 120px;
+    grid-template-columns: 200px 120px 120px 200px 120px 200px 150px;
     box-sizing: border-box;
     width: 100%;
     height: 56px;
     min-height: 56px;
     max-height: 56px;
-    padding: 0 24px;
-    gap: 32px
+    padding: 0 16px;
+    gap: 16px;
+    align-items: center;
 }
 
 .projects-list-header,
@@ -64,6 +65,11 @@
     min-height: 56px;
     max-height: 56px;
     align-items: center;
+    transition: background-color 0.2s ease;
+}
+
+.project-row:hover {
+    background-color: #fafafa;
 }
 
 .project-row:last-child,
@@ -427,7 +433,7 @@
 }
 
 .metrics-card .ant-card-body {
-    padding: 24px !important;
+    padding: 16px !important;
 }
 
 .program-group-row {
@@ -441,7 +447,7 @@
 
 .projects-list-fixed .program-group-row {
     display: grid;
-    grid-template-columns: 220px 1fr 120px;
+    grid-template-columns: 200px 120px 120px 200px 120px 200px 150px;
 }
 
 /* Timeline section group row can be block or flex as needed */

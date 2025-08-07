@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 
@@ -10,6 +11,7 @@ import { primaryButtonStyle } from '../../styles/theme'
 const { RangePicker } = DatePicker
 
 function AlertsPage() {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('active')
   const [priorityFilter, setPriorityFilter] = useState<'high' | 'medium' | 'low' | null>(null)
   const [statusFilter, setStatusFilter] = useState<'active' | 'promoted' | null>(null)
@@ -2378,6 +2380,12 @@ function AlertsPage() {
     <div className="alerts-page">
       <div className="page-header">
         <Breadcrumb items={[
+          { title: <Button 
+              type="text" 
+              icon={<ArrowLeftOutlined />} 
+              onClick={() => navigate(-1)}
+              style={{ padding: 0, height: 'auto' }}
+            /> },
           { title: <HomeOutlined /> },
           { title: 'Alerts' }
         ]} />

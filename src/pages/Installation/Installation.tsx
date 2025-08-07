@@ -2,14 +2,18 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs } from 'antd';
 import { DownOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined } from '@ant-design/icons';
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
 import ProjectsList, { ProjectData } from '../../components/ProjectsList/ProjectsList';
+import ProjectsTable from '../../components/ProjectsTable/ProjectsTable';
+import ProjectDetail from '../ProjectDetail/ProjectDetail';
 import './Installation.css';
 import { parseISO } from 'date-fns';
 import { subDays, addDays } from 'date-fns';
 import prototypeData from '../../assets/prototypeData.json';
 import Lottie from 'lottie-react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
 type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
@@ -55,7 +59,7 @@ const ProjectChart = React.memo(({
     }, [setHoveredSegment]);
 
     return (
-        <ResponsiveContainer width="100%" height={40}>
+        <ResponsiveContainer width="100%" height={24}>
             <BarChart
                 data={percentChartData}
                 layout="vertical"
@@ -146,6 +150,9 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
 }
 
 const Installation: React.FC = () => {
+    const navigate = useNavigate();
+    const { projectId } = useParams<{ projectId: string }>();
+    
     // Load prototype data from JSON
     const { projects } = prototypeData;
 
@@ -195,6 +202,10 @@ const Installation: React.FC = () => {
         );
     };
 
+    const handleProjectClick = (project: ProjectData) => {
+        navigate(`/installation/project/${project.key}?view=kanban&expandAll=true`);
+    };
+
     const [timelineMode, setTimelineMode] = useState<'day' | 'month'>('day');
     const [groupByProgram, setGroupByProgram] = useState(false);
 
@@ -218,6 +229,7 @@ const Installation: React.FC = () => {
     const [stageFilter, setStageFilter] = useState('all'); // for legacy reset
     const [selectedStageProcess, setSelectedStageProcess] = useState<{ stage: string, status: string } | null>(null);
     const [programFilter, setProgramFilter] = useState('all');
+    const [assigneeFilter, setAssigneeFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
 
     // Stage process options
@@ -344,17 +356,37 @@ const Installation: React.FC = () => {
 
     const tabTimelineRange = useMemo(() => getTabTimelineRange(), [getTabTimelineRange]);
 
+    // If a project ID is present, show the project detail view
+    if (projectId) {
+        return <ProjectDetail />;
+    }
+
     return (
         <div className="installation-page">
             <div className="page-header">
-                <Breadcrumb items={[
-                    { title: <HomeOutlined /> },
-                    { title: 'Installation' }
-                ]} />
+                <Breadcrumb>
+                    <Breadcrumb.Item>
+                        <Button 
+                            type="text" 
+                            icon={<ArrowLeftOutlined />} 
+                            onClick={() => navigate(-1)}
+                            style={{ padding: 0, height: 'auto' }}
+                        />
+                    </Breadcrumb.Item>
+                    <Breadcrumb.Item>
+                        <Button 
+                            type="text" 
+                            icon={<HomeOutlined />} 
+                            onClick={() => navigate('/')}
+                            style={{ padding: 0, height: 'auto' }}
+                        />
+                    </Breadcrumb.Item>
+                    <Breadcrumb.Item>Installation</Breadcrumb.Item>
+                </Breadcrumb>
                 <h1>Installation</h1>
             </div>
             <div className="page-content">
-                <Row gutter={[24, 24]}>
+                <Row gutter={[16, 16]}>
                     <Col xs={24} md={24} lg={10}>
                         <Card className="stats-card metrics-card">
                             <div className="total-chargers">
@@ -398,39 +430,45 @@ const Installation: React.FC = () => {
                                         <div className="type-card ac">
                                             <div className="type-label">AC</div>
                                             <div className="type-info">
-                                                <div className="type-number">{chargerStats.ac}</div>
-                                                <div className="type-percentage" style={{
-                                                    fontSize: '16px',
-                                                    fontWeight: 600,
-                                                    color: '#CF1322'
-                                                }}>
-                                                    {Math.round((chargerStats.ac / chargerStats.total) * 100)}%
+                                                <div className="type-number">
+                                                    {chargerStats.ac}
+                                                    <span className="type-percentage" style={{
+                                                        fontSize: '14px',
+                                                        fontWeight: 600,
+                                                        color: '#CF1322'
+                                                    }}>
+                                                        {Math.round((chargerStats.ac / chargerStats.total) * 100)}%
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="type-card dc">
                                             <div className="type-label">DC</div>
                                             <div className="type-info">
-                                                <div className="type-number">{chargerStats.dc}</div>
-                                                <div className="type-percentage" style={{
-                                                    fontSize: '16px',
-                                                    fontWeight: 600,
-                                                    color: '#D46B08'
-                                                }}>
-                                                    {Math.round((chargerStats.dc / chargerStats.total) * 100)}%
+                                                <div className="type-number">
+                                                    {chargerStats.dc}
+                                                    <span className="type-percentage" style={{
+                                                        fontSize: '14px',
+                                                        fontWeight: 600,
+                                                        color: '#D46B08'
+                                                    }}>
+                                                        {Math.round((chargerStats.dc / chargerStats.total) * 100)}%
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="type-card hpc">
                                             <div className="type-label">HPC</div>
                                             <div className="type-info">
-                                                <div className="type-number">{chargerStats.hpc}</div>
-                                                <div className="type-percentage" style={{
-                                                    fontSize: '16px',
-                                                    fontWeight: 600,
-                                                    color: '#0065FF'
-                                                }}>
-                                                    {Math.round((chargerStats.hpc / chargerStats.total) * 100)}%
+                                                <div className="type-number">
+                                                    {chargerStats.hpc}
+                                                    <span className="type-percentage" style={{
+                                                        fontSize: '14px',
+                                                        fontWeight: 600,
+                                                        color: '#0065FF'
+                                                    }}>
+                                                        {Math.round((chargerStats.hpc / chargerStats.total) * 100)}%
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
@@ -443,7 +481,28 @@ const Installation: React.FC = () => {
 
                 <Row style={{ marginTop: '24px' }}>
                     <Col span={24}>
-                        <div style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}>Projects</div>
+                        <div style={{ 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            justifyContent: 'space-between',
+                            marginBottom: 8 
+                        }}>
+                            <div style={{ fontSize: 20, fontWeight: 600 }}>Projects</div>
+                            <div style={{ 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                gap: 8,
+                                fontSize: '13px',
+                                color: '#666'
+                            }}>
+                                <span>Group by program</span>
+                                <Switch 
+                                    checked={groupByProgram} 
+                                    onChange={setGroupByProgram}
+                                    size="small"
+                                />
+                            </div>
+                        </div>
                         <Tabs
                             activeKey={selectedTab}
                             onChange={setSelectedTab}
@@ -455,91 +514,8 @@ const Installation: React.FC = () => {
                                 { key: 'archived', label: 'Archived' },
                             ]}
                         />
-                        <div className="project-list-filters-bar">
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 1 }}>
-                                <Switch checked={groupByProgram} onChange={setGroupByProgram} />
-                                <span style={{ fontWeight: 500 }}>Group by program</span>
-                                <Select
-                                    placeholder="Stage"
-                                    style={{ width: 180 }}
-                                    value={selectedStageProcess ? `${selectedStageProcess.stage}:${selectedStageProcess.status}` : 'all'}
-                                    onChange={val => {
-                                        if (val === 'all') setSelectedStageProcess(null);
-                                        else {
-                                            const [stage, status] = val.split(':');
-                                            setSelectedStageProcess({ stage, status });
-                                        }
-                                    }}
-                                    suffixIcon={<DownOutlined />}
-                                    dropdownStyle={{ borderRadius: 8 }}
-                                >
-                                    <Select.Option value="all">All Stages</Select.Option>
-                                    {stageNames.map(stage => (
-                                        <Select.OptGroup key={stage} label={stage.charAt(0).toUpperCase() + stage.slice(1)}>
-                                            {processStatuses.map(proc => (
-                                                <Select.Option key={`${stage}:${proc.value}`} value={`${stage}:${proc.value}`}>
-                                                    {proc.label}
-                                                </Select.Option>
-                                            ))}
-                                        </Select.OptGroup>
-                                    ))}
-                                </Select>
-                                {selectedTab === 'in-progress' && (
-                                    <Select
-                                        placeholder="Status"
-                                        style={{ width: 120, marginLeft: 16 }}
-                                        value={statusFilter}
-                                        onChange={setStatusFilter}
-                                        suffixIcon={<DownOutlined />}
-                                        options={[{ value: 'all', label: 'All Statuses' }, ...statusOptionsByTab['in-progress']]}
-                                        dropdownStyle={{ borderRadius: 8 }}
-                                    />
-                                )}
-                                {selectedTab === 'archived' && (
-                                    <Select
-                                        placeholder="Status"
-                                        style={{ width: 120, marginLeft: 16 }}
-                                        value={statusFilter}
-                                        onChange={setStatusFilter}
-                                        suffixIcon={<DownOutlined />}
-                                        options={[{ value: 'all', label: 'All Statuses' }, ...statusOptionsByTab['archived']]}
-                                        dropdownStyle={{ borderRadius: 8 }}
-                                    />
-                                )}
-                                <Select
-                                    placeholder="Program"
-                                    style={{ width: 140, marginLeft: 8 }}
-                                    value={programFilter}
-                                    onChange={setProgramFilter}
-                                    suffixIcon={<DownOutlined />}
-                                    options={programsData.map(p => ({ value: p.name, label: p.name })).concat({ value: 'all', label: 'All Programs' })}
-                                    dropdownStyle={{ borderRadius: 8 }}
-                                />
-                                <Button onClick={() => { setStatusFilter('all'); setStageFilter('all'); setProgramFilter('all'); setSelectedStageProcess(null); }} style={{ marginLeft: 16, background: '#f5f7fa', border: 'none', borderRadius: 8, fontWeight: 500 }}>
-                                    Reset Filters
-                                </Button>
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                                <Select
-                                    value={timelineMode}
-                                    onChange={v => setTimelineMode(v)}
-                                    suffixIcon={<DownOutlined />}
-                                    options={[
-                                        { value: 'day', label: 'Day' },
-                                        { value: 'month', label: 'Month' }
-                                    ]}
-                                    style={{ width: 120, background: '#f5f7fa', border: 'none', borderRadius: 8, fontWeight: 500 }}
-                                    dropdownStyle={{ borderRadius: 8 }}
-                                />
-                                <Input.Search
-                                    placeholder="Search projects"
-                                    allowClear
-                                    value={searchTerm}
-                                    onChange={e => setSearchTerm(e.target.value)}
-                                    style={{ width: 200, background: '#f5f7fa', border: 'none', borderRadius: 8 }}
-                                />
-                            </div>
-                        </div>
+
+                        {/* Commented out original table
                         {tabFilteredProjects.length === 0 ? (
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 0', background: 'white', borderRadius: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: 24 }}>
                                 {lottieData && (
@@ -559,13 +535,11 @@ const Installation: React.FC = () => {
                                     <ProjectsList
                                         projects={tabFilteredProjects}
                                         onStatusChange={handleStatusChange}
-                                        timelineMode={timelineMode}
-                                        setTimelineMode={setTimelineMode}
-                                        overallTimelineRange={tabTimelineRange}
                                         programsData={tabFilteredProgramsData}
                                         groupByProgram={groupByProgram}
                                         hideStatusColumn={selectedTab === 'completed' || selectedTab === 'draft'}
                                         statusOptions={statusOptionsByTab[selectedTab]}
+                                        onProjectClick={handleProjectClick}
                                     />
                                 </Card>
                             ) : (
@@ -573,15 +547,51 @@ const Installation: React.FC = () => {
                                     <ProjectsList
                                         projects={tabFilteredProjects}
                                         onStatusChange={handleStatusChange}
-                                        timelineMode={timelineMode}
-                                        setTimelineMode={setTimelineMode}
-                                        overallTimelineRange={tabTimelineRange}
                                         hideStatusColumn={selectedTab === 'completed' || selectedTab === 'draft'}
                                         statusOptions={statusOptionsByTab[selectedTab]}
+                                        onProjectClick={handleProjectClick}
                                     />
                                 </Card>
                             )
                         }
+                        */}
+
+                        {/* New Projects Table with Timeline */}
+                        {tabFilteredProjects.length === 0 ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 0', background: 'white', borderRadius: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: 24 }}>
+                                {lottieData && (
+                                    <Lottie
+                                        animationData={lottieData}
+                                        style={{ width: 180, marginBottom: 24 }}
+                                        loop
+                                        autoplay
+                                    />
+                                )}
+                                <div style={{ fontSize: 20, fontWeight: 600, color: '#222', marginBottom: 8 }}>No projects found</div>
+                                <div style={{ color: '#888', fontSize: 16, marginBottom: 16 }}>Try adjusting your filters or search to see more results.</div>
+                            </div>
+                        ) : (
+                            <Card className="projects-list-card">
+                                <ProjectsTable
+                                    projects={tabFilteredProjects}
+                                    onProjectClick={handleProjectClick}
+                                    searchTerm={searchTerm}
+                                    onSearchChange={setSearchTerm}
+                                    statusFilter={statusFilter}
+                                    onStatusFilterChange={setStatusFilter}
+                                    programFilter={programFilter}
+                                    onProgramFilterChange={setProgramFilter}
+                                    assigneeFilter={assigneeFilter || 'all'}
+                                    onAssigneeFilterChange={setAssigneeFilter}
+                                    onResetFilters={() => {
+                                        setSearchTerm('');
+                                        setStatusFilter('all');
+                                        setProgramFilter('all');
+                                        setAssigneeFilter('all');
+                                    }}
+                                />
+                            </Card>
+                        )}
                     </Col>
                 </Row>
             </div>

@@ -11,11 +11,11 @@ export interface ProjectData {
     stationName: string;
     status: StatusType;
     stages: {
-        planning: StageStatusType;
-        design: StageStatusType;
-        procurement: StageStatusType;
-        installation: StageStatusType;
-        commissioning: StageStatusType;
+        'executive-project': StageStatusType;
+        'permitting': StageStatusType;
+        'installation-planning': StageStatusType;
+        'in-installation': StageStatusType;
+        'operational': StageStatusType;
     };
     plannedStart?: string;
     plannedEnd?: string;
@@ -140,31 +140,48 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
     const renderTimelineLabels = () => {
         // Use overallTimelineRange for minDate and maxDate
         if (!overallTimelineRange.minDate || !overallTimelineRange.maxDate) return null;
-        const gap = 8; // px
+        const gap = 4; // px - reduced gap
         if (timelineMode === 'day') {
             const labels = [];
             let d = overallTimelineRange.minDate;
-            while (!isAfter(d, overallTimelineRange.maxDate)) {
+            let count = 0;
+            while (!isAfter(d, overallTimelineRange.maxDate) && count < 5) { // Limit to 5 labels
                 labels.push(
-                    <div key={format(d, 'yyyy-MM-dd')} style={{ display: 'inline-block', minWidth: 48, textAlign: 'center', marginRight: gap }}>
+                    <div key={format(d, 'yyyy-MM-dd')} style={{ 
+                        display: 'inline-block', 
+                        minWidth: 32, 
+                        textAlign: 'center', 
+                        marginRight: gap,
+                        fontSize: '9px'
+                    }}>
                         {format(d, 'dd MMM')}
                     </div>
                 );
                 d = addDays(d, 1);
+                count++;
             }
-            return <div style={{ display: 'flex' }}>{labels}</div>;
+            return <div style={{ display: 'flex', overflow: 'hidden' }}>{labels}</div>;
         } else {
             const labels = [];
             let d = startOfMonth(overallTimelineRange.minDate);
-            while (!isAfter(d, overallTimelineRange.maxDate)) {
+            let count = 0;
+            while (!isAfter(d, overallTimelineRange.maxDate) && count < 3) { // Limit to 3 labels
                 labels.push(
-                    <div key={format(d, 'yyyy-MM')} style={{ display: 'inline-block', minWidth: 64, textAlign: 'center', fontWeight: 500, marginRight: gap }}>
+                    <div key={format(d, 'yyyy-MM')} style={{ 
+                        display: 'inline-block', 
+                        minWidth: 48, 
+                        textAlign: 'center', 
+                        fontWeight: 500, 
+                        marginRight: gap,
+                        fontSize: '9px'
+                    }}>
                         {format(d, 'MMM yyyy')}
                     </div>
                 );
                 d = addMonths(d, 1);
+                count++;
             }
-            return <div style={{ display: 'flex' }}>{labels}</div>;
+            return <div style={{ display: 'flex', overflow: 'hidden' }}>{labels}</div>;
         }
     };
 
@@ -179,20 +196,20 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
                     className="program-group-row timeline-group-row"
                     key={program.name}
                     style={{
-                        minWidth: timelineMinWidth,
-                        width: '100%',
+                        width: '200px',
                         background: '#f5f5f5',
                         fontWeight: 600,
                         alignItems: 'center',
-                        padding: '12px 24px',
+                        padding: '8px',
                         boxSizing: 'border-box',
                         borderBottom: '1px solid #f0f0f0',
+                        fontSize: '11px'
                     }}
                 >
                     {program.name}
                 </div>,
                 ...program.projects.map((project) => (
-                    <div key={project.key} className="timeline-row" style={{ minWidth: timelineMinWidth }}>
+                    <div key={project.key} className="timeline-row" style={{ width: '200px', height: '56px' }}>
                         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                             {/* Today vertical line */}
                             <div style={{
@@ -250,7 +267,7 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
                 return <div className="empty-state-row" style={{ textAlign: 'center', padding: '32px 0', color: '#888' }}>No projects found for the selected filters.</div>;
             }
             return projects.map((project) => (
-                <div key={project.key} className="timeline-row" style={{ minWidth: timelineMinWidth }}>
+                <div key={project.key} className="timeline-row" style={{ width: '200px', height: '56px' }}>
                     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                         {/* Today vertical line */}
                         <div style={{
@@ -323,16 +340,37 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
     }, [timelineMode, overallTimelineRange, projects, programsData, groupByProgram]);
 
     return (
-        <div ref={timelineScrollRef} style={{ flex: 1, overflowX: 'auto', width: '100%' }}>
+        <div ref={timelineScrollRef} style={{ 
+            flex: '0 0 200px', 
+            overflowX: 'auto', 
+            width: '200px',
+            borderLeft: '1px solid #f0f0f0',
+            backgroundColor: '#fafafa'
+        }}>
             {/* Timeline header */}
-            <div className="timeline-header" style={{ width: subheaderWidth ? subheaderWidth : undefined, minWidth: subheaderWidth ? subheaderWidth : undefined }}>
+            <div className="timeline-header" style={{ 
+                width: '200px',
+                padding: '12px 8px',
+                backgroundColor: '#fafafa',
+                borderBottom: '1px solid #f0f0f0',
+                fontWeight: 600,
+                fontSize: '13px',
+                color: '#262626'
+            }}>
                 Timeline
             </div>
             {/* Timeline subheader */}
             <div
                 className="timeline-subheader"
                 ref={subheaderRef}
-                style={{ width: 'fit-content', minWidth: timelineMinWidth }}
+                style={{ 
+                    width: '200px',
+                    padding: '8px',
+                    backgroundColor: '#fafafa',
+                    borderBottom: '1px solid #f0f0f0',
+                    fontSize: '10px',
+                    color: '#666'
+                }}
             >
                 {renderTimelineLabels()}
                 {/* Today vertical line and label */}
@@ -344,7 +382,7 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
                 )}
             </div>
             {/* Timeline rows */}
-            <div style={{ width: subheaderWidth ? subheaderWidth : undefined, minWidth: subheaderWidth ? subheaderWidth : undefined }}>
+            <div style={{ width: '200px' }}>
                 {renderTimelineRows()}
             </div>
         </div>
