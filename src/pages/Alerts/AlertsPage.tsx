@@ -1681,7 +1681,7 @@ function AlertsPage() {
         <Tooltip title={val}>
           <span style={{ 
             fontSize: 13,
-            color: '#262626',
+            color: '#E23151',
             overflow: 'hidden', 
             textOverflow: 'ellipsis', 
             whiteSpace: 'nowrap',
