@@ -1,16 +1,15 @@
-import React, { useState, useMemo, useEffect } from 'react'
-import { Card, Row, Col, Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
+import React, { useState, useEffect } from 'react'
+import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, BellOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
-import { useNavigate } from 'react-router-dom'
+
 import { primaryButtonStyle } from '../../styles/theme'
 
 const { RangePicker } = DatePicker
 
 function AlertsPage() {
-  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('active')
   const [priorityFilter, setPriorityFilter] = useState<'high' | 'medium' | 'low' | null>(null)
   const [statusFilter, setStatusFilter] = useState<'active' | 'promoted' | null>(null)
@@ -143,9 +142,7 @@ function AlertsPage() {
     setMatrixFilter([])
   }
 
-  function isMatrixCellSelected(energyLevel: string, criticality: string) {
-    return matrixFilter.some(filter => filter.energyLevel === energyLevel && filter.criticality === criticality)
-  }
+
 
   function removeMatrixFilter(index: number) {
     setMatrixFilter(prev => prev.filter((_, i) => i !== index))
@@ -771,49 +768,7 @@ function AlertsPage() {
     },
   ])
 
-  // Calculate priority statistics from real data
-  const priorityStats = useMemo(() => {
-    const stats = {
-      high: { active: 0, promoted: 0, total: 0 },
-      medium: { active: 0, promoted: 0, total: 0 },
-      low: { active: 0, promoted: 0, total: 0 },
-    }
 
-    alerts.forEach((alert: any) => {
-      const priority = alert.priority.toLowerCase() as 'high' | 'medium' | 'low'
-      const state = alert.state as 'active' | 'promoted'
-
-      stats[priority][state]++
-      stats[priority].total++
-    })
-
-    return [
-      // {
-      //   title: 'High Priority Alerts',
-      //   priority: 'high',
-      //   active: stats.high.active,
-      //   promoted: stats.high.promoted,
-      //   total: stats.high.total,
-      //   color: 'red'
-      // },
-      // {
-      //   title: 'Medium Priority Alerts',
-      //   priority: 'medium',
-      //   active: stats.medium.active,
-      //   promoted: stats.medium.promoted,
-      //   total: stats.medium.total,
-      //   color: 'orange'
-      // },
-      // {
-      //   title: 'Low Priority Alerts',
-      //   priority: 'low',
-      //   active: stats.low.active,
-      //   promoted: stats.low.promoted,
-      //   total: stats.low.total,
-      //   color: 'blue'
-      // },
-    ]
-  }, [alerts])
 
 
   // Clear filters
@@ -1087,19 +1042,7 @@ function AlertsPage() {
 
 
 
-  function openConfigModal(alert: any) {
-    // Check if configuration already exists for this alert
-    const hasExistingConfig = alert.configuration && (
-      alert.configuration.alertName ||
-      alert.configuration.criticality ||
-      alert.configuration.frequency ||
-      alert.configuration.interval ||
-      alert.configuration.mapping ||
-      alert.configuration.threshold
-    )
 
-    setConfigModal({ open: true, alert, isEdit: hasExistingConfig })
-  }
   function closeConfigModal() {
     setConfigModal({ open: false, alert: null, isEdit: false })
   }
@@ -2429,56 +2372,7 @@ function AlertsPage() {
     return data;
   }
 
-  // 4. Example/mock logs data in JSON format (replace with real data as needed)
-  const mockOcppLogs = [
-    [
-      2,
-      "1c5d9b8f-39f4-4ef8-8f5c-df01f4449c45",
-      "BootNotification",
-      {
-        "chargePointVendor": "ACME",
-        "chargePointModel": "ACME-Model-X",
-        "firmwareVersion": "1.2.3",
-        "iccid": "89445001021234567890",
-        "imsi": "310150123456789",
-        "meterSerialNumber": "SN1234567890",
-        "meterType": "AC Smart Meter"
-      }
-    ],
-    [
-      3,
-      "2d6e0c9g-50g5-5fg9-9g6d-eg12g5550d6f",
-      "Heartbeat",
-      {}
-    ],
-    [
-      2,
-      "3f7f1d0h-61h6-6gh0-0h7e-fh23h6661e7g",
-      "StatusNotification",
-      {
-        "connectorId": 1,
-        "errorCode": "NoError",
-        "status": "Available"
-      }
-    ],
-    [
-      3,
-      "4g8g2e1i-72i7-7hi1-1i8f-gi34i7772f8h",
-      "Heartbeat",
-      {}
-    ],
-    [
-      2,
-      "5h9h3f2j-83j8-8ij2-2j9g-hj45j8883g9i",
-      "StartTransaction",
-      {
-        "connectorId": 1,
-        "idTag": "CUST123456789",
-        "meterStart": 0,
-        "reservationId": null
-      }
-    ]
-  ]
+
 
   return (
     <div className="alerts-page">
@@ -3842,7 +3736,7 @@ function AlertsPage() {
             {/* OCPP Log Display */}
             <div style={{width: '100%', maxHeight: '50vh', overflow: 'auto' }}>
               {ocppLogsModal.logs.map((log, index) => {
-                const [messageType, messageId, callAction, payload] = log
+                const [, messageId, callAction, payload] = log
                 
                 return (
                   <div key={index} style={{ marginBottom: '16px' }}>
