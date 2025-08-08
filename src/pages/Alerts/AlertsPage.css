@@ -389,7 +389,7 @@
 
 /* Ensure tags and other elements in table cells are properly sized */
 .alerts-page .ant-table .ant-tag {
-  font-size: 11px !important;
+  font-size: 13px !important;
   padding: 2px 8px !important;
   line-height: 18px !important;
   height: 22px !important;
@@ -527,3 +527,17 @@
 .alerts-page .ant-table-tbody > tr:first-child:not(:has(td:has(*))) {
   display: none !important;
 } 
+
+/* Highlighted row styling for occurrences table */
+.highlighted-row {
+  background-color: #fff2f0 !important;
+  border-left: 3px solid #E23151 !important;
+}
+
+.highlighted-row:hover {
+  background-color: #fff2f0 !important;
+}
+
+.highlighted-row td {
+  background-color: #fff2f0 !important;
+}
