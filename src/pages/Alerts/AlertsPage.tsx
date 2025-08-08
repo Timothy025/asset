@@ -1581,7 +1581,7 @@ function AlertsPage() {
       title: 'CPID', 
       dataIndex: 'cpid', 
       key: 'cpid', 
-      width: 100,
+      width: 120,
       render: (val: string) => (
         <Tooltip title={val}>
           <span style={{ 
@@ -1600,7 +1600,7 @@ function AlertsPage() {
       title: 'Received time', 
       dataIndex: 'received', 
       key: 'received', 
-      width: 140,
+      width: 160,
       render: (val: string) => (
         <Tooltip title={val}>
           <span style={{ 
@@ -1619,7 +1619,7 @@ function AlertsPage() {
       title: 'ID', 
       dataIndex: 'id', 
       key: 'id', 
-      width: 280,
+      width: 320,
       render: (val: string) => (
         <Tooltip title={val}>
           <span style={{ 
@@ -1638,7 +1638,7 @@ function AlertsPage() {
       title: 'Command', 
       dataIndex: 'command', 
       key: 'command', 
-      width: 180,
+      width: 200,
       render: (val: string) => (
         <Tooltip title={val}>
           <span style={{ 
@@ -1657,7 +1657,7 @@ function AlertsPage() {
       title: 'Message Flow', 
       dataIndex: 'flow', 
       key: 'flow', 
-      width: 120,
+      width: 140,
       render: (val: string) => (
         <Tooltip title={val}>
           <span style={{ 
@@ -1676,7 +1676,7 @@ function AlertsPage() {
       title: 'Payload', 
       dataIndex: 'payload', 
       key: 'payload', 
-      width: 200,
+      width: 300,
       render: (val: string) => (
         <Tooltip title={val}>
           <span style={{ 
@@ -3539,7 +3539,8 @@ function AlertsPage() {
           title={null}
           onCancel={() => setOcppLogsModal({ open: false, logs: [] })}
           footer={null}
-          width={1000}
+          width="90%"
+          style={{ maxWidth: 1400 }}
           zIndex={1005}
           maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
           destroyOnClose={false}
@@ -3548,7 +3549,7 @@ function AlertsPage() {
         >
           <div style={{ background: '#fff', borderRadius: 8, padding: '0', width: '100%', boxSizing: 'border-box' }}>
             {/* Compact Header */}
-            <div style={{ padding: '16px 0 12px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
+            <div style={{ padding: '8px 0 8px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 4, color: '#262626' }}>
@@ -3574,7 +3575,7 @@ function AlertsPage() {
             </div>
 
             {/* Compact Table */}
-            <div style={{ padding: '12px 0', width: '100%' }}>
+            <div style={{ padding: '8px 0', width: '100%' }}>
               <Table
                 columns={ocppLogsColumns}
                 dataSource={ocppLogsModal.logs}
@@ -3609,7 +3610,7 @@ function AlertsPage() {
             </div>
 
             {/* Compact Action Buttons */}
-            <div style={{ padding: '16px 0', width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ padding: '8px 0', width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <Button
                 size="small"
                 style={{ height: 32, fontSize: '12px' }}
