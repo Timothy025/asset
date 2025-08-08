@@ -1,11 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { Card, Row, Col, Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, Collapse, TreeSelect } from 'antd'
+import { Card, Row, Col, Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
 import { HomeOutlined, DownloadOutlined, BellOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 import { useNavigate } from 'react-router-dom'
-import { primaryButtonStyle, secondaryButtonStyle } from '../../styles/theme'
+import { primaryButtonStyle } from '../../styles/theme'
 
 const { RangePicker } = DatePicker
 
@@ -886,6 +886,7 @@ function AlertsPage() {
   // Add state for download report modal
   const [downloadModal, setDownloadModal] = useState<{ open: boolean, dateRange: [any, any] | null }>({ open: false, dateRange: null })
   const [blinkState, setBlinkState] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [expandedAccordionKey, setExpandedAccordionKey] = useState<string | null>(null)
   const [headerDateFilter, setHeaderDateFilter] = useState<string>('today')
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false)
@@ -1847,6 +1848,7 @@ function AlertsPage() {
           vehicle: sample.vehicle,
           errorCode: sample.errorCode
         });
+        return null; // Add return statement to fix eslint warning
       });
     });
     return data;
