@@ -3611,7 +3611,23 @@ function AlertsPage() {
             </div>
 
             {/* Compact Action Buttons */}
-            <div style={{ padding: '16px 0', width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ padding: '16px 0', width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Button
+                type="primary"
+                size="small"
+                style={{ 
+                  height: 32, 
+                  fontSize: '12px',
+                  background: '#E23151',
+                  borderColor: '#E23151'
+                }}
+                onClick={() => {
+                  // TODO: Implement view full logs functionality
+                  console.log('View full logs clicked')
+                }}
+              >
+                View Full Logs
+              </Button>
               <Button
                 size="small"
                 style={{ height: 32, fontSize: '12px' }}
