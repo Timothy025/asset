@@ -3588,7 +3588,6 @@ function AlertsPage() {
                 rowKey="id"
                 size="small"
                 style={{ marginTop: 8 }}
-                scroll={{ x: 'max-content', y: 300 }}
                 className="compact-table"
                 components={{
                   header: {
