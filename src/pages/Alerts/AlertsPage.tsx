@@ -3611,7 +3611,14 @@ function AlertsPage() {
             </div>
 
             {/* Compact Action Buttons */}
-            <div style={{ padding: '16px 0', width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '16px 0', width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <Button
+                size="small"
+                style={{ height: 32, fontSize: '12px' }}
+                onClick={() => setOcppLogsModal({ open: false, logs: [] })}
+              >
+                Close
+              </Button>
               <Button
                 type="primary"
                 size="small"
@@ -3619,7 +3626,8 @@ function AlertsPage() {
                   height: 32, 
                   fontSize: '12px',
                   background: '#E23151',
-                  borderColor: '#E23151'
+                  borderColor: '#E23151',
+                  color: '#fff'
                 }}
                 onClick={() => {
                   // TODO: Implement view full logs functionality
@@ -3627,13 +3635,6 @@ function AlertsPage() {
                 }}
               >
                 View Full Logs
-              </Button>
-              <Button
-                size="small"
-                style={{ height: 32, fontSize: '12px' }}
-                onClick={() => setOcppLogsModal({ open: false, logs: [] })}
-              >
-                Close
               </Button>
             </div>
           </div>
