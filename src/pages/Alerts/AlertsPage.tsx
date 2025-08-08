@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { Card, Row, Col, Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect } from 'antd'
+import { Card, Row, Col, Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, BellOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, BellOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 import { useNavigate } from 'react-router-dom'
@@ -16,7 +16,7 @@ function AlertsPage() {
   const [statusFilter, setStatusFilter] = useState<'active' | 'promoted' | null>(null)
   const [chartFilter, setChartFilter] = useState<'active' | 'promoted' | null>(null)
 
-  const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string } | null>(null)
+  const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
   const [tableFilters, setTableFilters] = useState<{
     charger?: string
     alert?: string
@@ -121,12 +121,34 @@ function AlertsPage() {
   function handleMatrixCellClick(energyLevel: string, criticality: string) {
     const cellData = getMatrixCellData(energyLevel, criticality)
     if (cellData && cellData.chargerCount > 0) {
-      setMatrixFilter({ energyLevel, criticality })
+      const newFilter = { energyLevel, criticality }
+      setMatrixFilter(prev => {
+        const exists = prev.some(filter => 
+          filter.energyLevel === energyLevel && filter.criticality === criticality
+        )
+        if (exists) {
+          // Remove if already selected
+          return prev.filter(filter => 
+            !(filter.energyLevel === energyLevel && filter.criticality === criticality)
+          )
+        } else {
+          // Add if not selected
+          return [...prev, newFilter]
+        }
+      })
     }
   }
 
   function clearMatrixFilter() {
-    setMatrixFilter(null)
+    setMatrixFilter([])
+  }
+
+  function isMatrixCellSelected(energyLevel: string, criticality: string) {
+    return matrixFilter.some(filter => filter.energyLevel === energyLevel && filter.criticality === criticality)
+  }
+
+  function removeMatrixFilter(index: number) {
+    setMatrixFilter(prev => prev.filter((_, i) => i !== index))
   }
 
   function renderMatrixTooltip(cellData: any, energyLevel: string, criticality: string) {
@@ -170,7 +192,7 @@ function AlertsPage() {
     frequency: string
     interval: string
     upgrade: boolean
-    mapping: string[]
+    mapping: string
     threshold: string
     errors: Record<string, string>
   }>({
@@ -180,7 +202,7 @@ function AlertsPage() {
     frequency: '',
     interval: '',
     upgrade: false,
-    mapping: [],
+    mapping: '',
     threshold: '',
     errors: {},
   })
@@ -200,6 +222,7 @@ function AlertsPage() {
         model: 'Supercharger V3',
         cpid: 'CPID001',
         connectorId: 1,
+        serialId: 'TSLA001234567',
       },
       received: '2024-06-15T03:09:36',
       alert: 'Contactor wear',
@@ -212,6 +235,8 @@ function AlertsPage() {
       state: 'active',
       messageStatus: 'Sent',
       workStatus: 'Not Started',
+      serialId: '2190192948213221',
+      errorCode: 'OCPP_ERR_101',
       configuration: {
         alertName: 'Contactor Wear Alert',
         description: 'Alert for contactor wear detection',
@@ -230,6 +255,7 @@ function AlertsPage() {
         model: 'Fast Charger Pro',
         cpid: 'CPID002',
         connectorId: 2,
+        serialId: 'EVGO002345678',
       },
       received: '2024-06-27T04:03:18',
       alert: 'Charger offline',
@@ -242,6 +268,8 @@ function AlertsPage() {
       state: 'active',
       messageStatus: 'Sent',
       workStatus: 'Not Started',
+      serialId: '2190192948213222',
+      errorCode: 'OCPP_ERR_202',
       configuration: {
         alertName: 'Charger Offline Alert',
         description: 'Alert when charger goes offline',
@@ -260,6 +288,7 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID003',
         connectorId: 1,
+        serialId: 'ABB003456789',
       },
       received: '2024-06-07T06:41:09',
       alert: 'High temperature warning',
@@ -272,6 +301,9 @@ function AlertsPage() {
       state: 'active',
       messageStatus: 'Sent',
       workStatus: 'Not Started',
+      serialId: '2190192948213223',
+      errorCode: 'HighTemperature',
+      description: 'Charger overheat',
     },
     {
       key: '4',
@@ -314,7 +346,8 @@ function AlertsPage() {
       linked: 'None',
       transaction: ['CUST890123456'],
       state: 'active',
-      errorCode: '100839',
+      errorCode: 'PowerSwitchFailure',
+      description: 'Contactor or relay fault',
     },
     {
       key: '6',
@@ -335,6 +368,8 @@ function AlertsPage() {
       linked: 'None',
       transaction: ['CUST901234567', 'CUST123123123', 'CUST456456456'],
       state: 'active',
+      errorCode: 'EVCommunicationError',
+      description: 'Communication issue with EV',
     },
     {
       key: '7',
@@ -355,6 +390,8 @@ function AlertsPage() {
       linked: 'None',
       transaction: ['CUST012345678', 'CUST789789789'],
       state: 'active',
+      errorCode: 'OverVoltage',
+      description: 'Input voltage too high',
     },
     {
       key: '8',
@@ -395,6 +432,8 @@ function AlertsPage() {
       linked: 'None',
       transaction: ['CUST234567890', 'CUST321321321', 'CUST654654654'],
       state: 'active',
+      errorCode: 'OverCurrentFailure',
+      description: 'Overcurrent detected',
     },
     {
       key: '10',
@@ -415,7 +454,8 @@ function AlertsPage() {
       linked: 'None',
       transaction: ['CUST555666777', 'CUST888999000'],
       state: 'active',
-      errorCode: '100840',
+      errorCode: 'GroundFailure',
+      description: 'Ground fault detected',
     },
     {
       key: '11',
@@ -436,7 +476,8 @@ function AlertsPage() {
       linked: 'None',
       transaction: ['CUST111222333', 'CUST444555666'],
       state: 'active',
-      errorCode: '100841',
+      errorCode: 'InternalError',
+      description: 'Internal system fault',
     },
     {
       key: '12',
@@ -457,7 +498,8 @@ function AlertsPage() {
       linked: 'None',
       transaction: ['CUST777888999'],
       state: 'active',
-      errorCode: '100842',
+      errorCode: 'ConnectorLockFailure',
+      description: 'Locking mechanism failed',
     },
     {
       key: '13',
@@ -746,30 +788,30 @@ function AlertsPage() {
     })
 
     return [
-      {
-        title: 'High Priority Alerts',
-        priority: 'high',
-        active: stats.high.active,
-        promoted: stats.high.promoted,
-        total: stats.high.total,
-        color: 'red'
-      },
-      {
-        title: 'Medium Priority Alerts',
-        priority: 'medium',
-        active: stats.medium.active,
-        promoted: stats.medium.promoted,
-        total: stats.medium.total,
-        color: 'orange'
-      },
-      {
-        title: 'Low Priority Alerts',
-        priority: 'low',
-        active: stats.low.active,
-        promoted: stats.low.promoted,
-        total: stats.low.total,
-        color: 'blue'
-      },
+      // {
+      //   title: 'High Priority Alerts',
+      //   priority: 'high',
+      //   active: stats.high.active,
+      //   promoted: stats.high.promoted,
+      //   total: stats.high.total,
+      //   color: 'red'
+      // },
+      // {
+      //   title: 'Medium Priority Alerts',
+      //   priority: 'medium',
+      //   active: stats.medium.active,
+      //   promoted: stats.medium.promoted,
+      //   total: stats.medium.total,
+      //   color: 'orange'
+      // },
+      // {
+      //   title: 'Low Priority Alerts',
+      //   priority: 'low',
+      //   active: stats.low.active,
+      //   promoted: stats.low.promoted,
+      //   total: stats.low.total,
+      //   color: 'blue'
+      // },
     ]
   }, [alerts])
 
@@ -781,7 +823,7 @@ function AlertsPage() {
     setChartFilter(null)
     setHeaderDateFilter('today')
     setTableFilters({})
-    setMatrixFilter(null)
+    setMatrixFilter([])
     setSearchValue('')
 
     // Force table re-render to clear internal filters
@@ -823,16 +865,24 @@ function AlertsPage() {
       return false
     }
 
+    // Exclude unnamed alerts
+    const alertText = a.alert || a.alertId
+    if (alertText && alertText.toLowerCase().includes('unnamed')) {
+      return false
+    }
+
     const matchesTab = a.state === activeTab
     const matchesPriority = !priorityFilter || a.priority.toLowerCase() === priorityFilter
     const matchesStatus = !statusFilter || a.state === statusFilter
     const matchesChartFilter = !chartFilter || a.state === chartFilter
 
-    // Matrix filtering - check if alert's charger is in the selected matrix cell
-    const matchesMatrixFilter = !matrixFilter || (() => {
-      const cellData = getMatrixCellData(matrixFilter.energyLevel, matrixFilter.criticality)
-      if (!cellData) return false
-      return cellData.chargers.some(charger => charger.cpid === a.charger.cpid)
+    // Matrix filtering - check if alert's charger is in any of the selected matrix cells
+    const matchesMatrixFilter = matrixFilter.length === 0 || (() => {
+      return matrixFilter.some(filter => {
+        const cellData = getMatrixCellData(filter.energyLevel, filter.criticality)
+        if (!cellData) return false
+        return cellData.chargers.some(charger => charger.cpid === a.charger.cpid)
+      })
     })()
 
     // Table column filters
@@ -891,6 +941,7 @@ function AlertsPage() {
   const [headerDateFilter, setHeaderDateFilter] = useState<string>('today')
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false)
   const [highlightedRow, setHighlightedRow] = useState<number | null>(null)
+  const [showRiskMatrixPopover, setShowRiskMatrixPopover] = useState(false)
 
 
   // Blinking effect for warning icon
@@ -913,7 +964,7 @@ function AlertsPage() {
       const isUnnamedAlert = !configModal.alert.alert || configModal.alert.alert.toLowerCase().includes('unnamed')
 
       // Get default mapping based on alert's make and model
-      const defaultMapping = configModal.alert.charger ? [`${configModal.alert.charger.make}_${configModal.alert.charger.model}`] : []
+      const defaultMapping = configModal.alert.charger ? `${configModal.alert.charger.make}_${configModal.alert.charger.model}` : ''
 
       // Check if configuration already exists for this alert
       const hasExistingConfig = configModal.alert.configuration && (
@@ -978,7 +1029,7 @@ function AlertsPage() {
     if (!configForm.alertName.trim()) errors.alertName = 'Alert Name is required.'
     if (configForm.alertName.length > 100) errors.alertName = 'Max 100 characters.'
     if (!configForm.threshold || isNaN(Number(configForm.threshold)) || Number(configForm.threshold) <= 0) errors.threshold = 'Threshold must be > 0.'
-    if (!configForm.mapping) errors.mapping = 'Alert Mapping is required.'
+    if (!configForm.mapping.trim()) errors.mapping = 'Alert Mapping is required.'
     return errors
   }
 
@@ -1015,13 +1066,13 @@ function AlertsPage() {
       const action = configModal.isEdit ? 'updated' : 'saved'
       message.success(`Alert configuration ${action} successfully.`)
       closeConfigModal()
-      setConfigForm({ alertName: '', description: '', criticality: '', frequency: '', interval: '', upgrade: false, mapping: [], threshold: '', errors: {} })
+      setConfigForm({ alertName: '', description: '', criticality: '', frequency: '', interval: '', upgrade: false, mapping: '', threshold: '', errors: {} })
     }, 600)
   }
 
   function handleConfigCancel() {
     closeConfigModal()
-    setConfigForm({ alertName: '', description: '', criticality: '', frequency: '', interval: '', upgrade: false, mapping: [], threshold: '', errors: {} })
+    setConfigForm({ alertName: '', description: '', criticality: '', frequency: '', interval: '', upgrade: false, mapping: '', threshold: '', errors: {} })
   }
 
   // Snooze removed
@@ -1061,8 +1112,49 @@ function AlertsPage() {
   }
 
   // 2. Handler to open OCPP logs modal
-  function handleViewLogs(logs: any[]) {
-    setOcppLogsModal({ open: true, logs })
+  function handleViewLogs(occurrenceRecord: any) {
+    // Generate a specific log for this occurrence
+    const occurrenceLog = generateOccurrenceLog(occurrenceRecord)
+    setOcppLogsModal({ open: true, logs: [occurrenceLog] })
+  }
+
+  // Generate a specific log for an occurrence
+  function generateOccurrenceLog(occurrenceRecord: any) {
+    if (!occurrenceRecord) return []
+
+    // Get the alert data from the details modal
+    const alert = detailsModal.alert
+    
+    // Create a log entry that corresponds to this specific occurrence
+    return [
+      2, // Message type (2 for request)
+      occurrenceRecord.serialNumber ? `occurrence-${occurrenceRecord.serialNumber}` : "occurrence-1",
+      alert?.alert || "AlertNotification",
+      {
+        "alertId": alert?.alertId || "UNKNOWN",
+        "occurrenceNumber": occurrenceRecord.serialNumber || 1,
+        "timestamp": occurrenceRecord.receivedOn?.toISOString() || new Date().toISOString(),
+        "transactionId": occurrenceRecord.transactionId || "—",
+        "customerId": occurrenceRecord.customerId || "—",
+        "vehicle": occurrenceRecord.vehicle || "Unknown",
+        "errorCode": occurrenceRecord.errorCode || "Unknown Error",
+        "connectorId": alert?.charger?.connectorId || 1,
+        "chargePointVendor": alert?.charger?.make || "Unknown",
+        "chargePointModel": alert?.charger?.model || "Unknown",
+        "firmwareVersion": "1.2.3",
+        "iccid": "89445001021234567890",
+        "imsi": "310150123456789",
+        "meterSerialNumber": alert?.serialId || "SN1234567890",
+        "meterType": "AC Smart Meter",
+        "status": alert?.status || "Available",
+        "priority": alert?.priority || "Medium",
+        "type": alert?.type || "Logged Fault",
+        "description": alert?.description || "Alert notification",
+        "occurrences": alert?.occurrences || 1,
+        "received": alert?.received || new Date().toISOString(),
+        "transactions": Array.isArray(alert?.transaction) ? alert.transaction : [alert?.transaction]
+      }
+    ]
   }
 
   // Download report modal handlers
@@ -1107,6 +1199,391 @@ function AlertsPage() {
     message.info(`Opening connector details for ${cpid}_${connectorId}`)
     // You can implement navigation to a connector details page here
     // navigate(`/connector/${cpid}_${connectorId}`)
+  }
+
+  function handleSerialNumberClick(serialId: string) {
+    // Show serial number details in a toast
+    message.info(`Serial Number Details: ${serialId}`)
+    // You can implement navigation to a serial number details page here
+    // navigate(`/serial/${serialId}`)
+  }
+
+  function renderRiskMatrixContent() {
+    return (
+      <div style={{ padding: '16px', minWidth: '320px' }}>
+        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: '#333' }}>
+          Risk Matrix Filter
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {/* Y-axis label with proper rotation */}
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingBottom: 36,
+            paddingTop: 0,
+            paddingLeft: 0,
+            paddingRight: 0,
+            width: 16,
+            height: 80
+          }}>
+            <div style={{
+              height: 54.297,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 15.703
+            }}>
+              <div style={{ flex: 'none', transform: 'rotate(270deg)' }}>
+                <div style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  fontSize: 10,
+                  fontWeight: 600,
+                  color: '#666666',
+                  textAlign: 'center',
+                  whiteSpace: 'pre',
+                  lineHeight: '15.71px'
+                }}>
+                  <p style={{ margin: 0, lineHeight: '15.71px', whiteSpace: 'pre' }}>Avg. Energy</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style={{ flex: 1, width: 264.99 }}>
+            {/* Matrix grid with Y-axis labels */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {/* Row 1: High */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
+                {(() => {
+                  const cellData = getMatrixCellData('H', 'H')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#ffa39e',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('H', 'H')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+                {(() => {
+                  const cellData = getMatrixCellData('H', 'M')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'M')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#ff7875',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('H', 'M')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+                {(() => {
+                  const cellData = getMatrixCellData('H', 'L')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#ff4d4f',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('H', 'L')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+              </div>
+              {/* Row 2: Medium */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
+                {(() => {
+                  const cellData = getMatrixCellData('M', 'H')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#ffd666',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('M', 'H')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+                {(() => {
+                  const cellData = getMatrixCellData('M', 'M')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'M')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#faad14',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('M', 'M')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+                {(() => {
+                  const cellData = getMatrixCellData('M', 'L')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#ff7875',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('M', 'L')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+              </div>
+              {/* Row 3: Low */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
+                {(() => {
+                  const cellData = getMatrixCellData('L', 'H')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#a7e489',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('L', 'H')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+                {(() => {
+                  const cellData = getMatrixCellData('L', 'M')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'M')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#ffd666',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('L', 'M')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+                {(() => {
+                  const cellData = getMatrixCellData('L', 'L')
+                  return (
+                    <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
+                      <div style={{
+                        flex: 1,
+                        height: 20,
+                        background: '#ffa39e',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 8,
+                        fontWeight: 600,
+                        color: '#fff'
+                      }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onClick={() => handleMatrixCellClick('L', 'L')}
+                      >
+                        {cellData?.chargerCount || 0}
+                      </div>
+                    </Tooltip>
+                  )
+                })()}
+              </div>
+            </div>
+            {/* X-axis labels and title */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, marginTop: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-around', width: '100%', paddingLeft: 14 }}>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>H</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>L</span>
+              </div>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                fontSize: 10,
+                fontWeight: 600,
+                color: '#666',
+                textAlign: 'center',
+                whiteSpace: 'pre',
+                lineHeight: '15.71px',
+                marginTop: 2
+              }}>
+                <p style={{ margin: 0, lineHeight: '15.71px', whiteSpace: 'pre' }}>Alert Criticality</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        {matrixFilter.length > 0 && (
+          <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f0f0f0' }}>
+            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, color: '#333' }}>
+              Active Filters:
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {matrixFilter.map((filter, index) => (
+                <Tag
+                  key={`${filter.energyLevel}-${filter.criticality}`}
+                  closable
+                  onClose={() => removeMatrixFilter(index)}
+                  style={{
+                    background: '#f0f8ff',
+                    border: '1px solid #1890ff',
+                    color: '#1890ff',
+                    fontSize: 11,
+                    padding: '2px 8px'
+                  }}
+                >
+                  {filter.energyLevel === 'H' ? 'High' : filter.energyLevel === 'M' ? 'Medium' : 'Low'} Energy - {filter.criticality === 'H' ? 'High' : filter.criticality === 'M' ? 'Medium' : 'Low'} Criticality
+                </Tag>
+              ))}
+            </div>
+            <Button
+              size="small"
+              onClick={clearMatrixFilter}
+              style={{
+                marginTop: 8,
+                fontSize: 11,
+                height: 24,
+                padding: '0 8px'
+              }}
+            >
+              Clear All
+            </Button>
+          </div>
+        )}
+      </div>
+    )
   }
 
   function createWorkForAlert(alert: any) {
@@ -1216,8 +1693,18 @@ function AlertsPage() {
       ],
       filterSearch: true,
       render: (charger: any) => (
-        <Tooltip title={charger.station}>
-          <span>{charger.station}</span>
+        <Tooltip title={`${charger.station} | ${charger.cpid}_${charger.connectorId}`}>
+          <div>
+            <div>{charger.station}</div>
+            <div>
+              <Typography.Link
+                style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+                onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
+              >
+                {charger.cpid}_{charger.connectorId}
+              </Typography.Link>
+            </div>
+          </div>
         </Tooltip>
       ),
     },
@@ -1227,21 +1714,56 @@ function AlertsPage() {
       key: 'charger',
       width: 180,
       ellipsis: true,
-      render: (charger: any) => (
-        <Tooltip title={`${charger.cpid}_${charger.connectorId} | ${charger.make} ${charger.model}`}>
-          <div>
+      filters: [
+        { text: 'Tesla Supercharger V3', value: 'Tesla_Supercharger V3' },
+        { text: 'Evgo Fast Charger Pro', value: 'Evgo_Fast Charger Pro' },
+        { text: 'ABB Terra 184', value: 'ABB_Terra 184' },
+        { text: 'Chargepoint Express 250', value: 'Chargepoint_Express 250' },
+        { text: 'Tritium Veefil-PK', value: 'Tritium_Veefil-PK' },
+        { text: 'ABB Terra 54', value: 'ABB_Terra 54' },
+        { text: 'Delta DC Wallbox', value: 'Delta_DC Wallbox' },
+        { text: 'Siemens VersiCharge', value: 'Siemens_VersiCharge' },
+        { text: 'Tesla Supercharger V2', value: 'Tesla_Supercharger V2' },
+        { text: 'Chargepoint Express 500', value: 'Chargepoint_Express 500' },
+        { text: 'Tritium Veefil-RT', value: 'Tritium_Veefil-RT' },
+        { text: 'Siemens Sicharge', value: 'Siemens_Sicharge' },
+        { text: 'Evgo Fast Charger Lite', value: 'Evgo_Fast Charger Lite' },
+        { text: 'Delta AC Wallbox', value: 'Delta_AC Wallbox' },
+        { text: 'ABB Terra 184 DC', value: 'ABB_Terra 184 DC' },
+        { text: 'Exicom Model A', value: 'Exicom_Model A' },
+        { text: 'Exicom Model B', value: 'Exicom_Model B' },
+        { text: 'Exicom Model C', value: 'Exicom_Model C' }
+      ],
+      filterSearch: true,
+      onFilter: (value: boolean | React.Key, record: any) => {
+        const chargerValue = `${record.charger.make}_${record.charger.model}`
+        return chargerValue === String(value)
+      },
+      render: (charger: any, record: any) => {
+        const serialId = record.serialId || '2190192948213221'
+        return (
+          <Tooltip title={`${charger.make} ${charger.model} | Serial: ${serialId}`}>
             <div>
-              <Typography.Link
-                style={{ fontSize: 'inherit', padding: 0, height: 'auto', color: '#E23151' }}
-                onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
+              <div 
+                style={{ 
+                  fontSize: '13px', 
+                  color: '#E23151', 
+                  fontWeight: 400,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  marginBottom: '4px'
+                }}
+                onClick={() => handleSerialNumberClick(serialId)}
               >
-                {charger.cpid}_{charger.connectorId}
-              </Typography.Link>
+                {serialId}
+              </div>
+              <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
+                {charger.make} {charger.model}
+              </div>
             </div>
-            <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 600 }}>{charger.make} {charger.model}</div>
-          </div>
-        </Tooltip>
-      ),
+          </Tooltip>
+        )
+      },
     },
     {
       title: 'Alert',
@@ -1268,61 +1790,133 @@ function AlertsPage() {
         { text: 'Power supply fluctuation', value: 'Power supply fluctuation' },
         { text: 'Temperature sensor failure', value: 'Temperature sensor failure' },
         { text: 'OCPP connection lost', value: 'OCPP connection lost' },
-        { text: 'Ground fault detection', value: 'Ground fault detection' },
-        { text: 'Unnamed', value: 'Unnamed' }
+        { text: 'Ground fault detection', value: 'Ground fault detection' }
+        // { text: 'Unnamed', value: 'Unnamed' } // Removed since unnamed alerts are filtered out
       ],
       filterSearch: true,
       render: (text: string, record: any) => {
         const alertText = text || record.alertId
         const isUnnamed = alertText.toLowerCase().includes('unnamed')
+        const hasDescription = record.description && record.description.trim() !== ''
 
         if (isUnnamed) {
           const errorCode = record.errorCode || 'N/A'
-          return (
+          const defaultDescription = 'The web socket connection to the charge point has been lost and the system could not communicate to the charger to collect data'
+          const description = record.description || defaultDescription
+          
+          const content = (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <span style={{
               fontStyle: 'italic',
               color: '#999999'
             }}>
               {alertText} - Error code: {errorCode}
             </span>
+              <InfoCircleOutlined 
+                style={{ 
+                  color: '#1890ff', 
+                  fontSize: 14,
+                  cursor: 'help',
+                  backgroundColor: '#f0f8ff',
+                  borderRadius: '50%',
+                  padding: 2
+                }} 
+              />
+            </div>
+          )
+
+        return (
+            <Tooltip title={description} placement="top">
+              {content}
+            </Tooltip>
           )
         }
 
-        return (
-          <span>{alertText}</span>
+        // Add tooltips for some alerts with descriptions (not all)
+        const shouldShowTooltip = hasDescription && (
+          alertText.toLowerCase().includes('ocpp') ||
+          alertText.toLowerCase().includes('communication') ||
+          alertText.toLowerCase().includes('temperature') ||
+          alertText.toLowerCase().includes('power') ||
+          alertText.toLowerCase().includes('voltage') ||
+          alertText.toLowerCase().includes('connection') ||
+          alertText.toLowerCase().includes('fault') ||
+          alertText.toLowerCase().includes('error')
         )
+
+        const content = (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span>{alertText}</span>
+              {shouldShowTooltip && (
+                <InfoCircleOutlined 
+                  style={{ 
+                    color: '#1890ff', 
+                    fontSize: 14,
+                    cursor: 'help',
+                    backgroundColor: '#f0f8ff',
+                    borderRadius: '50%',
+                    padding: 2
+                  }} 
+                />
+              )}
+            </div>
+            {hasDescription && (
+              <Tooltip title={record.description} placement="top">
+                <div style={{ 
+                  fontSize: '11px', 
+                  color: '#666', 
+                  lineHeight: '1.3',
+                  fontStyle: 'italic',
+                  cursor: 'help',
+                  maxWidth: '100%',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap'
+                }}>
+                  {record.description.length > 40 
+                    ? `${record.description.substring(0, 40)}...` 
+                    : record.description}
+                </div>
+              </Tooltip>
+            )}
+          </div>
+        )
+        
+        return content
       },
     },
-    {
-      title: 'Type',
-      dataIndex: 'type',
-      key: 'type',
-      width: 120,
-      ellipsis: true,
-      filters: [
-        { text: 'Logged Fault', value: 'Logged Fault' },
-        { text: 'Derived Fault', value: 'Derived Fault' }
-      ],
-      render: (type: string) => {
-        const isLoggedFault = type === 'Logged Fault'
-        return (
-          <Tag
-            className={isLoggedFault ? 'logged-fault-tag' : 'derived-fault-tag'}
-            style={{
-              fontWeight: 400,
-              fontSize: '12px',
-              padding: '2px 8px',
-              borderRadius: '4px',
-              border: isLoggedFault ? '1px solid #1890ff' : '1px solid #ff4d4f',
-              background: isLoggedFault ? '#e6f7ff' : '#fff2f0',
-              color: isLoggedFault ? '#1890ff' : '#ff4d4f'
-            }}
-          >
-            {isLoggedFault ? 'Logged Fault' : 'Derived Fault'}
-          </Tag>
-        )
-      },
-    },
+    // {
+    //   title: 'Type',
+    //   dataIndex: 'type',
+    //   key: 'type',
+    //   width: 120,
+    //   ellipsis: true,
+    //   filters: [
+    //     { text: 'Logged Fault', value: 'Logged Fault' },
+    //     { text: 'Derived Fault', value: 'Derived Fault' }
+    //   ],
+    //   render: (type: string) => {
+    //     const isLoggedFault = type === 'Logged Fault'
+    //     return (
+    //                                 <Tag
+    //                         key={`type-${type}`}
+    //         className={isLoggedFault ? 'logged-fault-tag' : 'derived-fault-tag'}
+    //         style={{
+    //           fontWeight: 400,
+    //           fontSize: '12px',
+    //           padding: '2px 8px',
+    //           borderRadius: '4px',
+    //           border: isLoggedFault ? '1px solid #1890ff' : '1px solid #ff4d4f',
+    //           background: isLoggedFault ? '#e6f7ff' : '#fff2f0',
+    //           color: isLoggedFault ? '#1890ff' : '#ff4d4f'
+    //         }}
+    //       >
+    //         {isLoggedFault ? 'Logged Fault' : 'Derived Fault'}
+    //       </Tag>
+    //     )
+    //   },
+    // },
     {
       title: 'Occurrences',
       dataIndex: 'occurrences',
@@ -1362,7 +1956,8 @@ function AlertsPage() {
         else if (isLow) className = 'priority-low-tag'
 
         return (
-          <Tag
+                                    <Tag
+                            key={`priority-${priority}`}
             className={className}
             style={{
               fontWeight: 400,
@@ -1397,7 +1992,8 @@ function AlertsPage() {
 
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Tag
+                                      <Tag
+                            key={`transaction-${firstTransaction}`}
               style={{
                 background: '#f5f5f5',
                 color: '#666',
@@ -1413,7 +2009,8 @@ function AlertsPage() {
               {firstTransaction}
             </Tag>
             {remainingCount > 0 && (
-              <Tag
+                                        <Tag
+                            key={`remaining-${remainingCount}`}
                 style={{
                   background: '#f0f0f0',
                   color: '#999',
@@ -1436,7 +2033,7 @@ function AlertsPage() {
     {
       title: 'Actions',
       key: 'actions',
-      width: 100,
+      width: 60,
       fixed: 'right' as const,
       render: (_: any, record: any) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1456,7 +2053,7 @@ function AlertsPage() {
               />
             </Tooltip>
           )}
-          {(record.type === 'Logged Fault' || record.type === 'Derived Fault') && (
+          {/* {(record.type === 'Logged Fault' || record.type === 'Derived Fault') && (
             <Tooltip title="Alert Configuration">
               <Button
                 type="default"
@@ -1471,7 +2068,7 @@ function AlertsPage() {
                 onClick={e => { e.stopPropagation(); openConfigModal(record) }}
               />
             </Tooltip>
-          )}
+          )} */}
           {activeTab === 'promoted' && (
             <Tooltip title="View Work">
               <Button
@@ -1575,124 +2172,7 @@ function AlertsPage() {
     }).sort((a, b) => a.minutesFromStart - b.minutesFromStart)
   }
 
-  // 3. OCPP logs table columns
-  const ocppLogsColumns = [
-    { 
-      title: 'CPID', 
-      dataIndex: 'cpid', 
-      key: 'cpid', 
-      width: 120,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      )
-    },
-    { 
-      title: 'Received time', 
-      dataIndex: 'received', 
-      key: 'received', 
-      width: 160,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      )
-    },
-    { 
-      title: 'ID', 
-      dataIndex: 'id', 
-      key: 'id', 
-      width: 320,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      )
-    },
-    { 
-      title: 'Command', 
-      dataIndex: 'command', 
-      key: 'command', 
-      width: 200,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      )
-    },
-    { 
-      title: 'Message Flow', 
-      dataIndex: 'flow', 
-      key: 'flow', 
-      width: 140,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      )
-    },
-    { 
-      title: 'Payload', 
-      dataIndex: 'payload', 
-      key: 'payload', 
-      width: 300,
-      render: (val: string) => (
-        <Tooltip title={val}>
-          <span style={{ 
-            fontSize: 13,
-            color: '#E23151',
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
-            whiteSpace: 'nowrap',
-            display: 'block'
-          }}>
-            {val}
-          </span>
-        </Tooltip>
-      )
-    },
-  ]
+  // 3. OCPP logs table columns - Removed as we now display JSON format
 
   // 4. Occurrences table columns with filters
   const occurrencesColumns = [
@@ -1850,36 +2330,22 @@ function AlertsPage() {
       filterSearch: true
     },
     { 
-      title: 'Error code', 
+      title: 'View OCPP log', 
       dataIndex: 'errorCode', 
       key: 'errorCode', 
-      width: 200,
-      render: (val: string) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <Tooltip title={val}>
-            <span style={{ 
-              fontSize: 13,
-              overflow: 'hidden', 
-              textOverflow: 'ellipsis', 
-              whiteSpace: 'nowrap', 
-              flex: 1
-            }}>
-              {val}
-            </span>
-          </Tooltip>
-          <span
-            style={{ 
-              color: '#d72660', 
-              textDecoration: 'underline', 
-              cursor: 'pointer', 
-              flexShrink: 0, 
-              fontSize: 13
-            }}
-            onClick={() => handleViewLogs(mockOcppLogs)}
-          >
-            View Logs
-          </span>
-        </div>
+      width: 120,
+      render: (val: string, record: any) => (
+        <span
+          style={{ 
+            color: '#d72660', 
+            textDecoration: 'underline', 
+            cursor: 'pointer', 
+            fontSize: 13
+          }}
+          onClick={() => handleViewLogs(record)}
+        >
+          View Logs
+        </span>
       ),
       filterSearch: true,
       onFilter: (value: boolean | React.Key, record: any) => record.errorCode.toLowerCase().includes(String(value).toLowerCase())
@@ -1963,24 +2429,55 @@ function AlertsPage() {
     return data;
   }
 
-  // 4. Example/mock logs data (replace with real data as needed)
+  // 4. Example/mock logs data in JSON format (replace with real data as needed)
   const mockOcppLogs = [
-    {
-      cpid: '1028878',
-      received: '15 June 2024 03:09:35 AM',
-      id: '110065b9-b5d4-4b46-9a1f-0027a6654d8f',
-      command: 'BootNotificationRequest',
-      flow: 'CP -> CMS',
-      payload: '[2,"1","BootNotificationRequest",...]',
-    },
-    {
-      cpid: '1028878',
-      received: '15 June 2024 03:09:35 AM',
-      id: 'b2c1e2d3-4f5a-6b7c-8d9e-0f1a2b3c4d5e',
-      command: 'ChargePointConnectedRequest',
-      flow: 'CMS -> CP',
-      payload: '[2,"2","ChargePointConnectedRequest",...]',
-    },
+    [
+      2,
+      "1c5d9b8f-39f4-4ef8-8f5c-df01f4449c45",
+      "BootNotification",
+      {
+        "chargePointVendor": "ACME",
+        "chargePointModel": "ACME-Model-X",
+        "firmwareVersion": "1.2.3",
+        "iccid": "89445001021234567890",
+        "imsi": "310150123456789",
+        "meterSerialNumber": "SN1234567890",
+        "meterType": "AC Smart Meter"
+      }
+    ],
+    [
+      3,
+      "2d6e0c9g-50g5-5fg9-9g6d-eg12g5550d6f",
+      "Heartbeat",
+      {}
+    ],
+    [
+      2,
+      "3f7f1d0h-61h6-6gh0-0h7e-fh23h6661e7g",
+      "StatusNotification",
+      {
+        "connectorId": 1,
+        "errorCode": "NoError",
+        "status": "Available"
+      }
+    ],
+    [
+      3,
+      "4g8g2e1i-72i7-7hi1-1i8f-gi34i7772f8h",
+      "Heartbeat",
+      {}
+    ],
+    [
+      2,
+      "5h9h3f2j-83j8-8ij2-2j9g-hj45j8883g9i",
+      "StartTransaction",
+      {
+        "connectorId": 1,
+        "idTag": "CUST123456789",
+        "meterStart": 0,
+        "reservationId": null
+      }
+    ]
   ]
 
   return (
@@ -2053,10 +2550,86 @@ function AlertsPage() {
               )}
             </div>
           </div>
+          
+          {/* Search Bar - Center aligned */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center',
+            flex: 1,
+            margin: '0 24px'
+          }}>
+            <Input
+              placeholder="Search for alerts, chargers, transactions etc."
+              value={searchValue}
+              onChange={(e) => handleSearch(e.target.value)}
+              style={{
+                width: 400
+              }}
+              size="middle"
+              allowClear
+            />
+          </div>
+          
           <div style={{ display: 'flex', gap: 12 }}>
+            <Popover
+              content={renderRiskMatrixContent()}
+              title={null}
+              trigger="click"
+              open={showRiskMatrixPopover}
+              onOpenChange={setShowRiskMatrixPopover}
+              placement="bottomRight"
+              overlayStyle={{ 
+                maxWidth: 'none',
+                width: 'auto'
+              }}
+            >
+              <Button
+                size="large"
+                style={{
+                  background: '#f5f5f5',
+                  border: '1px solid #d9d9d9',
+                  color: '#333',
+                  height: 40,
+                  borderRadius: 6,
+                  fontWeight: 600,
+                  fontSize: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '0 16px',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                }}
+                onClick={() => setShowRiskMatrixPopover(!showRiskMatrixPopover)}
+              >
+                {/* 3x3 Grid Icon with Risk Matrix Colors */}
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gridTemplateRows: 'repeat(3, 1fr)',
+                  gap: 1,
+                  width: 20,
+                  height: 20
+                }}>
+                  {/* Top row - High Energy */}
+                  <div style={{ background: '#ffa39e', borderRadius: 2 }}></div>
+                  <div style={{ background: '#ff7875', borderRadius: 2 }}></div>
+                  <div style={{ background: '#ff4d4f', borderRadius: 2 }}></div>
+                  {/* Middle row - Medium Energy */}
+                  <div style={{ background: '#ffd666', borderRadius: 2 }}></div>
+                  <div style={{ background: '#faad14', borderRadius: 2 }}></div>
+                  <div style={{ background: '#ff7875', borderRadius: 2 }}></div>
+                  {/* Bottom row - Low Energy */}
+                  <div style={{ background: '#a7e489', borderRadius: 2 }}></div>
+                  <div style={{ background: '#ffd666', borderRadius: 2 }}></div>
+                  <div style={{ background: '#ffa39e', borderRadius: 2 }}></div>
+                </div>
+                <span style={{ fontWeight: 600, color: '#333' }}>Risk Matrix</span>
+              </Button>
+            </Popover>
             <Button
               size="large"
-              icon={<BellOutlined />}
+              icon={<EyeOutlined />}
               style={{
                 borderColor: '#E23151',
                 color: '#E23151',
@@ -2066,9 +2639,12 @@ function AlertsPage() {
                 borderWidth: '1.5px',
                 fontSize: 14
               }}
-              onClick={() => navigate('/alerts/ocpp')}
+              onClick={() => {
+                // navigate('/alerts/ocpp')
+                message.info('OCPP Logs page navigation commented out')
+              }}
             >
-              View OCPP Alerts
+              View OCPP Logs
             </Button>
             <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />} onClick={openDownloadModal}>
               Download Alert report
@@ -2079,16 +2655,14 @@ function AlertsPage() {
 
       <div className="page-content">
         {/* Priority Cards - Always Visible */}
-        <Row gutter={[24, 24]} style={{ marginTop: 16 }}>
+        {/* <Row gutter={[24, 24]} style={{ marginTop: 16 }}>
           {priorityStats.map(stat => (
             <Col xs={24} md={6} key={stat.title}>
               <Card className="priority-card" style={{ borderRadius: 4 }} bodyStyle={{ padding: '12px !important' }}>
-                {/* Title */}
                 <div style={{ fontSize: 12, color: '#666666', marginBottom: 8, fontFamily: 'IBM Plex Sans, sans-serif' }}>
                   {stat.title}
                 </div>
 
-                {/* Main Number */}
                 <div style={{
                   fontSize: 20,
                   fontWeight: 700,
@@ -2100,7 +2674,6 @@ function AlertsPage() {
                   {stat.total}
                 </div>
 
-                {/* Status Breakdown */}
                 <div style={{
                   display: 'flex',
                   gap: 8,
@@ -2110,11 +2683,9 @@ function AlertsPage() {
                   fontFamily: 'IBM Plex Sans, sans-serif'
                 }}>
                   <span>Active: {stat.active}</span>
-
                   <span>Promoted: {stat.promoted}</span>
                 </div>
 
-                {/* Progress Bar */}
                 <div style={{
                   background: '#f0f0f0',
                   height: 12,
@@ -2140,7 +2711,6 @@ function AlertsPage() {
                   )}
                 </div>
 
-                {/* Legend */}
                 <div style={{
                   display: 'flex',
                   gap: 8,
@@ -2161,343 +2731,8 @@ function AlertsPage() {
               </Card>
             </Col>
           ))}
-          <Col xs={24} md={6}>
-            <Card className="priority-card" style={{ borderRadius: 4 }} bodyStyle={{ padding: '12px !important' }}>
-              <div className="priority-title" style={{ fontSize: 12, marginBottom: 8 }}>Risk Matrix</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {/* Y-axis label with proper rotation */}
-                <div style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingBottom: 36,
-                  paddingTop: 0,
-                  paddingLeft: 0,
-                  paddingRight: 0,
-                  width: 16,
-                  height: 80
-                }}>
-                  <div style={{
-                    height: 54.297,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 15.703
-                  }}>
-                    <div style={{ flex: 'none', transform: 'rotate(270deg)' }}>
-                      <div style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'center',
-                        fontSize: 10,
-                        fontWeight: 600,
-                        color: '#666666',
-                        textAlign: 'center',
-                        whiteSpace: 'pre',
-                        lineHeight: '15.71px'
-                      }}>
-                        <p style={{ margin: 0, lineHeight: '15.71px', whiteSpace: 'pre' }}>Avg. Energy</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div style={{ flex: 1, width: 264.99 }}>
-                  {/* Matrix grid with Y-axis labels */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    {/* Row 1: High */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
-                      {(() => {
-                        const cellData = getMatrixCellData('H', 'H')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#ffa39e',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('H', 'H')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                      {(() => {
-                        const cellData = getMatrixCellData('H', 'M')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'H', 'M')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#ff7875',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('H', 'M')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                      {(() => {
-                        const cellData = getMatrixCellData('H', 'L')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#ff4d4f',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('H', 'L')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                    </div>
-                    {/* Row 2: Medium */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
-                      {(() => {
-                        const cellData = getMatrixCellData('M', 'H')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#ffd666',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('M', 'H')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                      {(() => {
-                        const cellData = getMatrixCellData('M', 'M')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'M', 'M')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#faad14',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('M', 'M')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                      {(() => {
-                        const cellData = getMatrixCellData('M', 'L')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#ff7875',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('M', 'L')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                    </div>
-                    {/* Row 3: Low */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
-                      {(() => {
-                        const cellData = getMatrixCellData('L', 'H')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#a7e489',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('L', 'H')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                      {(() => {
-                        const cellData = getMatrixCellData('L', 'M')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'L', 'M')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#ffd666',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('L', 'M')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                      {(() => {
-                        const cellData = getMatrixCellData('L', 'L')
-                        return (
-                          <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
-                            <div style={{
-                              flex: 1,
-                              height: 20,
-                              background: '#ffa39e',
-                              borderRadius: 4,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                              border: '1px solid rgba(0,0,0,0.1)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 8,
-                              fontWeight: 600,
-                              color: '#fff'
-                            }}
-                              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                              onClick={() => handleMatrixCellClick('L', 'L')}
-                            >
-                              {cellData?.chargerCount || 0}
-                            </div>
-                          </Tooltip>
-                        )
-                      })()}
-                    </div>
-                  </div>
-                  {/* X-axis labels and title */}
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, marginTop: 0 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-around', width: '100%', paddingLeft: 14 }}>
-                      <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>H</span>
-                      <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
-                      <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>L</span>
-                    </div>
-                    <div style={{
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      fontSize: 10,
-                      fontWeight: 600,
-                      color: '#666',
-                      textAlign: 'center',
-                      whiteSpace: 'pre',
-                      lineHeight: '15.71px',
-                      marginTop: 2
-                    }}>
-                      <p style={{ margin: 0, lineHeight: '15.71px', whiteSpace: 'pre' }}>Alert Criticality</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </Col>
-        </Row>
+        </Row> */}
+        {/* Risk Matrix moved to popover - original card hidden */}
 
 
 
@@ -2544,17 +2779,19 @@ function AlertsPage() {
 
                       {/* Filter Tags */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        {matrixFilter && (
+                        {matrixFilter.map((filter, index) => (
                           <Tag
+                            key={`${filter.energyLevel}-${filter.criticality}`}
                             closable
-                            onClose={() => clearMatrixFilter()}
+                            onClose={() => removeMatrixFilter(index)}
                             className="filter-tag"
                           >
-                            <span style={{ fontWeight: 600 }}>Matrix:</span> {matrixFilter.energyLevel === 'H' ? 'High' : matrixFilter.energyLevel === 'M' ? 'Medium' : 'Low'} Energy - {matrixFilter.criticality === 'H' ? 'High' : matrixFilter.criticality === 'M' ? 'Medium' : 'Low'} Criticality
+                            <span style={{ fontWeight: 600 }}>Matrix:</span> {filter.energyLevel === 'H' ? 'High' : filter.energyLevel === 'M' ? 'Medium' : 'Low'} Energy - {filter.criticality === 'H' ? 'High' : filter.criticality === 'M' ? 'Medium' : 'Low'} Criticality
                           </Tag>
-                        )}
+                        ))}
                         {priorityFilter && (
-                          <Tag
+                                                    <Tag
+                            key={`priority-filter-${priorityFilter}`}
                             closable
                             onClose={() => setPriorityFilter(null)}
                             className="filter-tag"
@@ -2563,7 +2800,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {statusFilter && (
-                          <Tag
+                                                    <Tag
+                            key={`status-filter-${statusFilter}`}
                             closable
                             onClose={() => setStatusFilter(null)}
                             className="filter-tag"
@@ -2572,7 +2810,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {chartFilter && (
-                          <Tag
+                                                    <Tag
+                            key={`chart-filter-${chartFilter}`}
                             closable
                             onClose={() => setChartFilter(null)}
                             className="filter-tag"
@@ -2582,7 +2821,8 @@ function AlertsPage() {
                         )}
                         {/* Table Column Filters */}
                         {tableFilters.charger && (
-                          <Tag
+                                                    <Tag
+                            key={`charger-filter-${tableFilters.charger}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
                             className="filter-tag"
@@ -2591,7 +2831,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.alert && (
-                          <Tag
+                                                    <Tag
+                            key={`alert-filter-${tableFilters.alert}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, alert: undefined }))}
                             className="filter-tag"
@@ -2600,7 +2841,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.type && (
-                          <Tag
+                                                    <Tag
+                            key={`type-filter-${tableFilters.type}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, type: undefined }))}
                             className="filter-tag"
@@ -2609,7 +2851,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.priority && (
-                          <Tag
+                                                    <Tag
+                            key={`table-priority-filter-${tableFilters.priority}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, priority: undefined }))}
                             className="filter-tag"
@@ -2618,7 +2861,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.status && (
-                          <Tag
+                                                    <Tag
+                            key={`table-status-filter-${tableFilters.status}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
                             className="filter-tag"
@@ -2627,7 +2871,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.linked && (
-                          <Tag
+                                                    <Tag
+                            key={`linked-filter-${tableFilters.linked}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, linked: undefined }))}
                             className="filter-tag"
@@ -2636,7 +2881,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.transaction && (
-                          <Tag
+                                                    <Tag
+                            key={`transaction-filter-${tableFilters.transaction}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, transaction: undefined }))}
                             className="filter-tag"
@@ -2645,7 +2891,8 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {searchValue && (
-                          <Tag
+                                                    <Tag
+                            key={`search-filter-${searchValue}`}
                             closable
                             onClose={() => handleSearch('')}
                             className="filter-tag"
@@ -2653,8 +2900,9 @@ function AlertsPage() {
                             <span style={{ fontWeight: 600 }}>Search:</span> {searchValue}
                           </Tag>
                         )}
-                        {(matrixFilter || priorityFilter || statusFilter || chartFilter || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) || searchValue) && (
-                          <Tag
+                        {(matrixFilter.length > 0 || priorityFilter || statusFilter || chartFilter || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) || searchValue) && (
+                                                    <Tag
+                            key="clear-all-filters"
                             closable
                             onClose={clearFilters}
                             className="filter-tag"
@@ -2668,21 +2916,6 @@ function AlertsPage() {
                           </Tag>
                         )}
                       </div>
-                    </div>
-
-                    {/* Search Bar */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Input
-                        placeholder="Search for alerts, chargers, transactions etc."
-                        value={searchValue}
-                        onChange={(e) => handleSearch(e.target.value)}
-                        style={{
-                          width: 350
-
-                        }}
-                        size="small"
-                        allowClear
-                      />
                     </div>
                   </div>
 
@@ -2748,17 +2981,19 @@ function AlertsPage() {
 
                       {/* Filter Tags */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        {matrixFilter && (
+                        {matrixFilter.map((filter, index) => (
                           <Tag
+                            key={`${filter.energyLevel}-${filter.criticality}`}
                             closable
-                            onClose={() => clearMatrixFilter()}
+                            onClose={() => removeMatrixFilter(index)}
                             className="filter-tag"
                           >
-                            <span style={{ fontWeight: 600 }}>Matrix:</span> {matrixFilter.energyLevel === 'H' ? 'High' : matrixFilter.energyLevel === 'M' ? 'Medium' : 'Low'} Energy - {matrixFilter.criticality === 'H' ? 'High' : matrixFilter.criticality === 'M' ? 'Medium' : 'Low'} Criticality
+                            <span style={{ fontWeight: 600 }}>Matrix:</span> {filter.energyLevel === 'H' ? 'High' : filter.energyLevel === 'M' ? 'Medium' : 'Low'} Energy - {filter.criticality === 'H' ? 'High' : filter.criticality === 'M' ? 'Medium' : 'Low'} Criticality
                           </Tag>
-                        )}
+                        ))}
                         {priorityFilter && (
                           <Tag
+                            key={`priority-filter-${priorityFilter}`}
                             closable
                             onClose={() => setPriorityFilter(null)}
                             className="filter-tag"
@@ -2768,6 +3003,7 @@ function AlertsPage() {
                         )}
                         {statusFilter && (
                           <Tag
+                            key={`status-filter-${statusFilter}`}
                             closable
                             onClose={() => setStatusFilter(null)}
                             className="filter-tag"
@@ -2777,6 +3013,7 @@ function AlertsPage() {
                         )}
                         {chartFilter && (
                           <Tag
+                            key={`chart-filter-${chartFilter}`}
                             closable
                             onClose={() => setChartFilter(null)}
                             className="filter-tag"
@@ -2787,6 +3024,7 @@ function AlertsPage() {
                         {/* Table Column Filters */}
                         {tableFilters.charger && (
                           <Tag
+                            key={`charger-filter-${tableFilters.charger}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
                             className="filter-tag"
@@ -2796,6 +3034,7 @@ function AlertsPage() {
                         )}
                         {tableFilters.alert && (
                           <Tag
+                            key={`alert-filter-${tableFilters.alert}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, alert: undefined }))}
                             className="filter-tag"
@@ -2805,6 +3044,7 @@ function AlertsPage() {
                         )}
                         {tableFilters.type && (
                           <Tag
+                            key={`type-filter-${tableFilters.type}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, type: undefined }))}
                             className="filter-tag"
@@ -2814,6 +3054,7 @@ function AlertsPage() {
                         )}
                         {tableFilters.priority && (
                           <Tag
+                            key={`table-priority-filter-${tableFilters.priority}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, priority: undefined }))}
                             className="filter-tag"
@@ -2823,6 +3064,7 @@ function AlertsPage() {
                         )}
                         {tableFilters.status && (
                           <Tag
+                            key={`table-status-filter-${tableFilters.status}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
                             className="filter-tag"
@@ -2832,6 +3074,7 @@ function AlertsPage() {
                         )}
                         {tableFilters.linked && (
                           <Tag
+                            key={`linked-filter-${tableFilters.linked}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, linked: undefined }))}
                             className="filter-tag"
@@ -2841,6 +3084,7 @@ function AlertsPage() {
                         )}
                         {tableFilters.transaction && (
                           <Tag
+                            key={`transaction-filter-${tableFilters.transaction}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, transaction: undefined }))}
                             className="filter-tag"
@@ -2848,23 +3092,33 @@ function AlertsPage() {
                             <span style={{ fontWeight: 600 }}>Transaction:</span> {tableFilters.transaction === 'with' ? 'With transaction' : 'Without transaction'}
                           </Tag>
                         )}
+                        {searchValue && (
+                          <Tag
+                            key={`search-filter-${searchValue}`}
+                            closable
+                            onClose={() => handleSearch('')}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Search:</span> {searchValue}
+                          </Tag>
+                        )}
+                        {(matrixFilter.length > 0 || priorityFilter || statusFilter || chartFilter || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) || searchValue) && (
+                          <Tag
+                            key="clear-all-filters"
+                            closable
+                            onClose={clearFilters}
+                            className="filter-tag"
+                            style={{
+                              color: '#E23151',
+                              borderColor: '#E23151',
+                              backgroundColor: 'rgba(226, 49, 81, 0.15)'
+                            }}
+                          >
+                            <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
+                          </Tag>
+                        )}
                       </div>
                     </div>
-
-                    {/* Clear All Filters Button */}
-                    {(matrixFilter || priorityFilter || statusFilter || chartFilter || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
-                      <Button
-                        size="small"
-                        onClick={clearFilters}
-                        style={{
-                          fontSize: 12,
-                          color: '#E23151',
-                          borderColor: '#E23151'
-                        }}
-                      >
-                        Clear All Filters
-                      </Button>
-                    )}
                   </div>
                   <Table
                     columns={columns}
@@ -2889,12 +3143,12 @@ function AlertsPage() {
                         </div>
                       )
                     }}
-
                   />
                 </div>
               ),
-            }]}
-          />
+            },
+          ]}
+        />
         </div>
 
 
@@ -3146,6 +3400,7 @@ function AlertsPage() {
                       {
                         title: 'Exicom',
                         value: 'Exicom',
+                        selectable: false,
                         children: [
                           { title: 'Exicom Model A', value: 'Exicom_Model A' },
                           { title: 'Exicom Model B', value: 'Exicom_Model B' },
@@ -3155,6 +3410,7 @@ function AlertsPage() {
                       {
                         title: 'ABB',
                         value: 'ABB',
+                        selectable: false,
                         children: [
                           { title: 'Terra 184', value: 'ABB_Terra 184' },
                           { title: 'Terra 54', value: 'ABB_Terra 54' },
@@ -3164,6 +3420,7 @@ function AlertsPage() {
                       {
                         title: 'Delta',
                         value: 'Delta',
+                        selectable: false,
                         children: [
                           { title: 'DC Wallbox', value: 'Delta_DC Wallbox' },
                           { title: 'AC Wallbox', value: 'Delta_AC Wallbox' }
@@ -3172,6 +3429,7 @@ function AlertsPage() {
                       {
                         title: 'Tesla',
                         value: 'Tesla',
+                        selectable: false,
                         children: [
                           { title: 'Supercharger V3', value: 'Tesla_Supercharger V3' },
                           { title: 'Supercharger V2', value: 'Tesla_Supercharger V2' }
@@ -3180,6 +3438,7 @@ function AlertsPage() {
                       {
                         title: 'Chargepoint',
                         value: 'Chargepoint',
+                        selectable: false,
                         children: [
                           { title: 'Express 250', value: 'Chargepoint_Express 250' },
                           { title: 'Express 500', value: 'Chargepoint_Express 500' }
@@ -3188,6 +3447,7 @@ function AlertsPage() {
                       {
                         title: 'Tritium',
                         value: 'Tritium',
+                        selectable: false,
                         children: [
                           { title: 'Veefil-PK', value: 'Tritium_Veefil-PK' },
                           { title: 'Veefil-RT', value: 'Tritium_Veefil-RT' }
@@ -3196,6 +3456,7 @@ function AlertsPage() {
                       {
                         title: 'Siemens',
                         value: 'Siemens',
+                        selectable: false,
                         children: [
                           { title: 'VersiCharge', value: 'Siemens_VersiCharge' },
                           { title: 'Sicharge', value: 'Siemens_Sicharge' }
@@ -3204,6 +3465,7 @@ function AlertsPage() {
                       {
                         title: 'Evgo',
                         value: 'Evgo',
+                        selectable: false,
                         children: [
                           { title: 'Fast Charger Pro', value: 'Evgo_Fast Charger Pro' },
                           { title: 'Fast Charger Lite', value: 'Evgo_Fast Charger Lite' }
@@ -3211,9 +3473,6 @@ function AlertsPage() {
                       }
                     ]}
                     placeholder="Select mapping"
-                    treeCheckable
-                    showCheckedStrategy={TreeSelect.SHOW_PARENT}
-                    multiple
                   />
                   {configForm.errors.mapping && (
                     <div style={{ color: '#ff4d4f', fontSize: 12, marginTop: 4 }}>
@@ -3289,8 +3548,8 @@ function AlertsPage() {
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
-                        {detailsModal.alert.alert || 'Alert'}
-                      </div>
+                  {detailsModal.alert.alert || 'Alert'}
+                </div>
                       <span style={{ 
                         background: '#E23151', 
                         color: '#fff', 
@@ -3301,15 +3560,15 @@ function AlertsPage() {
                       }}>
                         ID: {detailsModal.alert.alertId}
                       </span>
-                    </div>
+                </div>
 
-                  </div>
+                </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <Button
-                      type="default"
-                      icon={<SettingOutlined />}
+                {/* <Button
+                  type="default"
+                  icon={<SettingOutlined />}
                       size="small"
-                      style={{
+                  style={{
                         color: '#E23151',
                         borderColor: '#E23151',
                         padding: '4px 8px',
@@ -3318,9 +3577,9 @@ function AlertsPage() {
                         fontSize: '11px'
                       }}
                       onClick={() => openConfigModal(detailsModal.alert)}
-                    >
-                      Alert Configuration
-                    </Button>
+                >
+                  Alert Configuration
+                </Button> */}
                     <Button
                       type="text"
                       size="small"
@@ -3333,8 +3592,8 @@ function AlertsPage() {
                       }}
                       onClick={closeDetailsModal}
                     />
-                  </div>
-                </div>
+              </div>
+              </div>
                 <div style={{ color: '#666', fontSize: 13, lineHeight: '1.4' }}>
                   {detailsModal.alert.description || ''}
                 </div>
@@ -3343,6 +3602,12 @@ function AlertsPage() {
               {/* Compact Summary Grid */}
               <div style={{ padding: '8px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
                 <div style={{ display: 'flex', flexDirection: 'row', gap: 12, fontSize: 12, justifyContent: 'space-between' }}>
+                  <div>
+                    <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Error Code</div>
+                    <div style={{ color: '#262626', fontSize: 11 }}>
+                      {detailsModal.alert.errorCode || 'OCPP_ERR_001'}
+                    </div>
+                  </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Charger</div>
                     <div style={{ color: '#262626', fontSize: 11 }}>
@@ -3359,9 +3624,9 @@ function AlertsPage() {
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
                         {detailsModal.alert.priority || '—'}
-                      </span>
-                    </div>
-                  </div>
+                        </span>
+                      </div>
+                        </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Type</div>
                     <div style={{ color: '#262626' }}>{detailsModal.alert.type || '—'}</div>
@@ -3370,24 +3635,24 @@ function AlertsPage() {
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Received</div>
                     <div style={{ color: '#262626', fontSize: 11 }}>
                       {detailsModal.alert.received ? new Date(detailsModal.alert.received).toLocaleString('en-GB', { 
-                        day: '2-digit', 
+                                day: '2-digit',
                         month: 'short', 
-                        year: 'numeric', 
-                        hour: '2-digit', 
-                        minute: '2-digit',
-                        hour12: false 
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false
                       }) : '—'}
-                    </div>
-                  </div>
+                            </div>
+                            </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Occurrences</div>
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
                         {generateAlertOccurrences().length}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                              </span>
+                            </div>
+                          </div>
+                      </div>
               </div>
 
               {/* Compact Availability Chart */}
@@ -3539,24 +3804,24 @@ function AlertsPage() {
           title={null}
           onCancel={() => setOcppLogsModal({ open: false, logs: [] })}
           footer={null}
-          width="90%"
-          style={{ maxWidth: 1400 }}
+          width={600}
+          style={{ maxWidth: 600 }}
           zIndex={1005}
           maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
           destroyOnClose={false}
           centered={true}
           closeIcon={null}
         >
-          <div style={{ background: '#fff', borderRadius: 8, padding: '0', width: '100%', boxSizing: 'border-box' }}>
+          <div style={{ background: '#fff', borderRadius: 8, padding: '0', width: '100%' }}>
             {/* Compact Header */}
-            <div style={{ padding: '8px 0 8px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <div style={{ padding: '8px 0px', marginBottom: '12px', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
+              <div style={{ display: 'flex', justifyContent: 'left', alignItems: 'center' }}>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 4, color: '#262626' }}>
-                    OCPP Alert Logs
+                  <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 2, color: '#262626' }}>
+                    OCPP Log (JSON Format)
                   </div>
                   <div style={{ fontSize: 12, color: '#666' }}>
-                    {ocppLogsModal.logs.length} log entries found
+                    Log entry for occurrence #{ocppLogsModal.logs[0]?.[3]?.occurrenceNumber || 1}
                   </div>
                 </div>
                 <Button
@@ -3574,43 +3839,87 @@ function AlertsPage() {
               </div>
             </div>
 
-            {/* Compact Table */}
-            <div style={{ padding: '8px 0', width: '100%' }}>
-              <Table
-                columns={ocppLogsColumns}
-                dataSource={ocppLogsModal.logs}
-                pagination={{
-                  pageSize: 8,
-                  showSizeChanger: true,
-                  showQuickJumper: true,
-                  style: { padding: '8px 0' },
-                  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} logs`
-                }}
-                rowKey="id"
-                size="small"
-                style={{ marginTop: 8 }}
-                className="compact-table"
-                components={{
-                  header: {
-                    cell: ({ children, ...props }: any) => (
-                      <th {...props} style={{ fontSize: 13, fontWeight: 600, padding: '8px 12px' }}>
-                        {children}
-                      </th>
-                    )
-                  }
-                }}
-                locale={{
-                  emptyText: (
-                    <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>
-                      No log entries found
+            {/* OCPP Log Display */}
+            <div style={{width: '100%', maxHeight: '50vh', overflow: 'auto' }}>
+              {ocppLogsModal.logs.map((log, index) => {
+                const [messageType, messageId, callAction, payload] = log
+                
+                return (
+                  <div key={index} style={{ marginBottom: '16px' }}>
+                    {/* Header Row - Message ID, Timestamp, Call Action */}
+                    <div style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      padding: '8px 12px',
+                      background: '#f8f9fa',
+                      borderRadius: '4px',
+                      marginBottom: '2px',
+                      border: '1px solid #e9ecef'
+                    }}>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '12px', color: '#666', fontWeight: 600 }}>Message ID</span>
+                        <span style={{ fontSize: '12px', color: '#333', fontFamily: 'monospace', marginTop: '2px' }}>
+                          {messageId}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '12px', color: '#666', fontWeight: 600 }}>Timestamp</span>
+                        <span style={{ fontSize: '12px', color: '#333', marginTop: '2px' }}>
+                          {payload?.timestamp ? new Date(payload.timestamp).toLocaleString() : 'N/A'}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '12px', color: '#666', fontWeight: 600 }}>Call Action</span>
+                        <span style={{ fontSize: '12px', color: '#333', marginTop: '2px', fontWeight: 500 }}>
+                          {callAction}
+                        </span>
+                      </div>
                     </div>
-                  )
-                }}
-              />
+
+                    {/* Details Table */}
+                    <div style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 2fr',
+                      gap: '2px',
+                      fontSize: '12px'
+                    }}>
+                      {payload && Object.entries(payload).map(([key, value]) => (
+                        <React.Fragment key={key}>
+                          <div style={{
+                            padding: '2px 4px',
+                            background: '#f8f9fa',
+                            borderRadius: '3px',
+                            fontWeight: 600,
+                            color: '#666',
+                            border: '1px solid #e9ecef',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-start',
+                            height: 'fit-content'
+                          }}>
+                            {key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1')}
+                          </div>
+                          <div style={{
+                            padding: '2px 4px',
+                            background: '#ffffff',
+                            borderRadius: '3px',
+                            color: '#333',
+                            border: '1px solid #e9ecef',
+                            wordBreak: 'break-word'
+                          }}>
+                            {typeof value === 'object' ? JSON.stringify(value) : String(value)}
+                          </div>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
 
-            {/* Compact Action Buttons */}
-            <div style={{ padding: '8px 0', width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                        {/* Compact Action Buttons */}
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <Button
                 size="small"
                 style={{ height: 32, fontSize: '12px' }}
@@ -3629,11 +3938,11 @@ function AlertsPage() {
                   color: '#fff'
                 }}
                 onClick={() => {
-                  // TODO: Implement view full logs functionality
-                  console.log('View full logs clicked')
+                  // TODO: Implement view all logs functionality
+                  console.log('View all logs clicked')
                 }}
               >
-                View Full Logs
+                View All Logs
               </Button>
             </div>
           </div>
