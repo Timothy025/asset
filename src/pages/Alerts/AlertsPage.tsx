@@ -1577,12 +1577,122 @@ function AlertsPage() {
 
   // 3. OCPP logs table columns
   const ocppLogsColumns = [
-    { title: 'CPID', dataIndex: 'cpid', key: 'cpid', width: 120 },
-    { title: 'Received time', dataIndex: 'received', key: 'received', width: 180 },
-    { title: 'ID', dataIndex: 'id', key: 'id', width: 320 },
-    { title: 'Command', dataIndex: 'command', key: 'command', width: 220 },
-    { title: 'Message Flow', dataIndex: 'flow', key: 'flow', width: 160 },
-    { title: 'Payload', dataIndex: 'payload', key: 'payload', render: (val: string) => <span style={{ color: '#d72660', fontWeight: 600 }}>{val}</span> },
+    { 
+      title: 'CPID', 
+      dataIndex: 'cpid', 
+      key: 'cpid', 
+      width: 100,
+      render: (val: string) => (
+        <Tooltip title={val}>
+          <span style={{ 
+            fontSize: 13,
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
+            whiteSpace: 'nowrap',
+            display: 'block'
+          }}>
+            {val}
+          </span>
+        </Tooltip>
+      )
+    },
+    { 
+      title: 'Received time', 
+      dataIndex: 'received', 
+      key: 'received', 
+      width: 140,
+      render: (val: string) => (
+        <Tooltip title={val}>
+          <span style={{ 
+            fontSize: 13,
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
+            whiteSpace: 'nowrap',
+            display: 'block'
+          }}>
+            {val}
+          </span>
+        </Tooltip>
+      )
+    },
+    { 
+      title: 'ID', 
+      dataIndex: 'id', 
+      key: 'id', 
+      width: 280,
+      render: (val: string) => (
+        <Tooltip title={val}>
+          <span style={{ 
+            fontSize: 13,
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
+            whiteSpace: 'nowrap',
+            display: 'block'
+          }}>
+            {val}
+          </span>
+        </Tooltip>
+      )
+    },
+    { 
+      title: 'Command', 
+      dataIndex: 'command', 
+      key: 'command', 
+      width: 180,
+      render: (val: string) => (
+        <Tooltip title={val}>
+          <span style={{ 
+            fontSize: 13,
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
+            whiteSpace: 'nowrap',
+            display: 'block'
+          }}>
+            {val}
+          </span>
+        </Tooltip>
+      )
+    },
+    { 
+      title: 'Message Flow', 
+      dataIndex: 'flow', 
+      key: 'flow', 
+      width: 120,
+      render: (val: string) => (
+        <Tooltip title={val}>
+          <span style={{ 
+            fontSize: 13,
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
+            whiteSpace: 'nowrap',
+            display: 'block'
+          }}>
+            {val}
+          </span>
+        </Tooltip>
+      )
+    },
+    { 
+      title: 'Payload', 
+      dataIndex: 'payload', 
+      key: 'payload', 
+      width: 200,
+      render: (val: string) => (
+        <Tooltip title={val}>
+          <span style={{ 
+            fontSize: 13,
+            color: '#d72660', 
+            fontWeight: 600,
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
+            whiteSpace: 'nowrap',
+            display: 'block'
+          }}>
+            {val}
+          </span>
+        </Tooltip>
+      )
+    },
   ]
 
   // 4. Occurrences table columns with filters
@@ -3430,13 +3540,14 @@ function AlertsPage() {
           title={null}
           onCancel={() => setOcppLogsModal({ open: false, logs: [] })}
           footer={null}
-          width={800}
+          width={1000}
           zIndex={1005}
           maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
           destroyOnClose={false}
           centered={true}
+          closeIcon={null}
         >
-          <div style={{ background: '#fff', borderRadius: 8, padding: '0 8px', width: '100%', boxSizing: 'border-box' }}>
+          <div style={{ background: '#fff', borderRadius: 8, padding: '0', width: '100%', boxSizing: 'border-box' }}>
             {/* Compact Header */}
             <div style={{ padding: '16px 0 12px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
@@ -3448,6 +3559,18 @@ function AlertsPage() {
                     {ocppLogsModal.logs.length} log entries found
                   </div>
                 </div>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
+                  style={{ 
+                    height: 'auto',
+                    padding: '4px',
+                    minWidth: 'auto',
+                    border: 'none'
+                  }}
+                  onClick={() => setOcppLogsModal({ open: false, logs: [] })}
+                />
               </div>
             </div>
 
@@ -3467,6 +3590,16 @@ function AlertsPage() {
                 size="small"
                 style={{ marginTop: 8 }}
                 scroll={{ x: 'max-content', y: 300 }}
+                className="compact-table"
+                components={{
+                  header: {
+                    cell: ({ children, ...props }: any) => (
+                      <th {...props} style={{ fontSize: 13, fontWeight: 600, padding: '8px 12px' }}>
+                        {children}
+                      </th>
+                    )
+                  }
+                }}
                 locale={{
                   emptyText: (
                     <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>
