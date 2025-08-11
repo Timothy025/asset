@@ -47,18 +47,20 @@ function AlertsPage() {
     {
       energyLevel: 'H',
       criticality: 'M',
-      chargerCount: 12,
+      chargerCount: 14,
       chargers: [
         { stationName: 'M.M Cooks Restaurant', cpid: 'CPID004', make: 'Chargepoint', model: 'Express 250', activeAlerts: 3 },
-        { stationName: 'Metro Station', cpid: 'CPID123', make: 'ABB', model: 'Terra 54', activeAlerts: 2 }
+        { stationName: 'Metro Station', cpid: 'CPID123', make: 'ABB', model: 'Terra 54', activeAlerts: 2 },
+        { stationName: 'Central Park Station', cpid: 'CPID024', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 1 }
       ]
     },
     {
       energyLevel: 'H',
       criticality: 'L',
-      chargerCount: 8,
+      chargerCount: 9,
       chargers: [
-        { stationName: 'City Mall', cpid: 'CPID456', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1 }
+        { stationName: 'City Mall', cpid: 'CPID456', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1 },
+        { stationName: 'Hospital Station', cpid: 'CPID101', make: 'Siemens', model: 'VersiCharge', activeAlerts: 1 }
       ]
     },
     {
@@ -73,10 +75,11 @@ function AlertsPage() {
     {
       energyLevel: 'M',
       criticality: 'M',
-      chargerCount: 18,
+      chargerCount: 20,
       chargers: [
         { stationName: 'Shopping Center', cpid: 'CPID007', make: 'ABB', model: 'Terra 184', activeAlerts: 3 },
-        { stationName: 'University Station', cpid: 'CPID008', make: 'Delta', model: 'DC Wallbox', activeAlerts: 2 }
+        { stationName: 'University Station', cpid: 'CPID008', make: 'Delta', model: 'DC Wallbox', activeAlerts: 2 },
+        { stationName: 'University Campus', cpid: 'CPID789', make: 'Chargepoint', model: 'Express 250', activeAlerts: 1 }
       ]
     },
     {
@@ -765,6 +768,121 @@ function AlertsPage() {
       transaction: [],
       state: 'active',
       errorCode: '100850',
+    },
+    {
+      key: '26',
+      alertId: '1026',
+      charger: {
+        station: 'Central Park Station',
+        make: 'Tesla',
+        model: 'Supercharger V3',
+        cpid: 'CPID024',
+        connectorId: 1,
+        serialId: 'TSLA002345678',
+      },
+      received: '2024-06-30T14:22:30',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Logged Fault',
+      occurrences: 8,
+      priority: 'Medium',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST111222333', 'CUST444555666'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+      description: 'Charging session failed to start without specific error code',
+    },
+    {
+      key: '27',
+      alertId: '1027',
+      charger: {
+        station: 'Metro Station',
+        make: 'ABB',
+        model: 'Terra 54',
+        cpid: 'CPID123',
+        connectorId: 2,
+        serialId: 'ABB004567890',
+      },
+      received: '2024-06-30T16:45:15',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Logged Fault',
+      occurrences: 12,
+      priority: 'High',
+      status: 'Faulted',
+      linked: 'None',
+      transaction: ['CUST777888999', 'CUST000111222', 'CUST333444555'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+      description: 'Multiple charging attempts failed without error identification',
+    },
+    {
+      key: '28',
+      alertId: '1028',
+      charger: {
+        station: 'City Mall',
+        make: 'Delta',
+        model: 'DC Wallbox',
+        cpid: 'CPID456',
+        connectorId: 1,
+        serialId: 'DELTA005678901',
+      },
+      received: '2024-06-30T11:30:45',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Derived Fault',
+      occurrences: 6,
+      priority: 'Medium',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST666777888'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+      description: 'Charging session terminated unexpectedly without error code',
+    },
+    {
+      key: '29',
+      alertId: '1029',
+      charger: {
+        station: 'University Campus',
+        make: 'Chargepoint',
+        model: 'Express 250',
+        cpid: 'CPID789',
+        connectorId: 1,
+        serialId: 'CHRG006789012',
+      },
+      received: '2024-06-30T13:15:20',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Logged Fault',
+      occurrences: 15,
+      priority: 'High',
+      status: 'Unavailable',
+      linked: 'None',
+      transaction: ['CUST999000111', 'CUST222333444', 'CUST555666777', 'CUST888999000'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+      description: 'High frequency of failed charging attempts without error codes',
+    },
+    {
+      key: '30',
+      alertId: '1030',
+      charger: {
+        station: 'Hospital Station',
+        make: 'Siemens',
+        model: 'VersiCharge',
+        cpid: 'CPID101',
+        connectorId: 2,
+        serialId: 'SIEM007890123',
+      },
+      received: '2024-06-30T10:05:55',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Logged Fault',
+      occurrences: 9,
+      priority: 'Medium',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST111222333', 'CUST444555666'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+      description: 'Charging session failed to initialize properly',
     },
   ])
 
@@ -1632,7 +1750,12 @@ function AlertsPage() {
         { text: 'Highway Rest Stop', value: 'Highway Rest Stop' },
         { text: 'Community Center', value: 'Community Center' },
         { text: 'Industrial Park', value: 'Industrial Park' },
-        { text: 'Shopping Complex', value: 'Shopping Complex' }
+        { text: 'Shopping Complex', value: 'Shopping Complex' },
+        { text: 'Central Park Station', value: 'Central Park Station' },
+        { text: 'Metro Station', value: 'Metro Station' },
+        { text: 'City Mall', value: 'City Mall' },
+        { text: 'University Campus', value: 'University Campus' },
+        { text: 'Hospital Station', value: 'Hospital Station' }
       ],
       filterSearch: true,
       render: (charger: any) => (
@@ -1733,7 +1856,8 @@ function AlertsPage() {
         { text: 'Power supply fluctuation', value: 'Power supply fluctuation' },
         { text: 'Temperature sensor failure', value: 'Temperature sensor failure' },
         { text: 'OCPP connection lost', value: 'OCPP connection lost' },
-        { text: 'Ground fault detection', value: 'Ground fault detection' }
+        { text: 'Ground fault detection', value: 'Ground fault detection' },
+        { text: 'Failed charging attempt (No error)', value: 'Failed charging attempt (No error)' }
         // { text: 'Unnamed', value: 'Unnamed' } // Removed since unnamed alerts are filtered out
       ],
       filterSearch: true,
@@ -1784,7 +1908,8 @@ function AlertsPage() {
           alertText.toLowerCase().includes('voltage') ||
           alertText.toLowerCase().includes('connection') ||
           alertText.toLowerCase().includes('fault') ||
-          alertText.toLowerCase().includes('error')
+          alertText.toLowerCase().includes('error') ||
+          alertText.toLowerCase().includes('failed charging attempt')
         )
 
         const content = (
