@@ -672,13 +672,14 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       {/* Expand All Button */}
       <div style={{ 
         marginBottom: '0px', 
+        marginTop: '-8px',
         display: 'flex', 
         justifyContent: 'flex-end'
       }}>
         <div
           onClick={handleExpandAll}
           style={{
-            color: '#1890ff',
+            color: '#E23151',
             fontSize: '12px',
             padding: '0px',
             cursor: 'pointer',
