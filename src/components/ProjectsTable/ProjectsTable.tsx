@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Table, Typography, Tag, Progress, Avatar, Button } from 'antd';
-import { UserOutlined, BarChartOutlined } from '@ant-design/icons';
+import { Table, Typography, Tag, Progress, Avatar, Button, Tooltip, Switch } from 'antd';
+import { UserOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChartBar } from '@fortawesome/free-solid-svg-icons';
 import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import { ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
 
@@ -502,17 +504,18 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span>Timeline</span>
-            <Button
-              type="text"
-              size="small"
-              icon={<BarChartOutlined />}
-              onClick={() => setTimelineViewMode(timelineViewMode === 'timeline' ? 'gantt' : 'timeline')}
-              style={{
-                padding: '2px 4px',
-                fontSize: '12px',
-                color: timelineViewMode === 'gantt' ? '#1890ff' : '#666'
-              }}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '10px', color: '#666' }}>Gantt View</span>
+              <Switch
+                size="small"
+                checked={timelineViewMode === 'gantt'}
+                onChange={(checked) => setTimelineViewMode(checked ? 'gantt' : 'timeline')}
+                style={{ 
+                  transform: 'scale(0.8)',
+                  marginLeft: '4px'
+                }}
+              />
+            </div>
           </div>
           {timelineViewMode === 'gantt' && (
             <div style={{ 
@@ -520,17 +523,17 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
               fontSize: '9px',
               color: '#666',
               backgroundColor: '#f8f9fa',
-              padding: '4px',
+              padding: '0px',
               borderRadius: '4px',
               border: '1px solid #e8e8e8',
-              marginTop: '4px'
+              marginTop: '0px'
             }}>
               {timelineDates.slice(0, 6).map((date, index) => (
                 <div key={index} style={{ 
                   flex: 1,
                   textAlign: 'center',
                   borderRight: index < 5 ? '1px solid #d9d9d9' : 'none',
-                  padding: '2px 0',
+                  padding: '0px 0',
                   backgroundColor: 'white',
                   borderRadius: '2px',
                   margin: '0 1px'
@@ -576,10 +579,27 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
                 height: '34px',
                 width: '100%',
                 backgroundColor: 'white',
-                border: '1px solid #e8e8e8',
-                borderRadius: '4px',
                 padding: '4px'
               }}>
+                {/* Date grid lines within each row */}
+                {timelineDates.slice(0, 6).map((_, index) => (
+                  <div
+                    key={`row-grid-${index}`}
+                    style={{
+                      position: 'absolute',
+                      left: `${(index / 5) * 100}%`,
+                      width: '1px',
+                      height: 'calc(100% + 26px)',
+                      top: '-19px',
+                      bottom:'10',
+                      backgroundColor: '#f0f0f0',
+                      borderLeft: '1px solid #e8e8e8',
+                      zIndex: 0
+                    }}
+                  />
+                ))}
+
+                
                 {/* Top bar - Actual status bar */}
                 <div style={{
                   position: 'absolute',
@@ -660,33 +680,36 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
           }
         }}
       />
-      {/* Today indicator line that spans across all rows */}
+      {/* Date grid lines that span across all rows */}
       {timelineViewMode === 'gantt' && (
-        <div style={{
-          position: 'absolute',
-          top: '55px', // Adjust based on header height
-          left: `${300 + (400 * todayPosition / 100)}px`, // Adjust based on column positions
-          width: '1px',
-          height: `${tableData.length * 40}px`, // Adjust based on row height
-          backgroundColor: '#000',
-          zIndex: 10,
-          pointerEvents: 'none'
-        }}>
+        <>
+          {/* Today indicator line that spans across all rows */}
           <div style={{
             position: 'absolute',
-            top: '-8px',
-            left: '-12px',
+            top: '55px', // Adjust based on header height
+            left: `${300 + (400 * todayPosition / 100)}px`, // Adjust based on column positions
+            width: '1px',
+            height: `${tableData.length * 40}px`, // Adjust based on row height
             backgroundColor: '#000',
-            color: 'white',
-            padding: '1px 4px',
-            borderRadius: '2px',
-            fontSize: '8px',
-            fontWeight: 'bold',
-            whiteSpace: 'nowrap'
+            zIndex: 10,
+            pointerEvents: 'none'
           }}>
-            Today
+            <div style={{
+              position: 'absolute',
+              top: '-8px',
+              left: '-12px',
+              backgroundColor: '#000',
+              color: 'white',
+              padding: '1px 4px',
+              borderRadius: '2px',
+              fontSize: '8px',
+              fontWeight: 'bold',
+              whiteSpace: 'nowrap'
+            }}>
+              Today
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

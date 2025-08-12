@@ -812,7 +812,8 @@ const ProjectDetail: React.FC = () => {
 
       {/* Tabs with Search */}
       <div style={{ 
-        marginTop: '12px',
+        marginTop: '4px',
+        marginBottom: '4px',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center'

@@ -509,104 +509,126 @@ const BoardView: React.FC<BoardViewProps> = ({
       {/* Bulk Action Buttons */}
       {selectedTasks.size > 0 && (
         <div style={{ 
-          marginBottom: '16px', 
-          padding: '12px',
-          backgroundColor: '#f5f5f5',
-          borderRadius: '6px',
-          border: '1px solid #e8e8e8'
+          marginBottom: '8px', 
+          marginTop: '-14px',
+          padding: '4px 0'
         }}>
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '8px',
-            marginBottom: '8px'
-          }}>
-            <Text strong style={{ fontSize: '14px', color: '#262626' }}>
-              {selectedTasks.size} task(s) selected
-            </Text>
-            <Button 
-              onClick={clearSelection}
-              style={{ 
-                fontSize: '11px',
-                padding: '2px 6px',
-                height: '20px'
-              }}
-            >
-              Clear
-            </Button>
-          </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <Button
-              onClick={() => handleBulkStatusChange('unassigned')}
-              style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
-                fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
-              }}
-            >
-              Move to Unassigned
-            </Button>
-            <Button
-              onClick={() => handleBulkStatusChange('accepted')}
-              style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
-                fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
-              }}
-            >
-              Move to Accepted
-            </Button>
-            <Button
-              onClick={() => handleBulkStatusChange('working')}
-              style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
-                fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
-              }}
-            >
-              Move to Working
-            </Button>
-            <Button
-              onClick={() => handleBulkStatusChange('under-review')}
-              style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
-                fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
-              }}
-            >
-              Move to Under Review
-            </Button>
-            <Button
-              onClick={() => handleBulkStatusChange('completed')}
-              style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
-                fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
-              }}
-            >
-              Move to Completed
-            </Button>
-          </div>
+              <Tag
+                onClick={() => handleBulkStatusChange('unassigned')}
+                style={{
+                  background: 'rgba(0, 0, 0, 0.10)',
+                  color: '#000000',
+                  border: 'none',
+                  margin: 0,
+                  fontSize: '12px',
+                  padding: '1px 12px',
+                  borderRadius: '50px',
+                  fontWeight: 400,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                Move to Unassigned
+              </Tag>
+              <Tag
+                onClick={() => handleBulkStatusChange('accepted')}
+                style={{
+                  background: 'rgba(0, 0, 0, 0.10)',
+                  color: '#000000',
+                  border: 'none',
+                  margin: 0,
+                  fontSize: '12px',
+                  padding: '1px 12px',
+                  borderRadius: '50px',
+                  fontWeight: 400,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                Move to Accepted
+              </Tag>
+              <Tag
+                onClick={() => handleBulkStatusChange('working')}
+                style={{
+                  background: 'rgba(0, 0, 0, 0.10)',
+                  color: '#000000',
+                  border: 'none',
+                  margin: 0,
+                  fontSize: '12px',
+                  padding: '1px 12px',
+                  borderRadius: '50px',
+                  fontWeight: 400,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                Move to Working
+              </Tag>
+              <Tag
+                onClick={() => handleBulkStatusChange('under-review')}
+                style={{
+                  background: 'rgba(0, 0, 0, 0.10)',
+                  color: '#000000',
+                  border: 'none',
+                  margin: 0,
+                  fontSize: '12px',
+                  padding: '1px 12px',
+                  borderRadius: '50px',
+                  fontWeight: 400,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                Move to Under Review
+              </Tag>
+              <Tag
+                onClick={() => handleBulkStatusChange('completed')}
+                style={{
+                  background: 'rgba(0, 0, 0, 0.10)',
+                  color: '#000000',
+                  border: 'none',
+                  margin: 0,
+                  fontSize: '12px',
+                  padding: '1px 12px',
+                  borderRadius: '50px',
+                  fontWeight: 400,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                Move to Completed
+              </Tag>
+              <Tag
+                onClick={clearSelection}
+                style={{
+                  color: '#E23151',
+                  borderColor: '#E23151',
+                  backgroundColor: 'rgba(226, 49, 81, 0.15)',
+                  margin: 0,
+                  fontSize: '12px',
+                  padding: '1px 12px',
+                  borderRadius: '50px',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                <span style={{ fontWeight: 600, color: '#E23151' }}>Clear</span>
+              </Tag>
+            </div>
         </div>
       )}
 
