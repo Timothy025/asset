@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 
@@ -24,6 +24,8 @@ function AlertsPage() {
     status?: string
     linked?: string
     transaction?: string
+    alertScope?: string
+    stopReason?: string
   }>({})
 
   // Key to force table re-render when clearing filters
@@ -125,12 +127,12 @@ function AlertsPage() {
     if (cellData && cellData.chargerCount > 0) {
       const newFilter = { energyLevel, criticality }
       setMatrixFilter(prev => {
-        const exists = prev.some(filter => 
+        const exists = prev.some(filter =>
           filter.energyLevel === energyLevel && filter.criticality === criticality
         )
         if (exists) {
           // Remove if already selected
-          return prev.filter(filter => 
+          return prev.filter(filter =>
             !(filter.energyLevel === energyLevel && filter.criticality === criticality)
           )
         } else {
@@ -790,7 +792,6 @@ function AlertsPage() {
       transaction: ['CUST111222333', 'CUST444555666'],
       state: 'active',
       errorCode: 'CHARGING_FAILED_NO_ERROR',
-      description: 'Charging session failed to start without specific error code',
     },
     {
       key: '27',
@@ -813,7 +814,6 @@ function AlertsPage() {
       transaction: ['CUST777888999', 'CUST000111222', 'CUST333444555'],
       state: 'active',
       errorCode: 'CHARGING_FAILED_NO_ERROR',
-      description: 'Multiple charging attempts failed without error identification',
     },
     {
       key: '28',
@@ -836,7 +836,6 @@ function AlertsPage() {
       transaction: ['CUST666777888'],
       state: 'active',
       errorCode: 'CHARGING_FAILED_NO_ERROR',
-      description: 'Charging session terminated unexpectedly without error code',
     },
     {
       key: '29',
@@ -859,7 +858,6 @@ function AlertsPage() {
       transaction: ['CUST999000111', 'CUST222333444', 'CUST555666777', 'CUST888999000'],
       state: 'active',
       errorCode: 'CHARGING_FAILED_NO_ERROR',
-      description: 'High frequency of failed charging attempts without error codes',
     },
     {
       key: '30',
@@ -882,7 +880,116 @@ function AlertsPage() {
       transaction: ['CUST111222333', 'CUST444555666'],
       state: 'active',
       errorCode: 'CHARGING_FAILED_NO_ERROR',
-      description: 'Charging session failed to initialize properly',
+    },
+    {
+      key: '31',
+      alertId: '1031',
+      charger: {
+        station: 'Downtown Station',
+        make: 'ABB',
+        model: 'Terra 54',
+        cpid: 'CPID010',
+        connectorId: 1,
+        serialId: 'ABB010123456',
+      },
+      received: '2024-06-30T14:30:15',
+      alert: 'Charging session completed successfully',
+      type: 'Logged Fault',
+      occurrences: 3,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST123456789', 'CUST987654321'],
+      state: 'active',
+      errorCode: 'CHARGING_COMPLETED',
+    },
+    {
+      key: '32',
+      alertId: '1032',
+      charger: {
+        station: 'Airport Station',
+        make: 'Tesla',
+        model: 'Supercharger V3',
+        cpid: 'CPID005',
+        connectorId: 2,
+        serialId: 'TSLA005234567',
+      },
+      received: '2024-06-30T15:45:30',
+      alert: 'User stopped charging session',
+      type: 'Derived Fault',
+      occurrences: 1,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST555666777'],
+      state: 'active',
+      errorCode: 'USER_STOPPED',
+    },
+    {
+      key: '33',
+      alertId: '1033',
+      charger: {
+        station: 'Shopping Center',
+        make: 'ABB',
+        model: 'Terra 184',
+        cpid: 'CPID007',
+        connectorId: 1,
+        serialId: 'ABB007345678',
+      },
+      received: '2024-06-30T16:20:45',
+      alert: 'Remote stop command executed',
+      type: 'Logged Fault',
+      occurrences: 2,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST888999000'],
+      state: 'active',
+      errorCode: 'REMOTE_STOP',
+    },
+    {
+      key: '34',
+      alertId: '1034',
+      charger: {
+        station: 'University Station',
+        make: 'Delta',
+        model: 'DC Wallbox',
+        cpid: 'CPID008',
+        connectorId: 2,
+        serialId: 'DELTA008456789',
+      },
+      received: '2024-06-30T17:10:20',
+      alert: 'Charging session finished normally',
+      type: 'Derived Fault',
+      occurrences: 5,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST111222333', 'CUST444555666'],
+      state: 'active',
+      errorCode: 'NORMAL_FINISH',
+    },
+    {
+      key: '35',
+      alertId: '1035',
+      charger: {
+        station: 'Hotel Station',
+        make: 'Evgo',
+        model: 'Fast Charger Pro',
+        cpid: 'CPID006',
+        connectorId: 1,
+        serialId: 'EVGO006567890',
+      },
+      received: '2024-06-30T18:05:10',
+      alert: 'Charger available and ready',
+      type: 'Logged Fault',
+      occurrences: 8,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: [],
+      state: 'active',
+      errorCode: 'AVAILABLE_READY',
     },
   ])
 
@@ -969,14 +1076,80 @@ function AlertsPage() {
     // Transaction filter
     const matchesTransactionFilter = !tableFilters.transaction || (() => {
       const transactions = Array.isArray(a.transaction) ? a.transaction : [a.transaction]
-      const hasTransactions = transactions.length > 0 && transactions[0] !== '-'
+      const transactionCount = transactions.length > 0 && transactions[0] !== '-' ? transactions.length : 0
 
-      if (tableFilters.transaction === 'with') {
-        return hasTransactions
-      } else if (tableFilters.transaction === 'without') {
-        return !hasTransactions
+      if (tableFilters.transaction === '0') {
+        return transactionCount === 0
+      } else if (tableFilters.transaction === '1') {
+        return transactionCount === 1
+      } else if (tableFilters.transaction === '2') {
+        return transactionCount === 2
+      } else if (tableFilters.transaction === '3') {
+        return transactionCount === 3
+      } else if (tableFilters.transaction === '4') {
+        return transactionCount === 4
+      } else if (tableFilters.transaction === '5') {
+        return transactionCount === 5
+      } else if (tableFilters.transaction === '6+') {
+        return transactionCount >= 6
       }
       return true
+    })()
+
+    // Alert Scope filter
+    const matchesAlertScopeFilter = !tableFilters.alertScope || (() => {
+      const transactions = Array.isArray(a.transaction) ? a.transaction : [a.transaction]
+      const hasValidTransactions = transactions.length > 0 && transactions[0] !== '-' && transactions[0] !== null && transactions[0] !== undefined
+
+      const scope = hasValidTransactions ? 'session' : 'non-session'
+      return scope === tableFilters.alertScope
+    })()
+
+    // Stop Reason filter
+    const matchesStopReasonFilter = !tableFilters.stopReason || (() => {
+      const alertText = a.alert || '';
+
+      const isPositive = alertText && (
+        alertText.toLowerCase().includes('completed') ||
+        alertText.toLowerCase().includes('success') ||
+        alertText.toLowerCase().includes('finished') ||
+        alertText.toLowerCase().includes('normal') ||
+        alertText.toLowerCase().includes('available') ||
+        alertText.toLowerCase().includes('ready') ||
+        alertText.toLowerCase().includes('user') ||
+        alertText.toLowerCase().includes('remote')
+      );
+
+      const isNegative = alertText && (
+        alertText.toLowerCase().includes('failed') ||
+        alertText.toLowerCase().includes('error') ||
+        alertText.toLowerCase().includes('fault') ||
+        alertText.toLowerCase().includes('offline') ||
+        alertText.toLowerCase().includes('timeout') ||
+        alertText.toLowerCase().includes('lost') ||
+        alertText.toLowerCase().includes('wear') ||
+        alertText.toLowerCase().includes('fluctuation') ||
+        alertText.toLowerCase().includes('overheat') ||
+        alertText.toLowerCase().includes('overcurrent') ||
+        alertText.toLowerCase().includes('ground') ||
+        alertText.toLowerCase().includes('voltage') ||
+        alertText.toLowerCase().includes('temperature') ||
+        alertText.toLowerCase().includes('communication') ||
+        alertText.toLowerCase().includes('emergency') ||
+        alertText.toLowerCase().includes('power') ||
+        alertText.toLowerCase().includes('hardware')
+      );
+
+      let reason = 'none';
+      if (isPositive && isNegative) {
+        reason = 'mixed';
+      } else if (isPositive) {
+        reason = 'positive';
+      } else if (isNegative) {
+        reason = 'negative';
+      }
+
+      return reason === tableFilters.stopReason;
     })()
 
     // Search filter
@@ -995,7 +1168,7 @@ function AlertsPage() {
 
     return matchesTab && matchesPriority && matchesStatus && matchesChartFilter && matchesMatrixFilter &&
       matchesChargerFilter && matchesAlertFilter && matchesTypeFilter && matchesPriorityFilter &&
-      matchesLinkedFilter && matchesTransactionFilter && matchesSearch
+      matchesLinkedFilter && matchesTransactionFilter && matchesAlertScopeFilter && matchesStopReasonFilter && matchesSearch
   })
 
 
@@ -1185,7 +1358,7 @@ function AlertsPage() {
 
     // Get the alert data from the details modal
     const alert = detailsModal.alert
-    
+
     // Create a log entry that corresponds to this specific occurrence
     return [
       2, // Message type (2 for request)
@@ -1759,19 +1932,17 @@ function AlertsPage() {
       ],
       filterSearch: true,
       render: (charger: any) => (
-        <Tooltip title={`${charger.station} | ${charger.cpid}_${charger.connectorId}`}>
+        <div>
+          <div>{charger.station}</div>
           <div>
-            <div>{charger.station}</div>
-            <div>
-              <Typography.Link
-                style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
-                onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
-              >
-                {charger.cpid}_{charger.connectorId}
-              </Typography.Link>
-            </div>
+            <Typography.Link
+              style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+              onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
+            >
+              {charger.cpid}_{charger.connectorId}
+            </Typography.Link>
           </div>
-        </Tooltip>
+        </div>
       ),
     },
     {
@@ -1808,26 +1979,24 @@ function AlertsPage() {
       render: (charger: any, record: any) => {
         const serialId = record.serialId || '2190192948213221'
         return (
-          <Tooltip title={`${charger.make} ${charger.model} | Serial: ${serialId}`}>
-            <div>
-              <div 
-                style={{ 
-                  fontSize: '13px', 
-                  color: '#E23151', 
-                  fontWeight: 400,
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
-                  marginBottom: '4px'
-                }}
-                onClick={() => handleSerialNumberClick(serialId)}
-              >
-                {serialId}
-              </div>
-              <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
-                {charger.make} {charger.model}
-              </div>
+          <div>
+            <div
+              style={{
+                fontSize: '13px',
+                color: '#E23151',
+                fontWeight: 400,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                marginBottom: '4px'
+              }}
+              onClick={() => handleSerialNumberClick(serialId)}
+            >
+              {serialId}
             </div>
-          </Tooltip>
+            <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
+              {charger.make} {charger.model}
+            </div>
+          </div>
         )
       },
     },
@@ -1870,87 +2039,45 @@ function AlertsPage() {
           const errorCode = record.errorCode || 'N/A'
           const defaultDescription = 'The web socket connection to the charge point has been lost and the system could not communicate to the charger to collect data'
           const description = record.description || defaultDescription
-          
+
           const content = (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span style={{
-              fontStyle: 'italic',
-              color: '#999999'
-            }}>
-              {alertText} - Error code: {errorCode}
-            </span>
-              <InfoCircleOutlined 
-                style={{ 
-                  color: '#1890ff', 
-                  fontSize: 14,
-                  cursor: 'help',
-                  backgroundColor: '#f0f8ff',
-                  borderRadius: '50%',
-                  padding: 2
-                }} 
-              />
+              <span style={{
+                fontStyle: 'italic',
+                color: '#999999'
+              }}>
+                {alertText} - Error code: {errorCode}
+              </span>
             </div>
           )
 
-        return (
-            <Tooltip title={description} placement="top">
-              {content}
-            </Tooltip>
-          )
+          return content
         }
-
-        // Add tooltips for some alerts with descriptions (not all)
-        const shouldShowTooltip = hasDescription && (
-          alertText.toLowerCase().includes('ocpp') ||
-          alertText.toLowerCase().includes('communication') ||
-          alertText.toLowerCase().includes('temperature') ||
-          alertText.toLowerCase().includes('power') ||
-          alertText.toLowerCase().includes('voltage') ||
-          alertText.toLowerCase().includes('connection') ||
-          alertText.toLowerCase().includes('fault') ||
-          alertText.toLowerCase().includes('error') ||
-          alertText.toLowerCase().includes('failed charging attempt')
-        )
 
         const content = (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <span>{alertText}</span>
-              {shouldShowTooltip && (
-                <InfoCircleOutlined 
-                  style={{ 
-                    color: '#1890ff', 
-                    fontSize: 14,
-                    cursor: 'help',
-                    backgroundColor: '#f0f8ff',
-                    borderRadius: '50%',
-                    padding: 2
-                  }} 
-                />
-              )}
             </div>
             {hasDescription && (
-              <Tooltip title={record.description} placement="top">
-                <div style={{ 
-                  fontSize: '11px', 
-                  color: '#666', 
-                  lineHeight: '1.3',
-                  fontStyle: 'italic',
-                  cursor: 'help',
-                  maxWidth: '100%',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap'
-                }}>
-                  {record.description.length > 40 
-                    ? `${record.description.substring(0, 40)}...` 
-                    : record.description}
-                </div>
-              </Tooltip>
+              <div style={{
+                fontSize: '11px',
+                color: '#666',
+                lineHeight: '1.3',
+                fontStyle: 'italic',
+                maxWidth: '100%',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}>
+                {record.description.length > 40
+                  ? `${record.description.substring(0, 40)}...`
+                  : record.description}
+              </div>
             )}
           </div>
         )
-        
+
         return content
       },
     },
@@ -2024,8 +2151,8 @@ function AlertsPage() {
         else if (isLow) className = 'priority-low-tag'
 
         return (
-                                    <Tag
-                            key={`priority-${priority}`}
+          <Tag
+            key={`priority-${priority}`}
             className={className}
             style={{
               fontWeight: 400,
@@ -2042,60 +2169,176 @@ function AlertsPage() {
         )
       },
     },
+    {
+      title: 'Alert Scope',
+      dataIndex: 'alertScope',
+      key: 'alertScope',
+      width: 120,
+      ellipsis: true,
+      filters: [
+        { text: 'Session Alert', value: 'session' },
+        { text: 'Non-session Alert', value: 'non-session' }
+      ],
+      render: (_: any, record: any) => {
+        // Determine if it's a session alert based on transaction presence
+        const transactions = Array.isArray(record.transaction) ? record.transaction : [record.transaction]
+        const hasValidTransactions = transactions.length > 0 && transactions[0] !== '-' && transactions[0] !== null && transactions[0] !== undefined
+
+        const isSessionAlert = hasValidTransactions
+        const scope = isSessionAlert ? 'Session Alert' : 'Non-session Alert'
+        const color = isSessionAlert ? '#52c41a' : '#faad14'
+        const background = isSessionAlert ? '#f6ffed' : '#fffbe6'
+        const border = isSessionAlert ? '#b7eb8f' : '#ffe58f'
+
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+            <span style={{
+              fontSize: '12px',
+              fontWeight: 500,
+              color: color,
+              background: background,
+              padding: '2px 8px',
+              borderRadius: '12px',
+              border: `1px solid ${border}`
+            }}>
+              {scope}
+            </span>
+          </div>
+        )
+      },
+    },
 
     {
-      title: 'Transaction ID',
+      title: 'No. of Transactions',
       dataIndex: 'transaction',
       key: 'transaction',
       width: 140,
       ellipsis: true,
       filters: [
-        { text: 'With transaction', value: 'with' },
-        { text: 'Without transaction', value: 'without' }
+        { text: '0', value: '0' },
+        { text: '1', value: '1' },
+        { text: '2', value: '2' },
+        { text: '3', value: '3' },
+        { text: '4', value: '4' },
+        { text: '5', value: '5' },
+        { text: '6+', value: '6+' }
       ],
       render: (_: any, record: any) => {
         const transactions = Array.isArray(record.transaction) ? record.transaction : [record.transaction]
-        const firstTransaction = transactions[0] || '-'
-        const remainingCount = transactions.length - 1
+        const transactionCount = transactions.length > 0 && transactions[0] !== '-' ? transactions.length : 0
 
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                      <Tag
-                            key={`transaction-${firstTransaction}`}
-              style={{
-                background: '#f5f5f5',
-                color: '#666',
-                border: '1px solid #d9d9d9',
-                fontSize: '11px',
-                padding: '1px 6px',
-                borderRadius: '12px',
-                margin: 0,
-                cursor: 'pointer'
-              }}
-              onClick={() => message.info(`Full Transaction ID: ${firstTransaction}`)}
-            >
-              {firstTransaction}
-            </Tag>
-            {remainingCount > 0 && (
-                                        <Tag
-                            key={`remaining-${remainingCount}`}
-                style={{
-                  background: '#f0f0f0',
-                  color: '#999',
-                  border: '1px solid #d9d9d9',
-                  fontSize: '10px',
-                  padding: '1px 4px',
-                  borderRadius: '10px',
-                  margin: 0,
-                  cursor: 'pointer'
-                }}
-                onClick={() => message.info(`Total ${transactions.length} transactions. Click alert for details.`)}
-              >
-                +{remainingCount}
-              </Tag>
-            )}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+            <span style={{
+              fontSize: '13px',
+              fontWeight: 500,
+              color: transactionCount > 0 ? '#1890ff' : '#999',
+              background: transactionCount > 0 ? '#f0f8ff' : '#f5f5f5',
+              padding: '2px 8px',
+              borderRadius: '12px',
+              border: transactionCount > 0 ? '1px solid #91d5ff' : '1px solid #d9d9d9'
+            }}>
+              {transactionCount}
+            </span>
           </div>
         )
+      },
+    },
+    {
+      title: 'Stop Reason',
+      dataIndex: 'stopReason',
+      key: 'stopReason',
+      width: 120,
+      ellipsis: true,
+      filters: [
+        { text: 'Positive', value: 'positive' },
+        { text: 'Negative', value: 'negative' },
+        { text: 'Mixed', value: 'mixed' },
+        { text: 'None', value: 'none' }
+      ],
+      render: (_: any, record: any) => {
+        // Determine stop reason based on alert characteristics
+        const alertText = record.alert || '';
+
+        // Check if alert has stop reason characteristics
+        const isPositive = alertText && (
+          alertText.toLowerCase().includes('completed') ||
+          alertText.toLowerCase().includes('success') ||
+          alertText.toLowerCase().includes('finished') ||
+          alertText.toLowerCase().includes('normal') ||
+          alertText.toLowerCase().includes('available') ||
+          alertText.toLowerCase().includes('ready') ||
+          alertText.toLowerCase().includes('user') ||
+          alertText.toLowerCase().includes('remote')
+        );
+
+        const isNegative = alertText && (
+          alertText.toLowerCase().includes('failed') ||
+          alertText.toLowerCase().includes('error') ||
+          alertText.toLowerCase().includes('fault') ||
+          alertText.toLowerCase().includes('offline') ||
+          alertText.toLowerCase().includes('timeout') ||
+          alertText.toLowerCase().includes('lost') ||
+          alertText.toLowerCase().includes('wear') ||
+          alertText.toLowerCase().includes('fluctuation') ||
+          alertText.toLowerCase().includes('overheat') ||
+          alertText.toLowerCase().includes('overcurrent') ||
+          alertText.toLowerCase().includes('ground') ||
+          alertText.toLowerCase().includes('voltage') ||
+          alertText.toLowerCase().includes('temperature') ||
+          alertText.toLowerCase().includes('communication') ||
+          alertText.toLowerCase().includes('emergency') ||
+          alertText.toLowerCase().includes('power') ||
+          alertText.toLowerCase().includes('hardware')
+        );
+
+        let reason = 'None';
+        let icon = <InfoCircleOutlined />;
+        let color = '#1890ff';
+        let backgroundColor = '#f0f8ff';
+        let borderColor = '#91d5ff';
+
+        if (isPositive && isNegative) {
+          reason = 'Mixed';
+          icon = <InfoCircleOutlined />;
+          color = '#faad14';
+          backgroundColor = '#fffbe6';
+          borderColor = '#ffe58f';
+        } else if (isPositive) {
+          reason = 'Positive';
+          icon = <CheckCircleOutlined />;
+          color = '#52c41a';
+          backgroundColor = '#f6ffed';
+          borderColor = '#b7eb8f';
+        } else if (isNegative) {
+          reason = 'Negative';
+          icon = <CloseCircleOutlined />;
+          color = '#ff4d4f';
+          backgroundColor = '#fff2f0';
+          borderColor = '#ffccc7';
+        }
+
+        return (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '4px 8px',
+            borderRadius: '6px',
+            backgroundColor: backgroundColor,
+            border: `1px solid ${borderColor}`,
+            fontSize: 12
+          }}>
+            <span style={{ color: color }}>{icon}</span>
+            <span style={{
+              color: '#262626',
+              fontSize: 12,
+              fontWeight: 500
+            }}>
+              {reason}
+            </span>
+          </div>
+        );
       },
     },
     {
@@ -2244,13 +2487,13 @@ function AlertsPage() {
 
   // 4. Occurrences table columns with filters
   const occurrencesColumns = [
-    { 
-      title: 'S.No', 
-      dataIndex: 'serialNumber', 
-      key: 'serialNumber', 
+    {
+      title: 'S.No',
+      dataIndex: 'serialNumber',
+      key: 'serialNumber',
       width: 32,
       render: (val: number) => (
-        <span style={{ 
+        <span style={{
           fontSize: 13,
           color: '#666',
           fontWeight: 500
@@ -2259,10 +2502,10 @@ function AlertsPage() {
         </span>
       )
     },
-    { 
-      title: 'Received on', 
-      dataIndex: 'receivedOn', 
-      key: 'receivedOn', 
+    {
+      title: 'Received on',
+      dataIndex: 'receivedOn',
+      key: 'receivedOn',
       width: 120,
       render: (val: Date) => {
         const formattedDate = val.toLocaleString('en-GB', {
@@ -2276,10 +2519,10 @@ function AlertsPage() {
         });
         return (
           <Tooltip title={formattedDate}>
-            <span style={{ 
+            <span style={{
               fontSize: 13,
-              overflow: 'hidden', 
-              textOverflow: 'ellipsis', 
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
               display: 'block'
             }}>
@@ -2298,7 +2541,7 @@ function AlertsPage() {
         const yesterday = new Date(Date.now() - 86400000).toDateString();
         const recordDate = new Date(record.receivedOn).toDateString();
         const filterValue = String(value);
-        
+
         if (filterValue === 'today') return recordDate === today;
         if (filterValue === 'yesterday') return recordDate === yesterday;
         if (filterValue === 'this_week') {
@@ -2308,17 +2551,17 @@ function AlertsPage() {
         return true;
       }
     },
-    { 
-      title: 'Transaction Id', 
-      dataIndex: 'transactionId', 
-      key: 'transactionId', 
+    {
+      title: 'Transaction Id',
+      dataIndex: 'transactionId',
+      key: 'transactionId',
       width: 120,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{ 
+          <span style={{
             fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -2333,23 +2576,192 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => {
         const filterValue = String(value);
         const hasTransactionId = record.transactionId && record.transactionId.trim() !== '' && record.transactionId !== '—';
-        
+
         if (filterValue === 'with') return hasTransactionId;
         if (filterValue === 'without') return !hasTransactionId;
         return true;
       }
     },
-    { 
-      title: 'Cust ID', 
-      dataIndex: 'customerId', 
-      key: 'customerId', 
+    {
+      title: 'Stop Reason',
+      dataIndex: 'stopReason',
+      key: 'stopReason',
+      width: 150,
+      render: (val: string, record: any) => {
+        // Only show stop reason if there's a transaction ID
+        if (!record.transactionId || record.transactionId === '—' || record.transactionId.trim() === '') {
+          return <span style={{ color: '#999', fontSize: 13 }}>—</span>;
+        }
+
+        // Determine if it's a positive or negative reason
+        const isPositive = val && (
+          val.toLowerCase().includes('completed') ||
+          val.toLowerCase().includes('success') ||
+          val.toLowerCase().includes('finished') ||
+          val.toLowerCase().includes('normal') ||
+          val.toLowerCase().includes('available') ||
+          val.toLowerCase().includes('ready') ||
+          val.toLowerCase().includes('user') ||
+          val.toLowerCase().includes('remote')
+        );
+
+        const isNegative = val && (
+          val.toLowerCase().includes('failed') ||
+          val.toLowerCase().includes('error') ||
+          val.toLowerCase().includes('fault') ||
+          val.toLowerCase().includes('offline') ||
+          val.toLowerCase().includes('timeout') ||
+          val.toLowerCase().includes('lost') ||
+          val.toLowerCase().includes('wear') ||
+          val.toLowerCase().includes('fluctuation') ||
+          val.toLowerCase().includes('overheat') ||
+          val.toLowerCase().includes('overcurrent') ||
+          val.toLowerCase().includes('ground') ||
+          val.toLowerCase().includes('voltage') ||
+          val.toLowerCase().includes('temperature') ||
+          val.toLowerCase().includes('communication') ||
+          val.toLowerCase().includes('emergency') ||
+          val.toLowerCase().includes('power') ||
+          val.toLowerCase().includes('hardware')
+        );
+
+        const icon = isPositive ? <CheckCircleOutlined /> : isNegative ? <CloseCircleOutlined /> : <InfoCircleOutlined />;
+        const color = isPositive ? '#52c41a' : isNegative ? '#ff4d4f' : '#1890ff';
+        const backgroundColor = isPositive ? '#f6ffed' : isNegative ? '#fff2f0' : '#f0f8ff';
+        const borderColor = isPositive ? '#b7eb8f' : isNegative ? '#ffccc7' : '#91d5ff';
+
+        return (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '4px 8px',
+            borderRadius: '6px',
+            backgroundColor: backgroundColor,
+            border: `1px solid ${borderColor}`,
+            fontSize: 12
+          }}>
+            <span style={{ color: color }}>{icon}</span>
+            <span style={{
+              color: '#262626',
+              fontSize: 12,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
+            }}>
+              {val || 'Unknown'}
+            </span>
+          </div>
+        );
+      },
+      filters: [
+        { text: 'Positive', value: 'positive' },
+        { text: 'Negative', value: 'negative' },
+        { text: 'Mixed', value: 'mixed' },
+        { text: 'None', value: 'none' }
+      ],
+      onFilter: (value: boolean | React.Key, record: any) => {
+        const filterValue = String(value);
+        const stopReason = record.stopReason || '';
+
+        if (filterValue === 'positive') {
+          return stopReason.toLowerCase().includes('completed') ||
+            stopReason.toLowerCase().includes('success') ||
+            stopReason.toLowerCase().includes('finished') ||
+            stopReason.toLowerCase().includes('normal') ||
+            stopReason.toLowerCase().includes('available') ||
+            stopReason.toLowerCase().includes('ready') ||
+            stopReason.toLowerCase().includes('user') ||
+            stopReason.toLowerCase().includes('remote');
+        }
+        if (filterValue === 'negative') {
+          return stopReason.toLowerCase().includes('failed') ||
+            stopReason.toLowerCase().includes('error') ||
+            stopReason.toLowerCase().includes('fault') ||
+            stopReason.toLowerCase().includes('offline') ||
+            stopReason.toLowerCase().includes('timeout') ||
+            stopReason.toLowerCase().includes('lost') ||
+            stopReason.toLowerCase().includes('wear') ||
+            stopReason.toLowerCase().includes('fluctuation') ||
+            stopReason.toLowerCase().includes('overheat') ||
+            stopReason.toLowerCase().includes('overcurrent') ||
+            stopReason.toLowerCase().includes('ground') ||
+            stopReason.toLowerCase().includes('voltage') ||
+            stopReason.toLowerCase().includes('temperature') ||
+            stopReason.toLowerCase().includes('communication') ||
+            stopReason.toLowerCase().includes('emergency') ||
+            stopReason.toLowerCase().includes('power') ||
+            stopReason.toLowerCase().includes('hardware');
+        }
+        if (filterValue === 'mixed') {
+          const hasPositive = stopReason.toLowerCase().includes('completed') ||
+            stopReason.toLowerCase().includes('success') ||
+            stopReason.toLowerCase().includes('finished') ||
+            stopReason.toLowerCase().includes('normal') ||
+            stopReason.toLowerCase().includes('available') ||
+            stopReason.toLowerCase().includes('ready') ||
+            stopReason.toLowerCase().includes('user') ||
+            stopReason.toLowerCase().includes('remote');
+          const hasNegative = stopReason.toLowerCase().includes('failed') ||
+            stopReason.toLowerCase().includes('error') ||
+            stopReason.toLowerCase().includes('fault') ||
+            stopReason.toLowerCase().includes('offline') ||
+            stopReason.toLowerCase().includes('timeout') ||
+            stopReason.toLowerCase().includes('lost') ||
+            stopReason.toLowerCase().includes('wear') ||
+            stopReason.toLowerCase().includes('fluctuation') ||
+            stopReason.toLowerCase().includes('overheat') ||
+            stopReason.toLowerCase().includes('overcurrent') ||
+            stopReason.toLowerCase().includes('ground') ||
+            stopReason.toLowerCase().includes('voltage') ||
+            stopReason.toLowerCase().includes('temperature') ||
+            stopReason.toLowerCase().includes('communication') ||
+            stopReason.toLowerCase().includes('emergency') ||
+            stopReason.toLowerCase().includes('power') ||
+            stopReason.toLowerCase().includes('hardware');
+          return hasPositive && hasNegative;
+        }
+        if (filterValue === 'none') {
+          return !stopReason.toLowerCase().includes('completed') &&
+            !stopReason.toLowerCase().includes('success') &&
+            !stopReason.toLowerCase().includes('finished') &&
+            !stopReason.toLowerCase().includes('normal') &&
+            !stopReason.toLowerCase().includes('available') &&
+            !stopReason.toLowerCase().includes('ready') &&
+            !stopReason.toLowerCase().includes('user') &&
+            !stopReason.toLowerCase().includes('remote') &&
+            !stopReason.toLowerCase().includes('failed') &&
+            !stopReason.toLowerCase().includes('error') &&
+            !stopReason.toLowerCase().includes('fault') &&
+            !stopReason.toLowerCase().includes('offline') &&
+            !stopReason.toLowerCase().includes('timeout') &&
+            !stopReason.toLowerCase().includes('lost') &&
+            !stopReason.toLowerCase().includes('wear') &&
+            !stopReason.toLowerCase().includes('fluctuation') &&
+            !stopReason.toLowerCase().includes('overheat') &&
+            !stopReason.toLowerCase().includes('overcurrent') &&
+            !stopReason.toLowerCase().includes('ground') &&
+            !stopReason.toLowerCase().includes('voltage') &&
+            !stopReason.toLowerCase().includes('temperature') &&
+            !stopReason.toLowerCase().includes('communication') &&
+            !stopReason.toLowerCase().includes('emergency') &&
+            !stopReason.toLowerCase().includes('power') &&
+            !stopReason.toLowerCase().includes('hardware');
+        }
+        return true;
+      }
+    },
+    {
+      title: 'Cust ID',
+      dataIndex: 'customerId',
+      key: 'customerId',
       width: 100,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{ 
+          <span style={{
             fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -2364,23 +2776,23 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => {
         const filterValue = String(value);
         const hasCustomerId = record.customerId && record.customerId.trim() !== '' && record.customerId !== '—';
-        
+
         if (filterValue === 'with') return hasCustomerId;
         if (filterValue === 'without') return !hasCustomerId;
         return true;
       }
     },
-    { 
-      title: 'Vehicle', 
-      dataIndex: 'vehicle', 
-      key: 'vehicle', 
+    {
+      title: 'Vehicle',
+      dataIndex: 'vehicle',
+      key: 'vehicle',
       width: 80,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{ 
+          <span style={{
             fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -2397,17 +2809,17 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => record.vehicle === String(value),
       filterSearch: true
     },
-    { 
-      title: 'View OCPP log', 
-      dataIndex: 'errorCode', 
-      key: 'errorCode', 
+    {
+      title: 'View OCPP log',
+      dataIndex: 'errorCode',
+      key: 'errorCode',
       width: 120,
       render: (val: string, record: any) => (
         <span
-          style={{ 
-            color: '#d72660', 
-            textDecoration: 'underline', 
-            cursor: 'pointer', 
+          style={{
+            color: '#d72660',
+            textDecoration: 'underline',
+            cursor: 'pointer',
             fontSize: 13
           }}
           onClick={() => handleViewLogs(record)}
@@ -2424,56 +2836,64 @@ function AlertsPage() {
   function generateOccurrencesTableData() {
     const data: any[] = [];
     let serialNumber = 1;
-    
+
     // Sample data for more realistic occurrences
     const sampleData = [
       {
         transactionId: 'TRX-2024-001',
         customerId: 'CUST-8248829188',
         vehicle: 'Tata Nexon',
-        errorCode: 'Connection Lost: WebSocket timeout after 30s'
+        errorCode: 'Connection Lost: WebSocket timeout after 30s',
+        stopReason: 'User stopped charging session'
       },
       {
         transactionId: 'TRX-2024-002',
         customerId: 'CUST-8248829189',
         vehicle: 'MG ZS EV',
-        errorCode: 'Authentication Failed: Invalid credentials'
+        errorCode: 'Authentication Failed: Invalid credentials',
+        stopReason: 'Authentication error occurred'
       },
       {
         transactionId: '',
         customerId: 'CUST-8248829190',
         vehicle: 'Hyundai Kona',
-        errorCode: 'Charging Error: Overcurrent protection triggered'
+        errorCode: 'Charging Error: Overcurrent protection triggered',
+        stopReason: ''
       },
       {
         transactionId: 'TRX-2024-004',
         customerId: '',
         vehicle: 'Nissan Leaf',
-        errorCode: 'Communication Error: OCPP message format invalid'
+        errorCode: 'Communication Error: OCPP message format invalid',
+        stopReason: 'Communication failure'
       },
       {
         transactionId: 'TRX-2024-005',
         customerId: 'CUST-8248829191',
         vehicle: 'Tata Nexon',
-        errorCode: 'Hardware Fault: Connector temperature exceeded limit'
+        errorCode: 'Hardware Fault: Connector temperature exceeded limit',
+        stopReason: 'Hardware fault detected'
       },
       {
         transactionId: '',
         customerId: '',
         vehicle: 'MG ZS EV',
-        errorCode: 'Network Error: DNS resolution failed'
+        errorCode: 'Network Error: DNS resolution failed',
+        stopReason: ''
       },
       {
         transactionId: 'TRX-2024-007',
         customerId: 'CUST-8248829192',
         vehicle: 'Hyundai Kona',
-        errorCode: 'Session Error: Transaction already in progress'
+        errorCode: 'Session Error: Transaction already in progress',
+        stopReason: 'Session completed successfully'
       },
       {
         transactionId: 'TRX-2024-008',
         customerId: 'CUST-8248829193',
         vehicle: 'Nissan Leaf',
-        errorCode: 'System Error: Internal server error 500'
+        errorCode: 'System Error: Internal server error 500',
+        stopReason: 'System error occurred'
       }
     ];
 
@@ -2481,7 +2901,7 @@ function AlertsPage() {
       Array.from({ length: occurrence.count }, (_, i) => {
         const sampleIndex = (index + i) % sampleData.length;
         const sample = sampleData[sampleIndex];
-        
+
         data.push({
           key: `${index}-${i}`,
           serialNumber: serialNumber++,
@@ -2489,7 +2909,8 @@ function AlertsPage() {
           transactionId: sample.transactionId || '—',
           customerId: sample.customerId || '—',
           vehicle: sample.vehicle,
-          errorCode: sample.errorCode
+          errorCode: sample.errorCode,
+          stopReason: sample.stopReason || ''
         });
         return null; // Add return statement to fix eslint warning
       });
@@ -2569,11 +2990,11 @@ function AlertsPage() {
               )}
             </div>
           </div>
-          
+
           {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
@@ -2589,7 +3010,7 @@ function AlertsPage() {
               allowClear
             />
           </div>
-          
+
           <div style={{ display: 'flex', gap: 12 }}>
             <Popover
               content={renderRiskMatrixContent()}
@@ -2598,7 +3019,7 @@ function AlertsPage() {
               open={showRiskMatrixPopover}
               onOpenChange={setShowRiskMatrixPopover}
               placement="bottomRight"
-              overlayStyle={{ 
+              overlayStyle={{
                 maxWidth: 'none',
                 width: 'auto'
               }}
@@ -2809,7 +3230,7 @@ function AlertsPage() {
                           </Tag>
                         ))}
                         {priorityFilter && (
-                                                    <Tag
+                          <Tag
                             key={`priority-filter-${priorityFilter}`}
                             closable
                             onClose={() => setPriorityFilter(null)}
@@ -2819,7 +3240,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {statusFilter && (
-                                                    <Tag
+                          <Tag
                             key={`status-filter-${statusFilter}`}
                             closable
                             onClose={() => setStatusFilter(null)}
@@ -2829,7 +3250,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {chartFilter && (
-                                                    <Tag
+                          <Tag
                             key={`chart-filter-${chartFilter}`}
                             closable
                             onClose={() => setChartFilter(null)}
@@ -2840,7 +3261,7 @@ function AlertsPage() {
                         )}
                         {/* Table Column Filters */}
                         {tableFilters.charger && (
-                                                    <Tag
+                          <Tag
                             key={`charger-filter-${tableFilters.charger}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
@@ -2850,7 +3271,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.alert && (
-                                                    <Tag
+                          <Tag
                             key={`alert-filter-${tableFilters.alert}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, alert: undefined }))}
@@ -2860,7 +3281,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.type && (
-                                                    <Tag
+                          <Tag
                             key={`type-filter-${tableFilters.type}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, type: undefined }))}
@@ -2870,7 +3291,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.priority && (
-                                                    <Tag
+                          <Tag
                             key={`table-priority-filter-${tableFilters.priority}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, priority: undefined }))}
@@ -2880,7 +3301,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.status && (
-                                                    <Tag
+                          <Tag
                             key={`table-status-filter-${tableFilters.status}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
@@ -2890,7 +3311,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.linked && (
-                                                    <Tag
+                          <Tag
                             key={`linked-filter-${tableFilters.linked}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, linked: undefined }))}
@@ -2900,7 +3321,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.transaction && (
-                                                    <Tag
+                          <Tag
                             key={`transaction-filter-${tableFilters.transaction}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, transaction: undefined }))}
@@ -2910,7 +3331,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {searchValue && (
-                                                    <Tag
+                          <Tag
                             key={`search-filter-${searchValue}`}
                             closable
                             onClose={() => handleSearch('')}
@@ -2920,7 +3341,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {(matrixFilter.length > 0 || priorityFilter || statusFilter || chartFilter || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) || searchValue) && (
-                                                    <Tag
+                          <Tag
                             key="clear-all-filters"
                             closable
                             onClose={clearFilters}
@@ -3166,8 +3587,8 @@ function AlertsPage() {
                 </div>
               ),
             },
-          ]}
-        />
+            ]}
+          />
         </div>
 
 
@@ -3552,7 +3973,7 @@ function AlertsPage() {
           title={null}
           onCancel={closeDetailsModal}
           footer={null}
-          width={960}
+          width={1200}
           zIndex={1000}
           maskStyle={{ backgroundColor: (configModal.open || ocppLogsModal.open) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(0, 0, 0, 0.45)' }}
           destroyOnClose={false}
@@ -3567,23 +3988,23 @@ function AlertsPage() {
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
-                  {detailsModal.alert.alert || 'Alert'}
-                </div>
-                      <span style={{ 
-                        background: '#E23151', 
-                        color: '#fff', 
-                        borderRadius: 4, 
-                        padding: '2px 8px', 
-                        fontWeight: 500, 
-                        fontSize: 11 
+                        {detailsModal.alert.alert || 'Alert'}
+                      </div>
+                      <span style={{
+                        background: '#E23151',
+                        color: '#fff',
+                        borderRadius: 4,
+                        padding: '2px 8px',
+                        fontWeight: 500,
+                        fontSize: 11
                       }}>
                         ID: {detailsModal.alert.alertId}
                       </span>
-                </div>
+                    </div>
 
-                </div>
+                  </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                {/* <Button
+                    {/* <Button
                   type="default"
                   icon={<SettingOutlined />}
                       size="small"
@@ -3603,7 +4024,7 @@ function AlertsPage() {
                       type="text"
                       size="small"
                       icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
-                      style={{ 
+                      style={{
                         height: 'auto',
                         padding: '4px',
                         minWidth: 'auto',
@@ -3611,8 +4032,8 @@ function AlertsPage() {
                       }}
                       onClick={closeDetailsModal}
                     />
-              </div>
-              </div>
+                  </div>
+                </div>
                 <div style={{ color: '#666', fontSize: 13, lineHeight: '1.4' }}>
                   {detailsModal.alert.description || ''}
                 </div>
@@ -3643,9 +4064,9 @@ function AlertsPage() {
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
                         {detailsModal.alert.priority || '—'}
-                        </span>
-                      </div>
-                        </div>
+                      </span>
+                    </div>
+                  </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Type</div>
                     <div style={{ color: '#262626' }}>{detailsModal.alert.type || '—'}</div>
@@ -3653,25 +4074,25 @@ function AlertsPage() {
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Received</div>
                     <div style={{ color: '#262626', fontSize: 11 }}>
-                      {detailsModal.alert.received ? new Date(detailsModal.alert.received).toLocaleString('en-GB', { 
-                                day: '2-digit',
-                        month: 'short', 
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                hour12: false
+                      {detailsModal.alert.received ? new Date(detailsModal.alert.received).toLocaleString('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false
                       }) : '—'}
-                            </div>
-                            </div>
+                    </div>
+                  </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Occurrences</div>
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
                         {generateAlertOccurrences().length}
-                              </span>
-                            </div>
-                          </div>
-                      </div>
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Compact Availability Chart */}
@@ -3683,7 +4104,7 @@ function AlertsPage() {
                     <span style={{ fontSize: 12, color: '#666' }}>{generateAlertOccurrences().length} alerts</span>
                   </div>
                 </div>
-                
+
                 {/* Compact Legend */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
                   {Object.entries(AVAILABILITY_COLORS).map(([label, color]) => (
@@ -3800,11 +4221,11 @@ function AlertsPage() {
                 <Button
                   type="primary"
                   size="small"
-                  style={{ 
-                    background: '#E23151', 
+                  style={{
+                    background: '#E23151',
                     borderColor: '#E23151',
                     color: '#ffffff',
-                    height: 32, 
+                    height: 32,
                     fontSize: '12px',
                     padding: '0 16px'
                   }}
@@ -3847,7 +4268,7 @@ function AlertsPage() {
                   type="text"
                   size="small"
                   icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
-                  style={{ 
+                  style={{
                     height: 'auto',
                     padding: '4px',
                     minWidth: 'auto',
@@ -3859,10 +4280,10 @@ function AlertsPage() {
             </div>
 
             {/* OCPP Log Display */}
-            <div style={{width: '100%', maxHeight: '50vh', overflow: 'auto' }}>
+            <div style={{ width: '100%', maxHeight: '50vh', overflow: 'auto' }}>
               {ocppLogsModal.logs.map((log, index) => {
                 const [, messageId, callAction, payload] = log
-                
+
                 return (
                   <div key={index} style={{ marginBottom: '16px' }}>
                     {/* Header Row - Message ID, Timestamp, Call Action */}
@@ -3937,7 +4358,7 @@ function AlertsPage() {
               })}
             </div>
 
-                        {/* Compact Action Buttons */}
+            {/* Compact Action Buttons */}
             <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <Button
                 size="small"
@@ -3949,8 +4370,8 @@ function AlertsPage() {
               <Button
                 type="primary"
                 size="small"
-                style={{ 
-                  height: 32, 
+                style={{
+                  height: 32,
                   fontSize: '12px',
                   background: '#E23151',
                   borderColor: '#E23151',
