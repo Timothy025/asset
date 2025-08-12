@@ -2037,8 +2037,6 @@ function AlertsPage() {
 
         if (isUnnamed) {
           const errorCode = record.errorCode || 'N/A'
-          const defaultDescription = 'The web socket connection to the charge point has been lost and the system could not communicate to the charger to collect data'
-          const description = record.description || defaultDescription
 
           const content = (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
