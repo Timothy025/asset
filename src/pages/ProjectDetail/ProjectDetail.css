@@ -76,6 +76,81 @@
   }
 }
 
+/* Board cards for all breakpoints */
+.board-columns-container {
+  position: relative !important;
+  margin-top: 0 !important;
+  overflow-y: hidden !important;
+  min-height: calc(100vh - 350px) !important;
+  max-height: calc(100vh - 250px) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.board-stage-card {
+  position: relative !important;
+  min-height: calc(100vh - 400px) !important;
+  max-height: calc(100vh - 300px) !important;
+}
+
+/* Mobile breakpoint */
+@media (max-width: 768px) {
+  .board-columns-container {
+    position: relative !important;
+    margin-top: 0 !important;
+    overflow-y: hidden !important;
+    min-height: calc(100vh - 450px) !important;
+    max-height: calc(100vh - 350px) !important;
+    grid-template-columns: 1fr !important;
+    overflow-x: auto !important;
+  }
+  
+  .board-stage-card {
+    position: relative !important;
+    min-height: calc(100vh - 500px) !important;
+    max-height: calc(100vh - 400px) !important;
+    min-width: 280px !important;
+  }
+}
+
+/* Tablet breakpoint */
+@media (max-width: 1024px) {
+  .board-columns-container {
+    position: relative !important;
+    margin-top: 0 !important;
+    overflow-y: hidden !important;
+    min-height: calc(100vh - 420px) !important;
+    max-height: calc(100vh - 320px) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    overflow-x: auto !important;
+  }
+  
+  .board-stage-card {
+    position: relative !important;
+    min-height: calc(100vh - 470px) !important;
+    max-height: calc(100vh - 370px) !important;
+    min-width: 250px !important;
+  }
+}
+
+/* Desktop breakpoint */
+@media (min-width: 1025px) {
+  .board-columns-container {
+    position: relative !important;
+    margin-top: 0 !important;
+    overflow-y: hidden !important;
+    min-height: calc(100vh - 380px) !important;
+    max-height: calc(100vh - 280px) !important;
+  }
+  
+  .board-stage-card {
+    position: relative !important;
+    min-height: calc(100vh - 430px) !important;
+    max-height: calc(100vh - 330px) !important;
+  }
+}
+
 /* Animation for task cards */
 .task-card {
   transition: all 0.2s ease-in-out;

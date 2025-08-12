@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
-import { Card, Tooltip, Select, Modal, Table, Button, Space } from 'antd'
-import { DownOutlined } from '@ant-design/icons';
+import { Card, Tooltip, Modal, Table, Button, Space } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { primaryButtonStyle } from '../../styles/theme'
 
@@ -25,6 +24,7 @@ interface HeatmapProps {
     priority: 'high' | 'medium' | 'low'
     hierarchy?: string
   }) => void
+  onClearFilters?: () => void
 }
 
 const alertImpacts: HeatmapCell['alertImpact'][] = ['Low', 'Medium', 'High']
@@ -133,16 +133,21 @@ function getColor(value: number) {
   return '#f5f5f5' // Very low intensity
 }
 
-function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
+function ChargerRiskHeatmap({ onNavigateToAlerts, onClearFilters }: HeatmapProps) {
   const navigate = useNavigate()
-  const [selectedHierarchy, setSelectedHierarchy] = useState('All Locations')
   const [modalVisible, setModalVisible] = useState(false)
   const [selectedCell, setSelectedCell] = useState<HeatmapCell | null>(null)
+  const [highlightedCell, setHighlightedCell] = useState<HeatmapCell | null>(null)
 
   function handleCellClick(cell: HeatmapCell) {
     if (cell.chargerCount > 0) {
       setSelectedCell(cell)
+      setHighlightedCell(cell)
       setModalVisible(true)
+      // Clear any existing filters when a cell is selected
+      if (onClearFilters) {
+        onClearFilters()
+      }
     }
   }
 
@@ -152,8 +157,7 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
     if (onNavigateToAlerts) {
       onNavigateToAlerts({
         cpids: [cpid],
-        priority,
-        hierarchy: selectedHierarchy !== 'All Locations' ? selectedHierarchy : undefined
+        priority
       })
     } else {
       // Fallback navigation
@@ -162,8 +166,7 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
           viewMode: 'alerts',
           filters: {
             cpids: [cpid],
-            priority,
-            hierarchy: selectedHierarchy !== 'All Locations' ? selectedHierarchy : undefined
+            priority
           }
         }
       })
@@ -179,8 +182,7 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
     if (onNavigateToAlerts) {
       onNavigateToAlerts({
         cpids,
-        priority,
-        hierarchy: selectedHierarchy !== 'All Locations' ? selectedHierarchy : undefined
+        priority
       })
     } else {
       // Fallback navigation
@@ -189,8 +191,7 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
           viewMode: 'alerts',
           filters: {
             cpids,
-            priority,
-            hierarchy: selectedHierarchy !== 'All Locations' ? selectedHierarchy : undefined
+            priority
           }
         }
       })
@@ -240,21 +241,6 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
         title={<span style={{ fontSize: 20, fontWeight: 700 }}>Charger Risk Heatmap</span>}
         style={{ height: 420, borderRadius: 4, background: '#fff', boxShadow: '0 2px 8px #0001', padding: 0 }}
         bodyStyle={{ padding: 24, height: 376, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}
-        extra={
-          <Select
-            value={selectedHierarchy}
-            onChange={setSelectedHierarchy}
-            style={{ width: 140, borderRadius: 4, fontSize: 14 }}
-            suffixIcon={<DownOutlined />}
-            options={[
-              { value: 'All Locations', label: 'All Locations' },
-              { value: 'North Region', label: 'North Region' },
-              { value: 'South Region', label: 'South Region' },
-              { value: 'East Region', label: 'East Region' },
-              { value: 'West Region', label: 'West Region' },
-            ]}
-          />
-        }
       >
         <div style={{ color: '#666', marginBottom: 16, fontSize: 14 }}>
           Heat intensity represents charger density across priority and impact levels
@@ -283,6 +269,10 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
                 const cell = mockHeatmapData.find(c => c.alertImpact === alertImpact && c.businessImpact === businessImpact)
                 const isClickable = cell && cell.chargerCount > 0
                 
+                const isHighlighted = highlightedCell && 
+                  highlightedCell.alertImpact === alertImpact && 
+                  highlightedCell.businessImpact === businessImpact
+
                 return (
                   <Tooltip 
                     key={alertImpact + businessImpact} 
@@ -306,18 +296,29 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
                         width: 100,
                         cursor: isClickable ? 'pointer' : 'default',
                         transition: 'all 0.2s ease',
+                        boxShadow: isHighlighted 
+                          ? '0 0 20px rgba(226, 49, 81, 0.8), 0 0 40px rgba(226, 49, 81, 0.4), 0 0 60px rgba(226, 49, 81, 0.2)' 
+                          : 'none',
                       }}
                       onClick={() => isClickable && handleCellClick(cell)}
                       onMouseEnter={(e) => {
                         if (isClickable) {
                           e.currentTarget.style.transform = 'scale(1.02)'
-                          e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15), 0 0 20px rgba(226, 49, 81, 0.8), 0 0 40px rgba(226, 49, 81, 0.4), 0 0 60px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)'
+                          }
                         }
                       }}
                       onMouseLeave={(e) => {
                         if (isClickable) {
                           e.currentTarget.style.transform = 'scale(1)'
-                          e.currentTarget.style.boxShadow = 'none'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 20px rgba(226, 49, 81, 0.8), 0 0 40px rgba(226, 49, 81, 0.4), 0 0 60px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }
                       }}
                     >
@@ -352,9 +353,15 @@ function ChargerRiskHeatmap({ onNavigateToAlerts }: HeatmapProps) {
       <Modal
         title={`Chargers in ${selectedCell?.alertImpact} Alert Impact, ${selectedCell?.businessImpact} Business Impact`}
         open={modalVisible}
-        onCancel={() => setModalVisible(false)}
+        onCancel={() => {
+          setModalVisible(false)
+          setHighlightedCell(null)
+        }}
         footer={[
-          <Button key="cancel" onClick={() => setModalVisible(false)}>
+          <Button key="cancel" onClick={() => {
+            setModalVisible(false)
+            setHighlightedCell(null)
+          }}>
             Close
           </Button>,
           <Button 

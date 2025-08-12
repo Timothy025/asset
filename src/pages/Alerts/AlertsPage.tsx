@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined, ArrowLeftOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 
@@ -33,6 +33,9 @@ function AlertsPage() {
 
   // Search state
   const [searchValue, setSearchValue] = useState('')
+  
+  // Highlighted cell state for risk matrix
+  const [highlightedMatrixCell, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
 
   // Risk matrix data with charger counts - using actual CPIDs from alerts data
   const riskMatrixData = [
@@ -122,6 +125,9 @@ function AlertsPage() {
   function handleMatrixCellClick(energyLevel: string, criticality: string) {
     const cellData = getMatrixCellData(energyLevel, criticality)
     if (cellData && cellData.chargerCount > 0) {
+      // Set highlighted cell
+      setHighlightedMatrixCell({ energyLevel, criticality })
+      
       const newFilter = { energyLevel, criticality }
       setMatrixFilter(prev => {
         const exists = prev.some(filter => 
@@ -142,12 +148,36 @@ function AlertsPage() {
 
   function clearMatrixFilter() {
     setMatrixFilter([])
+    setHighlightedMatrixCell(null)
   }
 
 
 
   function removeMatrixFilter(index: number) {
-    setMatrixFilter(prev => prev.filter((_, i) => i !== index))
+    setMatrixFilter(prev => {
+      const newFilters = prev.filter((_, i) => i !== index)
+      // Clear highlighted cell if no filters remain
+      if (newFilters.length === 0) {
+        setHighlightedMatrixCell(null)
+      }
+      return newFilters
+    })
+  }
+
+  function getGlowColor(energyLevel: string, criticality: string) {
+    // Map each cell to its corresponding glow color based on background
+    const glowColors: { [key: string]: string } = {
+      'H-H': '#ff7875', // Red for H-H (#ffa39e background)
+      'H-M': '#ff4d4f', // Darker red for H-M (#ff7875 background)
+      'H-L': '#cf1322', // Darkest red for H-L (#ff4d4f background)
+      'M-H': '#faad14', // Orange for M-H (#ffd666 background)
+      'M-M': '#d48806', // Darker orange for M-M (#faad14 background)
+      'M-L': '#ff7875', // Red for M-L (#ff7875 background)
+      'L-H': '#52c41a', // Green for L-H (#a7e489 background)
+      'L-M': '#faad14', // Orange for L-M (#ffd666 background)
+      'L-L': '#ff7875', // Red for L-L (#ffa39e background)
+    }
+    return glowColors[`${energyLevel}-${criticality}`] || '#ff7875'
   }
 
   function renderMatrixTooltip(cellData: any, energyLevel: string, criticality: string) {
@@ -1206,6 +1236,9 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
                 {(() => {
                   const cellData = getMatrixCellData('H', 'H')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'H' && filter.criticality === 'H'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'H', 'H')}>
                       <div style={{
@@ -1221,10 +1254,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20` 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20`
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20`
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('H', 'H')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1234,6 +1282,9 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('H', 'M')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'H' && filter.criticality === 'M'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'H', 'M')}>
                       <div style={{
@@ -1249,10 +1300,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('H', 'M')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1262,6 +1328,9 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('H', 'L')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'H' && filter.criticality === 'L'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'H', 'L')}>
                       <div style={{
@@ -1277,10 +1346,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('H', 'L')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1294,6 +1378,9 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
                 {(() => {
                   const cellData = getMatrixCellData('M', 'H')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'M' && filter.criticality === 'H'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'M', 'H')}>
                       <div style={{
@@ -1309,10 +1396,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('M', 'H')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1322,6 +1424,9 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('M', 'M')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'M' && filter.criticality === 'M'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'M', 'M')}>
                       <div style={{
@@ -1337,10 +1442,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('M', 'M')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1350,6 +1470,9 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('M', 'L')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'M' && filter.criticality === 'L'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'M', 'L')}>
                       <div style={{
@@ -1365,10 +1488,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('M', 'L')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1382,6 +1520,9 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
                 {(() => {
                   const cellData = getMatrixCellData('L', 'H')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'L' && filter.criticality === 'H'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'L', 'H')}>
                       <div style={{
@@ -1397,10 +1538,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('L', 'H')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1410,6 +1566,9 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('L', 'M')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'L' && filter.criticality === 'M'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'L', 'M')}>
                       <div style={{
@@ -1425,10 +1584,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('L', 'M')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1438,6 +1612,9 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('L', 'L')
+                  const isHighlighted = matrixFilter.some(filter => 
+                    filter.energyLevel === 'L' && filter.criticality === 'L'
+                  )
                   return (
                     <Tooltip title={renderMatrixTooltip(cellData, 'L', 'L')}>
                       <div style={{
@@ -1453,10 +1630,25 @@ function AlertsPage() {
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
-                        color: '#fff'
+                        color: '#fff',
+                        boxShadow: isHighlighted 
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                          : 'none'
                       }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
+                        }}
                         onClick={() => handleMatrixCellClick('L', 'L')}
                       >
                         {cellData?.chargerCount || 0}
@@ -1490,43 +1682,34 @@ function AlertsPage() {
             </div>
           </div>
         </div>
+        
+        {/* Clear Filter Button - only show when filters are applied */}
         {matrixFilter.length > 0 && (
-          <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f0f0f0' }}>
-            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, color: '#333' }}>
-              Active Filters:
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {matrixFilter.map((filter, index) => (
-                <Tag
-                  key={`${filter.energyLevel}-${filter.criticality}`}
-                  closable
-                  onClose={() => removeMatrixFilter(index)}
-                  style={{
-                    background: '#f0f8ff',
-                    border: '1px solid #1890ff',
-                    color: '#1890ff',
-                    fontSize: 11,
-                    padding: '2px 8px'
-                  }}
-                >
-                  {filter.energyLevel === 'H' ? 'High' : filter.energyLevel === 'M' ? 'Medium' : 'Low'} Energy - {filter.criticality === 'H' ? 'High' : filter.criticality === 'M' ? 'Medium' : 'Low'} Criticality
-                </Tag>
-              ))}
-            </div>
+          <div style={{ 
+            marginTop: 16, 
+            paddingTop: 12, 
+            borderTop: '1px solid #f0f0f0',
+            display: 'flex',
+            justifyContent: 'center'
+          }}>
             <Button
               size="small"
               onClick={clearMatrixFilter}
               style={{
-                marginTop: 8,
-                fontSize: 11,
-                height: 24,
-                padding: '0 8px'
+                fontSize: 12,
+                height: 28,
+                padding: '0 16px',
+                borderRadius: 6,
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #d9d9d9',
+                color: '#666'
               }}
             >
-              Clear All
+              Clear Matrix Filters
             </Button>
           </div>
         )}
+
       </div>
     )
   }
@@ -1757,16 +1940,6 @@ function AlertsPage() {
             }}>
               {alertText} - Error code: {errorCode}
             </span>
-              <InfoCircleOutlined 
-                style={{ 
-                  color: '#1890ff', 
-                  fontSize: 14,
-                  cursor: 'help',
-                  backgroundColor: '#f0f8ff',
-                  borderRadius: '50%',
-                  padding: 2
-                }} 
-              />
             </div>
           )
 
@@ -1793,18 +1966,6 @@ function AlertsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <span>{alertText}</span>
-              {shouldShowTooltip && (
-                <InfoCircleOutlined 
-                  style={{ 
-                    color: '#1890ff', 
-                    fontSize: 14,
-                    cursor: 'help',
-                    backgroundColor: '#f0f8ff',
-                    borderRadius: '50%',
-                    padding: 2
-                  }} 
-                />
-              )}
             </div>
             {hasDescription && (
               <Tooltip title={record.description} placement="top">
@@ -2379,16 +2540,19 @@ function AlertsPage() {
   return (
     <div className="alerts-page">
       <div className="page-header">
-        <Breadcrumb items={[
-          { title: <Button 
-              type="text" 
-              icon={<ArrowLeftOutlined />} 
-              onClick={() => navigate(-1)}
-              style={{ padding: 0, height: 'auto' }}
-            /> },
-          { title: <HomeOutlined /> },
-          { title: 'Alerts' }
-        ]} />
+        <Breadcrumb 
+          items={[
+            { title: <Button 
+                type="text" 
+                icon={<ArrowLeftOutlined />} 
+                onClick={() => navigate(-1)}
+                style={{ padding: 0, height: 'auto' }}
+              /> },
+            { title: <HomeOutlined /> },
+            { title: 'Alerts' }
+          ]}
+          style={{ color: '#666666' }}
+        />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <h1>Alerts</h1>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Table, Typography, Tag, Progress, Avatar, Select, Button, Space, Dropdown, Input } from 'antd';
-import { UserOutlined, FilterOutlined, DownOutlined } from '@ant-design/icons';
+import { Table, Typography, Tag, Progress, Avatar } from 'antd';
+import { UserOutlined } from '@ant-design/icons';
 import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import { ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
 
@@ -23,6 +23,9 @@ interface ProjectsTableProps {
   programFilter?: string;
   onProgramFilterChange?: (value: string) => void;
   onResetFilters: () => void;
+  // Enhanced table filters
+  onTableFilterChange?: (filters: any) => void;
+  tableFilters?: any;
 }
 
 interface ProjectTimelineProps {
@@ -65,21 +68,21 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
   };
 
   return (
-    <div style={{ 
+    <div className="project-timeline" style={{ 
       display: 'flex', 
       flexDirection: 'column', 
       gap: '8px',
-      padding: '12px',
+      padding: '8px',
       backgroundColor: '#fafafa',
       borderRadius: '6px',
-      height: '100%'
+      height: 'fit-content'
     }}>
       {/* Project metrics header */}
       <div style={{ 
         display: 'flex', 
         justifyContent: 'space-between', 
         alignItems: 'center',
-        marginBottom: '4px'
+        marginBottom: '2px'
       }}>
         <Text style={{ 
           fontSize: '11px', 
@@ -138,13 +141,13 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
       <div style={{ 
         display: 'flex',
         flexDirection: 'column',
-        gap: '4px',
-        height: '24px'
+        gap: '2px',
+        height: '20px'
       }}>
         {/* Actual progress bar (top) */}
         <div style={{ 
           position: 'relative',
-          height: '10px',
+          height: '8px',
           backgroundColor: '#f0f0f0',
           borderRadius: '4px',
           overflow: 'hidden'
@@ -164,7 +167,7 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
         {/* Baseline progress bar (bottom) */}
         <div style={{ 
           position: 'relative',
-          height: '10px',
+          height: '8px',
           backgroundColor: '#f0f0f0',
           borderRadius: '4px',
           overflow: 'hidden'
@@ -188,7 +191,8 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
         justifyContent: 'space-between', 
         alignItems: 'center',
         fontSize: '9px',
-        color: '#666'
+        color: '#666',
+        marginTop: '2px'
       }}>
         <span>
           {project.plannedStart ? new Date(project.plannedStart).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A'}
@@ -216,7 +220,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
   onStatusFilterChange,
   programFilter,
   onProgramFilterChange,
-  onResetFilters
+  onResetFilters,
+  onTableFilterChange,
+  tableFilters
 }) => {
   const [internalSearchTerm, setInternalSearchTerm] = useState('');
   const searchTerm = externalSearchTerm !== undefined ? externalSearchTerm : internalSearchTerm;
@@ -236,195 +242,9 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
     return Array.from(statuses).sort();
   }, [projects]);
 
-  // Get unique values for filters
-  const uniqueProjectNames = useMemo(() => {
-    const names = new Set<string>();
-    projects.forEach(project => names.add(project.stationName));
-    return Array.from(names).sort();
-  }, [projects]);
 
-  const uniqueChargers = useMemo(() => {
-    const chargers = new Set<string>();
-    projects.forEach(project => {
-      if (project.charger) chargers.add(project.charger);
-    });
-    return Array.from(chargers).sort();
-  }, [projects]);
 
-  // Filter components for column headers
-  const ProjectFilter = () => (
-    <Dropdown
-      overlay={
-        <div style={{ 
-          padding: '8px', 
-          backgroundColor: 'white', 
-          borderRadius: '6px', 
-          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-          minWidth: '200px'
-        }}>
-          <div style={{ marginBottom: '8px', fontSize: '12px', fontWeight: '600' }}>
-            Filter by Project
-          </div>
-          <Select
-            mode="multiple"
-            placeholder="Select projects"
-            value={projectNameFilter || []}
-            onChange={onProjectNameFilterChange}
-            style={{ width: '100%' }}
-            size="small"
-            options={uniqueProjectNames.map(name => ({ value: name, label: name }))}
-            maxTagCount="responsive"
-          />
-        </div>
-      }
-      trigger={['click']}
-      placement="bottomLeft"
-    >
-      <Button 
-        type="text" 
-        size="small" 
-        icon={<FilterOutlined />}
-        style={{ 
-          padding: '2px 4px', 
-          fontSize: '12px',
-          color: projectNameFilter && projectNameFilter.length > 0 ? '#1890ff' : '#666'
-        }}
-      />
-    </Dropdown>
-  );
 
-  const AssigneeFilter = () => (
-    <Dropdown
-      overlay={
-        <div style={{ 
-          padding: '8px', 
-          backgroundColor: 'white', 
-          borderRadius: '6px', 
-          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-          minWidth: '200px'
-        }}>
-          <div style={{ marginBottom: '8px', fontSize: '12px', fontWeight: '600' }}>
-            Filter by Assignee
-          </div>
-          <Select
-            mode="multiple"
-            placeholder="Select assignees"
-            value={assigneeFilter ? [assigneeFilter] : []}
-            onChange={(values) => onAssigneeFilterChange && onAssigneeFilterChange(values.length > 0 ? values[0] : 'all')}
-            style={{ width: '100%' }}
-            size="small"
-            options={uniqueAssignees.map(assignee => ({ value: assignee, label: assignee }))}
-            maxTagCount="responsive"
-          />
-        </div>
-      }
-      trigger={['click']}
-      placement="bottomLeft"
-    >
-      <Button 
-        type="text" 
-        size="small" 
-        icon={<FilterOutlined />}
-        style={{ 
-          padding: '2px 4px', 
-          fontSize: '12px',
-          color: assigneeFilter && assigneeFilter !== 'all' ? '#1890ff' : '#666'
-        }}
-      />
-    </Dropdown>
-  );
-
-  const ChargerFilter = () => (
-    <Dropdown
-      overlay={
-        <div style={{ 
-          padding: '8px', 
-          backgroundColor: 'white', 
-          borderRadius: '6px', 
-          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-          minWidth: '200px'
-        }}>
-          <div style={{ marginBottom: '8px', fontSize: '12px', fontWeight: '600' }}>
-            Filter by Charger
-          </div>
-          <Select
-            mode="multiple"
-            placeholder="Select chargers"
-            value={chargerFilter || []}
-            onChange={onChargerFilterChange}
-            style={{ width: '100%' }}
-            size="small"
-            options={uniqueChargers.map(charger => ({ value: charger, label: charger }))}
-            maxTagCount="responsive"
-          />
-        </div>
-      }
-      trigger={['click']}
-      placement="bottomLeft"
-    >
-      <Button 
-        type="text" 
-        size="small" 
-        icon={<FilterOutlined />}
-        style={{ 
-          padding: '2px 4px', 
-          fontSize: '12px',
-          color: chargerFilter && chargerFilter.length > 0 ? '#1890ff' : '#666'
-        }}
-      />
-    </Dropdown>
-  );
-
-  const StatusFilter = () => (
-    <Dropdown
-      overlay={
-        <div style={{ 
-          padding: '8px', 
-          backgroundColor: 'white', 
-          borderRadius: '6px', 
-          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-          minWidth: '200px'
-        }}>
-          <div style={{ marginBottom: '8px', fontSize: '12px', fontWeight: '600' }}>
-            Filter by Status
-          </div>
-          <Select
-            mode="multiple"
-            placeholder="Select statuses"
-            value={statusFilter ? [statusFilter] : []}
-            onChange={(values) => onStatusFilterChange && onStatusFilterChange(values.length > 0 ? values[0] : 'all')}
-            style={{ width: '100%' }}
-            size="small"
-            options={uniqueStatuses.map(status => ({ value: status, label: status }))}
-            maxTagCount="responsive"
-          />
-        </div>
-      }
-      trigger={['click']}
-      placement="bottomLeft"
-    >
-      <Button 
-        type="text" 
-        size="small" 
-        icon={<FilterOutlined />}
-        style={{ 
-          padding: '2px 4px', 
-          fontSize: '12px',
-          color: statusFilter && statusFilter !== 'all' ? '#1890ff' : '#666'
-        }}
-      />
-    </Dropdown>
-  );
-
-  const ResetFiltersButton = () => (
-    <Button
-      size="small"
-      onClick={onResetFilters}
-      style={{ fontSize: '10px', padding: '0 8px' }}
-    >
-      Reset
-    </Button>
-  );
 
   const getProgressColor = (progress: number) => {
     if (progress >= 80) return '#52c41a';
@@ -464,17 +284,16 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
 
   const columns = [
     {
-      title: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: '600' }}>Project Name</span>
-            <ProjectFilter />
-          </div>
-        </div>
-      ),
+      title: 'Project Name',
       dataIndex: 'stationName',
       key: 'stationName',
       width: 200,
+      ellipsis: true,
+      filters: projects.map(project => ({
+        text: project.stationName,
+        value: project.stationName
+      })),
+      filterSearch: true,
       render: (text: string, record: TableProjectData) => (
         <div style={{ cursor: 'pointer' }} onClick={() => onProjectClick(record)}>
           <Text strong style={{ fontSize: '13px', color: '#262626' }}>
@@ -489,38 +308,36 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
       )
     },
     {
-      title: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: '600' }}>Assignee</span>
-            <AssigneeFilter />
-          </div>
-        </div>
-      ),
+      title: 'Assignee',
       dataIndex: 'assignees',
       key: 'assignees',
       width: 120,
+      ellipsis: true,
+      filters: Array.from(new Set(projects.flatMap(project => project.assignees || []))).map(assignee => ({
+        text: assignee,
+        value: assignee
+      })),
+      filterSearch: true,
+      onFilter: (value: boolean | React.Key, record: TableProjectData) => {
+        return record.assignees && record.assignees.includes(String(value));
+      },
       render: (assignees: string[]) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <Avatar size="small" icon={<UserOutlined />} />
-          <Text style={{ fontSize: '12px' }}>
-            {assignees?.length > 0 ? assignees[0] : 'Unassigned'}
-          </Text>
-        </div>
+        <Text style={{ fontSize: '12px' }}>
+          {assignees?.length > 0 ? assignees[0] : 'Unassigned'}
+        </Text>
       )
     },
     {
-      title: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: '600' }}>Chargers</span>
-            <ChargerFilter />
-          </div>
-        </div>
-      ),
+      title: 'Chargers',
       dataIndex: 'charger',
       key: 'charger',
       width: 100,
+      ellipsis: true,
+      filters: Array.from(new Set(projects.map(project => project.charger).filter(Boolean))).map(charger => ({
+        text: charger,
+        value: charger
+      })),
+      filterSearch: true,
       render: (charger: string) => (
         <div>
           <Text style={{ fontSize: '12px', fontWeight: '500' }}>
@@ -536,15 +353,11 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
     },
 
     {
-      title: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600' }}>Timeline</span>
-          <div style={{ height: '24px' }}></div>
-        </div>
-      ),
+      title: 'Timeline',
       dataIndex: 'timeline',
       key: 'timeline',
       width: 400,
+      ellipsis: true,
       render: (_: any, record: TableProjectData) => (
         <div style={{ height: '120px', overflow: 'hidden' }}>
           <ProjectGanttTimeline project={record} />
@@ -552,17 +365,11 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
       )
     },
     {
-      title: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: '600' }}>LBE</span>
-            <StatusFilter />
-          </div>
-        </div>
-      ),
+      title: 'LBE',
       dataIndex: 'lbeDate',
       key: 'lbeDate',
       width: 100,
+      ellipsis: true,
       render: (_: any, record: TableProjectData) => (
         <div>
           <Text style={{ fontSize: '12px', fontWeight: '500' }}>
@@ -575,19 +382,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
           </div>
         </div>
       )
-    },
-    {
-      title: (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600' }}>Actions</span>
-          <ResetFiltersButton />
-        </div>
-      ),
-      key: 'actions',
-      width: 80,
-      render: () => null
     }
-
   ];
 
   return (
@@ -598,13 +393,19 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
         pageSize: 10,
         showSizeChanger: true,
         showQuickJumper: true,
-        showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} projects`
+        showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} projects`,
+        style: { paddingRight: '16px' }
       }}
-      scroll={{ x: 1080 }}
+      scroll={{ x: 1000 }}
       size="small"
       style={{ 
         backgroundColor: 'white',
         borderRadius: '8px'
+      }}
+      onChange={(pagination, filters, sorter) => {
+        if (onTableFilterChange) {
+          onTableFilterChange(filters);
+        }
       }}
     />
   );

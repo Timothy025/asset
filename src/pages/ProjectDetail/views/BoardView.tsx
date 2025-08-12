@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Row, Col, Card, Checkbox, Tag, Space, Typography, Avatar, Tooltip, Input, Select, Button, Badge, message, Progress } from 'antd';
-import { UserOutlined, CalendarOutlined, CheckCircleOutlined, SearchOutlined, FilterOutlined, CameraOutlined, PaperClipOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
+import { Row, Col, Card, Checkbox, Tag, Space, Typography, Avatar, Tooltip, Button, Badge, message, Progress } from 'antd';
+import { UserOutlined, CalendarOutlined, CheckCircleOutlined, CameraOutlined, PaperClipOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { colors, spacing } from '../../../styles/theme';
 import WorklistModal from '../../../components/WorklistModal';
@@ -8,7 +8,6 @@ import AttachmentModal from '../../../components/AttachmentModal';
 import { mockWorklists, Worklist } from '../data/mockData';
 
 const { Text } = Typography;
-const { Search } = Input;
 
 interface BoardViewProps {
   tasks: Task[];
@@ -33,56 +32,22 @@ const BoardView: React.FC<BoardViewProps> = ({
   onTaskUpdate,
   onTaskMove
 }) => {
-  const [searchText, setSearchText] = useState('');
-  const [statusFilter, setStatusFilter] = useState<TaskStatus | 'all'>('all');
-  const [stageFilter, setStageFilter] = useState<ProjectStage | 'all'>('all');
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [dueDateFilter, setDueDateFilter] = useState<string>('all');
+
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
+  const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null);
 
-  // Status options for filter
-  const statusOptions = [
-    { value: 'all', label: 'All Status' },
-    { value: 'unassigned', label: 'Unassigned' },
-    { value: 'accepted', label: 'Accepted' },
-    { value: 'working', label: 'Working' },
-    { value: 'under-review', label: 'Under Review' },
-    { value: 'completed', label: 'Completed' }
-  ];
-
-  // Filter tasks based on all filters
-  const filteredTasks = useMemo(() => {
-    return tasks.filter(task => {
-      const matchesSearch = task.title.toLowerCase().includes(searchText.toLowerCase()) ||
-                           task.description?.toLowerCase().includes(searchText.toLowerCase()) ||
-                           task.assignee?.toLowerCase().includes(searchText.toLowerCase());
-      
-      const matchesStatus = statusFilter === 'all' || getTaskStatus(task) === statusFilter;
-      const matchesStage = stageFilter === 'all' || task.stage === stageFilter;
-      const matchesAssignee = assigneeFilter === 'all' || task.assignee === assigneeFilter;
-      const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
-      const matchesDueDate = dueDateFilter === 'all' || 
-        (dueDateFilter === 'overdue' && new Date(task.dueDate) < new Date()) ||
-        (dueDateFilter === 'due-soon' && new Date(task.dueDate) <= new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) && new Date(task.dueDate) >= new Date()) ||
-        (dueDateFilter === 'due-later' && new Date(task.dueDate) > new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
-      
-      return matchesSearch && matchesStatus && matchesStage && matchesAssignee && matchesPriority && matchesDueDate;
-    });
-  }, [tasks, searchText, statusFilter, stageFilter, assigneeFilter, priorityFilter, dueDateFilter]);
-
-  // Group filtered tasks by stage
+  // Group tasks by stage
   const filteredTasksByStage = useMemo(() => {
     return stageOrder.reduce((acc, stage) => {
-      acc[stage] = filteredTasks.filter(task => task.stage === stage);
+      acc[stage] = tasks.filter(task => task.stage === stage);
       return acc;
     }, {} as Record<ProjectStage, Task[]>);
-  }, [filteredTasks, stageOrder]);
+  }, [tasks, stageOrder]);
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
@@ -217,17 +182,9 @@ const BoardView: React.FC<BoardViewProps> = ({
     setSelectedTasks(new Set());
   };
 
-  const clearAllFilters = () => {
-    setSearchText('');
-    setStatusFilter('all');
-    setStageFilter('all');
-    setAssigneeFilter('all');
-    setPriorityFilter('all');
-    setDueDateFilter('all');
-  };
 
-  // Get unique assignees for filter
-  const assignees = Array.from(new Set(tasks.map(task => task.assignee).filter(Boolean)));
+
+
 
   // Mock attachment data
   const mockAttachments = [
@@ -239,7 +196,7 @@ const BoardView: React.FC<BoardViewProps> = ({
       size: '2.4 MB',
       uploadedBy: 'John Smith',
       uploadedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-      thumbnail: 'https://via.placeholder.com/200x120/52c41a/ffffff?text=Photo+1'
+                thumbnail: '/images/image_1.jpg'
     },
     {
       id: '2',
@@ -267,7 +224,7 @@ const BoardView: React.FC<BoardViewProps> = ({
       size: '3.1 MB',
       uploadedBy: 'David Lee',
       uploadedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-      thumbnail: 'https://via.placeholder.com/200x120/1890ff/ffffff?text=Photo+2'
+                thumbnail: '/images/image_2.jpg'
     }
   ];
 
@@ -283,6 +240,7 @@ const BoardView: React.FC<BoardViewProps> = ({
 
   const renderTaskCard = (task: Task) => {
     const taskStatus = getTaskStatus(task);
+    const isHovered = hoveredTaskId === task.id;
     
     return (
       <Card
@@ -290,16 +248,59 @@ const BoardView: React.FC<BoardViewProps> = ({
         size="small"
         bordered={false}
         style={{
-          marginBottom: '8px',
+          width: '100%',
           backgroundColor: '#F6F6F6',
           borderRadius: 8,
-          cursor: 'pointer'
+          cursor: 'pointer',
+          position: 'relative'
         }}
-        bodyStyle={{ padding: 12 }}
+        bodyStyle={{ padding: 4 }}
         onClick={() => handleCardClick(task)}
+        onMouseEnter={() => setHoveredTaskId(task.id)}
+        onMouseLeave={() => setHoveredTaskId(null)}
       >
+        {/* Hover Actions: Approve / Reject */}
+        {taskStatus === 'under-review' && isHovered && (
+          <div style={{
+            position: 'absolute',
+            top: '-8px',
+            right: '8px',
+            zIndex: 10,
+            display: 'flex',
+            gap: '4px',
+            backgroundColor: 'white',
+            borderRadius: '6px',
+            padding: '4px',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)'
+          }}>
+            <Button
+              type="link"
+              icon={<CheckCircleTwoTone twoToneColor="#48B72F" />}
+              size="small"
+              style={{ padding: '2px 6px', height: '24px' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleApproval(task.id, 'approve');
+              }}
+            >
+              <Text style={{ fontSize: 10, color: '#48B72F' }}>Approve</Text>
+            </Button>
+            <Button
+              type="link"
+              icon={<CloseCircleTwoTone twoToneColor="#EB2139" />}
+              size="small"
+              style={{ padding: '2px 6px', height: '24px' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleApproval(task.id, 'reject');
+              }}
+            >
+              <Text style={{ fontSize: 10, color: '#EB2139' }}>Reject</Text>
+            </Button>
+          </div>
+        )}
         {/* Top Row: Checkbox, Title, Status Icon */}
-        <Row align="middle" gutter={8} wrap={false} style={{ marginBottom: 4 }}>
+        <Row align="middle" gutter={6} wrap={false} style={{ marginBottom: 1 }}>
           <Col>
             <Checkbox 
               checked={selectedTasks.has(task.id)}
@@ -316,12 +317,10 @@ const BoardView: React.FC<BoardViewProps> = ({
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
-              display: 'block'
+              display: 'block',
+              width: '100%'
             }}>
-              {task.title.split(' ').length > 2 
-                ? task.title.split(' ').slice(0, 2).join(' ') + '...'
-                : task.title
-              }
+              {task.title}
             </Text>
           </Col>
           {hasAttachments(task.id) && (
@@ -351,7 +350,7 @@ const BoardView: React.FC<BoardViewProps> = ({
         </Row>
 
         {/* Middle Row: Assignee and Dates */}
-        <Row justify="space-between" style={{ marginBottom: 4 }}>
+        <Row justify="space-between" style={{ marginBottom: 1 }}>
           <Col>
             <Text type="secondary" style={{ fontSize: 10 }}>
               {task.assignee ? 
@@ -393,37 +392,13 @@ const BoardView: React.FC<BoardViewProps> = ({
                 showInfo={false}
                 strokeColor="#1990FF"
                 trailColor="#DEDEDE"
-                strokeWidth={8}
+                strokeWidth={6}
                 style={{ flex: 1, minWidth: 0 }}
               />
             </div>
           </Col>
 
-          {/* Actions: Approve / Reject */}
-          {taskStatus === 'under-review' && (
-            <Col>
-              <Space size={4}>
-                <Button
-                  type="link"
-                  icon={<CheckCircleTwoTone twoToneColor="#48B72F" />}
-                  size="small"
-                  style={{ padding: 0 }}
-                  onClick={() => handleApproval(task.id, 'approve')}
-                >
-                  <Text style={{ fontSize: 10, color: '#48B72F' }}>Approve</Text>
-                </Button>
-                <Button
-                  type="link"
-                  icon={<CloseCircleTwoTone twoToneColor="#EB2139" />}
-                  size="small"
-                  style={{ padding: 0 }}
-                  onClick={() => handleApproval(task.id, 'reject')}
-                >
-                  <Text style={{ fontSize: 10, color: '#EB2139' }}>Reject</Text>
-                </Button>
-              </Space>
-            </Col>
-          )}
+
         </Row>
 
         {/* Status Tag */}
@@ -446,131 +421,7 @@ const BoardView: React.FC<BoardViewProps> = ({
 
   return (
     <>
-      {/* Header with Search and Filters */}
-      <div style={{ 
-        marginBottom: '16px', 
-        display: 'flex', 
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        gap: '6px',
-        flexWrap: 'wrap'
-      }}>
-        <Search
-          placeholder="Search tasks..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          style={{ 
-            width: '200px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          prefix={<SearchOutlined />}
-          bordered={false}
-        />
-        <Select
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={statusOptions}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Status"
-          bordered={false}
-        />
-        <Select
-          value={stageFilter}
-          onChange={setStageFilter}
-          options={[
-            { value: 'all', label: 'All Stages' },
-            ...stageOrder.map(stage => ({
-              value: stage,
-              label: stageLabels[stage]
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Stage"
-          bordered={false}
-        />
-        <Select
-          value={assigneeFilter}
-          onChange={setAssigneeFilter}
-          options={[
-            { value: 'all', label: 'All Assignees' },
-            ...assignees.map(assignee => ({
-              value: assignee,
-              label: assignee
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Assignee"
-          bordered={false}
-        />
-        <Select
-          value={priorityFilter}
-          onChange={setPriorityFilter}
-          options={[
-            { value: 'all', label: 'All Priorities' },
-            { value: 'low', label: 'Low' },
-            { value: 'medium', label: 'Medium' },
-            { value: 'high', label: 'High' },
-            { value: 'urgent', label: 'Urgent' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Priority"
-          bordered={false}
-        />
-        <Select
-          value={dueDateFilter}
-          onChange={setDueDateFilter}
-          options={[
-            { value: 'all', label: 'All Dates' },
-            { value: 'overdue', label: 'Overdue' },
-            { value: 'due-soon', label: 'Due Soon' },
-            { value: 'due-later', label: 'Due Later' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Due Date"
-          bordered={false}
-        />
-        <Button
-          onClick={clearAllFilters}
-          style={{
-            backgroundColor: '#f5f5f5',
-            border: '1px solid #f0f0f0',
-            borderRadius: '6px',
-            color: '#666',
-            fontSize: '12px',
-            padding: '4px 8px',
-            height: '32px'
-          }}
-        >
-          Clear All
-        </Button>
-      </div>
+
 
       {/* Bulk Action Buttons */}
       {selectedTasks.size > 0 && (
@@ -677,7 +528,15 @@ const BoardView: React.FC<BoardViewProps> = ({
       )}
 
       {/* Board Columns */}
-      <div style={{ display: 'flex', gap: '16px', overflowX: 'auto', paddingBottom: '16px' }}>
+      <div 
+        className="board-columns-container"
+        style={{ 
+          height: 'fit-content',
+          minHeight: 'auto',
+          maxHeight: 'none',
+          marginTop: '0'
+        }}
+      >
         {stageOrder.map((stage) => {
           const stageTasks = filteredTasksByStage[stage];
           const completedTasks = stageTasks.filter(task => task.completed).length;
@@ -687,35 +546,41 @@ const BoardView: React.FC<BoardViewProps> = ({
           return (
             <div
               key={stage}
+              className="board-stage-card"
               style={{
-                minWidth: '280px',
-                flex: '0 0 280px',
                 backgroundColor: 'white',
                 borderRadius: '8px',
                 border: '1px solid #f0f0f0',
-                padding: '16px'
+                padding: '12px',
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+                minWidth: '0',
+                minHeight: 'calc(100vh - 400px)',
+                maxHeight: 'calc(100vh - 300px)'
               }}
             >
               {/* Stage Header */}
               <div style={{ 
-                marginBottom: '16px',
-                paddingBottom: '12px',
-                borderBottom: `3px solid ${getStageColor(stage)}`
+                marginBottom: '12px',
+                paddingBottom: '8px',
+                borderBottom: `3px solid ${getStageColor(stage)}`,
+                flexShrink: 0
               }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <Text strong style={{ 
-                    fontSize: '16px', 
+                    fontSize: '14px', 
                     color: getStageColor(stage),
                     textTransform: 'uppercase'
                   }}>
                     {stageLabels[stage]}
                   </Text>
                   <div style={{ 
-                    padding: '4px 8px', 
+                    padding: '3px 6px', 
                     backgroundColor: getStageColor(stage), 
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     color: 'white',
-                    fontSize: '12px',
+                    fontSize: '11px',
                     fontWeight: 600
                   }}>
                     {completedTasks}/{totalTasks}
@@ -726,13 +591,13 @@ const BoardView: React.FC<BoardViewProps> = ({
                   <div style={{ 
                     display: 'flex', 
                     alignItems: 'center', 
-                    gap: '6px',
-                    padding: '4px 8px',
+                    gap: '4px',
+                    padding: '3px 6px',
                     backgroundColor: '#f5f5f5',
-                    borderRadius: '6px'
+                    borderRadius: '4px'
                   }}>
-                    <CalendarOutlined style={{ fontSize: '12px', color: '#8c8c8c' }} />
-                    <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
+                    <CalendarOutlined style={{ fontSize: '10px', color: '#8c8c8c' }} />
+                    <Text style={{ fontSize: '10px', color: '#666', fontWeight: '500' }}>
                       {stage === 'executive-project' && 'Jan 15 - Feb 28'}
                       {stage === 'permitting' && 'Mar 1 - May 15'}
                       {stage === 'installation-planning' && 'May 16 - Aug 31'}
@@ -740,14 +605,20 @@ const BoardView: React.FC<BoardViewProps> = ({
                       {stage === 'operational' && 'Dec 1 - Dec 31'}
                     </Text>
                   </div>
-                  <Text strong style={{ fontSize: '14px', color: getStageColor(stage) }}>
+                  <Text strong style={{ fontSize: '12px', color: getStageColor(stage) }}>
                     {progress}%
                   </Text>
                 </div>
               </div>
 
-              {/* Task Cards */}
-              <div style={{ minHeight: '200px' }}>
+              {/* Task Cards Container */}
+              <div style={{ 
+                flex: 1,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                minHeight: 0,
+                maxHeight: 'calc(100vh - 500px)'
+              }}>
                 {stageTasks.length === 0 ? (
                   <div style={{
                     textAlign: 'center',
@@ -759,9 +630,15 @@ const BoardView: React.FC<BoardViewProps> = ({
                   }}>
                     No tasks in this stage
                   </div>
-                                 ) : (
-                   stageTasks.map((task: Task) => renderTaskCard(task))
-                 )}
+                ) : (
+                  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px'
+                  }}>
+                    {stageTasks.map((task: Task) => renderTaskCard(task))}
+                  </div>
+                )}
               </div>
             </div>
           );

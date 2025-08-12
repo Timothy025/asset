@@ -21,7 +21,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col } from 'antd';
-import { SearchOutlined, FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
+import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import WorklistModal from '../../../components/WorklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
@@ -45,6 +45,7 @@ interface KanbanViewProps {
 
 interface SortableTaskItemProps {
   task: Task;
+  taskStatus: TaskStatus;
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
   getStageColor: (stage: ProjectStage) => string;
@@ -55,7 +56,9 @@ interface SortableTaskItemProps {
   isSelected: boolean;
 }
 
-const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected }) => {
+const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected }) => {
+  const [isHovered, setIsHovered] = useState(false);
+  
   const {
     attributes,
     listeners,
@@ -89,15 +92,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, getPriorityCo
     opacity: isDragging ? 0.5 : 1
   };
 
-  const getTaskStatus = (task: Task): TaskStatus => {
-    if (task.completed) return 'completed';
-    if (task.stage === 'executive-project') return 'unassigned';
-    if (task.stage === 'permitting') return 'accepted';
-    if (task.stage === 'installation-planning') return 'working';
-    if (task.stage === 'in-installation') return 'under-review';
-    if (task.stage === 'operational') return 'completed';
-    return 'unassigned';
-  };
+
 
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
@@ -121,7 +116,6 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, getPriorityCo
     }
   };
 
-  const taskStatus = getTaskStatus(task);
   const isCompleted = task.completed;
 
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
@@ -154,18 +148,61 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, getPriorityCo
         width: '100%',
         backgroundColor: '#F6F6F6',
         borderRadius: 8,
-        cursor: 'pointer'
+        cursor: 'pointer',
+        position: 'relative'
       }}
-      bodyStyle={{ padding: 12 }}
+      bodyStyle={{ padding: 4 }}
       onClick={(e) => {
         e.stopPropagation();
         onCardClick(task);
       }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       {...attributes}
       {...listeners}
     >
+      {/* Hover Actions: Approve / Reject */}
+      {taskStatus === 'under-review' && isHovered && (
+        <div style={{
+          position: 'absolute',
+          top: '-8px',
+          right: '8px',
+          zIndex: 10,
+          display: 'flex',
+          gap: '4px',
+          backgroundColor: 'white',
+          borderRadius: '6px',
+          padding: '4px',
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)'
+        }}>
+          <Button
+            type="link"
+            icon={<CheckCircleTwoTone twoToneColor="#48B72F" />}
+            size="small"
+            style={{ padding: '2px 6px', height: '24px' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleApproval(task.id, 'approve');
+            }}
+          >
+            <Text style={{ fontSize: 10, color: '#48B72F' }}>Approve</Text>
+          </Button>
+          <Button
+            type="link"
+            icon={<CloseCircleTwoTone twoToneColor="#EB2139" />}
+            size="small"
+            style={{ padding: '2px 6px', height: '24px' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleApproval(task.id, 'reject');
+            }}
+          >
+            <Text style={{ fontSize: 10, color: '#EB2139' }}>Reject</Text>
+          </Button>
+        </div>
+      )}
       {/* Top Row: Checkbox, Title, Status Icon */}
-      <Row align="middle" gutter={8} wrap={false} style={{ marginBottom: 4 }}>
+      <Row align="middle" gutter={6} wrap={false} style={{ marginBottom: 1 }}>
         <Col>
           <Checkbox 
             checked={isSelected}
@@ -182,12 +219,10 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, getPriorityCo
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
-            display: 'block'
+            display: 'block',
+            width: '100%'
           }}>
-            {task.title.split(' ').length > 2 
-              ? task.title.split(' ').slice(0, 2).join(' ') + '...'
-              : task.title
-            }
+            {task.title}
           </Text>
         </Col>
         {hasAttachments(task.id) && (
@@ -216,8 +251,8 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, getPriorityCo
         )}
       </Row>
 
-      {/* Middle Row: Assignee and Dates */}
-      <Row justify="space-between" style={{ marginBottom: 4 }}>
+              {/* Middle Row: Assignee and Dates */}
+        <Row justify="space-between" style={{ marginBottom: 1 }}>
         <Col>
           <Text type="secondary" style={{ fontSize: 10 }}>
             {task.assignee ? 
@@ -248,7 +283,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, getPriorityCo
         </Col>
       </Row>
 
-      {/* Bottom Row: Progress + Actions */}
+      {/* Bottom Row: Progress */}
       <Row align="middle" justify="space-between">
         {/* Progress label and bar */}
         <Col flex="auto">
@@ -259,37 +294,11 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, getPriorityCo
               showInfo={false}
               strokeColor="#1990FF"
               trailColor="#DEDEDE"
-              strokeWidth={8}
+              strokeWidth={6}
               style={{ flex: 1, minWidth: 0 }}
             />
           </div>
         </Col>
-
-        {/* Actions: Approve / Reject */}
-        {taskStatus === 'under-review' && (
-          <Col>
-            <Space size={4}>
-              <Button
-                type="link"
-                icon={<CheckCircleTwoTone twoToneColor="#48B72F" />}
-                size="small"
-                style={{ padding: 0 }}
-                onClick={() => handleApproval(task.id, 'approve')}
-              >
-                <Text style={{ fontSize: 10, color: '#48B72F' }}>Approve</Text>
-              </Button>
-              <Button
-                type="link"
-                icon={<CloseCircleTwoTone twoToneColor="#EB2139" />}
-                size="small"
-                style={{ padding: 0 }}
-                onClick={() => handleApproval(task.id, 'reject')}
-              >
-                <Text style={{ fontSize: 10, color: '#EB2139' }}>Reject</Text>
-              </Button>
-            </Space>
-          </Col>
-        )}
       </Row>
     </Card>
   );
@@ -308,12 +317,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
-  const [searchText, setSearchText] = useState('');
-  const [stageFilter, setStageFilter] = useState<ProjectStage | 'all'>('all');
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [dueDateFilter, setDueDateFilter] = useState<string>('all');
+
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
@@ -371,34 +375,18 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     }
   };
 
-  // Filter tasks based on all filters
-  const filteredTasks = tasks.filter(task => {
-    const matchesSearch = task.title.toLowerCase().includes(searchText.toLowerCase()) ||
-                         task.description?.toLowerCase().includes(searchText.toLowerCase()) ||
-                         task.assignee?.toLowerCase().includes(searchText.toLowerCase());
-    
-    const matchesStage = stageFilter === 'all' || task.stage === stageFilter;
-    const matchesAssignee = assigneeFilter === 'all' || task.assignee === assigneeFilter;
-    const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
-    const matchesStatus = statusFilter === 'all' || task.completed === (statusFilter === 'completed');
-    const matchesDueDate = dueDateFilter === 'all' || 
-      (dueDateFilter === 'overdue' && new Date(task.dueDate) < new Date()) ||
-      (dueDateFilter === 'due-soon' && new Date(task.dueDate) <= new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) && new Date(task.dueDate) >= new Date()) ||
-      (dueDateFilter === 'due-later' && new Date(task.dueDate) > new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
-    
-    return matchesSearch && matchesStage && matchesAssignee && matchesPriority && matchesStatus && matchesDueDate;
-  });
 
-  // Group filtered tasks by status
+
+  // Group tasks by status
   const tasksByStatus = statusOrder.reduce((acc, status) => {
-    acc[status] = filteredTasks.filter(task => getTaskStatus(task) === status);
+    acc[status] = tasks.filter(task => getTaskStatus(task) === status);
     return acc;
   }, {} as Record<string, Task[]>);
 
   // Group tasks by stage (project stages)
   const stages = stageOrder;
   const tasksByStageGrouped = stages.reduce((acc, stage) => {
-    acc[stage] = filteredTasks.filter(task => task.stage === stage);
+    acc[stage] = tasks.filter(task => task.stage === stage);
     return acc;
   }, {} as Record<string, Task[]>);
 
@@ -536,13 +524,15 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setSelectedTasks(new Set());
   };
 
-  const clearAllFilters = () => {
-    setSearchText('');
-    setStageFilter('all');
-    setAssigneeFilter('all');
-    setPriorityFilter('all');
-    setStatusFilter('all');
-    setDueDateFilter('all');
+  // Handle expand all/collapse all functionality
+  const handleExpandAll = () => {
+    if (expandedStages.size === stageOrder.length) {
+      // All are expanded, so collapse all
+      setExpandedStages(new Set());
+    } else {
+      // Some or none are expanded, so expand all
+      setExpandedStages(new Set(stageOrder));
+    }
   };
 
   // Get unique assignees for filter
@@ -558,7 +548,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       size: '2.4 MB',
       uploadedBy: 'John Smith',
       uploadedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-      thumbnail: 'https://via.placeholder.com/200x120/52c41a/ffffff?text=Photo+1'
+                thumbnail: '/images/image_1.jpg'
     },
     {
       id: '2',
@@ -586,7 +576,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       size: '3.1 MB',
       uploadedBy: 'David Lee',
       uploadedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-      thumbnail: 'https://via.placeholder.com/200x120/1890ff/ffffff?text=Photo+2'
+                thumbnail: '/images/image_2.jpg'
     }
   ];
 
@@ -594,133 +584,29 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   return (
     <>
-      {/* Header with Search and Filters */}
+
+      {/* Expand All Button */}
       <div style={{ 
         marginBottom: '16px', 
         display: 'flex', 
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        gap: '6px',
-        flexWrap: 'wrap'
+        justifyContent: 'flex-end'
       }}>
-        <Input.Search
-          placeholder="Search tasks..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          style={{ 
-            width: '200px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          prefix={<SearchOutlined />}
-          bordered={false}
-        />
-        <Select
-          value={stageFilter}
-          onChange={setStageFilter}
-          options={[
-            { value: 'all', label: 'All Stages' },
-            ...stageOrder.map(stage => ({
-              value: stage,
-              label: stageLabels[stage]
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Stage"
-          bordered={false}
-        />
-        <Select
-          value={assigneeFilter}
-          onChange={setAssigneeFilter}
-          options={[
-            { value: 'all', label: 'All Assignees' },
-            ...assignees.map(assignee => ({
-              value: assignee,
-              label: assignee
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Assignee"
-          bordered={false}
-        />
-        <Select
-          value={priorityFilter}
-          onChange={setPriorityFilter}
-          options={[
-            { value: 'all', label: 'All Priorities' },
-            { value: 'low', label: 'Low' },
-            { value: 'medium', label: 'Medium' },
-            { value: 'high', label: 'High' },
-            { value: 'urgent', label: 'Urgent' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Priority"
-          bordered={false}
-        />
-        <Select
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={[
-            { value: 'all', label: 'All Status' },
-            { value: 'completed', label: 'Completed' },
-            { value: 'pending', label: 'Pending' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Status"
-          bordered={false}
-        />
-        <Select
-          value={dueDateFilter}
-          onChange={setDueDateFilter}
-          options={[
-            { value: 'all', label: 'All Dates' },
-            { value: 'overdue', label: 'Overdue' },
-            { value: 'due-soon', label: 'Due Soon' },
-            { value: 'due-later', label: 'Due Later' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Due Date"
-          bordered={false}
-        />
         <Button
-          onClick={clearAllFilters}
+          onClick={handleExpandAll}
           style={{
-            backgroundColor: '#f5f5f5',
-            border: '1px solid #f0f0f0',
+            backgroundColor: 'white',
+            border: '1px solid #e1e5e9',
             borderRadius: '6px',
-            color: '#666',
+            color: '#172b4d',
             fontSize: '12px',
-            padding: '4px 8px',
-            height: '32px'
+            padding: '6px 12px',
+            height: '32px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px'
           }}
         >
-          Clear All
+          {expandedStages.size === stageOrder.length ? 'Collapse All' : 'Expand All'}
         </Button>
       </div>
 
@@ -828,43 +714,43 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         </div>
       )}
 
-              <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-        >
-          {/* Status Headers - Always Visible */}
-          <div style={{ 
-            display: 'grid',
-            gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
-            gap: '8px',
-            marginBottom: '16px'
-          }}>
-            {statusOrder.map((status) => (
-              <div
-                key={status}
-                style={{
-                  backgroundColor: 'white',
-                  borderRadius: '6px',
-                  padding: '12px',
-                  textAlign: 'center',
-                  height: '50px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                <Text strong style={{ 
-                  fontSize: '14px', 
-                  color: statusColors[status],
-                  textTransform: 'uppercase'
-                }}>
-                  {statusLabels[status]} {tasksByStatus[status]?.length || 0}
-                </Text>
-              </div>
-            ))}
-          </div>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        {/* Status Headers - Always Visible */}
+        <div style={{ 
+          display: 'grid',
+          gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
+          gap: '8px',
+          marginBottom: '4px'
+        }}>
+          {statusOrder.map((status) => (
+            <div
+              key={status}
+              style={{
+                backgroundColor: 'white',
+                borderRadius: '6px',
+                padding: '2px 12px',
+                textAlign: 'center',
+                height: '38px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <Text strong style={{ 
+                fontSize: '14px', 
+                color: statusColors[status],
+                textTransform: 'uppercase'
+              }}>
+                {statusLabels[status]} {tasksByStatus[status]?.length || 0}
+              </Text>
+            </div>
+          ))}
+        </div>
 
           {/* Stages Container */}
         <div style={{ 
@@ -881,7 +767,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                 {/* Stage Header */}
                 <div
                   style={{
-                    padding: '6px 12px',
+                    padding: '2px 6px',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -892,7 +778,15 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                   onClick={() => toggleStage(stage)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
+                    <DownOutlined 
+                      style={{ 
+                        fontSize: '12px', 
+                        color: '#666',
+                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s'
+                      }} 
+                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flex: 1 }}>
                       <Text strong style={{ fontSize: '14px' }}>
                       {stageLabels[stage]}
                       </Text>
@@ -902,11 +796,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                       <div style={{ 
                         display: 'flex', 
                         alignItems: 'center', 
-                        gap: '6px',
-                        marginLeft: '12px',
-                        padding: '4px 8px',
+                        gap: '2px',
+                        marginLeft: '4px',
+                        padding: '1px 4px',
                         backgroundColor: '#f5f5f5',
-                        borderRadius: '6px'
+                        borderRadius: '3px'
                       }}>
                         <CalendarOutlined style={{ fontSize: '12px', color: '#8c8c8c' }} />
                         <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
@@ -918,7 +812,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                         </Text>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '120px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '2px', minWidth: '80px' }}>
                       <div style={{ 
                         width: '60px', 
                         height: '6px', 
@@ -944,27 +838,19 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                       </Text>
                     </div>
                   </div>
-                  <DownOutlined 
-                    style={{ 
-                      fontSize: '12px', 
-                      color: '#666',
-                      transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.2s'
-                    }} 
-                  />
                 </div>
 
                 {/* Expanded Work Items */}
                 {isExpanded && (
                   <div style={{ 
-                    marginTop: '6px',
-                    padding: '8px'
+                    marginTop: '2px',
+                    padding: '2px'
                   }}>
                     <div style={{ 
                       display: 'grid',
                       gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
                       gap: '8px',
-                      minHeight: '200px'
+                      minHeight: '160px'
                     }}>
                       {statusOrder.map((status) => {
                         const statusTasks = stageTasks.filter((task: Task) => getTaskStatus(task) === status);
@@ -974,9 +860,9 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                             key={status}
                             style={{
                               backgroundColor: 'white',
-                              borderRadius: '6px',
-                              padding: '12px',
-                              minHeight: '180px',
+                              borderRadius: '3px',
+                              padding: '4px',
+                              minHeight: '140px',
                               display: 'flex',
                               flexDirection: 'column',
                               width: '100%',
@@ -987,16 +873,16 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
 
                             <SortableContext items={statusTasks.map((task: Task) => task.id)} strategy={verticalListSortingStrategy}>
-                              <div style={{ flex: 1, overflowY: 'auto', maxHeight: '300px' }}>
+                              <div style={{ flex: 1, overflowY: 'auto', maxHeight: '200px' }}>
                                 {statusTasks.length === 0 ? (
                                   <div style={{
                                     textAlign: 'center',
-                                    padding: '40px 20px',
+                                    padding: '6px 4px',
                                     color: '#8c8c8c',
-                                    fontSize: '12px',
-                                    border: '2px dashed #f0f0f0',
-                                    borderRadius: '6px',
-                                    height: '80px',
+                                    fontSize: '11px',
+                                    border: '1px dashed #f0f0f0',
+                                    borderRadius: '3px',
+                                    height: '24px',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center'
@@ -1009,6 +895,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                       <SortableTaskItem
                                         key={task.id}
                                         task={task}
+                                        taskStatus={getTaskStatus(task) as TaskStatus}
                                         getPriorityColor={getPriorityColor}
                                         onTaskUpdate={onTaskUpdate}
                                         getStageColor={getStageColor}
@@ -1088,7 +975,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         attachments={mockAttachments}
         taskName={selectedTaskForAttachments?.title}
       />
-
 
     </>
   );

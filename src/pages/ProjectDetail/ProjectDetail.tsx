@@ -39,10 +39,11 @@ import {
   InboxOutlined,
   DownOutlined,
   EditOutlined,
-  HomeOutlined
+  HomeOutlined,
+  FilterOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBolt } from '@fortawesome/free-solid-svg-icons';
+import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faPaperclip } from '@fortawesome/free-solid-svg-icons';
 import { colors, spacing, typography } from '../../styles/theme';
 import BoardView from './views/BoardView';
 import KanbanView from './views/KanbanView';
@@ -50,6 +51,8 @@ import ListView from './views/ListView';
 import GanttView from './views/GanttView';
 import CalendarView from './views/CalendarView';
 import ActivityModal from '../../components/ActivityModal';
+import FilterModal, { FilterState } from '../../components/FilterModal';
+import AttachmentModal from '../../components/AttachmentModal';
 import { mockProjectData, mockTasksData } from './data/mockData';
 import './ProjectDetail.css';
 import dayjs from 'dayjs';
@@ -142,6 +145,111 @@ const ProjectDetail: React.FC = () => {
   const [archiveReason, setArchiveReason] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
+  const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
+  const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editableData, setEditableData] = useState({
+    stationName: 'Sri Saravana Bhavan',
+    chargePointId: '100039',
+    serialNumber: 'Abb-10199',
+    chargerType: 'AC | DC',
+    scheduledDate: '2 Oct 2024 - 3 Oct 2024',
+    dsoApplicationNumber: 'A10283999',
+    dsoName: 'Wiener Netze',
+    country: 'Austria',
+    processStartDate: '14/04/2023',
+    contactPerson: 'Oliver Thompson',
+    contactNumber: '+43 27299282777',
+    createdBy: 'Rohit on 12 Oct 2024',
+    assignedBy: 'Tamizh vanan on 14 Oct 2024',
+    assignedTo: ['Liam', 'Sofia', 'Zara', 'Ethan']
+  });
+  const [filters, setFilters] = useState<FilterState>({
+    keyword: '',
+    stage: [],
+    assignee: [],
+    priority: [],
+    status: []
+  });
+
+  // Mock attachment data for the project
+  const projectAttachments = [
+    {
+      id: '1',
+      name: 'Site Survey Report.pdf',
+      type: 'document' as const,
+      url: '/attachments/site-survey.pdf',
+      size: '2.4 MB',
+      uploadedBy: 'John Smith',
+      uploadedAt: '2024-01-15T10:30:00Z'
+    },
+    {
+      id: '2',
+      name: 'Installation Photos',
+      type: 'image' as const,
+      url: '/attachments/installation-photos.jpg',
+      size: '1.8 MB',
+      uploadedBy: 'Sarah Johnson',
+      uploadedAt: '2024-01-20T14:15:00Z',
+                thumbnail: '/images/image_1.jpg'
+    },
+    {
+      id: '3',
+      name: 'Equipment Specifications.docx',
+      type: 'document' as const,
+      url: '/attachments/equipment-specs.docx',
+      size: '856 KB',
+      uploadedBy: 'Mike Wilson',
+      uploadedAt: '2024-01-18T09:45:00Z'
+    },
+    {
+      id: '4',
+      name: 'Site Layout Diagram.png',
+      type: 'image' as const,
+      url: '/attachments/site-layout.png',
+      size: '3.2 MB',
+      uploadedBy: 'Lisa Chen',
+      uploadedAt: '2024-01-16T16:20:00Z',
+                thumbnail: '/images/image_2.jpg'
+    },
+    {
+      id: '5',
+      name: 'Installation Progress Video.mp4',
+      type: 'video' as const,
+      url: '/attachments/progress-video.mp4',
+      size: '15.7 MB',
+      uploadedBy: 'David Brown',
+      uploadedAt: '2024-01-22T11:30:00Z'
+    },
+    {
+      id: '6',
+      name: 'Safety Inspection Report.pdf',
+      type: 'document' as const,
+      url: '/attachments/safety-inspection.pdf',
+      size: '1.2 MB',
+      uploadedBy: 'Emma Davis',
+      uploadedAt: '2024-01-21T13:45:00Z'
+    },
+    {
+      id: '7',
+      name: 'Equipment Installation.jpg',
+      type: 'image' as const,
+      url: '/attachments/equipment-installation.jpg',
+      size: '2.1 MB',
+      uploadedBy: 'Alex Thompson',
+      uploadedAt: '2024-01-19T15:10:00Z',
+                thumbnail: '/images/image_3.webp'
+    },
+    {
+      id: '8',
+      name: 'Project Timeline.xlsx',
+      type: 'document' as const,
+      url: '/attachments/project-timeline.xlsx',
+      size: '456 KB',
+      uploadedBy: 'Rachel Green',
+      uploadedAt: '2024-01-17T12:00:00Z'
+    }
+  ];
 
   const stageLabels: Record<ProjectStage, string> = {
     'executive-project': 'Executive Project',
@@ -290,6 +398,27 @@ const ProjectDetail: React.FC = () => {
     }
   };
 
+  const handleEditDetails = () => {
+    setIsEditing(true);
+  };
+
+  const handleSaveDetails = () => {
+    setIsEditing(false);
+    message.success('Project details updated successfully');
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    // Reset to original data if needed
+  };
+
+  const handleFieldChange = (field: string, value: string | string[]) => {
+    setEditableData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
   const projectProgress = useMemo(() => {
     const completedTasks = tasks.filter(task => task.completed).length;
     return Math.round((completedTasks / tasks.length) * 100);
@@ -302,6 +431,49 @@ const ProjectDetail: React.FC = () => {
     }, {} as Record<ProjectStage, Task[]>);
   }, [tasks]);
 
+  // Filter tasks based on current filters
+  const filteredTasks = useMemo(() => {
+    return tasks.filter(task => {
+      // Keyword search
+      if (filters.keyword && !task.title.toLowerCase().includes(filters.keyword.toLowerCase())) {
+        return false;
+      }
+      
+      // Stage filter
+      if (filters.stage.length > 0 && !filters.stage.includes(task.stage)) {
+        return false;
+      }
+      
+      // Assignee filter
+      if (filters.assignee.length > 0 && (!task.assignee || !filters.assignee.includes(task.assignee))) {
+        return false;
+      }
+      
+      // Priority filter
+      if (filters.priority.length > 0 && !filters.priority.includes(task.priority)) {
+        return false;
+      }
+      
+      // Status filter (completed vs not completed)
+      if (filters.status.length > 0) {
+        const taskStatus = task.completed ? 'completed' : 'not-started';
+        if (!filters.status.includes(taskStatus)) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+  }, [tasks, filters]);
+
+  // Update tasksByStage to use filtered tasks
+  const filteredTasksByStage = useMemo(() => {
+    return stageOrder.reduce((acc, stage) => {
+      acc[stage] = filteredTasks.filter(task => task.stage === stage);
+      return acc;
+    }, {} as Record<ProjectStage, Task[]>);
+  }, [filteredTasks]);
+
   if (!project) {
     return <div>Project not found</div>;
   }
@@ -311,7 +483,7 @@ const ProjectDetail: React.FC = () => {
       {/* Header */}
       <div className="project-header">
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
-          <Breadcrumb>
+          <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
               <Button 
                 type="text" 
@@ -343,54 +515,36 @@ const ProjectDetail: React.FC = () => {
           <Row justify="space-between" align="middle">
             <Col>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
-                <Title level={2} style={{ margin: 0, color: colors.text.primary }}>
+                <Title level={4} style={{ margin: 0, color: colors.text.primary }}>
                   {project.name}
                 </Title>
-                <Space size="small">
-                  <Tooltip title="Project Details">
-                    <Button
-                      type="text"
-                      icon={<InfoCircleOutlined />}
-                      onClick={() => setIsInfoModalVisible(true)}
-                      style={{ padding: '4px 8px', height: 'auto' }}
-                    />
-                  </Tooltip>
-                  <Tooltip title="View Location">
-                    <Button
-                      type="text"
-                      icon={<EnvironmentOutlined />}
-                      onClick={() => window.open('https://maps.google.com', '_blank')}
-                      style={{ padding: '4px 8px', height: 'auto' }}
-                    />
-                  </Tooltip>
-                  {project.isLive && (
-                    <Tooltip 
-                      title={
-                        <div>
-                          <div>Live from: {project.liveFromDate}</div>
-                          <div>Avg Energy Sold per Day: {project.avgEnergySold} kWh</div>
-                        </div>
-                      }
+                {project.isLive && (
+                  <Tooltip 
+                    title={
+                      <div>
+                        <div>Live from: {project.liveFromDate}</div>
+                        <div>Avg Energy Sold per Day: {project.avgEnergySold} kWh</div>
+                      </div>
+                    }
+                  >
+                    <Tag
+                      icon={<FontAwesomeIcon icon={faBolt} style={{ fontSize: '16px' }} />}
+                      color="success"
+                      style={{ 
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 12px',
+                        fontSize: '14px',
+                        fontWeight: '500'
+                      }}
+                      onClick={handleLiveChipClick}
                     >
-                      <Tag
-                        icon={<FontAwesomeIcon icon={faBolt} style={{ fontSize: '16px' }} />}
-                        color="success"
-                        style={{ 
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          padding: '8px 12px',
-                          fontSize: '14px',
-                          fontWeight: '500'
-                        }}
-                        onClick={handleLiveChipClick}
-                      >
-                        Live
-                      </Tag>
-                    </Tooltip>
-                  )}
-                </Space>
+                      Live
+                    </Tag>
+                  </Tooltip>
+                )}
               </div>
               
 
@@ -400,10 +554,201 @@ const ProjectDetail: React.FC = () => {
             
             <Col>
               <Space size="middle">
+                <Tooltip title="Project Details">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsInfoModalVisible(true)}
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #1890ff';
+                      e.currentTarget.style.backgroundColor = '#f0f8ff';
+                      e.currentTarget.style.color = '#1890ff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="View Location">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
+                    onClick={() => window.open('https://maps.google.com', '_blank')}
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #52c41a';
+                      e.currentTarget.style.backgroundColor = '#f6ffed';
+                      e.currentTarget.style.color = '#52c41a';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="Attachments">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsAttachmentModalVisible(true)}
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #fa8c16';
+                      e.currentTarget.style.backgroundColor = '#fff7e6';
+                      e.currentTarget.style.color = '#fa8c16';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Badge count={3} size="small" offset={[-4, 4]}>
+                  <Button 
+                    icon={<FontAwesomeIcon icon={faBell} style={{ fontSize: '16px' }} />} 
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      position: 'relative'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #ff4d4f';
+                      e.currentTarget.style.backgroundColor = '#fff2f0';
+                      e.currentTarget.style.color = '#ff4d4f';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                    onClick={handleNotificationClick}
+                  />
+                </Badge>
+                <div style={{ position: 'relative' }}>
+                  <Button 
+                    type="primary"
+                    icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsFilterModalVisible(!isFilterModalVisible)}
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #722ed1';
+                      e.currentTarget.style.backgroundColor = '#f9f0ff';
+                      e.currentTarget.style.color = '#722ed1';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                  <FilterModal
+                    visible={isFilterModalVisible}
+                    onClose={() => setIsFilterModalVisible(false)}
+                    filters={filters}
+                    onFiltersChange={setFilters}
+                    assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
+                    stages={activeTab === 'kanban' ? ['unassigned', 'accepted', 'working', 'under-review', 'completed'] : stageOrder}
+                    statuses={['not-started', 'in-progress', 'completed', 'delayed']}
+                  />
+                </div>
                 <Button 
                   onClick={handleLBEClick}
+                  style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    gap: '8px',
+                    paddingRight: '32px',
+                    position: 'relative',
+                    backgroundColor: '#f6f8fa',
+                    border: '1px solid #e1e5e9',
+                    color: '#172b4d'
+                  }}
                 >
-                  LBE ({project.lbeVersion}) {project.lbeDate}
+                  <span style={{ fontWeight: '600', color: '#172b4d' }}>LBE</span>
+                  <span style={{ 
+                    color: '#1890ff', 
+                    fontWeight: '700',
+                    fontSize: '13px'
+                  }}>
+                    {project.lbeVersion}
+                  </span>
+                  <span style={{ color: '#6b778c', fontSize: '12px' }}>
+                    {dayjs(project.lbeDate).format('DD MMM YYYY')}
+                  </span>
+                  <Tooltip 
+                    title="Last Best Estimate (LBE) represents the most current and accurate completion date for this project based on all available information and current progress."
+                    placement="top"
+                  >
+                    <InfoCircleOutlined 
+                      style={{ 
+                        position: 'absolute', 
+                        top: '50%', 
+                        right: '8px', 
+                        transform: 'translateY(-50%)',
+                        fontSize: '12px',
+                        color: '#8c8c8c',
+                        cursor: 'help',
+                        flexShrink: 0
+                      }} 
+                    />
+                  </Tooltip>
                 </Button>
                 <Dropdown
                   menu={{
@@ -436,36 +781,32 @@ const ProjectDetail: React.FC = () => {
                     Actions
                   </Button>
                 </Dropdown>
-                <Badge count={3} size="small" offset={[8, -8]}>
-                  <Button 
-                    icon={<BellOutlined />} 
-                    style={{ 
-                      backgroundColor: '#ff4d4f', 
-                      borderColor: '#ff4d4f',
-                      color: 'white'
-                    }}
-                    onClick={handleNotificationClick}
-                  />
-                </Badge>
               </Space>
             </Col>
           </Row>
         </Space>
       </div>
 
-      {/* Tabs */}
-      <Tabs 
-        activeKey={activeTab} 
-        onChange={setActiveTab}
-        style={{ 
-          marginTop: spacing.md
-        }}
-        tabBarGutter={32}
-      >
+      {/* Tabs with Search */}
+      <div style={{ 
+        marginTop: spacing.md,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+      }}>
+        <Tabs 
+          activeKey={activeTab} 
+          onChange={setActiveTab}
+          style={{ 
+            margin: 0,
+            flex: 1
+          }}
+          tabBarGutter={32}
+        >
         <TabPane tab="Board" key="board">
           <BoardView 
-            tasks={tasks}
-            tasksByStage={tasksByStage}
+            tasks={filteredTasks}
+            tasksByStage={filteredTasksByStage}
             stageOrder={stageOrder}
             stageLabels={stageLabels}
             getStageColor={getStageColor}
@@ -476,8 +817,8 @@ const ProjectDetail: React.FC = () => {
         </TabPane>
         <TabPane tab="Kanban" key="kanban">
           <KanbanView 
-            tasks={tasks}
-            tasksByStage={tasksByStage}
+            tasks={filteredTasks}
+            tasksByStage={filteredTasksByStage}
             stageOrder={stageOrder}
             stageLabels={stageLabels}
             getStageColor={getStageColor}
@@ -489,7 +830,7 @@ const ProjectDetail: React.FC = () => {
         </TabPane>
         <TabPane tab="List" key="list">
           <ListView 
-            tasks={tasks}
+            tasks={filteredTasks}
             stageLabels={stageLabels}
             getStageColor={getStageColor}
             getPriorityColor={getPriorityColor}
@@ -498,7 +839,7 @@ const ProjectDetail: React.FC = () => {
         </TabPane>
         <TabPane tab="Gantt" key="gantt">
           <GanttView 
-            tasks={tasks}
+            tasks={filteredTasks}
             project={project}
             stageLabels={stageLabels}
             getStageColor={getStageColor}
@@ -506,249 +847,623 @@ const ProjectDetail: React.FC = () => {
         </TabPane>
         <TabPane tab="Calendar" key="calendar">
           <CalendarView 
-            tasks={tasks}
+            tasks={filteredTasks}
             stageLabels={stageLabels}
             getStageColor={getStageColor}
             getPriorityColor={getPriorityColor}
             onTaskUpdate={handleTaskUpdate}
           />
         </TabPane>
-      </Tabs>
+        </Tabs>
+      </div>
+
+      {/* Filter Tags Display */}
+      {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: 6, 
+          flexWrap: 'wrap',
+          marginTop: '12px',
+          padding: '8px 12px',
+          backgroundColor: '#fafafa',
+          borderRadius: '6px',
+          border: '1px solid #e8e8e8'
+        }}>
+          {filters.keyword && (
+            <Tag
+              closable
+              onClose={() => setFilters(prev => ({ ...prev, keyword: '' }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Search:</span> {filters.keyword}
+            </Tag>
+          )}
+          {filters.stage.map((stage, index) => (
+            <Tag
+              key={`stage-${stage}`}
+              closable
+              onClose={() => setFilters(prev => ({ 
+                ...prev, 
+                stage: prev.stage.filter((_, i) => i !== index) 
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Stage:</span> {stage === 'unassigned' ? 'Unassigned' :
+                 stage === 'accepted' ? 'Accepted' :
+                 stage === 'working' ? 'Working' :
+                 stage === 'under-review' ? 'Under Review' :
+                 stage === 'completed' ? 'Completed' :
+                 stage}
+            </Tag>
+          ))}
+          {filters.assignee.map((assignee, index) => (
+            <Tag
+              key={`assignee-${assignee}`}
+              closable
+              onClose={() => setFilters(prev => ({ 
+                ...prev, 
+                assignee: prev.assignee.filter((_, i) => i !== index) 
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Assignee:</span> {assignee}
+            </Tag>
+          ))}
+          {filters.priority.map((priority, index) => (
+            <Tag
+              key={`priority-${priority}`}
+              closable
+              onClose={() => setFilters(prev => ({ 
+                ...prev, 
+                priority: prev.priority.filter((_, i) => i !== index) 
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Priority:</span> {priority.charAt(0).toUpperCase() + priority.slice(1)}
+            </Tag>
+          ))}
+          {filters.status.map((status, index) => (
+            <Tag
+              key={`status-${status}`}
+              closable
+              onClose={() => setFilters(prev => ({ 
+                ...prev, 
+                status: prev.status.filter((_, i) => i !== index) 
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Status:</span> {status === 'not-started' ? 'Not Started' :
+                 status === 'in-progress' ? 'In Progress' :
+                 status.charAt(0).toUpperCase() + status.slice(1)}
+            </Tag>
+          ))}
+        </div>
+      )}
 
       {/* Project Details Modal */}
       <Modal
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <InfoCircleOutlined style={{ color: '#E23151' }} />
-            <span>Project Details</span>
-          </div>
-        }
+        title={null}
         open={isInfoModalVisible}
         onCancel={() => setIsInfoModalVisible(false)}
         footer={null}
-        width={600}
-        destroyOnClose
-        style={{ top: 20 }}
+        width={700}
+        zIndex={1000}
+        maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
+        destroyOnClose={false}
+        centered={true}
+        closeIcon={null}
       >
-        <div style={{ 
-          maxHeight: '70vh', 
-          overflowY: 'auto',
-          padding: '0 4px'
-        }}>
-          {/* Station Details */}
-          <div style={{ marginBottom: '20px' }}>
-            <Text strong style={{ fontSize: '15px', color: '#262626', marginBottom: '12px', display: 'block' }}>
-              Station Details
-            </Text>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Charge Station name:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>Sri Saravana Bhavan</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Charge Point:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>100039</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Serial number:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>Abb-10199</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Charger Type:</Text>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Text style={{ fontSize: '13px', color: '#262626' }}>AC | DC</Text>
-                  <InfoCircleOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />
+        <div style={{ background: '#fff', borderRadius: 8, padding: '0', width: '100%', boxSizing: 'border-box' }}>
+          {/* Compact Header */}
+          <div style={{ padding: '12px 0 12px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
+                    Project Details
+                  </div>
+                  <span style={{ 
+                    background: '#E23151', 
+                    color: '#fff', 
+                    borderRadius: 4, 
+                    padding: '2px 8px', 
+                    fontWeight: 500, 
+                    fontSize: 11 
+                  }}>
+                    {project.name}
+                  </span>
                 </div>
+
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Scheduled date:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>2 Oct 2024 - 3 Oct 2024</Text>
-              </div>
+              <Button
+                type="text"
+                size="small"
+                icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
+                style={{ 
+                  height: 'auto',
+                  padding: '4px',
+                  minWidth: 'auto',
+                  border: 'none'
+                }}
+                onClick={() => setIsInfoModalVisible(false)}
+              />
             </div>
           </div>
 
-          {/* DSO Details */}
-          <div style={{ marginBottom: '20px' }}>
-            <Text strong style={{ fontSize: '15px', color: '#262626', marginBottom: '12px', display: 'block' }}>
-              DSO Details
-            </Text>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>DSO Application number:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>A10283999</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>DSO name:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>Wiener Netze</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Country:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>Austria</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Process start date:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>14/04/2023</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Days left:</Text>
-                <Text style={{ fontSize: '13px', color: '#52c41a' }}>180/200</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Contact person name:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>Oliver Thompson</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Contact number:</Text>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Text style={{ fontSize: '13px', color: '#262626' }}>+43 27299282777</Text>
-                  <EditOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />
+          {/* Content */}
+          <div style={{ 
+            maxHeight: '60vh', 
+            overflowY: 'auto',
+            padding: '16px 0'
+          }}>
+                        {/* Station Details Section */}
+            <div style={{ marginBottom: '24px' }}>
+                             <div style={{
+                 display: 'flex',
+                 justifyContent: 'space-between',
+                 alignItems: 'center',
+                 padding: '8px 16px',
+                 background: '#f8f9fa',
+                 borderRadius: '6px',
+                 marginBottom: '12px',
+                 border: '1px solid #e9ecef'
+               }}>
+                 <div style={{ display: 'flex', flexDirection: 'column' }}>
+                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                     Station Details
+                   </span>
+                 </div>
+                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Status</span>
+                   <span style={{ fontSize: '11px', color: '#52c41a', marginTop: '1px', fontWeight: 500 }}>
+                     Active
+                   </span>
+                 </div>
+               </div>
+
+              <div style={{ padding: '0 16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Charge Station Name</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.stationName}
+                        onChange={(e) => handleFieldChange('stationName', e.target.value)}
+                        style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.stationName}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Charge Point ID</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.chargePointId}
+                        onChange={(e) => handleFieldChange('chargePointId', e.target.value)}
+                        style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.chargePointId}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Serial Number</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.serialNumber}
+                        onChange={(e) => handleFieldChange('serialNumber', e.target.value)}
+                        style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.serialNumber}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Charger Type</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.chargerType}
+                          onChange={(e) => handleFieldChange('chargerType', e.target.value)}
+                          style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.chargerType}</span>
+                      )}
+                      <InfoCircleOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gridColumn: '1 / -1' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Scheduled Date</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.scheduledDate}
+                        onChange={(e) => handleFieldChange('scheduledDate', e.target.value)}
+                        style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.scheduledDate}</span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Team Details */}
-          <div style={{ marginBottom: '20px' }}>
-            <Text strong style={{ fontSize: '15px', color: '#262626', marginBottom: '12px', display: 'block' }}>
-              Team Details
-            </Text>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Created by:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>Rohit on 12 Oct 2024</Text>
+                        {/* DSO Details Section */}
+            <div style={{ marginBottom: '24px' }}>
+                             <div style={{
+                 display: 'flex',
+                 justifyContent: 'space-between',
+                 alignItems: 'center',
+                 padding: '8px 16px',
+                 background: '#f8f9fa',
+                 borderRadius: '6px',
+                 marginBottom: '12px',
+                 border: '1px solid #e9ecef'
+               }}>
+                 <div style={{ display: 'flex', flexDirection: 'column' }}>
+                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                     DSO Details
+                   </span>
+                 </div>
+                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Progress</span>
+                   <span style={{ fontSize: '11px', color: '#52c41a', marginTop: '1px', fontWeight: 500 }}>
+                     180/200 days
+                   </span>
+                 </div>
+               </div>
+
+              <div style={{ padding: '0 16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
+                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>A10283999</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
+                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Wiener Netze</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
+                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Austria</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
+                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>14/04/2023</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
+                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Oliver Thompson</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>+43 27299282777</span>
+                      <EditOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Assigned by:</Text>
-                <Text style={{ fontSize: '13px', color: '#262626' }}>Tamizh vanan on 14 Oct 2024</Text>
+            </div>
+
+                        {/* Team Details Section */}
+            <div style={{ marginBottom: '24px' }}>
+               <div style={{
+                 display: 'flex',
+                 justifyContent: 'space-between',
+                 alignItems: 'center',
+                 padding: '8px 16px',
+                 background: '#f8f9fa',
+                 borderRadius: '6px',
+                 marginBottom: '12px',
+                 border: '1px solid #e9ecef'
+               }}>
+                 <div style={{ display: 'flex', flexDirection: 'column' }}>
+                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                     Team Details
+                   </span>
+                 </div>
+                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Members</span>
+                   <span style={{ fontSize: '11px', color: '#1890ff', marginTop: '1px', fontWeight: 500 }}>
+                     4 assigned
+                   </span>
+                 </div>
+               </div>
+
+              <div style={{ padding: '0 16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Created By</span>
+                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Rohit on 12 Oct 2024</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Assigned By</span>
+                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Tamizh vanan on 14 Oct 2024</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gridColumn: '1 / -1' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '8px' }}>Assigned To</span>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <Tag style={{ 
+                        fontSize: '11px', 
+                        padding: '4px 8px', 
+                        backgroundColor: '#1890ff', 
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        fontWeight: 500
+                      }}>
+                        Liam
+                      </Tag>
+                      <Tag style={{ 
+                        fontSize: '11px', 
+                        padding: '4px 8px', 
+                        backgroundColor: '#f5f5f5', 
+                        color: '#666',
+                        border: '1px solid #f0f0f0',
+                        borderRadius: '4px',
+                        fontWeight: 500
+                      }}>
+                        Sofia
+                      </Tag>
+                      <Tag style={{ 
+                        fontSize: '11px', 
+                        padding: '4px 8px', 
+                        backgroundColor: '#f5f5f5', 
+                        color: '#666',
+                        border: '1px solid #f0f0f0',
+                        borderRadius: '4px',
+                        fontWeight: 500
+                      }}>
+                        Zara
+                      </Tag>
+                      <Tag style={{ 
+                        fontSize: '11px', 
+                        padding: '4px 8px', 
+                        backgroundColor: '#f5f5f5', 
+                        color: '#666',
+                        border: '1px solid #f0f0f0',
+                        borderRadius: '4px',
+                        fontWeight: 500
+                      }}>
+                        Ethan
+                      </Tag>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: '13px', color: '#8c8c8c' }}>Assigned to:</Text>
-                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                  <Tag style={{ 
-                    fontSize: '12px', 
-                    padding: '3px 8px', 
+            </div>
+
+            {/* Attachments Section */}
+            <div>
+                             <div style={{
+                 display: 'flex',
+                 justifyContent: 'space-between',
+                 alignItems: 'center',
+                 padding: '8px 16px',
+                 background: '#f8f9fa',
+                 borderRadius: '6px',
+                 marginBottom: '12px',
+                 border: '1px solid #e9ecef'
+               }}>
+                 <div style={{ display: 'flex', flexDirection: 'column' }}>
+                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                     Attachments
+                   </span>
+                 </div>
+                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
+                   <span style={{ fontSize: '11px', color: '#faad14', marginTop: '1px', fontWeight: 500 }}>
+                     6 total
+                   </span>
+                 </div>
+               </div>
+
+              <div style={{ padding: '0 16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                  {/* Image thumbnails */}
+                  <div style={{ 
+                    width: '100%', 
+                    height: '60px', 
+                    backgroundColor: '#f0f0f0', 
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    position: 'relative',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <Text style={{ fontSize: '10px', color: '#666', textAlign: 'center' }}>98723...98348.jpg</Text>
+                  </div>
+                  <div style={{ 
+                    width: '100%', 
+                    height: '60px', 
+                    backgroundColor: '#f0f0f0', 
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    position: 'relative',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <Text style={{ fontSize: '10px', color: '#666', textAlign: 'center' }}>98723...98348.jpg</Text>
+                  </div>
+                  
+                  {/* Document icons */}
+                  <div style={{ 
+                    width: '100%', 
+                    height: '60px', 
+                    backgroundColor: '#ff4d4f', 
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>98723...98348.pdf</Text>
+                  </div>
+                  <div style={{ 
+                    width: '100%', 
+                    height: '60px', 
+                    backgroundColor: '#52c41a', 
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>98723...98348.xlsx</Text>
+                  </div>
+                  <div style={{ 
+                    width: '100%', 
+                    height: '60px', 
                     backgroundColor: '#1890ff', 
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px'
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1px solid #e9ecef'
                   }}>
-                    Liam
-                  </Tag>
-                  <Tag style={{ 
-                    fontSize: '12px', 
-                    padding: '3px 8px', 
-                    backgroundColor: '#f5f5f5', 
-                    color: '#666',
-                    border: '1px solid #f0f0f0',
-                    borderRadius: '4px'
+                    <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>9872...98348.docx</Text>
+                  </div>
+                  
+                  {/* +3 more indicator */}
+                  <div style={{ 
+                    width: '100%', 
+                    height: '60px', 
+                    backgroundColor: '#fce4ec', 
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1px solid #e9ecef'
                   }}>
-                    Sofia
-                  </Tag>
-                  <Tag style={{ 
-                    fontSize: '12px', 
-                    padding: '3px 8px', 
-                    backgroundColor: '#f5f5f5', 
-                    color: '#666',
-                    border: '1px solid #f0f0f0',
-                    borderRadius: '4px'
-                  }}>
-                    Zara
-                  </Tag>
-                  <Tag style={{ 
-                    fontSize: '12px', 
-                    padding: '3px 8px', 
-                    backgroundColor: '#f5f5f5', 
-                    color: '#666',
-                    border: '1px solid #f0f0f0',
-                    borderRadius: '4px'
-                  }}>
-                    Ethan
-                </Tag>
+                    <Text style={{ fontSize: '12px', color: '#262626', fontWeight: 'bold' }}>+3</Text>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Attachments */}
-          <div>
-            <Text strong style={{ fontSize: '15px', color: '#262626', marginBottom: '12px', display: 'block' }}>
-              Attachments
-            </Text>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-              {/* Image thumbnails */}
-              <div style={{ 
-                width: '100%', 
-                height: '60px', 
-                backgroundColor: '#f0f0f0', 
-                borderRadius: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative'
-              }}>
-                <Text style={{ fontSize: '10px', color: '#666', textAlign: 'center' }}>98723...98348.jpg</Text>
-              </div>
-              <div style={{ 
-                width: '100%', 
-                height: '60px', 
-                backgroundColor: '#f0f0f0', 
-                borderRadius: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative'
-              }}>
-                <Text style={{ fontSize: '10px', color: '#666', textAlign: 'center' }}>98723...98348.jpg</Text>
-              </div>
-              
-              {/* Document icons */}
-              <div style={{ 
-                width: '100%', 
-                height: '60px', 
-                backgroundColor: '#ff4d4f', 
-                borderRadius: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>98723...98348.pdf</Text>
-              </div>
-              <div style={{ 
-                width: '100%', 
-                height: '60px', 
-                backgroundColor: '#52c41a', 
-                borderRadius: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>98723...98348.xlsx</Text>
-              </div>
-              <div style={{ 
-                width: '100%', 
-                height: '60px', 
-                backgroundColor: '#1890ff', 
-                borderRadius: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>9872...98348.docx</Text>
-              </div>
-              
-              {/* +3 more indicator */}
-              <div style={{ 
-                width: '100%', 
-                height: '60px', 
-                backgroundColor: '#fce4ec', 
-                borderRadius: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <Text style={{ fontSize: '12px', color: '#262626', fontWeight: 'bold' }}>+3</Text>
-              </div>
-            </div>
+          {/* Compact Action Buttons */}
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0', borderTop: '1px solid #f0f0f0' }}>
+            {!isEditing ? (
+              <>
+                <Button
+                  size="small"
+                  style={{ height: 32, fontSize: '12px' }}
+                  onClick={() => setIsInfoModalVisible(false)}
+                >
+                  Close
+                </Button>
+                <Button
+                  type="primary"
+                  size="small"
+                  style={{ 
+                    height: 32, 
+                    fontSize: '12px',
+                    background: '#E23151',
+                    borderColor: '#E23151',
+                    color: '#fff'
+                  }}
+                  onClick={handleEditDetails}
+                >
+                  Edit Details
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  size="small"
+                  style={{ height: 32, fontSize: '12px' }}
+                  onClick={handleCancelEdit}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="primary"
+                  size="small"
+                  style={{ 
+                    height: 32, 
+                    fontSize: '12px',
+                    background: '#52c41a',
+                    borderColor: '#52c41a',
+                    color: '#fff'
+                  }}
+                  onClick={handleSaveDetails}
+                >
+                  Save Changes
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </Modal>
@@ -806,28 +1521,31 @@ const ProjectDetail: React.FC = () => {
 
           {/* LBE History */}
           <div style={{ marginBottom: '12px' }}>
-            <Text strong style={{ fontSize: '13px', marginBottom: '6px', display: 'block' }}>
+            <Text strong style={{ fontSize: '13px', marginBottom: '8px', display: 'block' }}>
               LBE History
             </Text>
-            <div style={{ maxHeight: '100px', overflowY: 'auto' }}>
-              {project.lbeHistory.slice(0, -1).map((history, index) => (
-                <div key={index} style={{ 
-                  padding: '4px 0',
-                  marginBottom: '2px'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Text strong style={{ fontSize: '12px' }}>
-                      LBE {history.version}
-                    </Text>
-                    <Text style={{ fontSize: '11px', color: '#666' }}>
-                      {history.date}
-                    </Text>
-                    <Text type="secondary" style={{ fontSize: '10px' }}>
-                      Changed by {history.changedBy} on {history.changedAt}
-                    </Text>
-                  </div>
-                </div>
-              ))}
+            <div style={{ maxHeight: '120px', overflowY: 'auto' }}>
+              <Timeline
+                style={{ margin: 0 }}
+                items={project.lbeHistory.slice(0, -1).map((history, index) => ({
+                  color: index === 0 ? '#1890ff' : '#d9d9d9',
+                  children: (
+                    <div style={{ padding: '4px 0' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+                        <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                          LBE {history.version}
+                        </Text>
+                        <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                          {dayjs(history.date).format('DD MMM YYYY')}
+                        </Text>
+                      </div>
+                      <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                        Changed by {history.changedBy} on {dayjs(history.changedAt).format('DD MMM YYYY')}
+                      </Text>
+                    </div>
+                  )
+                }))}
+              />
             </div>
           </div>
 
@@ -1057,6 +1775,14 @@ const ProjectDetail: React.FC = () => {
           </div>
         </div>
       </Modal>
+
+      {/* Attachment Modal */}
+      <AttachmentModal
+        visible={isAttachmentModalVisible}
+        onClose={() => setIsAttachmentModalVisible(false)}
+        attachments={projectAttachments}
+        taskName={project.name}
+      />
 
       {/* Enhanced Activity Modal */}
       <ActivityModal

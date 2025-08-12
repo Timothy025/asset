@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Typography, Tag, Space, Modal, Tooltip, Badge, Input, Select, Button } from 'antd';
-import { CalendarOutlined, SearchOutlined } from '@ant-design/icons';
+import { Calendar, Typography, Tag, Space, Modal, Tooltip, Badge, Button } from 'antd';
+import { CalendarOutlined } from '@ant-design/icons';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { Task, ProjectStage } from '../ProjectDetail';
@@ -26,12 +26,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 }) => {
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [searchText, setSearchText] = useState('');
-  const [stageFilter, setStageFilter] = useState<ProjectStage | 'all'>('all');
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [dueDateFilter, setDueDateFilter] = useState<string>('all');
+
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
@@ -63,41 +58,12 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     });
   };
 
-  // Filter tasks based on all filters
-  const filteredTasks = useMemo(() => {
-    return tasks.filter(task => {
-      const matchesSearch = task.title.toLowerCase().includes(searchText.toLowerCase()) ||
-                           task.description?.toLowerCase().includes(searchText.toLowerCase()) ||
-                           task.assignee?.toLowerCase().includes(searchText.toLowerCase());
-      
-      const matchesStage = stageFilter === 'all' || task.stage === stageFilter;
-      const matchesAssignee = assigneeFilter === 'all' || task.assignee === assigneeFilter;
-      const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
-      const matchesStatus = statusFilter === 'all' || task.completed === (statusFilter === 'completed');
-      const matchesDueDate = dueDateFilter === 'all' || 
-        (dueDateFilter === 'overdue' && new Date(task.dueDate) < new Date()) ||
-        (dueDateFilter === 'due-soon' && new Date(task.dueDate) <= new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) && new Date(task.dueDate) >= new Date()) ||
-        (dueDateFilter === 'due-later' && new Date(task.dueDate) > new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
-      
-      return matchesSearch && matchesStage && matchesAssignee && matchesPriority && matchesStatus && matchesDueDate;
-    });
-  }, [tasks, searchText, stageFilter, assigneeFilter, priorityFilter, statusFilter, dueDateFilter]);
-
-  const clearAllFilters = () => {
-    setSearchText('');
-    setStageFilter('all');
-    setAssigneeFilter('all');
-    setPriorityFilter('all');
-    setStatusFilter('all');
-    setDueDateFilter('all');
-  };
-
   // Get unique assignees for filter
   const assignees = Array.from(new Set(tasks.map(task => task.assignee).filter(Boolean)));
 
   // Group tasks by date
   const tasksByDate = useMemo(() => {
-    return filteredTasks.reduce((acc, task) => {
+    return tasks.reduce((acc, task) => {
       const dateKey = dayjs(task.dueDate).format('YYYY-MM-DD');
       if (!acc[dateKey]) {
         acc[dateKey] = [];
@@ -105,7 +71,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
       acc[dateKey].push(task);
       return acc;
     }, {} as Record<string, Task[]>);
-  }, [filteredTasks]);
+  }, [tasks]);
 
   const getTasksForDate = (date: Dayjs) => {
     const dateKey = date.format('YYYY-MM-DD');
@@ -234,136 +200,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   return (
     <>
-      {/* Header with Search and Filters */}
-      <div style={{ 
-        marginBottom: '16px', 
-        display: 'flex', 
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        gap: '6px',
-        flexWrap: 'wrap'
-      }}>
-        <Input.Search
-          placeholder="Search tasks..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          style={{ 
-            width: '200px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          prefix={<SearchOutlined />}
-          bordered={false}
-        />
-        <Select
-          value={stageFilter}
-          onChange={setStageFilter}
-          options={[
-            { value: 'all', label: 'All Stages' },
-            ...Object.entries(stageLabels).map(([stage, label]) => ({
-              value: stage,
-              label: label
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Stage"
-          bordered={false}
-        />
-        <Select
-          value={assigneeFilter}
-          onChange={setAssigneeFilter}
-          options={[
-            { value: 'all', label: 'All Assignees' },
-            ...assignees.map(assignee => ({
-              value: assignee,
-              label: assignee
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Assignee"
-          bordered={false}
-        />
-        <Select
-          value={priorityFilter}
-          onChange={setPriorityFilter}
-          options={[
-            { value: 'all', label: 'All Priorities' },
-            { value: 'low', label: 'Low' },
-            { value: 'medium', label: 'Medium' },
-            { value: 'high', label: 'High' },
-            { value: 'urgent', label: 'Urgent' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Priority"
-          bordered={false}
-        />
-        <Select
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={[
-            { value: 'all', label: 'All Status' },
-            { value: 'completed', label: 'Completed' },
-            { value: 'pending', label: 'Pending' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Status"
-          bordered={false}
-        />
-        <Select
-          value={dueDateFilter}
-          onChange={setDueDateFilter}
-          options={[
-            { value: 'all', label: 'All Dates' },
-            { value: 'overdue', label: 'Overdue' },
-            { value: 'due-soon', label: 'Due Soon' },
-            { value: 'due-later', label: 'Due Later' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Due Date"
-          bordered={false}
-        />
-        <Button
-          size="small"
-          onClick={clearAllFilters}
-          style={{
-            backgroundColor: '#f5f5f5',
-            border: '1px solid #f0f0f0',
-            borderRadius: '6px',
-            color: '#666',
-            fontSize: '12px',
-            padding: '4px 8px',
-            height: '32px'
-          }}
-        >
-          Clear All
-        </Button>
-      </div>
+
 
       <div style={{ marginBottom: '24px' }}>
         <Title level={4} style={{ margin: '0 0 16px 0' }}>Project Calendar</Title>

@@ -203,17 +203,20 @@ function OcppAlertsPage() {
   return (
     <div className="alerts-page">
       <div className="page-header">
-        <Breadcrumb items={[
-          { title: <Button 
-              type="text" 
-              icon={<ArrowLeftOutlined />} 
-              onClick={() => navigate(-1)}
-              style={{ padding: 0, height: 'auto' }}
-            /> },
-          { title: <HomeOutlined /> },
-          { title: 'Alerts', href: '/alerts' },
-          { title: 'OCPP Alerts' }
-        ]} />
+        <Breadcrumb 
+          items={[
+            { title: <Button 
+                type="text" 
+                icon={<ArrowLeftOutlined />} 
+                onClick={() => navigate(-1)}
+                style={{ padding: 0, height: 'auto' }}
+              /> },
+            { title: <HomeOutlined /> },
+            { title: 'Alerts', href: '/alerts' },
+            { title: 'OCPP Alerts' }
+          ]}
+          style={{ color: '#666666' }}
+        />
         <h1>OCPP Alerts</h1>
       </div>
       <div className="page-content">

@@ -34,7 +34,7 @@ function NotificationButton({
         <Badge 
           count={notificationCount} 
           size="small" 
-          offset={[8, -8]}
+          offset={[-4, 4]}
           style={{ 
             '--antd-wave-shadow-color': '#ff4d4f'
           } as React.CSSProperties}
@@ -45,7 +45,11 @@ function NotificationButton({
             size={size}
             onClick={handleOpenModal}
             className={className}
-            style={style}
+            style={{
+              ...style,
+              position: 'relative',
+              paddingRight: notificationCount > 0 ? '24px' : undefined
+            }}
           />
         </Badge>
       </Tooltip>

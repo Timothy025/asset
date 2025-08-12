@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Modal, List, Avatar, Typography, Space, Tag, Button, Divider, Tabs } from 'antd'
+import { Modal, List, Avatar, Typography, Space, Tag, Button, Divider, Tabs, Input, Dropdown, Checkbox, Progress } from 'antd'
 import { 
   UserOutlined, 
   ClockCircleOutlined, 
@@ -10,11 +10,38 @@ import {
   CheckSquareOutlined,
   CommentOutlined,
   EditOutlined,
-  FileTextOutlined
+  FileTextOutlined,
+  DownOutlined,
+  SendOutlined,
+  CheckCircleTwoTone,
+  CloseCircleTwoTone,
+  CalendarOutlined,
+  PaperClipOutlined,
+  EllipsisOutlined
 } from '@ant-design/icons'
 
 const { Text, Title } = Typography
 const { TabPane } = Tabs
+const { TextArea } = Input
+
+interface Task {
+  id: string
+  title: string
+  description?: string
+  stage: string
+  completed: boolean
+  dueDate: string
+  assignee?: string
+  priority: 'low' | 'medium' | 'high' | 'urgent'
+  tags?: string[]
+  estimatedHours?: number
+  actualHours?: number
+  workgroup?: string
+  createdAt: string
+  updatedAt: string
+  rebaselinedStartDate?: string
+  rebaselinedEndDate?: string
+}
 
 interface Activity {
   id: string
@@ -28,6 +55,13 @@ interface Activity {
   taskName?: string
   stage?: string
   approvalType?: 'task' | 'work' | 'baseline'
+  attachments?: Array<{
+    id: string
+    name: string
+    type: 'image' | 'document'
+    url: string
+    thumbnail?: string
+  }>
 }
 
 interface ActivityModalProps {
@@ -35,106 +69,671 @@ interface ActivityModalProps {
   onClose: () => void
   activities?: Activity[]
   notificationCount?: number
+  tasks?: Task[]
+  onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void
+  onTaskMove?: (taskId: string, newStage: string) => void
 }
 
 const ActivityModal: React.FC<ActivityModalProps> = ({
   visible,
   onClose,
   activities = [],
-  notificationCount
+  notificationCount,
+  tasks = [],
+  onTaskUpdate,
+  onTaskMove
 }) => {
   const [activeTab, setActiveTab] = useState('all')
+  const [commentText, setCommentText] = useState('')
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
+  const [editingCommentText, setEditingCommentText] = useState('')
 
-  // Mock data for different activity types
+  // Mock data for different activity types using our project context
   const mockActivities: Activity[] = [
     {
       id: '1',
-      type: 'task',
-      title: 'Task Completed',
-      description: 'Completed the installation planning phase',
-      user: 'John Smith',
+      type: 'status',
+      title: 'Status Changed',
+      description: 'Moved from "In Progress" to "Under Review"',
+      user: 'Sarah Johnson',
       timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-      status: 'Completed',
-      taskName: 'Installation Planning',
-      stage: 'Installation Planning'
+      status: 'Under Review',
+      taskName: 'Site Survey and Analysis',
+      stage: 'Installation Planning',
+      attachments: [
+        {
+          id: 'att1',
+          name: 'status_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att2',
+          name: 'progress_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_1.jpg'
+        },
+        {
+          id: 'att50',
+          name: 'completion_checklist.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att51',
+          name: 'final_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_2.jpg'
+        }
+      ]
     },
     {
       id: '2',
       type: 'comment',
       title: 'Comment Added',
-      description: 'Need to review the permit requirements before proceeding',
-      user: 'Sarah Johnson',
+      description: 'Need to review the permit requirements before proceeding with the installation. The environmental assessment shows some concerns that need to be addressed.',
+      user: 'Mike Chen',
       timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-      taskName: 'Permit Application',
-      stage: 'Permitting'
+      taskName: 'Environmental Impact Assessment',
+      stage: 'Permitting',
+      attachments: [
+        {
+          id: 'att3',
+          name: 'environmental_assessment.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att4',
+          name: 'site_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_2.jpg'
+        },
+        {
+          id: 'att5',
+          name: 'permit_requirements.docx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att52',
+          name: 'environmental_impact_study.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att53',
+          name: 'site_analysis_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_3.webp'
+        }
+      ]
     },
     {
       id: '3',
       type: 'timeline',
       title: 'Baseline Updated',
-      description: 'Project timeline extended by 2 weeks due to weather delays',
-      user: 'Mike Wilson',
+      description: 'Project timeline extended by 2 weeks due to weather delays and permit processing time',
+      user: 'David Kim',
       timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
       status: 'Updated',
       taskName: 'Project Timeline',
-      stage: 'Executive Project'
+      stage: 'Executive Project',
+      attachments: [
+        {
+          id: 'att6',
+          name: 'updated_timeline.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att7',
+          name: 'weather_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att8',
+          name: 'timeline_chart.png',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_3.webp'
+        },
+        {
+          id: 'att54',
+          name: 'delay_analysis.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att55',
+          name: 'updated_gantt_chart.png',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_4.webp'
+        }
+      ]
     },
     {
       id: '4',
       type: 'approval',
       title: 'Work Approved',
-      description: 'Installation plan approved by project manager',
-      user: 'Lisa Brown',
+      description: 'Installation plan approved by project manager after technical review. All technical specifications meet requirements and safety standards have been verified.',
+      user: 'Emily Davis',
       timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
       approvalType: 'work',
       taskName: 'Installation Plan',
-      stage: 'Installation Planning'
+      stage: 'Installation Planning',
+      attachments: [
+        {
+          id: 'att9',
+          name: 'installation_plan.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att10',
+          name: 'technical_review.docx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att11',
+          name: 'approval_signature.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_4.webp'
+        },
+        {
+          id: 'att56',
+          name: 'safety_compliance_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att57',
+          name: 'approval_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_1.jpg'
+        }
+      ]
     },
     {
       id: '5',
-      type: 'status',
-      title: 'Status Changed',
-      description: 'Moved from "In Progress" to "Under Review"',
-      user: 'David Lee',
+      type: 'assignment',
+      title: 'Task Assigned',
+      description: 'Assigned electrical installation to Contractor Team A',
+      user: 'Alex Rodriguez',
       timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
-      status: 'Under Review',
-      taskName: 'Site Survey',
-      stage: 'Permitting'
+      taskName: 'Site 1-10 Installation',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att12',
+          name: 'assignment_contract.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att13',
+          name: 'team_roster.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att14',
+          name: 'site_map.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_1.jpg'
+        },
+        {
+          id: 'att58',
+          name: 'work_schedule.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att59',
+          name: 'team_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_2.jpg'
+        }
+      ]
     },
     {
       id: '6',
-      type: 'assignment',
-      title: 'Task Assigned',
-      description: 'Assigned electrical installation to Tom Anderson',
-      user: 'Project Manager',
-      timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
-      taskName: 'Electrical Installation',
-      stage: 'In Installation'
+      type: 'comment',
+      title: 'Comment Added',
+      description: 'Equipment delivery confirmed for next week. All components have been verified and are ready for installation.',
+      user: 'Contractor Team B',
+      timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      taskName: 'Site 11-20 Installation',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att15',
+          name: 'equipment_inventory.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att16',
+          name: 'delivery_schedule.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att17',
+          name: 'equipment_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_1.jpg'
+        },
+        {
+          id: 'att18',
+          name: 'installation_diagram.png',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_2.jpg'
+        }
+      ]
     },
     {
       id: '7',
-      type: 'comment',
-      title: 'Comment Added',
-      description: 'Equipment delivery confirmed for next week',
-      user: 'Tom Anderson',
-      timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-      taskName: 'Equipment Setup',
-      stage: 'In Installation'
+      type: 'task',
+      title: 'Task Completed',
+      description: 'Successfully completed the building permits application process',
+      user: 'Emily Davis',
+      timestamp: new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString(),
+      status: 'Completed',
+      taskName: 'Building Permits Application',
+      stage: 'Permitting',
+      attachments: [
+        {
+          id: 'att19',
+          name: 'building_permits.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att20',
+          name: 'completion_certificate.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_3.webp'
+        },
+        {
+          id: 'att21',
+          name: 'final_documents.zip',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
     },
     {
       id: '8',
-      type: 'approval',
-      title: 'Task Approved',
-      description: 'Site preparation work approved',
-      user: 'Lisa Brown',
-      timestamp: new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString(),
-      approvalType: 'task',
+      type: 'comment',
+      title: 'Comment Added',
+      description: 'Site preparation work approved after safety inspection. Here are the final inspection photos and safety certificates.',
+      user: 'David Kim',
+      timestamp: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
       taskName: 'Site Preparation',
-      stage: 'Installation Planning'
+      stage: 'Installation Planning',
+      attachments: [
+        {
+          id: 'att22',
+          name: 'safety_certificate.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att23',
+          name: 'inspection_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_4.webp'
+        },
+        {
+          id: 'att24',
+          name: 'site_layout.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '9',
+      type: 'approval',
+      title: 'Work Rejected',
+      description: 'Site preparation work rejected due to incomplete safety documentation. Additional safety inspections required before approval.',
+      user: 'Safety Inspector',
+      timestamp: new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Site Preparation',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att25',
+          name: 'rejection_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att26',
+          name: 'safety_issues_list.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '10',
+      type: 'approval',
+      title: 'Task Approval Required',
+      description: 'Network configuration completed. All connectivity tests passed. Ready for final approval to move to operational stage.',
+      user: 'IT Team',
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'task',
+      taskName: 'Network Configuration',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att27',
+          name: 'network_test_results.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att28',
+          name: 'configuration_files.zip',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att29',
+          name: 'network_diagram.png',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_1.jpg'
+        }
+      ]
+    },
+    {
+      id: '11',
+      type: 'comment',
+      title: 'Comment Added',
+      description: 'Safety inspection completed for all charging stations. All safety protocols have been followed and documented. Ready for final review.',
+      user: 'Safety Inspector',
+      timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+      taskName: 'Safety Inspection',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att30',
+          name: 'safety_inspection_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att31',
+          name: 'safety_checklist.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att32',
+          name: 'inspection_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_2.jpg'
+        },
+        {
+          id: 'att33',
+          name: 'safety_video.mp4',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '12',
+      type: 'comment',
+      title: 'Comment Added',
+      description: 'Electrical testing completed successfully. All circuits are functioning properly and meet safety standards. Test results and photos attached.',
+      user: 'Electrical Engineer',
+      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+      taskName: 'Electrical Testing',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att34',
+          name: 'electrical_test_results.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att35',
+          name: 'circuit_diagrams.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att36',
+          name: 'electrical_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_3.webp'
+        },
+        {
+          id: 'att37',
+          name: 'voltage_readings.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '13',
+      type: 'comment',
+      title: 'Comment Added',
+      description: 'Software configuration completed for all charging stations. All systems are communicating properly and ready for integration testing.',
+      user: 'Software Engineer',
+      timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+      taskName: 'Software Configuration',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att38',
+          name: 'software_config.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att39',
+          name: 'system_logs.txt',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att40',
+          name: 'software_screenshot.png',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_4.webp'
+        },
+        {
+          id: 'att41',
+          name: 'api_documentation.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '14',
+      type: 'comment',
+      title: 'Comment Added',
+      description: 'Quality assurance testing completed. All charging stations meet quality standards and are ready for final approval.',
+      user: 'QA Engineer',
+      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+      taskName: 'Quality Assurance',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att42',
+          name: 'qa_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att43',
+          name: 'test_results.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att44',
+          name: 'qa_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_1.jpg'
+        },
+        {
+          id: 'att45',
+          name: 'quality_metrics.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '15',
+      type: 'comment',
+      title: 'Comment Added',
+      description: 'Customer training materials prepared and ready for review. All documentation and videos are complete.',
+      user: 'Training Coordinator',
+      timestamp: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
+      taskName: 'Customer Training',
+      stage: 'Installation Planning',
+      attachments: [
+        {
+          id: 'att46',
+          name: 'training_manual.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att47',
+          name: 'training_video.mp4',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att48',
+          name: 'training_slides.pptx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att49',
+          name: 'training_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_2.jpg'
+        }
+      ]
     }
   ]
 
   const allActivities = activities.length > 0 ? activities : mockActivities
+
+  // Mock tasks for approvals (tasks in "Under Review" stage)
+  const mockUnderReviewTasks: Task[] = [
+    {
+      id: 'task-1',
+      title: 'Site 31-40 Installation',
+      description: 'Installation of charging stations at sites 31-40. All equipment has been installed and tested. Ready for final approval before moving to operational stage.',
+      stage: 'in-installation',
+      completed: false,
+      dueDate: '2024-12-14',
+      assignee: 'Contractor Team B',
+      priority: 'high',
+      createdAt: '2024-11-30',
+      updatedAt: '2024-12-01'
+    },
+    {
+      id: 'task-2',
+      title: 'Electrical Safety Inspection',
+      description: 'Final electrical safety inspection for all installed equipment. All safety protocols have been followed and documented. Inspection report attached.',
+      stage: 'in-installation',
+      completed: false,
+      dueDate: '2024-12-20',
+      assignee: 'Safety Inspector',
+      priority: 'urgent',
+      createdAt: '2024-12-01',
+      updatedAt: '2024-12-02'
+    },
+    {
+      id: 'task-3',
+      title: 'Network Configuration',
+      description: 'Configure network settings for all charging stations. Network connectivity tests completed successfully. Configuration files and test results attached.',
+      stage: 'in-installation',
+      completed: false,
+      dueDate: '2024-12-15',
+      assignee: 'IT Team',
+      priority: 'medium',
+      createdAt: '2024-12-02',
+      updatedAt: '2024-12-03'
+    }
+  ]
+
+  const underReviewTasks = tasks.filter(task => task.stage === 'in-installation') || mockUnderReviewTasks
 
   const getActivityIcon = (type: Activity['type']) => {
     switch (type) {
@@ -181,33 +780,57 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const getActivityTypeLabel = (type: Activity['type']) => {
     switch (type) {
       case 'task':
-        return 'Task'
+        return 'TASK'
       case 'comment':
-        return 'Comment'
+        return 'COMMENTS'
       case 'status':
-        return 'Status'
+        return 'HISTORY'
       case 'assignment':
-        return 'Assignment'
+        return 'ASSIGNMENT'
       case 'timeline':
-        return 'Timeline'
+        return 'HISTORY'
       case 'approval':
-        return 'Approval'
+        return 'APPROVAL'
       case 'baseline':
-        return 'Baseline'
+        return 'HISTORY'
       default:
-        return 'Activity'
+        return 'ACTIVITY'
     }
   }
 
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp)
-    const now = new Date()
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
+    return date.toLocaleDateString('en-US', { 
+      month: 'long', 
+      day: 'numeric', 
+      year: 'numeric' 
+    }) + ' at ' + date.toLocaleTimeString('en-US', { 
+      hour: 'numeric', 
+      minute: '2-digit',
+      hour12: true 
+    })
+  }
+
+  const formatDateRange = (startDate: string, endDate?: string) => {
+    const start = new Date(startDate)
+    const startDay = start.getDate()
+    const startMonth = start.toLocaleDateString('en-US', { month: 'short' })
+    const startYear = start.getFullYear().toString().slice(-2)
     
-    if (diffInMinutes < 1) return 'Just now'
-    if (diffInMinutes < 60) return `${diffInMinutes}m ago`
-    if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h ago`
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    if (!endDate) {
+      return `${startDay} ${startMonth} '${startYear}`
+    }
+    
+    const end = new Date(endDate)
+    const endDay = end.getDate()
+    const endMonth = end.toLocaleDateString('en-US', { month: 'short' })
+    const endYear = end.getFullYear().toString().slice(-2)
+    
+    return `${startDay} ${startMonth} '${startYear} - ${endDay} ${endMonth} '${endYear}`
+  }
+
+  const getInitials = (name: string) => {
+    return name.split(' ').map(n => n[0]).join('').toUpperCase()
   }
 
   const filterActivitiesByType = (type: string) => {
@@ -218,331 +841,583 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     return allActivities
   }
 
+  const quickActions = [
+    { emoji: '🎉', text: 'Looks good!' },
+    { emoji: '👋', text: 'Need help?' },
+    { emoji: '⛔', text: 'This is blocked...' },
+    { emoji: '🔍', text: 'Can you clarify...?' }
+  ]
+
+  const handleQuickAction = (text: string) => {
+    setCommentText(text)
+  }
+
+  const handleSendComment = () => {
+    if (commentText.trim()) {
+      // Here you would typically send the comment to your backend
+      console.log('Sending comment:', commentText)
+      setCommentText('')
+    }
+  }
+
+  const handleEditComment = (activityId: string, currentText: string) => {
+    setEditingCommentId(activityId)
+    setEditingCommentText(currentText)
+  }
+
+  const handleSaveEdit = (activityId: string) => {
+    if (editingCommentText.trim()) {
+      // Here you would typically update the comment in your backend
+      console.log('Updating comment:', activityId, editingCommentText)
+      setEditingCommentId(null)
+      setEditingCommentText('')
+    }
+  }
+
+  const handleCancelEdit = () => {
+    setEditingCommentId(null)
+    setEditingCommentText('')
+  }
+
+  const handleDeleteComment = (activityId: string) => {
+    // Here you would typically delete the comment from your backend
+    console.log('Deleting comment:', activityId)
+  }
+
+  const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
+    if (action === 'approve') {
+      console.log('Approving task:', taskId)
+      if (onTaskUpdate) {
+        onTaskUpdate(taskId, { completed: true })
+      }
+      if (onTaskMove) {
+        onTaskMove(taskId, 'operational')
+      }
+    } else {
+      console.log('Rejecting task:', taskId)
+      if (onTaskUpdate) {
+        onTaskUpdate(taskId, { completed: false })
+      }
+      if (onTaskMove) {
+        onTaskMove(taskId, 'installation-planning')
+      }
+    }
+  }
+
+  const renderTaskCard = (task: Task) => {
+    return (
+      <div
+        key={task.id}
+        style={{
+          backgroundColor: '#F6F6F6',
+          borderRadius: 8,
+          padding: 12,
+          marginBottom: 8,
+          border: '1px solid #e1e5e9'
+        }}
+      >
+        {/* Top Row: Title and Status */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+          <Text strong style={{ 
+            fontSize: 12,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            display: 'block',
+            width: '100%',
+            color: '#172b4d'
+          }}>
+            {task.title}
+          </Text>
+        </div>
+
+        {/* Middle Row: Assignee and Dates */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+          <Text type="secondary" style={{ fontSize: 10, color: '#6b778c' }}>
+            {task.assignee || 'Unassigned'}
+          </Text>
+          <Text type="secondary" style={{ fontSize: 10, color: '#6b778c' }}>
+            {task.dueDate ? (() => {
+              const startDate = new Date(task.dueDate)
+              const endDate = new Date(startDate)
+              endDate.setDate(startDate.getDate() + 14)
+              return formatDateRange(task.dueDate, endDate.toISOString().split('T')[0])
+            })() : 'Unscheduled'}
+          </Text>
+        </div>
+
+        {/* Bottom Row: Progress */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 8 }}>
+          <Text style={{ fontSize: 10, color: '#1990FF', flexShrink: 0 }}>2/5</Text>
+          <Progress
+            percent={(2 / 5) * 100}
+            showInfo={false}
+            strokeColor="#1990FF"
+            trailColor="#DEDEDE"
+            strokeWidth={6}
+            style={{ flex: 1, minWidth: 0 }}
+          />
+        </div>
+
+        {/* Status Tag */}
+        <div style={{ marginBottom: 8 }}>
+          <Tag 
+            style={{ 
+              fontSize: 10,
+              backgroundColor: '#FAF1CE',
+              color: '#866B00',
+              border: 'none',
+              fontWeight: 500
+            }}
+          >
+            UNDER REVIEW
+          </Tag>
+        </div>
+
+        {/* Approval Actions */}
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: '8px'
+        }}>
+          <Button
+            type="primary"
+            size="small"
+            icon={<CheckCircleTwoTone twoToneColor="#48B72F" />}
+            onClick={() => handleApproval(task.id, 'approve')}
+            style={{
+              backgroundColor: '#48B72F',
+              borderColor: '#48B72F',
+              fontSize: 10,
+              height: '24px',
+              padding: '0 8px'
+            }}
+          >
+            Approve
+          </Button>
+          <Button
+            size="small"
+            icon={<CloseCircleTwoTone twoToneColor="#EB2139" />}
+            onClick={() => handleApproval(task.id, 'reject')}
+            style={{
+              backgroundColor: 'transparent',
+              borderColor: '#EB2139',
+              color: '#EB2139',
+              fontSize: 10,
+              height: '24px',
+              padding: '0 8px'
+            }}
+          >
+            Reject
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   const renderActivityItem = (activity: Activity) => (
     <div
       key={activity.id}
       style={{
-        padding: '12px',
-        backgroundColor: '#fafafa',
-        borderRadius: '6px',
-        border: '1px solid #f0f0f0',
-        position: 'relative'
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: '12px',
+        padding: '12px 0',
+        borderBottom: '1px solid #e1e5e9',
+        color: '#172b4d'
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-        <div style={{
-          width: '32px',
-          height: '32px',
-          borderRadius: '50%',
-          backgroundColor: getActivityColor(activity.type) + '20',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+      <Avatar 
+        size={32}
+        style={{ 
+          backgroundColor: '#27ae60',
+          color: '#ffffff',
           flexShrink: 0,
-          marginTop: '2px'
-        }}>
-          {getActivityIcon(activity.type)}
-        </div>
-        
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <Text strong style={{ fontSize: '13px', color: '#262626' }}>
-              {activity.title}
+          fontWeight: 600
+        }}
+      >
+        {getInitials(activity.user)}
+      </Avatar>
+      
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Text strong style={{ 
+              fontSize: '14px', 
+              color: '#172b4d',
+              textTransform: 'uppercase'
+            }}>
+              {activity.user}
             </Text>
-            <Tag 
-              color={getActivityColor(activity.type)}
-              style={{ 
-                fontSize: '10px', 
-                padding: '0 6px', 
-                height: '18px', 
-                lineHeight: '16px',
-                margin: 0
-              }}
-            >
-              {getActivityTypeLabel(activity.type)}
-            </Tag>
-            {activity.status && (
-              <Tag 
-                color="blue" 
-                style={{ 
-                  fontSize: '10px', 
-                  padding: '0 6px', 
-                  height: '18px', 
-                  lineHeight: '16px',
-                  margin: 0
-                }}
-              >
-                {activity.status}
-              </Tag>
-            )}
-            {activity.priority && (
-              <Tag 
-                color="red" 
-                style={{ 
-                  fontSize: '10px', 
-                  padding: '0 6px', 
-                  height: '18px', 
-                  lineHeight: '16px',
-                  margin: 0
-                }}
-              >
-                {activity.priority}
-              </Tag>
-            )}
+            <Text style={{ 
+              fontSize: '13px', 
+              color: '#6b778c',
+              textTransform: 'lowercase'
+            }}>
+              {activity.title.toLowerCase()}
+            </Text>
           </div>
           
+          {/* 3 Dots Menu for Comments */}
+          {activity.type === 'comment' && (
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: 'edit',
+                    label: 'Edit',
+                    icon: <EditOutlined />,
+                    onClick: () => handleEditComment(activity.id, activity.description)
+                  },
+                  {
+                    key: 'delete',
+                    label: 'Delete',
+                    icon: <CloseCircleTwoTone twoToneColor="#EB2139" />,
+                    onClick: () => handleDeleteComment(activity.id),
+                    danger: true
+                  }
+                ]
+              }}
+              trigger={['click']}
+              placement="bottomRight"
+            >
+              <Button
+                type="text"
+                size="small"
+                icon={<EllipsisOutlined />}
+                style={{
+                  width: '24px',
+                  height: '24px',
+                  padding: '0',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: '#6b778c',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              />
+            </Dropdown>
+          )}
+        </div>
+        
+        <Text style={{ 
+          fontSize: '12px', 
+          color: '#6b778c',
+          display: 'block',
+          marginBottom: '6px'
+        }}>
+          {formatTimestamp(activity.timestamp)}
+        </Text>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+          <Tag 
+            style={{ 
+              fontSize: '10px', 
+              padding: '2px 8px', 
+              height: '20px', 
+              lineHeight: '16px',
+              margin: 0,
+              backgroundColor: 'transparent',
+              border: '1px solid #e1e5e9',
+              color: '#6b778c',
+              borderRadius: '4px',
+              textTransform: 'uppercase',
+              fontWeight: 600
+            }}
+          >
+            {getActivityTypeLabel(activity.type)}
+          </Tag>
+        </div>
+        
+        {/* Show edit input if editing, otherwise show description */}
+        {editingCommentId === activity.id ? (
+          <div style={{ marginBottom: '6px' }}>
+            <TextArea
+              value={editingCommentText}
+              onChange={(e) => setEditingCommentText(e.target.value)}
+              autoSize={{ minRows: 2, maxRows: 4 }}
+              style={{
+                border: '1px solid #e1e5e9',
+                borderRadius: '6px',
+                fontSize: '13px',
+                resize: 'none',
+                backgroundColor: '#ffffff',
+                color: '#172b4d',
+                marginBottom: '8px'
+              }}
+            />
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <Button
+                type="primary"
+                size="small"
+                onClick={() => handleSaveEdit(activity.id)}
+                style={{
+                  fontSize: '12px',
+                  height: '28px',
+                  padding: '0 12px'
+                }}
+              >
+                Save
+              </Button>
+              <Button
+                size="small"
+                onClick={handleCancelEdit}
+                style={{
+                  fontSize: '12px',
+                  height: '28px',
+                  padding: '0 12px'
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        ) : (
           <Text style={{ 
-            fontSize: '12px', 
-            color: '#595959', 
+            fontSize: '13px', 
+            color: '#172b4d', 
             lineHeight: '1.4',
             display: 'block',
             marginBottom: '6px'
           }}>
             {activity.description}
           </Text>
-
-          {activity.taskName && (
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px', 
-              marginBottom: '6px',
-              padding: '4px 8px',
-              backgroundColor: '#f0f0f0',
-              borderRadius: '4px',
-              width: 'fit-content'
-            }}>
-              <FileTextOutlined style={{ fontSize: '10px', color: '#8c8c8c' }} />
-              <Text style={{ fontSize: '11px', color: '#595959' }}>
-                {activity.taskName}
-              </Text>
-              {activity.stage && (
-                <Text style={{ fontSize: '10px', color: '#8c8c8c' }}>
-                  • {activity.stage}
-                </Text>
-              )}
-            </div>
-          )}
-          
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Text style={{ 
-              fontSize: '11px', 
-              color: '#8c8c8c',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px'
-            }}>
-              <UserOutlined style={{ fontSize: '10px' }} />
-              {activity.user}
-            </Text>
-            <Text style={{ 
-              fontSize: '11px', 
-              color: '#bfbfbf',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px'
-            }}>
-              <ClockCircleOutlined style={{ fontSize: '10px' }} />
-              {formatTimestamp(activity.timestamp)}
-            </Text>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-
-  const renderTimelineItem = (activity: Activity, index: number, activities: Activity[]) => (
-    <div
-      key={activity.id}
-      style={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        gap: '16px',
-        position: 'relative',
-        paddingBottom: index < activities.length - 1 ? '20px' : '0'
-      }}
-    >
-      {/* Timeline line */}
-      <div style={{
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        width: '24px',
-        flexShrink: 0
-      }}>
-        {/* Timeline dot */}
-        <div style={{
-          width: '12px',
-          height: '12px',
-          borderRadius: '50%',
-          backgroundColor: getActivityColor(activity.type),
-          border: '2px solid white',
-          boxShadow: '0 0 0 2px #f0f0f0',
-          zIndex: 2,
-          position: 'relative'
-        }} />
-        
-        {/* Timeline line */}
-        {index < activities.length - 1 && (
-          <div style={{
-            width: '2px',
-            height: '100%',
-            backgroundColor: '#f0f0f0',
-            position: 'absolute',
-            top: '12px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 1
-          }} />
         )}
-      </div>
 
-      {/* Content */}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{
-          backgroundColor: 'white',
-          borderRadius: '6px',
-          border: '1px solid #f0f0f0',
-          padding: '12px',
-          marginBottom: '8px'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <Text strong style={{ fontSize: '13px', color: '#262626' }}>
-              {activity.title}
+        {activity.taskName && (
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '8px', 
+            marginBottom: '6px',
+            padding: '6px 10px',
+            backgroundColor: '#f4f5f7',
+            borderRadius: '4px',
+            width: 'fit-content'
+          }}>
+            <FileTextOutlined style={{ fontSize: '12px', color: '#6b778c' }} />
+            <Text style={{ fontSize: '12px', color: '#172b4d', fontWeight: 500 }}>
+              {activity.taskName}
             </Text>
-            <Tag 
-              color={getActivityColor(activity.type)}
-              style={{ 
-                fontSize: '10px', 
-                padding: '0 6px', 
-                height: '18px', 
-                lineHeight: '16px',
-                margin: 0
-              }}
-            >
-              {getActivityTypeLabel(activity.type)}
-            </Tag>
-            {activity.status && (
-              <Tag 
-                color="blue" 
-                style={{ 
-                  fontSize: '10px', 
-                  padding: '0 6px', 
-                  height: '18px', 
-                  lineHeight: '16px',
-                  margin: 0
-                }}
-              >
-                {activity.status}
-              </Tag>
+            {activity.stage && (
+              <Text style={{ fontSize: '11px', color: '#6b778c' }}>
+                • {activity.stage}
+              </Text>
             )}
           </div>
-          
-          <Text style={{ 
-            fontSize: '12px', 
-            color: '#595959', 
-            lineHeight: '1.4',
-            display: 'block',
-            marginBottom: '8px'
-          }}>
-            {activity.description}
-          </Text>
+        )}
 
-          {activity.taskName && (
+        {/* Attachments Section */}
+        {activity.attachments && activity.attachments.length > 0 && (
+          <div style={{ marginTop: '8px' }}>
             <div style={{ 
               display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px', 
-              marginBottom: '8px',
-              padding: '4px 8px',
-              backgroundColor: '#f8f9fa',
-              borderRadius: '4px',
-              width: 'fit-content'
+              flexWrap: 'wrap', 
+              gap: '8px',
+              marginBottom: '4px'
             }}>
-              <FileTextOutlined style={{ fontSize: '10px', color: '#8c8c8c' }} />
-              <Text style={{ fontSize: '11px', color: '#595959' }}>
-                {activity.taskName}
-              </Text>
-              {activity.stage && (
-                <Text style={{ fontSize: '10px', color: '#8c8c8c' }}>
-                  • {activity.stage}
-                </Text>
-              )}
+              {activity.attachments.map((attachment) => (
+                <div
+                  key={attachment.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '4px 8px',
+                    backgroundColor: '#f8f9fa',
+                    borderRadius: '4px',
+                    border: '1px solid #e1e5e9',
+                    cursor: 'pointer',
+                    fontSize: '11px',
+                    color: '#6b778c'
+                  }}
+                  onClick={() => {
+                    // TODO: Implement attachment download/preview
+                    console.log('Opening attachment:', attachment.name)
+                  }}
+                >
+                  {attachment.type === 'image' ? (
+                    <>
+                      <img
+                        src={attachment.thumbnail || attachment.url}
+                        alt={attachment.name}
+                        style={{
+                          width: '16px',
+                          height: '16px',
+                          borderRadius: '2px',
+                          objectFit: 'cover'
+                        }}
+                      />
+                      <span>{attachment.name}</span>
+                    </>
+                  ) : (
+                    <>
+                      <FileTextOutlined style={{ fontSize: '12px' }} />
+                      <span>{attachment.name}</span>
+                    </>
+                  )}
+                </div>
+              ))}
             </div>
-          )}
-          
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Text style={{ 
-              fontSize: '11px', 
-              color: '#8c8c8c',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px'
-            }}>
-              <UserOutlined style={{ fontSize: '10px' }} />
-              {activity.user}
-            </Text>
-            <Text style={{ 
-              fontSize: '11px', 
-              color: '#bfbfbf',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px'
-            }}>
-              <ClockCircleOutlined style={{ fontSize: '10px' }} />
-              {formatTimestamp(activity.timestamp)}
-            </Text>
+            
+            {/* Image Gallery for Image Attachments */}
+            {activity.attachments.some(att => att.type === 'image') && (
+              <div style={{ 
+                display: 'flex', 
+                gap: '8px', 
+                marginTop: '8px',
+                flexWrap: 'wrap'
+              }}>
+                {activity.attachments
+                  .filter(att => att.type === 'image')
+                  .map((attachment) => (
+                    <div
+                      key={attachment.id}
+                      style={{
+                        position: 'relative',
+                        cursor: 'pointer'
+                      }}
+                      onClick={() => {
+                        // TODO: Implement image preview modal
+                        console.log('Opening image:', attachment.name)
+                      }}
+                    >
+                      <img
+                        src={attachment.thumbnail || attachment.url}
+                        alt={attachment.name}
+                        style={{
+                          width: '80px',
+                          height: '60px',
+                          borderRadius: '6px',
+                          objectFit: 'cover',
+                          border: '1px solid #e1e5e9'
+                        }}
+                      />
+                      <div style={{
+                        position: 'absolute',
+                        bottom: '2px',
+                        left: '2px',
+                        right: '2px',
+                        background: 'rgba(0, 0, 0, 0.7)',
+                        color: 'white',
+                        fontSize: '9px',
+                        padding: '1px 4px',
+                        borderRadius: '2px',
+                        textAlign: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {attachment.name}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
-        </div>
+        )}
+
+        {/* Special rendering for approval activities */}
+        {activity.type === 'approval' && (
+          <div style={{ 
+            marginBottom: '8px',
+            padding: '8px 12px',
+            backgroundColor: activity.title.includes('Rejected') ? '#fff2f0' : 
+                           activity.title.includes('Approved') ? '#f6ffed' : '#f0f9ff',
+            borderRadius: '6px',
+            border: `1px solid ${activity.title.includes('Rejected') ? '#ffccc7' : 
+                                activity.title.includes('Approved') ? '#b7eb8f' : '#91d5ff'}`
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+              {activity.title.includes('Rejected') ? (
+                <CloseCircleTwoTone twoToneColor="#EB2139" style={{ fontSize: '14px' }} />
+              ) : activity.title.includes('Approved') ? (
+                <CheckCircleTwoTone twoToneColor="#48B72F" style={{ fontSize: '14px' }} />
+              ) : (
+                <CheckSquareOutlined style={{ fontSize: '14px', color: '#1890ff' }} />
+              )}
+              <Text strong style={{ 
+                fontSize: '12px', 
+                color: activity.title.includes('Rejected') ? '#EB2139' : 
+                       activity.title.includes('Approved') ? '#48B72F' : '#1890ff'
+              }}>
+                {activity.title}
+              </Text>
+            </div>
+            {activity.approvalType && (
+              <Text style={{ 
+                fontSize: '11px', 
+                color: '#6b778c',
+                textTransform: 'capitalize'
+              }}>
+                Type: {activity.approvalType}
+              </Text>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
 
   const renderTabContent = (type: string) => {
+    if (type === 'approvals') {
+      if (underReviewTasks.length === 0) {
+        return (
+          <div style={{ 
+            textAlign: 'center', 
+            padding: '30px 20px', 
+            color: '#6b778c',
+            backgroundColor: '#f4f5f7',
+            borderRadius: '6px',
+            margin: '6px 0'
+          }}>
+            <CheckSquareOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+            <div style={{ fontSize: '14px', color: '#6b778c' }}>
+              No tasks pending approval
+            </div>
+            <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+              Tasks in "Under Review" stage will appear here
+            </div>
+          </div>
+        )
+      }
+
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {underReviewTasks.map(renderTaskCard)}
+        </div>
+      )
+    }
+
     const filteredActivities = filterActivitiesByType(type)
     
     if (filteredActivities.length === 0) {
       return (
         <div style={{ 
           textAlign: 'center', 
-          padding: '40px 20px', 
-          color: '#8c8c8c',
-          backgroundColor: '#fafafa',
+          padding: '30px 20px', 
+          color: '#6b778c',
+          backgroundColor: '#f4f5f7',
           borderRadius: '6px',
-          margin: '8px 0'
+          margin: '6px 0'
         }}>
-          <BellOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#d9d9d9' }} />
-          <div style={{ fontSize: '14px', color: '#8c8c8c' }}>
+          <BellOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+          <div style={{ fontSize: '14px', color: '#6b778c' }}>
             No {type === 'all' ? 'activities' : type} found
           </div>
-          <div style={{ fontSize: '12px', color: '#bfbfbf', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
             {type === 'all' ? 'New activities will appear here' : 
              type === 'comments' ? 'Comments will appear here' :
              type === 'timeline' ? 'Timeline updates will appear here' :
-             'Approvals will appear here'}
+             'Approval requests will appear here'}
           </div>
-        </div>
-      )
-    }
-
-    // Use timeline layout for timeline tab, card layout for others
-    if (type === 'timeline') {
-      return (
-        <div style={{ 
-          display: 'flex', 
-          flexDirection: 'column',
-          padding: '0 8px'
-        }}>
-          {filteredActivities.map((activity, index) => 
-            renderTimelineItem(activity, index, filteredActivities)
-          )}
         </div>
       )
     }
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
         {filteredActivities.map(renderActivityItem)}
       </div>
     )
@@ -551,71 +1426,230 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   return (
     <Modal
       title={
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <BellOutlined style={{ color: '#E23151' }} />
-          <span>Activity Feed</span>
-          {notificationCount && notificationCount > 0 && (
-            <Tag color="#E23151" style={{ marginLeft: '8px', fontSize: '11px' }}>
-              {notificationCount} new
-            </Tag>
-          )}
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: '8px',
+          color: '#172b4d',
+          fontSize: '18px',
+          fontWeight: 600
+        }}>
+          <span>Activity</span>
         </div>
       }
       open={visible}
       onCancel={onClose}
       footer={null}
-      width={600}
+      width={700}
       destroyOnClose
       style={{ top: 20 }}
+      bodyStyle={{ 
+        padding: '0',
+        backgroundColor: '#ffffff',
+        borderRadius: '8px'
+      }}
     >
-      <Tabs
-        activeKey={activeTab}
-        onChange={setActiveTab}
-        size="small"
-        style={{ marginTop: '-8px' }}
-        tabBarStyle={{ 
-          marginBottom: '16px',
-          borderBottom: '1px solid #f0f0f0'
-        }}
-      >
-        <TabPane 
-          tab={
-            <span style={{ fontSize: '13px', fontWeight: 500 }}>
-              All ({allActivities.length})
-            </span>
-          } 
-          key="all"
-        />
-        <TabPane 
-          tab={
-            <span style={{ fontSize: '13px', fontWeight: 500 }}>
-              Comments ({filterActivitiesByType('comments').length})
-            </span>
-          } 
-          key="comments"
-        />
-        <TabPane 
-          tab={
-            <span style={{ fontSize: '13px', fontWeight: 500 }}>
-              Timeline ({filterActivitiesByType('timeline').length})
-            </span>
-          } 
-          key="timeline"
-        />
-        <TabPane 
-          tab={
-            <span style={{ fontSize: '13px', fontWeight: 500 }}>
-              Approvals ({filterActivitiesByType('approvals').length})
-            </span>
-          } 
-          key="approvals"
-        />
-      </Tabs>
+      {/* Tabs */}
+      <div style={{ 
+        backgroundColor: '#ffffff',
+        borderBottom: '1px solid #e1e5e9',
+        padding: '0 20px'
+      }}>
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'space-between',
+          borderBottom: '1px solid #e1e5e9'
+        }}>
+          <Tabs
+            activeKey={activeTab}
+            onChange={setActiveTab}
+            size="small"
+            style={{ margin: 0 }}
+            tabBarStyle={{ 
+              margin: 0,
+              borderBottom: 'none'
+            }}
+            tabBarGutter={32}
+          >
+            <TabPane 
+              tab={
+                <span style={{ 
+                  fontSize: '13px', 
+                  fontWeight: 500, 
+                  color: activeTab === 'all' ? '#172b4d' : '#6b778c'
+                }}>
+                  All ({allActivities.length})
+                </span>
+              } 
+              key="all"
+            />
+            <TabPane 
+              tab={
+                <span style={{ 
+                  fontSize: '13px', 
+                  fontWeight: 500, 
+                  color: activeTab === 'comments' ? '#172b4d' : '#6b778c'
+                }}>
+                  Comments ({filterActivitiesByType('comments').length})
+                </span>
+              } 
+              key="comments"
+            />
+            <TabPane 
+              tab={
+                <span style={{ 
+                  fontSize: '13px', 
+                  fontWeight: 500, 
+                  color: activeTab === 'timeline' ? '#172b4d' : '#6b778c'
+                }}>
+                  Activity ({filterActivitiesByType('timeline').length})
+                </span>
+              } 
+              key="timeline"
+            />
+            <TabPane 
+              tab={
+                <span style={{ 
+                  fontSize: '13px', 
+                  fontWeight: 500, 
+                  color: activeTab === 'approvals' ? '#172b4d' : '#6b778c'
+                }}>
+                  Approvals ({underReviewTasks.length})
+                </span>
+              } 
+              key="approvals"
+            />
+          </Tabs>
+          
+          <Dropdown
+            menu={{
+              items: [
+                { key: 'newest', label: 'Newest first' },
+                { key: 'oldest', label: 'Oldest first' }
+              ]
+            }}
+            trigger={['click']}
+          >
+            <Button 
+              type="text" 
+              size="small"
+              icon={<DownOutlined />}
+              style={{ color: '#6b778c' }}
+            >
+              Sort
+            </Button>
+          </Dropdown>
+        </div>
+      </div>
 
+      {/* Comment Input Section (for Comments and All tabs) */}
+      {(activeTab === 'comments' || activeTab === 'all') && (
+        <div style={{ 
+          backgroundColor: '#ffffff',
+          borderBottom: '1px solid #e1e5e9',
+          padding: '12px 20px'
+        }}>
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <Avatar 
+              size={32}
+              style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
+            >
+              TIM
+            </Avatar>
+            
+            <div style={{ flex: 1, position: 'relative' }}>
+              <TextArea
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                placeholder="Add a comment..."
+                autoSize={{ minRows: 3, maxRows: 6 }}
+                style={{
+                  border: '1px solid #e1e5e9',
+                  borderRadius: '6px',
+                  fontSize: '13px',
+                  resize: 'none',
+                  backgroundColor: '#ffffff',
+                  color: '#172b4d',
+                  paddingRight: '40px'
+                }}
+              />
+              
+              {/* Attachment Button */}
+              <Button
+                type="text"
+                size="small"
+                icon={<PaperClipOutlined />}
+                style={{
+                  position: 'absolute',
+                  top: '8px',
+                  right: '8px',
+                  width: '24px',
+                  height: '24px',
+                  padding: '0',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: '#6b778c',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+                onClick={() => {
+                  // TODO: Implement file attachment functionality
+                  console.log('Attachment button clicked')
+                }}
+              />
+              
+              {/* Quick Actions */}
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '8px', 
+                marginTop: '6px',
+                flexWrap: 'wrap'
+              }}>
+                {quickActions.map((action, index) => (
+                  <Button
+                    key={index}
+                    type="text"
+                    size="small"
+                    onClick={() => handleQuickAction(action.text)}
+                    style={{
+                      fontSize: '12px',
+                      color: '#6b778c',
+                      padding: '4px 8px',
+                      height: 'auto',
+                      border: '1px solid #e1e5e9',
+                      borderRadius: '4px'
+                    }}
+                  >
+                    <span style={{ marginRight: '4px' }}>{action.emoji}</span>
+                    {action.text}
+                  </Button>
+                ))}
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<DownOutlined />}
+                  style={{
+                    fontSize: '12px',
+                    color: '#6b778c',
+                    padding: '4px 8px',
+                    height: 'auto'
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Activities List */}
       <div style={{ 
         maxHeight: '60vh', 
         overflowY: 'auto',
-        padding: '0 4px'
+        padding: '12px 20px',
+        backgroundColor: '#ffffff'
       }}>
         {renderTabContent(activeTab)}
       </div>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Typography, Input, Select, Collapse } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { Typography, Collapse } from 'antd';
+
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 
 const { Text, Title } = Typography;
@@ -21,9 +21,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   stageLabels,
   getStageColor
 }) => {
-  const [searchText, setSearchText] = useState('');
-  const [stageFilter, setStageFilter] = useState<ProjectStage | 'all'>('all');
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
+
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -64,20 +62,6 @@ const GanttView: React.FC<GanttViewProps> = ({
     return 'completed';
   };
 
-  // Filter tasks based on filters
-  const filteredTasks = useMemo(() => {
-    return tasks.filter(task => {
-      const matchesSearch = task.title.toLowerCase().includes(searchText.toLowerCase()) ||
-                           task.description?.toLowerCase().includes(searchText.toLowerCase()) ||
-                           task.assignee?.toLowerCase().includes(searchText.toLowerCase());
-      
-      const matchesStage = stageFilter === 'all' || task.stage === stageFilter;
-      const matchesAssignee = assigneeFilter === 'all' || task.assignee === assigneeFilter;
-      
-      return matchesSearch && matchesStage && matchesAssignee;
-    });
-  }, [tasks, searchText, stageFilter, assigneeFilter]);
-
   // Get unique assignees for filter
   const assignees = Array.from(new Set(tasks.map(task => task.assignee).filter(Boolean)));
 
@@ -85,7 +69,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   const tasksByStage = useMemo(() => {
     const grouped = {} as Record<ProjectStage, Task[]>;
     
-    filteredTasks.forEach(task => {
+    tasks.forEach(task => {
       if (!grouped[task.stage]) {
         grouped[task.stage] = [];
       }
@@ -93,7 +77,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     });
     
     return grouped;
-  }, [filteredTasks]);
+  }, [tasks]);
 
   // Calculate stage progress
   const getStageProgress = (stage: ProjectStage) => {
@@ -275,58 +259,7 @@ const GanttView: React.FC<GanttViewProps> = ({
             <Text style={{ fontSize: '12px' }}>Rebaselined</Text>
           </div>
         </div>
-        <Input.Search
-          placeholder="Search tasks..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          style={{ 
-            width: '200px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          prefix={<SearchOutlined />}
-          bordered={false}
-        />
-        <Select
-          value={stageFilter}
-          onChange={setStageFilter}
-          options={[
-            { value: 'all', label: 'All Stages' },
-            { value: 'executive-project', label: 'Executive Project' },
-            { value: 'permitting', label: 'Permitting' },
-            { value: 'installation-planning', label: 'Installation Planning' },
-            { value: 'in-installation', label: 'In Installation' },
-            { value: 'operational', label: 'Operational' }
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Stage"
-          bordered={false}
-        />
-        <Select
-          value={assigneeFilter}
-          onChange={setAssigneeFilter}
-          options={[
-            { value: 'all', label: 'All Assignees' },
-            ...assignees.map(assignee => ({
-              value: assignee,
-              label: assignee
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Assignee"
-          bordered={false}
-        />
+
       </div>
 
       {/* Gantt Chart Container */}

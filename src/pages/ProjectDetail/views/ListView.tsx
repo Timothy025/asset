@@ -7,16 +7,14 @@ import {
   Typography, 
   Collapse,
   Button,
-  Input,
-  Select,
   message,
   Form,
   Modal,
-  Divider
+  Divider,
+  Input,
+  Select
 } from 'antd';
 import { 
-  SearchOutlined,
-  FilterOutlined,
   DownOutlined,
   SettingOutlined,
   ReloadOutlined,
@@ -29,9 +27,8 @@ import { mockWorklists, Worklist } from '../data/mockData';
 
 const { Text, Title } = Typography;
 const { Panel } = Collapse;
-const { Search } = Input;
-const { Option } = Select;
 const { TextArea } = Input;
+const { Option } = Select;
 
 type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
 
@@ -50,12 +47,7 @@ const ListView: React.FC<ListViewProps> = ({
   getPriorityColor,
   onTaskUpdate
 }) => {
-  const [searchText, setSearchText] = useState('');
-  const [stageFilter, setStageFilter] = useState<ProjectStage | 'all'>('all');
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [dueDateFilter, setDueDateFilter] = useState<string>('all');
+
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
@@ -120,26 +112,10 @@ const ListView: React.FC<ListViewProps> = ({
     onTaskUpdate(taskId, { completed: checked });
   };
 
-  // Filter tasks based on all filters
-  const filteredTasks = tasks.filter(task => {
-    const matchesSearch = task.title.toLowerCase().includes(searchText.toLowerCase()) ||
-                         task.description?.toLowerCase().includes(searchText.toLowerCase()) ||
-                         task.assignee?.toLowerCase().includes(searchText.toLowerCase());
-    
-    const matchesStage = stageFilter === 'all' || task.stage === stageFilter;
-    const matchesAssignee = assigneeFilter === 'all' || task.assignee === assigneeFilter;
-    const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
-    const matchesStatus = statusFilter === 'all' || task.completed === (statusFilter === 'completed');
-    const matchesDueDate = dueDateFilter === 'all' || 
-      (dueDateFilter === 'overdue' && new Date(task.dueDate) < new Date()) ||
-      (dueDateFilter === 'due-soon' && new Date(task.dueDate) <= new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) && new Date(task.dueDate) >= new Date()) ||
-      (dueDateFilter === 'due-later' && new Date(task.dueDate) > new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
-    
-    return matchesSearch && matchesStage && matchesAssignee && matchesPriority && matchesStatus && matchesDueDate;
-  });
+
 
   // Group tasks by stage
-  const tasksByStage = filteredTasks.reduce((acc, task) => {
+  const tasksByStage = tasks.reduce((acc, task) => {
     if (!acc[task.stage]) {
       acc[task.stage] = [];
     }
@@ -300,17 +276,9 @@ const ListView: React.FC<ListViewProps> = ({
     });
   };
 
-  const clearAllFilters = () => {
-    setSearchText('');
-    setStageFilter('all');
-    setAssigneeFilter('all');
-    setPriorityFilter('all');
-    setStatusFilter('all');
-    setDueDateFilter('all');
-  };
 
-  // Get unique assignees for filter
-  const assignees = Array.from(new Set(tasks.map(task => task.assignee).filter(Boolean)));
+
+
 
   const columns = [
     {
@@ -468,135 +436,7 @@ const ListView: React.FC<ListViewProps> = ({
 
   return (
     <>
-      {/* Header with Search and Filters */}
-      <div style={{ 
-        marginBottom: '16px', 
-        display: 'flex', 
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        gap: '6px',
-        flexWrap: 'wrap'
-      }}>
-        <Search
-          placeholder="Search tasks..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          style={{ 
-            width: '200px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          prefix={<SearchOutlined />}
-          bordered={false}
-        />
-        <Select
-          value={stageFilter}
-          onChange={setStageFilter}
-          options={[
-            { value: 'all', label: 'All Stages' },
-            ...Object.entries(stageLabels).map(([stage, label]) => ({
-              value: stage,
-              label: label
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Stage"
-          bordered={false}
-        />
-        <Select
-          value={assigneeFilter}
-          onChange={setAssigneeFilter}
-          options={[
-            { value: 'all', label: 'All Assignees' },
-            ...assignees.map(assignee => ({
-              value: assignee,
-              label: assignee
-            }))
-          ]}
-          style={{ 
-            width: '140px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Assignee"
-          bordered={false}
-        />
-        <Select
-          value={priorityFilter}
-          onChange={setPriorityFilter}
-          options={[
-            { value: 'all', label: 'All Priorities' },
-            { value: 'low', label: 'Low' },
-            { value: 'medium', label: 'Medium' },
-            { value: 'high', label: 'High' },
-            { value: 'urgent', label: 'Urgent' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Priority"
-          bordered={false}
-        />
-        <Select
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={[
-            { value: 'all', label: 'All Status' },
-            { value: 'completed', label: 'Completed' },
-            { value: 'pending', label: 'Pending' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Status"
-          bordered={false}
-        />
-        <Select
-          value={dueDateFilter}
-          onChange={setDueDateFilter}
-          options={[
-            { value: 'all', label: 'All Dates' },
-            { value: 'overdue', label: 'Overdue' },
-            { value: 'due-soon', label: 'Due Soon' },
-            { value: 'due-later', label: 'Due Later' }
-          ]}
-          style={{ 
-            width: '120px',
-            backgroundColor: 'white',
-            borderRadius: '6px',
-            border: '1px solid #f0f0f0'
-          }}
-          placeholder="Due Date"
-          bordered={false}
-        />
-        <Button
-          onClick={clearAllFilters}
-          style={{
-            backgroundColor: '#f5f5f5',
-            border: '1px solid #f0f0f0',
-            borderRadius: '6px',
-            color: '#666',
-            fontSize: '12px',
-            padding: '4px 8px',
-            height: '32px'
-          }}
-        >
-          Clear All
-        </Button>
-      </div>
+
 
       {/* Tasks by Stage */}
       <Collapse 
@@ -771,7 +611,7 @@ const ListView: React.FC<ListViewProps> = ({
         })}
       </Collapse>
 
-      {filteredTasks.length === 0 && (
+      {tasks.length === 0 && (
         <div style={{
           textAlign: 'center',
           padding: '60px 20px',
