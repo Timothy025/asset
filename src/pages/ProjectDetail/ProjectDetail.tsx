@@ -357,6 +357,11 @@ const ProjectDetail: React.FC = () => {
     setTempSelectedLBEDate('');
   };
 
+  // Debug effect for LBE modal
+  useEffect(() => {
+    console.log('LBE Confirm Modal state changed:', isLBEConfirmModalVisible);
+  }, [isLBEConfirmModalVisible]);
+
   const handleNotificationClick = () => {
     setIsActivityModalVisible(true);
   };
@@ -1497,6 +1502,7 @@ const ProjectDetail: React.FC = () => {
         }
         open={isLBEModalVisible}
         onCancel={() => {
+          console.log('LBE Modal cancelled');
           setIsLBEModalVisible(false);
           setIsCalendarModalVisible(false);
           setSelectedLBEDate('');
@@ -1589,6 +1595,11 @@ const ProjectDetail: React.FC = () => {
                                   <DatePicker
                                     open={true}
                                     showTime={false}
+                                    format="YYYY-MM-DD"
+                                    inputReadOnly={false}
+                                    allowClear={false}
+                                    suffixIcon={null}
+                                    showToday={true}
                                     style={{
                                       border: 'none',
                                       backgroundColor: 'transparent',
@@ -1600,37 +1611,6 @@ const ProjectDetail: React.FC = () => {
                                       backgroundColor: 'transparent',
                                       zIndex: 9999,
                                       padding: '0'
-                                    }}
-                                    format="YYYY-MM-DD"
-                                    inputReadOnly={true}
-                                    allowClear={false}
-                                    suffixIcon={null}
-                                    showToday={true}
-                                    cellRender={(date: any, info: any) => {
-                                      const dateString = date.format('YYYY-MM-DD');
-                                      const isSelected = tempSelectedLBEDate === dateString;
-                                      const isToday = date.isSame(dayjs(), 'day');
-                                      
-                                      if (info.type === 'date') {
-                                        return (
-                                          <div
-                                            style={{
-                                              height: '100%',
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              borderRadius: '4px',
-                                              backgroundColor: isSelected ? '#E23151' : 'transparent',
-                                              color: isSelected ? 'white' : isToday ? '#E23151' : 'inherit',
-                                              fontWeight: isToday ? 'bold' : 'normal',
-                                              border: isSelected ? '1px solid #E23151' : 'none'
-                                            }}
-                                          >
-                                            {date.date()}
-                                          </div>
-                                        );
-                                      }
-                                      return info.originNode;
                                     }}
                                     panelRender={(panelNode) => (
                                       <div style={{
@@ -1654,11 +1634,15 @@ const ProjectDetail: React.FC = () => {
                                             type="primary"
                                             disabled={!tempSelectedLBEDate}
                                             onClick={() => {
+                                              console.log('OK button clicked, tempSelectedLBEDate:', tempSelectedLBEDate);
                                               if (tempSelectedLBEDate) {
+                                                console.log('Setting LBE confirm modal visible');
                                                 setSelectedLBEDate(tempSelectedLBEDate);
                                                 setIsCalendarModalVisible(false);
                                                 setIsLBEConfirmModalVisible(true);
                                                 setTempSelectedLBEDate('');
+                                              } else {
+                                                console.log('No date selected');
                                               }
                                             }}
                                             style={{
@@ -1678,22 +1662,12 @@ const ProjectDetail: React.FC = () => {
                                     )}
                                     onChange={(date) => {
                                       if (date) {
-                                        setTempSelectedLBEDate(date.format('YYYY-MM-DD'));
+                                        const dateString = date.format('YYYY-MM-DD');
+                                        console.log('Date selected:', dateString);
+                                        setTempSelectedLBEDate(dateString);
                                       }
                                     }}
-                                    onOpenChange={(open) => {
-                                      if (!open) {
-                                        setIsCalendarModalVisible(false);
-                                        setTempSelectedLBEDate('');
-                                      }
-                                    }}
-                                    onBlur={() => {
-                                      // Close calendar when clicking outside
-                                      setTimeout(() => {
-                                        setIsCalendarModalVisible(false);
-                                        setTempSelectedLBEDate('');
-                                      }, 100);
-                                    }}
+
                                   />
                                 </div>
                               </div>
@@ -1729,6 +1703,7 @@ const ProjectDetail: React.FC = () => {
         width={400}
         destroyOnClose
         style={{ top: 20 }}
+        zIndex={10000}
       >
         <div style={{ 
           maxHeight: '60vh', 
