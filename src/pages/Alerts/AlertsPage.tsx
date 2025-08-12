@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, MoreOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 
@@ -17,7 +17,9 @@ function AlertsPage() {
 
   const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
   const [tableFilters, setTableFilters] = useState<{
-    charger?: string
+    charger?: string | string[]
+    chargerDetails?: string | string[]
+    chargerType?: string | string[]
     alert?: string
     type?: string
     priority?: string
@@ -225,9 +227,11 @@ function AlertsPage() {
         cpid: 'CPID001',
         connectorId: 1,
         serialId: 'TSLA001234567',
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-15T03:09:36',
-      alert: 'Contactor wear',
+      alert: 'Charging completed successfully with minor wear',
       type: 'Derived Fault',
       occurrences: 23,
       priority: 'High',
@@ -258,9 +262,11 @@ function AlertsPage() {
         cpid: 'CPID002',
         connectorId: 2,
         serialId: 'EVGO002345678',
+        type: 'DC',
+        capacity: '150kW',
       },
       received: '2024-06-27T04:03:18',
-      alert: 'Charger offline',
+      alert: 'Communication timeout and hardware failure',
       type: 'Logged Fault',
       occurrences: 7,
       priority: 'High',
@@ -291,9 +297,11 @@ function AlertsPage() {
         cpid: 'CPID003',
         connectorId: 1,
         serialId: 'ABB003456789',
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-07T06:41:09',
-      alert: 'High temperature warning',
+      alert: 'Charging session finished normally',
       type: 'Logged Fault',
       occurrences: 15,
       priority: 'High',
@@ -316,9 +324,11 @@ function AlertsPage() {
         model: 'Express 250',
         cpid: 'CPID004',
         connectorId: 1,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T14:15:45',
-      alert: 'Power delivery fluctuation',
+      alert: 'User stopped charging session',
       type: 'Logged Fault',
       occurrences: 28,
       priority: 'Medium',
@@ -338,9 +348,11 @@ function AlertsPage() {
         model: 'Veefil-PK',
         cpid: 'CPID005',
         connectorId: 1,
+        type: 'DC',
+        capacity: '50kW',
       },
       received: '2024-06-30T18:12:45',
-      alert: 'Unnamed',
+      alert: 'Ground fault detected',
       type: 'Logged Fault',
       occurrences: 4,
       priority: 'High',
@@ -360,9 +372,11 @@ function AlertsPage() {
         model: 'VersiCharge',
         cpid: 'CPID006',
         connectorId: 1,
+        type: 'AC',
+        capacity: '22kW',
       },
       received: '2024-06-29T12:30:00',
-      alert: 'Communication error',
+      alert: 'System maintenance completed',
       type: 'Logged Fault',
       occurrences: 19,
       priority: 'Medium',
@@ -382,9 +396,11 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID007',
         connectorId: 2,
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-28T09:15:00',
-      alert: 'Voltage fluctuation',
+      alert: 'Remote stop command executed',
       type: 'Logged Fault',
       occurrences: 11,
       priority: 'Low',
@@ -404,9 +420,11 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID007',
         connectorId: 2,
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-28T10:30:00',
-      alert: 'Temperature warning',
+      alert: 'Hardware failure detected',
       type: 'Logged Fault',
       occurrences: 26,
       priority: 'Medium',
@@ -424,9 +442,11 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID007',
         connectorId: 2,
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-28T11:45:00',
-      alert: 'Power delivery issue',
+      alert: 'Charger available and ready',
       type: 'Derived Fault',
       occurrences: 17,
       priority: 'High',
@@ -446,6 +466,8 @@ function AlertsPage() {
         model: 'DC Wallbox',
         cpid: 'CPID008',
         connectorId: 1,
+        type: 'DC',
+        capacity: '60kW',
       },
       received: '2024-06-30T08:22:15',
       alert: 'Unnamed',
@@ -468,6 +490,8 @@ function AlertsPage() {
         model: 'Veefil-PK',
         cpid: 'CPID009',
         connectorId: 2,
+        type: 'DC',
+        capacity: '50kW',
       },
       received: '2024-06-29T16:45:30',
       alert: 'OCPP Connection Lost',
@@ -490,6 +514,8 @@ function AlertsPage() {
         model: 'Terra 54',
         cpid: 'CPID010',
         connectorId: 1,
+        type: 'DC',
+        capacity: '54kW',
       },
       received: '2024-06-30T12:18:45',
       alert: 'Unnamed',
@@ -512,6 +538,8 @@ function AlertsPage() {
         model: 'Supercharger V3',
         cpid: 'CPID011',
         connectorId: 1,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-28T14:33:20',
       alert: 'OCPP Heartbeat Timeout',
@@ -532,6 +560,8 @@ function AlertsPage() {
         model: 'Fast Charger Pro',
         cpid: 'CPID012',
         connectorId: 2,
+        type: 'DC',
+        capacity: '150kW',
       },
       received: '2024-06-30T09:55:10',
       alert: 'Unnamed',
@@ -553,6 +583,8 @@ function AlertsPage() {
         model: 'Express 250',
         cpid: 'CPID013',
         connectorId: 1,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-29T11:27:35',
       alert: 'OCPP Message Queue Full',
@@ -574,6 +606,8 @@ function AlertsPage() {
         model: 'DC Wallbox',
         cpid: 'CPID014',
         connectorId: 1,
+        type: 'DC',
+        capacity: '60kW',
       },
       received: '2024-06-30T07:14:22',
       alert: 'OCPP Authentication Failed',
@@ -594,6 +628,8 @@ function AlertsPage() {
         model: 'VersiCharge',
         cpid: 'CPID015',
         connectorId: 2,
+        type: 'AC',
+        capacity: '22kW',
       },
       received: '2024-06-28T13:42:18',
       alert: 'Unnamed',
@@ -615,6 +651,8 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID016',
         connectorId: 1,
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-30T15:08:45',
       alert: 'OCPP Firmware Update Failed',
@@ -636,6 +674,8 @@ function AlertsPage() {
         model: 'Veefil-PK',
         cpid: 'CPID017',
         connectorId: 1,
+        type: 'DC',
+        capacity: '50kW',
       },
       received: '2024-06-29T19:33:12',
       alert: 'OCPP Transaction Start Failed',
@@ -656,6 +696,8 @@ function AlertsPage() {
         model: 'Supercharger V3',
         cpid: 'CPID018',
         connectorId: 2,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T10:25:30',
       alert: 'Unnamed',
@@ -677,6 +719,8 @@ function AlertsPage() {
         model: 'Terra 54',
         cpid: 'CPID019',
         connectorId: 1,
+        type: 'DC',
+        capacity: '54kW',
       },
       received: '2024-06-30T08:15:45',
       alert: 'Communication timeout',
@@ -698,6 +742,8 @@ function AlertsPage() {
         model: 'DC Wallbox',
         cpid: 'CPID020',
         connectorId: 2,
+        type: 'DC',
+        capacity: '60kW',
       },
       received: '2024-06-29T22:30:15',
       alert: 'Power supply fluctuation',
@@ -718,6 +764,8 @@ function AlertsPage() {
         model: 'Express 250',
         cpid: 'CPID021',
         connectorId: 1,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T11:45:20',
       alert: 'Temperature sensor failure',
@@ -739,6 +787,8 @@ function AlertsPage() {
         model: 'VersiCharge',
         cpid: 'CPID022',
         connectorId: 1,
+        type: 'AC',
+        capacity: '22kW',
       },
       received: '2024-06-28T16:20:30',
       alert: 'OCPP connection lost',
@@ -759,6 +809,8 @@ function AlertsPage() {
         model: 'Veefil-PK',
         cpid: 'CPID023',
         connectorId: 2,
+        type: 'DC',
+        capacity: '50kW',
       },
       received: '2024-06-30T09:10:45',
       alert: 'Ground fault detection',
@@ -781,6 +833,8 @@ function AlertsPage() {
         cpid: 'CPID024',
         connectorId: 1,
         serialId: 'TSLA002345678',
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T14:22:30',
       alert: 'Failed charging attempt (No error)',
@@ -803,6 +857,8 @@ function AlertsPage() {
         cpid: 'CPID123',
         connectorId: 2,
         serialId: 'ABB004567890',
+        type: 'DC',
+        capacity: '54kW',
       },
       received: '2024-06-30T16:45:15',
       alert: 'Failed charging attempt (No error)',
@@ -825,6 +881,8 @@ function AlertsPage() {
         cpid: 'CPID456',
         connectorId: 1,
         serialId: 'DELTA005678901',
+        type: 'DC',
+        capacity: '60kW',
       },
       received: '2024-06-30T11:30:45',
       alert: 'Failed charging attempt (No error)',
@@ -847,6 +905,8 @@ function AlertsPage() {
         cpid: 'CPID789',
         connectorId: 1,
         serialId: 'CHRG006789012',
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T13:15:20',
       alert: 'Failed charging attempt (No error)',
@@ -869,6 +929,8 @@ function AlertsPage() {
         cpid: 'CPID101',
         connectorId: 2,
         serialId: 'SIEM007890123',
+        type: 'AC',
+        capacity: '22kW',
       },
       received: '2024-06-30T10:05:55',
       alert: 'Failed charging attempt (No error)',
@@ -891,6 +953,8 @@ function AlertsPage() {
         cpid: 'CPID010',
         connectorId: 1,
         serialId: 'ABB010123456',
+        type: 'DC',
+        capacity: '54kW',
       },
       received: '2024-06-30T14:30:15',
       alert: 'Charging session completed successfully',
@@ -913,6 +977,8 @@ function AlertsPage() {
         cpid: 'CPID005',
         connectorId: 2,
         serialId: 'TSLA005234567',
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T15:45:30',
       alert: 'User stopped charging session',
@@ -935,6 +1001,8 @@ function AlertsPage() {
         cpid: 'CPID007',
         connectorId: 1,
         serialId: 'ABB007345678',
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-30T16:20:45',
       alert: 'Remote stop command executed',
@@ -957,6 +1025,8 @@ function AlertsPage() {
         cpid: 'CPID008',
         connectorId: 2,
         serialId: 'DELTA008456789',
+        type: 'DC',
+        capacity: '60kW',
       },
       received: '2024-06-30T17:10:20',
       alert: 'Charging session finished normally',
@@ -979,6 +1049,8 @@ function AlertsPage() {
         cpid: 'CPID006',
         connectorId: 1,
         serialId: 'EVGO006567890',
+        type: 'DC',
+        capacity: '150kW',
       },
       received: '2024-06-30T18:05:10',
       alert: 'Charger available and ready',
@@ -995,6 +1067,129 @@ function AlertsPage() {
 
 
 
+
+  // Build tree data for charging station filter
+  const chargingStationTreeData = useMemo(() => {
+    const stationMap = new Map()
+
+    alerts.forEach(alert => {
+      const station = alert.charger.station
+      const cpid = alert.charger.cpid
+      const connectorId = alert.charger.connectorId
+      const connectorKey = `${cpid}_${connectorId}`
+
+      if (!stationMap.has(station)) {
+        stationMap.set(station, {
+          text: station,
+          value: station,
+          children: new Map()
+        })
+      }
+
+      const stationNode = stationMap.get(station)
+
+      if (!stationNode.children.has(cpid)) {
+        stationNode.children.set(cpid, {
+          text: cpid,
+          value: `${station}-${cpid}`,
+          children: []
+        })
+      }
+
+      const cpidNode = stationNode.children.get(cpid)
+      const existingConnector = cpidNode.children.find((child: any) => child.value === connectorKey)
+
+      if (!existingConnector) {
+        cpidNode.children.push({
+          text: connectorId.toString(),
+          value: connectorKey
+        })
+      }
+    })
+
+    // Convert Map to array format and ensure tree is collapsed by default
+    const result = Array.from(stationMap.values()).map(station => ({
+      ...station,
+      children: Array.from(station.children.values()).map((cpidNode: any) => ({
+        ...cpidNode,
+        children: cpidNode.children || []
+      }))
+    }))
+
+    return result
+  }, [alerts])
+
+  // Build tree data for charger details filter
+  const chargerDetailsTreeData = useMemo(() => {
+    const makeMap = new Map()
+
+    alerts.forEach(alert => {
+      const make = alert.charger.make
+      const model = alert.charger.model
+      const makeModelKey = `${make}_${model}`
+
+      if (!makeMap.has(make)) {
+        makeMap.set(make, {
+          text: make,
+          value: make,
+          children: new Map()
+        })
+      }
+
+      const makeNode = makeMap.get(make)
+
+      if (!makeNode.children.has(model)) {
+        makeNode.children.set(model, {
+          text: model,
+          value: makeModelKey
+        })
+      }
+    })
+
+    // Convert Map to array format
+    const result = Array.from(makeMap.values()).map(make => ({
+      ...make,
+      children: Array.from(make.children.values())
+    }))
+
+    return result
+  }, [alerts])
+
+  // Build tree data for charger type filter
+  const chargerTypeTreeData = useMemo(() => {
+    const typeMap = new Map()
+
+    alerts.forEach(alert => {
+      const type = alert.charger.type
+      const capacity = alert.charger.capacity
+      const typeCapacityKey = `${type}_${capacity}`
+
+      if (!typeMap.has(type)) {
+        typeMap.set(type, {
+          text: type,
+          value: type,
+          children: new Map()
+        })
+      }
+
+      const typeNode = typeMap.get(type)
+
+      if (!typeNode.children.has(capacity)) {
+        typeNode.children.set(capacity, {
+          text: capacity,
+          value: typeCapacityKey
+        })
+      }
+    })
+
+    // Convert Map to array format
+    const result = Array.from(typeMap.values()).map(type => ({
+      ...type,
+      children: Array.from(type.children.values())
+    }))
+
+    return result
+  }, [alerts])
 
   // Clear filters
   function clearFilters() {
@@ -1025,6 +1220,15 @@ function AlertsPage() {
         if (key === 'transaction') {
           // Handle transaction filter specially
           newTableFilters[key] = filters[key][0]
+        } else if (key === 'station') {
+          // Handle tree filter - preserve array format for multiple selections
+          newTableFilters.charger = filters[key]
+        } else if (key === 'charger') {
+          // Handle charger details tree filter - preserve array format for multiple selections
+          newTableFilters.chargerDetails = filters[key]
+        } else if (key === 'chargerType') {
+          // Handle charger type tree filter - preserve array format for multiple selections
+          newTableFilters.chargerType = filters[key]
         } else {
           newTableFilters[key] = filters[key][0]
         }
@@ -1066,7 +1270,61 @@ function AlertsPage() {
     })()
 
     // Table column filters
-    const matchesChargerFilter = !tableFilters.charger || a.charger.station === tableFilters.charger
+    const matchesChargerFilter = !tableFilters.charger || (() => {
+      const selectedValues = Array.isArray(tableFilters.charger) ? tableFilters.charger : [tableFilters.charger]
+
+      return selectedValues.some(selectedValue => {
+        // Handle different levels of the tree filter
+        if (selectedValue === a.charger.station) {
+          // Station level - match any charger in this station
+          return true
+        } else if (selectedValue.includes('-') && selectedValue.startsWith(a.charger.station)) {
+          // Charger ID level - match specific charger ID in this station
+          const cpid = selectedValue.split('-')[1]
+          return a.charger.cpid === cpid
+        } else if (selectedValue.includes('_')) {
+          // Connector level - match specific connector
+          const [cpid, connectorId] = selectedValue.split('_')
+          return a.charger.cpid === cpid && a.charger.connectorId.toString() === connectorId
+        }
+        return false
+      })
+    })()
+
+    // Charger Details filter
+    const matchesChargerDetailsFilter = !tableFilters.chargerDetails || (() => {
+      const selectedValues = Array.isArray(tableFilters.chargerDetails) ? tableFilters.chargerDetails : [tableFilters.chargerDetails]
+
+      return selectedValues.some(selectedValue => {
+        if (selectedValue === a.charger.make) {
+          // Make level - match any model from this make
+          return true
+        } else if (selectedValue.includes('_')) {
+          // Model level - match specific make and model
+          const [make, model] = selectedValue.split('_')
+          return a.charger.make === make && a.charger.model === model
+        }
+        return false
+      })
+    })()
+
+    // Charger Type filter
+    const matchesChargerTypeFilter = !tableFilters.chargerType || (() => {
+      const selectedValues = Array.isArray(tableFilters.chargerType) ? tableFilters.chargerType : [tableFilters.chargerType]
+
+      return selectedValues.some(selectedValue => {
+        if (selectedValue === a.charger.type) {
+          // Type level - match any capacity from this type
+          return true
+        } else if (selectedValue.includes('_')) {
+          // Capacity level - match specific type and capacity
+          const [type, capacity] = selectedValue.split('_')
+          return a.charger.type === type && a.charger.capacity === capacity
+        }
+        return false
+      })
+    })()
+
     const matchesAlertFilter = !tableFilters.alert || (a.alert || a.alertId) === tableFilters.alert
     const matchesTypeFilter = !tableFilters.type || a.type === tableFilters.type
     const matchesPriorityFilter = !tableFilters.priority || getPriority(a) === tableFilters.priority
@@ -1167,7 +1425,7 @@ function AlertsPage() {
     })()
 
     return matchesTab && matchesPriority && matchesStatus && matchesChartFilter && matchesMatrixFilter &&
-      matchesChargerFilter && matchesAlertFilter && matchesTypeFilter && matchesPriorityFilter &&
+      matchesChargerFilter && matchesChargerDetailsFilter && matchesChargerTypeFilter && matchesAlertFilter && matchesTypeFilter && matchesPriorityFilter &&
       matchesLinkedFilter && matchesTransactionFilter && matchesAlertScopeFilter && matchesStopReasonFilter && matchesSearch
   })
 
@@ -1870,7 +2128,7 @@ function AlertsPage() {
       title: 'Alert ID',
       dataIndex: 'alertId',
       key: 'alertId',
-      width: 100,
+      width: 80,
       ellipsis: true,
       sorter: (a: any, b: any) => a.alertId.localeCompare(b.alertId),
       sortDirections: ['ascend', 'descend'] as SortOrder[]
@@ -1879,7 +2137,7 @@ function AlertsPage() {
       title: 'Received On',
       dataIndex: 'received',
       key: 'received',
-      width: 140,
+      width: 110,
       ellipsis: true,
       sorter: (a: any, b: any) => new Date(a.received).getTime() - new Date(b.received).getTime(),
       render: (val: string) => {
@@ -1900,37 +2158,27 @@ function AlertsPage() {
       key: 'station',
       width: 150,
       ellipsis: true,
-      filters: [
-        { text: 'Ornate Restaurant Station', value: 'Ornate Restaurant Station' },
-        { text: 'The Gateway Station', value: 'The Gateway Station' },
-        { text: 'E Square Mall Station', value: 'E Square Mall Station' },
-        { text: 'M.M Cooks Restaurant', value: 'M.M Cooks Restaurant' },
-        { text: 'New Station', value: 'New Station' },
-        { text: 'Downtown Station', value: 'Downtown Station' },
-        { text: 'Airport Station', value: 'Airport Station' },
-        { text: 'Shopping Center', value: 'Shopping Center' },
-        { text: 'University Station', value: 'University Station' },
-        { text: 'Park Station', value: 'Park Station' },
-        { text: 'Hotel Station', value: 'Hotel Station' },
-        { text: 'Mall Station', value: 'Mall Station' },
-        { text: 'Office Complex', value: 'Office Complex' },
-        { text: 'Residential Complex', value: 'Residential Complex' },
-        { text: 'Gas Station', value: 'Gas Station' },
-        { text: 'Restaurant Station', value: 'Restaurant Station' },
-        { text: 'Cinema Station', value: 'Cinema Station' },
-        { text: 'Library Station', value: 'Library Station' },
-        { text: 'Suburban Station', value: 'Suburban Station' },
-        { text: 'Highway Rest Stop', value: 'Highway Rest Stop' },
-        { text: 'Community Center', value: 'Community Center' },
-        { text: 'Industrial Park', value: 'Industrial Park' },
-        { text: 'Shopping Complex', value: 'Shopping Complex' },
-        { text: 'Central Park Station', value: 'Central Park Station' },
-        { text: 'Metro Station', value: 'Metro Station' },
-        { text: 'City Mall', value: 'City Mall' },
-        { text: 'University Campus', value: 'University Campus' },
-        { text: 'Hospital Station', value: 'Hospital Station' }
-      ],
+      filters: chargingStationTreeData,
+      filterMode: 'tree' as const,
       filterSearch: true,
+      filterMultiple: true,
+      treeDefaultExpandAll: false,
+      onFilter: (value: boolean | React.Key, record: any) => {
+        // This function is called for tree filters
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.charger.station) {
+            return true
+          } else if (selectedValue.includes('-') && selectedValue.startsWith(record.charger.station)) {
+            const cpid = selectedValue.split('-')[1]
+            return record.charger.cpid === cpid
+          } else if (selectedValue.includes('_')) {
+            const [cpid, connectorId] = selectedValue.split('_')
+            return record.charger.cpid === cpid && record.charger.connectorId.toString() === connectorId
+          }
+          return false
+        })
+      },
       render: (charger: any) => (
         <div>
           <div>{charger.station}</div>
@@ -1951,30 +2199,25 @@ function AlertsPage() {
       key: 'charger',
       width: 180,
       ellipsis: true,
-      filters: [
-        { text: 'Tesla Supercharger V3', value: 'Tesla_Supercharger V3' },
-        { text: 'Evgo Fast Charger Pro', value: 'Evgo_Fast Charger Pro' },
-        { text: 'ABB Terra 184', value: 'ABB_Terra 184' },
-        { text: 'Chargepoint Express 250', value: 'Chargepoint_Express 250' },
-        { text: 'Tritium Veefil-PK', value: 'Tritium_Veefil-PK' },
-        { text: 'ABB Terra 54', value: 'ABB_Terra 54' },
-        { text: 'Delta DC Wallbox', value: 'Delta_DC Wallbox' },
-        { text: 'Siemens VersiCharge', value: 'Siemens_VersiCharge' },
-        { text: 'Tesla Supercharger V2', value: 'Tesla_Supercharger V2' },
-        { text: 'Chargepoint Express 500', value: 'Chargepoint_Express 500' },
-        { text: 'Tritium Veefil-RT', value: 'Tritium_Veefil-RT' },
-        { text: 'Siemens Sicharge', value: 'Siemens_Sicharge' },
-        { text: 'Evgo Fast Charger Lite', value: 'Evgo_Fast Charger Lite' },
-        { text: 'Delta AC Wallbox', value: 'Delta_AC Wallbox' },
-        { text: 'ABB Terra 184 DC', value: 'ABB_Terra 184 DC' },
-        { text: 'Exicom Model A', value: 'Exicom_Model A' },
-        { text: 'Exicom Model B', value: 'Exicom_Model B' },
-        { text: 'Exicom Model C', value: 'Exicom_Model C' }
-      ],
+      filters: chargerDetailsTreeData,
+      filterMode: 'tree' as const,
       filterSearch: true,
+      filterMultiple: true,
+      treeDefaultExpandAll: false,
       onFilter: (value: boolean | React.Key, record: any) => {
-        const chargerValue = `${record.charger.make}_${record.charger.model}`
-        return chargerValue === String(value)
+        // This function is called for tree filters
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.charger.make) {
+            // Make level - match any model from this make
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Model level - match specific make and model
+            const [make, model] = selectedValue.split('_')
+            return record.charger.make === make && record.charger.model === model
+          }
+          return false
+        })
       },
       render: (charger: any, record: any) => {
         const serialId = record.serialId || '2190192948213221'
@@ -2001,10 +2244,47 @@ function AlertsPage() {
       },
     },
     {
+      title: 'CP Type',
+      dataIndex: 'charger',
+      key: 'chargerType',
+      width: 80,
+      ellipsis: true,
+      filters: chargerTypeTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      treeDefaultExpandAll: false,
+      onFilter: (value: boolean | React.Key, record: any) => {
+        // This function is called for tree filters
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.charger.type) {
+            // Type level - match any capacity from this type
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Capacity level - match specific type and capacity
+            const [type, capacity] = selectedValue.split('_')
+            return record.charger.type === type && record.charger.capacity === capacity
+          }
+          return false
+        })
+      },
+      render: (charger: any) => (
+        <div>
+          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
+            {charger.type}
+          </div>
+          <div style={{ fontSize: '12px', color: '#666' }}>
+            {charger.capacity}
+          </div>
+        </div>
+      ),
+    },
+    {
       title: 'Alert',
       dataIndex: 'alert',
       key: 'alert',
-      width: 180,
+      width: 140,
       ellipsis: true,
       filters: [
         { text: 'Contactor wear', value: 'Contactor wear' },
@@ -2037,8 +2317,6 @@ function AlertsPage() {
 
         if (isUnnamed) {
           const errorCode = record.errorCode || 'N/A'
-          const defaultDescription = 'The web socket connection to the charge point has been lost and the system could not communicate to the charger to collect data'
-          const description = record.description || defaultDescription
 
           const content = (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -2209,10 +2487,10 @@ function AlertsPage() {
     },
 
     {
-      title: 'No. of Transactions',
+      title: '# Transactions',
       dataIndex: 'transaction',
       key: 'transaction',
-      width: 140,
+      width: 120,
       ellipsis: true,
       filters: [
         { text: '0', value: '0' },
@@ -2248,7 +2526,7 @@ function AlertsPage() {
       title: 'Stop Reason',
       dataIndex: 'stopReason',
       key: 'stopReason',
-      width: 120,
+      width: 100,
       ellipsis: true,
       filters: [
         { text: 'Positive', value: 'positive' },
@@ -2342,9 +2620,9 @@ function AlertsPage() {
       },
     },
     {
-      title: 'Actions',
+      title: <MoreOutlined />,
       key: 'actions',
-      width: 60,
+      width: 50,
       fixed: 'right' as const,
       render: (_: any, record: any) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2586,7 +2864,7 @@ function AlertsPage() {
       title: 'Stop Reason',
       dataIndex: 'stopReason',
       key: 'stopReason',
-      width: 150,
+      width: 100,
       render: (val: string, record: any) => {
         // Only show stop reason if there's a transaction ID
         if (!record.transactionId || record.transactionId === '—' || record.transactionId.trim() === '') {
@@ -3261,14 +3539,35 @@ function AlertsPage() {
                         )}
                         {/* Table Column Filters */}
                         {tableFilters.charger && (
-                          <Tag
-                            key={`charger-filter-${tableFilters.charger}`}
-                            closable
-                            onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
-                            className="filter-tag"
-                          >
-                            <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
-                          </Tag>
+                          <>
+                            {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.charger)) {
+                                    const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      charger: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-filter-${tableFilters.charger}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
+                              </Tag>
+                            )}
+                          </>
                         )}
                         {tableFilters.alert && (
                           <Tag
@@ -3354,6 +3653,68 @@ function AlertsPage() {
                           >
                             <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
                           </Tag>
+                        )}
+                        {tableFilters.chargerDetails && (
+                          <>
+                            {Array.isArray(tableFilters.chargerDetails) ? tableFilters.chargerDetails.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-details-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.chargerDetails)) {
+                                    const newValues = tableFilters.chargerDetails.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      chargerDetails: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Details:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-details-filter-${tableFilters.chargerDetails}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, chargerDetails: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Details:</span> {tableFilters.chargerDetails}
+                              </Tag>
+                            )}
+                          </>
+                        )}
+                        {tableFilters.chargerType && (
+                          <>
+                            {Array.isArray(tableFilters.chargerType) ? tableFilters.chargerType.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-type-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.chargerType)) {
+                                    const newValues = tableFilters.chargerType.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      chargerType: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Type:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-type-filter-${tableFilters.chargerType}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, chargerType: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Type:</span> {tableFilters.chargerType}
+                              </Tag>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -3463,14 +3824,35 @@ function AlertsPage() {
                         )}
                         {/* Table Column Filters */}
                         {tableFilters.charger && (
-                          <Tag
-                            key={`charger-filter-${tableFilters.charger}`}
-                            closable
-                            onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
-                            className="filter-tag"
-                          >
-                            <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
-                          </Tag>
+                          <>
+                            {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.charger)) {
+                                    const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      charger: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-filter-${tableFilters.charger}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
+                              </Tag>
+                            )}
+                          </>
                         )}
                         {tableFilters.alert && (
                           <Tag
