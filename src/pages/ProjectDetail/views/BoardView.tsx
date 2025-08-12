@@ -41,13 +41,8 @@ const BoardView: React.FC<BoardViewProps> = ({
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null);
 
-  // Group tasks by stage
-  const filteredTasksByStage = useMemo(() => {
-    return stageOrder.reduce((acc, stage) => {
-      acc[stage] = tasks.filter(task => task.stage === stage);
-      return acc;
-    }, {} as Record<ProjectStage, Task[]>);
-  }, [tasks, stageOrder]);
+  // Use the filtered tasks by stage passed from parent
+  const filteredTasksByStage = tasksByStage;
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
@@ -241,20 +236,26 @@ const BoardView: React.FC<BoardViewProps> = ({
   const renderTaskCard = (task: Task) => {
     const taskStatus = getTaskStatus(task);
     const isHovered = hoveredTaskId === task.id;
+    const isSelected = selectedTasks.has(task.id);
     
     return (
-      <Card
+      <div
         key={task.id}
-        size="small"
-        bordered={false}
         style={{
           width: '100%',
-          backgroundColor: '#F6F6F6',
-          borderRadius: 8,
+          minHeight: '64px',
+          padding: '8px',
+          background: '#F6F6F6',
+          borderRadius: '8px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'flex-start',
+          alignItems: 'flex-start',
+          gap: '4px',
           cursor: 'pointer',
-          position: 'relative'
+          position: 'relative',
+          boxSizing: 'border-box'
         }}
-        bodyStyle={{ padding: 4 }}
         onClick={() => handleCardClick(task)}
         onMouseEnter={() => setHoveredTaskId(task.id)}
         onMouseLeave={() => setHoveredTaskId(null)}
@@ -299,60 +300,108 @@ const BoardView: React.FC<BoardViewProps> = ({
             </Button>
           </div>
         )}
-        {/* Top Row: Checkbox, Title, Status Icon */}
-        <Row align="middle" gutter={6} wrap={false} style={{ marginBottom: 1 }}>
-          <Col>
-            <Checkbox 
-              checked={selectedTasks.has(task.id)}
-              onChange={(e) => {
-                e.stopPropagation();
-                handleTaskSelection(task.id, e.target.checked);
-              }}
-              onClick={(e) => e.stopPropagation()}
-            />
-          </Col>
-          <Col flex="auto">
-            <Text strong style={{ 
-              fontSize: 12,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              display: 'block',
-              width: '100%'
-            }}>
-              {task.title}
-            </Text>
-          </Col>
-          {hasAttachments(task.id) && (
-            <Col>
-              <div
-                style={{
-                  width: 16,
-                  height: 16,
-                  backgroundColor: 'rgba(25, 144, 255, 0.10)',
-                  borderRadius: 4,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-                onClick={(e) => handleAttachmentClick(task, e)}
-              >
-                <PaperClipOutlined
-                  style={{
-                    fontSize: 10,
-                    color: '#1990FF',
-                  }}
-                />
-              </div>
-            </Col>
-          )}
-        </Row>
 
-        {/* Middle Row: Assignee and Dates */}
-        <Row justify="space-between" style={{ marginBottom: 1 }}>
-          <Col>
-            <Text type="secondary" style={{ fontSize: 10 }}>
+        {/* Top Row: Checkbox, Title, Attachment Icon */}
+        <div style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '4px'
+        }}>
+          <div 
+            style={{
+              width: 16,
+              height: 16,
+              background: isSelected ? '#ff4d4f' : 'white',
+              borderRadius: 2,
+              border: `1px solid ${isSelected ? '#ff4d4f' : '#D9D9D9'}`,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'relative'
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTaskSelection(task.id, !isSelected);
+            }}
+          >
+            {isSelected && (
+              <div style={{
+                width: 8,
+                height: 8,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'white',
+                fontSize: '8px',
+                fontWeight: 'bold'
+              }}>
+                ✓
+              </div>
+            )}
+          </div>
+          <div style={{
+            flex: '1 1 0',
+            color: 'black',
+            fontSize: '12px',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+            fontWeight: '700',
+            lineHeight: '14.4px',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap'
+          }}>
+            {task.title}
+          </div>
+          {hasAttachments(task.id) && (
+            <div
+              style={{
+                width: 16,
+                height: 16,
+                position: 'relative',
+                background: 'rgba(25, 144, 255, 0.10)',
+                borderRadius: 4,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
+              onClick={(e) => handleAttachmentClick(task, e)}
+            >
+              <PaperClipOutlined
+                style={{
+                  fontSize: 10,
+                  color: '#1990FF'
+                }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Row: Assignee, Date Range and Progress */}
+        <div style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'flex-end',
+          gap: '24px'
+        }}>
+          <div style={{
+            flex: '1 1 0',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px'
+          }}>
+            <div style={{
+              color: 'black',
+              fontSize: '11px',
+              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+              fontWeight: '400',
+              lineHeight: '13px',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}>
               {task.assignee ? 
                 (task.assignee.includes(',') ? 
                   (() => {
@@ -366,56 +415,90 @@ const BoardView: React.FC<BoardViewProps> = ({
                 ) : 
                 'Unassigned'
               }
-            </Text>
-          </Col>
-          <Col>
-            <Text type="secondary" style={{ fontSize: 10 }}>
+            </div>
+            <div style={{
+              color: 'black',
+              fontSize: '10px',
+              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+              fontWeight: '400',
+              lineHeight: '12px',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis'
+            }}>
               {task.dueDate ? (() => {
                 // Create a date range by adding 14 days to the due date
                 const startDate = new Date(task.dueDate);
                 const endDate = new Date(startDate);
                 endDate.setDate(startDate.getDate() + 14);
                 return formatDateRange(task.dueDate, endDate.toISOString().split('T')[0]);
-              })() : 'Unscheduled'}
-            </Text>
-          </Col>
-        </Row>
-
-        {/* Bottom Row: Progress + Actions */}
-        <Row align="middle" justify="space-between">
-          {/* Progress label and bar */}
-          <Col flex="auto">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Text style={{ fontSize: 10, color: '#1990FF', flexShrink: 0 }}>2/5</Text>
-              <Progress
-                percent={(2 / 5) * 100}
-                showInfo={false}
-                strokeColor="#1990FF"
-                trailColor="#DEDEDE"
-                strokeWidth={6}
-                style={{ flex: 1, minWidth: 0 }}
-              />
+              })() : 'Unassigned'}
             </div>
-          </Col>
-
-
-        </Row>
+          </div>
+          <div style={{
+            flex: '1 1 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px'
+          }}>
+            {(() => {
+              // Generate deterministic progress for each task based on task ID
+              const taskIdNum = parseInt(task.id.split('-')[1] || '1');
+              const maxItems = (taskIdNum % 8) + 3; // Deterministic max between 3-10
+              const completedItems = taskIdNum % (maxItems + 1); // Deterministic completed 0 to max
+              const progressPercent = maxItems > 0 ? (completedItems / maxItems) * 100 : 0;
+              
+              return (
+                <>
+                  <div style={{
+                    flex: '1 1 0',
+                    height: '8px',
+                    position: 'relative',
+                    background: '#DEDEDE',
+                    overflow: 'hidden',
+                    borderRadius: '10px'
+                  }}>
+                    <div style={{
+                      width: `${progressPercent}%`,
+                      height: '8px',
+                      position: 'absolute',
+                      left: 0,
+                      top: 0,
+                      background: '#1990FF',
+                      borderRadius: '10px'
+                    }} />
+                  </div>
+                  <div style={{
+                    color: '#1990FF',
+                    fontSize: '10px',
+                    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+                    fontWeight: '400',
+                    lineHeight: '12px'
+                  }}>
+                    {completedItems}/{maxItems}
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        </div>
 
         {/* Status Tag */}
-        <div style={{ marginTop: 4 }}>
-          <Tag 
-            style={{ 
-              fontSize: 10,
-              backgroundColor: getStatusColor(taskStatus),
-              color: getStatusTextColor(taskStatus),
-              border: 'none',
-              fontWeight: 500
-            }}
-          >
+        <div style={{ marginTop: '4px' }}>
+          <div style={{ 
+            fontSize: '10px',
+            backgroundColor: getStatusColor(taskStatus),
+            color: getStatusTextColor(taskStatus),
+            border: 'none',
+            fontWeight: 500,
+            padding: '2px 6px',
+            borderRadius: '4px',
+            display: 'inline-block'
+          }}>
             {taskStatus.toUpperCase().replace('-', ' ')}
-          </Tag>
+          </div>
         </div>
-      </Card>
+      </div>
     );
   };
 
@@ -534,7 +617,8 @@ const BoardView: React.FC<BoardViewProps> = ({
           height: 'fit-content',
           minHeight: 'auto',
           maxHeight: 'none',
-          marginTop: '0'
+          marginTop: '0px',
+          paddingTop: '0px'
         }}
       >
         {stageOrder.map((stage) => {
@@ -556,8 +640,8 @@ const BoardView: React.FC<BoardViewProps> = ({
                 flexDirection: 'column',
                 height: '100%',
                 minWidth: '0',
-                minHeight: 'calc(100vh - 400px)',
-                maxHeight: 'calc(100vh - 300px)'
+                minHeight: 'calc(100vh - 400px + 120px)',
+                maxHeight: 'calc(100vh - 300px + 120px)'
               }}
             >
               {/* Stage Header */}
@@ -617,7 +701,7 @@ const BoardView: React.FC<BoardViewProps> = ({
                 overflowY: 'auto',
                 overflowX: 'hidden',
                 minHeight: 0,
-                maxHeight: 'calc(100vh - 500px)'
+                maxHeight: 'calc(100vh - 500px + 120px)'
               }}>
                 {stageTasks.length === 0 ? (
                   <div style={{

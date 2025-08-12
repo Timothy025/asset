@@ -1042,20 +1042,20 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Text strong style={{ 
-              fontSize: '14px', 
-              color: '#172b4d',
-              textTransform: 'uppercase'
-            }}>
-              {activity.user}
-            </Text>
-            <Text style={{ 
-              fontSize: '13px', 
-              color: '#6b778c',
-              textTransform: 'lowercase'
-            }}>
-              {activity.title.toLowerCase()}
-            </Text>
+          <Text strong style={{ 
+            fontSize: '14px', 
+            color: '#172b4d',
+            textTransform: 'uppercase'
+          }}>
+            {activity.user}
+          </Text>
+          <Text style={{ 
+            fontSize: '13px', 
+            color: '#6b778c',
+            textTransform: 'lowercase'
+          }}>
+            {activity.title.toLowerCase()}
+          </Text>
           </div>
           
           {/* 3 Dots Menu for Comments */}
@@ -1174,15 +1174,15 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             </div>
           </div>
         ) : (
-          <Text style={{ 
-            fontSize: '13px', 
-            color: '#172b4d', 
-            lineHeight: '1.4',
-            display: 'block',
-            marginBottom: '6px'
-          }}>
-            {activity.description}
-          </Text>
+        <Text style={{ 
+          fontSize: '13px', 
+          color: '#172b4d', 
+          lineHeight: '1.4',
+          display: 'block',
+          marginBottom: '6px'
+        }}>
+          {activity.description}
+        </Text>
         )}
 
         {activity.taskName && (
@@ -1208,59 +1208,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           </div>
         )}
 
-        {/* Attachments Section */}
+        {/* Attachments Section - Gallery View Only */}
         {activity.attachments && activity.attachments.length > 0 && (
           <div style={{ marginTop: '8px' }}>
-            <div style={{ 
-              display: 'flex', 
-              flexWrap: 'wrap', 
-              gap: '8px',
-              marginBottom: '4px'
-            }}>
-              {activity.attachments.map((attachment) => (
-                <div
-                  key={attachment.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '4px 8px',
-                    backgroundColor: '#f8f9fa',
-                    borderRadius: '4px',
-                    border: '1px solid #e1e5e9',
-                    cursor: 'pointer',
-                    fontSize: '11px',
-                    color: '#6b778c'
-                  }}
-                  onClick={() => {
-                    // TODO: Implement attachment download/preview
-                    console.log('Opening attachment:', attachment.name)
-                  }}
-                >
-                  {attachment.type === 'image' ? (
-                    <>
-                      <img
-                        src={attachment.thumbnail || attachment.url}
-                        alt={attachment.name}
-                        style={{
-                          width: '16px',
-                          height: '16px',
-                          borderRadius: '2px',
-                          objectFit: 'cover'
-                        }}
-                      />
-                      <span>{attachment.name}</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileTextOutlined style={{ fontSize: '12px' }} />
-                      <span>{attachment.name}</span>
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
-            
             {/* Image Gallery for Image Attachments */}
             {activity.attachments.some(att => att.type === 'image') && (
               <div style={{ 

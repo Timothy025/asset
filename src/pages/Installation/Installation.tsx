@@ -160,6 +160,8 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
     }));
 }
 
+
+
 const Installation: React.FC = () => {
     const navigate = useNavigate();
     const { projectId } = useParams<{ projectId: string }>();

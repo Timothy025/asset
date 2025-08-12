@@ -21,7 +21,9 @@ import {
   Input,
   Badge,
   Timeline,
-  Select
+  Select,
+  Drawer,
+  Calendar
 } from 'antd';
 import { 
   ArrowLeftOutlined, 
@@ -40,7 +42,8 @@ import {
   DownOutlined,
   EditOutlined,
   HomeOutlined,
-  FilterOutlined
+  FilterOutlined,
+  PlusOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faPaperclip } from '@fortawesome/free-solid-svg-icons';
@@ -147,6 +150,10 @@ const ProjectDetail: React.FC = () => {
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
   const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
+  const [isMapDrawerVisible, setIsMapDrawerVisible] = useState(false);
+  const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
+  const [isLBEConfirmModalVisible, setIsLBEConfirmModalVisible] = useState(false);
+  const [tempSelectedLBEDate, setTempSelectedLBEDate] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
@@ -327,11 +334,27 @@ const ProjectDetail: React.FC = () => {
 
   const handleLBESave = () => {
     if (selectedLBEDate && selectedLBEDate !== project.lbeDate) {
-      message.success(`LBE updated to ${selectedLBEDate}`);
-      setIsLBEModalVisible(false);
+      setIsLBEConfirmModalVisible(true);
     } else {
       message.warning('Please select a different date');
     }
+  };
+
+  const handleLBEConfirm = () => {
+    if (selectedLBEDate && selectedLBEDate !== project.lbeDate) {
+      message.success(`LBE updated to ${selectedLBEDate}`);
+      setIsLBEConfirmModalVisible(false);
+      setIsLBEModalVisible(false);
+      setSelectedLBEDate('');
+    } else {
+      message.warning('Please select a different date');
+    }
+  };
+
+  const handleLBEConfirmCancel = () => {
+    setIsLBEConfirmModalVisible(false);
+    setSelectedLBEDate('');
+    setTempSelectedLBEDate('');
   };
 
   const handleNotificationClick = () => {
@@ -481,7 +504,7 @@ const ProjectDetail: React.FC = () => {
   return (
     <div className="project-detail">
       {/* Header */}
-      <div className="project-header">
+      <div className="project-header" style={{ marginBottom: '8px' }}>
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
@@ -587,7 +610,7 @@ const ProjectDetail: React.FC = () => {
                   <Button
                     type="text"
                     icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
-                    onClick={() => window.open('https://maps.google.com', '_blank')}
+                    onClick={() => setIsMapDrawerVisible(true)}
                     style={{ 
                       width: '40px',
                       height: '40px',
@@ -670,7 +693,7 @@ const ProjectDetail: React.FC = () => {
                     onClick={handleNotificationClick}
                   />
                 </Badge>
-                <div style={{ position: 'relative' }}>
+                <div style={{ position: 'relative', zIndex: 10000 }}>
                   <Button 
                     type="primary"
                     icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '16px' }} />}
@@ -704,7 +727,7 @@ const ProjectDetail: React.FC = () => {
                     filters={filters}
                     onFiltersChange={setFilters}
                     assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
-                    stages={activeTab === 'kanban' ? ['unassigned', 'accepted', 'working', 'under-review', 'completed'] : stageOrder}
+                    stages={stageOrder}
                     statuses={['not-started', 'in-progress', 'completed', 'delayed']}
                   />
                 </div>
@@ -789,7 +812,7 @@ const ProjectDetail: React.FC = () => {
 
       {/* Tabs with Search */}
       <div style={{ 
-        marginTop: spacing.md,
+        marginTop: '12px',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center'
@@ -803,18 +826,6 @@ const ProjectDetail: React.FC = () => {
           }}
           tabBarGutter={32}
         >
-        <TabPane tab="Board" key="board">
-          <BoardView 
-            tasks={filteredTasks}
-            tasksByStage={filteredTasksByStage}
-            stageOrder={stageOrder}
-            stageLabels={stageLabels}
-            getStageColor={getStageColor}
-            getPriorityColor={getPriorityColor}
-            onTaskUpdate={handleTaskUpdate}
-            onTaskMove={handleTaskMove}
-          />
-        </TabPane>
         <TabPane tab="Kanban" key="kanban">
           <KanbanView 
             tasks={filteredTasks}
@@ -828,13 +839,16 @@ const ProjectDetail: React.FC = () => {
             expandAll={expandAll}
           />
         </TabPane>
-        <TabPane tab="List" key="list">
-          <ListView 
+        <TabPane tab="Board" key="board">
+          <BoardView 
             tasks={filteredTasks}
+            tasksByStage={filteredTasksByStage}
+            stageOrder={stageOrder}
             stageLabels={stageLabels}
             getStageColor={getStageColor}
             getPriorityColor={getPriorityColor}
             onTaskUpdate={handleTaskUpdate}
+            onTaskMove={handleTaskMove}
           />
         </TabPane>
         <TabPane tab="Gantt" key="gantt">
@@ -845,6 +859,15 @@ const ProjectDetail: React.FC = () => {
             getStageColor={getStageColor}
           />
         </TabPane>
+        {/* <TabPane tab="List" key="list">
+          <ListView 
+            tasks={filteredTasks}
+            stageLabels={stageLabels}
+            getStageColor={getStageColor}
+            getPriorityColor={getPriorityColor}
+            onTaskUpdate={handleTaskUpdate}
+          />
+        </TabPane>
         <TabPane tab="Calendar" key="calendar">
           <CalendarView 
             tasks={filteredTasks}
@@ -853,7 +876,7 @@ const ProjectDetail: React.FC = () => {
             getPriorityColor={getPriorityColor}
             onTaskUpdate={handleTaskUpdate}
           />
-        </TabPane>
+        </TabPane> */}
         </Tabs>
       </div>
 
@@ -913,12 +936,7 @@ const ProjectDetail: React.FC = () => {
                 gap: '4px'
               }}
             >
-              <span style={{ fontWeight: 600 }}>Stage:</span> {stage === 'unassigned' ? 'Unassigned' :
-                 stage === 'accepted' ? 'Accepted' :
-                 stage === 'working' ? 'Working' :
-                 stage === 'under-review' ? 'Under Review' :
-                 stage === 'completed' ? 'Completed' :
-                 stage}
+              <span style={{ fontWeight: 600 }}>Stage:</span> {stageLabels[stage as ProjectStage] || stage}
             </Tag>
           ))}
           {filters.assignee.map((assignee, index) => (
@@ -1085,71 +1103,71 @@ const ProjectDetail: React.FC = () => {
               <div style={{ padding: '0 16px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Charge Station Name</span>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
                     {isEditing ? (
                       <Input
                         value={editableData.stationName}
                         onChange={(e) => handleFieldChange('stationName', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
                         size="small"
                       />
                     ) : (
-                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.stationName}</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
                     )}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Charge Point ID</span>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Point ID</span>
                     {isEditing ? (
                       <Input
                         value={editableData.chargePointId}
                         onChange={(e) => handleFieldChange('chargePointId', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
                         size="small"
                       />
                     ) : (
-                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.chargePointId}</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.chargePointId}</span>
                     )}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Serial Number</span>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Serial Number</span>
                     {isEditing ? (
                       <Input
                         value={editableData.serialNumber}
                         onChange={(e) => handleFieldChange('serialNumber', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
                         size="small"
                       />
                     ) : (
-                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.serialNumber}</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.serialNumber}</span>
                     )}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Charger Type</span>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charger Type</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       {isEditing ? (
                         <Input
-                          value={editableData.chargerType}
-                          onChange={(e) => handleFieldChange('chargerType', e.target.value)}
-                          style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
-                          size="small"
+                                                  value={editableData.chargerType}
+                        onChange={(e) => handleFieldChange('chargerType', e.target.value)}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
+                        size="small"
                         />
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.chargerType}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.chargerType}</span>
                       )}
                       <InfoCircleOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />
                     </div>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gridColumn: '1 / -1' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Scheduled Date</span>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>
                     {isEditing ? (
                       <Input
                         value={editableData.scheduledDate}
                         onChange={(e) => handleFieldChange('scheduledDate', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'monospace', height: '28px' }}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
                         size="small"
                       />
                     ) : (
-                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>{editableData.scheduledDate}</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.scheduledDate}</span>
                     )}
                   </div>
                 </div>
@@ -1169,12 +1187,12 @@ const ProjectDetail: React.FC = () => {
                  border: '1px solid #e9ecef'
                }}>
                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                   <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
                      DSO Details
                    </span>
                  </div>
                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Progress</span>
+                   <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Progress</span>
                    <span style={{ fontSize: '11px', color: '#52c41a', marginTop: '1px', fontWeight: 500 }}>
                      180/200 days
                    </span>
@@ -1185,28 +1203,28 @@ const ProjectDetail: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
-                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>A10283999</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>A10283999</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
-                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Wiener Netze</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Wiener Netze</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
-                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Austria</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Austria</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
-                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>14/04/2023</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>14/04/2023</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
-                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Oliver Thompson</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Oliver Thompson</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>+43 27299282777</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>+43 27299282777</span>
                       <EditOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />
                     </div>
                   </div>
@@ -1243,11 +1261,11 @@ const ProjectDetail: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Created By</span>
-                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Rohit on 12 Oct 2024</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Rohit on 12 Oct 2024</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Assigned By</span>
-                    <span style={{ fontSize: '13px', color: '#333', fontFamily: 'monospace' }}>Tamizh vanan on 14 Oct 2024</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Tamizh vanan on 14 Oct 2024</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gridColumn: '1 / -1' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '8px' }}>Assigned To</span>
@@ -1477,67 +1495,210 @@ const ProjectDetail: React.FC = () => {
           </div>
         }
         open={isLBEModalVisible}
-        onCancel={() => setIsLBEModalVisible(false)}
-        footer={[
-          <Button key="cancel" onClick={() => setIsLBEModalVisible(false)}>
-            Cancel
-          </Button>,
-          <Button 
-            key="save" 
-            type="primary" 
-            onClick={handleLBESave}
-            style={{ 
-              backgroundColor: '#E23151', 
-              borderColor: '#E23151',
-              color: 'white'
-            }}
-          >
-            Update LBE
-          </Button>
-        ]}
+        onCancel={() => {
+          setIsLBEModalVisible(false);
+          setIsCalendarModalVisible(false);
+          setSelectedLBEDate('');
+          setTempSelectedLBEDate('');
+        }}
+        footer={null}
         width={500}
       >
         <div style={{ padding: '8px' }}>
-          {/* Current LBE */}
-          <div style={{ 
-            padding: '8px',
-            backgroundColor: '#f6ffed',
-            border: '1px solid #b7eb8f',
-            borderRadius: '6px',
-            marginBottom: '12px'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Text strong style={{ fontSize: '14px' }}>
-                LBE {project.lbeVersion}
-              </Text>
-              <Text type="secondary" style={{ fontSize: '11px' }}>
-                {project.lbeDate}
-              </Text>
-              <Text type="secondary" style={{ fontSize: '11px' }}>
-                Updated by {project.lbeHistory[project.lbeHistory.length - 1]?.changedBy} on {project.lbeHistory[project.lbeHistory.length - 1]?.changedAt}
-              </Text>
-            </div>
-          </div>
-
           {/* LBE History */}
-          <div style={{ marginBottom: '12px' }}>
-            <Text strong style={{ fontSize: '13px', marginBottom: '8px', display: 'block' }}>
-              LBE History
-            </Text>
-            <div style={{ maxHeight: '120px', overflowY: 'auto' }}>
+          <div style={{ marginBottom: '12px', marginTop: '16px' }}>
+            <div style={{ maxHeight: '200px', overflowY: 'auto', marginTop: '4px' }}>
               <Timeline
                 style={{ margin: 0 }}
-                items={project.lbeHistory.slice(0, -1).map((history, index) => ({
+                items={project.lbeHistory.sort((a, b) => b.version - a.version).map((history, index) => ({
                   color: index === 0 ? '#1890ff' : '#d9d9d9',
                   children: (
-                    <div style={{ padding: '4px 0' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                        <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
-                          LBE {history.version}
-                        </Text>
-                        <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                          {dayjs(history.date).format('DD MMM YYYY')}
-                        </Text>
+                    <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                            LBE {history.version}
+                          </Text>
+                          {index === 0 && (
+                            <Tag
+                              style={{
+                                fontSize: '10px',
+                                padding: '2px 8px',
+                                height: '20px',
+                                lineHeight: '16px',
+                                backgroundColor: '#E23151',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '12px',
+                                fontWeight: '600',
+                                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                              }}
+                            >
+                              CURRENT
+                            </Tag>
+                          )}
+                          <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                            {dayjs(history.date).format('DD MMM YYYY')}
+                          </Text>
+                        </div>
+                        {index === 0 && (
+                          <div style={{ position: 'relative' }}>
+                            <Button
+                              type="text"
+                              icon={<PlusOutlined />}
+                              onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
+                              style={{
+                                width: '24px',
+                                height: '24px',
+                                padding: '0',
+                                border: '1px solid #E23151',
+                                borderRadius: '6px',
+                                backgroundColor: '#fff2f0',
+                                color: '#E23151',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = '#ffe7e6';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = '#fff2f0';
+                              }}
+                            />
+                            {isCalendarModalVisible && (
+                              <div
+                                style={{
+                                  position: 'absolute',
+                                  top: '100%',
+                                  right: 0,
+                                  zIndex: 9998,
+                                  marginTop: '4px',
+                                  padding: '0',
+                                  minWidth: '280px',
+                                  backgroundColor: 'white',
+                                  borderRadius: '8px',
+                                  border: '1px solid #e8e8e8',
+                                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                  overflow: 'hidden'
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <div style={{ padding: '0' }}>
+                                  <DatePicker
+                                    open={true}
+                                    showTime={false}
+                                    style={{
+                                      border: 'none',
+                                      backgroundColor: 'transparent',
+                                      width: '100%'
+                                    }}
+                                    popupStyle={{
+                                      border: 'none',
+                                      boxShadow: 'none',
+                                      backgroundColor: 'transparent',
+                                      zIndex: 9999,
+                                      padding: '0'
+                                    }}
+                                    format="YYYY-MM-DD"
+                                    inputReadOnly={true}
+                                    allowClear={false}
+                                    suffixIcon={null}
+                                    showToday={true}
+                                    cellRender={(date: any, info: any) => {
+                                      const dateString = date.format('YYYY-MM-DD');
+                                      const isSelected = tempSelectedLBEDate === dateString;
+                                      const isToday = date.isSame(dayjs(), 'day');
+                                      
+                                      if (info.type === 'date') {
+                                        return (
+                                          <div
+                                            style={{
+                                              height: '100%',
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              justifyContent: 'center',
+                                              borderRadius: '4px',
+                                              backgroundColor: isSelected ? '#E23151' : 'transparent',
+                                              color: isSelected ? 'white' : isToday ? '#E23151' : 'inherit',
+                                              fontWeight: isToday ? 'bold' : 'normal',
+                                              border: isSelected ? '1px solid #E23151' : 'none'
+                                            }}
+                                          >
+                                            {date.date()}
+                                          </div>
+                                        );
+                                      }
+                                      return info.originNode;
+                                    }}
+                                    panelRender={(panelNode) => (
+                                      <div style={{
+                                        backgroundColor: 'white',
+                                        borderRadius: '8px',
+                                        border: '1px solid #e8e8e8',
+                                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                        overflow: 'hidden'
+                                      }}>
+                                        {panelNode}
+                                        <div style={{ 
+                                          display: 'flex', 
+                                          gap: '8px', 
+                                          justifyContent: 'flex-end',
+                                          padding: '12px',
+                                          borderTop: '1px solid #f0f0f0',
+                                          backgroundColor: '#fafafa'
+                                        }}>
+                                          <Button
+                                            size="small"
+                                            type="primary"
+                                            disabled={!tempSelectedLBEDate}
+                                            onClick={() => {
+                                              if (tempSelectedLBEDate) {
+                                                setSelectedLBEDate(tempSelectedLBEDate);
+                                                setIsCalendarModalVisible(false);
+                                                setIsLBEConfirmModalVisible(true);
+                                                setTempSelectedLBEDate('');
+                                              }
+                                            }}
+                                            style={{
+                                              fontSize: '12px',
+                                              padding: '4px 12px',
+                                              height: '28px',
+                                              borderRadius: '4px',
+                                              backgroundColor: '#E23151',
+                                              borderColor: '#E23151',
+                                              color: 'white'
+                                            }}
+                                          >
+                                            OK
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    )}
+                                    onChange={(date) => {
+                                      if (date) {
+                                        setTempSelectedLBEDate(date.format('YYYY-MM-DD'));
+                                      }
+                                    }}
+                                    onOpenChange={(open) => {
+                                      if (!open) {
+                                        setIsCalendarModalVisible(false);
+                                        setTempSelectedLBEDate('');
+                                      }
+                                    }}
+                                    onBlur={() => {
+                                      // Close calendar when clicking outside
+                                      setTimeout(() => {
+                                        setIsCalendarModalVisible(false);
+                                        setTempSelectedLBEDate('');
+                                      }, 100);
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                       <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
                         Changed by {history.changedBy} on {dayjs(history.changedAt).format('DD MMM YYYY')}
@@ -1549,23 +1710,78 @@ const ProjectDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Update LBE */}
-          <div>
-            <Text strong style={{ fontSize: '13px', marginBottom: '6px', display: 'block' }}>
-              Update LBE Date
-            </Text>
-                <DatePicker
-                  value={selectedLBEDate ? dayjs(selectedLBEDate) : null}
-                  onChange={handleLBEChange}
-              style={{ width: '100%', marginBottom: '4px' }}
-                  format="YYYY-MM-DD"
-                  placeholder="Select new LBE date"
-                />
-              <Text type="secondary" style={{ fontSize: '11px' }}>
-                <InfoCircleOutlined style={{ marginRight: '4px' }} />
-                Updating the LBE will create a new version (LBE {project.lbeVersion + 1})
-              </Text>
+
+        </div>
+      </Modal>
+
+      {/* LBE Confirmation Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ClockCircleOutlined style={{ color: '#1890ff' }} />
+            <span>Update LBE</span>
+          </div>
+        }
+        open={isLBEConfirmModalVisible}
+        onCancel={handleLBEConfirmCancel}
+        footer={null}
+        width={400}
+        destroyOnClose
+        style={{ top: 20 }}
+      >
+        <div style={{ 
+          maxHeight: '60vh', 
+          overflowY: 'auto',
+          padding: '0 4px'
+        }}>
+          <div style={{ 
+            textAlign: 'left', 
+            margin: '8px 0 16px 0'
+          }}>
+            <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>
+              Are you sure you want to update the LBE?
             </div>
+            <div style={{ fontSize: '11px', color: '#595959' }}>
+              This will change the Last Best Estimate date to {selectedLBEDate ? dayjs(selectedLBEDate).format('DD MMM YYYY') : ''}
+            </div>
+          </div>
+
+          <div style={{ 
+            display: 'flex', 
+            gap: '8px', 
+            justifyContent: 'flex-end',
+            paddingTop: '8px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button
+              onClick={handleLBEConfirmCancel}
+              style={{
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #f0f0f0',
+                borderRadius: '6px',
+                color: '#666',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleLBEConfirm}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                borderRadius: '6px',
+                color: 'white',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Update LBE
+            </Button>
+          </div>
         </div>
       </Modal>
 
@@ -1790,6 +2006,30 @@ const ProjectDetail: React.FC = () => {
         onClose={() => setIsActivityModalVisible(false)}
         notificationCount={3}
       />
+
+      {/* Map Drawer */}
+      <Drawer
+        title="Project Location"
+        placement="right"
+        onClose={() => setIsMapDrawerVisible(false)}
+        open={isMapDrawerVisible}
+        width={600}
+        bodyStyle={{ padding: 0 }}
+      >
+        <div style={{ height: '100%', width: '100%' }}>
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2659.1234567890123!2d16.3738!3d48.2082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476d079e5136ca9f%3A0xfdc2e58a51a25b46!2sVienna%2C%20Austria!5e0!3m2!1sen!2sus!4v1234567890123"
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </Drawer>
+
+
     </div>
   );
 };

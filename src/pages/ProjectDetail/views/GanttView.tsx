@@ -508,6 +508,51 @@ const GanttView: React.FC<GanttViewProps> = ({
                 }
               })}
 
+              {/* Today indicator line */}
+              {(() => {
+                const today = new Date();
+                const timelineStart = timelineDates[0];
+                const timelineEnd = timelineDates[timelineDates.length - 1];
+                
+                // Check if today is within the timeline range
+                if (today >= timelineStart && today <= timelineEnd) {
+                  const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+                  const todayOffset = (today.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+                  const todayPosition = (todayOffset / totalDays) * 100;
+                  
+                  return (
+                    <div style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: `${Math.max(0, todayPosition)}%`,
+                      width: '2px',
+                      height: '100%',
+                      backgroundColor: '#ff4d4f',
+                      zIndex: 10,
+                      boxShadow: '0 0 4px rgba(255, 77, 79, 0.6)'
+                    }}>
+                      {/* Today label */}
+                      <div style={{
+                        position: 'absolute',
+                        top: '8px',
+                        left: '4px',
+                        backgroundColor: '#ff4d4f',
+                        color: 'white',
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        fontSize: '10px',
+                        fontWeight: 'bold',
+                        whiteSpace: 'nowrap',
+                        zIndex: 11
+                      }}>
+                        TODAY
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+
               {/* Horizontal grid lines */}
               {timelineData.map((_, index) => (
                 <div key={index} style={{ 

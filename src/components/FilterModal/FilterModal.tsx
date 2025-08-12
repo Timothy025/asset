@@ -147,17 +147,16 @@ const FilterModal: React.FC<FilterModalProps> = ({
         <div
       ref={dropdownRef}
       style={{
-        position: 'absolute',
-        top: '100%',
-        right: 0,
-        zIndex: 1000,
+        position: 'fixed',
+        top: '162px',
+        right: '320px',
+        zIndex: 999999,
         backgroundColor: 'white',
         border: '1px solid #e1e5e9',
         borderRadius: '8px',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
         width: '420px',
         maxHeight: '75vh',
-        marginTop: '4px',
         display: 'flex',
         flexDirection: 'column'
       }}
@@ -198,7 +197,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <FilterOutlined style={{ color: '#1890ff', fontSize: '16px' }} />
-              <Text strong style={{ fontSize: '14px', color: '#172b4d' }}>Filter Tasks</Text>
+              <Text strong style={{ fontSize: '14px', color: '#172b4d', textTransform: 'uppercase' }}>Filter Tasks</Text>
             </div>
             <Button
               type="text"
@@ -218,7 +217,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
 
           {/* Search Section */}
           <div>
-            <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d' }}>
+            <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d', textTransform: 'uppercase' }}>
               Search
             </Text>
             <Input
@@ -246,7 +245,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
         }}>
            {/* Stage Filter */}
            <div>
-             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d' }}>
+             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d', textTransform: 'uppercase' }}>
                Stage
              </Text>
              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -261,7 +260,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
                        handleStageChange(localFilters.stage.filter(s => s !== option.value));
                      }
                    }}
-                   style={{ fontSize: '12px' }}
+                   style={{ fontSize: '12px', color: '#6b778c' }}
                  >
                    {option.label}
                  </Checkbox>
@@ -271,7 +270,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
 
            {/* Assignee Filter */}
            <div>
-             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d' }}>
+             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d', textTransform: 'uppercase' }}>
                Assignee
              </Text>
              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -286,7 +285,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
                        handleAssigneeChange(localFilters.assignee.filter(a => a !== option.value));
                      }
                    }}
-                   style={{ fontSize: '12px' }}
+                   style={{ fontSize: '12px', color: '#6b778c' }}
                  >
                    {option.label}
                  </Checkbox>
@@ -296,7 +295,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
 
            {/* Priority Filter */}
            <div>
-             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d' }}>
+             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d', textTransform: 'uppercase' }}>
                Priority
              </Text>
              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -311,7 +310,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
                        handlePriorityChange(localFilters.priority.filter(p => p !== option.value));
                      }
                    }}
-                   style={{ fontSize: '12px' }}
+                   style={{ fontSize: '12px', color: '#6b778c' }}
                  >
                    {option.label}
                  </Checkbox>
@@ -321,7 +320,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
 
            {/* Status Filter */}
            <div>
-             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d' }}>
+             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d', textTransform: 'uppercase' }}>
                Status
              </Text>
              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -336,7 +335,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
                        handleStatusChange(localFilters.status.filter(s => s !== option.value));
                      }
                    }}
-                   style={{ fontSize: '12px' }}
+                   style={{ fontSize: '12px', color: '#6b778c' }}
                  >
                    {option.label}
                  </Checkbox>
