@@ -26,6 +26,8 @@ import {
   SendOutlined,
   DownOutlined
 } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
 import { Worklist, WorklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import dayjs from 'dayjs';
@@ -657,6 +659,34 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                     }}
                     onClick={() => {
                       console.log('Attachment button clicked')
+                    }}
+                  />
+                  
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faPaperPlane} style={{ fontSize: '12px' }} />}
+                    style={{
+                      position: 'absolute',
+                      bottom: '8px',
+                      right: '8px',
+                      width: '24px',
+                      height: '24px',
+                      padding: '0',
+                      border: 'none',
+                      backgroundColor: commentText.trim() ? '#E23151' : 'transparent',
+                      color: commentText.trim() ? '#ffffff' : '#6b778c',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: commentText.trim() ? 'pointer' : 'not-allowed',
+                      opacity: commentText.trim() ? 1 : 0.5,
+                      borderRadius: '4px'
+                    }}
+                    onClick={() => {
+                      if (commentText.trim()) {
+                        handleSendComment();
+                      }
                     }}
                   />
                   
