@@ -1,8 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { Row, Col, Card, Checkbox, Tag, Space, Typography, Avatar, Tooltip, Button, Badge, message, Progress } from 'antd';
-import { UserOutlined, CalendarOutlined, CheckCircleOutlined, CameraOutlined, PaperClipOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
+import React, { useState } from 'react';
+import { Typography, Button, message } from 'antd';
+import { PaperClipOutlined, CheckCircleTwoTone, CloseCircleTwoTone, CalendarOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
-import { colors, spacing } from '../../../styles/theme';
 import WorklistModal from '../../../components/WorklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
 import { mockWorklists, Worklist } from '../data/mockData';
@@ -76,6 +75,7 @@ const BoardView: React.FC<BoardViewProps> = ({
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleTaskToggle = (taskId: string, checked: boolean) => {
     onTaskUpdate(taskId, { completed: checked });
   };
@@ -98,6 +98,7 @@ const BoardView: React.FC<BoardViewProps> = ({
     return `${startDay} ${startMonth} '${startYear} - ${endDay} ${endMonth} '${endYear}`;
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isOverdue = (dueDate: string) => {
     return new Date(dueDate) < new Date() && !tasks.find(t => t.id === dueDate)?.completed;
   };

@@ -2,17 +2,13 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Tabs,
-  Card,
   Row,
   Col,
   Typography,
   Button,
   Space,
   Breadcrumb,
-  Divider,
   Tag,
-  Progress,
-  Avatar,
   Tooltip,
   Modal,
   Dropdown,
@@ -21,40 +17,28 @@ import {
   Input,
   Badge,
   Timeline,
-  Select,
-  Drawer,
-  Calendar
+  Select
 } from 'antd';
 import {
   ArrowLeftOutlined,
-  SettingOutlined,
-  UserOutlined,
-  CalendarOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
-  ExclamationCircleOutlined,
   InfoCircleOutlined,
-  EnvironmentOutlined,
-  BellOutlined,
   PlayCircleOutlined,
   ReloadOutlined,
   InboxOutlined,
   DownOutlined,
-  EditOutlined,
   HomeOutlined,
-  FilterOutlined,
   PlusOutlined,
   DeleteOutlined,
   EyeOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
-import { colors, spacing, typography } from '../../styles/theme';
+import { colors } from '../../styles/theme';
 import BoardView from './views/BoardView';
 import KanbanView from './views/KanbanView';
-import ListView from './views/ListView';
 import GanttView from './views/GanttView';
-import CalendarView from './views/CalendarView';
 import ActivityModal from '../../components/ActivityModal';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
@@ -122,6 +106,7 @@ export interface ProjectDetailData {
 }
 
 const ProjectDetail: React.FC = () => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -295,13 +280,13 @@ const ProjectDetail: React.FC = () => {
     'operational': 'Operational'
   };
 
-  const stageOrder: ProjectStage[] = [
+  const stageOrder: ProjectStage[] = useMemo(() => [
     'executive-project',
     'permitting',
     'installation-planning',
     'in-installation',
     'operational'
-  ];
+  ], []);
 
   const getStageColor = (stage: ProjectStage) => {
     const colors = {
@@ -314,6 +299,7 @@ const ProjectDetail: React.FC = () => {
     return colors[stage];
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed': return colors.semantic.success.main;
@@ -354,6 +340,7 @@ const ProjectDetail: React.FC = () => {
     setIsLBEModalVisible(true);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleLBEChange = (date: any) => {
     if (date) {
       const newDate = date.format('YYYY-MM-DD');
@@ -361,6 +348,7 @@ const ProjectDetail: React.FC = () => {
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleLBESave = () => {
     if (selectedLBEDate && selectedLBEDate !== project.lbeDate) {
       setIsLBEConfirmModalVisible(true);
@@ -476,17 +464,19 @@ const ProjectDetail: React.FC = () => {
     }));
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const projectProgress = useMemo(() => {
     const completedTasks = tasks.filter(task => task.completed).length;
     return Math.round((completedTasks / tasks.length) * 100);
   }, [tasks]);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const tasksByStage = useMemo(() => {
     return stageOrder.reduce((acc, stage) => {
       acc[stage] = tasks.filter(task => task.stage === stage);
       return acc;
     }, {} as Record<ProjectStage, Task[]>);
-  }, [tasks]);
+  }, [tasks, stageOrder]);
 
   // Filter tasks based on current filters
   const filteredTasks = useMemo(() => {
@@ -529,7 +519,7 @@ const ProjectDetail: React.FC = () => {
       acc[stage] = filteredTasks.filter(task => task.stage === stage);
       return acc;
     }, {} as Record<ProjectStage, Task[]>);
-  }, [filteredTasks]);
+  }, [filteredTasks, stageOrder]);
 
   if (!project) {
     return <div>Project not found</div>;

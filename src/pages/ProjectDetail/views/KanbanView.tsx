@@ -11,7 +11,6 @@ import {
   DragStartEvent
 } from '@dnd-kit/core';
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy
@@ -20,8 +19,8 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col } from 'antd';
-import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
+import { Card, Typography, Button, message } from 'antd';
+import { PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import WorklistModal from '../../../components/WorklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
@@ -94,6 +93,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
 
 
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#666666';
@@ -105,6 +105,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getStatusTextColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#000000';
@@ -116,6 +117,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isCompleted = task.completed;
 
   // Check if task is delayed (limit to 4-5 specific tasks)
@@ -127,6 +129,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     return delayedTaskIds.includes(task.id);
   })();
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
     if (action === 'approve') {
       // Move task to completed status
@@ -418,6 +421,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   expandAll
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
 
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
@@ -466,6 +470,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     return 'completed';
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#666666';
@@ -575,6 +580,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setSelectedTasks(newSelectedTasks);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
     if (action === 'approve') {
       // Move task to completed status
@@ -634,6 +640,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   // Get unique assignees for filter
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const assignees = Array.from(new Set(tasks.map(task => task.assignee).filter(Boolean)));
 
   // Mock attachment data

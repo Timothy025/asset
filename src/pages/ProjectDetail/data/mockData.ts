@@ -1,4 +1,4 @@
-import { ProjectDetailData, Task, ProjectStage } from '../ProjectDetail';
+import { ProjectDetailData, Task } from '../ProjectDetail';
 
 export interface WorklistItem {
   id: string;

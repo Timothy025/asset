@@ -40,6 +40,7 @@ interface TableProjectData extends ProjectData {
   key: string;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const ProjectGanttChart: React.FC<ProjectGanttChartProps> = ({ project, timelineDates, todayPosition }) => {
   // Calculate project bar position and width
   const getProjectBarStyle = () => {

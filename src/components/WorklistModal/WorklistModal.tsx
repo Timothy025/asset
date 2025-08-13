@@ -279,7 +279,8 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
   };
 
   const renderChecklistItem = (item: WorklistItem) => {
-    const { type, label, value, required, options, placeholder, description } = item;
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { type, label, value, required, options, placeholder, description } = item;
     const isCompleted = Boolean(value && value !== '');
 
     return (
