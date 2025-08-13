@@ -43,10 +43,12 @@ import {
   EditOutlined,
   HomeOutlined,
   FilterOutlined,
-  PlusOutlined
+  PlusOutlined,
+  DeleteOutlined,
+  EyeOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faPaperclip } from '@fortawesome/free-solid-svg-icons';
+import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
 import { colors, spacing, typography } from '../../styles/theme';
 import BoardView from './views/BoardView';
 import KanbanView from './views/KanbanView';
@@ -56,6 +58,7 @@ import CalendarView from './views/CalendarView';
 import ActivityModal from '../../components/ActivityModal';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
+import ChargerDetailsTable, { ChargerData } from '../../components/ChargerDetailsTable';
 import { mockProjectData, mockTasksData } from './data/mockData';
 import './ProjectDetail.css';
 import dayjs from 'dayjs';
@@ -150,7 +153,7 @@ const ProjectDetail: React.FC = () => {
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
   const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
-  const [isMapDrawerVisible, setIsMapDrawerVisible] = useState(false);
+  const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
   const [isLBEConfirmModalVisible, setIsLBEConfirmModalVisible] = useState(false);
   const [tempSelectedLBEDate, setTempSelectedLBEDate] = useState<string>('');
@@ -178,6 +181,32 @@ const ProjectDetail: React.FC = () => {
     priority: [],
     status: []
   });
+
+  // Mock charger data
+  const [chargerData, setChargerData] = useState<ChargerData[]>([
+    {
+      key: '1',
+      cpid: 'NED-30012',
+      make: 'ABB',
+      model: 'ModelA',
+      type: 'DC',
+      power: 120,
+      serialNumber: 'AES-321342...',
+      connectors: true
+    },
+    {
+      key: '2',
+      cpid: 'NED-30012',
+      make: 'Delta',
+      model: 'ModelZ',
+      type: 'AC',
+      power: 30,
+      serialNumber: 'BFT-987654...',
+      connectors: true
+    }
+  ]);
+
+  const [hoveredAttachment, setHoveredAttachment] = useState<string | null>(null);
 
   // Mock attachment data for the project
   const projectAttachments = [
@@ -509,7 +538,7 @@ const ProjectDetail: React.FC = () => {
   return (
     <div className="project-detail">
       {/* Header */}
-      <div className="project-header" style={{ marginBottom: '8px' }}>
+      <div className="project-header" style={{ marginBottom: '-12px' }}>
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
@@ -615,7 +644,7 @@ const ProjectDetail: React.FC = () => {
                   <Button
                     type="text"
                     icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsMapDrawerVisible(true)}
+                    onClick={() => setIsMapModalVisible(true)}
                     style={{ 
                       width: '40px',
                       height: '40px',
@@ -640,10 +669,10 @@ const ProjectDetail: React.FC = () => {
                     }}
                   />
                 </Tooltip>
-                <Tooltip title="Attachments">
+                <Tooltip title="Gallery">
                   <Button
                     type="text"
-                    icon={<FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '16px' }} />}
+                    icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsAttachmentModalVisible(true)}
                     style={{ 
                       width: '40px',
@@ -817,8 +846,8 @@ const ProjectDetail: React.FC = () => {
 
       {/* Tabs with Search */}
       <div style={{ 
-        marginTop: '4px',
-        marginBottom: activeTab === 'kanban' ? '0px' : '4px',
+        marginTop: '0px',
+        marginBottom: activeTab === 'kanban' ? '0px' : '0px',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center'
@@ -831,6 +860,10 @@ const ProjectDetail: React.FC = () => {
             flex: 1
           }}
           tabBarGutter={32}
+          tabBarStyle={{
+            marginBottom: '4px',
+            padding: '0 0 0 0'
+          }}
         >
         <TabPane tab="Kanban" key="kanban">
           <KanbanView 
@@ -1031,17 +1064,17 @@ const ProjectDetail: React.FC = () => {
         open={isInfoModalVisible}
         onCancel={() => setIsInfoModalVisible(false)}
         footer={null}
-        width={700}
+        width={1200}
         zIndex={1000}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
         destroyOnClose={false}
         centered={true}
         closeIcon={null}
       >
-        <div style={{ background: '#fff', borderRadius: 8, padding: '0', width: '100%', boxSizing: 'border-box' }}>
+        <div style={{ background: '#fff', borderRadius: 8, padding: '4px', width: '100%', boxSizing: 'border-box' }}>
           {/* Compact Header */}
-          <div style={{ padding: '12px 0 12px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+          <div style={{ padding: '2px 0 2px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 2 }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
@@ -1075,41 +1108,45 @@ const ProjectDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Content */}
+          {/* Split Content */}
           <div style={{ 
-            maxHeight: '60vh', 
-            overflowY: 'auto',
-            padding: '16px 0'
+            display: 'flex',
+            height: 'auto'
           }}>
+            {/* Left Side - Project Details */}
+            <div style={{ 
+              flex: '1.0',
+              padding: '8px 0',
+              borderRight: '1px solid #f0f0f0'
+            }}>
                         {/* Station Details Section */}
-            <div style={{ marginBottom: '24px' }}>
+            <div style={{ marginBottom: '12px' }}>
                              <div style={{
                  display: 'flex',
                  justifyContent: 'space-between',
                  alignItems: 'center',
-                 padding: '8px 16px',
+                 padding: '6px 12px',
                  background: '#f8f9fa',
                  borderRadius: '6px',
-                 marginBottom: '12px',
+                 marginBottom: '8px',
+                 marginRight: '12px',
                  border: '1px solid #e9ecef'
                }}>
-                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                     Station Details
-                   </span>
-                 </div>
-                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                 <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                   Station Details
+                 </span>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Status</span>
-                   <span style={{ fontSize: '11px', color: '#52c41a', marginTop: '1px', fontWeight: 500 }}>
+                   <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: '500' }}>
                      Active
                    </span>
                  </div>
                </div>
 
-              <div style={{ padding: '0 16px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ padding: '0 12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
                     {isEditing ? (
                       <Input
                         value={editableData.stationName}
@@ -1134,36 +1171,9 @@ const ProjectDetail: React.FC = () => {
                       <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.chargePointId}</span>
                     )}
                   </div>
+
+
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Serial Number</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.serialNumber}
-                        onChange={(e) => handleFieldChange('serialNumber', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.serialNumber}</span>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charger Type</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      {isEditing ? (
-                        <Input
-                                                  value={editableData.chargerType}
-                        onChange={(e) => handleFieldChange('chargerType', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
-                        size="small"
-                        />
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.chargerType}</span>
-                      )}
-                      <InfoCircleOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gridColumn: '1 / -1' }}>
                     <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>
                     {isEditing ? (
                       <Input
@@ -1180,91 +1190,64 @@ const ProjectDetail: React.FC = () => {
               </div>
             </div>
 
-                        {/* DSO Details Section */}
-            <div style={{ marginBottom: '24px' }}>
-                             <div style={{
-                 display: 'flex',
-                 justifyContent: 'space-between',
-                 alignItems: 'center',
-                 padding: '8px 16px',
-                 background: '#f8f9fa',
-                 borderRadius: '6px',
-                 marginBottom: '12px',
-                 border: '1px solid #e9ecef'
-               }}>
-                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                   <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                     DSO Details
-                   </span>
-                 </div>
-                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                   <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Progress</span>
-                   <span style={{ fontSize: '11px', color: '#52c41a', marginTop: '1px', fontWeight: 500 }}>
-                     180/200 days
-                   </span>
-                 </div>
-               </div>
-
-              <div style={{ padding: '0 16px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
-                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>A10283999</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
-                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Wiener Netze</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
-                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Austria</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
-                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>14/04/2023</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
-                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Oliver Thompson</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>+43 27299282777</span>
-                      <EditOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />
-                    </div>
-                  </div>
+            {/* Charger Details Section */}
+            <div style={{ marginBottom: '12px' }}>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '6px 12px',
+                background: '#f8f9fa',
+                borderRadius: '6px',
+                marginBottom: '8px',
+                marginRight: '12px',
+                border: '1px solid #e9ecef'
+              }}>
+                <span style={{ fontSize: '14px', color: '#333', fontWeight: '500' }}>
+                  Charger Details
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '11px', color: '#666', fontWeight: '600' }}>Chargers</span>
+                  <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                    {chargerData.length} assigned
+                  </span>
                 </div>
+              </div>
+
+              <div style={{ padding: '0 12px' }}>
+                <ChargerDetailsTable
+                  data={chargerData}
+                  onDataChange={setChargerData}
+                />
               </div>
             </div>
 
                         {/* Team Details Section */}
-            <div style={{ marginBottom: '24px' }}>
+            <div style={{ marginBottom: '12px' }}>
                <div style={{
                  display: 'flex',
                  justifyContent: 'space-between',
                  alignItems: 'center',
-                 padding: '8px 16px',
+                 padding: '6px 12px',
                  background: '#f8f9fa',
                  borderRadius: '6px',
-                 marginBottom: '12px',
+                 marginBottom: '8px',
+                 marginRight: '12px',
                  border: '1px solid #e9ecef'
                }}>
-                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                     Team Details
-                   </span>
-                 </div>
-                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                 <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                   Team Details
+                 </span>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Members</span>
-                   <span style={{ fontSize: '11px', color: '#1890ff', marginTop: '1px', fontWeight: 500 }}>
+                   <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
                      4 assigned
                    </span>
                  </div>
                </div>
 
-              <div style={{ padding: '0 16px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ padding: '0 12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Created By</span>
                     <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Rohit on 12 Oct 2024</span>
@@ -1273,7 +1256,7 @@ const ProjectDetail: React.FC = () => {
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Assigned By</span>
                     <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Tamizh vanan on 14 Oct 2024</span>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gridColumn: '1 / -1' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '8px' }}>Assigned To</span>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                       <Tag style={{ 
@@ -1326,116 +1309,302 @@ const ProjectDetail: React.FC = () => {
               </div>
             </div>
 
-            {/* Attachments Section */}
-            <div>
+                        {/* DSO Details Section */}
+            <div style={{ marginBottom: '12px' }}>
                              <div style={{
                  display: 'flex',
                  justifyContent: 'space-between',
                  alignItems: 'center',
-                 padding: '8px 16px',
+                 padding: '6px 12px',
                  background: '#f8f9fa',
                  borderRadius: '6px',
-                 marginBottom: '12px',
+                 marginBottom: '8px',
+                 marginRight: '12px',
                  border: '1px solid #e9ecef'
                }}>
-                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                     Attachments
-                   </span>
-                 </div>
-                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
-                   <span style={{ fontSize: '11px', color: '#faad14', marginTop: '1px', fontWeight: 500 }}>
-                     6 total
+                 <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                   DSO Details
+                 </span>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                   <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Progress</span>
+                   <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: 500 }}>
+                     180/200 days
                    </span>
                  </div>
                </div>
 
-              <div style={{ padding: '0 16px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-                  {/* Image thumbnails */}
-                  <div style={{ 
-                    width: '100%', 
-                    height: '60px', 
-                    backgroundColor: '#f0f0f0', 
-                    borderRadius: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    position: 'relative',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <Text style={{ fontSize: '10px', color: '#666', textAlign: 'center' }}>98723...98348.jpg</Text>
+              <div style={{ padding: '0 12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.dsoApplicationNumber}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, dsoApplicationNumber: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber}</span>
+                    )}
                   </div>
-                  <div style={{ 
-                    width: '100%', 
-                    height: '60px', 
-                    backgroundColor: '#f0f0f0', 
-                    borderRadius: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    position: 'relative',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <Text style={{ fontSize: '10px', color: '#666', textAlign: 'center' }}>98723...98348.jpg</Text>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.dsoName}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName}</span>
+                    )}
                   </div>
-                  
-                  {/* Document icons */}
-                  <div style={{ 
-                    width: '100%', 
-                    height: '60px', 
-                    backgroundColor: '#ff4d4f', 
-                    borderRadius: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>98723...98348.pdf</Text>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.country}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, country: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.country}</span>
+                    )}
                   </div>
-                  <div style={{ 
-                    width: '100%', 
-                    height: '60px', 
-                    backgroundColor: '#52c41a', 
-                    borderRadius: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>98723...98348.xlsx</Text>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.processStartDate}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, processStartDate: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.processStartDate}</span>
+                    )}
                   </div>
-                  <div style={{ 
-                    width: '100%', 
-                    height: '60px', 
-                    backgroundColor: '#1890ff', 
-                    borderRadius: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <Text style={{ fontSize: '10px', color: 'white', textAlign: 'center' }}>9872...98348.docx</Text>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.contactPerson}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, contactPerson: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactPerson}</span>
+                    )}
                   </div>
-                  
-                  {/* +3 more indicator */}
-                  <div style={{ 
-                    width: '100%', 
-                    height: '60px', 
-                    backgroundColor: '#fce4ec', 
-                    borderRadius: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '1px solid #e9ecef'
-                  }}>
-                    <Text style={{ fontSize: '12px', color: '#262626', fontWeight: 'bold' }}>+3</Text>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.contactNumber}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, contactNumber: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactNumber}</span>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
           </div>
+
+          {/* Right Side - Attachments */}
+          <div style={{ 
+            flex: '0.6',
+            padding: '8px 0'
+          }}>
+            <div style={{ padding: '0 12px' }}>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '6px 12px',
+                background: '#f8f9fa',
+                borderRadius: '6px',
+                marginBottom: '12px',
+                border: '1px solid #e9ecef'
+              }}>
+                <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                  Attachments
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
+                  <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 500 }}>
+                    {projectAttachments.length} total
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(3, 1fr)', 
+                gap: '8px'
+              }}>
+                {projectAttachments.map((attachment) => (
+                  <div 
+                    key={attachment.id} 
+                    style={{
+                      border: '1px solid #e9ecef',
+                      borderRadius: '8px',
+                      overflow: 'hidden',
+                      backgroundColor: '#fff',
+                      position: 'relative',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseEnter={() => setHoveredAttachment(attachment.id)}
+                    onMouseLeave={() => setHoveredAttachment(null)}
+                  >
+                    {/* Hover Overlay */}
+                    {hoveredAttachment === attachment.id && (
+                      <div style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        zIndex: 10
+                      }}>
+                        <Button
+                          size="small"
+                          icon={<EyeOutlined />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            message.info('Preview functionality would open here');
+                          }}
+                          style={{
+                            fontSize: '10px',
+                            height: '24px',
+                            padding: '0 8px',
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #f0f0f0',
+                            color: '#666'
+                          }}
+                        >
+                          View
+                        </Button>
+                        <Button
+                          size="small"
+                          icon={<DeleteOutlined />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            message.success('Attachment deleted successfully');
+                          }}
+                          style={{
+                            fontSize: '10px',
+                            height: '24px',
+                            padding: '0 8px',
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #f0f0f0',
+                            color: '#666'
+                          }}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* Thumbnail/Preview */}
+                    <div style={{ 
+                      height: '80px', 
+                      backgroundColor: '#fafafa',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      position: 'relative'
+                    }}>
+                      {attachment.type === 'image' && attachment.thumbnail ? (
+                        <img
+                          src={attachment.thumbnail}
+                          alt={attachment.name}
+                          style={{ 
+                            width: '100%', 
+                            height: '100%', 
+                            objectFit: 'cover' 
+                          }}
+                        />
+                      ) : (
+                        <div style={{
+                          fontSize: '24px',
+                          color: attachment.type === 'image' ? '#52c41a' : 
+                                 attachment.type === 'video' ? '#1890ff' : '#faad14'
+                        }}>
+                          {attachment.type === 'image' ? '🖼️' : 
+                           attachment.type === 'video' ? '🎥' : '📄'}
+                        </div>
+                      )}
+                      
+                      {/* Type badge */}
+                      <div style={{
+                        position: 'absolute',
+                        top: '4px',
+                        right: '4px',
+                        backgroundColor: attachment.type === 'image' ? '#52c41a20' : 
+                                         attachment.type === 'video' ? '#1890ff20' : '#faad1420',
+                        borderRadius: '3px',
+                        padding: '1px 4px'
+                      }}>
+                        <Text style={{ 
+                          fontSize: '8px', 
+                          color: attachment.type === 'image' ? '#52c41a' : 
+                                 attachment.type === 'video' ? '#1890ff' : '#faad14',
+                          fontWeight: '500'
+                        }}>
+                          {attachment.type.toUpperCase()}
+                        </Text>
+                      </div>
+                    </div>
+
+                    {/* Content */}
+                    <div style={{ padding: '8px' }}>
+                      <Text style={{ 
+                        fontSize: '10px', 
+                        fontWeight: '500',
+                        color: '#262626',
+                        display: 'block',
+                        marginBottom: '2px',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {attachment.name}
+                      </Text>
+                      <Text style={{ 
+                        fontSize: '9px', 
+                        color: '#8c8c8c',
+                        display: 'block',
+                        marginBottom: '1px'
+                      }}>
+                        {attachment.size}
+                      </Text>
+                      <Text style={{ 
+                        fontSize: '9px', 
+                        color: '#8c8c8c'
+                      }}>
+                        by {attachment.uploadedBy}
+                      </Text>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
 
           {/* Compact Action Buttons */}
           <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0', borderTop: '1px solid #f0f0f0' }}>
@@ -1983,27 +2152,28 @@ const ProjectDetail: React.FC = () => {
         notificationCount={3}
       />
 
-      {/* Map Drawer */}
-      <Drawer
-        title="Project Location"
-        placement="right"
-        onClose={() => setIsMapDrawerVisible(false)}
-        open={isMapDrawerVisible}
-        width={600}
-        bodyStyle={{ padding: 0 }}
+      {/* Map Modal with Google Street View */}
+      <Modal
+        title="Project Location - Street View"
+        open={isMapModalVisible}
+        onCancel={() => setIsMapModalVisible(false)}
+        footer={null}
+        width={1000}
+        centered={true}
+        destroyOnClose={true}
       >
-        <div style={{ height: '100%', width: '100%' }}>
+        <div style={{ height: '600px', width: '100%' }}>
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2659.1234567890123!2d16.3738!3d48.2082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476d079e5136ca9f%3A0xfdc2e58a51a25b46!2sVienna%2C%20Austria!5e0!3m2!1sen!2sus!4v1234567890123"
             width="100%"
             height="100%"
-            style={{ border: 0 }}
+            style={{ border: 0, borderRadius: '8px' }}
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
         </div>
-      </Drawer>
+      </Modal>
 
 
     </div>

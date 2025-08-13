@@ -118,6 +118,15 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
 
   const isCompleted = task.completed;
 
+  // Check if task is delayed (limit to 4-5 specific tasks)
+  const isDelayed = (() => {
+    if (task.completed) return false;
+    
+    // Only mark specific task IDs as delayed (5 tasks)
+    const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
+    return delayedTaskIds.includes(task.id);
+  })();
+
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
     if (action === 'approve') {
       // Move task to completed status
@@ -144,15 +153,16 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
       style={{
         ...style,
         width: '100%',
-        minHeight: '64px',
-        padding: '8px',
-        background: '#F6F6F6',
+        minHeight: '48px',
+        padding: '6px',
+        background: isDelayed ? '#ffebee' : '#F6F6F6',
         borderRadius: '8px',
+
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
         alignItems: 'flex-start',
-        gap: '4px',
+        gap: '3px',
         cursor: 'pointer',
         position: 'relative',
         boxSizing: 'border-box'
@@ -207,12 +217,12 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         </div>
       )}
 
-      {/* Top Row: Checkbox, Title, Attachment Icon */}
+      {/* Top Row: Checkbox, Title, Assignee, Attachment Icon */}
       <div style={{
         width: '100%',
         display: 'flex',
         alignItems: 'center',
-        gap: '4px'
+        gap: '3px'
       }}>
                   <div 
             style={{
@@ -256,9 +266,36 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           lineHeight: '14.4px',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap'
+          whiteSpace: 'nowrap',
+          minWidth: 0
         }}>
           {task.title}
+        </div>
+        <div style={{
+          color: 'black',
+          fontSize: '11px',
+          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+          fontWeight: '400',
+          lineHeight: '13px',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          maxWidth: '80px',
+          marginLeft: '6px'
+        }}>
+          {task.assignee ? 
+            (task.assignee.includes(',') ? 
+              (() => {
+                const assignees = task.assignee!.split(',').map((a: string) => a.trim());
+                if (assignees.length > 1) {
+                  return `${assignees[0]} +${assignees.length - 1}`;
+                }
+                return assignees[0];
+              })() : 
+              task.assignee
+            ) : 
+            'Unassigned'
+          }
         </div>
         {hasAttachments(task.id) && (
           <div
@@ -271,7 +308,8 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer'
+              cursor: 'pointer',
+              flexShrink: 0
             }}
             onClick={(e) => onAttachmentClick(task, e)}
           >
@@ -285,12 +323,12 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         )}
       </div>
 
-      {/* Bottom Row: Assignee, Date Range and Progress */}
+      {/* Bottom Row: Date Range and Progress */}
       <div style={{
         width: '100%',
         display: 'flex',
         alignItems: 'flex-end',
-        gap: '24px'
+        gap: '16px'
       }}>
         <div style={{
           flex: '1 1 0',
@@ -298,30 +336,6 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           flexDirection: 'column',
           gap: '2px'
         }}>
-                      <div style={{
-              color: 'black',
-              fontSize: '11px',
-              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-              fontWeight: '400',
-              lineHeight: '13px',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>
-            {task.assignee ? 
-              (task.assignee.includes(',') ? 
-                (() => {
-                  const assignees = task.assignee!.split(',').map((a: string) => a.trim());
-                  if (assignees.length > 1) {
-                    return `${assignees[0]} +${assignees.length - 1}`;
-                  }
-                  return assignees[0];
-                })() : 
-                task.assignee
-              ) : 
-              'Unassigned'
-            }
-          </div>
           <div style={{
             color: 'black',
             fontSize: '10px',
@@ -672,7 +686,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       {/* Expand All Button */}
       <div style={{ 
         marginBottom: '0px', 
-        marginTop: '-8px',
+        marginTop: '4px',
         display: 'flex', 
         justifyContent: 'flex-end'
       }}>
@@ -691,106 +705,80 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         </div>
       </div>
 
-      {/* Bulk Action Buttons */}
+      {/* Bulk Action Links */}
       {selectedTasks.size > 0 && (
         <div style={{ 
-          marginBottom: '16px', 
-          padding: '12px',
-          backgroundColor: '#f5f5f5',
-          borderRadius: '6px',
-          border: '1px solid #e8e8e8'
+          marginBottom: '8px', 
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '4px 0'
         }}>
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '8px',
-            marginBottom: '8px'
-          }}>
-            <Text strong style={{ fontSize: '14px', color: '#262626' }}>
-              {selectedTasks.size} task(s) selected
-            </Text>
-            <Button 
-              onClick={clearSelection}
-              style={{ 
-                fontSize: '11px',
-                padding: '2px 6px',
-                height: '20px'
-              }}
-            >
-              Clear
-            </Button>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <Button
+          <Text strong style={{ fontSize: '14px', color: '#262626' }}>
+            {selectedTasks.size} task(s) selected
+          </Text>
+          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+            <Text
               onClick={() => handleBulkStatusChange('unassigned')}
               style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
+                color: '#E23151',
                 fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
+                cursor: 'pointer'
               }}
             >
               Move to Unassigned
-            </Button>
-            <Button
+            </Text>
+            <Text
               onClick={() => handleBulkStatusChange('accepted')}
               style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
+                color: '#E23151',
                 fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
+                cursor: 'pointer'
               }}
             >
               Move to Accepted
-            </Button>
-            <Button
+            </Text>
+            <Text
               onClick={() => handleBulkStatusChange('working')}
               style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
+                color: '#E23151',
                 fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
+                cursor: 'pointer'
               }}
             >
               Move to Working
-            </Button>
-            <Button
+            </Text>
+            <Text
               onClick={() => handleBulkStatusChange('under-review')}
               style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
+                color: '#E23151',
                 fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
+                cursor: 'pointer'
               }}
             >
               Move to Under Review
-            </Button>
-            <Button
+            </Text>
+            <Text
               onClick={() => handleBulkStatusChange('completed')}
               style={{
-                backgroundColor: 'white',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#000000',
+                color: '#E23151',
                 fontSize: '12px',
-                padding: '4px 8px',
-                height: '32px'
+                cursor: 'pointer'
               }}
             >
               Move to Completed
-            </Button>
+            </Text>
+            <Text
+              onClick={clearSelection}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer',
+                fontWeight: 'bold'
+              }}
+            >
+              Clear
+            </Text>
           </div>
         </div>
       )}
@@ -813,22 +801,21 @@ const KanbanView: React.FC<KanbanViewProps> = ({
             <div
               key={status}
               style={{
-                backgroundColor: 'white',
-                borderRadius: '6px',
-                padding: '2px 12px',
                 textAlign: 'center',
                 height: '38px',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center'
+                justifyContent: 'center',
+                borderBottom: `3px solid ${statusColors[status]}`,
+                paddingBottom: '8px'
               }}
             >
               <Text strong style={{ 
                 fontSize: '14px', 
-                color: statusColors[status],
+                color: '#666666',
                 textTransform: 'uppercase'
               }}>
-                {statusLabels[status]} {tasksByStatus[status]?.length || 0}
+                {statusLabels[status]} <span style={{ color: statusColors[status], fontWeight: 'bold', marginLeft: '8px' }}>{tasksByStatus[status]?.length || 0}</span>
               </Text>
             </div>
           ))}
@@ -878,7 +865,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                       <div style={{ 
                         display: 'flex', 
                         alignItems: 'center', 
-                        gap: '2px',
+                        gap: '8px',
                         marginLeft: '4px',
                         padding: '1px 4px',
                         backgroundColor: '#f5f5f5',
@@ -892,32 +879,70 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                           {stage === 'in-installation' && 'Jul 1 - Nov 30'}
                           {stage === 'operational' && 'Dec 1 - Dec 31'}
                         </Text>
+                        {(() => {
+                          const completionPercentage = stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0;
+                          
+                          // Determine stage progress color based on completion and stage
+                          let progressColor = '#52c41a'; // Default green for ongoing
+                          if (completionPercentage === 100) {
+                            progressColor = '#1890ff'; // Blue for completed
+                          } else {
+                            // Check if stage is delayed based on current date and stage timeline
+                            const currentDate = new Date();
+                            let isDelayed = false;
+                            
+                            switch (stage) {
+                              case 'executive-project':
+                                isDelayed = currentDate > new Date('2024-02-28');
+                                break;
+                              case 'permitting':
+                                isDelayed = currentDate > new Date('2024-05-15');
+                                break;
+                              case 'installation-planning':
+                                isDelayed = currentDate > new Date('2024-08-31');
+                                break;
+                              case 'in-installation':
+                                isDelayed = currentDate > new Date('2024-11-30');
+                                break;
+                              case 'operational':
+                                isDelayed = currentDate > new Date('2024-12-31');
+                                break;
+                            }
+                            
+                            if (isDelayed) {
+                              progressColor = '#ff4d4f'; // Red for delay
+                            }
+                          }
+                          
+                          return (
+                            <>
+                              <div style={{ 
+                                width: '60px', 
+                                height: '6px', 
+                                backgroundColor: '#f0f0f0', 
+                                borderRadius: '3px',
+                                overflow: 'hidden'
+                              }}>
+                                <div style={{
+                                  width: `${completionPercentage}%`,
+                                  height: '100%',
+                                  backgroundColor: progressColor,
+                                  borderRadius: '3px',
+                                  transition: 'width 0.3s ease'
+                                }} />
+                              </div>
+                              <Text style={{ 
+                                fontSize: '12px', 
+                                fontWeight: '600',
+                                color: progressColor,
+                                minWidth: '35px'
+                              }}>
+                                {completionPercentage}%
+                              </Text>
+                            </>
+                          );
+                        })()}
                       </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '2px', minWidth: '80px' }}>
-                      <div style={{ 
-                        width: '60px', 
-                        height: '6px', 
-                        backgroundColor: '#f0f0f0', 
-                        borderRadius: '3px',
-                        overflow: 'hidden'
-                      }}>
-                        <div style={{
-                          width: `${stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0}%`,
-                          height: '100%',
-                          backgroundColor: getStageColor(stage),
-                          borderRadius: '3px',
-                          transition: 'width 0.3s ease'
-                        }} />
-                      </div>
-                      <Text style={{ 
-                        fontSize: '12px', 
-                        fontWeight: '600',
-                        color: getStageColor(stage),
-                        minWidth: '35px'
-                      }}>
-                        {stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0}%
-                      </Text>
                     </div>
                   </div>
                 </div>
@@ -932,7 +957,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                       display: 'grid',
                       gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
                       gap: '8px',
-                      minHeight: '160px'
+                      minHeight: '300px'
                     }}>
                       {statusOrder.map((status) => {
                         const statusTasks = stageTasks.filter((task) => getTaskStatus(task) === status);
@@ -944,7 +969,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                               backgroundColor: 'white',
                               borderRadius: '3px',
                               padding: '4px',
-                              minHeight: '140px',
+                              minHeight: '280px',
                               display: 'flex',
                               flexDirection: 'column',
                               width: '100%',
@@ -955,7 +980,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
 
                             <SortableContext items={statusTasks.map((task: Task) => task.id)} strategy={verticalListSortingStrategy}>
-                              <div style={{ flex: 1, overflowY: 'auto', maxHeight: '200px' }}>
+                              <div style={{ flex: 1, overflowY: 'auto', maxHeight: '400px' }}>
                                 {statusTasks.length === 0 ? (
                                   <div style={{
                                     textAlign: 'center',

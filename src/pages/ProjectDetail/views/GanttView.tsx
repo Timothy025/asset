@@ -88,51 +88,44 @@ const GanttView: React.FC<GanttViewProps> = ({
     return Math.round((completedTasks / stageTasks.length) * 100);
   };
 
-  // Generate timeline dates (August-September 2024 to show rebaselined tasks)
-  const timelineDates = useMemo(() => {
-    const dates = [];
-    const startDate = new Date('2024-08-15'); // Start from August 15, 2024
+  // Generate timeline weeks (8 weeks = 2 months)
+  const timelineWeeks = useMemo(() => {
+    const weeks = [];
+    const currentDate = new Date();
+    const firstMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    const secondMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
     
-    for (let i = 0; i < 21; i++) { // Show 3 weeks to include rebaselined tasks
-      const date = new Date(startDate);
-      date.setDate(startDate.getDate() + i);
-      dates.push(date);
+    for (let i = 1; i <= 8; i++) {
+      const month = i <= 4 ? firstMonth : secondMonth;
+      const monthName = month.toLocaleDateString('en-US', { month: 'long' });
+      weeks.push({
+        week: `Week ${i}`,
+        month: monthName
+      });
     }
-    return dates;
+    return weeks;
   }, []);
 
-  // Calculate task bar position and width
+  // Calculate task bar position and width based on weeks
   const getTaskBarStyle = (task: Task) => {
-    const taskStart = new Date(task.dueDate);
-    const taskEnd = new Date(task.dueDate);
-    taskEnd.setDate(taskEnd.getDate() + (task.estimatedHours ? Math.ceil(task.estimatedHours / 8) : 1));
+    // Use task ID to determine week position (for demo purposes)
+    const taskId = parseInt(task.id.split('-')[1]);
+    const startWeek = (taskId % 8) + 1; // Distribute tasks across 8 weeks
+    const duration = Math.max(1, Math.min(3, (taskId % 3) + 1)); // 1-3 weeks duration
     
-    // Check if task has rebaselined dates
+    const left = ((startWeek - 1) / 8) * 100;
+    const width = (duration / 8) * 100;
+    
+    // For rebaselined tasks, add some offset
     const isRebaselined = task.rebaselinedStartDate && task.rebaselinedEndDate;
-    let rebaselinedStart: Date | undefined, rebaselinedEnd: Date | undefined;
-    
-    if (isRebaselined && task.rebaselinedStartDate && task.rebaselinedEndDate) {
-      rebaselinedStart = new Date(task.rebaselinedStartDate);
-      rebaselinedEnd = new Date(task.rebaselinedEndDate);
-    }
-    
-    const timelineStart = timelineDates[0];
-    const timelineEnd = timelineDates[timelineDates.length - 1];
-    
-    const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-    const startOffset = Math.max(0, (taskStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
-    const duration = Math.max(1, (taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24));
-    
-    const left = (startOffset / totalDays) * 100;
-    const width = (duration / totalDays) * 100;
-    
     let rebaselinedLeft = 0, rebaselinedWidth = 0;
-    if (isRebaselined && rebaselinedStart && rebaselinedEnd) {
-      const rebaselinedStartOffset = Math.max(0, (rebaselinedStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
-      const rebaselinedDuration = Math.max(1, (rebaselinedEnd.getTime() - rebaselinedStart.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (isRebaselined) {
+      const rebaselinedStartWeek = Math.max(1, startWeek + 1);
+      const rebaselinedDuration = Math.max(1, duration + 1);
       
-      rebaselinedLeft = (rebaselinedStartOffset / totalDays) * 100;
-      rebaselinedWidth = (rebaselinedDuration / totalDays) * 100;
+      rebaselinedLeft = ((rebaselinedStartWeek - 1) / 8) * 100;
+      rebaselinedWidth = (rebaselinedDuration / 8) * 100;
     }
     
     return {
@@ -144,10 +137,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     };
   };
 
-  const isWeekend = (date: Date) => {
-    const day = date.getDay();
-    return day === 0 || day === 6; // Sunday or Saturday
-  };
+
 
   // Function to get different colors for rebaselined tasks
   const getRebaselinedColor = (taskId: string) => {
@@ -337,40 +327,24 @@ const GanttView: React.FC<GanttViewProps> = ({
             backgroundColor: 'white',
             height: '60px'
           }}>
-            {/* Timeline dates */}
+            {/* Timeline weeks */}
             <div style={{ flex: 1, display: 'flex' }}>
-              {timelineDates.map((date, index) => (
+              {timelineWeeks.map((weekData, index) => (
                 <div key={index} style={{ 
                   flex: 1,
-                  padding: '8px 4px',
+                  padding: '12px 8px',
                   textAlign: 'center',
-                  borderRight: index < timelineDates.length - 1 ? '1px solid #f0f0f0' : 'none',
-                  backgroundColor: isWeekend(date) ? '#fafafa' : 'white',
+                  borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
+                  backgroundColor: 'white',
                   position: 'relative'
                 }}>
-                  {isWeekend(date) && (
-                    <div style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      background: 'repeating-linear-gradient(45deg, transparent, transparent 2px, #f0f0f0 2px, #f0f0f0 4px)',
-                      opacity: 0.3
-                    }} />
-                  )}
                   <div style={{ position: 'relative', zIndex: 1 }}>
-                    <Text style={{ fontSize: '11px', color: '#666' }}>
-                      {date.toLocaleDateString('en-US', { weekday: 'short' }).substring(0, 2)}
+                    <Text style={{ fontSize: '13px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '4px' }}>
+                      {weekData.week}
                     </Text>
-                    <div>
-                      <Text style={{ fontSize: '12px', fontWeight: 'bold' }}>
-                        {date.getDate()}
-                      </Text>
-                      <Text style={{ fontSize: '10px', color: '#666' }}>
-                        {date.toLocaleDateString('en-US', { month: 'short' })}
-                      </Text>
-                    </div>
+                    <Text style={{ fontSize: '11px', color: '#666', display: 'block' }}>
+                      {weekData.month}
+                    </Text>
                   </div>
                 </div>
               ))}
@@ -392,11 +366,11 @@ const GanttView: React.FC<GanttViewProps> = ({
                 bottom: 0,
                 display: 'flex'
               }}>
-                {timelineDates.map((date, index) => (
+                {timelineWeeks.map((weekData, index) => (
                   <div key={index} style={{ 
                     flex: 1,
-                    borderRight: index < timelineDates.length - 1 ? '1px solid #f0f0f0' : 'none',
-                    backgroundColor: isWeekend(date) ? '#fafafa' : 'white'
+                    borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
+                    backgroundColor: 'white'
                   }} />
                 ))}
               </div>
@@ -474,7 +448,6 @@ const GanttView: React.FC<GanttViewProps> = ({
                         backgroundColor: statusColors[taskStatus],
                         borderRadius: 2,
                         cursor: 'pointer',
-                        border: '1px solid #d9d9d9',
                         top: 6
                       }} />
                       
@@ -487,7 +460,6 @@ const GanttView: React.FC<GanttViewProps> = ({
                         backgroundColor: '#f0f0f0',
                         borderRadius: 2,
                         cursor: 'pointer',
-                        border: '1px solid #d9d9d9',
                         bottom: 6
                       }}>
                         {/* Rebaselined portion overlay */}
@@ -510,47 +482,37 @@ const GanttView: React.FC<GanttViewProps> = ({
 
               {/* Today indicator line */}
               {(() => {
-                const today = new Date();
-                const timelineStart = timelineDates[0];
-                const timelineEnd = timelineDates[timelineDates.length - 1];
+                // Show today indicator (for demo, showing week 3)
+                const currentWeek = 3;
+                const weekPosition = ((currentWeek - 1) / 8) * 100;
                 
-                // Check if today is within the timeline range
-                if (today >= timelineStart && today <= timelineEnd) {
-                  const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-                  const todayOffset = (today.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-                  const todayPosition = (todayOffset / totalDays) * 100;
-                  
-                  return (
+                return (
+                  <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: `${Math.max(0, weekPosition)}%`,
+                    width: '0px',
+                    height: '100%',
+                    zIndex: 10,
+                    borderLeft: '1px dashed #000000',
+                    opacity: 0.6
+                  }}>
+                    {/* Today label */}
                     <div style={{
                       position: 'absolute',
-                      top: 0,
-                      left: `${Math.max(0, todayPosition)}%`,
-                      width: '2px',
-                      height: '100%',
-                      backgroundColor: '#ff4d4f',
-                      zIndex: 10,
-                      boxShadow: '0 0 4px rgba(255, 77, 79, 0.6)'
+                      top: '8px',
+                      left: '4px',
+                      color: '#000000',
+                      padding: '2px 6px',
+                      fontSize: '10px',
+                      fontWeight: 'bold',
+                      whiteSpace: 'nowrap',
+                      zIndex: 11
                     }}>
-                      {/* Today label */}
-                      <div style={{
-                        position: 'absolute',
-                        top: '8px',
-                        left: '4px',
-                        backgroundColor: '#ff4d4f',
-                        color: 'white',
-                        padding: '2px 6px',
-                        borderRadius: '4px',
-                        fontSize: '10px',
-                        fontWeight: 'bold',
-                        whiteSpace: 'nowrap',
-                        zIndex: 11
-                      }}>
-                        TODAY
-                      </div>
+                      Today
                     </div>
-                  );
-                }
-                return null;
+                  </div>
+                );
               })()}
 
               {/* Horizontal grid lines */}

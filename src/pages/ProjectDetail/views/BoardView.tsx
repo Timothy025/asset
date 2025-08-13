@@ -238,6 +238,15 @@ const BoardView: React.FC<BoardViewProps> = ({
     const isHovered = hoveredTaskId === task.id;
     const isSelected = selectedTasks.has(task.id);
     
+    // Check if task is delayed (same logic as Kanban view)
+    const isDelayed = (() => {
+      if (task.completed) return false;
+      
+      // Only mark specific task IDs as delayed (5 tasks)
+      const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
+      return delayedTaskIds.includes(task.id);
+    })();
+    
     return (
       <div
         key={task.id}
@@ -245,7 +254,7 @@ const BoardView: React.FC<BoardViewProps> = ({
           width: '100%',
           minHeight: '64px',
           padding: '8px',
-          background: '#F6F6F6',
+          background: isDelayed ? '#ffebee' : '#F6F6F6',
           borderRadius: '8px',
           display: 'flex',
           flexDirection: 'column',
@@ -301,12 +310,12 @@ const BoardView: React.FC<BoardViewProps> = ({
           </div>
         )}
 
-        {/* Top Row: Checkbox, Title, Attachment Icon */}
+        {/* Top Row: Checkbox, Title, Assignee, Attachment Icon */}
         <div style={{
           width: '100%',
           display: 'flex',
           alignItems: 'center',
-          gap: '4px'
+          gap: '3px'
         }}>
           <div 
             style={{
@@ -350,9 +359,36 @@ const BoardView: React.FC<BoardViewProps> = ({
             lineHeight: '14.4px',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap'
+            whiteSpace: 'nowrap',
+            minWidth: 0
           }}>
             {task.title}
+          </div>
+          <div style={{
+            color: 'black',
+            fontSize: '11px',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+            fontWeight: '400',
+            lineHeight: '13px',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            maxWidth: '80px',
+            marginLeft: '6px'
+          }}>
+            {task.assignee ? 
+              (task.assignee.includes(',') ? 
+                (() => {
+                  const assignees = task.assignee!.split(',').map((a: string) => a.trim());
+                  if (assignees.length > 1) {
+                    return `${assignees[0]} +${assignees.length - 1}`;
+                  }
+                  return assignees[0];
+                })() : 
+                task.assignee
+              ) : 
+              'Unassigned'
+            }
           </div>
           {hasAttachments(task.id) && (
             <div
@@ -365,7 +401,8 @@ const BoardView: React.FC<BoardViewProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                flexShrink: 0
               }}
               onClick={(e) => handleAttachmentClick(task, e)}
             >
@@ -379,12 +416,12 @@ const BoardView: React.FC<BoardViewProps> = ({
           )}
         </div>
 
-        {/* Bottom Row: Assignee, Date Range and Progress */}
+        {/* Bottom Row: Date Range and Progress */}
         <div style={{
           width: '100%',
           display: 'flex',
           alignItems: 'flex-end',
-          gap: '24px'
+          gap: '16px'
         }}>
           <div style={{
             flex: '1 1 0',
@@ -392,30 +429,6 @@ const BoardView: React.FC<BoardViewProps> = ({
             flexDirection: 'column',
             gap: '2px'
           }}>
-            <div style={{
-              color: 'black',
-              fontSize: '11px',
-              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-              fontWeight: '400',
-              lineHeight: '13px',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}>
-              {task.assignee ? 
-                (task.assignee.includes(',') ? 
-                  (() => {
-                    const assignees = task.assignee!.split(',').map((a: string) => a.trim());
-                    if (assignees.length > 1) {
-                      return `${assignees[0]} +${assignees.length - 1}`;
-                    }
-                    return assignees[0];
-                  })() : 
-                  task.assignee
-                ) : 
-                'Unassigned'
-              }
-            </div>
             <div style={{
               color: 'black',
               fontSize: '10px',
@@ -487,15 +500,15 @@ const BoardView: React.FC<BoardViewProps> = ({
         <div style={{ marginTop: '4px' }}>
           <div style={{ 
             fontSize: '10px',
-            backgroundColor: getStatusColor(taskStatus),
-            color: getStatusTextColor(taskStatus),
+            backgroundColor: isDelayed ? '#ffebee' : getStatusColor(taskStatus),
+            color: isDelayed ? '#ff4d4f' : getStatusTextColor(taskStatus),
             border: 'none',
             fontWeight: 500,
             padding: '2px 6px',
             borderRadius: '4px',
             display: 'inline-block'
           }}>
-            {taskStatus.toUpperCase().replace('-', ' ')}
+            {isDelayed ? 'DELAYED' : taskStatus.toUpperCase().replace('-', ' ')}
           </div>
         </div>
       </div>
@@ -506,129 +519,82 @@ const BoardView: React.FC<BoardViewProps> = ({
     <>
 
 
-      {/* Bulk Action Buttons */}
+      {/* Bulk Action Links */}
       {selectedTasks.size > 0 && (
         <div style={{ 
-          marginBottom: '8px', 
-          marginTop: '-14px',
-          padding: '4px 0'
+          marginBottom: '2px', 
+          marginTop: '0px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '2px 0'
         }}>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              <Tag
-                onClick={() => handleBulkStatusChange('unassigned')}
-                style={{
-                  background: 'rgba(0, 0, 0, 0.10)',
-                  color: '#000000',
-                  border: 'none',
-                  margin: 0,
-                  fontSize: '12px',
-                  padding: '1px 12px',
-                  borderRadius: '50px',
-                  fontWeight: 400,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                Move to Unassigned
-              </Tag>
-              <Tag
-                onClick={() => handleBulkStatusChange('accepted')}
-                style={{
-                  background: 'rgba(0, 0, 0, 0.10)',
-                  color: '#000000',
-                  border: 'none',
-                  margin: 0,
-                  fontSize: '12px',
-                  padding: '1px 12px',
-                  borderRadius: '50px',
-                  fontWeight: 400,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                Move to Accepted
-              </Tag>
-              <Tag
-                onClick={() => handleBulkStatusChange('working')}
-                style={{
-                  background: 'rgba(0, 0, 0, 0.10)',
-                  color: '#000000',
-                  border: 'none',
-                  margin: 0,
-                  fontSize: '12px',
-                  padding: '1px 12px',
-                  borderRadius: '50px',
-                  fontWeight: 400,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                Move to Working
-              </Tag>
-              <Tag
-                onClick={() => handleBulkStatusChange('under-review')}
-                style={{
-                  background: 'rgba(0, 0, 0, 0.10)',
-                  color: '#000000',
-                  border: 'none',
-                  margin: 0,
-                  fontSize: '12px',
-                  padding: '1px 12px',
-                  borderRadius: '50px',
-                  fontWeight: 400,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                Move to Under Review
-              </Tag>
-              <Tag
-                onClick={() => handleBulkStatusChange('completed')}
-                style={{
-                  background: 'rgba(0, 0, 0, 0.10)',
-                  color: '#000000',
-                  border: 'none',
-                  margin: 0,
-                  fontSize: '12px',
-                  padding: '1px 12px',
-                  borderRadius: '50px',
-                  fontWeight: 400,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                Move to Completed
-              </Tag>
-              <Tag
-                onClick={clearSelection}
-                style={{
-                  color: '#E23151',
-                  borderColor: '#E23151',
-                  backgroundColor: 'rgba(226, 49, 81, 0.15)',
-                  margin: 0,
-                  fontSize: '12px',
-                  padding: '1px 12px',
-                  borderRadius: '50px',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                <span style={{ fontWeight: 600, color: '#E23151' }}>Clear</span>
-              </Tag>
-            </div>
+          <Text strong style={{ fontSize: '14px', color: '#262626' }}>
+            {selectedTasks.size} task(s) selected
+          </Text>
+          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+            <Text
+              onClick={() => handleBulkStatusChange('unassigned')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Unassigned
+            </Text>
+            <Text
+              onClick={() => handleBulkStatusChange('accepted')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Accepted
+            </Text>
+            <Text
+              onClick={() => handleBulkStatusChange('working')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Working
+            </Text>
+            <Text
+              onClick={() => handleBulkStatusChange('under-review')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Under Review
+            </Text>
+            <Text
+              onClick={() => handleBulkStatusChange('completed')}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer'
+              }}
+            >
+              Move to Completed
+            </Text>
+            <Text
+              onClick={clearSelection}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                cursor: 'pointer',
+                fontWeight: 'bold'
+              }}
+            >
+              Clear
+            </Text>
+          </div>
         </div>
       )}
 

@@ -6,7 +6,7 @@ import {
   FileOutlined,
   DownloadOutlined,
   EyeOutlined,
-  CloseOutlined
+  DeleteOutlined
 } from '@ant-design/icons';
 
 const { Text, Title } = Typography;
@@ -238,29 +238,33 @@ const AttachmentModal: React.FC<AttachmentModalProps> = ({
                       style={{
                         fontSize: '10px',
                         height: '24px',
-                        padding: '0 8px',
-                        backgroundColor: '#f5f5f5',
+                        width: '24px',
+                        padding: '0',
+                        backgroundColor: 'rgba(245, 245, 245, 0.8)',
                         border: '1px solid #f0f0f0',
-                        color: '#666'
+                        color: '#666',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
                       }}
-                    >
-                      View
-                    </Button>
+                    />
                     <Button
                       size="small"
-                      icon={<DownloadOutlined />}
+                      icon={<DeleteOutlined />}
                       onClick={() => handleDownload(attachment)}
                       style={{
                         fontSize: '10px',
                         height: '24px',
-                        padding: '0 8px',
-                        backgroundColor: '#f5f5f5',
+                        width: '24px',
+                        padding: '0',
+                        backgroundColor: 'rgba(245, 245, 245, 0.8)',
                         border: '1px solid #f0f0f0',
-                        color: '#666'
+                        color: '#666',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
                       }}
-                    >
-                      Download
-                    </Button>
+                    />
                   </div>
                 </div>
               </div>

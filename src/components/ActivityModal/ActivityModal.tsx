@@ -1493,7 +1493,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         </div>
       </div>
 
-      {/* Comment Input Section (for Comments and All tabs) */}
+      {/* Comment Input Section (for Comments and All tabs) - COMMENTED OUT */}
+      {/* 
       {(activeTab === 'comments' || activeTab === 'all') && (
         <div style={{ 
           backgroundColor: '#ffffff',
@@ -1525,7 +1526,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 }}
               />
               
-              {/* Attachment Button */}
               <Button
                 type="text"
                 size="small"
@@ -1545,12 +1545,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                   justifyContent: 'center'
                 }}
                 onClick={() => {
-                  // TODO: Implement file attachment functionality
                   console.log('Attachment button clicked')
                 }}
               />
               
-              {/* Quick Actions */}
               <div style={{ 
                 display: 'flex', 
                 alignItems: 'center', 
@@ -1593,6 +1591,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           </div>
         </div>
       )}
+      */}
 
       {/* Activities List */}
       <div style={{ 

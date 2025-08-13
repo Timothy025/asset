@@ -13,14 +13,18 @@ import {
   Tag,
   Divider,
   message,
-  Checkbox
+  Checkbox,
+  Avatar
 } from 'antd';
 import {
   UploadOutlined,
   FileTextOutlined,
   PictureOutlined,
   VideoCameraOutlined,
-  FileOutlined
+  FileOutlined,
+  PaperClipOutlined,
+  SendOutlined,
+  DownOutlined
 } from '@ant-design/icons';
 import { Worklist, WorklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
@@ -81,7 +85,12 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
       const initialValues: Record<string, any> = {};
       worklist.items.forEach(item => {
         if (item.value) {
-          initialValues[item.id] = item.value;
+          // Handle different data types properly
+          if (item.type === 'date' && item.value) {
+            initialValues[item.id] = dayjs(item.value);
+          } else {
+            initialValues[item.id] = item.value;
+          }
         }
       });
       form.setFieldsValue(initialValues);
@@ -97,6 +106,82 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     placeholder: '',
     description: ''
   });
+  const [commentText, setCommentText] = useState('');
+
+  // Mock comments data
+  const mockComments = [
+    {
+      id: '1',
+      user: 'John Smith',
+      content: 'Site survey completed. All measurements are within specifications.',
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+      avatar: 'JS'
+    },
+    {
+      id: '2',
+      user: 'Sarah Johnson',
+      content: 'Equipment delivery confirmed for tomorrow morning. Will update once installed.',
+      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
+      avatar: 'SJ'
+    },
+    {
+      id: '3',
+      user: 'Mike Wilson',
+      content: 'Electrical connections tested and verified. Ready for final inspection.',
+      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
+      avatar: 'MW'
+    },
+    {
+      id: '4',
+      user: 'Lisa Chen',
+      content: 'Documentation uploaded to the system. All permits are in order.',
+      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(), // 8 hours ago
+      avatar: 'LC'
+    },
+    {
+      id: '5',
+      user: 'David Brown',
+      content: 'Initial site assessment looks promising. No major obstacles identified.',
+      timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(), // 12 hours ago
+      avatar: 'DB'
+    }
+  ];
+
+  const quickActions = [
+    { emoji: '🎉', text: 'Looks good!' },
+    { emoji: '👋', text: 'Need help?' },
+    { emoji: '⛔', text: 'This is blocked...' },
+    { emoji: '🔍', text: 'Can you clarify...?' }
+  ];
+
+  const formatTimestamp = (timestamp: string) => {
+    const now = new Date();
+    const commentTime = new Date(timestamp);
+    const diffInHours = Math.floor((now.getTime() - commentTime.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) {
+      return 'Just now';
+    } else if (diffInHours === 1) {
+      return '1 hour ago';
+    } else if (diffInHours < 24) {
+      return `${diffInHours} hours ago`;
+    } else {
+      const diffInDays = Math.floor(diffInHours / 24);
+      return `${diffInDays} day${diffInDays > 1 ? 's' : ''} ago`;
+    }
+  };
+
+  const handleQuickAction = (text: string) => {
+    setCommentText(text);
+  };
+
+  const handleSendComment = () => {
+    if (commentText.trim()) {
+      // Here you would typically send the comment to your backend
+      console.log('Sending comment:', commentText);
+      setCommentText('');
+    }
+  };
 
   const handleSave = async () => {
     try {
@@ -201,10 +286,10 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         style={{
           display: 'flex',
           alignItems: 'flex-start',
-          padding: '8px 12px',
+          padding: '4px 8px',
           border: '1px solid #f0f0f0',
           borderRadius: '6px',
-          marginBottom: '8px',
+          marginBottom: '4px',
           backgroundColor: isCompleted ? '#f6ffed' : 'white',
           borderColor: isCompleted ? '#52c41a' : '#f0f0f0'
         }}
@@ -230,7 +315,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         />
         
         <div style={{ flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '2px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1px' }}>
             <Text strong style={{ fontSize: '13px', color: isCompleted ? '#52c41a' : '#262626' }}>
               {label}
             </Text>
@@ -241,17 +326,18 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
           </div>
           
           {description && (
-            <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '6px' }}>
+            <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>
               {description}
             </Text>
           )}
           
           {!isCompleted && (
-            <div style={{ marginTop: '6px' }}>
+            <div style={{ marginTop: '4px' }}>
               {type === 'string' && (
                 <Input 
                   placeholder={placeholder || `Enter ${label.toLowerCase()}`}
                   size="small"
+                  value={form.getFieldValue(item.id)}
                   onChange={(e) => form.setFieldsValue({ [item.id]: e.target.value })}
                 />
               )}
@@ -261,6 +347,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                   placeholder={placeholder || `Enter ${label.toLowerCase()}`}
                   size="small"
                   style={{ width: '100%' }}
+                  value={form.getFieldValue(item.id)}
                   onChange={(val) => form.setFieldsValue({ [item.id]: val })}
                 />
               )}
@@ -270,6 +357,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                   placeholder={placeholder || `Enter ${label.toLowerCase()}`}
                   rows={2}
                   size="small"
+                  value={form.getFieldValue(item.id)}
                   onChange={(e) => form.setFieldsValue({ [item.id]: e.target.value })}
                 />
               )}
@@ -279,6 +367,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                   placeholder={placeholder || `Select ${label.toLowerCase()}`}
                   size="small"
                   style={{ width: '100%' }}
+                  value={form.getFieldValue(item.id)}
                   onChange={(val) => form.setFieldsValue({ [item.id]: val })}
                 >
                   {options?.map(option => (
@@ -291,7 +380,9 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                 <DatePicker
                   size="small"
                   style={{ width: '100%' }}
+                  value={form.getFieldValue(item.id) ? dayjs(form.getFieldValue(item.id)) : null}
                   onChange={(date) => form.setFieldsValue({ [item.id]: date })}
+                  format="DD/MM/YYYY"
                 />
               )}
               
@@ -339,9 +430,11 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
           )}
           
           {isCompleted && value && (
-            <div style={{ marginTop: '6px' }}>
+            <div style={{ marginTop: '4px' }}>
               <Text type="success" style={{ fontSize: '11px' }}>
-                {typeof value === 'string' ? value : 'Completed'}
+                {type === 'date' && value ? dayjs(value).format('DD/MM/YYYY') :
+                 type === 'number' && value ? value.toString() :
+                 typeof value === 'string' ? value : 'Completed'}
               </Text>
             </div>
           )}
@@ -362,8 +455,11 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         }
         open={visible}
         onCancel={onClose}
-        width={600}
+        width={900}
         className="worklist-modal"
+        centered={true}
+        style={{ top: 20 }}
+        bodyStyle={{ maxHeight: '75vh', overflow: 'visible', padding: 0 }}
         footer={[
           <Button key="cancel" onClick={onClose}>
             Cancel
@@ -385,32 +481,191 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         ]}
         destroyOnClose
       >
-      <div style={{ marginBottom: '16px' }}>
-        <Space size="large" wrap>
-          <div>
-            <Text strong>Assignee: </Text>
-            <Text>{task.assignee || 'Unassigned'}</Text>
+        {/* Split Layout */}
+        <div style={{ display: 'flex', height: '70vh' }}>
+          {/* Left Panel - Worklist */}
+          <div style={{ flex: 1, padding: '20px', borderRight: '1px solid #e1e5e9', overflowY: 'auto' }}>
+            <div style={{ marginBottom: '8px' }}>
+              <Space size="middle" wrap>
+                <div>
+                  <Text strong>Assignee: </Text>
+                  <Text>{task.assignee || 'Unassigned'}</Text>
+                </div>
+                <div>
+                  <Text strong>Due Date: </Text>
+                  <Text>{new Date(task.dueDate).toLocaleDateString()}</Text>
+                </div>
+                <div>
+                  <Text strong>Priority: </Text>
+                  <Tag color={task.priority === 'urgent' ? 'red' : task.priority === 'high' ? 'orange' : 'blue'}>
+                    {task.priority.toUpperCase()}
+                  </Tag>
+                </div>
+              </Space>
+            </div>
+
+            <Divider style={{ margin: '6px 0' }} />
+
+            <div style={{ height: 'auto', overflowY: 'visible' }}>
+              {worklist.items.map(item => renderChecklistItem(item))}
+            </div>
           </div>
-          <div>
-            <Text strong>Due Date: </Text>
-            <Text>{new Date(task.dueDate).toLocaleDateString()}</Text>
+
+          {/* Right Panel - Comments */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            {/* Comments Header */}
+            <div style={{ 
+              padding: '16px 20px',
+              borderBottom: '1px solid #e1e5e9'
+            }}>
+              <Text strong style={{ fontSize: '16px', color: '#172b4d' }}>
+                Comments
+              </Text>
+            </div>
+
+            {/* Comments List */}
+            <div style={{ 
+              flex: 1, 
+              overflowY: 'auto',
+              padding: '12px 20px',
+              backgroundColor: '#ffffff'
+            }}>
+              {mockComments.length === 0 ? (
+                <div style={{ 
+                  textAlign: 'center', 
+                  padding: '30px 20px', 
+                  color: '#6b778c',
+                  backgroundColor: '#f4f5f7',
+                  borderRadius: '6px',
+                  margin: '6px 0'
+                }}>
+                  <Text style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }}>💬</Text>
+                  <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                    No comments yet
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                    Comments will appear here
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {mockComments.map((comment) => (
+                    <div
+                      key={comment.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: '12px',
+                        padding: '12px 0',
+                        borderBottom: '1px solid #e1e5e9',
+                        color: '#172b4d'
+                      }}
+                    >
+                      <Avatar 
+                        size={32}
+                        style={{ 
+                          backgroundColor: '#27ae60',
+                          color: '#ffffff',
+                          flexShrink: 0,
+                          fontWeight: 600
+                        }}
+                      >
+                        {comment.avatar}
+                      </Avatar>
+                      
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                          <Text strong style={{ 
+                            fontSize: '14px', 
+                            color: '#172b4d'
+                          }}>
+                            {comment.user}
+                          </Text>
+                        </div>
+                        
+                        <Text style={{ 
+                          fontSize: '12px', 
+                          color: '#6b778c',
+                          display: 'block',
+                          marginBottom: '6px'
+                        }}>
+                          {formatTimestamp(comment.timestamp)}
+                        </Text>
+
+                        <Text style={{ 
+                          fontSize: '13px', 
+                          color: '#172b4d',
+                          lineHeight: '1.4'
+                        }}>
+                          {comment.content}
+                        </Text>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Comment Input Section */}
+            <div style={{ 
+              backgroundColor: '#ffffff',
+              borderTop: '1px solid #e1e5e9',
+              padding: '12px 20px'
+            }}>
+              <div style={{ display: 'flex', gap: '12px' }}>
+                <Avatar 
+                  size={32}
+                  style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
+                >
+                  TIM
+                </Avatar>
+                
+                <div style={{ flex: 1, position: 'relative' }}>
+                  <TextArea
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    placeholder="Add a comment..."
+                    autoSize={{ minRows: 3, maxRows: 6 }}
+                    style={{
+                      border: '1px solid #e1e5e9',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                      resize: 'none',
+                      backgroundColor: '#ffffff',
+                      color: '#172b4d',
+                      paddingRight: '40px'
+                    }}
+                  />
+                  
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<PaperClipOutlined />}
+                    style={{
+                      position: 'absolute',
+                      top: '8px',
+                      right: '8px',
+                      width: '24px',
+                      height: '24px',
+                      padding: '0',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: '#6b778c',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onClick={() => {
+                      console.log('Attachment button clicked')
+                    }}
+                  />
+                  
+
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            <Text strong>Priority: </Text>
-            <Tag color={task.priority === 'urgent' ? 'red' : task.priority === 'high' ? 'orange' : 'blue'}>
-              {task.priority.toUpperCase()}
-            </Tag>
-          </div>
-        </Space>
-      </div>
-
-      <Divider style={{ margin: '12px 0' }} />
-
-      <div style={{ maxHeight: '50vh', overflowY: 'auto' }}>
-        {worklist.items.map(item => renderChecklistItem(item))}
-      </div>
-
-
+        </div>
       </Modal>
 
       {/* Add New Item Modal */}
