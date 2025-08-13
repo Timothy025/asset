@@ -5,18 +5,15 @@ import {
   Input, 
   Select, 
   Space, 
-  Tag,
   Tooltip,
   message
 } from 'antd';
 import { 
   PlusOutlined, 
   SearchOutlined,
-  ThunderboltOutlined,
   DeleteOutlined,
   SaveOutlined,
-  SortAscendingOutlined,
-  SortDescendingOutlined
+  SortAscendingOutlined
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 
@@ -123,10 +120,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
     setEditingData({});
   };
 
-  const handleEdit = (record: ChargerData) => {
-    setEditingKey(record.key);
-    setEditingData(record);
-  };
+
 
   const isEditing = (record: ChargerData) => record.key === editingKey;
 

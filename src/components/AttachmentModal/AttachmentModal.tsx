@@ -1,15 +1,14 @@
 import React from 'react';
-import { Modal, Typography, Space, Tag, Button, Image } from 'antd';
+import { Modal, Typography, Tag, Button, Image } from 'antd';
 import { 
   PictureOutlined, 
   VideoCameraOutlined, 
   FileOutlined,
-  DownloadOutlined,
   EyeOutlined,
   DeleteOutlined
 } from '@ant-design/icons';
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 interface Attachment {
   id: string;

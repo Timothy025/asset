@@ -39,7 +39,7 @@ function AlertsPage() {
   const [searchValue, setSearchValue] = useState('')
 
   // Highlighted cell state for risk matrix
-  const [highlightedMatrixCell, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
+  const [, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
 
   // Risk matrix data with charger counts - using actual CPIDs from alerts data
   const riskMatrixData = [

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Input, Button, Typography, Divider, Checkbox, Card } from 'antd';
+import { Input, Button, Typography, Checkbox, Card } from 'antd';
 import { SearchOutlined, FilterOutlined, ClearOutlined } from '@ant-design/icons';
 
 const { Text } = Typography;

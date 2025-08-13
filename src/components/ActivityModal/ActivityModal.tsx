@@ -731,6 +731,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const underReviewTasks = tasks.filter(task => task.stage === 'in-installation') || mockUnderReviewTasks
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getActivityIcon = (type: Activity['type']) => {
     switch (type) {
       case 'task':
@@ -752,6 +753,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getActivityColor = (type: Activity['type']) => {
     switch (type) {
       case 'task':
@@ -837,6 +839,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     return allActivities
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const quickActions = [
     { emoji: '🎉', text: 'Looks good!' },
     { emoji: '👋', text: 'Need help?' },
@@ -844,10 +847,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     { emoji: '🔍', text: 'Can you clarify...?' }
   ]
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleQuickAction = (text: string) => {
     setCommentText(text)
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleSendComment = () => {
     if (commentText.trim()) {
       // Here you would typically send the comment to your backend

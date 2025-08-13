@@ -15,7 +15,7 @@ import prototypeData from '../../assets/prototypeData.json';
 import Lottie from 'lottie-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-const { Text } = Typography;
+
 
 type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
 type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
