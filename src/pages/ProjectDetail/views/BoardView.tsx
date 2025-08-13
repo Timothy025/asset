@@ -501,14 +501,14 @@ const BoardView: React.FC<BoardViewProps> = ({
           <div style={{ 
             fontSize: '10px',
             backgroundColor: isDelayed ? '#ffebee' : getStatusColor(taskStatus),
-            color: isDelayed ? '#ff4d4f' : getStatusTextColor(taskStatus),
+            color: getStatusTextColor(taskStatus),
             border: 'none',
             fontWeight: 500,
             padding: '2px 6px',
             borderRadius: '4px',
             display: 'inline-block'
           }}>
-            {isDelayed ? 'DELAYED' : taskStatus.toUpperCase().replace('-', ' ')}
+            {taskStatus.toUpperCase().replace('-', ' ')}
           </div>
         </div>
       </div>
