@@ -12,7 +12,6 @@ import {
     faBars,
     faXmark,
     faSignOutAlt,
-    faBolt,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -39,9 +38,9 @@ const Sidebar: React.FC = () => {
         },
         {
             key: '3',
-            icon: <FontAwesomeIcon icon={faBolt} />,
+            icon: <FontAwesomeIcon icon={faChargingStation} />,
             label: 'Charging Sessions',
-            path: '/sessions',
+            path: '/charging-sessions',
         },
         {
             key: '4',
@@ -92,9 +91,9 @@ const Sidebar: React.FC = () => {
                 <Menu
                     mode="inline"
                     selectedKeys={[
-                        location.pathname === '/alerts' ? '2' : 
-                        location.pathname === '/installation' ? '1' : 
-                        location.pathname === '/sessions' ? '3' : ''
+                        location.pathname === '/alerts' ? '2' :
+                            location.pathname === '/installation' ? '1' :
+                                location.pathname === '/charging-sessions' ? '3' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

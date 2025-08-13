@@ -6,7 +6,7 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Installation from './pages/Installation/Installation';
 import AlertsPage from './pages/Alerts/AlertsPage';
 import OcppAlertsPage from './pages/Alerts/OcppAlertsPage';
-import SessionsPage from './pages/Sessions/SessionsPage';
+import ChargingSessionsPage from './pages/ChargingSessions';
 import { colors } from './styles/theme';
 import './App.css';
 
@@ -52,13 +52,13 @@ const App = () => {
           <Layout className="main-layout">
             <Header />
             <Content className="app-content">
-                      <Routes>
-          <Route path="/" element={<Navigate to="/installation" replace />} />
-          <Route path="/installation" element={<Installation />} />
-          <Route path="/alerts" element={<AlertsPage />} />
-          <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
-          <Route path="/sessions" element={<SessionsPage />} />
-        </Routes>
+              <Routes>
+                <Route path="/" element={<Navigate to="/installation" replace />} />
+                <Route path="/installation" element={<Installation />} />
+                <Route path="/alerts" element={<AlertsPage />} />
+                <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
+                <Route path="/charging-sessions" element={<ChargingSessionsPage />} />
+              </Routes>
             </Content>
           </Layout>
         </Layout>
