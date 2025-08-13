@@ -1,0 +1,787 @@
+import React, { useState } from 'react';
+import {
+  Modal,
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  DatePicker,
+  Upload,
+  Button,
+  Typography,
+  Space,
+  Tag,
+  Divider,
+  message,
+  Checkbox,
+  Avatar
+} from 'antd';
+import {
+  UploadOutlined,
+  FileTextOutlined,
+  PictureOutlined,
+  VideoCameraOutlined,
+  FileOutlined,
+  PaperClipOutlined,
+  SendOutlined,
+  DownOutlined
+} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
+import { Worklist, WorklistItem } from '../../pages/ProjectDetail/data/mockData';
+import { Task } from '../../pages/ProjectDetail/ProjectDetail';
+import dayjs from 'dayjs';
+
+const { TextArea } = Input;
+const { Text, Title } = Typography;
+const { Option } = Select;
+
+interface WorklistModalProps {
+  visible: boolean;
+  onClose: () => void;
+  task: Task | null;
+  worklist: Worklist | null;
+  onSave: (worklist: Worklist) => void;
+  onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
+}
+
+const WorklistModal: React.FC<WorklistModalProps> = ({
+  visible,
+  onClose,
+  task,
+  worklist,
+  onSave,
+  onTaskUpdate
+}) => {
+  // Add CSS for rounded checkboxes with green color (only for WorklistModal)
+  React.useEffect(() => {
+    const style = document.createElement('style');
+    style.textContent = `
+      .worklist-modal .ant-checkbox-inner {
+        border-radius: 50% !important;
+        width: 20px !important;
+        height: 20px !important;
+      }
+      .worklist-modal .ant-checkbox-checked .ant-checkbox-inner {
+        border-radius: 50% !important;
+        background-color: #52c41a !important;
+        border-color: #52c41a !important;
+        width: 20px !important;
+        height: 20px !important;
+      }
+      .worklist-modal .ant-checkbox-checked .ant-checkbox-inner::after {
+        border-color: white !important;
+      }
+    `;
+    document.head.appendChild(style);
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, []);
+
+  const [form] = Form.useForm();
+
+  // Initialize form with worklist values when modal opens
+  React.useEffect(() => {
+    if (visible && worklist) {
+      const initialValues: Record<string, any> = {};
+      worklist.items.forEach(item => {
+        if (item.value) {
+          // Handle different data types properly
+          if (item.type === 'date' && item.value) {
+            initialValues[item.id] = dayjs(item.value);
+          } else {
+            initialValues[item.id] = item.value;
+          }
+        }
+      });
+      form.setFieldsValue(initialValues);
+    }
+  }, [visible, worklist, form]);
+  const [loading, setLoading] = useState(false);
+  const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
+  const [addItemForm] = Form.useForm();
+  const [newItem, setNewItem] = useState({
+    label: '',
+    type: 'string',
+    required: false,
+    placeholder: '',
+    description: ''
+  });
+  const [commentText, setCommentText] = useState('');
+
+  // Mock comments data
+  const mockComments = [
+    {
+      id: '1',
+      user: 'John Smith',
+      content: 'Site survey completed. All measurements are within specifications.',
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+      avatar: 'JS'
+    },
+    {
+      id: '2',
+      user: 'Sarah Johnson',
+      content: 'Equipment delivery confirmed for tomorrow morning. Will update once installed.',
+      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
+      avatar: 'SJ'
+    },
+    {
+      id: '3',
+      user: 'Mike Wilson',
+      content: 'Electrical connections tested and verified. Ready for final inspection.',
+      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
+      avatar: 'MW'
+    },
+    {
+      id: '4',
+      user: 'Lisa Chen',
+      content: 'Documentation uploaded to the system. All permits are in order.',
+      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(), // 8 hours ago
+      avatar: 'LC'
+    },
+    {
+      id: '5',
+      user: 'David Brown',
+      content: 'Initial site assessment looks promising. No major obstacles identified.',
+      timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(), // 12 hours ago
+      avatar: 'DB'
+    }
+  ];
+
+  const quickActions = [
+    { emoji: '🎉', text: 'Looks good!' },
+    { emoji: '👋', text: 'Need help?' },
+    { emoji: '⛔', text: 'This is blocked...' },
+    { emoji: '🔍', text: 'Can you clarify...?' }
+  ];
+
+  const formatTimestamp = (timestamp: string) => {
+    const now = new Date();
+    const commentTime = new Date(timestamp);
+    const diffInHours = Math.floor((now.getTime() - commentTime.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) {
+      return 'Just now';
+    } else if (diffInHours === 1) {
+      return '1 hour ago';
+    } else if (diffInHours < 24) {
+      return `${diffInHours} hours ago`;
+    } else {
+      const diffInDays = Math.floor(diffInHours / 24);
+      return `${diffInDays} day${diffInDays > 1 ? 's' : ''} ago`;
+    }
+  };
+
+  const handleQuickAction = (text: string) => {
+    setCommentText(text);
+  };
+
+  const handleSendComment = () => {
+    if (commentText.trim()) {
+      // Here you would typically send the comment to your backend
+      console.log('Sending comment:', commentText);
+      setCommentText('');
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      setLoading(true);
+      const values = await form.validateFields();
+      
+      if (worklist) {
+        const updatedWorklist: Worklist = {
+          ...worklist,
+          items: worklist.items.map(item => ({
+            ...item,
+            value: values[item.id] || item.value
+          }))
+        };
+        onSave(updatedWorklist);
+        message.success('Worklist saved successfully!');
+        onClose();
+      }
+    } catch (error) {
+      message.error('Please fill in all required fields');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleMoveToReview = () => {
+    if (task && onTaskUpdate) {
+      // Mark task as completed and move to waiting-for-approval status
+      onTaskUpdate(task.id, { completed: true });
+      message.success('Task moved to review successfully!');
+      onClose();
+    }
+  };
+
+  // Check if all required fields are completed
+  const isAllRequiredCompleted = () => {
+    if (!worklist) return false;
+    
+    const formValues = form.getFieldsValue();
+    const requiredItems = worklist.items.filter(item => item.required);
+    
+    return requiredItems.every(item => {
+      const value = formValues[item.id] || item.value;
+      return value && value !== '';
+    });
+  };
+
+  const handleAddNewItem = () => {
+    setIsAddItemModalVisible(true);
+    setNewItem({
+      label: '',
+      type: 'string',
+      required: false,
+      placeholder: '',
+      description: ''
+    });
+  };
+
+  const handleSaveNewItem = async () => {
+    try {
+      const values = await addItemForm.validateFields();
+      
+      if (worklist) {
+        const newWorklistItem: WorklistItem = {
+          id: `item-${Date.now()}`,
+          type: values.type,
+          label: values.label,
+          value: '',
+          required: values.required,
+          placeholder: values.placeholder || '',
+          description: values.description || '',
+          options: values.type === 'select' ? values.options?.split(',').map((opt: string) => opt.trim()) : undefined
+        };
+
+        const updatedWorklist: Worklist = {
+          ...worklist,
+          items: [...worklist.items, newWorklistItem]
+        };
+
+        onSave(updatedWorklist);
+        message.success('New item added successfully!');
+        setIsAddItemModalVisible(false);
+        addItemForm.resetFields();
+      }
+    } catch (error) {
+      message.error('Please fill in all required fields');
+    }
+  };
+
+  const handleCancelAddItem = () => {
+    setIsAddItemModalVisible(false);
+    addItemForm.resetFields();
+  };
+
+  const renderChecklistItem = (item: WorklistItem) => {
+    const { type, label, value, required, options, placeholder, description } = item;
+    const isCompleted = Boolean(value && value !== '');
+
+    return (
+      <div
+        key={item.id}
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          padding: '4px 8px',
+          border: '1px solid #f0f0f0',
+          borderRadius: '6px',
+          marginBottom: '4px',
+          backgroundColor: isCompleted ? '#f6ffed' : 'white',
+          borderColor: isCompleted ? '#52c41a' : '#f0f0f0'
+        }}
+      >
+        <Checkbox
+          checked={isCompleted}
+          onChange={(e) => {
+            const newValue = e.target.checked ? (value || 'Completed') : '';
+            form.setFieldsValue({ [item.id]: newValue });
+          }}
+          style={{ 
+            marginRight: '8px', 
+            marginTop: '1px',
+            width: 20,
+            height: 20,
+            borderRadius: '50%',
+            border: '1px solid #d9d9d9',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 0,
+          }}
+        />
+        
+        <div style={{ flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1px' }}>
+            <Text strong style={{ fontSize: '13px', color: isCompleted ? '#52c41a' : '#262626' }}>
+              {label}
+            </Text>
+
+            <Tag color="blue" style={{ marginLeft: '6px', fontSize: '9px' }}>
+              {type.toUpperCase()}
+            </Tag>
+          </div>
+          
+          {description && (
+            <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>
+              {description}
+            </Text>
+          )}
+          
+          {!isCompleted && (
+            <div style={{ marginTop: '4px' }}>
+              {type === 'string' && (
+                <Input 
+                  placeholder={placeholder || `Enter ${label.toLowerCase()}`}
+                  size="small"
+                  value={form.getFieldValue(item.id)}
+                  onChange={(e) => form.setFieldsValue({ [item.id]: e.target.value })}
+                />
+              )}
+              
+              {type === 'number' && (
+                <InputNumber
+                  placeholder={placeholder || `Enter ${label.toLowerCase()}`}
+                  size="small"
+                  style={{ width: '100%' }}
+                  value={form.getFieldValue(item.id)}
+                  onChange={(val) => form.setFieldsValue({ [item.id]: val })}
+                />
+              )}
+              
+              {type === 'textarea' && (
+                <TextArea
+                  placeholder={placeholder || `Enter ${label.toLowerCase()}`}
+                  rows={2}
+                  size="small"
+                  value={form.getFieldValue(item.id)}
+                  onChange={(e) => form.setFieldsValue({ [item.id]: e.target.value })}
+                />
+              )}
+              
+              {type === 'select' && (
+                <Select
+                  placeholder={placeholder || `Select ${label.toLowerCase()}`}
+                  size="small"
+                  style={{ width: '100%' }}
+                  value={form.getFieldValue(item.id)}
+                  onChange={(val) => form.setFieldsValue({ [item.id]: val })}
+                >
+                  {options?.map(option => (
+                    <Option key={option} value={option}>{option}</Option>
+                  ))}
+                </Select>
+              )}
+              
+              {type === 'date' && (
+                <DatePicker
+                  size="small"
+                  style={{ width: '100%' }}
+                  value={form.getFieldValue(item.id) ? dayjs(form.getFieldValue(item.id)) : null}
+                  onChange={(date) => form.setFieldsValue({ [item.id]: date })}
+                  format="DD/MM/YYYY"
+                />
+              )}
+              
+              {type === 'image' && (
+                <Upload
+                  listType="picture-card"
+                  maxCount={1}
+                  beforeUpload={() => false}
+                  accept="image/*"
+                  onChange={(info) => form.setFieldsValue({ [item.id]: info.file.name })}
+                >
+                  <div>
+                    <PictureOutlined />
+                    <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
+                  </div>
+                </Upload>
+              )}
+              
+              {type === 'video' && (
+                <Upload
+                  maxCount={1}
+                  beforeUpload={() => false}
+                  accept="video/*"
+                  onChange={(info) => form.setFieldsValue({ [item.id]: info.file.name })}
+                >
+                  <Button size="small" icon={<VideoCameraOutlined />}>
+                    Upload Video
+                  </Button>
+                </Upload>
+              )}
+              
+              {type === 'document' && (
+                <Upload
+                  maxCount={1}
+                  beforeUpload={() => false}
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                  onChange={(info) => form.setFieldsValue({ [item.id]: info.file.name })}
+                >
+                  <Button size="small" icon={<FileOutlined />}>
+                    Upload Document
+                  </Button>
+                </Upload>
+              )}
+            </div>
+          )}
+          
+          {isCompleted && value && (
+            <div style={{ marginTop: '4px' }}>
+              <Text type="success" style={{ fontSize: '11px' }}>
+                {type === 'date' && value ? dayjs(value).format('DD/MM/YYYY') :
+                 type === 'number' && value ? value.toString() :
+                 typeof value === 'string' ? value : 'Completed'}
+              </Text>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  if (!task || !worklist) return null;
+
+  return (
+    <>
+      <Modal
+        title={
+          <div>
+            <Title level={5} style={{ margin: 0 }}>Worklist: {task.title}</Title>
+          </div>
+        }
+        open={visible}
+        onCancel={onClose}
+        width={900}
+        className="worklist-modal"
+        centered={true}
+        style={{ top: 20 }}
+        bodyStyle={{ maxHeight: '75vh', overflow: 'visible', padding: 0 }}
+        footer={[
+          <Button key="cancel" onClick={onClose}>
+            Cancel
+          </Button>,
+          <Button key="save" loading={loading} onClick={handleSave}>
+            Save Worklist
+          </Button>,
+          onTaskUpdate && (
+            <Button 
+              key="moveToReview" 
+              type="primary" 
+              disabled={!isAllRequiredCompleted()}
+              onClick={handleMoveToReview}
+              style={{ color: 'white' }}
+            >
+              Move to Review
+            </Button>
+          )
+        ]}
+        destroyOnClose
+      >
+        {/* Split Layout */}
+        <div style={{ display: 'flex', height: '70vh' }}>
+          {/* Left Panel - Worklist */}
+          <div style={{ flex: 1, padding: '20px', borderRight: '1px solid #e1e5e9', overflowY: 'auto' }}>
+            <div style={{ marginBottom: '8px' }}>
+              <Space size="middle" wrap>
+                <div>
+                  <Text strong>Assignee: </Text>
+                  <Text>{task.assignee || 'Unassigned'}</Text>
+                </div>
+                <div>
+                  <Text strong>Due Date: </Text>
+                  <Text>{new Date(task.dueDate).toLocaleDateString()}</Text>
+                </div>
+                <div>
+                  <Text strong>Priority: </Text>
+                  <Tag color={task.priority === 'urgent' ? 'red' : task.priority === 'high' ? 'orange' : 'blue'}>
+                    {task.priority.toUpperCase()}
+                  </Tag>
+                </div>
+              </Space>
+            </div>
+
+            <Divider style={{ margin: '6px 0' }} />
+
+            <div style={{ height: 'auto', overflowY: 'visible' }}>
+              {worklist.items.map(item => renderChecklistItem(item))}
+            </div>
+          </div>
+
+          {/* Right Panel - Comments */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            {/* Comments Header */}
+            <div style={{ 
+              padding: '16px 20px',
+              borderBottom: '1px solid #e1e5e9'
+            }}>
+              <Text strong style={{ fontSize: '16px', color: '#172b4d' }}>
+                Comments
+              </Text>
+            </div>
+
+            {/* Comments List */}
+            <div style={{ 
+              flex: 1, 
+              overflowY: 'auto',
+              padding: '12px 20px',
+              backgroundColor: '#ffffff'
+            }}>
+              {mockComments.length === 0 ? (
+                <div style={{ 
+                  textAlign: 'center', 
+                  padding: '30px 20px', 
+                  color: '#6b778c',
+                  backgroundColor: '#f4f5f7',
+                  borderRadius: '6px',
+                  margin: '6px 0'
+                }}>
+                  <Text style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }}>💬</Text>
+                  <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                    No comments yet
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                    Comments will appear here
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {mockComments.map((comment) => (
+                    <div
+                      key={comment.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: '12px',
+                        padding: '12px 0',
+                        borderBottom: '1px solid #e1e5e9',
+                        color: '#172b4d'
+                      }}
+                    >
+                      <Avatar 
+                        size={32}
+                        style={{ 
+                          backgroundColor: '#27ae60',
+                          color: '#ffffff',
+                          flexShrink: 0,
+                          fontWeight: 600
+                        }}
+                      >
+                        {comment.avatar}
+                      </Avatar>
+                      
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                          <Text strong style={{ 
+                            fontSize: '14px', 
+                            color: '#172b4d'
+                          }}>
+                            {comment.user}
+                          </Text>
+                        </div>
+                        
+                        <Text style={{ 
+                          fontSize: '12px', 
+                          color: '#6b778c',
+                          display: 'block',
+                          marginBottom: '6px'
+                        }}>
+                          {formatTimestamp(comment.timestamp)}
+                        </Text>
+
+                        <Text style={{ 
+                          fontSize: '13px', 
+                          color: '#172b4d',
+                          lineHeight: '1.4'
+                        }}>
+                          {comment.content}
+                        </Text>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Comment Input Section */}
+            <div style={{ 
+              backgroundColor: '#ffffff',
+              borderTop: '1px solid #e1e5e9',
+              padding: '12px 20px'
+            }}>
+              <div style={{ display: 'flex', gap: '12px' }}>
+                <Avatar 
+                  size={32}
+                  style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
+                >
+                  TIM
+                </Avatar>
+                
+                <div style={{ flex: 1, position: 'relative' }}>
+                  <TextArea
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    placeholder="Add a comment..."
+                    autoSize={{ minRows: 3, maxRows: 6 }}
+                    style={{
+                      border: '1px solid #e1e5e9',
+                      borderRadius: '6px',
+                      fontSize: '13px',
+                      resize: 'none',
+                      backgroundColor: '#ffffff',
+                      color: '#172b4d',
+                      paddingRight: '40px'
+                    }}
+                  />
+                  
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<PaperClipOutlined />}
+                    style={{
+                      position: 'absolute',
+                      top: '8px',
+                      right: '8px',
+                      width: '24px',
+                      height: '24px',
+                      padding: '0',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: '#6b778c',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onClick={() => {
+                      console.log('Attachment button clicked')
+                    }}
+                  />
+                  
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faPaperPlane} style={{ fontSize: '12px' }} />}
+                    style={{
+                      position: 'absolute',
+                      bottom: '8px',
+                      right: '8px',
+                      width: '24px',
+                      height: '24px',
+                      padding: '0',
+                      border: 'none',
+                      backgroundColor: commentText.trim() ? '#E23151' : 'transparent',
+                      color: commentText.trim() ? '#ffffff' : '#6b778c',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: commentText.trim() ? 'pointer' : 'not-allowed',
+                      opacity: commentText.trim() ? 1 : 0.5,
+                      borderRadius: '4px'
+                    }}
+                    onClick={() => {
+                      if (commentText.trim()) {
+                        handleSendComment();
+                      }
+                    }}
+                  />
+                  
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Add New Item Modal */}
+      <Modal
+        title="Add New Worklist Item"
+        open={isAddItemModalVisible}
+        onCancel={handleCancelAddItem}
+        footer={[
+          <Button key="cancel" onClick={handleCancelAddItem}>
+            Cancel
+          </Button>,
+          <Button key="save" type="primary" onClick={handleSaveNewItem}>
+            Save Item
+          </Button>
+        ]}
+        destroyOnClose
+      >
+        <Form
+          form={addItemForm}
+          layout="vertical"
+        >
+          <Form.Item
+            name="label"
+            label="Item Label"
+            rules={[{ required: true, message: 'Please enter item label' }]}
+          >
+            <Input placeholder="Enter item label" />
+          </Form.Item>
+
+          <Form.Item
+            name="type"
+            label="Data Type"
+            rules={[{ required: true, message: 'Please select data type' }]}
+          >
+            <Select placeholder="Select data type">
+              <Option value="string">Text</Option>
+              <Option value="number">Number</Option>
+              <Option value="textarea">Long Text</Option>
+              <Option value="date">Date</Option>
+              <Option value="select">Dropdown</Option>
+              <Option value="image">Image</Option>
+              <Option value="video">Video</Option>
+              <Option value="document">Document</Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            name="required"
+            label="Required Field"
+            valuePropName="checked"
+          >
+            <Checkbox>This field is required</Checkbox>
+          </Form.Item>
+
+          <Form.Item
+            name="placeholder"
+            label="Placeholder Text"
+          >
+            <Input placeholder="Enter placeholder text (optional)" />
+          </Form.Item>
+
+          <Form.Item
+            name="description"
+            label="Description"
+          >
+            <TextArea 
+              rows={3}
+              placeholder="Enter description (optional)" 
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="options"
+            label="Dropdown Options"
+            dependencies={['type']}
+            style={{ display: addItemForm.getFieldValue('type') === 'select' ? 'block' : 'none' }}
+          >
+            <TextArea 
+              rows={3}
+              placeholder="Enter options separated by commas (e.g., Option 1, Option 2, Option 3)" 
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </>
+  );
+};
+
+export default WorklistModal; 

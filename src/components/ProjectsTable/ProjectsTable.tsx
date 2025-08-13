@@ -1,0 +1,718 @@
+import React, { useMemo, useState } from 'react';
+import { Table, Typography, Tag, Progress, Avatar, Button, Tooltip, Switch } from 'antd';
+import { UserOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChartBar } from '@fortawesome/free-solid-svg-icons';
+import { ProjectData } from '../../components/ProjectsList/ProjectsList';
+import { ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
+
+const { Text, Title } = Typography;
+
+interface ProjectsTableProps {
+  projects: ProjectData[];
+  onProjectClick: (project: ProjectData) => void;
+  // Filter props
+  searchTerm?: string;
+  onSearchChange?: (value: string) => void;
+  projectNameFilter?: string[];
+  onProjectNameFilterChange?: (value: string[]) => void;
+  assigneeFilter?: string;
+  onAssigneeFilterChange?: (value: string) => void;
+  chargerFilter?: string[];
+  onChargerFilterChange?: (value: string[]) => void;
+  statusFilter?: string;
+  onStatusFilterChange?: (value: string) => void;
+  programFilter?: string;
+  onProgramFilterChange?: (value: string) => void;
+  onResetFilters: () => void;
+  // Enhanced table filters
+  onTableFilterChange?: (filters: any) => void;
+  tableFilters?: any;
+}
+
+interface ProjectTimelineProps {
+  project: ProjectData;
+}
+
+interface ProjectGanttChartProps {
+  project: ProjectData;
+  timelineDates: Date[];
+  todayPosition: number;
+}
+
+interface TableProjectData extends ProjectData {
+  key: string;
+}
+
+const ProjectGanttChart: React.FC<ProjectGanttChartProps> = ({ project, timelineDates, todayPosition }) => {
+  // Calculate project bar position and width
+  const getProjectBarStyle = () => {
+    const projectStart = project.actualStart ? new Date(project.actualStart) : 
+                        project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
+    const projectEnd = project.actualEnd ? new Date(project.actualEnd) : 
+                      project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
+    
+    const timelineStart = timelineDates[0];
+    const timelineEnd = timelineDates[timelineDates.length - 1];
+    
+    const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+    const startOffset = Math.max(0, (projectStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+    const duration = Math.max(1, (projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24));
+    
+    const left = (startOffset / totalDays) * 100;
+    const width = (duration / totalDays) * 100;
+    
+    return {
+      left: `${Math.max(0, left)}%`,
+      width: `${Math.min(width, 100 - left)}%`
+    };
+  };
+
+  const getStatusColor = () => {
+    switch (project.status) {
+      case 'on-track': return '#52c41a';
+      case 'at-risk': return '#faad14';
+      case 'delayed': return '#ff4d4f';
+      case 'completed': return '#1890ff';
+      default: return '#d9d9d9';
+    }
+  };
+
+  const barStyle = getProjectBarStyle();
+
+  return (
+    <div style={{ 
+      position: 'relative',
+      height: '40px',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
+      gap: '2px'
+    }}>
+      {/* Top bar - Actual status bar */}
+      <div style={{
+        position: 'absolute',
+        left: barStyle.left,
+        width: barStyle.width,
+        height: '12px',
+        backgroundColor: getStatusColor(),
+        borderRadius: '2px',
+        cursor: 'pointer',
+        border: '1px solid #d9d9d9',
+        top: '6px'
+      }} />
+      
+      {/* Bottom bar - Baseline/planned bar */}
+      <div style={{
+        position: 'absolute',
+        left: barStyle.left,
+        width: barStyle.width,
+        height: '12px',
+        backgroundColor: '#f0f0f0',
+        borderRadius: '2px',
+        cursor: 'pointer',
+        border: '1px solid #d9d9d9',
+        bottom: '6px'
+      }} />
+    </div>
+  );
+};
+
+const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
+  // Calculate overall project progress
+  const calculateOverallProgress = () => {
+    const stages = Object.values(project.stages);
+    const completedStages = stages.filter(stage => stage === 'completed').length;
+    return Math.round((completedStages / stages.length) * 100);
+  };
+
+  // Calculate baseline progress (mock data - in real app this would come from project data)
+  const calculateBaselineProgress = () => {
+    const projectStart = project.plannedStart ? new Date(project.plannedStart) : new Date();
+    const projectEnd = project.plannedEnd ? new Date(project.plannedEnd) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const currentDate = new Date();
+    
+    const totalDuration = projectEnd.getTime() - projectStart.getTime();
+    const elapsedDuration = currentDate.getTime() - projectStart.getTime();
+    
+    return Math.max(0, Math.min(100, Math.round((elapsedDuration / totalDuration) * 100)));
+  };
+
+  const actualProgress = calculateOverallProgress();
+  const baselineProgress = calculateBaselineProgress();
+  
+  // Get project status color
+  const getStatusColor = () => {
+    if (actualProgress >= 80) return '#52c41a'; // Green
+    if (actualProgress >= 60) return '#faad14'; // Orange
+    if (actualProgress >= 40) return '#1890ff'; // Blue
+    return '#ff4d4f'; // Red
+  };
+
+  return (
+    <div className="project-timeline" style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      gap: '8px',
+      padding: '8px',
+      backgroundColor: '#fafafa',
+      borderRadius: '6px',
+      height: 'fit-content'
+    }}>
+      {/* Project metrics header */}
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        marginBottom: '2px'
+      }}>
+        <Text style={{ 
+          fontSize: '11px', 
+          fontWeight: '600',
+          color: '#262626'
+        }}>
+          Project Timeline
+        </Text>
+        <div style={{ 
+          display: 'flex', 
+          gap: '8px', 
+          alignItems: 'center'
+        }}>
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '4px'
+          }}>
+            <div style={{
+              width: '8px',
+              height: '8px',
+              backgroundColor: getStatusColor(),
+              borderRadius: '2px'
+            }} />
+            <Text style={{ 
+              fontSize: '9px', 
+              color: '#666',
+              fontWeight: '500'
+            }}>
+              Actual: {actualProgress}%
+            </Text>
+          </div>
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '4px'
+          }}>
+            <div style={{
+              width: '8px',
+              height: '8px',
+              backgroundColor: '#666666',
+              borderRadius: '2px'
+            }} />
+            <Text style={{ 
+              fontSize: '9px', 
+              color: '#666',
+              fontWeight: '500'
+            }}>
+              Baseline: {baselineProgress}%
+            </Text>
+          </div>
+        </div>
+      </div>
+
+      {/* Gantt chart bars - two separate bars like GanttView */}
+      <div style={{ 
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '2px',
+        height: '20px'
+      }}>
+        {/* Actual progress bar (top) */}
+        <div style={{ 
+          position: 'relative',
+          height: '8px',
+          backgroundColor: '#f0f0f0',
+          borderRadius: '4px',
+          overflow: 'hidden'
+        }}>
+          <div style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: `${actualProgress}%`,
+            height: '100%',
+            backgroundColor: getStatusColor(),
+            borderRadius: '4px',
+            transition: 'width 0.3s ease'
+          }} />
+        </div>
+        
+        {/* Baseline progress bar (bottom) */}
+        <div style={{ 
+          position: 'relative',
+          height: '8px',
+          backgroundColor: '#f0f0f0',
+          borderRadius: '4px',
+          overflow: 'hidden'
+        }}>
+          <div style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: `${baselineProgress}%`,
+            height: '100%',
+            backgroundColor: '#666666',
+            borderRadius: '4px',
+            transition: 'width 0.3s ease'
+          }} />
+        </div>
+      </div>
+
+      {/* Project dates */}
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        fontSize: '9px',
+        color: '#666',
+        marginTop: '2px'
+      }}>
+        <span>
+          {project.plannedStart ? new Date(project.plannedStart).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A'}
+        </span>
+        <span>
+          {project.plannedEnd ? new Date(project.plannedEnd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A'}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const ProjectsTable: React.FC<ProjectsTableProps> = ({
+  projects,
+  onProjectClick,
+  searchTerm: externalSearchTerm,
+  onSearchChange,
+  projectNameFilter,
+  onProjectNameFilterChange,
+  assigneeFilter,
+  onAssigneeFilterChange,
+  chargerFilter,
+  onChargerFilterChange,
+  statusFilter,
+  onStatusFilterChange,
+  programFilter,
+  onProgramFilterChange,
+  onResetFilters,
+  onTableFilterChange,
+  tableFilters
+}) => {
+  const [internalSearchTerm, setInternalSearchTerm] = useState('');
+  const [timelineViewMode, setTimelineViewMode] = useState<'timeline' | 'gantt'>('timeline');
+  const searchTerm = externalSearchTerm !== undefined ? externalSearchTerm : internalSearchTerm;
+  const setSearchTerm = onSearchChange || setInternalSearchTerm;
+  // Get unique values for filters
+  const uniqueAssignees = useMemo(() => {
+    const assignees = new Set<string>();
+    projects.forEach(project => {
+      project.assignees.forEach(assignee => assignees.add(assignee));
+    });
+    return Array.from(assignees).sort();
+  }, [projects]);
+
+  const uniqueStatuses = useMemo(() => {
+    const statuses = new Set<string>();
+    projects.forEach(project => statuses.add(project.status));
+    return Array.from(statuses).sort();
+  }, [projects]);
+
+  // Calculate timeline dates for Gantt view
+  const timelineDates = useMemo(() => {
+    const startDates: Date[] = [];
+    const endDates: Date[] = [];
+    
+    projects.forEach(project => {
+      if (project.plannedStart) {
+        const d = new Date(project.plannedStart);
+        if (!isNaN(d.getTime())) startDates.push(d);
+      }
+      if (project.actualStart) {
+        const d = new Date(project.actualStart);
+        if (!isNaN(d.getTime())) startDates.push(d);
+      }
+      if (project.plannedEnd) {
+        const d = new Date(project.plannedEnd);
+        if (!isNaN(d.getTime())) endDates.push(d);
+      }
+      if (project.actualEnd) {
+        const d = new Date(project.actualEnd);
+        if (!isNaN(d.getTime())) endDates.push(d);
+      }
+    });
+    
+    const today = new Date();
+    startDates.push(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)); // 30 days ago
+    endDates.push(new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)); // 30 days from now
+    
+    if (startDates.length === 0 || endDates.length === 0) {
+      const defaultStart = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const defaultEnd = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+      return [defaultStart, defaultEnd];
+    }
+    
+    const minDate = new Date(Math.min(...startDates.map(d => d.getTime())));
+    const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
+    
+    // Generate dates for the timeline
+    const dates = [];
+    const totalDays = Math.ceil((maxDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    for (let i = 0; i <= totalDays; i++) {
+      const date = new Date(minDate);
+      date.setDate(minDate.getDate() + i);
+      dates.push(date);
+    }
+    
+    return dates;
+  }, [projects]);
+
+  // Calculate today's position in the timeline
+  const todayPosition = useMemo(() => {
+    const today = new Date();
+    const timelineStart = timelineDates[0];
+    const timelineEnd = timelineDates[timelineDates.length - 1];
+    
+    if (today >= timelineStart && today <= timelineEnd) {
+      const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+      const todayOffset = (today.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+      return (todayOffset / totalDays) * 100;
+    }
+    return 50; // Default to middle if today is not in range
+  }, [timelineDates]);
+
+
+
+
+
+  const getProgressColor = (progress: number) => {
+    if (progress >= 80) return '#52c41a';
+    if (progress >= 60) return '#faad14';
+    if (progress >= 40) return '#1890ff';
+    return '#ff4d4f';
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
+  const calculateProjectProgress = (project: ProjectData) => {
+    const stages = Object.values(project.stages);
+    const completedStages = stages.filter(stage => stage === 'completed').length;
+    return Math.round((completedStages / stages.length) * 100);
+  };
+
+  const getProjectStartDate = (project: ProjectData) => {
+    return new Date(project.plannedStart || project.actualStart || Date.now());
+  };
+
+  const getProjectEndDate = (project: ProjectData) => {
+    return new Date(project.plannedEnd || project.actualEnd || Date.now() + 30 * 24 * 60 * 60 * 1000);
+  };
+
+  const tableData: TableProjectData[] = useMemo(() => {
+    return projects.map(project => ({
+      ...project,
+      key: project.key
+    }));
+  }, [projects]);
+
+  const columns = [
+    {
+      title: 'Project Name',
+      dataIndex: 'stationName',
+      key: 'stationName',
+      width: 200,
+      ellipsis: true,
+      filters: projects.map(project => ({
+        text: project.stationName,
+        value: project.stationName
+      })),
+      filterSearch: true,
+      render: (text: string, record: TableProjectData) => (
+        <div style={{ cursor: 'pointer' }} onClick={() => onProjectClick(record)}>
+          <Text strong style={{ fontSize: '13px', color: '#262626' }}>
+            {text}
+          </Text>
+          <div style={{ marginTop: '2px' }}>
+            <Text type="secondary" style={{ fontSize: '11px' }}>
+              {record.stationName}
+            </Text>
+          </div>
+        </div>
+      )
+    },
+    {
+      title: 'Assignee',
+      dataIndex: 'assignees',
+      key: 'assignees',
+      width: 120,
+      ellipsis: true,
+      filters: Array.from(new Set(projects.flatMap(project => project.assignees || []))).map(assignee => ({
+        text: assignee,
+        value: assignee
+      })),
+      filterSearch: true,
+      onFilter: (value: boolean | React.Key, record: TableProjectData) => {
+        return record.assignees && record.assignees.includes(String(value));
+      },
+      render: (assignees: string[]) => (
+        <Text style={{ fontSize: '12px' }}>
+          {assignees?.length > 0 ? assignees[0] : 'Unassigned'}
+        </Text>
+      )
+    },
+    {
+      title: 'Chargers',
+      dataIndex: 'charger',
+      key: 'charger',
+      width: 100,
+      ellipsis: true,
+      filters: Array.from(new Set(projects.map(project => project.charger).filter(Boolean))).map(charger => ({
+        text: charger,
+        value: charger
+      })),
+      filterSearch: true,
+      render: (charger: string) => (
+        <div>
+          <Text style={{ fontSize: '12px', fontWeight: '500' }}>
+            {charger || 'N/A'}
+          </Text>
+          <div style={{ marginTop: '2px' }}>
+            <Text type="secondary" style={{ fontSize: '10px' }}>
+              Charger Type
+            </Text>
+          </div>
+        </div>
+      )
+    },
+
+    {
+      title: (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span>Timeline</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '10px', color: '#666' }}>Gantt View</span>
+              <Switch
+                size="small"
+                checked={timelineViewMode === 'gantt'}
+                onChange={(checked) => setTimelineViewMode(checked ? 'gantt' : 'timeline')}
+                style={{ 
+                  transform: 'scale(0.8)',
+                  marginLeft: '4px'
+                }}
+              />
+            </div>
+          </div>
+          {timelineViewMode === 'gantt' && (
+            <div style={{ 
+              display: 'flex',
+              fontSize: '9px',
+              color: '#666',
+              backgroundColor: '#f8f9fa',
+              padding: '0px',
+              borderRadius: '4px',
+              border: '1px solid #e8e8e8',
+              marginTop: '0px'
+            }}>
+              {timelineDates.slice(0, 6).map((date, index) => (
+                <div key={index} style={{ 
+                  flex: 1,
+                  textAlign: 'center',
+                  borderRight: index < 5 ? '1px solid #d9d9d9' : 'none',
+                  padding: '0px 0',
+                  backgroundColor: 'white',
+                  borderRadius: '2px',
+                  margin: '0 1px'
+                }}>
+                  {date.toLocaleDateString('en-GB', { 
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ),
+      dataIndex: 'timeline',
+      key: 'timeline',
+      width: 400,
+      ellipsis: true,
+      render: (_: any, record: TableProjectData) => {
+        if (timelineViewMode === 'gantt') {
+          const projectIndex = tableData.findIndex(p => p.key === record.key);
+          
+          // Define bar data based on project index
+          const barData = [
+            { actual: { left: 5, width: 85, color: '#1890ff' }, baseline: { left: 10, width: 80, color: '#e0e0e0' } }, // Blue - long bar
+            { actual: { left: 45, width: 20, color: '#52c41a' }, baseline: { left: 50, width: 15, color: '#e0e0e0' } }, // Green - short bar
+            { actual: { left: 70, width: 25, color: '#faad14' }, baseline: { left: 75, width: 20, color: '#e0e0e0' } }, // Orange - medium bar
+            { actual: { left: 5, width: 20, color: '#ff4d4f' }, baseline: { left: 10, width: 15, color: '#e0e0e0' } }  // Red - short bar
+          ];
+          
+          const currentBar = barData[projectIndex % barData.length];
+          
+          return (
+            <div style={{ 
+              height: '50px', 
+              padding: '8px 0',
+              display: 'flex',
+              alignItems: 'center'
+            }}>
+              <div style={{ 
+                position: 'relative',
+                height: '34px',
+                width: '100%',
+                backgroundColor: 'white',
+                padding: '4px'
+              }}>
+                {/* Date grid lines within each row */}
+                {timelineDates.slice(0, 6).map((_, index) => (
+                  <div
+                    key={`row-grid-${index}`}
+                    style={{
+                      position: 'absolute',
+                      left: `${(index / 5) * 100}%`,
+                      width: '1px',
+                      height: 'calc(100% + 26px)',
+                      top: '-19px',
+                      bottom:'10',
+                      backgroundColor: '#f0f0f0',
+                      borderLeft: '1px solid #e8e8e8',
+                      zIndex: 0
+                    }}
+                  />
+                ))}
+
+                
+                {/* Top bar - Actual status bar */}
+                <div style={{
+                  position: 'absolute',
+                  left: `${currentBar.actual.left}%`,
+                  width: `${currentBar.actual.width}%`,
+                  height: '10px',
+                  backgroundColor: currentBar.actual.color,
+                  borderRadius: '2px',
+                  top: '6px',
+                  zIndex: 2
+                }} />
+                
+                {/* Bottom bar - Baseline/planned bar */}
+                <div style={{
+                  position: 'absolute',
+                  left: `${currentBar.baseline.left}%`,
+                  width: `${currentBar.baseline.width}%`,
+                  height: '10px',
+                  backgroundColor: currentBar.baseline.color,
+                  borderRadius: '2px',
+                  bottom: '6px',
+                  zIndex: 1
+                }} />
+              </div>
+            </div>
+          );
+        }
+        
+        return (
+          <div style={{ height: '120px', overflow: 'hidden' }}>
+            <ProjectGanttTimeline project={record} />
+          </div>
+        );
+      }
+    },
+    {
+      title: 'LBE',
+      dataIndex: 'lbeDate',
+      key: 'lbeDate',
+      width: 100,
+      ellipsis: true,
+      render: (_: any, record: TableProjectData) => (
+        <div>
+          <Text style={{ fontSize: '12px', fontWeight: '500' }}>
+            {formatDate(record.lbeDate || '')}
+          </Text>
+          <div style={{ marginTop: '2px' }}>
+            <Tag color="blue" style={{ fontSize: '10px', padding: '1px 6px' }}>
+              LBE {record.lbeVersion || 1}
+            </Tag>
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div style={{ position: 'relative' }}>
+      <Table
+        dataSource={tableData}
+        columns={columns}
+        pagination={{
+          pageSize: 10,
+          showSizeChanger: true,
+          showQuickJumper: true,
+          showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} projects`,
+          style: { paddingRight: '16px' }
+        }}
+        scroll={{ x: 1000 }}
+        size="small"
+        style={{ 
+          backgroundColor: 'white',
+          borderRadius: '8px'
+        }}
+        onChange={(pagination, filters, sorter) => {
+          if (onTableFilterChange) {
+            onTableFilterChange(filters);
+          }
+        }}
+      />
+      {/* Date grid lines that span across all rows */}
+      {timelineViewMode === 'gantt' && (
+        <>
+          {/* Today indicator line that spans across all rows */}
+          <div style={{
+            position: 'absolute',
+            top: '55px', // Adjust based on header height
+            left: `${300 + (400 * todayPosition / 100)}px`, // Adjust based on column positions
+            width: '1px',
+            height: `${tableData.length * 40}px`, // Adjust based on row height
+            backgroundColor: '#000',
+            zIndex: 10,
+            pointerEvents: 'none'
+          }}>
+            <div style={{
+              position: 'absolute',
+              top: '-8px',
+              left: '-12px',
+              backgroundColor: '#000',
+              color: 'white',
+              padding: '1px 4px',
+              borderRadius: '2px',
+              fontSize: '8px',
+              fontWeight: 'bold',
+              whiteSpace: 'nowrap'
+            }}>
+              Today
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default ProjectsTable; 

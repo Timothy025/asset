@@ -1,0 +1,2183 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { 
+  Tabs, 
+  Card, 
+  Row, 
+  Col, 
+  Typography, 
+  Button, 
+  Space,
+  Breadcrumb,
+  Divider,
+  Tag,
+  Progress,
+  Avatar,
+  Tooltip,
+  Modal,
+  Dropdown,
+  message,
+  DatePicker,
+  Input,
+  Badge,
+  Timeline,
+  Select,
+  Drawer,
+  Calendar
+} from 'antd';
+import { 
+  ArrowLeftOutlined, 
+  SettingOutlined, 
+  UserOutlined,
+  CalendarOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  ExclamationCircleOutlined,
+  InfoCircleOutlined,
+  EnvironmentOutlined,
+  BellOutlined,
+  PlayCircleOutlined,
+  ReloadOutlined,
+  InboxOutlined,
+  DownOutlined,
+  EditOutlined,
+  HomeOutlined,
+  FilterOutlined,
+  PlusOutlined,
+  DeleteOutlined,
+  EyeOutlined
+} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
+import { colors, spacing, typography } from '../../styles/theme';
+import BoardView from './views/BoardView';
+import KanbanView from './views/KanbanView';
+import ListView from './views/ListView';
+import GanttView from './views/GanttView';
+import CalendarView from './views/CalendarView';
+import ActivityModal from '../../components/ActivityModal';
+import FilterModal, { FilterState } from '../../components/FilterModal';
+import AttachmentModal from '../../components/AttachmentModal';
+import ChargerDetailsTable, { ChargerData } from '../../components/ChargerDetailsTable';
+import { mockProjectData, mockTasksData } from './data/mockData';
+import './ProjectDetail.css';
+import dayjs from 'dayjs';
+
+const { Title, Text } = Typography;
+const { TextArea } = Input;
+const { TabPane } = Tabs;
+
+export interface Task {
+  id: string;
+  title: string;
+  description?: string;
+  stage: ProjectStage;
+  completed: boolean;
+  dueDate: string;
+  assignee?: string;
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  tags?: string[];
+  estimatedHours?: number;
+  actualHours?: number;
+  workgroup?: string;
+  createdAt: string;
+  updatedAt: string;
+  rebaselinedStartDate?: string;
+  rebaselinedEndDate?: string;
+}
+
+export type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning' | 'in-installation' | 'operational';
+
+export interface ProjectDetailData {
+  id: string;
+  name: string;
+  description: string;
+  status: 'active' | 'completed' | 'on-hold' | 'cancelled';
+  startDate: string;
+  endDate: string;
+  progress: number;
+  manager: string;
+  team: string[];
+  budget: number;
+  actualCost: number;
+  isLive: boolean;
+  liveFromDate?: string;
+  avgEnergySold?: number;
+  lbeVersion: number;
+  lbeDate: string;
+  lbeHistory: Array<{
+    version: number;
+    date: string;
+    changedAt: string;
+    changedBy: string;
+  }>;
+  stages: {
+    [key in ProjectStage]: {
+      status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
+      progress: number;
+      startDate?: string;
+      endDate?: string;
+    };
+  };
+}
+
+const ProjectDetail: React.FC = () => {
+  const { projectId } = useParams<{ projectId: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Parse URL parameters for view and expanded stage
+  const urlParams = new URLSearchParams(location.search);
+  const initialView = urlParams.get('view') || 'board';
+  const expandAll = urlParams.get('expandAll') === 'true';
+  
+  console.log('URL params:', location.search);
+  console.log('expandAll from URL:', expandAll);
+  
+  const [activeTab, setActiveTab] = useState(initialView);
+  const [tasks, setTasks] = useState<Task[]>(mockTasksData);
+  const [project] = useState<ProjectDetailData>({
+    ...mockProjectData,
+    isLive: true,
+    liveFromDate: '2024-01-15',
+    avgEnergySold: 245.6
+  });
+  const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
+  const [isLBEModalVisible, setIsLBEModalVisible] = useState(false);
+  const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
+  const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
+  const [selectedLBEDate, setSelectedLBEDate] = useState<string>('');
+  const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate'>('on-hold');
+  const [archiveReason, setArchiveReason] = useState<string>('');
+  const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
+  const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
+  const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
+  const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
+  const [isMapModalVisible, setIsMapModalVisible] = useState(false);
+  const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
+  const [isLBEConfirmModalVisible, setIsLBEConfirmModalVisible] = useState(false);
+  const [tempSelectedLBEDate, setTempSelectedLBEDate] = useState<string>('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [editableData, setEditableData] = useState({
+    stationName: 'Sri Saravana Bhavan',
+    chargePointId: '100039',
+    serialNumber: 'Abb-10199',
+    chargerType: 'AC | DC',
+    scheduledDate: '2 Oct 2024 - 3 Oct 2024',
+    dsoApplicationNumber: 'A10283999',
+    dsoName: 'Wiener Netze',
+    country: 'Austria',
+    processStartDate: '14/04/2023',
+    contactPerson: 'Oliver Thompson',
+    contactNumber: '+43 27299282777',
+    createdBy: 'Rohit on 12 Oct 2024',
+    assignedBy: 'Tamizh vanan on 14 Oct 2024',
+    assignedTo: ['Liam', 'Sofia', 'Zara', 'Ethan']
+  });
+  const [filters, setFilters] = useState<FilterState>({
+    keyword: '',
+    stage: [],
+    assignee: [],
+    priority: [],
+    status: []
+  });
+
+  // Mock charger data
+  const [chargerData, setChargerData] = useState<ChargerData[]>([
+    {
+      key: '1',
+      cpid: 'NED-30012',
+      make: 'ABB',
+      model: 'ModelA',
+      type: 'DC',
+      power: 120,
+      serialNumber: 'AES-321342...',
+      connectors: true
+    },
+    {
+      key: '2',
+      cpid: 'NED-30012',
+      make: 'Delta',
+      model: 'ModelZ',
+      type: 'AC',
+      power: 30,
+      serialNumber: 'BFT-987654...',
+      connectors: true
+    }
+  ]);
+
+  const [hoveredAttachment, setHoveredAttachment] = useState<string | null>(null);
+
+  // Mock attachment data for the project
+  const projectAttachments = [
+    {
+      id: '1',
+      name: 'Site Survey Report.pdf',
+      type: 'document' as const,
+      url: '/attachments/site-survey.pdf',
+      size: '2.4 MB',
+      uploadedBy: 'John Smith',
+      uploadedAt: '2024-01-15T10:30:00Z'
+    },
+    {
+      id: '2',
+      name: 'Installation Photos',
+      type: 'image' as const,
+      url: '/attachments/installation-photos.jpg',
+      size: '1.8 MB',
+      uploadedBy: 'Sarah Johnson',
+      uploadedAt: '2024-01-20T14:15:00Z',
+                thumbnail: '/images/image_1.jpg'
+    },
+    {
+      id: '3',
+      name: 'Equipment Specifications.docx',
+      type: 'document' as const,
+      url: '/attachments/equipment-specs.docx',
+      size: '856 KB',
+      uploadedBy: 'Mike Wilson',
+      uploadedAt: '2024-01-18T09:45:00Z'
+    },
+    {
+      id: '4',
+      name: 'Site Layout Diagram.png',
+      type: 'image' as const,
+      url: '/attachments/site-layout.png',
+      size: '3.2 MB',
+      uploadedBy: 'Lisa Chen',
+      uploadedAt: '2024-01-16T16:20:00Z',
+                thumbnail: '/images/image_2.jpg'
+    },
+    {
+      id: '5',
+      name: 'Installation Progress Video.mp4',
+      type: 'video' as const,
+      url: '/attachments/progress-video.mp4',
+      size: '15.7 MB',
+      uploadedBy: 'David Brown',
+      uploadedAt: '2024-01-22T11:30:00Z'
+    },
+    {
+      id: '6',
+      name: 'Safety Inspection Report.pdf',
+      type: 'document' as const,
+      url: '/attachments/safety-inspection.pdf',
+      size: '1.2 MB',
+      uploadedBy: 'Emma Davis',
+      uploadedAt: '2024-01-21T13:45:00Z'
+    },
+    {
+      id: '7',
+      name: 'Equipment Installation.jpg',
+      type: 'image' as const,
+      url: '/attachments/equipment-installation.jpg',
+      size: '2.1 MB',
+      uploadedBy: 'Alex Thompson',
+      uploadedAt: '2024-01-19T15:10:00Z',
+                thumbnail: '/images/image_3.webp'
+    },
+    {
+      id: '8',
+      name: 'Project Timeline.xlsx',
+      type: 'document' as const,
+      url: '/attachments/project-timeline.xlsx',
+      size: '456 KB',
+      uploadedBy: 'Rachel Green',
+      uploadedAt: '2024-01-17T12:00:00Z'
+    }
+  ];
+
+  const stageLabels: Record<ProjectStage, string> = {
+    'executive-project': 'Executive Project',
+    'permitting': 'Permitting',
+    'installation-planning': 'Installation Planning',
+    'in-installation': 'In Installation',
+    'operational': 'Operational'
+  };
+
+  const stageOrder: ProjectStage[] = [
+    'executive-project',
+    'permitting', 
+    'installation-planning',
+    'in-installation',
+    'operational'
+  ];
+
+  const getStageColor = (stage: ProjectStage) => {
+    const colors = {
+      'executive-project': '#1890ff',
+      'permitting': '#52c41a',
+      'installation-planning': '#faad14',
+      'in-installation': '#722ed1',
+      'operational': '#13c2c2'
+    };
+    return colors[stage];
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed': return colors.semantic.success.main;
+      case 'in-progress': return colors.semantic.info.main;
+      case 'delayed': return colors.semantic.error.main;
+      default: return colors.neutral[400];
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'urgent': return colors.semantic.error.main;
+      case 'high': return colors.semantic.warning.main;
+      case 'medium': return colors.semantic.info.main;
+      case 'low': return colors.semantic.success.main;
+      default: return colors.neutral[400];
+    }
+  };
+
+  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
+    setTasks(prev => prev.map(task => 
+      task.id === taskId ? { ...task, ...updates } : task
+    ));
+  };
+
+  const handleTaskMove = (taskId: string, newStage: ProjectStage) => {
+    setTasks(prev => prev.map(task => 
+      task.id === taskId ? { ...task, stage: newStage } : task
+    ));
+  };
+
+  const handleLiveChipClick = () => {
+    message.info('Navigating to Station CPID screen...');
+  };
+
+  const handleLBEClick = () => {
+    setSelectedLBEDate(project.lbeDate);
+    setIsLBEModalVisible(true);
+  };
+
+  const handleLBEChange = (date: any) => {
+    if (date) {
+      const newDate = date.format('YYYY-MM-DD');
+      setSelectedLBEDate(newDate);
+    }
+  };
+
+  const handleLBESave = () => {
+    if (selectedLBEDate && selectedLBEDate !== project.lbeDate) {
+      setIsLBEConfirmModalVisible(true);
+    } else {
+      message.warning('Please select a different date');
+    }
+  };
+
+  const handleLBEConfirm = () => {
+    if (selectedLBEDate && selectedLBEDate !== project.lbeDate) {
+      message.success(`LBE updated to ${selectedLBEDate}`);
+      setIsLBEConfirmModalVisible(false);
+      setIsLBEModalVisible(false);
+      setSelectedLBEDate('');
+    } else {
+      message.warning('Please select a different date');
+    }
+  };
+
+  const handleLBEConfirmCancel = () => {
+    setIsLBEConfirmModalVisible(false);
+    setSelectedLBEDate('');
+    setTempSelectedLBEDate('');
+  };
+
+  // Debug effect for LBE modal
+  useEffect(() => {
+    console.log('LBE Confirm Modal state changed:', isLBEConfirmModalVisible);
+  }, [isLBEConfirmModalVisible]);
+
+  const handleNotificationClick = () => {
+    setIsActivityModalVisible(true);
+  };
+
+  const handleArchiveConfirm = () => {
+    if (archiveStatus) {
+      message.success(`Project archived with status: ${archiveStatus}`);
+      setIsArchiveModalVisible(false);
+      setArchiveStatus('on-hold');
+      setArchiveReason('');
+      // Here you would typically navigate to archived projects or update project status
+      navigate('/installation');
+    } else {
+      message.error('Please select a status');
+    }
+  };
+
+  const handleArchiveCancel = () => {
+    setIsArchiveModalVisible(false);
+    setArchiveStatus('on-hold');
+    setArchiveReason('');
+  };
+
+  const handleLiveDateChange = (date: any) => {
+    if (date) {
+      const newDate = date.format('YYYY-MM-DD');
+      setSelectedLiveDate(newDate);
+    }
+  };
+
+  const handleTakeLiveConfirm = () => {
+    if (selectedLiveDate) {
+      message.success(`Station will go live on ${selectedLiveDate}`);
+      setIsTakeLiveModalVisible(false);
+      setSelectedLiveDate('');
+    } else {
+      message.warning('Please select a live date');
+    }
+  };
+
+  const handleTakeLiveCancel = () => {
+    setIsTakeLiveModalVisible(false);
+    setSelectedLiveDate('');
+  };
+
+  const handleActionClick = (key: string) => {
+    switch (key) {
+      case 'take-live':
+        setIsTakeLiveModalVisible(true);
+        break;
+      case 'complete':
+        message.success('Project marked as completed!');
+        break;
+      case 'rebaseline':
+        message.success('Project rebaselined successfully!');
+        break;
+      case 'archive':
+        setIsArchiveModalVisible(true);
+        break;
+      default:
+        message.info('Action executed successfully!');
+    }
+  };
+
+  const handleEditDetails = () => {
+    setIsEditing(true);
+  };
+
+  const handleSaveDetails = () => {
+    setIsEditing(false);
+    message.success('Project details updated successfully');
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    // Reset to original data if needed
+  };
+
+  const handleFieldChange = (field: string, value: string | string[]) => {
+    setEditableData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const projectProgress = useMemo(() => {
+    const completedTasks = tasks.filter(task => task.completed).length;
+    return Math.round((completedTasks / tasks.length) * 100);
+  }, [tasks]);
+
+  const tasksByStage = useMemo(() => {
+    return stageOrder.reduce((acc, stage) => {
+      acc[stage] = tasks.filter(task => task.stage === stage);
+      return acc;
+    }, {} as Record<ProjectStage, Task[]>);
+  }, [tasks]);
+
+  // Filter tasks based on current filters
+  const filteredTasks = useMemo(() => {
+    return tasks.filter(task => {
+      // Keyword search
+      if (filters.keyword && !task.title.toLowerCase().includes(filters.keyword.toLowerCase())) {
+        return false;
+      }
+      
+      // Stage filter
+      if (filters.stage.length > 0 && !filters.stage.includes(task.stage)) {
+        return false;
+      }
+      
+      // Assignee filter
+      if (filters.assignee.length > 0 && (!task.assignee || !filters.assignee.includes(task.assignee))) {
+        return false;
+      }
+      
+      // Priority filter
+      if (filters.priority.length > 0 && !filters.priority.includes(task.priority)) {
+        return false;
+      }
+      
+      // Status filter (completed vs not completed)
+      if (filters.status.length > 0) {
+        const taskStatus = task.completed ? 'completed' : 'not-started';
+        if (!filters.status.includes(taskStatus)) {
+          return false;
+        }
+      }
+      
+      return true;
+    });
+  }, [tasks, filters]);
+
+  // Update tasksByStage to use filtered tasks
+  const filteredTasksByStage = useMemo(() => {
+    return stageOrder.reduce((acc, stage) => {
+      acc[stage] = filteredTasks.filter(task => task.stage === stage);
+      return acc;
+    }, {} as Record<ProjectStage, Task[]>);
+  }, [filteredTasks]);
+
+  if (!project) {
+    return <div>Project not found</div>;
+  }
+
+  return (
+    <div className="project-detail">
+      {/* Header */}
+      <div className="project-header" style={{ marginBottom: '-12px' }}>
+        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+          <Breadcrumb style={{ color: '#666666' }}>
+            <Breadcrumb.Item>
+              <Button 
+                type="text" 
+                icon={<ArrowLeftOutlined />} 
+                onClick={() => navigate(-1)}
+                style={{ padding: 0, height: 'auto' }}
+              />
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>
+              <Button 
+                type="text" 
+                icon={<HomeOutlined />} 
+                onClick={() => navigate('/')}
+                style={{ padding: 0, height: 'auto' }}
+              />
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>
+              <Button 
+                type="text" 
+                onClick={() => navigate('/installation')}
+                style={{ padding: 0, height: 'auto' }}
+              >
+                Installation
+              </Button>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>{project.name}</Breadcrumb.Item>
+          </Breadcrumb>
+          
+          <Row justify="space-between" align="middle">
+            <Col>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
+                <Title level={4} style={{ margin: 0, color: colors.text.primary }}>
+                  {project.name}
+                </Title>
+                {project.isLive && (
+                  <Tooltip 
+                    title={
+                      <div>
+                        <div>Live from: {project.liveFromDate}</div>
+                        <div>Avg Energy Sold per Day: {project.avgEnergySold} kWh</div>
+                      </div>
+                    }
+                  >
+                    <Tag
+                      icon={<FontAwesomeIcon icon={faBolt} style={{ fontSize: '16px' }} />}
+                      color="success"
+                      style={{ 
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 12px',
+                        fontSize: '14px',
+                        fontWeight: '500'
+                      }}
+                      onClick={handleLiveChipClick}
+                    >
+                      Live
+                    </Tag>
+                  </Tooltip>
+                )}
+              </div>
+              
+
+              
+
+            </Col>
+            
+            <Col>
+              <Space size="middle">
+                <Tooltip title="Project Details">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsInfoModalVisible(true)}
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #1890ff';
+                      e.currentTarget.style.backgroundColor = '#f0f8ff';
+                      e.currentTarget.style.color = '#1890ff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="View Location">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsMapModalVisible(true)}
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #52c41a';
+                      e.currentTarget.style.backgroundColor = '#f6ffed';
+                      e.currentTarget.style.color = '#52c41a';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="Gallery">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsAttachmentModalVisible(true)}
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #fa8c16';
+                      e.currentTarget.style.backgroundColor = '#fff7e6';
+                      e.currentTarget.style.color = '#fa8c16';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Badge count={3} size="small" offset={[-4, 4]}>
+                  <Button 
+                    icon={<FontAwesomeIcon icon={faBell} style={{ fontSize: '16px' }} />} 
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      position: 'relative'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #ff4d4f';
+                      e.currentTarget.style.backgroundColor = '#fff2f0';
+                      e.currentTarget.style.color = '#ff4d4f';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                    onClick={handleNotificationClick}
+                  />
+                </Badge>
+                <div style={{ position: 'relative', zIndex: 10000 }}>
+                  <Button 
+                    type="primary"
+                    icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsFilterModalVisible(!isFilterModalVisible)}
+                    style={{ 
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #722ed1';
+                      e.currentTarget.style.backgroundColor = '#f9f0ff';
+                      e.currentTarget.style.color = '#722ed1';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                  <FilterModal
+                    visible={isFilterModalVisible}
+                    onClose={() => setIsFilterModalVisible(false)}
+                    filters={filters}
+                    onFiltersChange={setFilters}
+                    assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
+                    stages={stageOrder}
+                    statuses={['not-started', 'in-progress', 'completed', 'delayed']}
+                  />
+                </div>
+                <Button 
+                  onClick={handleLBEClick}
+                  style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    gap: '8px',
+                    paddingRight: '32px',
+                    position: 'relative',
+                    backgroundColor: '#f6f8fa',
+                    border: '1px solid #e1e5e9',
+                    color: '#172b4d'
+                  }}
+                >
+                  <span style={{ fontWeight: '600', color: '#172b4d' }}>LBE</span>
+                  <span style={{ 
+                    color: '#1890ff', 
+                    fontWeight: '700',
+                    fontSize: '13px'
+                  }}>
+                    {project.lbeVersion}
+                  </span>
+                  <span style={{ color: '#6b778c', fontSize: '12px' }}>
+                    {dayjs(project.lbeDate).format('DD MMM YYYY')}
+                  </span>
+                  <Tooltip 
+                    title="Last Best Estimate (LBE) represents the most current and accurate completion date for this project based on all available information and current progress."
+                    placement="top"
+                  >
+                    <InfoCircleOutlined 
+                      style={{ 
+                        position: 'absolute', 
+                        top: '50%', 
+                        right: '8px', 
+                        transform: 'translateY(-50%)',
+                        fontSize: '12px',
+                        color: '#8c8c8c',
+                        cursor: 'help',
+                        flexShrink: 0
+                      }} 
+                    />
+                  </Tooltip>
+                </Button>
+                <Dropdown
+                  menu={{
+                    items: [
+                      {
+                        key: 'take-live',
+                        label: 'Take Live',
+                        icon: <PlayCircleOutlined />
+                      },
+                      {
+                        key: 'complete',
+                        label: 'Complete',
+                        icon: <CheckCircleOutlined />
+                      },
+                      {
+                        key: 'rebaseline',
+                        label: 'Rebaseline',
+                        icon: <ReloadOutlined />
+                      },
+                      {
+                        key: 'archive',
+                        label: 'Archive',
+                        icon: <InboxOutlined />
+                      }
+                    ],
+                    onClick: ({ key }) => handleActionClick(key)
+                  }}
+                >
+                  <Button icon={<DownOutlined />}>
+                    Actions
+                  </Button>
+                </Dropdown>
+              </Space>
+            </Col>
+          </Row>
+        </Space>
+      </div>
+
+      {/* Tabs with Search */}
+      <div style={{ 
+        marginTop: '0px',
+        marginBottom: activeTab === 'kanban' ? '0px' : '0px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+      }}>
+        <Tabs 
+          activeKey={activeTab} 
+          onChange={setActiveTab}
+          style={{ 
+            margin: 0,
+            flex: 1
+          }}
+          tabBarGutter={32}
+          tabBarStyle={{
+            marginBottom: '4px',
+            padding: '0 0 0 0'
+          }}
+        >
+        <TabPane tab="Kanban" key="kanban">
+          <KanbanView 
+            tasks={filteredTasks}
+            tasksByStage={filteredTasksByStage}
+            stageOrder={stageOrder}
+            stageLabels={stageLabels}
+            getStageColor={getStageColor}
+            getPriorityColor={getPriorityColor}
+            onTaskUpdate={handleTaskUpdate}
+            onTaskMove={handleTaskMove}
+            expandAll={expandAll}
+          />
+        </TabPane>
+        <TabPane tab="Board" key="board">
+          <BoardView 
+            tasks={filteredTasks}
+            tasksByStage={filteredTasksByStage}
+            stageOrder={stageOrder}
+            stageLabels={stageLabels}
+            getStageColor={getStageColor}
+            getPriorityColor={getPriorityColor}
+            onTaskUpdate={handleTaskUpdate}
+            onTaskMove={handleTaskMove}
+          />
+        </TabPane>
+        <TabPane tab="Gantt" key="gantt">
+          <GanttView 
+            tasks={filteredTasks}
+            project={project}
+            stageLabels={stageLabels}
+            getStageColor={getStageColor}
+          />
+        </TabPane>
+        {/* <TabPane tab="List" key="list">
+          <ListView 
+            tasks={filteredTasks}
+            stageLabels={stageLabels}
+            getStageColor={getStageColor}
+            getPriorityColor={getPriorityColor}
+            onTaskUpdate={handleTaskUpdate}
+          />
+        </TabPane>
+        <TabPane tab="Calendar" key="calendar">
+          <CalendarView 
+            tasks={filteredTasks}
+            stageLabels={stageLabels}
+            getStageColor={getStageColor}
+            getPriorityColor={getPriorityColor}
+            onTaskUpdate={handleTaskUpdate}
+          />
+        </TabPane> */}
+        </Tabs>
+      </div>
+
+      {/* Filter Tags Display */}
+      {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: 6, 
+          flexWrap: 'wrap',
+          marginTop: '12px',
+          padding: '8px 12px',
+          backgroundColor: '#fafafa',
+          borderRadius: '6px',
+          border: '1px solid #e8e8e8'
+        }}>
+          {filters.keyword && (
+            <Tag
+              closable
+              onClose={() => setFilters(prev => ({ ...prev, keyword: '' }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Search:</span> {filters.keyword}
+            </Tag>
+          )}
+          {filters.stage.map((stage, index) => (
+            <Tag
+              key={`stage-${stage}`}
+              closable
+              onClose={() => setFilters(prev => ({ 
+                ...prev, 
+                stage: prev.stage.filter((_, i) => i !== index) 
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Stage:</span> {stageLabels[stage as ProjectStage] || stage}
+            </Tag>
+          ))}
+          {filters.assignee.map((assignee, index) => (
+            <Tag
+              key={`assignee-${assignee}`}
+              closable
+              onClose={() => setFilters(prev => ({ 
+                ...prev, 
+                assignee: prev.assignee.filter((_, i) => i !== index) 
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Assignee:</span> {assignee}
+            </Tag>
+          ))}
+          {filters.priority.map((priority, index) => (
+            <Tag
+              key={`priority-${priority}`}
+              closable
+              onClose={() => setFilters(prev => ({ 
+                ...prev, 
+                priority: prev.priority.filter((_, i) => i !== index) 
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Priority:</span> {priority.charAt(0).toUpperCase() + priority.slice(1)}
+            </Tag>
+          ))}
+          {filters.status.map((status, index) => (
+            <Tag
+              key={`status-${status}`}
+              closable
+              onClose={() => setFilters(prev => ({ 
+                ...prev, 
+                status: prev.status.filter((_, i) => i !== index) 
+              }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Status:</span> {status === 'not-started' ? 'Not Started' :
+                 status === 'in-progress' ? 'In Progress' :
+                 status.charAt(0).toUpperCase() + status.slice(1)}
+            </Tag>
+          ))}
+        </div>
+      )}
+
+      {/* Project Details Modal */}
+      <Modal
+        title={null}
+        open={isInfoModalVisible}
+        onCancel={() => setIsInfoModalVisible(false)}
+        footer={null}
+        width={1200}
+        zIndex={1000}
+        maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
+        destroyOnClose={false}
+        centered={true}
+        closeIcon={null}
+      >
+        <div style={{ background: '#fff', borderRadius: 8, padding: '4px', width: '100%', boxSizing: 'border-box' }}>
+          {/* Compact Header */}
+          <div style={{ padding: '2px 0 2px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 2 }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
+                    Project Details
+                  </div>
+                  <span style={{ 
+                    background: '#E23151', 
+                    color: '#fff', 
+                    borderRadius: 4, 
+                    padding: '2px 8px', 
+                    fontWeight: 500, 
+                    fontSize: 11 
+                  }}>
+                    {project.name}
+                  </span>
+                </div>
+
+              </div>
+              <Button
+                type="text"
+                size="small"
+                icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
+                style={{ 
+                  height: 'auto',
+                  padding: '4px',
+                  minWidth: 'auto',
+                  border: 'none'
+                }}
+                onClick={() => setIsInfoModalVisible(false)}
+              />
+            </div>
+          </div>
+
+          {/* Split Content */}
+          <div style={{ 
+            display: 'flex',
+            height: 'auto'
+          }}>
+            {/* Left Side - Project Details */}
+            <div style={{ 
+              flex: '1.0',
+              padding: '8px 0',
+              borderRight: '1px solid #f0f0f0'
+            }}>
+                        {/* Station Details Section */}
+            <div style={{ marginBottom: '12px' }}>
+                             <div style={{
+                 display: 'flex',
+                 justifyContent: 'space-between',
+                 alignItems: 'center',
+                 padding: '6px 12px',
+                 background: '#f8f9fa',
+                 borderRadius: '6px',
+                 marginBottom: '8px',
+                 marginRight: '12px',
+                 border: '1px solid #e9ecef'
+               }}>
+                 <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                   Station Details
+                 </span>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Status</span>
+                   <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: '500' }}>
+                     Active
+                   </span>
+                 </div>
+               </div>
+
+              <div style={{ padding: '0 12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.stationName}
+                        onChange={(e) => handleFieldChange('stationName', e.target.value)}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Point ID</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.chargePointId}
+                        onChange={(e) => handleFieldChange('chargePointId', e.target.value)}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.chargePointId}</span>
+                    )}
+                  </div>
+
+
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.scheduledDate}
+                        onChange={(e) => handleFieldChange('scheduledDate', e.target.value)}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.scheduledDate}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Charger Details Section */}
+            <div style={{ marginBottom: '12px' }}>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '6px 12px',
+                background: '#f8f9fa',
+                borderRadius: '6px',
+                marginBottom: '8px',
+                marginRight: '12px',
+                border: '1px solid #e9ecef'
+              }}>
+                <span style={{ fontSize: '14px', color: '#333', fontWeight: '500' }}>
+                  Charger Details
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '11px', color: '#666', fontWeight: '600' }}>Chargers</span>
+                  <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                    {chargerData.length} assigned
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ padding: '0 12px' }}>
+                <ChargerDetailsTable
+                  data={chargerData}
+                  onDataChange={setChargerData}
+                />
+              </div>
+            </div>
+
+                        {/* Team Details Section */}
+            <div style={{ marginBottom: '12px' }}>
+               <div style={{
+                 display: 'flex',
+                 justifyContent: 'space-between',
+                 alignItems: 'center',
+                 padding: '6px 12px',
+                 background: '#f8f9fa',
+                 borderRadius: '6px',
+                 marginBottom: '8px',
+                 marginRight: '12px',
+                 border: '1px solid #e9ecef'
+               }}>
+                 <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                   Team Details
+                 </span>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Members</span>
+                   <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                     4 assigned
+                   </span>
+                 </div>
+               </div>
+
+              <div style={{ padding: '0 12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Created By</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Rohit on 12 Oct 2024</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Assigned By</span>
+                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Tamizh vanan on 14 Oct 2024</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '8px' }}>Assigned To</span>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <Tag style={{ 
+                        fontSize: '11px', 
+                        padding: '4px 8px', 
+                        backgroundColor: '#1890ff', 
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        fontWeight: 500
+                      }}>
+                        Liam
+                      </Tag>
+                      <Tag style={{ 
+                        fontSize: '11px', 
+                        padding: '4px 8px', 
+                        backgroundColor: '#f5f5f5', 
+                        color: '#666',
+                        border: '1px solid #f0f0f0',
+                        borderRadius: '4px',
+                        fontWeight: 500
+                      }}>
+                        Sofia
+                      </Tag>
+                      <Tag style={{ 
+                        fontSize: '11px', 
+                        padding: '4px 8px', 
+                        backgroundColor: '#f5f5f5', 
+                        color: '#666',
+                        border: '1px solid #f0f0f0',
+                        borderRadius: '4px',
+                        fontWeight: 500
+                      }}>
+                        Zara
+                      </Tag>
+                      <Tag style={{ 
+                        fontSize: '11px', 
+                        padding: '4px 8px', 
+                        backgroundColor: '#f5f5f5', 
+                        color: '#666',
+                        border: '1px solid #f0f0f0',
+                        borderRadius: '4px',
+                        fontWeight: 500
+                      }}>
+                        Ethan
+                      </Tag>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+                        {/* DSO Details Section */}
+            <div style={{ marginBottom: '12px' }}>
+                             <div style={{
+                 display: 'flex',
+                 justifyContent: 'space-between',
+                 alignItems: 'center',
+                 padding: '6px 12px',
+                 background: '#f8f9fa',
+                 borderRadius: '6px',
+                 marginBottom: '8px',
+                 marginRight: '12px',
+                 border: '1px solid #e9ecef'
+               }}>
+                 <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                   DSO Details
+                 </span>
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                   <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Progress</span>
+                   <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: 500 }}>
+                     180/200 days
+                   </span>
+                 </div>
+               </div>
+
+              <div style={{ padding: '0 12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.dsoApplicationNumber}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, dsoApplicationNumber: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.dsoName}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.country}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, country: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.country}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.processStartDate}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, processStartDate: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.processStartDate}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.contactPerson}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, contactPerson: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactPerson}</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
+                    {isEditing ? (
+                      <Input
+                        value={editableData.contactNumber}
+                        onChange={(e) => setEditableData(prev => ({ ...prev, contactNumber: e.target.value }))}
+                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        size="small"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactNumber}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Side - Attachments */}
+          <div style={{ 
+            flex: '0.6',
+            padding: '8px 0'
+          }}>
+            <div style={{ padding: '0 12px' }}>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '6px 12px',
+                background: '#f8f9fa',
+                borderRadius: '6px',
+                marginBottom: '12px',
+                border: '1px solid #e9ecef'
+              }}>
+                <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                  Attachments
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
+                  <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 500 }}>
+                    {projectAttachments.length} total
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(3, 1fr)', 
+                gap: '8px'
+              }}>
+                {projectAttachments.map((attachment) => (
+                  <div 
+                    key={attachment.id} 
+                    style={{
+                      border: '1px solid #e9ecef',
+                      borderRadius: '8px',
+                      overflow: 'hidden',
+                      backgroundColor: '#fff',
+                      position: 'relative',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseEnter={() => setHoveredAttachment(attachment.id)}
+                    onMouseLeave={() => setHoveredAttachment(null)}
+                  >
+                    {/* Hover Overlay */}
+                    {hoveredAttachment === attachment.id && (
+                      <div style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        zIndex: 10
+                      }}>
+                        <Button
+                          size="small"
+                          icon={<EyeOutlined />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            message.info('Preview functionality would open here');
+                          }}
+                          style={{
+                            fontSize: '10px',
+                            height: '24px',
+                            padding: '0 8px',
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #f0f0f0',
+                            color: '#666'
+                          }}
+                        >
+                          View
+                        </Button>
+                        <Button
+                          size="small"
+                          icon={<DeleteOutlined />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            message.success('Attachment deleted successfully');
+                          }}
+                          style={{
+                            fontSize: '10px',
+                            height: '24px',
+                            padding: '0 8px',
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #f0f0f0',
+                            color: '#666'
+                          }}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* Thumbnail/Preview */}
+                    <div style={{ 
+                      height: '80px', 
+                      backgroundColor: '#fafafa',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      position: 'relative'
+                    }}>
+                      {attachment.type === 'image' && attachment.thumbnail ? (
+                        <img
+                          src={attachment.thumbnail}
+                          alt={attachment.name}
+                          style={{ 
+                            width: '100%', 
+                            height: '100%', 
+                            objectFit: 'cover' 
+                          }}
+                        />
+                      ) : (
+                        <div style={{
+                          fontSize: '24px',
+                          color: attachment.type === 'image' ? '#52c41a' : 
+                                 attachment.type === 'video' ? '#1890ff' : '#faad14'
+                        }}>
+                          {attachment.type === 'image' ? '🖼️' : 
+                           attachment.type === 'video' ? '🎥' : '📄'}
+                        </div>
+                      )}
+                      
+                      {/* Type badge */}
+                      <div style={{
+                        position: 'absolute',
+                        top: '4px',
+                        right: '4px',
+                        backgroundColor: attachment.type === 'image' ? '#52c41a20' : 
+                                         attachment.type === 'video' ? '#1890ff20' : '#faad1420',
+                        borderRadius: '3px',
+                        padding: '1px 4px'
+                      }}>
+                        <Text style={{ 
+                          fontSize: '8px', 
+                          color: attachment.type === 'image' ? '#52c41a' : 
+                                 attachment.type === 'video' ? '#1890ff' : '#faad14',
+                          fontWeight: '500'
+                        }}>
+                          {attachment.type.toUpperCase()}
+                        </Text>
+                      </div>
+                    </div>
+
+                    {/* Content */}
+                    <div style={{ padding: '8px' }}>
+                      <Text style={{ 
+                        fontSize: '10px', 
+                        fontWeight: '500',
+                        color: '#262626',
+                        display: 'block',
+                        marginBottom: '2px',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {attachment.name}
+                      </Text>
+                      <Text style={{ 
+                        fontSize: '9px', 
+                        color: '#8c8c8c',
+                        display: 'block',
+                        marginBottom: '1px'
+                      }}>
+                        {attachment.size}
+                      </Text>
+                      <Text style={{ 
+                        fontSize: '9px', 
+                        color: '#8c8c8c'
+                      }}>
+                        by {attachment.uploadedBy}
+                      </Text>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+          {/* Compact Action Buttons */}
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0', borderTop: '1px solid #f0f0f0' }}>
+            {!isEditing ? (
+              <>
+                <Button
+                  size="small"
+                  style={{ height: 32, fontSize: '12px' }}
+                  onClick={() => setIsInfoModalVisible(false)}
+                >
+                  Close
+                </Button>
+                <Button
+                  type="primary"
+                  size="small"
+                  style={{ 
+                    height: 32, 
+                    fontSize: '12px',
+                    background: '#E23151',
+                    borderColor: '#E23151',
+                    color: '#fff'
+                  }}
+                  onClick={handleEditDetails}
+                >
+                  Edit Details
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  size="small"
+                  style={{ height: 32, fontSize: '12px' }}
+                  onClick={handleCancelEdit}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="primary"
+                  size="small"
+                  style={{ 
+                    height: 32, 
+                    fontSize: '12px',
+                    background: '#52c41a',
+                    borderColor: '#52c41a',
+                    color: '#fff'
+                  }}
+                  onClick={handleSaveDetails}
+                >
+                  Save Changes
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      {/* Compact LBE Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ClockCircleOutlined style={{ color: '#1890ff' }} />
+            <span>Last Best Estimate (LBE)</span>
+          </div>
+        }
+        open={isLBEModalVisible}
+        onCancel={() => {
+          console.log('LBE Modal cancelled');
+          setIsLBEModalVisible(false);
+          setIsCalendarModalVisible(false);
+          setSelectedLBEDate('');
+          setTempSelectedLBEDate('');
+        }}
+        footer={null}
+        width={500}
+      >
+        <div style={{ padding: '8px' }}>
+          {/* LBE History */}
+          <div style={{ marginBottom: '12px', marginTop: '16px' }}>
+            <div style={{ maxHeight: '200px', overflowY: 'auto', marginTop: '4px' }}>
+              <Timeline
+                style={{ margin: 0 }}
+                items={project.lbeHistory.sort((a, b) => b.version - a.version).map((history, index) => ({
+                  color: index === 0 ? '#1890ff' : '#d9d9d9',
+                  children: (
+                    <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                            LBE {history.version}
+                          </Text>
+                          {index === 0 && (
+                            <Tag
+                              style={{
+                                fontSize: '10px',
+                                padding: '2px 8px',
+                                height: '20px',
+                                lineHeight: '16px',
+                                backgroundColor: '#E23151',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '12px',
+                                fontWeight: '600',
+                                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                              }}
+                            >
+                              CURRENT
+                            </Tag>
+                          )}
+                          <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                            {dayjs(history.date).format('DD MMM YYYY')}
+                          </Text>
+                        </div>
+                        {index === 0 && (
+                          <div style={{ position: 'relative' }}>
+                            <Button
+                              type="text"
+                              icon={<PlusOutlined />}
+                              onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
+                              style={{
+                                width: '24px',
+                                height: '24px',
+                                padding: '0',
+                                border: '1px solid #E23151',
+                                borderRadius: '6px',
+                                backgroundColor: '#fff2f0',
+                                color: '#E23151',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = '#ffe7e6';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = '#fff2f0';
+                              }}
+                            />
+                            {isCalendarModalVisible && (
+                              <div
+                                style={{
+                                  position: 'absolute',
+                                  top: '100%',
+                                  right: 0,
+                                  zIndex: 9998,
+                                  marginTop: '4px',
+                                  padding: '0',
+                                  minWidth: '280px',
+                                  backgroundColor: 'white',
+                                  borderRadius: '8px',
+                                  border: '1px solid #e8e8e8',
+                                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                  overflow: 'hidden'
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <div style={{ padding: '0' }}>
+                                  <DatePicker
+                                    open={true}
+                                    showTime={false}
+                                    format="YYYY-MM-DD"
+                                    inputReadOnly={false}
+                                    allowClear={false}
+                                    suffixIcon={null}
+                                    showToday={true}
+                                    style={{
+                                      border: 'none',
+                                      backgroundColor: 'transparent',
+                                      width: '100%'
+                                    }}
+                                    popupStyle={{
+                                      border: 'none',
+                                      boxShadow: 'none',
+                                      backgroundColor: 'transparent',
+                                      zIndex: 9999,
+                                      padding: '0'
+                                    }}
+                                    panelRender={(panelNode) => (
+                                      <div style={{
+                                        backgroundColor: 'white',
+                                        borderRadius: '8px',
+                                        border: '1px solid #e8e8e8',
+                                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                        overflow: 'hidden'
+                                      }}>
+                                        {panelNode}
+                                        <div style={{ 
+                                          display: 'flex', 
+                                          gap: '8px', 
+                                          justifyContent: 'flex-end',
+                                          padding: '12px',
+                                          borderTop: '1px solid #f0f0f0',
+                                          backgroundColor: '#fafafa'
+                                        }}>
+                                          <Button
+                                            size="small"
+                                            type="primary"
+                                            disabled={!tempSelectedLBEDate}
+                                            onClick={() => {
+                                              console.log('OK button clicked, tempSelectedLBEDate:', tempSelectedLBEDate);
+                                              if (tempSelectedLBEDate) {
+                                                console.log('Setting LBE confirm modal visible');
+                                                setSelectedLBEDate(tempSelectedLBEDate);
+                                                setIsCalendarModalVisible(false);
+                                                setIsLBEConfirmModalVisible(true);
+                                                setTempSelectedLBEDate('');
+                                              } else {
+                                                console.log('No date selected');
+                                              }
+                                            }}
+                                            style={{
+                                              fontSize: '12px',
+                                              padding: '4px 12px',
+                                              height: '28px',
+                                              borderRadius: '4px',
+                                              backgroundColor: '#E23151',
+                                              borderColor: '#E23151',
+                                              color: 'white'
+                                            }}
+                                          >
+                                            OK
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    )}
+                                    onChange={(date) => {
+                                      if (date) {
+                                        const dateString = date.format('YYYY-MM-DD');
+                                        console.log('Date selected:', dateString);
+                                        setTempSelectedLBEDate(dateString);
+                                      }
+                                    }}
+
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                        Changed by {history.changedBy} on {dayjs(history.changedAt).format('DD MMM YYYY')}
+                      </Text>
+                    </div>
+                  )
+                }))}
+              />
+            </div>
+          </div>
+
+
+        </div>
+      </Modal>
+
+      {/* LBE Confirmation Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ClockCircleOutlined style={{ color: '#1890ff' }} />
+            <span>Update LBE</span>
+          </div>
+        }
+        open={isLBEConfirmModalVisible}
+        onCancel={handleLBEConfirmCancel}
+        footer={null}
+        width={400}
+        destroyOnClose
+        style={{ top: 20 }}
+        zIndex={10000}
+      >
+        <div style={{ 
+          maxHeight: '60vh', 
+          overflowY: 'auto',
+          padding: '0 4px'
+        }}>
+          <div style={{ 
+            textAlign: 'left', 
+            margin: '8px 0 16px 0'
+          }}>
+            <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>
+              Are you sure you want to update the LBE?
+            </div>
+            <div style={{ fontSize: '11px', color: '#595959' }}>
+              This will change the Last Best Estimate date to {selectedLBEDate ? dayjs(selectedLBEDate).format('DD MMM YYYY') : ''}
+            </div>
+          </div>
+
+          <div style={{ 
+            display: 'flex', 
+            gap: '8px', 
+            justifyContent: 'flex-end',
+            paddingTop: '8px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button
+              onClick={handleLBEConfirmCancel}
+              style={{
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #f0f0f0',
+                borderRadius: '6px',
+                color: '#666',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleLBEConfirm}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                borderRadius: '6px',
+                color: 'white',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Update LBE
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Archive Confirmation Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <InboxOutlined style={{ color: '#E23151' }} />
+            <span>Archive Project</span>
+          </div>
+        }
+        open={isArchiveModalVisible}
+        onCancel={handleArchiveCancel}
+        footer={null}
+        width={400}
+        destroyOnClose
+        style={{ top: 20 }}
+      >
+        <div style={{ 
+          maxHeight: '60vh', 
+          overflowY: 'auto',
+          padding: '0 4px'
+        }}>
+          <div style={{ 
+            textAlign: 'left', 
+            margin: '8px 0 16px 0'
+          }}>
+            <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>Are you sure you want to archive this project?</div>
+            <div style={{ fontSize: '11px', color: '#595959' }}>
+              This action will move the project to archived status
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+              <Text strong style={{ fontSize: '12px', color: '#262626' }}>
+                Status
+              </Text>
+              <span style={{ color: '#ff4d4f', fontSize: '12px' }}>*</span>
+            </div>
+            <Select
+              value={archiveStatus}
+              onChange={setArchiveStatus}
+              style={{ 
+                width: '100%',
+                backgroundColor: 'white',
+                borderRadius: '6px',
+                border: '1px solid #f0f0f0'
+              }}
+              placeholder="Select status"
+              bordered={false}
+            >
+              <Select.Option value="on-hold">On-hold</Select.Option>
+              <Select.Option value="deactivate">Deactivate</Select.Option>
+            </Select>
+          </div>
+          
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+              <Text strong style={{ fontSize: '12px', color: '#262626' }}>
+                Reason
+              </Text>
+              <span style={{ color: '#bfbfbf', fontSize: '10px' }}>(Optional)</span>
+            </div>
+            <TextArea
+              value={archiveReason}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setArchiveReason(e.target.value)}
+              placeholder="Enter reason for archiving..."
+              rows={2}
+              style={{ 
+                resize: 'vertical',
+                backgroundColor: 'white',
+                borderRadius: '6px',
+                border: '1px solid #f0f0f0',
+                fontSize: '12px'
+              }}
+              bordered={false}
+            />
+          </div>
+
+          <div style={{ 
+            display: 'flex', 
+            gap: '8px', 
+            justifyContent: 'flex-end',
+            paddingTop: '8px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button
+              onClick={handleArchiveCancel}
+              style={{
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #f0f0f0',
+                borderRadius: '6px',
+                color: '#666',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleArchiveConfirm}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                borderRadius: '6px',
+                color: 'white',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Archive Project
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Take Live Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <PlayCircleOutlined style={{ color: '#E23151' }} />
+            <span>Take Station Live</span>
+          </div>
+        }
+        open={isTakeLiveModalVisible}
+        onCancel={handleTakeLiveCancel}
+        footer={null}
+        width={400}
+        destroyOnClose
+        style={{ top: 20 }}
+      >
+        <div style={{ 
+          maxHeight: '60vh', 
+          overflowY: 'auto',
+          padding: '0 4px'
+        }}>
+          <div style={{ 
+            textAlign: 'left', 
+            margin: '8px 0 16px 0'
+          }}>
+            <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>Select the date when the station will go live</div>
+            <div style={{ fontSize: '11px', color: '#595959' }}>
+              This action will activate the station for public use
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+              <Text strong style={{ fontSize: '12px', color: '#262626' }}>
+                Live Date
+              </Text>
+              <span style={{ color: '#ff4d4f', fontSize: '12px' }}>*</span>
+            </div>
+            <DatePicker
+              value={selectedLiveDate ? dayjs(selectedLiveDate) : null}
+              onChange={handleLiveDateChange}
+              style={{ 
+                width: '100%',
+                backgroundColor: 'white',
+                borderRadius: '6px',
+                border: '1px solid #f0f0f0'
+              }}
+              format="YYYY-MM-DD"
+              placeholder="Select live date"
+              bordered={false}
+            />
+          </div>
+
+          <div style={{ 
+            display: 'flex', 
+            gap: '8px', 
+            justifyContent: 'flex-end',
+            paddingTop: '8px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button
+              onClick={handleTakeLiveCancel}
+              style={{
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #f0f0f0',
+                borderRadius: '6px',
+                color: '#666',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleTakeLiveConfirm}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                borderRadius: '6px',
+                color: 'white',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Take Live
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Attachment Modal */}
+      <AttachmentModal
+        visible={isAttachmentModalVisible}
+        onClose={() => setIsAttachmentModalVisible(false)}
+        attachments={projectAttachments}
+        taskName={project.name}
+      />
+
+      {/* Enhanced Activity Modal */}
+      <ActivityModal
+        visible={isActivityModalVisible}
+        onClose={() => setIsActivityModalVisible(false)}
+        notificationCount={3}
+      />
+
+      {/* Map Modal with Google Street View */}
+      <Modal
+        title="Project Location - Street View"
+        open={isMapModalVisible}
+        onCancel={() => setIsMapModalVisible(false)}
+        footer={null}
+        width={1000}
+        centered={true}
+        destroyOnClose={true}
+      >
+        <div style={{ height: '600px', width: '100%' }}>
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2659.1234567890123!2d16.3738!3d48.2082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476d079e5136ca9f%3A0xfdc2e58a51a25b46!2sVienna%2C%20Austria!5e0!3m2!1sen!2sus!4v1234567890123"
+            width="100%"
+            height="100%"
+            style={{ border: 0, borderRadius: '8px' }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </Modal>
+
+
+    </div>
+  );
+};
+
+export default ProjectDetail; 

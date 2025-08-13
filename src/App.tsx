@@ -7,6 +7,7 @@ import Installation from './pages/Installation/Installation';
 import AlertsPage from './pages/Alerts/AlertsPage';
 import OcppAlertsPage from './pages/Alerts/OcppAlertsPage';
 import ChargingSessionsPage from './pages/ChargingSessions';
+import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { colors } from './styles/theme';
 import './App.css';
 
@@ -55,9 +56,11 @@ const App = () => {
               <Routes>
                 <Route path="/" element={<Navigate to="/installation" replace />} />
                 <Route path="/installation" element={<Installation />} />
+                <Route path="/installation/project/:projectId" element={<Installation />} />
                 <Route path="/alerts" element={<AlertsPage />} />
                 <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
                 <Route path="/charging-sessions" element={<ChargingSessionsPage />} />
+                <Route path="/activity-demo" element={<ActivityModalDemo />} />
               </Routes>
             </Content>
           </Layout>

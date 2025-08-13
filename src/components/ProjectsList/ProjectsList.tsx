@@ -1,11 +1,17 @@
 import React from 'react';
-import { Select, Tooltip } from 'antd';
-import { DownOutlined } from '@ant-design/icons';
+import { Table, Card, Button, Progress, Tooltip, Tag, Space, Typography } from 'antd';
+import { CalendarOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
-import { colors } from '../../styles/theme';
-import './ProjectsList.css';
-import TimelineTable from './TimelineTable';
+import { useNavigate } from 'react-router-dom';
+
+const { Text } = Typography;
+
+// Predefined stages in order
+const STAGE_ORDER = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational'];
+
+// Only allow these statuses for stages
+const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed'];
 
 export type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
 export type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
@@ -14,17 +20,22 @@ export interface ProjectData {
     key: string;
     stationName: string;
     status: StatusType;
+    assignees: string[];
+    charger: string;
+    progress: number;
+    lbeDate: string;
+    lbeVersion: number;
     stages: {
-        planning: StageStatusType;
-        design: StageStatusType;
-        procurement: StageStatusType;
-        installation: StageStatusType;
-        commissioning: StageStatusType;
+        'executive-project': StageStatusType;
+        'permitting': StageStatusType;
+        'installation-planning': StageStatusType;
+        'in-installation': StageStatusType;
+        'operational': StageStatusType;
     };
-    plannedStart?: string; // ISO date string
-    plannedEnd?: string;   // ISO date string
-    actualStart?: string;  // ISO date string
-    actualEnd?: string;    // ISO date string
+    plannedStart?: string;
+    plannedEnd?: string;
+    actualStart?: string;
+    actualEnd?: string;
     lifecycleStatus: 'draft' | 'in-progress' | 'completed' | 'archived';
     archivedType?: 'on-hold' | 'deactivated';
 }
@@ -37,43 +48,34 @@ interface ProgramGroup {
 interface ProjectsListProps {
     projects: ProjectData[];
     onStatusChange: (key: string, newStatus: StatusType, newArchivedType?: 'on-hold' | 'deactivated') => void;
-    timelineMode: 'day' | 'month';
-    setTimelineMode: (mode: 'day' | 'month') => void;
-    overallTimelineRange: { minDate: Date | null; maxDate: Date | null; };
     programsData?: ProgramGroup[];
     groupByProgram?: boolean;
     hideStatusColumn?: boolean;
     statusOptions?: { value: string; label: string }[];
+    onProjectClick?: (project: ProjectData) => void;
 }
-
-// Predefined stages in order
-const STAGE_ORDER = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
-
-// Only allow these statuses for stages
-const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed'];
 
 type AllowedStageStatus = 'on-track' | 'delayed' | 'completed';
 
-const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, timelineMode, setTimelineMode, overallTimelineRange, programsData, groupByProgram, hideStatusColumn, statusOptions }) => {
-    const getStatusStyles = (status: StatusType) => {
-        const statusColors = colors.status[status];
-        return {
-            width: '100%',
-            backgroundColor: statusColors.background,
-            border: 'none',
-            borderRadius: '100px',
-            color: statusColors.text
-        };
-    };
+const ProjectsList: React.FC<ProjectsListProps> = ({ 
+    projects, 
+    onStatusChange, 
+    programsData, 
+    groupByProgram, 
+    hideStatusColumn, 
+    statusOptions, 
+    onProjectClick 
+}) => {
+    const navigate = useNavigate();
 
     const getStageColor = (stage: StageStatusType) => {
         switch (stage) {
-            case 'on-track':
-                return colors.status['on-track'].primary;
-            case 'delayed':
-                return colors.status.delayed.primary;
             case 'completed':
-                return colors.status.completed.primary;
+                return '#1890ff'; // Blue for completed (double checkmark)
+            case 'on-track':
+                return '#52c41a'; // Green for on-track (single checkmark)
+            case 'delayed':
+                return '#fa8c16'; // Orange for delayed (hourglass)
             default:
                 return '#D9D9D9'; // fallback gray
         }
@@ -81,219 +83,244 @@ const ProjectsList: React.FC<ProjectsListProps> = ({ projects, onStatusChange, t
 
     const getStageIcon = (stage: StageStatusType) => {
         switch (stage) {
-            case 'on-track':
-                return <FontAwesomeIcon icon={faCheck} style={{ color: 'white', fontSize: '12px' }} />;
-            case 'delayed':
-                return <FontAwesomeIcon icon={faHourglassStart} style={{ color: 'white', fontSize: '12px' }} />;
             case 'completed':
-                return <FontAwesomeIcon icon={faCheckDouble} style={{ color: 'white', fontSize: '12px' }} />;
+                return <FontAwesomeIcon icon={faCheckDouble} style={{ color: 'white', fontSize: '8px' }} />;
+            case 'on-track':
+                return <FontAwesomeIcon icon={faCheck} style={{ color: 'white', fontSize: '8px' }} />;
+            case 'delayed':
+                return <FontAwesomeIcon icon={faHourglassStart} style={{ color: 'white', fontSize: '8px' }} />;
             default:
                 return null;
         }
     };
 
     const getStageStatusLabel = (stage: StageStatusType, stageName: string) => {
-        let label = '';
-        switch (stage) {
-            case 'on-track':
-                label = 'On Track';
-                break;
-            case 'delayed':
-                label = 'Delayed';
-                break;
-            case 'completed':
-                label = 'Completed';
-                break;
-            default:
-                label = 'On Track';
-        }
-        // Capitalize stage name
-        const stageLabel = stageName.charAt(0).toUpperCase() + stageName.slice(1);
-        return `${stageLabel}: ${label}`;
+        const stageLabels: Record<string, string> = {
+            'executive-project': 'Executive Project',
+            'permitting': 'Permitting',
+            'installation-planning': 'Installation Planning',
+            'in-installation': 'In Installation',
+            'operational': 'Operational'
+        };
+        
+        const statusLabels: Record<string, string> = {
+            'completed': 'Completed',
+            'on-track': 'On Track',
+            'delayed': 'Delayed',
+            'in-progress': 'In Progress',
+            'not-started': 'Not Started',
+            'at-risk': 'At Risk'
+        };
+        
+        return `${stageLabels[stageName] || stageName}: ${statusLabels[stage] || stage}`;
     };
 
-    // Helper to render fixed columns rows (including group rows)
-    const renderFixedRows = () => {
-        if (groupByProgram && programsData) {
-            return programsData.map(program => [
-                <div className="program-group-row" key={program.name}>
-                    <div style={{ gridColumn: '1 / span 1' }}>{program.name}</div>
-                    <div style={{ gridColumn: '2 / span 1', fontSize: 13 }}>
-                        On Track: {program.projects.filter(p => p.status === 'on-track').length} &nbsp;|&nbsp; At Risk: {program.projects.filter(p => p.status === 'at-risk').length} &nbsp;|&nbsp; Delayed: {program.projects.filter(p => p.status === 'delayed').length} &nbsp;|&nbsp; NA: {program.projects.filter(p => p.status === 'na').length}
-                    </div>
-                    <div style={{ gridColumn: '3 / span 1' }}></div>
-                </div>,
-                ...program.projects.map((project) => (
-                    <div key={project.key} className="project-row">
-                        <div className="project-name">{project.stationName}</div>
-                        <div className="project-stages">
-                            <div className="stages-container">
-                                {STAGE_ORDER.map((stageName) => {
-                                    let stageStatus = (project.stages[stageName as keyof typeof project.stages] as StageStatusType) || 'on-track';
-                                    if (!ALLOWED_STAGE_STATUSES.includes(stageStatus)) stageStatus = 'on-track';
-                                    return (
-                                        <div key={stageName} className="stage-item">
-                                            <Tooltip title={getStageStatusLabel(stageStatus as AllowedStageStatus, stageName)} placement="top">
-                                                <div
-                                                    className="stage-circle"
-                                                    style={{ backgroundColor: getStageColor(stageStatus as AllowedStageStatus) }}
-                                                >
-                                                    {getStageIcon(stageStatus as AllowedStageStatus)}
-                                                </div>
-                                            </Tooltip>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                        {!hideStatusColumn && (
-                            <div className="project-status">
-                                {project.lifecycleStatus === 'archived' ? (
-                                    <Select
-                                        value={project.archivedType || 'on-hold'}
-                                        onChange={(value) => onStatusChange(project.key, project.status, value as 'on-hold' | 'deactivated')}
-                                        options={[
-                                            { value: 'on-hold', label: 'On Hold' },
-                                            { value: 'deactivated', label: 'Deactivated' },
-                                        ]}
-                                        style={{
-                                            width: '100%',
-                                            border: 'none',
-                                            borderRadius: '100px',
-                                            fontWeight: 500,
-                                            background: project.archivedType === 'on-hold' ? '#FFF7E6' : '#F0F5FF',
-                                            color: project.archivedType === 'on-hold' ? '#D48806' : '#2F54EB',
-                                        }}
-                                        dropdownStyle={{ backgroundColor: 'white', borderRadius: 12, zIndex: 2000 }}
-                                        className={`status-select archived-status-select ${project.archivedType}`}
-                                        data-status={project.archivedType}
-                                        suffixIcon={<DownOutlined style={{ color: project.archivedType === 'on-hold' ? '#956400' : '#878787' }} />}
-                                        getPopupContainer={trigger => document.body}
-                                        dropdownMatchSelectWidth={false}
-                                    />
-                                ) : (
-                                    <Select
-                                        value={project.status}
-                                        onChange={(value) => onStatusChange(project.key, value as StatusType)}
-                                        options={statusOptions?.length ? statusOptions : []}
-                                        style={getStatusStyles(project.status)}
-                                                                        suffixIcon={<DownOutlined style={{ color: colors.status[project.status].text }} />}
-                                dropdownStyle={{ backgroundColor: 'white', borderRadius: 12 }}
-                                className="status-select"
-                                data-status={project.status}
-                                    />
-                                )}
-                            </div>
-                        )}
-                    </div>
-                ))
-            ]).flat();
-        } else {
-            return projects.map((project) => (
-                <div key={project.key} className="project-row">
-                    <div className="project-name">{project.stationName}</div>
-                    <div className="project-stages">
-                        <div className="stages-container">
-                            {STAGE_ORDER.map((stageName) => {
-                                let stageStatus = (project.stages[stageName as keyof typeof project.stages] as StageStatusType) || 'on-track';
-                                if (!ALLOWED_STAGE_STATUSES.includes(stageStatus)) stageStatus = 'on-track';
-                                return (
-                                    <div key={stageName} className="stage-item">
-                                        <Tooltip title={getStageStatusLabel(stageStatus as AllowedStageStatus, stageName)} placement="top">
-                                            <div
-                                                className="stage-circle"
-                                                style={{ backgroundColor: getStageColor(stageStatus as AllowedStageStatus) }}
-                                            >
-                                                {getStageIcon(stageStatus as AllowedStageStatus)}
-                                            </div>
-                                        </Tooltip>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                    {!hideStatusColumn && (
-                        <div className="project-status">
-                            {project.lifecycleStatus === 'archived' ? (
-                                <Select
-                                    value={project.archivedType || 'on-hold'}
-                                    onChange={(value) => onStatusChange(project.key, project.status, value as 'on-hold' | 'deactivated')}
-                                    options={[
-                                        { value: 'on-hold', label: 'On Hold' },
-                                        { value: 'deactivated', label: 'Deactivated' },
-                                    ]}
-                                    style={{
-                                        width: '100%',
-                                        border: 'none',
-                                        borderRadius: '100px',
-                                        fontWeight: 500,
-                                        background: project.archivedType === 'on-hold' ? '#FFF7E6' : '#F0F5FF',
-                                        color: project.archivedType === 'on-hold' ? '#D48806' : '#2F54EB',
-                                    }}
-                                    dropdownStyle={{ backgroundColor: 'white', borderRadius: 12, zIndex: 2000 }}
-                                    className={`status-select archived-status-select ${project.archivedType}`}
-                                    data-status={project.archivedType}
-                                    suffixIcon={<DownOutlined style={{ color: project.archivedType === 'on-hold' ? '#956400' : '#878787' }} />}
-                                    getPopupContainer={trigger => document.body}
-                                    dropdownMatchSelectWidth={false}
-                                />
-                            ) : (
-                                <Select
-                                    value={project.status}
-                                    onChange={(value) => onStatusChange(project.key, value as StatusType)}
-                                    options={statusOptions?.length ? statusOptions : []}
-                                    style={getStatusStyles(project.status)}
-                                    suffixIcon={<DownOutlined style={{ color: colors.status[project.status].text }} />}
-                                    dropdownStyle={{ backgroundColor: 'white', borderRadius: 12 }}
-                                    className="status-select"
-                                    data-status={project.status}
-                                />
-                            )}
-                        </div>
-                    )}
-                </div>
-            ));
-        }
+    const formatAssignees = (assignees: string[]) => {
+        if (assignees.length === 0) return 'Unassigned';
+        if (assignees.length === 1) return assignees[0];
+        return `${assignees[0]} +${assignees.length - 1}`;
     };
+
+    const formatDate = (dateString?: string) => {
+        if (!dateString) return '-';
+        return new Date(dateString).toLocaleDateString();
+    };
+
+    // Define table columns
+    const columns = [
+        {
+            title: 'Project Name',
+            dataIndex: 'stationName',
+            key: 'stationName',
+            width: 200,
+            fixed: 'left' as const,
+            render: (text: string, record: ProjectData) => (
+                <Button 
+                    type="link" 
+                    style={{ padding: 0, height: 'auto', color: '#1890ff' }}
+                    onClick={() => onProjectClick?.(record)}
+                >
+                    {text}
+                </Button>
+            ),
+        },
+        {
+            title: 'Assignee',
+            dataIndex: 'assignees',
+            key: 'assignee',
+            width: 120,
+            render: (assignees: string[]) => formatAssignees(assignees || []),
+        },
+        {
+            title: 'Charger',
+            dataIndex: 'charger',
+            key: 'charger',
+            width: 120,
+            render: (charger: string) => charger || 'ABB ModelA',
+        },
+        {
+            title: (
+                <div style={{ textAlign: 'center', width: '100%' }}>
+                    <div style={{ marginBottom: '4px', fontSize: '12px', fontWeight: 600 }}>Stage</div>
+                    <div style={{ 
+                        display: 'grid', 
+                        gridTemplateColumns: 'repeat(5, 1fr)',
+                        gap: '0px',
+                        fontSize: '9px',
+                        color: '#666'
+                    }}>
+                        <div>Executive</div>
+                        <div>Permitting</div>
+                        <div>Installation</div>
+                        <div>In Install</div>
+                        <div>Operational</div>
+                    </div>
+                </div>
+            ),
+            key: 'stage',
+            width: 300,
+            render: (record: ProjectData) => (
+                <div style={{ 
+                    display: 'grid', 
+                    gridTemplateColumns: 'repeat(5, 1fr)',
+                    gap: '0px',
+                    width: '100%'
+                }}>
+                    {STAGE_ORDER.map((stageName, index) => {
+                        let stageStatus = (record.stages[stageName as keyof typeof record.stages] as StageStatusType) || 'on-track';
+                        if (!ALLOWED_STAGE_STATUSES.includes(stageStatus)) stageStatus = 'on-track';
+                        return (
+                            <div key={stageName} style={{ 
+                                display: 'flex', 
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                borderRight: index < 4 ? '1px solid #f0f0f0' : 'none',
+                                padding: '4px'
+                            }}>
+                                <Tooltip 
+                                    title={getStageStatusLabel(stageStatus as AllowedStageStatus, stageName)}
+                                    placement="top"
+                                >
+                                    <div
+                                        style={{ 
+                                            backgroundColor: getStageColor(stageStatus as AllowedStageStatus),
+                                            width: '16px',
+                                            height: '16px',
+                                            borderRadius: '50%',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center'
+                                        }}
+                                    >
+                                        {getStageIcon(stageStatus as AllowedStageStatus)}
+                                    </div>
+                                </Tooltip>
+                            </div>
+                        );
+                    })}
+                </div>
+            ),
+        },
+        {
+            title: 'Progress',
+            dataIndex: 'progress',
+            key: 'progress',
+            width: 120,
+            render: (progress: number) => (
+                <Space>
+                    <Progress 
+                        percent={progress || 40} 
+                        size="small" 
+                        showInfo={false}
+                        strokeColor="#1890ff"
+                        style={{ width: '60px' }}
+                    />
+                    <Text style={{ fontSize: '12px', color: '#666' }}>{progress || 40}%</Text>
+                </Space>
+            ),
+        },
+        {
+            title: 'Planned Start',
+            dataIndex: 'plannedStart',
+            key: 'plannedStart',
+            width: 120,
+            render: (date: string) => formatDate(date),
+        },
+        {
+            title: 'Actual Start',
+            dataIndex: 'actualStart',
+            key: 'actualStart',
+            width: 120,
+            render: (date: string) => formatDate(date),
+        },
+        {
+            title: 'Planned End',
+            dataIndex: 'plannedEnd',
+            key: 'plannedEnd',
+            width: 120,
+            render: (date: string) => formatDate(date),
+        },
+        {
+            title: 'Actual End',
+            dataIndex: 'actualEnd',
+            key: 'actualEnd',
+            width: 120,
+            render: (date: string, record: ProjectData) => 
+                record.lifecycleStatus === 'completed' ? formatDate(date) : '-',
+        },
+        {
+            title: 'LBE',
+            key: 'lbe',
+            width: 140,
+            fixed: 'right' as const,
+            render: (record: ProjectData) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Button 
+                        size="small"
+                        style={{ 
+                            backgroundColor: 'white', 
+                            border: '1px solid #d9d9d9',
+                            borderRadius: '4px',
+                            fontSize: '10px',
+                            height: '24px',
+                            padding: '0 6px',
+                            flex: 1
+                        }}
+                    >
+                        {record.lbeDate || '2020-11-08'}
+                    </Button>
+                    <Tag 
+                        color="blue" 
+                        style={{ 
+                            backgroundColor: '#e6f7ff', 
+                            color: '#1890ff',
+                            fontSize: '9px',
+                            fontWeight: 500,
+                            margin: 0,
+                            padding: '2px 4px',
+                            flexShrink: 0
+                        }}
+                    >
+                        LBE {record.lbeVersion || 1}
+                    </Tag>
+                </div>
+            ),
+        },
+    ];
+
+
 
     return (
-        <div className="projects-list" style={{ display: 'flex', width: '100%' }}>
-            {/* Fixed columns section */}
-            <div className="projects-list-fixed" style={{ flex: '0 0 820px', minWidth: 0 }}>
-                {/* Header row */}
-                <div className="projects-list-header">
-                    <div className="project-name">Project Name</div>
-                    <div className="project-stages">Stages</div>
-                    {!hideStatusColumn && <div className="project-status">Status</div>}
-                </div>
-                {/* Subheader row */}
-                <div className="projects-list-subheader">
-                    <div className="project-name"></div>
-                    <div className="project-stages">
-                        <div className="stages-container">
-                            {STAGE_ORDER.map((stageName) => (
-                                <div key={stageName} className="stage-item">
-                                    <span className="stage-label">{stageName.charAt(0).toUpperCase() + stageName.slice(1)}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    {!hideStatusColumn && <div className="project-status"></div>}
-                </div>
-                <div className="projects-list-body">
-                    {renderFixedRows()}
-                </div>
-            </div>
-            {/* Timeline section */}
-            <TimelineTable
-                projects={projects}
-                timelineMode={timelineMode}
-                setTimelineMode={setTimelineMode}
-                overallTimelineRange={overallTimelineRange}
-                programsData={programsData}
-                groupByProgram={groupByProgram}
+        <Card style={{ width: '100%' }}>
+            <Table
+                columns={columns}
+                dataSource={projects}
+                pagination={false}
+                size="small"
+                style={{ width: '100%' }}
+                scroll={{ x: 1200 }}
             />
-        </div>
+        </Card>
     );
 };
 
