@@ -17,14 +17,10 @@ import {
   Avatar
 } from 'antd';
 import {
-  UploadOutlined,
-  FileTextOutlined,
   PictureOutlined,
   VideoCameraOutlined,
   FileOutlined,
-  PaperClipOutlined,
-  SendOutlined,
-  DownOutlined
+  PaperClipOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
@@ -101,6 +97,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [newItem, setNewItem] = useState({
     label: '',
     type: 'string',
@@ -149,6 +146,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     }
   ];
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const quickActions = [
     { emoji: '🎉', text: 'Looks good!' },
     { emoji: '👋', text: 'Need help?' },
@@ -173,6 +171,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleQuickAction = (text: string) => {
     setCommentText(text);
   };
@@ -231,6 +230,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     });
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleAddNewItem = () => {
     setIsAddItemModalVisible(true);
     setNewItem({

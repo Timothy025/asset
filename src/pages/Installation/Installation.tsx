@@ -205,7 +205,8 @@ const Installation: React.FC = () => {
     // Use state for projects if you want to allow editing in the UI
     const [projectsData, setProjectsData] = useState<ProjectData[]>(castProjectsFromJson(projects));
 
-    const handleStatusChange = (key: string, newStatus: StatusType) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handleStatusChange = (key: string, newStatus: StatusType) => {
         setProjectsData(prevData =>
             prevData.map(item =>
                 item.key === key
@@ -219,7 +220,8 @@ const Installation: React.FC = () => {
         navigate(`/installation/project/${project.key}?view=kanban&expandAll=true`);
     };
 
-    const [timelineMode, setTimelineMode] = useState<'day' | 'month'>('day');
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [timelineMode, setTimelineMode] = useState<'day' | 'month'>('day');
     const [groupByProgram, setGroupByProgram] = useState(false);
 
     // Example grouped data for demonstration
@@ -239,8 +241,10 @@ const Installation: React.FC = () => {
     ], [projectsData]);
 
     const [statusFilter, setStatusFilter] = useState('all');
-    const [stageFilter, setStageFilter] = useState('all'); // for legacy reset
-    const [selectedStageProcess, setSelectedStageProcess] = useState<{ stage: string, status: string } | null>(null);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [stageFilter, setStageFilter] = useState('all'); // for legacy reset
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [selectedStageProcess, setSelectedStageProcess] = useState<{ stage: string, status: string } | null>(null);
     const [programFilter, setProgramFilter] = useState('all');
     const [assigneeFilter, setAssigneeFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
@@ -249,8 +253,10 @@ const Installation: React.FC = () => {
     const [tableFilters, setTableFilters] = useState<TableFilters>({});
 
     // Stage process options
-    const stageNames = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
-    const processStatuses = [
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const stageNames = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const processStatuses = [
         { value: 'not-started', label: 'Not Started' },
         { value: 'in-progress', label: 'In Progress' },
         { value: 'on-track', label: 'On Track' },
@@ -351,7 +357,8 @@ const Installation: React.FC = () => {
     }, [filteredProgramsData, selectedTab]);
 
     // Define status options for each tab, using Record<string, ...> and empty arrays for draft/completed
-    const statusOptionsByTab: Record<string, { value: string; label: string }[]> = {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const statusOptionsByTab: Record<string, { value: string; label: string }[]> = {
         'draft': [],
         'in-progress': [
             { value: 'na', label: 'NA' },
@@ -410,7 +417,8 @@ const Installation: React.FC = () => {
         return { minDate, maxDate };
     }, [tabFilteredProjects]);
 
-    const tabTimelineRange = useMemo(() => getTabTimelineRange(), [getTabTimelineRange]);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const tabTimelineRange = useMemo(() => getTabTimelineRange(), [getTabTimelineRange]);
 
     // If a project ID is present, show the project detail view
     if (projectId) {

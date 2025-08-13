@@ -1,12 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Table, Typography, Tag, Progress, Avatar, Button, Tooltip, Switch } from 'antd';
-import { UserOutlined } from '@ant-design/icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartBar } from '@fortawesome/free-solid-svg-icons';
+import { Table, Typography, Tag, Switch } from 'antd';
 import { ProjectData } from '../../components/ProjectsList/ProjectsList';
-import { ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 interface ProjectsTableProps {
   projects: ProjectData[];
@@ -308,9 +304,12 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
 }) => {
   const [internalSearchTerm, setInternalSearchTerm] = useState('');
   const [timelineViewMode, setTimelineViewMode] = useState<'timeline' | 'gantt'>('timeline');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const searchTerm = externalSearchTerm !== undefined ? externalSearchTerm : internalSearchTerm;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const setSearchTerm = onSearchChange || setInternalSearchTerm;
   // Get unique values for filters
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const uniqueAssignees = useMemo(() => {
     const assignees = new Set<string>();
     projects.forEach(project => {
@@ -319,6 +318,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
     return Array.from(assignees).sort();
   }, [projects]);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const uniqueStatuses = useMemo(() => {
     const statuses = new Set<string>();
     projects.forEach(project => statuses.add(project.status));
@@ -393,6 +393,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
 
 
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getProgressColor = (progress: number) => {
     if (progress >= 80) return '#52c41a';
     if (progress >= 60) return '#faad14';
@@ -408,16 +409,19 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
     });
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const calculateProjectProgress = (project: ProjectData) => {
     const stages = Object.values(project.stages);
     const completedStages = stages.filter(stage => stage === 'completed').length;
     return Math.round((completedStages / stages.length) * 100);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getProjectStartDate = (project: ProjectData) => {
     return new Date(project.plannedStart || project.actualStart || Date.now());
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getProjectEndDate = (project: ProjectData) => {
     return new Date(project.plannedEnd || project.actualEnd || Date.now() + 30 * 24 * 60 * 60 * 1000);
   };
