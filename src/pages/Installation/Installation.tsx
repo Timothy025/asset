@@ -1,13 +1,13 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Popover, Space, Typography } from 'antd';
+import { Card, Row, Col, Breadcrumb, Switch, Button, Tabs, Space, Typography } from 'antd';
 import { RightOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
-import ProjectsList, { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import ProjectsTable from '../../components/ProjectsTable/ProjectsTable';
 import ProjectDetail from '../ProjectDetail/ProjectDetail';
+import type { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import './Installation.css';
 import { parseISO } from 'date-fns';
 import { subDays, addDays } from 'date-fns';
@@ -165,7 +165,7 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
 const Installation: React.FC = () => {
     const navigate = useNavigate();
     const { projectId } = useParams<{ projectId: string }>();
-    
+
     // Load prototype data from JSON
     const { projects } = prototypeData;
 
@@ -244,7 +244,7 @@ const Installation: React.FC = () => {
     const [programFilter, setProgramFilter] = useState('all');
     const [assigneeFilter, setAssigneeFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
-    
+
     // Enhanced filter state for table filters
     const [tableFilters, setTableFilters] = useState<TableFilters>({});
 
@@ -290,7 +290,7 @@ const Installation: React.FC = () => {
             const programMatch = programFilter === 'all' || programsData.find(p => p.name === programFilter)?.projects.some(proj => proj.key === project.key);
             const searchMatch = !searchTerm || project.stationName.toLowerCase().includes(searchTerm.toLowerCase());
             const stageProcessMatch = !selectedStageProcess || (project.stages[selectedStageProcess.stage as keyof typeof project.stages] === selectedStageProcess.status);
-            
+
             // Table filters
             const projectNameMatch = !tableFilters.projectName || project.stationName === tableFilters.projectName;
             const assigneeMatch = !tableFilters.assignee || (project.assignees && project.assignees.includes(tableFilters.assignee));
@@ -306,8 +306,8 @@ const Installation: React.FC = () => {
             const priorityMatch = true;
 
             return statusMatch && stageMatch && programMatch && searchMatch && stageProcessMatch &&
-                   projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch && 
-                   stageFilterMatch && chargerTypeMatch && priorityMatch;
+                projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch &&
+                stageFilterMatch && chargerTypeMatch && priorityMatch;
         });
     }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters]);
 
@@ -422,17 +422,17 @@ const Installation: React.FC = () => {
             <div className="page-header">
                 <Breadcrumb style={{ color: '#666666' }}>
                     <Breadcrumb.Item>
-                        <Button 
-                            type="text" 
-                            icon={<ArrowLeftOutlined />} 
+                        <Button
+                            type="text"
+                            icon={<ArrowLeftOutlined />}
                             onClick={() => navigate(-1)}
                             style={{ padding: 0, height: 'auto' }}
                         />
                     </Breadcrumb.Item>
                     <Breadcrumb.Item>
-                        <Button 
-                            type="text" 
-                            icon={<HomeOutlined />} 
+                        <Button
+                            type="text"
+                            icon={<HomeOutlined />}
                             onClick={() => navigate('/')}
                             style={{ padding: 0, height: 'auto' }}
                         />
@@ -542,9 +542,9 @@ const Installation: React.FC = () => {
                 <Row style={{ marginTop: 16 }}>
                     <Col span={24}>
                         <div style={{ width: '100%' }}>
-                            <div style={{ 
-                                display: 'flex', 
-                                alignItems: 'center', 
+                            <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
                                 justifyContent: 'space-between',
                                 marginBottom: '8px'
                             }}>
@@ -553,8 +553,8 @@ const Installation: React.FC = () => {
                                     <Typography.Text type="secondary" style={{ fontSize: 13 }}>
                                         Group by program
                                     </Typography.Text>
-                                    <Switch 
-                                        checked={groupByProgram} 
+                                    <Switch
+                                        checked={groupByProgram}
                                         onChange={setGroupByProgram}
                                         size="small"
                                     />
@@ -634,26 +634,26 @@ const Installation: React.FC = () => {
                             // Collapsed Program View
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                 {tabFilteredProgramsData.map((program) => {
-                                    const programProjects = tabFilteredProjects.filter(project => 
+                                    const programProjects = tabFilteredProjects.filter(project =>
                                         program.projects.some(p => p.key === project.key)
                                     );
                                     const totalProjects = programProjects.length;
                                     const completedProjects = programProjects.filter(p => p.status === 'completed').length;
                                     const progressPercentage = totalProjects > 0 ? Math.round((completedProjects / totalProjects) * 100) : 0;
-                                    
+
                                     return (
-                                        <Card 
+                                        <Card
                                             key={program.name}
-                                            size="small" 
-                                            style={{ 
+                                            size="small"
+                                            style={{
                                                 borderRadius: '6px',
                                                 border: '1px solid #f0f0f0',
                                                 boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
                                             }}
                                         >
-                                            <div style={{ 
-                                                display: 'flex', 
-                                                alignItems: 'center', 
+                                            <div style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
                                                 justifyContent: 'space-between',
                                                 padding: '6px 0'
                                             }}>
@@ -672,10 +672,10 @@ const Installation: React.FC = () => {
 
                                                 {/* Middle Section - Progress */}
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, maxWidth: '160px' }}>
-                                                    <div style={{ 
-                                                        flex: 1, 
-                                                        height: '6px', 
-                                                        backgroundColor: '#f5f5f5', 
+                                                    <div style={{
+                                                        flex: 1,
+                                                        height: '6px',
+                                                        backgroundColor: '#f5f5f5',
                                                         borderRadius: '3px',
                                                         overflow: 'hidden'
                                                     }}>
@@ -699,14 +699,14 @@ const Installation: React.FC = () => {
                                                             Schedule
                                                         </div>
                                                         <div style={{ fontSize: '10px', color: '#262626' }}>
-                                                            {program.projects[0]?.plannedStart ? 
-                                                                `${new Date(program.projects[0].plannedStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} - ${new Date(program.projects[0].plannedEnd || program.projects[0].plannedStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` 
+                                                            {program.projects[0]?.plannedStart ?
+                                                                `${new Date(program.projects[0].plannedStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} - ${new Date(program.projects[0].plannedEnd || program.projects[0].plannedStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
                                                                 : 'TBD'
                                                             }
                                                         </div>
                                                     </div>
-                                                    <Button 
-                                                        type="primary" 
+                                                    <Button
+                                                        type="primary"
                                                         size="small"
                                                         style={{
                                                             backgroundColor: '#E23151',

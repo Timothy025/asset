@@ -37,7 +37,7 @@ function AlertsPage() {
 
   // Search state
   const [searchValue, setSearchValue] = useState('')
-  
+
   // Highlighted cell state for risk matrix
   const [highlightedMatrixCell, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
 
@@ -134,7 +134,7 @@ function AlertsPage() {
     if (cellData && cellData.chargerCount > 0) {
       // Set highlighted cell
       setHighlightedMatrixCell({ energyLevel, criticality })
-      
+
       const newFilter = { energyLevel, criticality }
       setMatrixFilter(prev => {
         const exists = prev.some(filter =>
@@ -1785,7 +1785,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
                 {(() => {
                   const cellData = getMatrixCellData('H', 'H')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'H' && filter.criticality === 'H'
                   )
                   return (
@@ -1804,8 +1804,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20` 
+                        boxShadow: isHighlighted
+                          ? `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20`
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -1831,7 +1831,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('H', 'M')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'H' && filter.criticality === 'M'
                   )
                   return (
@@ -1850,8 +1850,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -1877,7 +1877,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('H', 'L')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'H' && filter.criticality === 'L'
                   )
                   return (
@@ -1896,8 +1896,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -1927,7 +1927,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
                 {(() => {
                   const cellData = getMatrixCellData('M', 'H')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'M' && filter.criticality === 'H'
                   )
                   return (
@@ -1946,8 +1946,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -1973,7 +1973,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('M', 'M')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'M' && filter.criticality === 'M'
                   )
                   return (
@@ -1992,8 +1992,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -2019,7 +2019,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('M', 'L')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'M' && filter.criticality === 'L'
                   )
                   return (
@@ -2038,8 +2038,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -2069,7 +2069,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
                 {(() => {
                   const cellData = getMatrixCellData('L', 'H')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'L' && filter.criticality === 'H'
                   )
                   return (
@@ -2088,8 +2088,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -2115,7 +2115,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('L', 'M')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'L' && filter.criticality === 'M'
                   )
                   return (
@@ -2134,8 +2134,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -2161,7 +2161,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('L', 'L')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'L' && filter.criticality === 'L'
                   )
                   return (
@@ -2180,8 +2180,8 @@ function AlertsPage() {
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
                           : 'none'
                       }}
                         onMouseEnter={(e) => {
@@ -2231,12 +2231,12 @@ function AlertsPage() {
             </div>
           </div>
         </div>
-        
+
         {/* Clear Filter Button - only show when filters are applied */}
         {matrixFilter.length > 0 && (
-          <div style={{ 
-            marginTop: 16, 
-            paddingTop: 12, 
+          <div style={{
+            marginTop: 16,
+            paddingTop: 12,
             borderTop: '1px solid #f0f0f0',
             display: 'flex',
             justifyContent: 'center'
@@ -2505,21 +2505,12 @@ function AlertsPage() {
 
           const content = (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-<<<<<<< HEAD
               <span style={{
                 fontStyle: 'italic',
                 color: '#999999'
               }}>
                 {alertText} - Error code: {errorCode}
               </span>
-=======
-            <span style={{
-              fontStyle: 'italic',
-              color: '#999999'
-            }}>
-              {alertText} - Error code: {errorCode}
-            </span>
->>>>>>> project_V3
             </div>
           )
 
@@ -3395,14 +3386,16 @@ function AlertsPage() {
   return (
     <div className="alerts-page">
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { title: <Button 
-                type="text" 
-                icon={<ArrowLeftOutlined />} 
+            {
+              title: <Button
+                type="text"
+                icon={<ArrowLeftOutlined />}
                 onClick={() => navigate(-1)}
                 style={{ padding: 0, height: 'auto' }}
-              /> },
+              />
+            },
             { title: <HomeOutlined /> },
             { title: 'Alerts' }
           ]}

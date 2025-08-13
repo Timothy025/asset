@@ -1,26 +1,22 @@
 import React, { useState } from 'react'
-import { Modal, List, Avatar, Typography, Space, Tag, Button, Divider, Tabs, Input, Dropdown, Checkbox, Progress } from 'antd'
-import { 
-  UserOutlined, 
-  ClockCircleOutlined, 
-  CheckCircleOutlined, 
+import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Progress } from 'antd'
+import {
+  UserOutlined,
+  ClockCircleOutlined,
+  CheckCircleOutlined,
   BellOutlined,
-  MessageOutlined,
   HistoryOutlined,
   CheckSquareOutlined,
   CommentOutlined,
   EditOutlined,
   FileTextOutlined,
   DownOutlined,
-  SendOutlined,
   CheckCircleTwoTone,
   CloseCircleTwoTone,
-  CalendarOutlined,
-  PaperClipOutlined,
   EllipsisOutlined
 } from '@ant-design/icons'
 
-const { Text, Title } = Typography
+const { Text } = Typography
 const { TabPane } = Tabs
 const { TextArea } = Input
 
@@ -800,14 +796,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp)
-    return date.toLocaleDateString('en-US', { 
-      month: 'long', 
-      day: 'numeric', 
-      year: 'numeric' 
-    }) + ' at ' + date.toLocaleTimeString('en-US', { 
-      hour: 'numeric', 
+    return date.toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }) + ' at ' + date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
       minute: '2-digit',
-      hour12: true 
+      hour12: true
     })
   }
 
@@ -816,16 +812,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     const startDay = start.getDate()
     const startMonth = start.toLocaleDateString('en-US', { month: 'short' })
     const startYear = start.getFullYear().toString().slice(-2)
-    
+
     if (!endDate) {
       return `${startDay} ${startMonth} '${startYear}`
     }
-    
+
     const end = new Date(endDate)
     const endDay = end.getDate()
     const endMonth = end.toLocaleDateString('en-US', { month: 'short' })
     const endYear = end.getFullYear().toString().slice(-2)
-    
+
     return `${startDay} ${startMonth} '${startYear} - ${endDay} ${endMonth} '${endYear}`
   }
 
@@ -918,7 +914,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       >
         {/* Top Row: Title and Status */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-          <Text strong style={{ 
+          <Text strong style={{
             fontSize: 12,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -961,8 +957,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
         {/* Status Tag */}
         <div style={{ marginBottom: 8 }}>
-          <Tag 
-            style={{ 
+          <Tag
+            style={{
               fontSize: 10,
               backgroundColor: '#FAF1CE',
               color: '#866B00',
@@ -975,9 +971,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         </div>
 
         {/* Approval Actions */}
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
           gap: '8px'
         }}>
           <Button
@@ -1027,9 +1023,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         color: '#172b4d'
       }}
     >
-      <Avatar 
+      <Avatar
         size={32}
-        style={{ 
+        style={{
           backgroundColor: '#27ae60',
           color: '#ffffff',
           flexShrink: 0,
@@ -1038,26 +1034,26 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       >
         {getInitials(activity.user)}
       </Avatar>
-      
+
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Text strong style={{ 
-            fontSize: '14px', 
-            color: '#172b4d',
-            textTransform: 'uppercase'
-          }}>
-            {activity.user}
-          </Text>
-          <Text style={{ 
-            fontSize: '13px', 
-            color: '#6b778c',
-            textTransform: 'lowercase'
-          }}>
-            {activity.title.toLowerCase()}
-          </Text>
+            <Text strong style={{
+              fontSize: '14px',
+              color: '#172b4d',
+              textTransform: 'uppercase'
+            }}>
+              {activity.user}
+            </Text>
+            <Text style={{
+              fontSize: '13px',
+              color: '#6b778c',
+              textTransform: 'lowercase'
+            }}>
+              {activity.title.toLowerCase()}
+            </Text>
           </div>
-          
+
           {/* 3 Dots Menu for Comments */}
           {activity.type === 'comment' && (
             <Dropdown
@@ -1100,9 +1096,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             </Dropdown>
           )}
         </div>
-        
-        <Text style={{ 
-          fontSize: '12px', 
+
+        <Text style={{
+          fontSize: '12px',
           color: '#6b778c',
           display: 'block',
           marginBottom: '6px'
@@ -1111,11 +1107,11 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         </Text>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-          <Tag 
-            style={{ 
-              fontSize: '10px', 
-              padding: '2px 8px', 
-              height: '20px', 
+          <Tag
+            style={{
+              fontSize: '10px',
+              padding: '2px 8px',
+              height: '20px',
               lineHeight: '16px',
               margin: 0,
               backgroundColor: 'transparent',
@@ -1129,7 +1125,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             {getActivityTypeLabel(activity.type)}
           </Tag>
         </div>
-        
+
         {/* Show edit input if editing, otherwise show description */}
         {editingCommentId === activity.id ? (
           <div style={{ marginBottom: '6px' }}>
@@ -1174,22 +1170,22 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             </div>
           </div>
         ) : (
-        <Text style={{ 
-          fontSize: '13px', 
-          color: '#172b4d', 
-          lineHeight: '1.4',
-          display: 'block',
-          marginBottom: '6px'
-        }}>
-          {activity.description}
-        </Text>
+          <Text style={{
+            fontSize: '13px',
+            color: '#172b4d',
+            lineHeight: '1.4',
+            display: 'block',
+            marginBottom: '6px'
+          }}>
+            {activity.description}
+          </Text>
         )}
 
         {activity.taskName && (
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '8px', 
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
             marginBottom: '6px',
             padding: '6px 10px',
             backgroundColor: '#f4f5f7',
@@ -1213,9 +1209,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           <div style={{ marginTop: '8px' }}>
             {/* Image Gallery for Image Attachments */}
             {activity.attachments.some(att => att.type === 'image') && (
-              <div style={{ 
-                display: 'flex', 
-                gap: '8px', 
+              <div style={{
+                display: 'flex',
+                gap: '8px',
                 marginTop: '8px',
                 flexWrap: 'wrap'
               }}>
@@ -1270,14 +1266,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
         {/* Special rendering for approval activities */}
         {activity.type === 'approval' && (
-          <div style={{ 
+          <div style={{
             marginBottom: '8px',
             padding: '8px 12px',
-            backgroundColor: activity.title.includes('Rejected') ? '#fff2f0' : 
-                           activity.title.includes('Approved') ? '#f6ffed' : '#f0f9ff',
+            backgroundColor: activity.title.includes('Rejected') ? '#fff2f0' :
+              activity.title.includes('Approved') ? '#f6ffed' : '#f0f9ff',
             borderRadius: '6px',
-            border: `1px solid ${activity.title.includes('Rejected') ? '#ffccc7' : 
-                                activity.title.includes('Approved') ? '#b7eb8f' : '#91d5ff'}`
+            border: `1px solid ${activity.title.includes('Rejected') ? '#ffccc7' :
+              activity.title.includes('Approved') ? '#b7eb8f' : '#91d5ff'}`
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               {activity.title.includes('Rejected') ? (
@@ -1287,17 +1283,17 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               ) : (
                 <CheckSquareOutlined style={{ fontSize: '14px', color: '#1890ff' }} />
               )}
-              <Text strong style={{ 
-                fontSize: '12px', 
-                color: activity.title.includes('Rejected') ? '#EB2139' : 
-                       activity.title.includes('Approved') ? '#48B72F' : '#1890ff'
+              <Text strong style={{
+                fontSize: '12px',
+                color: activity.title.includes('Rejected') ? '#EB2139' :
+                  activity.title.includes('Approved') ? '#48B72F' : '#1890ff'
               }}>
                 {activity.title}
               </Text>
             </div>
             {activity.approvalType && (
-              <Text style={{ 
-                fontSize: '11px', 
+              <Text style={{
+                fontSize: '11px',
                 color: '#6b778c',
                 textTransform: 'capitalize'
               }}>
@@ -1314,9 +1310,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     if (type === 'approvals') {
       if (underReviewTasks.length === 0) {
         return (
-          <div style={{ 
-            textAlign: 'center', 
-            padding: '30px 20px', 
+          <div style={{
+            textAlign: 'center',
+            padding: '30px 20px',
             color: '#6b778c',
             backgroundColor: '#f4f5f7',
             borderRadius: '6px',
@@ -1341,12 +1337,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
 
     const filteredActivities = filterActivitiesByType(type)
-    
+
     if (filteredActivities.length === 0) {
       return (
-        <div style={{ 
-          textAlign: 'center', 
-          padding: '30px 20px', 
+        <div style={{
+          textAlign: 'center',
+          padding: '30px 20px',
           color: '#6b778c',
           backgroundColor: '#f4f5f7',
           borderRadius: '6px',
@@ -1357,10 +1353,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             No {type === 'all' ? 'activities' : type} found
           </div>
           <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-            {type === 'all' ? 'New activities will appear here' : 
-             type === 'comments' ? 'Comments will appear here' :
-             type === 'timeline' ? 'Timeline updates will appear here' :
-             'Approval requests will appear here'}
+            {type === 'all' ? 'New activities will appear here' :
+              type === 'comments' ? 'Comments will appear here' :
+                type === 'timeline' ? 'Timeline updates will appear here' :
+                  'Approval requests will appear here'}
           </div>
         </div>
       )
@@ -1376,9 +1372,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   return (
     <Modal
       title={
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
           gap: '8px',
           color: '#172b4d',
           fontSize: '18px',
@@ -1393,21 +1389,21 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       width={700}
       destroyOnClose
       style={{ top: 20 }}
-      bodyStyle={{ 
+      bodyStyle={{
         padding: '0',
         backgroundColor: '#ffffff',
         borderRadius: '8px'
       }}
     >
       {/* Tabs */}
-      <div style={{ 
+      <div style={{
         backgroundColor: '#ffffff',
         borderBottom: '1px solid #e1e5e9',
         padding: '0 20px'
       }}>
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
           justifyContent: 'space-between',
           borderBottom: '1px solid #e1e5e9'
         }}>
@@ -1416,62 +1412,62 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             onChange={setActiveTab}
             size="small"
             style={{ margin: 0 }}
-            tabBarStyle={{ 
+            tabBarStyle={{
               margin: 0,
               borderBottom: 'none'
             }}
             tabBarGutter={32}
           >
-            <TabPane 
+            <TabPane
               tab={
-                <span style={{ 
-                  fontSize: '13px', 
-                  fontWeight: 500, 
+                <span style={{
+                  fontSize: '13px',
+                  fontWeight: 500,
                   color: activeTab === 'all' ? '#172b4d' : '#6b778c'
                 }}>
                   All ({allActivities.length})
                 </span>
-              } 
+              }
               key="all"
             />
-            <TabPane 
+            <TabPane
               tab={
-                <span style={{ 
-                  fontSize: '13px', 
-                  fontWeight: 500, 
+                <span style={{
+                  fontSize: '13px',
+                  fontWeight: 500,
                   color: activeTab === 'comments' ? '#172b4d' : '#6b778c'
                 }}>
                   Comments ({filterActivitiesByType('comments').length})
                 </span>
-              } 
+              }
               key="comments"
             />
-            <TabPane 
+            <TabPane
               tab={
-                <span style={{ 
-                  fontSize: '13px', 
-                  fontWeight: 500, 
+                <span style={{
+                  fontSize: '13px',
+                  fontWeight: 500,
                   color: activeTab === 'timeline' ? '#172b4d' : '#6b778c'
                 }}>
                   Activity ({filterActivitiesByType('timeline').length})
                 </span>
-              } 
+              }
               key="timeline"
             />
-            <TabPane 
+            <TabPane
               tab={
-                <span style={{ 
-                  fontSize: '13px', 
-                  fontWeight: 500, 
+                <span style={{
+                  fontSize: '13px',
+                  fontWeight: 500,
                   color: activeTab === 'approvals' ? '#172b4d' : '#6b778c'
                 }}>
                   Approvals ({underReviewTasks.length})
                 </span>
-              } 
+              }
               key="approvals"
             />
           </Tabs>
-          
+
           <Dropdown
             menu={{
               items: [
@@ -1481,8 +1477,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             }}
             trigger={['click']}
           >
-            <Button 
-              type="text" 
+            <Button
+              type="text"
               size="small"
               icon={<DownOutlined />}
               style={{ color: '#6b778c' }}
@@ -1594,8 +1590,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       */}
 
       {/* Activities List */}
-      <div style={{ 
-        maxHeight: '60vh', 
+      <div style={{
+        maxHeight: '60vh',
         overflowY: 'auto',
         padding: '12px 20px',
         backgroundColor: '#ffffff'
