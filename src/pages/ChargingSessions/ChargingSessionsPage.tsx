@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react'
-import { Breadcrumb, Button, Typography, Table, Tag, Tooltip, Select } from 'antd'
+import React, { useState } from 'react'
+import { Breadcrumb, Button, Typography, Table, Tag, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { HomeOutlined, DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined, WarningOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
 import { primaryButtonStyle } from '../../styles/theme'
 import './ChargingSessionsPage.css'
 
@@ -30,7 +30,6 @@ interface ChargingSession {
 }
 
 function ChargingSessionsPage() {
-    const [tableKey, setTableKey] = useState(0)
     const [activeFilters, setActiveFilters] = useState<Record<string, any>>({})
 
     // Mock data for charging sessions
@@ -612,7 +611,7 @@ function ChargingSessionsPage() {
         }
     ]
 
-    const [sessions, setSessions] = useState<ChargingSession[]>(mockSessions)
+    const sessions = mockSessions
 
     // Compute filtered sessions based on active filters
     const filteredSessions = React.useMemo(() => {
@@ -916,7 +915,7 @@ function ChargingSessionsPage() {
                     return record.capacity > 43 // DC chargers typically above 43 kW
                 } else {
                     // Check for specific capacity match
-                    const [type, capacity] = (value as string).split('_')
+                    const [, capacity] = (value as string).split('_')
                     return record.capacity === parseFloat(capacity)
                 }
             }
@@ -1149,7 +1148,6 @@ function ChargingSessionsPage() {
                 </div>
 
                 <Table
-                    key={tableKey}
                     columns={columns}
                     dataSource={sessions}
                     rowKey="id"
