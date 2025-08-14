@@ -192,135 +192,7 @@ const Installation: React.FC = () => {
     const navigate = useNavigate();
     const { projectId } = useParams<{ projectId: string }>();
     
-    // Add CSS for single-line table rows
-    useEffect(() => {
-        const tableStyles = `
-            .single-line-row .ant-table-cell {
-                white-space: nowrap !important;
-                overflow: hidden !important;
-                text-overflow: ellipsis !important;
-                font-size: 14px !important;
-            }
-            
-            .single-line-row .ant-table-cell .ant-typography {
-                white-space: nowrap !important;
-                overflow: hidden !important;
-                text-overflow: ellipsis !important;
-            }
-            
-            .single-line-row .ant-table-cell .ant-tag {
-                white-space: nowrap !important;
-                overflow: hidden !important;
-                text-overflow: ellipsis !important;
-                flex-shrink: 0 !important;
-                max-width: 60px !important;
-                height: 20px !important;
-                line-height: 18px !important;
-            }
-            
-            .single-line-row .ant-table-cell .ant-progress {
-                white-space: nowrap !important;
-            }
-            
-            .single-line-row .ant-table-cell img {
-                white-space: nowrap !important;
-            }
-            
-            .single-line-row .ant-table-cell span {
-                white-space: nowrap !important;
-                overflow: hidden !important;
-                text-overflow: ellipsis !important;
-            }
-            
-            .single-line-row .ant-table-tbody > tr > td[data-column-key*="stage"] {
-                text-align: center !important;
-                padding: 12px !important;
-            }
-            
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage1"],
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage2"],
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage3"],
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage4"],
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage5"] {
-                text-align: center !important;
-                padding: 4px 8px !important;
-            }
-            
-            .single-line-row .ant-table-tbody > tr > td[data-column-key*="stage"] div {
-                text-align: center !important;
-                display: flex !important;
-                justify-content: center !important;
-                align-items: center !important;
-            }
-            
 
-            
-
-            
-            .compact-table .ant-table-thead > tr > th {
-                padding: 8px 12px !important;
-                background-color: #fafafa !important;
-                border-bottom: 1px solid #f0f0f0 !important;
-                font-weight: 600 !important;
-                font-size: 12px !important;
-                line-height: 1.2 !important;
-            }
-            
-            .compact-table .ant-table-tbody > tr > td {
-                padding: 8px 12px !important;
-                border-bottom: 1px solid #f0f0f0 !important;
-                line-height: 1.2 !important;
-                font-size: 14px !important;
-            }
-            
-            .compact-table .ant-table-tbody > tr {
-                padding: 8px 0 !important;
-            }
-            
-            .compact-table .ant-table-tbody > tr:hover > td {
-                background-color: #f5f5f5 !important;
-            }
-            
-
-            
-            .compact-table .ant-table-cell .charger-count {
-                color: #666 !important;
-                font-size: 12px !important;
-            }
-            
-            .compact-table .ant-table-tbody > tr > td[data-column-key="chargers"],
-            .compact-table .ant-table-tbody > tr > td[data-column-key="lbe"] {
-                text-align: left !important;
-                padding-left: 16px !important;
-            }
-            
-            .compact-table .ant-table-tbody > tr > td[data-column-key*="stage"] {
-                text-align: center !important;
-                padding: 4px 8px !important;
-            }
-            
-            .compact-table .ant-table-cell .ant-typography {
-                font-size: 16px !important;
-                font-weight: 500 !important;
-            }
-            
-            .compact-table .ant-table-tbody > tr > td:nth-child(4),
-            .compact-table .ant-table-tbody > tr > td:nth-child(5),
-            .compact-table .ant-table-tbody > tr > td:nth-child(6),
-            .compact-table .ant-table-tbody > tr > td:nth-child(7),
-            .compact-table .ant-table-tbody > tr > td:nth-child(8) {
-                padding-left: 24px !important;
-            }
-        `;
-        
-        const styleSheet = document.createElement('style');
-        styleSheet.textContent = tableStyles;
-        document.head.appendChild(styleSheet);
-        
-        return () => {
-            document.head.removeChild(styleSheet);
-        };
-    }, []);
     
     // Load prototype data from JSON
     const { projects } = prototypeData;
@@ -722,7 +594,7 @@ const Installation: React.FC = () => {
                                         display: 'flex',
                             borderBottom: '1px solid #f0f0f0',
                             backgroundColor: 'white',
-                            height: '60px'
+                            height: '80px'
                         }}>
                             {/* Timeline weeks */}
                             <div style={{ flex: 1, display: 'flex' }}>
@@ -813,7 +685,10 @@ const Installation: React.FC = () => {
                                             >
                                                 {/* LBE Marker inside actual bar */}
                                                 {lbeMarkerStyle && (
-                                                    <>
+                                                    <Tooltip 
+                                                        title={`LBE ${project.lbeVersion || 1}`}
+                                                        placement="top"
+                                                    >
                                                         <div
                                                             style={{
                                                                 position: 'absolute',
@@ -823,28 +698,11 @@ const Installation: React.FC = () => {
                                                                 backgroundColor: '#ffffff',
                                                                 top: 0,
                                                                 zIndex: 10,
-                                                                border: '1px solid #000000'
+                                                                border: '1px solid #000000',
+                                                                cursor: 'pointer'
                                                             }}
                                                         />
-                                                        <div
-                                                            style={{
-                                                                position: 'absolute',
-                                                                left: lbeMarkerStyle.left,
-                                                                top: '-18px',
-                                                                transform: 'translateX(-50%)',
-                                                                color: '#000000',
-                                                                fontSize: '9px',
-                                                                fontWeight: 'bold',
-                                                                whiteSpace: 'nowrap',
-                                                                zIndex: 11,
-                                                                backgroundColor: '#ffffff',
-                                                                padding: '1px 3px',
-                                                                borderRadius: '2px'
-                                                            }}
-                                                        >
-                                                            LBE {project.lbeVersion || 1}
-                                                        </div>
-                                                    </>
+                                                    </Tooltip>
                                                 )}
                                             </div>
                                             
@@ -881,16 +739,13 @@ const Installation: React.FC = () => {
                                     {/* Today label */}
                                     <div style={{ 
                                         position: 'absolute',
-                                        top: '8px',
+                                        top: '4px',
                                         left: '4px',
-                                        backgroundColor: '#000000',
-                                        color: 'white',
-                                        padding: '2px 6px',
-                                        fontSize: '10px',
+                                        color: '#000000',
+                                        fontSize: '8px',
                                         fontWeight: 'bold',
                                         whiteSpace: 'nowrap',
-                                        zIndex: 11,
-                                        borderRadius: '2px'
+                                        zIndex: 11
                                     }}>
                                         Today
                                     </div>
@@ -1519,7 +1374,7 @@ const Installation: React.FC = () => {
                                     <Table
                                         columns={[
                                             {
-                                                title: 'Project Name',
+                                                title: <span style={{ fontWeight: 'bold', color: '#000000' }}>Project Name</span>,
                                                 dataIndex: 'stationName',
                                                 key: 'stationName',
                                                 width: 180,
@@ -1529,7 +1384,7 @@ const Installation: React.FC = () => {
                                                 sortDirections: ['ascend', 'descend'] as any[],
                                                 render: (text: string, record: any) => (
                                                     <Typography.Link
-                                                        style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151', whiteSpace: 'nowrap' }}
+                                                        style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#000000', whiteSpace: 'nowrap' }}
                                                         onClick={() => handleProjectClick(record)}
                                                     >
                                                         {text}
@@ -1541,6 +1396,7 @@ const Installation: React.FC = () => {
                                                 dataIndex: 'chargers',
                                                 key: 'chargers',
                                                 width: 80,
+                                                align: 'center' as const,
                                                 ellipsis: { showTitle: false },
                                     render: (chargers: any[], record: any) => {
                                         // Calculate total charger count
@@ -1597,6 +1453,8 @@ const Installation: React.FC = () => {
                                                 individualChargers.push({
                                                     type: charger.type,
                                                     model: getChargerModel(charger.type, i),
+                                                    make: charger.type === 'ac' ? 'ABB' : charger.type === 'dc' ? 'Siemens' : 'Tesla',
+                                                    peakPower: charger.type === 'ac' ? '22 kW' : charger.type === 'dc' ? '150 kW' : '350 kW',
                                                     index: individualChargers.length + 1
                                                 });
                                             }
@@ -1618,39 +1476,19 @@ const Installation: React.FC = () => {
                                                     Charger #{index + 1}
                                                 </div>
                                                 <div style={{ color: '#666', fontSize: '11px', marginBottom: '2px' }}>
-                                                    <strong>Type:</strong> {charger.type?.toUpperCase() || 'Unknown'}
+                                                    <strong>Make:</strong> {charger.make}
                                                 </div>
                                                 <div style={{ color: '#666', fontSize: '11px', marginBottom: '2px' }}>
                                                     <strong>Model:</strong> {charger.model}
+                                                </div>
+                                                <div style={{ color: '#666', fontSize: '11px', marginBottom: '2px' }}>
+                                                    <strong>Peak Power:</strong> {charger.peakPower}
                                                 </div>
                                             </div>
                                         )) : [];
                                         
                                         const tooltipContent = (
                                             <div style={{ maxWidth: '280px' }}>
-                                                <div style={{ 
-                                                    fontWeight: '600', 
-                                                    color: '#262626', 
-                                                    fontSize: '14px', 
-                                                    marginBottom: '8px',
-                                                    borderBottom: '2px solid #1890ff',
-                                                    paddingBottom: '4px'
-                                                }}>
-                                                    EV Charger Details
-                                                </div>
-                                                
-                                                <div style={{ 
-                                                    marginBottom: '8px',
-                                                    padding: '6px',
-                                                    backgroundColor: '#e6f7ff',
-                                                    borderRadius: '4px',
-                                                    border: '1px solid #91d5ff'
-                                                }}>
-                                                    <div style={{ fontWeight: '600', color: '#1890ff', fontSize: '12px' }}>
-                                                        Model: {chargerModel}
-                                                    </div>
-                                                </div>
-                                                
                                                 {chargerDetails.length > 0 ? (
                                                     chargerDetails
                                                 ) : (
@@ -1665,28 +1503,12 @@ const Installation: React.FC = () => {
                                                         No charger information available
                                                     </div>
                                                 )}
-                                                
-                                                <div style={{ 
-                                                    borderTop: '2px solid #f0f0f0', 
-                                                    marginTop: '12px', 
-                                                    paddingTop: '8px',
-                                                    backgroundColor: '#fafafa',
-                                                    padding: '6px',
-                                                    borderRadius: '4px'
-                                                }}>
-                                                    <div style={{ fontWeight: '600', color: '#262626', fontSize: '12px' }}>
-                                                        Total: {totalChargers} chargers
-                                                    </div>
-                                                    <div style={{ color: '#666', fontSize: '10px', marginTop: '2px' }}>
-                                                        Station capacity: {totalChargers} simultaneous charging sessions
-                                                    </div>
-                                                </div>
                                             </div>
                                         );
                                         
                                         return (
                                             <span>
-                                                {totalChargers} 
+                                                {totalChargers}
                                                 <Tooltip 
                                                     title={tooltipContent}
                                                     placement="right"
@@ -1694,18 +1516,18 @@ const Installation: React.FC = () => {
                                                 >
                                                     <span 
                                                         style={{ 
-                                                            display: 'inline-block', 
+                                                            display: 'inline-block',
                                                             width: '16px', 
                                                             height: '16px', 
                                                             borderRadius: '50%', 
                                                             border: '1px solid #1890ff', 
                                                             backgroundColor: '#e6f7ff', 
-                                                            textAlign: 'center', 
-                                                            lineHeight: '14px', 
                                                             fontSize: '10px', 
                                                             color: '#1890ff', 
-                                                            marginLeft: '4px',
-                                                            cursor: 'pointer'
+                                                            cursor: 'pointer',
+                                                            textAlign: 'center',
+                                                            lineHeight: '16px',
+                                                            marginLeft: '4px'
                                                         }}
                                                     >
                                                         i
@@ -1737,7 +1559,7 @@ const Installation: React.FC = () => {
                                     title: 'Stage',
                                     children: [
                                         {
-                                            title: <span style={{ fontSize: '11px' }}>Exec</span>,
+                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Exec</span>,
                                             dataIndex: 'stage1',
                                             key: 'stage1',
                                             width: 50,
@@ -1756,7 +1578,7 @@ const Installation: React.FC = () => {
                                             )
                                         },
                                         {
-                                            title: <span style={{ fontSize: '11px' }}>Perm</span>,
+                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Perm</span>,
                                             dataIndex: 'stage2',
                                             key: 'stage2',
                                             width: 50,
@@ -1775,7 +1597,7 @@ const Installation: React.FC = () => {
                                             )
                                         },
                                         {
-                                            title: <span style={{ fontSize: '11px' }}>Inst Plan</span>,
+                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Inst Plan</span>,
                                             dataIndex: 'stage3',
                                             key: 'stage3',
                                             width: 50,
@@ -1794,7 +1616,7 @@ const Installation: React.FC = () => {
                                             )
                                         },
                                         {
-                                            title: <span style={{ fontSize: '11px' }}>Install</span>,
+                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Install</span>,
                                             dataIndex: 'stage4',
                                             key: 'stage4',
                                             width: 50,
@@ -1813,7 +1635,7 @@ const Installation: React.FC = () => {
                                             )
                                         },
                                         {
-                                            title: <span style={{ fontSize: '11px' }}>Oper</span>,
+                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Oper</span>,
                                             dataIndex: 'stage5',
                                             key: 'stage5',
                                             width: 50,
@@ -1837,21 +1659,25 @@ const Installation: React.FC = () => {
                                     title: 'Progress',
                                     dataIndex: 'progress',
                                     key: 'progress',
-                                    width: 100,
+                                    width: 150,
                                     ellipsis: { showTitle: false },
                                     render: (_, record: any) => {
                                         // Get the actual progress from the project data
                                         const progressPercent = record.progress || 0;
                                         
                                         return (
-                                            <Progress
-                                                percent={progressPercent}
-                                                size="small"
-                                                showInfo={true}
-                                                strokeColor="#1890ff"
-                                                trailColor="#f0f0f0"
-                                                format={(percent) => `${percent}%`}
-                                            />
+                                            <span>
+                                                <Progress
+                                                    percent={progressPercent}
+                                                    size="small"
+                                                    showInfo={false}
+                                                    strokeColor="#1890ff"
+                                                    trailColor="#f0f0f0"
+                                                    strokeWidth={8}
+                                                    style={{ width: '70px', display: 'inline-block' }}
+                                                />
+                                                <span style={{ fontSize: '11px', marginLeft: '4px' }}>{progressPercent}%</span>
+                                            </span>
                                         );
                                     }
                                 },
@@ -1860,6 +1686,7 @@ const Installation: React.FC = () => {
                                     dataIndex: 'lbe',
                                     key: 'lbe',
                                     width: 140,
+                                    ellipsis: { showTitle: false },
                                     sorter: (a: any, b: any) => new Date(a.lbe || 0).getTime() - new Date(b.lbe || 0).getTime(),
                                     sortDirections: ['ascend', 'descend'] as any[],
                                     render: (_, record: any) => {
@@ -1897,8 +1724,7 @@ const Installation: React.FC = () => {
                             scroll={{ x: 'max-content' }}
                             style={{ borderRadius: 4, overflow: 'hidden' }}
                             size="small"
-                            className="single-line-row"
-                            rowClassName="single-line-row"
+
                             components={{
                                 body: {
                                     row: (props: any) => (
@@ -1922,7 +1748,8 @@ const Installation: React.FC = () => {
                                         backgroundColor: 'white', 
                                         borderRadius: '8px', 
                                         overflow: 'hidden',
-                                        marginLeft: '-16px'
+                                        marginLeft: '-16px',
+                                        padding: '0px'
                                     }}>
                                         <GanttTimelineDrawer />
                                     </div>
@@ -1936,7 +1763,8 @@ const Installation: React.FC = () => {
                                         backgroundColor: 'white', 
                                         borderRadius: '8px', 
                                         border: '1px solid #f0f0f0',
-                                        overflow: 'hidden'
+                                        overflow: 'hidden',
+                                        padding: '0px'
                                     }}>
                                         <GanttTimelineDrawer />
                                     </div>

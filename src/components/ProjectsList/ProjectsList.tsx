@@ -7,10 +7,8 @@ import { useNavigate } from 'react-router-dom';
 
 const { Text } = Typography;
 
-// Predefined stages in order
 const STAGE_ORDER = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational'];
 
-// Only allow these statuses for stages
 const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed'];
 
 export type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
@@ -71,13 +69,13 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
     const getStageColor = (stage: StageStatusType) => {
         switch (stage) {
             case 'completed':
-                return '#1890ff'; // Blue for completed (double checkmark)
+                return '#1890ff';
             case 'on-track':
-                return '#52c41a'; // Green for on-track (single checkmark)
+                return '#52c41a';
             case 'delayed':
-                return '#fa8c16'; // Orange for delayed (hourglass)
+                return '#fa8c16';
             default:
-                return '#D9D9D9'; // fallback gray
+                return '#D9D9D9';
         }
     };
 
@@ -126,7 +124,6 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
         return new Date(dateString).toLocaleDateString();
     };
 
-    // Define table columns
     const columns = [
         {
             title: 'Project Name',

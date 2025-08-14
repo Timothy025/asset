@@ -16,7 +16,10 @@ import {
   DeleteOutlined,
   SaveOutlined,
   SortAscendingOutlined,
-  SortDescendingOutlined
+  SortDescendingOutlined,
+  EditOutlined,
+  CloseOutlined,
+  CheckOutlined
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 
@@ -133,22 +136,23 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   const columns: ColumnsType<ChargerData> = [
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600' }}>
-          CPID
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#d9d9d9' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>CPID</span>
+          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
         </div>
       ),
       dataIndex: 'cpid',
       key: 'cpid',
-      width: 90,
+      width: 100,
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
             <Select
               value={editingData.cpid || text}
               onChange={(value) => setEditingData({ ...editingData, cpid: value })}
-              style={{ width: '100%', fontSize: '13px' }}
+              style={{ width: '100%' }}
               size="small"
+              placeholder="Select CPID"
             >
               {cpidOptions.map(option => (
                 <Select.Option key={option.value} value={option.value}>
@@ -158,27 +162,32 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
             </Select>
           );
         }
-        return <span style={{ fontSize: '13px' }}>{text}</span>;
+        return (
+          <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
+            {text}
+          </span>
+        );
       }
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600' }}>
-          Make
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#d9d9d9' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Make</span>
+          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
         </div>
       ),
       dataIndex: 'make',
       key: 'make',
-      width: 80,
+      width: 90,
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
             <Select
               value={editingData.make || text}
               onChange={(value) => setEditingData({ ...editingData, make: value })}
-              style={{ width: '100%', fontSize: '13px' }}
+              style={{ width: '100%' }}
               size="small"
+              placeholder="Select Make"
             >
               {makeOptions.map(option => (
                 <Select.Option key={option.value} value={option.value}>
@@ -188,27 +197,32 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
             </Select>
           );
         }
-        return <span style={{ fontSize: '13px' }}>{text}</span>;
+        return (
+          <span style={{ fontSize: '12px', color: '#262626' }}>
+            {text}
+          </span>
+        );
       }
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600' }}>
-          Model
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#d9d9d9' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Model</span>
+          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
         </div>
       ),
       dataIndex: 'model',
       key: 'model',
-      width: 80,
+      width: 90,
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
             <Select
               value={editingData.model || text}
               onChange={(value) => setEditingData({ ...editingData, model: value })}
-              style={{ width: '100%', fontSize: '13px' }}
+              style={{ width: '100%' }}
               size="small"
+              placeholder="Select Model"
             >
               {modelOptions.map(option => (
                 <Select.Option key={option.value} value={option.value}>
@@ -218,27 +232,32 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
             </Select>
           );
         }
-        return <span style={{ fontSize: '13px' }}>{text}</span>;
+        return (
+          <span style={{ fontSize: '12px', color: '#262626' }}>
+            {text}
+          </span>
+        );
       }
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600' }}>
-          Type
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#d9d9d9' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Type</span>
+          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
         </div>
       ),
       dataIndex: 'type',
       key: 'type',
-      width: 60,
+      width: 70,
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
             <Select
               value={editingData.type || text}
               onChange={(value) => setEditingData({ ...editingData, type: value })}
-              style={{ width: '100%', fontSize: '13px' }}
+              style={{ width: '100%' }}
               size="small"
+              placeholder="Type"
             >
               {typeOptions.map(option => (
                 <Select.Option key={option.value} value={option.value}>
@@ -248,19 +267,31 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
             </Select>
           );
         }
-        return <span style={{ fontSize: '13px' }}>{text}</span>;
+        return (
+          <Tag 
+            color={text === 'DC' ? 'blue' : 'green'} 
+            style={{ 
+              fontSize: '11px', 
+              fontWeight: '500',
+              borderRadius: '4px',
+              border: 'none'
+            }}
+          >
+            {text}
+          </Tag>
+        );
       }
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600' }}>
-          Power (kW)
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#d9d9d9' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Power (kW)</span>
+          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
         </div>
       ),
       dataIndex: 'power',
       key: 'power',
-      width: 80,
+      width: 90,
       render: (text: number, record: ChargerData) => {
         if (isEditing(record)) {
           return (
@@ -269,23 +300,28 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
               onChange={(e) => setEditingData({ ...editingData, power: parseInt(e.target.value) || 0 })}
               size="small"
               type="number"
+              placeholder="Power"
               style={{ fontSize: '13px' }}
             />
           );
         }
-        return <span style={{ fontSize: '13px' }}>{text}</span>;
+        return (
+          <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
+            {text} kW
+          </span>
+        );
       }
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600' }}>
-          Serial Number
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#d9d9d9' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Serial Number</span>
+          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
         </div>
       ),
       dataIndex: 'serialNumber',
       key: 'serialNumber',
-      width: 120,
+      width: 130,
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
@@ -293,81 +329,106 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
               value={editingData.serialNumber || text}
               onChange={(e) => setEditingData({ ...editingData, serialNumber: e.target.value })}
               size="small"
+              placeholder="Serial Number"
               style={{ fontSize: '13px' }}
             />
           );
         }
-        return <span style={{ fontSize: '13px' }}>{text}</span>;
+        return (
+          <span style={{ fontSize: '12px', color: '#595959', fontFamily: 'monospace' }}>
+            {text}
+          </span>
+        );
       }
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600' }}>
-          Connectors
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#d9d9d9' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Connectors</span>
         </div>
       ),
       dataIndex: 'connectors',
       key: 'connectors',
-      width: 80,
+      width: 90,
       render: (connectors: boolean, record: ChargerData) => {
         const connectorType = record.type === 'DC' ? 'css2' : 'type2';
         const connectorImage = `/connectors/${connectorType}.svg`;
         
         return (
           <Tooltip title={`${record.type} Connector - ${connectorType.toUpperCase()}`}>
-            <img 
-              src={connectorImage}
-              alt={`${record.type} Connector`}
-              style={{ 
-                width: '22px',
-                height: '22px',
-                opacity: connectors ? 1 : 0.3
-              }} 
-            />
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              padding: '4px',
+              borderRadius: '6px',
+              backgroundColor: connectors ? '#f6ffed' : '#fff2f0',
+              border: `1px solid ${connectors ? '#b7eb8f' : '#ffccc7'}`
+            }}>
+              <img 
+                src={connectorImage}
+                alt={`${record.type} Connector`}
+                style={{ 
+                  width: '24px',
+                  height: '24px',
+                  opacity: connectors ? 1 : 0.5
+                }} 
+              />
+            </div>
           </Tooltip>
         );
       }
     },
     {
-      title: <span style={{ fontSize: '12px', fontWeight: '600' }}>Actions</span>,
+      title: <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Actions</span>,
       key: 'actions',
-      width: 100,
+      width: 120,
+      fixed: 'right' as const,
       render: (_, record: ChargerData) => {
         if (isEditing(record)) {
           return (
             <Space size="small">
               <Button
-                type="text"
-                icon={<SaveOutlined />}
+                type="primary"
+                icon={<CheckOutlined />}
                 onClick={() => handleSave(record.key)}
                 size="small"
-                style={{ color: '#52c41a', fontSize: '11px' }}
+                style={{ 
+                  backgroundColor: '#52c41a',
+                  borderColor: '#52c41a',
+                  borderRadius: '6px',
+                  fontSize: '11px',
+                  height: '28px',
+                  padding: '0 8px'
+                }}
               />
-              {record.isNew && (
-                <Button
-                  type="text"
-                  icon={<DeleteOutlined />}
-                  onClick={handleCancel}
-                  size="small"
-                  style={{ color: '#ff4d4f', fontSize: '11px' }}
-                />
-              )}
+              <Button
+                type="default"
+                icon={<CloseOutlined />}
+                onClick={handleCancel}
+                size="small"
+                style={{ 
+                  borderRadius: '6px',
+                  fontSize: '11px',
+                  height: '28px',
+                  padding: '0 8px'
+                }}
+              />
             </Space>
           );
         }
         return (
           <Button
-            type="text"
+            type="link"
             onClick={() => handleUnassign(record.key)}
             size="small"
             style={{ 
               color: '#E23151',
-              border: '1px solid #E23151',
-              borderRadius: '4px',
-              fontSize: '10px',
-              padding: '2px 8px',
-              height: '24px'
+              fontSize: '12px',
+              padding: '0',
+              height: 'auto',
+              border: 'none',
+              textDecoration: 'underline'
             }}
           >
             Unassign
@@ -396,30 +457,20 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         padding: '0'
       }}>
         <Button
-          type="default"
+          type="text"
           icon={<PlusOutlined />}
           onClick={handleAddCharger}
           size="small"
           style={{
-            borderColor: '#E23151',
             color: '#E23151',
-            borderRadius: '4px',
             fontSize: '12px',
-            height: '28px',
-            padding: '0 12px'
+            height: '20px',
+            padding: '0 8px',
+            margin: '-4px'
           }}
         >
           Add Charger
         </Button>
-        <Search
-          placeholder="Search for OEM, Model, Type, Power"
-          allowClear
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          style={{ width: 250 }}
-          size="small"
-          suffix={<SearchOutlined style={{ fontSize: '12px' }} />}
-        />
       </div>
 
       {/* Table */}
@@ -428,17 +479,21 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         dataSource={filteredData}
         pagination={false}
         size="small"
-        scroll={{ x: 690 }}
         style={{
+          fontSize: '13px',
           backgroundColor: '#fff',
           borderRadius: '8px',
           border: '1px solid #f0f0f0',
-          fontSize: '13px',
           marginLeft: '-12px',
-          width: 'calc(100% + 24px)'
+          marginRight: '-48px',
+          width: 'calc(100% + 60px)'
         }}
-        className="charger-table"
+        rowClassName={(record) => 
+          record.isNew ? 'new-charger-row' : 'existing-charger-row'
+        }
+        className="charger-details-table"
       />
+
     </div>
   );
 };

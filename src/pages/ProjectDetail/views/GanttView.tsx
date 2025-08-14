@@ -34,7 +34,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   const statusOrder = ['unassigned', 'accepted', 'working', 'under-review', 'completed'];
   const statusLabels: Record<string, string> = {
     'unassigned': 'Unassigned',
-    'accepted': 'Accepted',
+    'accepted': 'Assigned',
     'working': 'Working',
     'under-review': 'Under Review',
     'completed': 'Completed'
@@ -226,7 +226,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#DAF1D5', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Accepted</Text>
+            <Text style={{ fontSize: '12px' }}>Assigned</Text>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#D0E4FF', borderRadius: 2 }} />

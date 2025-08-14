@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Card, Breadcrumb, Button, Table, Select, message, Typography } from 'antd'
 import { DownOutlined } from '@ant-design/icons';
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, ArrowLeftOutlined } from '@ant-design/icons'
+import { HomeOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 
 function OcppAlertsPage() {
@@ -205,13 +205,7 @@ function OcppAlertsPage() {
       <div className="page-header">
         <Breadcrumb 
           items={[
-            { title: <Button 
-                type="text" 
-                icon={<ArrowLeftOutlined />} 
-                onClick={() => navigate(-1)}
-                style={{ padding: 0, height: 'auto' }}
-              /> },
-            { title: <HomeOutlined /> },
+            { title: <HomeOutlined style={{ color: '#666666' }} /> },
             { title: 'Alerts', href: '/alerts' },
             { title: 'OCPP Alerts' }
           ]}

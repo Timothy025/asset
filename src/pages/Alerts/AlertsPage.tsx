@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, ArrowLeftOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 
@@ -2542,13 +2542,7 @@ function AlertsPage() {
       <div className="page-header">
         <Breadcrumb 
           items={[
-            { title: <Button 
-                type="text" 
-                icon={<ArrowLeftOutlined />} 
-                onClick={() => navigate(-1)}
-                style={{ padding: 0, height: 'auto' }}
-              /> },
-            { title: <HomeOutlined /> },
+            { title: <HomeOutlined style={{ color: '#666666' }} /> },
             { title: 'Alerts' }
           ]}
           style={{ color: '#666666' }}

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Table, Typography, Tag, Progress, Avatar, Button, Tooltip, Switch } from 'antd';
 import { UserOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartBar } from '@fortawesome/free-solid-svg-icons';
+import { faChartBar, faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
 import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import { ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
 
@@ -498,6 +498,124 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
         </div>
       )
     },
+    {
+      title: (
+        <div style={{ textAlign: 'center', width: '100%' }}>
+          <div style={{ marginBottom: '4px', fontSize: '12px', fontWeight: 600 }}>Stage</div>
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(5, 1fr)',
+            gap: '0px',
+            fontSize: '9px',
+            color: '#666'
+          }}>
+            <div style={{ textAlign: 'center' }}>Executive</div>
+            <div style={{ textAlign: 'center' }}>Permitting</div>
+            <div style={{ textAlign: 'center' }}>Installation</div>
+            <div style={{ textAlign: 'center' }}>In Install</div>
+            <div style={{ textAlign: 'center' }}>Operational</div>
+          </div>
+        </div>
+      ),
+      key: 'stage',
+      width: 350,
+      render: (record: TableProjectData) => {
+        const STAGE_ORDER = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational'];
+        const ALLOWED_STAGE_STATUSES = ['on-track', 'delayed', 'completed'];
+        
+        const getStageColor = (stage: string) => {
+          switch (stage) {
+            case 'completed':
+              return '#1890ff';
+            case 'on-track':
+              return '#52c41a';
+            case 'delayed':
+              return '#fa8c16';
+            default:
+              return '#D9D9D9';
+          }
+        };
+
+        const getStageIcon = (stage: string) => {
+          switch (stage) {
+            case 'completed':
+              return <FontAwesomeIcon icon={faCheckDouble} style={{ color: 'white', fontSize: '8px' }} />;
+            case 'on-track':
+              return <FontAwesomeIcon icon={faCheck} style={{ color: 'white', fontSize: '8px' }} />;
+            case 'delayed':
+              return <FontAwesomeIcon icon={faHourglassStart} style={{ color: 'white', fontSize: '8px' }} />;
+            default:
+              return null;
+          }
+        };
+
+        const getStageStatusLabel = (stage: string, stageName: string) => {
+          const stageLabels: Record<string, string> = {
+            'executive-project': 'Executive Project',
+            'permitting': 'Permitting',
+            'installation-planning': 'Installation Planning',
+            'in-installation': 'In Installation',
+            'operational': 'Operational'
+          };
+          
+          const statusLabels: Record<string, string> = {
+            'completed': 'Completed',
+            'on-track': 'On Track',
+            'delayed': 'Delayed',
+            'in-progress': 'In Progress',
+            'not-started': 'Not Started',
+            'at-risk': 'At Risk'
+          };
+          
+          return `${stageLabels[stageName] || stageName}: ${statusLabels[stage] || stage}`;
+        };
+
+        return (
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(5, 1fr)',
+            gap: '0px',
+            width: '100%',
+            minHeight: '40px',
+            alignItems: 'center'
+          }}>
+            {STAGE_ORDER.map((stageName, index) => {
+              let stageStatus = (record.stages[stageName as keyof typeof record.stages] as string) || 'on-track';
+              if (!ALLOWED_STAGE_STATUSES.includes(stageStatus)) stageStatus = 'on-track';
+              return (
+                <div key={stageName} style={{ 
+                  display: 'flex', 
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRight: index < 4 ? '1px solid #f0f0f0' : 'none',
+                  padding: '8px 4px',
+                  minHeight: '40px'
+                }}>
+                  <Tooltip 
+                    title={getStageStatusLabel(stageStatus, stageName)}
+                    placement="top"
+                  >
+                    <div
+                      style={{ 
+                        backgroundColor: getStageColor(stageStatus),
+                        width: '16px',
+                        height: '16px',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      {getStageIcon(stageStatus)}
+                    </div>
+                  </Tooltip>
+                </div>
+              );
+            })}
+          </div>
+        );
+      }
+    },
 
     {
       title: (
@@ -551,7 +669,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
       ),
       dataIndex: 'timeline',
       key: 'timeline',
-      width: 400,
+      width: 350,
       ellipsis: true,
       render: (_: any, record: TableProjectData) => {
         if (timelineViewMode === 'gantt') {
@@ -594,7 +712,8 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
                       bottom:'10',
                       backgroundColor: '#f0f0f0',
                       borderLeft: '1px solid #e8e8e8',
-                      zIndex: 0
+                      zIndex: 0,
+                      marginLeft: index === 0 ? '-2px' : '0px'
                     }}
                   />
                 ))}
@@ -658,6 +777,14 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
 
   return (
     <div style={{ position: 'relative' }}>
+      <style>
+        {`
+          .custom-table-row .ant-table-cell {
+            height: 60px !important;
+            vertical-align: middle !important;
+          }
+        `}
+      </style>
       <Table
         dataSource={tableData}
         columns={columns}
@@ -668,12 +795,13 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
           showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} projects`,
           style: { paddingRight: '16px' }
         }}
-        scroll={{ x: 1000 }}
+        scroll={{ x: 1200 }}
         size="small"
         style={{ 
           backgroundColor: 'white',
           borderRadius: '8px'
         }}
+        rowClassName={() => 'custom-table-row'}
         onChange={(pagination, filters, sorter) => {
           if (onTableFilterChange) {
             onTableFilterChange(filters);

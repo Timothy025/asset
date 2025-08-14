@@ -538,32 +538,24 @@ const ProjectDetail: React.FC = () => {
   return (
     <div className="project-detail">
       {/* Header */}
-      <div className="project-header" style={{ marginBottom: '-12px' }}>
+      <div className="project-header" style={{ marginBottom: '0px' }}>
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
               <Button 
                 type="text" 
-                icon={<ArrowLeftOutlined />} 
-                onClick={() => navigate(-1)}
-                style={{ padding: 0, height: 'auto' }}
-              />
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <Button 
-                type="text" 
-                icon={<HomeOutlined />} 
+                icon={<HomeOutlined style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
-                style={{ padding: 0, height: 'auto' }}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             </Breadcrumb.Item>
             <Breadcrumb.Item>
               <Button 
                 type="text" 
                 onClick={() => navigate('/installation')}
-                style={{ padding: 0, height: 'auto' }}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
-                Installation
+                Projects
               </Button>
             </Breadcrumb.Item>
             <Breadcrumb.Item>{project.name}</Breadcrumb.Item>
@@ -1473,7 +1465,7 @@ const ProjectDetail: React.FC = () => {
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        backgroundColor: 'rgba(0, 0, 0, 0.3)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -1490,14 +1482,16 @@ const ProjectDetail: React.FC = () => {
                           style={{
                             fontSize: '10px',
                             height: '24px',
-                            padding: '0 8px',
+                            width: '24px',
+                            padding: '0',
                             backgroundColor: '#f5f5f5',
                             border: '1px solid #f0f0f0',
-                            color: '#666'
+                            color: '#666',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
                           }}
-                        >
-                          View
-                        </Button>
+                        />
                         <Button
                           size="small"
                           icon={<DeleteOutlined />}
@@ -1508,14 +1502,16 @@ const ProjectDetail: React.FC = () => {
                           style={{
                             fontSize: '10px',
                             height: '24px',
-                            padding: '0 8px',
+                            width: '24px',
+                            padding: '0',
                             backgroundColor: '#f5f5f5',
                             border: '1px solid #f0f0f0',
-                            color: '#666'
+                            color: '#666',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
                           }}
-                        >
-                          Delete
-                        </Button>
+                        />
                       </div>
                     )}
 
