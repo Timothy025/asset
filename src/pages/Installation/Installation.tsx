@@ -1,8 +1,10 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Popover, Space, Typography, Badge, Progress } from 'antd';
-import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined } from '@ant-design/icons';
+import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined, MenuOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheck, faCheckDouble, faHourglassStart, faChevronRight, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -21,6 +23,34 @@ const { Text } = Typography;
 
 type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
 type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
+
+// Function to get stage icons (from alerts_v2)
+const getStageIcon = (stage: StageStatusType) => {
+    switch (stage) {
+        case 'on-track':
+            return <FontAwesomeIcon icon={faCheck} style={{ color: 'white', fontSize: '8px' }} />;
+        case 'delayed':
+            return <FontAwesomeIcon icon={faHourglassStart} style={{ color: 'white', fontSize: '8px' }} />;
+        case 'completed':
+            return <FontAwesomeIcon icon={faCheckDouble} style={{ color: 'white', fontSize: '8px' }} />;
+        default:
+            return <FontAwesomeIcon icon={faCheck} style={{ color: 'white', fontSize: '8px' }} />;
+    }
+};
+
+// Function to get stage color (from alerts_v2)
+const getStageColor = (stage: StageStatusType) => {
+    switch (stage) {
+        case 'on-track':
+            return '#52c41a'; // Green
+        case 'delayed':
+            return '#ff4d4f'; // Red
+        case 'completed':
+            return '#1890ff'; // Blue
+        default:
+            return '#d9d9d9'; // Gray
+    }
+};
 
 interface ChartDataItem {
     name: string;
@@ -204,7 +234,7 @@ const Installation: React.FC = () => {
             
             .single-line-row .ant-table-tbody > tr > td[data-column-key*="stage"] {
                 text-align: center !important;
-                padding: 4px 8px !important;
+                padding: 12px !important;
             }
             
             .single-line-row .ant-table-tbody > tr > td[data-column-key="stage1"],
@@ -223,98 +253,9 @@ const Installation: React.FC = () => {
                 align-items: center !important;
             }
             
-            /* Target individual stage sub-columns */
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage1"],
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage2"],
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage3"],
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage4"],
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage5"] {
-                text-align: center !important;
-                padding: 4px 8px !important;
-            }
+
             
-            /* Target the div containers inside stage cells */
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage1"] > div,
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage2"] > div,
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage3"] > div,
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage4"] > div,
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage5"] > div {
-                text-align: center !important;
-                display: flex !important;
-                justify-content: center !important;
-                align-items: center !important;
-                width: 100% !important;
-            }
-            
-            /* Target the images inside stage cells */
-            .single-line-row .ant-table-tbody > tr > td[data-column-key*="stage"] img {
-                display: block !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            
-            /* Remove padding and margin from stage cell containers */
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage1"] > div,
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage2"] > div,
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage3"] > div,
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage4"] > div,
-            .single-line-row .ant-table-tbody > tr > td[data-column-key="stage5"] > div {
-                text-align: center !important;
-                display: flex !important;
-                justify-content: center !important;
-                align-items: center !important;
-                width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            
-            /* More aggressive targeting for stage columns */
-            .ant-table-tbody > tr > td[data-column-key*="stage"] {
-                text-align: center !important;
-                padding: 4px 8px !important;
-            }
-            
-            .ant-table-tbody > tr > td[data-column-key*="stage"] > div {
-                text-align: center !important;
-                display: flex !important;
-                justify-content: center !important;
-                align-items: center !important;
-                width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            
-            .ant-table-tbody > tr > td[data-column-key*="stage"] img {
-                display: block !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            
-            /* Ensure stage headers are also centered */
-            .ant-table-thead > tr > th[data-column-key*="stage"] {
-                text-align: center !important;
-            }
-            
-            /* Center the stage header text */
-            .ant-table-thead > tr > th[data-column-key="stage1"],
-            .ant-table-thead > tr > th[data-column-key="stage2"],
-            .ant-table-thead > tr > th[data-column-key="stage3"],
-            .ant-table-thead > tr > th[data-column-key="stage4"],
-            .ant-table-thead > tr > th[data-column-key="stage5"] {
-                text-align: center !important;
-                padding: 8px 4px !important;
-            }
-            
-            /* Ensure perfect alignment between header and content */
-            .ant-table-tbody > tr > td[data-column-key="stage1"],
-            .ant-table-tbody > tr > td[data-column-key="stage2"],
-            .ant-table-tbody > tr > td[data-column-key="stage3"],
-            .ant-table-tbody > tr > td[data-column-key="stage4"],
-            .ant-table-tbody > tr > td[data-column-key="stage5"] {
-                text-align: center !important;
-                padding: 4px 4px !important;
-                vertical-align: middle !important;
-            }
+
             
             .compact-table .ant-table-thead > tr > th {
                 padding: 8px 12px !important;
@@ -769,7 +710,7 @@ const Installation: React.FC = () => {
         };
 
                                 return (
-            <div style={{ padding: '16px 16px 8px 16px' }}>
+            <div style={{ padding: '0px' }}>
 
 
                 {/* Gantt Chart Container */}
@@ -810,7 +751,7 @@ const Installation: React.FC = () => {
                         {/* Gantt Chart Content */}
                         <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
                             {/* Timeline grid */}
-                            <div style={{ position: 'relative', height: `${tabFilteredProjects.length * 32}px`, minHeight: '100%' }}>
+                            <div style={{ position: 'relative', height: `${tabFilteredProjects.length * 32}px`, minHeight: '100%', margin: 0, padding: 0 }}>
                                 {/* Grid lines */}
                                         <div style={{ 
                                     position: 'absolute',
@@ -852,7 +793,9 @@ const Installation: React.FC = () => {
                                             display: 'flex',
                                             flexDirection: 'column',
                                             justifyContent: 'center',
-                                            gap: 2
+                                            gap: 2,
+                                            margin: 0,
+                                            padding: 0
                                         }}>
                                             {/* Top bar - Actual progress bar */}
                                             <div
@@ -1510,36 +1453,69 @@ const Installation: React.FC = () => {
 
                         {/* Projects Table and Timeline Layout */}
                         <div style={{ position: 'relative' }}>
-                            <Button
-                                type="primary"
-                                icon={drawerVisible ? <ArrowRightOutlined rotate={180} style={{ color: '#ffffff' }} /> : <ArrowRightOutlined style={{ color: '#ffffff' }} />}
-                                size="small"
-                                style={{
-                                    position: 'absolute',
-                                    right: '-40px',
-                                    top: '50%',
-                                    transform: 'translateY(-50%)',
-                                    zIndex: 10,
-                                    borderRadius: '50%',
-                                    width: '32px',
-                                    height: '32px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    backgroundColor: '#E23151',
-                                    borderColor: '#E23151',
-                                    boxShadow: '0 2px 8px rgba(226, 49, 81, 0.3)'
-                                }}
-                                onClick={() => setDrawerVisible(!drawerVisible)}
-                                title={drawerVisible ? "Hide Timeline Gantt View" : "Show Timeline Gantt View"}
-                            />
+                            {!drawerVisible && (
+                                <Button
+                                    type="primary"
+                                    icon={<FontAwesomeIcon icon={faChevronLeft} style={{ fontSize: '12px' }} />}
+                                    size="small"
+                                    style={{
+                                        position: 'absolute',
+                                        right: '-8px',
+                                        top: '50%',
+                                        transform: 'translateY(-50%)',
+                                        zIndex: 10,
+                                        borderRadius: '50%',
+                                        width: '24px',
+                                        height: '24px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        backgroundColor: '#E23151',
+                                        borderColor: '#E23151',
+                                        boxShadow: '0 2px 8px rgba(226, 49, 81, 0.3)',
+                                        color: '#ffffff',
+                                        border: '2px solid #ffffff'
+                                    }}
+                                    onClick={() => setDrawerVisible(!drawerVisible)}
+                                    title="Show Timeline Gantt View"
+                                />
+                            )}
+
                             
                             <div style={{ display: 'flex', gap: '16px' }}>
                                 {/* Table Section - 50% width */}
                                 <div style={{ 
                                     flex: drawerVisible ? '1' : '1',
-                                    minWidth: drawerVisible ? '50%' : '100%'
+                                    minWidth: drawerVisible ? '50%' : '100%',
+                                    position: 'relative'
                                 }}>
+                                    {drawerVisible && (
+                                        <Button
+                                            type="primary"
+                                            icon={<FontAwesomeIcon icon={faChevronRight} style={{ fontSize: '12px' }} />}
+                                            size="small"
+                                            style={{
+                                                position: 'absolute',
+                                                right: '-8px',
+                                                top: '50%',
+                                                transform: 'translateY(-50%)',
+                                                zIndex: 10,
+                                                borderRadius: '50%',
+                                                width: '24px',
+                                                height: '24px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                backgroundColor: '#E23151',
+                                                borderColor: '#E23151',
+                                                boxShadow: '0 2px 8px rgba(226, 49, 81, 0.3)',
+                                                color: '#ffffff',
+                                                border: '2px solid #ffffff'
+                                            }}
+                                            onClick={() => setDrawerVisible(!drawerVisible)}
+                                            title="Hide Timeline Gantt View"
+                                        />
+                                    )}
                                     <Table
                                         columns={[
                                             {
@@ -1767,16 +1743,16 @@ const Installation: React.FC = () => {
                                             width: 50,
                                             align: 'center' as const,
                                             render: () => (
-                                                <div style={{ textAlign: 'center', fontSize: '11px' }}>
-                                                    <img
-                                                        src="/stages/completed.svg"
-                                                        alt="Executive Project"
-                                                        style={{
-                                                            width: '18px',
-                                                            height: '18px'
-                                                        }}
-                                                    />
-                                                </div>
+                                                <img
+                                                    src="/stages/completed.svg"
+                                                    alt="Executive Project"
+                                                    style={{
+                                                        width: '18px',
+                                                        height: '18px',
+                                                        display: 'block',
+                                                        margin: '0 auto'
+                                                    }}
+                                                />
                                             )
                                         },
                                         {
@@ -1786,16 +1762,16 @@ const Installation: React.FC = () => {
                                             width: 50,
                                             align: 'center' as const,
                                             render: () => (
-                                                <div style={{ textAlign: 'center', fontSize: '11px' }}>
-                                                    <img
-                                                        src="/stages/working.svg"
-                                                        alt="Permitting"
-                                                        style={{
-                                                            width: '18px',
-                                                            height: '18px'
-                                                        }}
-                                                    />
-                                                </div>
+                                                <img
+                                                    src="/stages/working.svg"
+                                                    alt="Permitting"
+                                                    style={{
+                                                        width: '18px',
+                                                        height: '18px',
+                                                        display: 'block',
+                                                        margin: '0 auto'
+                                                    }}
+                                                />
                                             )
                                         },
                                         {
@@ -1805,16 +1781,16 @@ const Installation: React.FC = () => {
                                             width: 50,
                                             align: 'center' as const,
                                             render: () => (
-                                                <div style={{ textAlign: 'center', fontSize: '11px' }}>
-                                                    <img
-                                                        src="/stages/delayed.svg"
-                                                        alt="Installation Planning"
-                                                        style={{
-                                                            width: '18px',
-                                                            height: '18px'
-                                                        }}
-                                                    />
-                                                </div>
+                                                <img
+                                                    src="/stages/delayed.svg"
+                                                    alt="Installation Planning"
+                                                    style={{
+                                                        width: '18px',
+                                                        height: '18px',
+                                                        display: 'block',
+                                                        margin: '0 auto'
+                                                    }}
+                                                />
                                             )
                                         },
                                         {
@@ -1824,16 +1800,16 @@ const Installation: React.FC = () => {
                                             width: 50,
                                             align: 'center' as const,
                                             render: () => (
-                                                <div style={{ textAlign: 'center', fontSize: '11px' }}>
-                                                    <img
-                                                        src="/stages/working.svg"
-                                                        alt="In Installation"
-                                                        style={{
-                                                            width: '18px',
-                                                            height: '18px'
-                                                        }}
-                                                    />
-                                                </div>
+                                                <img
+                                                    src="/stages/working.svg"
+                                                    alt="In Installation"
+                                                    style={{
+                                                        width: '18px',
+                                                        height: '18px',
+                                                        display: 'block',
+                                                        margin: '0 auto'
+                                                    }}
+                                                />
                                             )
                                         },
                                         {
@@ -1843,16 +1819,16 @@ const Installation: React.FC = () => {
                                             width: 50,
                                             align: 'center' as const,
                                             render: () => (
-                                                <div style={{ textAlign: 'center', fontSize: '11px' }}>
-                                                    <img
-                                                        src="/stages/unassinged.svg"
-                                                        alt="Operational"
-                                                        style={{
-                                                            width: '18px',
-                                                            height: '18px'
-                                                        }}
-                                                    />
-                                                </div>
+                                                <img
+                                                    src="/stages/unassinged.svg"
+                                                    alt="Operational"
+                                                    style={{
+                                                        width: '18px',
+                                                        height: '18px',
+                                                        display: 'block',
+                                                        margin: '0 auto'
+                                                    }}
+                                                />
                                             )
                                         }
                                     ]
