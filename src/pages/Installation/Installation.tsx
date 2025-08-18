@@ -7,7 +7,6 @@ import { HomeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCheckDouble, faHourglassStart, faChevronRight, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 
-
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
 import ProjectsList, { ProjectData } from '../../components/ProjectsList/ProjectsList';
