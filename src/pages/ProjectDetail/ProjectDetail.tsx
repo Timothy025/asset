@@ -555,7 +555,7 @@ const ProjectDetail: React.FC = () => {
                 onClick={() => navigate('/installation')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
-                Projects
+                Installation
               </Button>
             </Breadcrumb.Item>
             <Breadcrumb.Item>{project.name}</Breadcrumb.Item>
@@ -594,6 +594,37 @@ const ProjectDetail: React.FC = () => {
                     </Tag>
                   </Tooltip>
                 )}
+                
+                {/* Overall Project Completion Bar */}
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '8px',
+                  marginLeft: '12px'
+                }}>
+                  <div style={{ 
+                    width: '120px', 
+                    height: '8px', 
+                    backgroundColor: '#f0f0f0', 
+                    borderRadius: '4px',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      width: `${project.progress}%`,
+                      height: '100%',
+                      backgroundColor: '#1890ff',
+                      borderRadius: '4px',
+                      transition: 'width 0.3s ease'
+                    }} />
+                  </div>
+                  <Text style={{ 
+                    fontSize: '12px', 
+                    color: '#666666',
+                    fontWeight: '500'
+                  }}>
+                    {project.progress}%
+                  </Text>
+                </div>
               </div>
               
 

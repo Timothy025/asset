@@ -18,6 +18,7 @@ function AlertsPage() {
   const [chartFilter, setChartFilter] = useState<'active' | 'promoted' | null>(null)
 
   const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
+  const [chargerTypeFilter, setChargerTypeFilter] = useState<'AC' | 'DC' | null>(null)
   const [tableFilters, setTableFilters] = useState<{
     charger?: string
     alert?: string
@@ -36,6 +37,16 @@ function AlertsPage() {
   
   // Highlighted cell state for risk matrix
   const [highlightedMatrixCell, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
+
+  // Helper function to determine charger type (AC/DC)
+  const getChargerType = (model: string): 'AC' | 'DC' => {
+    const dcModels = ['Supercharger V3', 'Supercharger V2', 'Terra 184', 'Express 250', 'Express 500', 'DC Wallbox', 'Veefil-PK', 'Veefil-RT', 'Terra 184 DC']
+    const acModels = ['Terra 54', 'AC Wallbox']
+    
+    if (dcModels.includes(model)) return 'DC'
+    if (acModels.includes(model)) return 'AC'
+    return 'DC' // Default to DC for unknown models
+  }
 
   // Risk matrix data with charger counts - using actual CPIDs from alerts data
   const riskMatrixData = [
@@ -119,8 +130,24 @@ function AlertsPage() {
   ]
 
   function getMatrixCellData(energyLevel: string, criticality: string) {
-    return riskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
+  const cellData = riskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
+  
+  if (!cellData || !chargerTypeFilter) {
+    return cellData
   }
+  
+  // Filter chargers based on AC/DC type
+  const filteredChargers = cellData.chargers.filter(charger => {
+    const chargerType = getChargerType(charger.model)
+    return chargerType === chargerTypeFilter
+  })
+  
+  return {
+    ...cellData,
+    chargerCount: filteredChargers.length,
+    chargers: filteredChargers
+  }
+}
 
   function handleMatrixCellClick(energyLevel: string, criticality: string) {
     const cellData = getMatrixCellData(energyLevel, criticality)
@@ -880,6 +907,12 @@ function AlertsPage() {
     // Status filter removed since there's no Status column in the table
     const matchesLinkedFilter = !tableFilters.linked || getLinkedAlert(a) === tableFilters.linked
 
+    // AC/DC filter
+    const matchesChargerTypeFilter = !chargerTypeFilter || (() => {
+      const chargerType = getChargerType(a.charger.model)
+      return chargerType === chargerTypeFilter
+    })()
+
     // Transaction filter
     const matchesTransactionFilter = !tableFilters.transaction || (() => {
       const transactions = Array.isArray(a.transaction) ? a.transaction : [a.transaction]
@@ -909,7 +942,7 @@ function AlertsPage() {
 
     return matchesTab && matchesPriority && matchesStatus && matchesChartFilter && matchesMatrixFilter &&
       matchesChargerFilter && matchesAlertFilter && matchesTypeFilter && matchesPriorityFilter &&
-      matchesLinkedFilter && matchesTransactionFilter && matchesSearch
+      matchesLinkedFilter && matchesTransactionFilter && matchesSearch && matchesChargerTypeFilter
   })
 
 
@@ -1186,8 +1219,70 @@ function AlertsPage() {
   function renderRiskMatrixContent() {
     return (
       <div style={{ padding: '16px', minWidth: '320px' }}>
-        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: '#333' }}>
-          Risk Matrix Filter
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center', 
+          marginBottom: 12 
+        }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#333' }}>
+            Risk Matrix Filter
+          </div>
+          
+          {/* AC/DC Filter */}
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '6px'
+          }}>
+            <span style={{ 
+              fontSize: '11px', 
+              color: '#666666',
+              fontWeight: '500'
+            }}>
+              Filter:
+            </span>
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '3px'
+            }}>
+              <Button
+                size="small"
+                type={chargerTypeFilter === 'AC' ? 'primary' : 'default'}
+                style={{
+                  fontSize: '10px',
+                  height: '22px',
+                  padding: '0 6px',
+                  borderRadius: '3px',
+                  border: chargerTypeFilter === 'AC' ? '1px solid #1890ff' : '1px solid #d9d9d9',
+                  backgroundColor: chargerTypeFilter === 'AC' ? '#1890ff' : '#ffffff',
+                  color: chargerTypeFilter === 'AC' ? '#ffffff' : '#666666',
+                  fontWeight: '500'
+                }}
+                onClick={() => setChargerTypeFilter(chargerTypeFilter === 'AC' ? null : 'AC')}
+              >
+                AC
+              </Button>
+              <Button
+                size="small"
+                type={chargerTypeFilter === 'DC' ? 'primary' : 'default'}
+                style={{
+                  fontSize: '10px',
+                  height: '22px',
+                  padding: '0 6px',
+                  borderRadius: '3px',
+                  border: chargerTypeFilter === 'DC' ? '1px solid #1890ff' : '1px solid #d9d9d9',
+                  backgroundColor: chargerTypeFilter === 'DC' ? '#1890ff' : '#ffffff',
+                  color: chargerTypeFilter === 'DC' ? '#ffffff' : '#666666',
+                  fontWeight: '500'
+                }}
+                onClick={() => setChargerTypeFilter(chargerTypeFilter === 'DC' ? null : 'DC')}
+              >
+                DC
+              </Button>
+            </div>
+          </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {/* Y-axis label with proper rotation */}
@@ -1248,30 +1343,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20` 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20`
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20`
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('H', 'H')}
                       >
@@ -1294,30 +1380,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('H', 'M')}
                       >
@@ -1340,30 +1417,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('H', 'L')}
                       >
@@ -1390,30 +1458,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('M', 'H')}
                       >
@@ -1436,30 +1495,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('M', 'M')}
                       >
@@ -1482,30 +1532,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('M', 'L')}
                       >
@@ -1532,30 +1573,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('L', 'H')}
                       >
@@ -1578,30 +1610,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('L', 'M')}
                       >
@@ -1624,30 +1647,21 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
-                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        boxShadow: isHighlighted 
-                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)' 
-                          : 'none'
+                        border: isHighlighted 
+                          ? '2px solid #1890ff' 
+                          : '1px solid rgba(0,0,0,0.1)'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
-                          if (isHighlighted) {
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
-                          } else {
-                            e.currentTarget.style.boxShadow = 'none'
-                          }
                         }}
                         onClick={() => handleMatrixCellClick('L', 'L')}
                       >
@@ -1661,9 +1675,9 @@ function AlertsPage() {
             {/* X-axis labels and title */}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, marginTop: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-around', width: '100%', paddingLeft: 14 }}>
-                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>H</span>
-                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
                 <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>L</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>H</span>
               </div>
               <div style={{
                 display: 'flex',

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
+import CreateProjectModal from '../../components/CreateProjectModal';
 import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Popover, Space, Typography, Badge, Progress } from 'antd';
 import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined, MenuOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
@@ -401,6 +402,7 @@ const Installation: React.FC = () => {
     const [checkCount, setCheckCount] = useState(5);
     const [approvalModalVisible, setApprovalModalVisible] = useState(false);
     const [drawerVisible, setDrawerVisible] = useState(false);
+    const [createProjectModalVisible, setCreateProjectModalVisible] = useState(false);
     useEffect(() => {
         fetch('https://assets-v2.lottiefiles.com/a/2b2e2e3d-116b-4e7e-8e2e-2e2e2e2e2e2e/empty-state-illustration.json')
             .then(res => res.json())
@@ -991,7 +993,7 @@ const Installation: React.FC = () => {
                                 fontSize: 14
                             }}
                             onClick={() => {
-                                console.log('Create Project clicked')
+                                setCreateProjectModalVisible(true);
                             }}
                         >
                             Create Project
@@ -1308,20 +1310,29 @@ const Installation: React.FC = () => {
 
                         {/* Projects Table and Timeline Layout */}
                         <div style={{ position: 'relative' }}>
-                            {!drawerVisible && (
+                            {/* Table Header with Toggle Button */}
+                            <div style={{ 
+                                display: 'flex', 
+                                justifyContent: 'space-between', 
+                                alignItems: 'center',
+                                marginBottom: '12px',
+                                padding: '0 8px'
+                            }}>
+                                <h3 style={{ 
+                                    margin: 0, 
+                                    fontSize: '16px', 
+                                    fontWeight: '600',
+                                    color: '#333'
+                                }}>
+                                    Projects
+                                </h3>
                                 <Button
                                     type="primary"
-                                    icon={<FontAwesomeIcon icon={faChevronLeft} style={{ fontSize: '12px' }} />}
+                                    icon={<FontAwesomeIcon icon={drawerVisible ? faChevronRight : faChevronLeft} style={{ fontSize: '12px' }} />}
                                     size="small"
                                     style={{
-                                        position: 'absolute',
-                                        right: '-8px',
-                                        top: '50%',
-                                        transform: 'translateY(-50%)',
-                                        zIndex: 10,
-                                        borderRadius: '50%',
-                                        width: '24px',
-                                        height: '24px',
+                                        borderRadius: '6px',
+                                        height: '32px',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
@@ -1329,13 +1340,15 @@ const Installation: React.FC = () => {
                                         borderColor: '#E23151',
                                         boxShadow: '0 2px 8px rgba(226, 49, 81, 0.3)',
                                         color: '#ffffff',
-                                        border: '2px solid #ffffff'
+                                        border: '2px solid #ffffff',
+                                        padding: '0 12px'
                                     }}
                                     onClick={() => setDrawerVisible(!drawerVisible)}
-                                    title="Show Timeline Gantt View"
-                                />
-                            )}
-
+                                    title={drawerVisible ? "Hide Timeline Gantt View" : "Show Timeline Gantt View"}
+                                >
+                                    {drawerVisible ? "Hide Timeline" : "Show Timeline"}
+                                </Button>
+                            </div>
                             
                             <div style={{ display: 'flex', gap: '16px' }}>
                                 {/* Table Section - 50% width */}
@@ -1344,33 +1357,6 @@ const Installation: React.FC = () => {
                                     minWidth: drawerVisible ? '50%' : '100%',
                                     position: 'relative'
                                 }}>
-                                    {drawerVisible && (
-                                        <Button
-                                            type="primary"
-                                            icon={<FontAwesomeIcon icon={faChevronRight} style={{ fontSize: '12px' }} />}
-                                            size="small"
-                                            style={{
-                                                position: 'absolute',
-                                                right: '-8px',
-                                                top: '50%',
-                                                transform: 'translateY(-50%)',
-                                                zIndex: 10,
-                                                borderRadius: '50%',
-                                                width: '24px',
-                                                height: '24px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                backgroundColor: '#E23151',
-                                                borderColor: '#E23151',
-                                                boxShadow: '0 2px 8px rgba(226, 49, 81, 0.3)',
-                                                color: '#ffffff',
-                                                border: '2px solid #ffffff'
-                                            }}
-                                            onClick={() => setDrawerVisible(!drawerVisible)}
-                                            title="Hide Timeline Gantt View"
-                                        />
-                                    )}
                                     <Table
                                         columns={[
                                             {
@@ -1775,6 +1761,18 @@ const Installation: React.FC = () => {
                 </Row>
             </div>
         </div>
+
+        {/* Create Project Modal */}
+        <CreateProjectModal
+            visible={createProjectModalVisible}
+            onClose={() => setCreateProjectModalVisible(false)}
+            onSave={(projectData) => {
+                console.log('New project data:', projectData);
+                // Here you would typically save the project to your backend
+                // For now, we'll just close the modal
+                setCreateProjectModalVisible(false);
+            }}
+        />
         </React.Fragment>
     );
 };
