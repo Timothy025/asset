@@ -12,6 +12,7 @@ import {
     faBars,
     faXmark,
     faSignOutAlt,
+    faClockRotateLeft,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -38,7 +39,7 @@ const Sidebar: React.FC = () => {
         },
         {
             key: '3',
-            icon: <FontAwesomeIcon icon={faChargingStation} />,
+            icon: <FontAwesomeIcon icon={faClockRotateLeft} />,
             label: 'Charging Sessions',
             path: '/charging-sessions',
         },
