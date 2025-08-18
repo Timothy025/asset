@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined } from '@ant-design/icons'
+import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, MoreOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
 import './AlertsPage.css'
 
@@ -18,15 +18,18 @@ function AlertsPage() {
   const [chartFilter, setChartFilter] = useState<'active' | 'promoted' | null>(null)
 
   const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
-  const [chargerTypeFilter, setChargerTypeFilter] = useState<'AC' | 'DC' | null>(null)
   const [tableFilters, setTableFilters] = useState<{
-    charger?: string
+    charger?: string | string[]
+    chargerDetails?: string | string[]
+    chargerType?: string | string[]
     alert?: string
     type?: string
     priority?: string
     status?: string
     linked?: string
     transaction?: string
+    alertScope?: string
+    stopReason?: string
   }>({})
 
   // Key to force table re-render when clearing filters
@@ -34,19 +37,9 @@ function AlertsPage() {
 
   // Search state
   const [searchValue, setSearchValue] = useState('')
-  
-  // Highlighted cell state for risk matrix
-  const [highlightedMatrixCell, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
 
-  // Helper function to determine charger type (AC/DC)
-  const getChargerType = (model: string): 'AC' | 'DC' => {
-    const dcModels = ['Supercharger V3', 'Supercharger V2', 'Terra 184', 'Express 250', 'Express 500', 'DC Wallbox', 'Veefil-PK', 'Veefil-RT', 'Terra 184 DC']
-    const acModels = ['Terra 54', 'AC Wallbox']
-    
-    if (dcModels.includes(model)) return 'DC'
-    if (acModels.includes(model)) return 'AC'
-    return 'DC' // Default to DC for unknown models
-  }
+  // Highlighted cell state for risk matrix
+  const [, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
 
   // Risk matrix data with charger counts - using actual CPIDs from alerts data
   const riskMatrixData = [
@@ -63,18 +56,20 @@ function AlertsPage() {
     {
       energyLevel: 'H',
       criticality: 'M',
-      chargerCount: 12,
+      chargerCount: 14,
       chargers: [
         { stationName: 'M.M Cooks Restaurant', cpid: 'CPID004', make: 'Chargepoint', model: 'Express 250', activeAlerts: 3 },
-        { stationName: 'Metro Station', cpid: 'CPID123', make: 'ABB', model: 'Terra 54', activeAlerts: 2 }
+        { stationName: 'Metro Station', cpid: 'CPID123', make: 'ABB', model: 'Terra 54', activeAlerts: 2 },
+        { stationName: 'Central Park Station', cpid: 'CPID024', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 1 }
       ]
     },
     {
       energyLevel: 'H',
       criticality: 'L',
-      chargerCount: 8,
+      chargerCount: 9,
       chargers: [
-        { stationName: 'City Mall', cpid: 'CPID456', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1 }
+        { stationName: 'City Mall', cpid: 'CPID456', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1 },
+        { stationName: 'Hospital Station', cpid: 'CPID101', make: 'Siemens', model: 'VersiCharge', activeAlerts: 1 }
       ]
     },
     {
@@ -89,10 +84,11 @@ function AlertsPage() {
     {
       energyLevel: 'M',
       criticality: 'M',
-      chargerCount: 18,
+      chargerCount: 20,
       chargers: [
         { stationName: 'Shopping Center', cpid: 'CPID007', make: 'ABB', model: 'Terra 184', activeAlerts: 3 },
-        { stationName: 'University Station', cpid: 'CPID008', make: 'Delta', model: 'DC Wallbox', activeAlerts: 2 }
+        { stationName: 'University Station', cpid: 'CPID008', make: 'Delta', model: 'DC Wallbox', activeAlerts: 2 },
+        { stationName: 'University Campus', cpid: 'CPID789', make: 'Chargepoint', model: 'Express 250', activeAlerts: 1 }
       ]
     },
     {
@@ -130,39 +126,23 @@ function AlertsPage() {
   ]
 
   function getMatrixCellData(energyLevel: string, criticality: string) {
-  const cellData = riskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
-  
-  if (!cellData || !chargerTypeFilter) {
-    return cellData
+    return riskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
   }
-  
-  // Filter chargers based on AC/DC type
-  const filteredChargers = cellData.chargers.filter(charger => {
-    const chargerType = getChargerType(charger.model)
-    return chargerType === chargerTypeFilter
-  })
-  
-  return {
-    ...cellData,
-    chargerCount: filteredChargers.length,
-    chargers: filteredChargers
-  }
-}
 
   function handleMatrixCellClick(energyLevel: string, criticality: string) {
     const cellData = getMatrixCellData(energyLevel, criticality)
     if (cellData && cellData.chargerCount > 0) {
       // Set highlighted cell
       setHighlightedMatrixCell({ energyLevel, criticality })
-      
+
       const newFilter = { energyLevel, criticality }
       setMatrixFilter(prev => {
-        const exists = prev.some(filter => 
+        const exists = prev.some(filter =>
           filter.energyLevel === energyLevel && filter.criticality === criticality
         )
         if (exists) {
           // Remove if already selected
-          return prev.filter(filter => 
+          return prev.filter(filter =>
             !(filter.energyLevel === energyLevel && filter.criticality === criticality)
           )
         } else {
@@ -279,9 +259,11 @@ function AlertsPage() {
         cpid: 'CPID001',
         connectorId: 1,
         serialId: 'TSLA001234567',
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-15T03:09:36',
-      alert: 'Contactor wear',
+      alert: 'Charging completed successfully with minor wear',
       type: 'Derived Fault',
       occurrences: 23,
       priority: 'High',
@@ -312,9 +294,11 @@ function AlertsPage() {
         cpid: 'CPID002',
         connectorId: 2,
         serialId: 'EVGO002345678',
+        type: 'DC',
+        capacity: '150kW',
       },
       received: '2024-06-27T04:03:18',
-      alert: 'Charger offline',
+      alert: 'Communication timeout and hardware failure',
       type: 'Logged Fault',
       occurrences: 7,
       priority: 'High',
@@ -345,9 +329,11 @@ function AlertsPage() {
         cpid: 'CPID003',
         connectorId: 1,
         serialId: 'ABB003456789',
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-07T06:41:09',
-      alert: 'High temperature warning',
+      alert: 'Charging session finished normally',
       type: 'Logged Fault',
       occurrences: 15,
       priority: 'High',
@@ -370,9 +356,11 @@ function AlertsPage() {
         model: 'Express 250',
         cpid: 'CPID004',
         connectorId: 1,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T14:15:45',
-      alert: 'Power delivery fluctuation',
+      alert: 'User stopped charging session',
       type: 'Logged Fault',
       occurrences: 28,
       priority: 'Medium',
@@ -392,9 +380,11 @@ function AlertsPage() {
         model: 'Veefil-PK',
         cpid: 'CPID005',
         connectorId: 1,
+        type: 'DC',
+        capacity: '50kW',
       },
       received: '2024-06-30T18:12:45',
-      alert: 'Unnamed',
+      alert: 'Ground fault detected',
       type: 'Logged Fault',
       occurrences: 4,
       priority: 'High',
@@ -414,9 +404,11 @@ function AlertsPage() {
         model: 'VersiCharge',
         cpid: 'CPID006',
         connectorId: 1,
+        type: 'AC',
+        capacity: '22kW',
       },
       received: '2024-06-29T12:30:00',
-      alert: 'Communication error',
+      alert: 'System maintenance completed',
       type: 'Logged Fault',
       occurrences: 19,
       priority: 'Medium',
@@ -436,9 +428,11 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID007',
         connectorId: 2,
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-28T09:15:00',
-      alert: 'Voltage fluctuation',
+      alert: 'Remote stop command executed',
       type: 'Logged Fault',
       occurrences: 11,
       priority: 'Low',
@@ -458,9 +452,11 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID007',
         connectorId: 2,
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-28T10:30:00',
-      alert: 'Temperature warning',
+      alert: 'Hardware failure detected',
       type: 'Logged Fault',
       occurrences: 26,
       priority: 'Medium',
@@ -478,9 +474,11 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID007',
         connectorId: 2,
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-28T11:45:00',
-      alert: 'Power delivery issue',
+      alert: 'Charger available and ready',
       type: 'Derived Fault',
       occurrences: 17,
       priority: 'High',
@@ -500,6 +498,8 @@ function AlertsPage() {
         model: 'DC Wallbox',
         cpid: 'CPID008',
         connectorId: 1,
+        type: 'DC',
+        capacity: '60kW',
       },
       received: '2024-06-30T08:22:15',
       alert: 'Unnamed',
@@ -522,6 +522,8 @@ function AlertsPage() {
         model: 'Veefil-PK',
         cpid: 'CPID009',
         connectorId: 2,
+        type: 'DC',
+        capacity: '50kW',
       },
       received: '2024-06-29T16:45:30',
       alert: 'OCPP Connection Lost',
@@ -544,6 +546,8 @@ function AlertsPage() {
         model: 'Terra 54',
         cpid: 'CPID010',
         connectorId: 1,
+        type: 'DC',
+        capacity: '54kW',
       },
       received: '2024-06-30T12:18:45',
       alert: 'Unnamed',
@@ -566,6 +570,8 @@ function AlertsPage() {
         model: 'Supercharger V3',
         cpid: 'CPID011',
         connectorId: 1,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-28T14:33:20',
       alert: 'OCPP Heartbeat Timeout',
@@ -586,6 +592,8 @@ function AlertsPage() {
         model: 'Fast Charger Pro',
         cpid: 'CPID012',
         connectorId: 2,
+        type: 'DC',
+        capacity: '150kW',
       },
       received: '2024-06-30T09:55:10',
       alert: 'Unnamed',
@@ -607,6 +615,8 @@ function AlertsPage() {
         model: 'Express 250',
         cpid: 'CPID013',
         connectorId: 1,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-29T11:27:35',
       alert: 'OCPP Message Queue Full',
@@ -628,6 +638,8 @@ function AlertsPage() {
         model: 'DC Wallbox',
         cpid: 'CPID014',
         connectorId: 1,
+        type: 'DC',
+        capacity: '60kW',
       },
       received: '2024-06-30T07:14:22',
       alert: 'OCPP Authentication Failed',
@@ -648,6 +660,8 @@ function AlertsPage() {
         model: 'VersiCharge',
         cpid: 'CPID015',
         connectorId: 2,
+        type: 'AC',
+        capacity: '22kW',
       },
       received: '2024-06-28T13:42:18',
       alert: 'Unnamed',
@@ -669,6 +683,8 @@ function AlertsPage() {
         model: 'Terra 184',
         cpid: 'CPID016',
         connectorId: 1,
+        type: 'DC',
+        capacity: '184kW',
       },
       received: '2024-06-30T15:08:45',
       alert: 'OCPP Firmware Update Failed',
@@ -690,6 +706,8 @@ function AlertsPage() {
         model: 'Veefil-PK',
         cpid: 'CPID017',
         connectorId: 1,
+        type: 'DC',
+        capacity: '50kW',
       },
       received: '2024-06-29T19:33:12',
       alert: 'OCPP Transaction Start Failed',
@@ -710,6 +728,8 @@ function AlertsPage() {
         model: 'Supercharger V3',
         cpid: 'CPID018',
         connectorId: 2,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T10:25:30',
       alert: 'Unnamed',
@@ -731,6 +751,8 @@ function AlertsPage() {
         model: 'Terra 54',
         cpid: 'CPID019',
         connectorId: 1,
+        type: 'DC',
+        capacity: '54kW',
       },
       received: '2024-06-30T08:15:45',
       alert: 'Communication timeout',
@@ -752,6 +774,8 @@ function AlertsPage() {
         model: 'DC Wallbox',
         cpid: 'CPID020',
         connectorId: 2,
+        type: 'DC',
+        capacity: '60kW',
       },
       received: '2024-06-29T22:30:15',
       alert: 'Power supply fluctuation',
@@ -772,6 +796,8 @@ function AlertsPage() {
         model: 'Express 250',
         cpid: 'CPID021',
         connectorId: 1,
+        type: 'DC',
+        capacity: '250kW',
       },
       received: '2024-06-30T11:45:20',
       alert: 'Temperature sensor failure',
@@ -793,6 +819,8 @@ function AlertsPage() {
         model: 'VersiCharge',
         cpid: 'CPID022',
         connectorId: 1,
+        type: 'AC',
+        capacity: '22kW',
       },
       received: '2024-06-28T16:20:30',
       alert: 'OCPP connection lost',
@@ -813,6 +841,8 @@ function AlertsPage() {
         model: 'Veefil-PK',
         cpid: 'CPID023',
         connectorId: 2,
+        type: 'DC',
+        capacity: '50kW',
       },
       received: '2024-06-30T09:10:45',
       alert: 'Ground fault detection',
@@ -825,10 +855,373 @@ function AlertsPage() {
       state: 'active',
       errorCode: '100850',
     },
+    {
+      key: '26',
+      alertId: '1026',
+      charger: {
+        station: 'Central Park Station',
+        make: 'Tesla',
+        model: 'Supercharger V3',
+        cpid: 'CPID024',
+        connectorId: 1,
+        serialId: 'TSLA002345678',
+        type: 'DC',
+        capacity: '250kW',
+      },
+      received: '2024-06-30T14:22:30',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Logged Fault',
+      occurrences: 8,
+      priority: 'Medium',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST111222333', 'CUST444555666'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+    },
+    {
+      key: '27',
+      alertId: '1027',
+      charger: {
+        station: 'Metro Station',
+        make: 'ABB',
+        model: 'Terra 54',
+        cpid: 'CPID123',
+        connectorId: 2,
+        serialId: 'ABB004567890',
+        type: 'DC',
+        capacity: '54kW',
+      },
+      received: '2024-06-30T16:45:15',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Logged Fault',
+      occurrences: 12,
+      priority: 'High',
+      status: 'Faulted',
+      linked: 'None',
+      transaction: ['CUST777888999', 'CUST000111222', 'CUST333444555'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+    },
+    {
+      key: '28',
+      alertId: '1028',
+      charger: {
+        station: 'City Mall',
+        make: 'Delta',
+        model: 'DC Wallbox',
+        cpid: 'CPID456',
+        connectorId: 1,
+        serialId: 'DELTA005678901',
+        type: 'DC',
+        capacity: '60kW',
+      },
+      received: '2024-06-30T11:30:45',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Derived Fault',
+      occurrences: 6,
+      priority: 'Medium',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST666777888'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+    },
+    {
+      key: '29',
+      alertId: '1029',
+      charger: {
+        station: 'University Campus',
+        make: 'Chargepoint',
+        model: 'Express 250',
+        cpid: 'CPID789',
+        connectorId: 1,
+        serialId: 'CHRG006789012',
+        type: 'DC',
+        capacity: '250kW',
+      },
+      received: '2024-06-30T13:15:20',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Logged Fault',
+      occurrences: 15,
+      priority: 'High',
+      status: 'Unavailable',
+      linked: 'None',
+      transaction: ['CUST999000111', 'CUST222333444', 'CUST555666777', 'CUST888999000'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+    },
+    {
+      key: '30',
+      alertId: '1030',
+      charger: {
+        station: 'Hospital Station',
+        make: 'Siemens',
+        model: 'VersiCharge',
+        cpid: 'CPID101',
+        connectorId: 2,
+        serialId: 'SIEM007890123',
+        type: 'AC',
+        capacity: '22kW',
+      },
+      received: '2024-06-30T10:05:55',
+      alert: 'Failed charging attempt (No error)',
+      type: 'Logged Fault',
+      occurrences: 9,
+      priority: 'Medium',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST111222333', 'CUST444555666'],
+      state: 'active',
+      errorCode: 'CHARGING_FAILED_NO_ERROR',
+    },
+    {
+      key: '31',
+      alertId: '1031',
+      charger: {
+        station: 'Downtown Station',
+        make: 'ABB',
+        model: 'Terra 54',
+        cpid: 'CPID010',
+        connectorId: 1,
+        serialId: 'ABB010123456',
+        type: 'DC',
+        capacity: '54kW',
+      },
+      received: '2024-06-30T14:30:15',
+      alert: 'Charging session completed successfully',
+      type: 'Logged Fault',
+      occurrences: 3,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST123456789', 'CUST987654321'],
+      state: 'active',
+      errorCode: 'CHARGING_COMPLETED',
+    },
+    {
+      key: '32',
+      alertId: '1032',
+      charger: {
+        station: 'Airport Station',
+        make: 'Tesla',
+        model: 'Supercharger V3',
+        cpid: 'CPID005',
+        connectorId: 2,
+        serialId: 'TSLA005234567',
+        type: 'DC',
+        capacity: '250kW',
+      },
+      received: '2024-06-30T15:45:30',
+      alert: 'User stopped charging session',
+      type: 'Derived Fault',
+      occurrences: 1,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST555666777'],
+      state: 'active',
+      errorCode: 'USER_STOPPED',
+    },
+    {
+      key: '33',
+      alertId: '1033',
+      charger: {
+        station: 'Shopping Center',
+        make: 'ABB',
+        model: 'Terra 184',
+        cpid: 'CPID007',
+        connectorId: 1,
+        serialId: 'ABB007345678',
+        type: 'DC',
+        capacity: '184kW',
+      },
+      received: '2024-06-30T16:20:45',
+      alert: 'Remote stop command executed',
+      type: 'Logged Fault',
+      occurrences: 2,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST888999000'],
+      state: 'active',
+      errorCode: 'REMOTE_STOP',
+    },
+    {
+      key: '34',
+      alertId: '1034',
+      charger: {
+        station: 'University Station',
+        make: 'Delta',
+        model: 'DC Wallbox',
+        cpid: 'CPID008',
+        connectorId: 2,
+        serialId: 'DELTA008456789',
+        type: 'DC',
+        capacity: '60kW',
+      },
+      received: '2024-06-30T17:10:20',
+      alert: 'Charging session finished normally',
+      type: 'Derived Fault',
+      occurrences: 5,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: ['CUST111222333', 'CUST444555666'],
+      state: 'active',
+      errorCode: 'NORMAL_FINISH',
+    },
+    {
+      key: '35',
+      alertId: '1035',
+      charger: {
+        station: 'Hotel Station',
+        make: 'Evgo',
+        model: 'Fast Charger Pro',
+        cpid: 'CPID006',
+        connectorId: 1,
+        serialId: 'EVGO006567890',
+        type: 'DC',
+        capacity: '150kW',
+      },
+      received: '2024-06-30T18:05:10',
+      alert: 'Charger available and ready',
+      type: 'Logged Fault',
+      occurrences: 8,
+      priority: 'Low',
+      status: 'Available',
+      linked: 'None',
+      transaction: [],
+      state: 'active',
+      errorCode: 'AVAILABLE_READY',
+    },
   ])
 
 
 
+
+  // Build tree data for charging station filter
+  const chargingStationTreeData = useMemo(() => {
+    const stationMap = new Map()
+
+    alerts.forEach(alert => {
+      const station = alert.charger.station
+      const cpid = alert.charger.cpid
+      const connectorId = alert.charger.connectorId
+      const connectorKey = `${cpid}_${connectorId}`
+
+      if (!stationMap.has(station)) {
+        stationMap.set(station, {
+          text: station,
+          value: station,
+          children: new Map()
+        })
+      }
+
+      const stationNode = stationMap.get(station)
+
+      if (!stationNode.children.has(cpid)) {
+        stationNode.children.set(cpid, {
+          text: cpid,
+          value: `${station}-${cpid}`,
+          children: []
+        })
+      }
+
+      const cpidNode = stationNode.children.get(cpid)
+      const existingConnector = cpidNode.children.find((child: any) => child.value === connectorKey)
+
+      if (!existingConnector) {
+        cpidNode.children.push({
+          text: connectorId.toString(),
+          value: connectorKey
+        })
+      }
+    })
+
+    // Convert Map to array format and ensure tree is collapsed by default
+    const result = Array.from(stationMap.values()).map(station => ({
+      ...station,
+      children: Array.from(station.children.values()).map((cpidNode: any) => ({
+        ...cpidNode,
+        children: cpidNode.children || []
+      }))
+    }))
+
+    return result
+  }, [alerts])
+
+  // Build tree data for charger details filter
+  const chargerDetailsTreeData = useMemo(() => {
+    const makeMap = new Map()
+
+    alerts.forEach(alert => {
+      const make = alert.charger.make
+      const model = alert.charger.model
+      const makeModelKey = `${make}_${model}`
+
+      if (!makeMap.has(make)) {
+        makeMap.set(make, {
+          text: make,
+          value: make,
+          children: new Map()
+        })
+      }
+
+      const makeNode = makeMap.get(make)
+
+      if (!makeNode.children.has(model)) {
+        makeNode.children.set(model, {
+          text: model,
+          value: makeModelKey
+        })
+      }
+    })
+
+    // Convert Map to array format
+    const result = Array.from(makeMap.values()).map(make => ({
+      ...make,
+      children: Array.from(make.children.values())
+    }))
+
+    return result
+  }, [alerts])
+
+  // Build tree data for charger type filter
+  const chargerTypeTreeData = useMemo(() => {
+    const typeMap = new Map()
+
+    alerts.forEach(alert => {
+      const type = alert.charger.type
+      const capacity = alert.charger.capacity
+      const typeCapacityKey = `${type}_${capacity}`
+
+      if (!typeMap.has(type)) {
+        typeMap.set(type, {
+          text: type,
+          value: type,
+          children: new Map()
+        })
+      }
+
+      const typeNode = typeMap.get(type)
+
+      if (!typeNode.children.has(capacity)) {
+        typeNode.children.set(capacity, {
+          text: capacity,
+          value: typeCapacityKey
+        })
+      }
+    })
+
+    // Convert Map to array format
+    const result = Array.from(typeMap.values()).map(type => ({
+      ...type,
+      children: Array.from(type.children.values())
+    }))
+
+    return result
+  }, [alerts])
 
   // Clear filters
   function clearFilters() {
@@ -859,6 +1252,15 @@ function AlertsPage() {
         if (key === 'transaction') {
           // Handle transaction filter specially
           newTableFilters[key] = filters[key][0]
+        } else if (key === 'station') {
+          // Handle tree filter - preserve array format for multiple selections
+          newTableFilters.charger = filters[key]
+        } else if (key === 'charger') {
+          // Handle charger details tree filter - preserve array format for multiple selections
+          newTableFilters.chargerDetails = filters[key]
+        } else if (key === 'chargerType') {
+          // Handle charger type tree filter - preserve array format for multiple selections
+          newTableFilters.chargerType = filters[key]
         } else {
           newTableFilters[key] = filters[key][0]
         }
@@ -900,30 +1302,144 @@ function AlertsPage() {
     })()
 
     // Table column filters
-    const matchesChargerFilter = !tableFilters.charger || a.charger.station === tableFilters.charger
+    const matchesChargerFilter = !tableFilters.charger || (() => {
+      const selectedValues = Array.isArray(tableFilters.charger) ? tableFilters.charger : [tableFilters.charger]
+
+      return selectedValues.some(selectedValue => {
+        // Handle different levels of the tree filter
+        if (selectedValue === a.charger.station) {
+          // Station level - match any charger in this station
+          return true
+        } else if (selectedValue.includes('-') && selectedValue.startsWith(a.charger.station)) {
+          // Charger ID level - match specific charger ID in this station
+          const cpid = selectedValue.split('-')[1]
+          return a.charger.cpid === cpid
+        } else if (selectedValue.includes('_')) {
+          // Connector level - match specific connector
+          const [cpid, connectorId] = selectedValue.split('_')
+          return a.charger.cpid === cpid && a.charger.connectorId.toString() === connectorId
+        }
+        return false
+      })
+    })()
+
+    // Charger Details filter
+    const matchesChargerDetailsFilter = !tableFilters.chargerDetails || (() => {
+      const selectedValues = Array.isArray(tableFilters.chargerDetails) ? tableFilters.chargerDetails : [tableFilters.chargerDetails]
+
+      return selectedValues.some(selectedValue => {
+        if (selectedValue === a.charger.make) {
+          // Make level - match any model from this make
+          return true
+        } else if (selectedValue.includes('_')) {
+          // Model level - match specific make and model
+          const [make, model] = selectedValue.split('_')
+          return a.charger.make === make && a.charger.model === model
+        }
+        return false
+      })
+    })()
+
+    // Charger Type filter
+    const matchesChargerTypeFilter = !tableFilters.chargerType || (() => {
+      const selectedValues = Array.isArray(tableFilters.chargerType) ? tableFilters.chargerType : [tableFilters.chargerType]
+
+      return selectedValues.some(selectedValue => {
+        if (selectedValue === a.charger.type) {
+          // Type level - match any capacity from this type
+          return true
+        } else if (selectedValue.includes('_')) {
+          // Capacity level - match specific type and capacity
+          const [type, capacity] = selectedValue.split('_')
+          return a.charger.type === type && a.charger.capacity === capacity
+        }
+        return false
+      })
+    })()
+
     const matchesAlertFilter = !tableFilters.alert || (a.alert || a.alertId) === tableFilters.alert
     const matchesTypeFilter = !tableFilters.type || a.type === tableFilters.type
     const matchesPriorityFilter = !tableFilters.priority || getPriority(a) === tableFilters.priority
     // Status filter removed since there's no Status column in the table
     const matchesLinkedFilter = !tableFilters.linked || getLinkedAlert(a) === tableFilters.linked
 
-    // AC/DC filter
-    const matchesChargerTypeFilter = !chargerTypeFilter || (() => {
-      const chargerType = getChargerType(a.charger.model)
-      return chargerType === chargerTypeFilter
-    })()
-
     // Transaction filter
     const matchesTransactionFilter = !tableFilters.transaction || (() => {
       const transactions = Array.isArray(a.transaction) ? a.transaction : [a.transaction]
-      const hasTransactions = transactions.length > 0 && transactions[0] !== '-'
+      const transactionCount = transactions.length > 0 && transactions[0] !== '-' ? transactions.length : 0
 
-      if (tableFilters.transaction === 'with') {
-        return hasTransactions
-      } else if (tableFilters.transaction === 'without') {
-        return !hasTransactions
+      if (tableFilters.transaction === '0') {
+        return transactionCount === 0
+      } else if (tableFilters.transaction === '1') {
+        return transactionCount === 1
+      } else if (tableFilters.transaction === '2') {
+        return transactionCount === 2
+      } else if (tableFilters.transaction === '3') {
+        return transactionCount === 3
+      } else if (tableFilters.transaction === '4') {
+        return transactionCount === 4
+      } else if (tableFilters.transaction === '5') {
+        return transactionCount === 5
+      } else if (tableFilters.transaction === '6+') {
+        return transactionCount >= 6
       }
       return true
+    })()
+
+    // Alert Scope filter
+    const matchesAlertScopeFilter = !tableFilters.alertScope || (() => {
+      const transactions = Array.isArray(a.transaction) ? a.transaction : [a.transaction]
+      const hasValidTransactions = transactions.length > 0 && transactions[0] !== '-' && transactions[0] !== null && transactions[0] !== undefined
+
+      const scope = hasValidTransactions ? 'session' : 'non-session'
+      return scope === tableFilters.alertScope
+    })()
+
+    // Stop Reason filter
+    const matchesStopReasonFilter = !tableFilters.stopReason || (() => {
+      const alertText = a.alert || '';
+
+      const isPositive = alertText && (
+        alertText.toLowerCase().includes('completed') ||
+        alertText.toLowerCase().includes('success') ||
+        alertText.toLowerCase().includes('finished') ||
+        alertText.toLowerCase().includes('normal') ||
+        alertText.toLowerCase().includes('available') ||
+        alertText.toLowerCase().includes('ready') ||
+        alertText.toLowerCase().includes('user') ||
+        alertText.toLowerCase().includes('remote')
+      );
+
+      const isNegative = alertText && (
+        alertText.toLowerCase().includes('failed') ||
+        alertText.toLowerCase().includes('error') ||
+        alertText.toLowerCase().includes('fault') ||
+        alertText.toLowerCase().includes('offline') ||
+        alertText.toLowerCase().includes('timeout') ||
+        alertText.toLowerCase().includes('lost') ||
+        alertText.toLowerCase().includes('wear') ||
+        alertText.toLowerCase().includes('fluctuation') ||
+        alertText.toLowerCase().includes('overheat') ||
+        alertText.toLowerCase().includes('overcurrent') ||
+        alertText.toLowerCase().includes('ground') ||
+        alertText.toLowerCase().includes('voltage') ||
+        alertText.toLowerCase().includes('temperature') ||
+        alertText.toLowerCase().includes('communication') ||
+        alertText.toLowerCase().includes('emergency') ||
+        alertText.toLowerCase().includes('power') ||
+        alertText.toLowerCase().includes('hardware')
+      );
+
+      let reason = 'none';
+      if (isPositive && isNegative) {
+        reason = 'mixed';
+      } else if (isPositive) {
+        reason = 'positive';
+      } else if (isNegative) {
+        reason = 'negative';
+      }
+
+      return reason === tableFilters.stopReason;
     })()
 
     // Search filter
@@ -941,8 +1457,8 @@ function AlertsPage() {
     })()
 
     return matchesTab && matchesPriority && matchesStatus && matchesChartFilter && matchesMatrixFilter &&
-      matchesChargerFilter && matchesAlertFilter && matchesTypeFilter && matchesPriorityFilter &&
-      matchesLinkedFilter && matchesTransactionFilter && matchesSearch && matchesChargerTypeFilter
+      matchesChargerFilter && matchesChargerDetailsFilter && matchesChargerTypeFilter && matchesAlertFilter && matchesTypeFilter && matchesPriorityFilter &&
+      matchesLinkedFilter && matchesTransactionFilter && matchesAlertScopeFilter && matchesStopReasonFilter && matchesSearch
   })
 
 
@@ -1132,7 +1648,7 @@ function AlertsPage() {
 
     // Get the alert data from the details modal
     const alert = detailsModal.alert
-    
+
     // Create a log entry that corresponds to this specific occurrence
     return [
       2, // Message type (2 for request)
@@ -1219,70 +1735,8 @@ function AlertsPage() {
   function renderRiskMatrixContent() {
     return (
       <div style={{ padding: '16px', minWidth: '320px' }}>
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'space-between', 
-          alignItems: 'center', 
-          marginBottom: 12 
-        }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: '#333' }}>
-            Risk Matrix Filter
-          </div>
-          
-          {/* AC/DC Filter */}
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '6px'
-          }}>
-            <span style={{ 
-              fontSize: '11px', 
-              color: '#666666',
-              fontWeight: '500'
-            }}>
-              Filter:
-            </span>
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '3px'
-            }}>
-              <Button
-                size="small"
-                type={chargerTypeFilter === 'AC' ? 'primary' : 'default'}
-                style={{
-                  fontSize: '10px',
-                  height: '22px',
-                  padding: '0 6px',
-                  borderRadius: '3px',
-                  border: chargerTypeFilter === 'AC' ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                  backgroundColor: chargerTypeFilter === 'AC' ? '#1890ff' : '#ffffff',
-                  color: chargerTypeFilter === 'AC' ? '#ffffff' : '#666666',
-                  fontWeight: '500'
-                }}
-                onClick={() => setChargerTypeFilter(chargerTypeFilter === 'AC' ? null : 'AC')}
-              >
-                AC
-              </Button>
-              <Button
-                size="small"
-                type={chargerTypeFilter === 'DC' ? 'primary' : 'default'}
-                style={{
-                  fontSize: '10px',
-                  height: '22px',
-                  padding: '0 6px',
-                  borderRadius: '3px',
-                  border: chargerTypeFilter === 'DC' ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                  backgroundColor: chargerTypeFilter === 'DC' ? '#1890ff' : '#ffffff',
-                  color: chargerTypeFilter === 'DC' ? '#ffffff' : '#666666',
-                  fontWeight: '500'
-                }}
-                onClick={() => setChargerTypeFilter(chargerTypeFilter === 'DC' ? null : 'DC')}
-              >
-                DC
-              </Button>
-            </div>
-          </div>
+        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: '#333' }}>
+          Risk Matrix Filter
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {/* Y-axis label with proper rotation */}
@@ -1331,7 +1785,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
                 {(() => {
                   const cellData = getMatrixCellData('H', 'H')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'H' && filter.criticality === 'H'
                   )
                   return (
@@ -1343,21 +1797,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20`
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20`
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = `0 0 10px ${getGlowColor('H', 'H')}80, 0 0 20px ${getGlowColor('H', 'H')}40, 0 0 30px ${getGlowColor('H', 'H')}20`
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('H', 'H')}
                       >
@@ -1368,7 +1831,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('H', 'M')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'H' && filter.criticality === 'M'
                   )
                   return (
@@ -1380,21 +1843,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('H', 'M')}
                       >
@@ -1405,7 +1877,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('H', 'L')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'H' && filter.criticality === 'L'
                   )
                   return (
@@ -1417,21 +1889,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('H', 'L')}
                       >
@@ -1446,7 +1927,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
                 {(() => {
                   const cellData = getMatrixCellData('M', 'H')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'M' && filter.criticality === 'H'
                   )
                   return (
@@ -1458,21 +1939,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('M', 'H')}
                       >
@@ -1483,7 +1973,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('M', 'M')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'M' && filter.criticality === 'M'
                   )
                   return (
@@ -1495,21 +1985,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('M', 'M')}
                       >
@@ -1520,7 +2019,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('M', 'L')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'M' && filter.criticality === 'L'
                   )
                   return (
@@ -1532,21 +2031,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('M', 'L')}
                       >
@@ -1561,7 +2069,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
                 {(() => {
                   const cellData = getMatrixCellData('L', 'H')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'L' && filter.criticality === 'H'
                   )
                   return (
@@ -1573,21 +2081,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('L', 'H')}
                       >
@@ -1598,7 +2115,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('L', 'M')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'L' && filter.criticality === 'M'
                   )
                   return (
@@ -1610,21 +2127,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('L', 'M')}
                       >
@@ -1635,7 +2161,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('L', 'L')
-                  const isHighlighted = matrixFilter.some(filter => 
+                  const isHighlighted = matrixFilter.some(filter =>
                     filter.energyLevel === 'L' && filter.criticality === 'L'
                   )
                   return (
@@ -1647,21 +2173,30 @@ function AlertsPage() {
                         borderRadius: 4,
                         cursor: 'pointer',
                         transition: 'all 0.2s ease',
+                        border: '1px solid rgba(0,0,0,0.1)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 8,
                         fontWeight: 600,
                         color: '#fff',
-                        border: isHighlighted 
-                          ? '2px solid #1890ff' 
-                          : '1px solid rgba(0,0,0,0.1)'
+                        boxShadow: isHighlighted
+                          ? '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          : 'none'
                       }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'scale(1.05)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'scale(1)'
+                          if (isHighlighted) {
+                            e.currentTarget.style.boxShadow = '0 0 10px rgba(226, 49, 81, 0.8), 0 0 20px rgba(226, 49, 81, 0.4), 0 0 30px rgba(226, 49, 81, 0.2)'
+                          } else {
+                            e.currentTarget.style.boxShadow = 'none'
+                          }
                         }}
                         onClick={() => handleMatrixCellClick('L', 'L')}
                       >
@@ -1675,9 +2210,9 @@ function AlertsPage() {
             {/* X-axis labels and title */}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, marginTop: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-around', width: '100%', paddingLeft: 14 }}>
-                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>L</span>
-                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
                 <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>H</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>M</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#666' }}>L</span>
               </div>
               <div style={{
                 display: 'flex',
@@ -1696,12 +2231,12 @@ function AlertsPage() {
             </div>
           </div>
         </div>
-        
+
         {/* Clear Filter Button - only show when filters are applied */}
         {matrixFilter.length > 0 && (
-          <div style={{ 
-            marginTop: 16, 
-            paddingTop: 12, 
+          <div style={{
+            marginTop: 16,
+            paddingTop: 12,
             borderTop: '1px solid #f0f0f0',
             display: 'flex',
             justifyContent: 'center'
@@ -1778,7 +2313,7 @@ function AlertsPage() {
       title: 'Alert ID',
       dataIndex: 'alertId',
       key: 'alertId',
-      width: 100,
+      width: 80,
       ellipsis: true,
       sorter: (a: any, b: any) => a.alertId.localeCompare(b.alertId),
       sortDirections: ['ascend', 'descend'] as SortOrder[]
@@ -1787,7 +2322,7 @@ function AlertsPage() {
       title: 'Received On',
       dataIndex: 'received',
       key: 'received',
-      width: 140,
+      width: 110,
       ellipsis: true,
       sorter: (a: any, b: any) => new Date(a.received).getTime() - new Date(b.received).getTime(),
       render: (val: string) => {
@@ -1808,46 +2343,39 @@ function AlertsPage() {
       key: 'station',
       width: 150,
       ellipsis: true,
-      filters: [
-        { text: 'Ornate Restaurant Station', value: 'Ornate Restaurant Station' },
-        { text: 'The Gateway Station', value: 'The Gateway Station' },
-        { text: 'E Square Mall Station', value: 'E Square Mall Station' },
-        { text: 'M.M Cooks Restaurant', value: 'M.M Cooks Restaurant' },
-        { text: 'New Station', value: 'New Station' },
-        { text: 'Downtown Station', value: 'Downtown Station' },
-        { text: 'Airport Station', value: 'Airport Station' },
-        { text: 'Shopping Center', value: 'Shopping Center' },
-        { text: 'University Station', value: 'University Station' },
-        { text: 'Park Station', value: 'Park Station' },
-        { text: 'Hotel Station', value: 'Hotel Station' },
-        { text: 'Mall Station', value: 'Mall Station' },
-        { text: 'Office Complex', value: 'Office Complex' },
-        { text: 'Residential Complex', value: 'Residential Complex' },
-        { text: 'Gas Station', value: 'Gas Station' },
-        { text: 'Restaurant Station', value: 'Restaurant Station' },
-        { text: 'Cinema Station', value: 'Cinema Station' },
-        { text: 'Library Station', value: 'Library Station' },
-        { text: 'Suburban Station', value: 'Suburban Station' },
-        { text: 'Highway Rest Stop', value: 'Highway Rest Stop' },
-        { text: 'Community Center', value: 'Community Center' },
-        { text: 'Industrial Park', value: 'Industrial Park' },
-        { text: 'Shopping Complex', value: 'Shopping Complex' }
-      ],
+      filters: chargingStationTreeData,
+      filterMode: 'tree' as const,
       filterSearch: true,
+      filterMultiple: true,
+      treeDefaultExpandAll: false,
+      onFilter: (value: boolean | React.Key, record: any) => {
+        // This function is called for tree filters
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.charger.station) {
+            return true
+          } else if (selectedValue.includes('-') && selectedValue.startsWith(record.charger.station)) {
+            const cpid = selectedValue.split('-')[1]
+            return record.charger.cpid === cpid
+          } else if (selectedValue.includes('_')) {
+            const [cpid, connectorId] = selectedValue.split('_')
+            return record.charger.cpid === cpid && record.charger.connectorId.toString() === connectorId
+          }
+          return false
+        })
+      },
       render: (charger: any) => (
-        <Tooltip title={`${charger.station} | ${charger.cpid}_${charger.connectorId}`}>
+        <div>
+          <div>{charger.station}</div>
           <div>
-            <div>{charger.station}</div>
-            <div>
-              <Typography.Link
-                style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
-                onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
-              >
-                {charger.cpid}_{charger.connectorId}
-              </Typography.Link>
-            </div>
+            <Typography.Link
+              style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+              onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
+            >
+              {charger.cpid}_{charger.connectorId}
+            </Typography.Link>
           </div>
-        </Tooltip>
+        </div>
       ),
     },
     {
@@ -1856,62 +2384,92 @@ function AlertsPage() {
       key: 'charger',
       width: 180,
       ellipsis: true,
-      filters: [
-        { text: 'Tesla Supercharger V3', value: 'Tesla_Supercharger V3' },
-        { text: 'Evgo Fast Charger Pro', value: 'Evgo_Fast Charger Pro' },
-        { text: 'ABB Terra 184', value: 'ABB_Terra 184' },
-        { text: 'Chargepoint Express 250', value: 'Chargepoint_Express 250' },
-        { text: 'Tritium Veefil-PK', value: 'Tritium_Veefil-PK' },
-        { text: 'ABB Terra 54', value: 'ABB_Terra 54' },
-        { text: 'Delta DC Wallbox', value: 'Delta_DC Wallbox' },
-        { text: 'Siemens VersiCharge', value: 'Siemens_VersiCharge' },
-        { text: 'Tesla Supercharger V2', value: 'Tesla_Supercharger V2' },
-        { text: 'Chargepoint Express 500', value: 'Chargepoint_Express 500' },
-        { text: 'Tritium Veefil-RT', value: 'Tritium_Veefil-RT' },
-        { text: 'Siemens Sicharge', value: 'Siemens_Sicharge' },
-        { text: 'Evgo Fast Charger Lite', value: 'Evgo_Fast Charger Lite' },
-        { text: 'Delta AC Wallbox', value: 'Delta_AC Wallbox' },
-        { text: 'ABB Terra 184 DC', value: 'ABB_Terra 184 DC' },
-        { text: 'Exicom Model A', value: 'Exicom_Model A' },
-        { text: 'Exicom Model B', value: 'Exicom_Model B' },
-        { text: 'Exicom Model C', value: 'Exicom_Model C' }
-      ],
+      filters: chargerDetailsTreeData,
+      filterMode: 'tree' as const,
       filterSearch: true,
+      filterMultiple: true,
+      treeDefaultExpandAll: false,
       onFilter: (value: boolean | React.Key, record: any) => {
-        const chargerValue = `${record.charger.make}_${record.charger.model}`
-        return chargerValue === String(value)
+        // This function is called for tree filters
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.charger.make) {
+            // Make level - match any model from this make
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Model level - match specific make and model
+            const [make, model] = selectedValue.split('_')
+            return record.charger.make === make && record.charger.model === model
+          }
+          return false
+        })
       },
       render: (charger: any, record: any) => {
         const serialId = record.serialId || '2190192948213221'
         return (
-          <Tooltip title={`${charger.make} ${charger.model} | Serial: ${serialId}`}>
-            <div>
-              <div 
-                style={{ 
-                  fontSize: '13px', 
-                  color: '#E23151', 
-                  fontWeight: 400,
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
-                  marginBottom: '4px'
-                }}
-                onClick={() => handleSerialNumberClick(serialId)}
-              >
-                {serialId}
-              </div>
-              <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
-                {charger.make} {charger.model}
-              </div>
+          <div>
+            <div
+              style={{
+                fontSize: '13px',
+                color: '#E23151',
+                fontWeight: 400,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                marginBottom: '4px'
+              }}
+              onClick={() => handleSerialNumberClick(serialId)}
+            >
+              {serialId}
             </div>
-          </Tooltip>
+            <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
+              {charger.make} {charger.model}
+            </div>
+          </div>
         )
       },
+    },
+    {
+      title: 'CP Type',
+      dataIndex: 'charger',
+      key: 'chargerType',
+      width: 80,
+      ellipsis: true,
+      filters: chargerTypeTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      treeDefaultExpandAll: false,
+      onFilter: (value: boolean | React.Key, record: any) => {
+        // This function is called for tree filters
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.charger.type) {
+            // Type level - match any capacity from this type
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Capacity level - match specific type and capacity
+            const [type, capacity] = selectedValue.split('_')
+            return record.charger.type === type && record.charger.capacity === capacity
+          }
+          return false
+        })
+      },
+      render: (charger: any) => (
+        <div>
+          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
+            {charger.type}
+          </div>
+          <div style={{ fontSize: '12px', color: '#666' }}>
+            {charger.capacity}
+          </div>
+        </div>
+      ),
     },
     {
       title: 'Alert',
       dataIndex: 'alert',
       key: 'alert',
-      width: 180,
+      width: 140,
       ellipsis: true,
       filters: [
         { text: 'Contactor wear', value: 'Contactor wear' },
@@ -1932,7 +2490,8 @@ function AlertsPage() {
         { text: 'Power supply fluctuation', value: 'Power supply fluctuation' },
         { text: 'Temperature sensor failure', value: 'Temperature sensor failure' },
         { text: 'OCPP connection lost', value: 'OCPP connection lost' },
-        { text: 'Ground fault detection', value: 'Ground fault detection' }
+        { text: 'Ground fault detection', value: 'Ground fault detection' },
+        { text: 'Failed charging attempt (No error)', value: 'Failed charging attempt (No error)' }
         // { text: 'Unnamed', value: 'Unnamed' } // Removed since unnamed alerts are filtered out
       ],
       filterSearch: true,
@@ -1943,38 +2502,20 @@ function AlertsPage() {
 
         if (isUnnamed) {
           const errorCode = record.errorCode || 'N/A'
-          const defaultDescription = 'The web socket connection to the charge point has been lost and the system could not communicate to the charger to collect data'
-          const description = record.description || defaultDescription
-          
+
           const content = (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span style={{
-              fontStyle: 'italic',
-              color: '#999999'
-            }}>
-              {alertText} - Error code: {errorCode}
-            </span>
+              <span style={{
+                fontStyle: 'italic',
+                color: '#999999'
+              }}>
+                {alertText} - Error code: {errorCode}
+              </span>
             </div>
           )
 
-        return (
-            <Tooltip title={description} placement="top">
-              {content}
-            </Tooltip>
-          )
+          return content
         }
-
-        // Add tooltips for some alerts with descriptions (not all)
-        const shouldShowTooltip = hasDescription && (
-          alertText.toLowerCase().includes('ocpp') ||
-          alertText.toLowerCase().includes('communication') ||
-          alertText.toLowerCase().includes('temperature') ||
-          alertText.toLowerCase().includes('power') ||
-          alertText.toLowerCase().includes('voltage') ||
-          alertText.toLowerCase().includes('connection') ||
-          alertText.toLowerCase().includes('fault') ||
-          alertText.toLowerCase().includes('error')
-        )
 
         const content = (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -1982,27 +2523,24 @@ function AlertsPage() {
               <span>{alertText}</span>
             </div>
             {hasDescription && (
-              <Tooltip title={record.description} placement="top">
-                <div style={{ 
-                  fontSize: '11px', 
-                  color: '#666', 
-                  lineHeight: '1.3',
-                  fontStyle: 'italic',
-                  cursor: 'help',
-                  maxWidth: '100%',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap'
-                }}>
-                  {record.description.length > 40 
-                    ? `${record.description.substring(0, 40)}...` 
-                    : record.description}
-                </div>
-              </Tooltip>
+              <div style={{
+                fontSize: '11px',
+                color: '#666',
+                lineHeight: '1.3',
+                fontStyle: 'italic',
+                maxWidth: '100%',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}>
+                {record.description.length > 40
+                  ? `${record.description.substring(0, 40)}...`
+                  : record.description}
+              </div>
             )}
           </div>
         )
-        
+
         return content
       },
     },
@@ -2076,8 +2614,8 @@ function AlertsPage() {
         else if (isLow) className = 'priority-low-tag'
 
         return (
-                                    <Tag
-                            key={`priority-${priority}`}
+          <Tag
+            key={`priority-${priority}`}
             className={className}
             style={{
               fontWeight: 400,
@@ -2094,66 +2632,182 @@ function AlertsPage() {
         )
       },
     },
-
     {
-      title: 'Transaction ID',
-      dataIndex: 'transaction',
-      key: 'transaction',
-      width: 140,
+      title: 'Alert Scope',
+      dataIndex: 'alertScope',
+      key: 'alertScope',
+      width: 120,
       ellipsis: true,
       filters: [
-        { text: 'With transaction', value: 'with' },
-        { text: 'Without transaction', value: 'without' }
+        { text: 'Session Alert', value: 'session' },
+        { text: 'Non-session Alert', value: 'non-session' }
+      ],
+      render: (_: any, record: any) => {
+        // Determine if it's a session alert based on transaction presence
+        const transactions = Array.isArray(record.transaction) ? record.transaction : [record.transaction]
+        const hasValidTransactions = transactions.length > 0 && transactions[0] !== '-' && transactions[0] !== null && transactions[0] !== undefined
+
+        const isSessionAlert = hasValidTransactions
+        const scope = isSessionAlert ? 'Session Alert' : 'Non-session Alert'
+        const color = isSessionAlert ? '#52c41a' : '#faad14'
+        const background = isSessionAlert ? '#f6ffed' : '#fffbe6'
+        const border = isSessionAlert ? '#b7eb8f' : '#ffe58f'
+
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+            <span style={{
+              fontSize: '12px',
+              fontWeight: 500,
+              color: color,
+              background: background,
+              padding: '2px 8px',
+              borderRadius: '12px',
+              border: `1px solid ${border}`
+            }}>
+              {scope}
+            </span>
+          </div>
+        )
+      },
+    },
+
+    {
+      title: '# Transactions',
+      dataIndex: 'transaction',
+      key: 'transaction',
+      width: 120,
+      ellipsis: true,
+      filters: [
+        { text: '0', value: '0' },
+        { text: '1', value: '1' },
+        { text: '2', value: '2' },
+        { text: '3', value: '3' },
+        { text: '4', value: '4' },
+        { text: '5', value: '5' },
+        { text: '6+', value: '6+' }
       ],
       render: (_: any, record: any) => {
         const transactions = Array.isArray(record.transaction) ? record.transaction : [record.transaction]
-        const firstTransaction = transactions[0] || '-'
-        const remainingCount = transactions.length - 1
+        const transactionCount = transactions.length > 0 && transactions[0] !== '-' ? transactions.length : 0
 
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                      <Tag
-                            key={`transaction-${firstTransaction}`}
-              style={{
-                background: '#f5f5f5',
-                color: '#666',
-                border: '1px solid #d9d9d9',
-                fontSize: '11px',
-                padding: '1px 6px',
-                borderRadius: '12px',
-                margin: 0,
-                cursor: 'pointer'
-              }}
-              onClick={() => message.info(`Full Transaction ID: ${firstTransaction}`)}
-            >
-              {firstTransaction}
-            </Tag>
-            {remainingCount > 0 && (
-                                        <Tag
-                            key={`remaining-${remainingCount}`}
-                style={{
-                  background: '#f0f0f0',
-                  color: '#999',
-                  border: '1px solid #d9d9d9',
-                  fontSize: '10px',
-                  padding: '1px 4px',
-                  borderRadius: '10px',
-                  margin: 0,
-                  cursor: 'pointer'
-                }}
-                onClick={() => message.info(`Total ${transactions.length} transactions. Click alert for details.`)}
-              >
-                +{remainingCount}
-              </Tag>
-            )}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+            <span style={{
+              fontSize: '13px',
+              fontWeight: 500,
+              color: transactionCount > 0 ? '#1890ff' : '#999',
+              background: transactionCount > 0 ? '#f0f8ff' : '#f5f5f5',
+              padding: '2px 8px',
+              borderRadius: '12px',
+              border: transactionCount > 0 ? '1px solid #91d5ff' : '1px solid #d9d9d9'
+            }}>
+              {transactionCount}
+            </span>
           </div>
         )
       },
     },
     {
-      title: 'Actions',
+      title: 'Stop Reason',
+      dataIndex: 'stopReason',
+      key: 'stopReason',
+      width: 100,
+      ellipsis: true,
+      filters: [
+        { text: 'Positive', value: 'positive' },
+        { text: 'Negative', value: 'negative' },
+        { text: 'Mixed', value: 'mixed' },
+        { text: 'None', value: 'none' }
+      ],
+      render: (_: any, record: any) => {
+        // Determine stop reason based on alert characteristics
+        const alertText = record.alert || '';
+
+        // Check if alert has stop reason characteristics
+        const isPositive = alertText && (
+          alertText.toLowerCase().includes('completed') ||
+          alertText.toLowerCase().includes('success') ||
+          alertText.toLowerCase().includes('finished') ||
+          alertText.toLowerCase().includes('normal') ||
+          alertText.toLowerCase().includes('available') ||
+          alertText.toLowerCase().includes('ready') ||
+          alertText.toLowerCase().includes('user') ||
+          alertText.toLowerCase().includes('remote')
+        );
+
+        const isNegative = alertText && (
+          alertText.toLowerCase().includes('failed') ||
+          alertText.toLowerCase().includes('error') ||
+          alertText.toLowerCase().includes('fault') ||
+          alertText.toLowerCase().includes('offline') ||
+          alertText.toLowerCase().includes('timeout') ||
+          alertText.toLowerCase().includes('lost') ||
+          alertText.toLowerCase().includes('wear') ||
+          alertText.toLowerCase().includes('fluctuation') ||
+          alertText.toLowerCase().includes('overheat') ||
+          alertText.toLowerCase().includes('overcurrent') ||
+          alertText.toLowerCase().includes('ground') ||
+          alertText.toLowerCase().includes('voltage') ||
+          alertText.toLowerCase().includes('temperature') ||
+          alertText.toLowerCase().includes('communication') ||
+          alertText.toLowerCase().includes('emergency') ||
+          alertText.toLowerCase().includes('power') ||
+          alertText.toLowerCase().includes('hardware')
+        );
+
+        let reason = 'None';
+        let icon = <InfoCircleOutlined />;
+        let color = '#1890ff';
+        let backgroundColor = '#f0f8ff';
+        let borderColor = '#91d5ff';
+
+        if (isPositive && isNegative) {
+          reason = 'Mixed';
+          icon = <InfoCircleOutlined />;
+          color = '#faad14';
+          backgroundColor = '#fffbe6';
+          borderColor = '#ffe58f';
+        } else if (isPositive) {
+          reason = 'Positive';
+          icon = <CheckCircleOutlined />;
+          color = '#52c41a';
+          backgroundColor = '#f6ffed';
+          borderColor = '#b7eb8f';
+        } else if (isNegative) {
+          reason = 'Negative';
+          icon = <CloseCircleOutlined />;
+          color = '#ff4d4f';
+          backgroundColor = '#fff2f0';
+          borderColor = '#ffccc7';
+        }
+
+        return (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '4px 8px',
+            borderRadius: '6px',
+            backgroundColor: backgroundColor,
+            border: `1px solid ${borderColor}`,
+            fontSize: 12
+          }}>
+            <span style={{ color: color }}>{icon}</span>
+            <span style={{
+              color: '#262626',
+              fontSize: 12,
+              fontWeight: 500
+            }}>
+              {reason}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      title: <MoreOutlined />,
       key: 'actions',
-      width: 60,
+      width: 50,
       fixed: 'right' as const,
       render: (_: any, record: any) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2296,13 +2950,13 @@ function AlertsPage() {
 
   // 4. Occurrences table columns with filters
   const occurrencesColumns = [
-    { 
-      title: 'S.No', 
-      dataIndex: 'serialNumber', 
-      key: 'serialNumber', 
+    {
+      title: 'S.No',
+      dataIndex: 'serialNumber',
+      key: 'serialNumber',
       width: 32,
       render: (val: number) => (
-        <span style={{ 
+        <span style={{
           fontSize: 13,
           color: '#666',
           fontWeight: 500
@@ -2311,10 +2965,10 @@ function AlertsPage() {
         </span>
       )
     },
-    { 
-      title: 'Received on', 
-      dataIndex: 'receivedOn', 
-      key: 'receivedOn', 
+    {
+      title: 'Received on',
+      dataIndex: 'receivedOn',
+      key: 'receivedOn',
       width: 120,
       render: (val: Date) => {
         const formattedDate = val.toLocaleString('en-GB', {
@@ -2328,10 +2982,10 @@ function AlertsPage() {
         });
         return (
           <Tooltip title={formattedDate}>
-            <span style={{ 
+            <span style={{
               fontSize: 13,
-              overflow: 'hidden', 
-              textOverflow: 'ellipsis', 
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
               display: 'block'
             }}>
@@ -2350,7 +3004,7 @@ function AlertsPage() {
         const yesterday = new Date(Date.now() - 86400000).toDateString();
         const recordDate = new Date(record.receivedOn).toDateString();
         const filterValue = String(value);
-        
+
         if (filterValue === 'today') return recordDate === today;
         if (filterValue === 'yesterday') return recordDate === yesterday;
         if (filterValue === 'this_week') {
@@ -2360,17 +3014,17 @@ function AlertsPage() {
         return true;
       }
     },
-    { 
-      title: 'Transaction Id', 
-      dataIndex: 'transactionId', 
-      key: 'transactionId', 
+    {
+      title: 'Transaction Id',
+      dataIndex: 'transactionId',
+      key: 'transactionId',
       width: 120,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{ 
+          <span style={{
             fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -2385,23 +3039,192 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => {
         const filterValue = String(value);
         const hasTransactionId = record.transactionId && record.transactionId.trim() !== '' && record.transactionId !== '—';
-        
+
         if (filterValue === 'with') return hasTransactionId;
         if (filterValue === 'without') return !hasTransactionId;
         return true;
       }
     },
-    { 
-      title: 'Cust ID', 
-      dataIndex: 'customerId', 
-      key: 'customerId', 
+    {
+      title: 'Stop Reason',
+      dataIndex: 'stopReason',
+      key: 'stopReason',
+      width: 100,
+      render: (val: string, record: any) => {
+        // Only show stop reason if there's a transaction ID
+        if (!record.transactionId || record.transactionId === '—' || record.transactionId.trim() === '') {
+          return <span style={{ color: '#999', fontSize: 13 }}>—</span>;
+        }
+
+        // Determine if it's a positive or negative reason
+        const isPositive = val && (
+          val.toLowerCase().includes('completed') ||
+          val.toLowerCase().includes('success') ||
+          val.toLowerCase().includes('finished') ||
+          val.toLowerCase().includes('normal') ||
+          val.toLowerCase().includes('available') ||
+          val.toLowerCase().includes('ready') ||
+          val.toLowerCase().includes('user') ||
+          val.toLowerCase().includes('remote')
+        );
+
+        const isNegative = val && (
+          val.toLowerCase().includes('failed') ||
+          val.toLowerCase().includes('error') ||
+          val.toLowerCase().includes('fault') ||
+          val.toLowerCase().includes('offline') ||
+          val.toLowerCase().includes('timeout') ||
+          val.toLowerCase().includes('lost') ||
+          val.toLowerCase().includes('wear') ||
+          val.toLowerCase().includes('fluctuation') ||
+          val.toLowerCase().includes('overheat') ||
+          val.toLowerCase().includes('overcurrent') ||
+          val.toLowerCase().includes('ground') ||
+          val.toLowerCase().includes('voltage') ||
+          val.toLowerCase().includes('temperature') ||
+          val.toLowerCase().includes('communication') ||
+          val.toLowerCase().includes('emergency') ||
+          val.toLowerCase().includes('power') ||
+          val.toLowerCase().includes('hardware')
+        );
+
+        const icon = isPositive ? <CheckCircleOutlined /> : isNegative ? <CloseCircleOutlined /> : <InfoCircleOutlined />;
+        const color = isPositive ? '#52c41a' : isNegative ? '#ff4d4f' : '#1890ff';
+        const backgroundColor = isPositive ? '#f6ffed' : isNegative ? '#fff2f0' : '#f0f8ff';
+        const borderColor = isPositive ? '#b7eb8f' : isNegative ? '#ffccc7' : '#91d5ff';
+
+        return (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '4px 8px',
+            borderRadius: '6px',
+            backgroundColor: backgroundColor,
+            border: `1px solid ${borderColor}`,
+            fontSize: 12
+          }}>
+            <span style={{ color: color }}>{icon}</span>
+            <span style={{
+              color: '#262626',
+              fontSize: 12,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
+            }}>
+              {val || 'Unknown'}
+            </span>
+          </div>
+        );
+      },
+      filters: [
+        { text: 'Positive', value: 'positive' },
+        { text: 'Negative', value: 'negative' },
+        { text: 'Mixed', value: 'mixed' },
+        { text: 'None', value: 'none' }
+      ],
+      onFilter: (value: boolean | React.Key, record: any) => {
+        const filterValue = String(value);
+        const stopReason = record.stopReason || '';
+
+        if (filterValue === 'positive') {
+          return stopReason.toLowerCase().includes('completed') ||
+            stopReason.toLowerCase().includes('success') ||
+            stopReason.toLowerCase().includes('finished') ||
+            stopReason.toLowerCase().includes('normal') ||
+            stopReason.toLowerCase().includes('available') ||
+            stopReason.toLowerCase().includes('ready') ||
+            stopReason.toLowerCase().includes('user') ||
+            stopReason.toLowerCase().includes('remote');
+        }
+        if (filterValue === 'negative') {
+          return stopReason.toLowerCase().includes('failed') ||
+            stopReason.toLowerCase().includes('error') ||
+            stopReason.toLowerCase().includes('fault') ||
+            stopReason.toLowerCase().includes('offline') ||
+            stopReason.toLowerCase().includes('timeout') ||
+            stopReason.toLowerCase().includes('lost') ||
+            stopReason.toLowerCase().includes('wear') ||
+            stopReason.toLowerCase().includes('fluctuation') ||
+            stopReason.toLowerCase().includes('overheat') ||
+            stopReason.toLowerCase().includes('overcurrent') ||
+            stopReason.toLowerCase().includes('ground') ||
+            stopReason.toLowerCase().includes('voltage') ||
+            stopReason.toLowerCase().includes('temperature') ||
+            stopReason.toLowerCase().includes('communication') ||
+            stopReason.toLowerCase().includes('emergency') ||
+            stopReason.toLowerCase().includes('power') ||
+            stopReason.toLowerCase().includes('hardware');
+        }
+        if (filterValue === 'mixed') {
+          const hasPositive = stopReason.toLowerCase().includes('completed') ||
+            stopReason.toLowerCase().includes('success') ||
+            stopReason.toLowerCase().includes('finished') ||
+            stopReason.toLowerCase().includes('normal') ||
+            stopReason.toLowerCase().includes('available') ||
+            stopReason.toLowerCase().includes('ready') ||
+            stopReason.toLowerCase().includes('user') ||
+            stopReason.toLowerCase().includes('remote');
+          const hasNegative = stopReason.toLowerCase().includes('failed') ||
+            stopReason.toLowerCase().includes('error') ||
+            stopReason.toLowerCase().includes('fault') ||
+            stopReason.toLowerCase().includes('offline') ||
+            stopReason.toLowerCase().includes('timeout') ||
+            stopReason.toLowerCase().includes('lost') ||
+            stopReason.toLowerCase().includes('wear') ||
+            stopReason.toLowerCase().includes('fluctuation') ||
+            stopReason.toLowerCase().includes('overheat') ||
+            stopReason.toLowerCase().includes('overcurrent') ||
+            stopReason.toLowerCase().includes('ground') ||
+            stopReason.toLowerCase().includes('voltage') ||
+            stopReason.toLowerCase().includes('temperature') ||
+            stopReason.toLowerCase().includes('communication') ||
+            stopReason.toLowerCase().includes('emergency') ||
+            stopReason.toLowerCase().includes('power') ||
+            stopReason.toLowerCase().includes('hardware');
+          return hasPositive && hasNegative;
+        }
+        if (filterValue === 'none') {
+          return !stopReason.toLowerCase().includes('completed') &&
+            !stopReason.toLowerCase().includes('success') &&
+            !stopReason.toLowerCase().includes('finished') &&
+            !stopReason.toLowerCase().includes('normal') &&
+            !stopReason.toLowerCase().includes('available') &&
+            !stopReason.toLowerCase().includes('ready') &&
+            !stopReason.toLowerCase().includes('user') &&
+            !stopReason.toLowerCase().includes('remote') &&
+            !stopReason.toLowerCase().includes('failed') &&
+            !stopReason.toLowerCase().includes('error') &&
+            !stopReason.toLowerCase().includes('fault') &&
+            !stopReason.toLowerCase().includes('offline') &&
+            !stopReason.toLowerCase().includes('timeout') &&
+            !stopReason.toLowerCase().includes('lost') &&
+            !stopReason.toLowerCase().includes('wear') &&
+            !stopReason.toLowerCase().includes('fluctuation') &&
+            !stopReason.toLowerCase().includes('overheat') &&
+            !stopReason.toLowerCase().includes('overcurrent') &&
+            !stopReason.toLowerCase().includes('ground') &&
+            !stopReason.toLowerCase().includes('voltage') &&
+            !stopReason.toLowerCase().includes('temperature') &&
+            !stopReason.toLowerCase().includes('communication') &&
+            !stopReason.toLowerCase().includes('emergency') &&
+            !stopReason.toLowerCase().includes('power') &&
+            !stopReason.toLowerCase().includes('hardware');
+        }
+        return true;
+      }
+    },
+    {
+      title: 'Cust ID',
+      dataIndex: 'customerId',
+      key: 'customerId',
       width: 100,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{ 
+          <span style={{
             fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -2416,23 +3239,23 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => {
         const filterValue = String(value);
         const hasCustomerId = record.customerId && record.customerId.trim() !== '' && record.customerId !== '—';
-        
+
         if (filterValue === 'with') return hasCustomerId;
         if (filterValue === 'without') return !hasCustomerId;
         return true;
       }
     },
-    { 
-      title: 'Vehicle', 
-      dataIndex: 'vehicle', 
-      key: 'vehicle', 
+    {
+      title: 'Vehicle',
+      dataIndex: 'vehicle',
+      key: 'vehicle',
       width: 80,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{ 
+          <span style={{
             fontSize: 13,
-            overflow: 'hidden', 
-            textOverflow: 'ellipsis', 
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -2449,17 +3272,17 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => record.vehicle === String(value),
       filterSearch: true
     },
-    { 
-      title: 'View OCPP log', 
-      dataIndex: 'errorCode', 
-      key: 'errorCode', 
+    {
+      title: 'View OCPP log',
+      dataIndex: 'errorCode',
+      key: 'errorCode',
       width: 120,
       render: (val: string, record: any) => (
         <span
-          style={{ 
-            color: '#d72660', 
-            textDecoration: 'underline', 
-            cursor: 'pointer', 
+          style={{
+            color: '#d72660',
+            textDecoration: 'underline',
+            cursor: 'pointer',
             fontSize: 13
           }}
           onClick={() => handleViewLogs(record)}
@@ -2476,56 +3299,64 @@ function AlertsPage() {
   function generateOccurrencesTableData() {
     const data: any[] = [];
     let serialNumber = 1;
-    
+
     // Sample data for more realistic occurrences
     const sampleData = [
       {
         transactionId: 'TRX-2024-001',
         customerId: 'CUST-8248829188',
         vehicle: 'Tata Nexon',
-        errorCode: 'Connection Lost: WebSocket timeout after 30s'
+        errorCode: 'Connection Lost: WebSocket timeout after 30s',
+        stopReason: 'User stopped charging session'
       },
       {
         transactionId: 'TRX-2024-002',
         customerId: 'CUST-8248829189',
         vehicle: 'MG ZS EV',
-        errorCode: 'Authentication Failed: Invalid credentials'
+        errorCode: 'Authentication Failed: Invalid credentials',
+        stopReason: 'Authentication error occurred'
       },
       {
         transactionId: '',
         customerId: 'CUST-8248829190',
         vehicle: 'Hyundai Kona',
-        errorCode: 'Charging Error: Overcurrent protection triggered'
+        errorCode: 'Charging Error: Overcurrent protection triggered',
+        stopReason: ''
       },
       {
         transactionId: 'TRX-2024-004',
         customerId: '',
         vehicle: 'Nissan Leaf',
-        errorCode: 'Communication Error: OCPP message format invalid'
+        errorCode: 'Communication Error: OCPP message format invalid',
+        stopReason: 'Communication failure'
       },
       {
         transactionId: 'TRX-2024-005',
         customerId: 'CUST-8248829191',
         vehicle: 'Tata Nexon',
-        errorCode: 'Hardware Fault: Connector temperature exceeded limit'
+        errorCode: 'Hardware Fault: Connector temperature exceeded limit',
+        stopReason: 'Hardware fault detected'
       },
       {
         transactionId: '',
         customerId: '',
         vehicle: 'MG ZS EV',
-        errorCode: 'Network Error: DNS resolution failed'
+        errorCode: 'Network Error: DNS resolution failed',
+        stopReason: ''
       },
       {
         transactionId: 'TRX-2024-007',
         customerId: 'CUST-8248829192',
         vehicle: 'Hyundai Kona',
-        errorCode: 'Session Error: Transaction already in progress'
+        errorCode: 'Session Error: Transaction already in progress',
+        stopReason: 'Session completed successfully'
       },
       {
         transactionId: 'TRX-2024-008',
         customerId: 'CUST-8248829193',
         vehicle: 'Nissan Leaf',
-        errorCode: 'System Error: Internal server error 500'
+        errorCode: 'System Error: Internal server error 500',
+        stopReason: 'System error occurred'
       }
     ];
 
@@ -2533,7 +3364,7 @@ function AlertsPage() {
       Array.from({ length: occurrence.count }, (_, i) => {
         const sampleIndex = (index + i) % sampleData.length;
         const sample = sampleData[sampleIndex];
-        
+
         data.push({
           key: `${index}-${i}`,
           serialNumber: serialNumber++,
@@ -2541,7 +3372,8 @@ function AlertsPage() {
           transactionId: sample.transactionId || '—',
           customerId: sample.customerId || '—',
           vehicle: sample.vehicle,
-          errorCode: sample.errorCode
+          errorCode: sample.errorCode,
+          stopReason: sample.stopReason || ''
         });
         return null; // Add return statement to fix eslint warning
       });
@@ -2554,9 +3386,17 @@ function AlertsPage() {
   return (
     <div className="alerts-page">
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { title: <HomeOutlined style={{ color: '#666666' }} /> },
+            {
+              title: <Button
+                type="text"
+                icon={<ArrowLeftOutlined />}
+                onClick={() => navigate(-1)}
+                style={{ padding: 0, height: 'auto' }}
+              />
+            },
+            { title: <HomeOutlined /> },
             { title: 'Alerts' }
           ]}
           style={{ color: '#666666' }}
@@ -2624,11 +3464,11 @@ function AlertsPage() {
               )}
             </div>
           </div>
-          
+
           {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
@@ -2644,7 +3484,7 @@ function AlertsPage() {
               allowClear
             />
           </div>
-          
+
           <div style={{ display: 'flex', gap: 12 }}>
             <Popover
               content={renderRiskMatrixContent()}
@@ -2653,7 +3493,7 @@ function AlertsPage() {
               open={showRiskMatrixPopover}
               onOpenChange={setShowRiskMatrixPopover}
               placement="bottomRight"
-              overlayStyle={{ 
+              overlayStyle={{
                 maxWidth: 'none',
                 width: 'auto'
               }}
@@ -2864,7 +3704,7 @@ function AlertsPage() {
                           </Tag>
                         ))}
                         {priorityFilter && (
-                                                    <Tag
+                          <Tag
                             key={`priority-filter-${priorityFilter}`}
                             closable
                             onClose={() => setPriorityFilter(null)}
@@ -2874,7 +3714,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {statusFilter && (
-                                                    <Tag
+                          <Tag
                             key={`status-filter-${statusFilter}`}
                             closable
                             onClose={() => setStatusFilter(null)}
@@ -2884,7 +3724,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {chartFilter && (
-                                                    <Tag
+                          <Tag
                             key={`chart-filter-${chartFilter}`}
                             closable
                             onClose={() => setChartFilter(null)}
@@ -2895,17 +3735,38 @@ function AlertsPage() {
                         )}
                         {/* Table Column Filters */}
                         {tableFilters.charger && (
-                                                    <Tag
-                            key={`charger-filter-${tableFilters.charger}`}
-                            closable
-                            onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
-                            className="filter-tag"
-                          >
-                            <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
-                          </Tag>
+                          <>
+                            {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.charger)) {
+                                    const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      charger: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-filter-${tableFilters.charger}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
+                              </Tag>
+                            )}
+                          </>
                         )}
                         {tableFilters.alert && (
-                                                    <Tag
+                          <Tag
                             key={`alert-filter-${tableFilters.alert}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, alert: undefined }))}
@@ -2915,7 +3776,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.type && (
-                                                    <Tag
+                          <Tag
                             key={`type-filter-${tableFilters.type}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, type: undefined }))}
@@ -2925,7 +3786,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.priority && (
-                                                    <Tag
+                          <Tag
                             key={`table-priority-filter-${tableFilters.priority}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, priority: undefined }))}
@@ -2935,7 +3796,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.status && (
-                                                    <Tag
+                          <Tag
                             key={`table-status-filter-${tableFilters.status}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
@@ -2945,7 +3806,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.linked && (
-                                                    <Tag
+                          <Tag
                             key={`linked-filter-${tableFilters.linked}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, linked: undefined }))}
@@ -2955,7 +3816,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.transaction && (
-                                                    <Tag
+                          <Tag
                             key={`transaction-filter-${tableFilters.transaction}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, transaction: undefined }))}
@@ -2965,7 +3826,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {searchValue && (
-                                                    <Tag
+                          <Tag
                             key={`search-filter-${searchValue}`}
                             closable
                             onClose={() => handleSearch('')}
@@ -2975,7 +3836,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {(matrixFilter.length > 0 || priorityFilter || statusFilter || chartFilter || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) || searchValue) && (
-                                                    <Tag
+                          <Tag
                             key="clear-all-filters"
                             closable
                             onClose={clearFilters}
@@ -2988,6 +3849,68 @@ function AlertsPage() {
                           >
                             <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
                           </Tag>
+                        )}
+                        {tableFilters.chargerDetails && (
+                          <>
+                            {Array.isArray(tableFilters.chargerDetails) ? tableFilters.chargerDetails.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-details-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.chargerDetails)) {
+                                    const newValues = tableFilters.chargerDetails.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      chargerDetails: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Details:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-details-filter-${tableFilters.chargerDetails}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, chargerDetails: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Details:</span> {tableFilters.chargerDetails}
+                              </Tag>
+                            )}
+                          </>
+                        )}
+                        {tableFilters.chargerType && (
+                          <>
+                            {Array.isArray(tableFilters.chargerType) ? tableFilters.chargerType.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-type-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.chargerType)) {
+                                    const newValues = tableFilters.chargerType.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      chargerType: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Type:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-type-filter-${tableFilters.chargerType}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, chargerType: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Type:</span> {tableFilters.chargerType}
+                              </Tag>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -3097,14 +4020,35 @@ function AlertsPage() {
                         )}
                         {/* Table Column Filters */}
                         {tableFilters.charger && (
-                          <Tag
-                            key={`charger-filter-${tableFilters.charger}`}
-                            closable
-                            onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
-                            className="filter-tag"
-                          >
-                            <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
-                          </Tag>
+                          <>
+                            {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.charger)) {
+                                    const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      charger: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-filter-${tableFilters.charger}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
+                              </Tag>
+                            )}
+                          </>
                         )}
                         {tableFilters.alert && (
                           <Tag
@@ -3221,8 +4165,8 @@ function AlertsPage() {
                 </div>
               ),
             },
-          ]}
-        />
+            ]}
+          />
         </div>
 
 
@@ -3607,7 +4551,7 @@ function AlertsPage() {
           title={null}
           onCancel={closeDetailsModal}
           footer={null}
-          width={960}
+          width={1200}
           zIndex={1000}
           maskStyle={{ backgroundColor: (configModal.open || ocppLogsModal.open) ? 'rgba(0, 0, 0, 0.05)' : 'rgba(0, 0, 0, 0.45)' }}
           destroyOnClose={false}
@@ -3622,23 +4566,23 @@ function AlertsPage() {
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
-                  {detailsModal.alert.alert || 'Alert'}
-                </div>
-                      <span style={{ 
-                        background: '#E23151', 
-                        color: '#fff', 
-                        borderRadius: 4, 
-                        padding: '2px 8px', 
-                        fontWeight: 500, 
-                        fontSize: 11 
+                        {detailsModal.alert.alert || 'Alert'}
+                      </div>
+                      <span style={{
+                        background: '#E23151',
+                        color: '#fff',
+                        borderRadius: 4,
+                        padding: '2px 8px',
+                        fontWeight: 500,
+                        fontSize: 11
                       }}>
                         ID: {detailsModal.alert.alertId}
                       </span>
-                </div>
+                    </div>
 
-                </div>
+                  </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                {/* <Button
+                    {/* <Button
                   type="default"
                   icon={<SettingOutlined />}
                       size="small"
@@ -3658,7 +4602,7 @@ function AlertsPage() {
                       type="text"
                       size="small"
                       icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
-                      style={{ 
+                      style={{
                         height: 'auto',
                         padding: '4px',
                         minWidth: 'auto',
@@ -3666,8 +4610,8 @@ function AlertsPage() {
                       }}
                       onClick={closeDetailsModal}
                     />
-              </div>
-              </div>
+                  </div>
+                </div>
                 <div style={{ color: '#666', fontSize: 13, lineHeight: '1.4' }}>
                   {detailsModal.alert.description || ''}
                 </div>
@@ -3698,9 +4642,9 @@ function AlertsPage() {
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
                         {detailsModal.alert.priority || '—'}
-                        </span>
-                      </div>
-                        </div>
+                      </span>
+                    </div>
+                  </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Type</div>
                     <div style={{ color: '#262626' }}>{detailsModal.alert.type || '—'}</div>
@@ -3708,25 +4652,25 @@ function AlertsPage() {
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Received</div>
                     <div style={{ color: '#262626', fontSize: 11 }}>
-                      {detailsModal.alert.received ? new Date(detailsModal.alert.received).toLocaleString('en-GB', { 
-                                day: '2-digit',
-                        month: 'short', 
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                hour12: false
+                      {detailsModal.alert.received ? new Date(detailsModal.alert.received).toLocaleString('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false
                       }) : '—'}
-                            </div>
-                            </div>
+                    </div>
+                  </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Occurrences</div>
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
                         {generateAlertOccurrences().length}
-                              </span>
-                            </div>
-                          </div>
-                      </div>
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Compact Availability Chart */}
@@ -3738,7 +4682,7 @@ function AlertsPage() {
                     <span style={{ fontSize: 12, color: '#666' }}>{generateAlertOccurrences().length} alerts</span>
                   </div>
                 </div>
-                
+
                 {/* Compact Legend */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
                   {Object.entries(AVAILABILITY_COLORS).map(([label, color]) => (
@@ -3855,11 +4799,11 @@ function AlertsPage() {
                 <Button
                   type="primary"
                   size="small"
-                  style={{ 
-                    background: '#E23151', 
+                  style={{
+                    background: '#E23151',
                     borderColor: '#E23151',
                     color: '#ffffff',
-                    height: 32, 
+                    height: 32,
                     fontSize: '12px',
                     padding: '0 16px'
                   }}
@@ -3902,7 +4846,7 @@ function AlertsPage() {
                   type="text"
                   size="small"
                   icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
-                  style={{ 
+                  style={{
                     height: 'auto',
                     padding: '4px',
                     minWidth: 'auto',
@@ -3914,10 +4858,10 @@ function AlertsPage() {
             </div>
 
             {/* OCPP Log Display */}
-            <div style={{width: '100%', maxHeight: '50vh', overflow: 'auto' }}>
+            <div style={{ width: '100%', maxHeight: '50vh', overflow: 'auto' }}>
               {ocppLogsModal.logs.map((log, index) => {
                 const [, messageId, callAction, payload] = log
-                
+
                 return (
                   <div key={index} style={{ marginBottom: '16px' }}>
                     {/* Header Row - Message ID, Timestamp, Call Action */}
@@ -3992,7 +4936,7 @@ function AlertsPage() {
               })}
             </div>
 
-                        {/* Compact Action Buttons */}
+            {/* Compact Action Buttons */}
             <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <Button
                 size="small"
@@ -4004,8 +4948,8 @@ function AlertsPage() {
               <Button
                 type="primary"
                 size="small"
-                style={{ 
-                  height: 32, 
+                style={{
+                  height: 32,
                   fontSize: '12px',
                   background: '#E23151',
                   borderColor: '#E23151',

@@ -1,0 +1,459 @@
+.charging-sessions-page {
+  padding: 0;
+}
+
+.page-header {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.page-header .ant-btn {
+  color: white;
+}
+
+.page-header .ant-btn:hover {
+  color: white;
+}
+
+.page-header .ant-btn-primary {
+  color: white;
+}
+
+.page-header .ant-btn-primary:hover,
+.page-header .ant-btn-primary:focus {
+  color: white !important;
+}
+
+.page-header .ant-breadcrumb {
+  font-size: 14px;
+}
+
+.page-header .ant-breadcrumb-link {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Table Styles */
+.page-content {
+  padding: 0;
+}
+
+.sessions-table {
+  /* Removed card styling - table now appears directly in page content */
+}
+
+/* Table row height reduction for more compact display */
+.sessions-table .ant-table-thead > tr > th {
+  padding: 2px 8px !important;
+  height: 40px !important;
+  line-height: 24px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  background: #fafafa;
+  font-weight: 600;
+  color: #262626;
+  font-size: 13px !important;
+}
+
+.sessions-table .ant-table-tbody > tr > td {
+  padding: 2px 8px !important;
+  height: 36px !important;
+  line-height: 24px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+/* Remove gap between header and data rows */
+.sessions-table .ant-table-thead > tr:last-child > th {
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.sessions-table .ant-table-tbody > tr:first-child > td {
+  border-top: none !important;
+}
+
+/* Ensure no extra spacing in table container */
+.sessions-table .ant-table {
+  border-spacing: 0 !important;
+  border-collapse: collapse !important;
+}
+
+.sessions-table .ant-table-container {
+  border-spacing: 0 !important;
+}
+
+/* Remove any default margins/padding that might create gaps */
+.sessions-table .ant-table-thead {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.sessions-table .ant-table-tbody {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Ensure tags and other elements in table cells are properly sized */
+.sessions-table .ant-table .ant-tag {
+  font-size: 13px !important;
+  padding: 2px 8px !important;
+  line-height: 18px !important;
+  height: 22px !important;
+}
+
+/* Adjust button sizes in table cells */
+.sessions-table .ant-table .ant-btn {
+  height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+
+/* Ensure proper alignment in compact rows */
+.sessions-table .ant-table-cell {
+  vertical-align: middle !important;
+}
+
+/* First column padding */
+.sessions-table .ant-table-tbody > tr > td:first-child,
+.sessions-table .ant-table-thead > tr > th:first-child {
+  padding-left: 12px !important;
+}
+
+/* Last column padding */
+.sessions-table .ant-table-tbody > tr > td:last-child,
+.sessions-table .ant-table-thead > tr > th:last-child {
+  padding-right: 12px !important;
+}
+
+/* Remove empty rows and gaps */
+.sessions-table .ant-table-tbody > tr:empty,
+.sessions-table .ant-table-tbody > tr:has(td:empty:only-child) {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Remove any default spacing that might create empty rows */
+.sessions-table .ant-table-tbody > tr {
+  height: auto !important;
+}
+
+.sessions-table .ant-table-tbody > tr:not(:has(td)) {
+  display: none !important;
+}
+
+/* Ensure no gaps between rows */
+.sessions-table .ant-table-tbody > tr + tr {
+  margin-top: 0 !important;
+}
+
+/* Hide completely empty table cells */
+.sessions-table .ant-table-tbody > tr > td:empty,
+.sessions-table .ant-table-tbody > tr > td:blank {
+  display: none !important;
+  width: 0 !important;
+  padding: 0 !important;
+}
+
+/* Remove any selection column that might be empty */
+.sessions-table .ant-table-selection-column {
+  display: none !important;
+  width: 0 !important;
+}
+
+/* Remove any expandable row that might be empty */
+.sessions-table .ant-table-row-expand-icon-cell {
+  display: none !important;
+  width: 0 !important;
+}
+
+/* Ensure no extra spacing from Ant Design's default table structure */
+.sessions-table .ant-table-tbody > tr > td:first-child:empty,
+.sessions-table .ant-table-tbody > tr > td:last-child:empty {
+  display: none !important;
+  width: 0 !important;
+  padding: 0 !important;
+}
+
+/* Hide Ant Design's measurement row */
+.sessions-table .ant-table-measure-row,
+.sessions-table .ant-table-tbody > tr.ant-table-measure-row {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  visibility: hidden !important;
+}
+
+.sessions-table .ant-table-measure-row > td,
+.sessions-table .ant-table-tbody > tr.ant-table-measure-row > td {
+  display: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  visibility: hidden !important;
+}
+
+.sessions-table .ant-table-tbody > tr:hover > td {
+  background: #f5f5f5;
+}
+
+/* Table Cell Content */
+.session-id {
+  font-weight: 400;
+  color: #262626;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.transaction-id {
+  font-weight: 400;
+  color: #262626;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.id-tag {
+  font-weight: 400;
+  color: #262626;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.station-name {
+  font-weight: 400;
+  color: #262626;
+  margin-bottom: 2px;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.cpid {
+  font-size: 12px;
+  color: #8c8c8c;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 400;
+}
+
+.serial-number {
+  font-weight: 400;
+  color: #262626;
+  font-family: 'IBM Plex Sans', sans-serif;
+  margin-bottom: 2px;
+}
+
+.make-model {
+  font-size: 12px;
+  color: #8c8c8c;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 400;
+}
+
+.charger-type {
+  font-weight: 400;
+  color: #262626;
+  margin-bottom: 2px;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.capacity {
+  font-size: 12px;
+  color: #8c8c8c;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 400;
+}
+
+.soc-range {
+  font-weight: 400;
+  color: #262626;
+  margin-bottom: 2px;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.soc-gain {
+  font-size: 12px;
+  color: #52c41a;
+  font-weight: 400;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.vehicle-make {
+  font-weight: 400;
+  color: #262626;
+  margin-bottom: 2px;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.vehicle-model {
+  font-size: 12px;
+  color: #8c8c8c;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 400;
+}
+
+.no-errors {
+  color: #52c41a;
+  font-size: 12px;
+}
+
+/* Status Tags */
+.ant-tag {
+  border-radius: 4px;
+  font-weight: 500;
+  padding: 2px 8px;
+}
+
+.ant-tag-processing {
+  background: #e6f7ff;
+  border-color: #91d5ff;
+  color: #1890ff;
+}
+
+.ant-tag-success {
+  background: #f6ffed;
+  border-color: #b7eb8f;
+  color: #52c41a;
+}
+
+.ant-tag-warning {
+  background: #fffbe6;
+  border-color: #ffe58f;
+  color: #faad14;
+}
+
+.ant-tag-error {
+  background: #fff2f0;
+  border-color: #ffccc7;
+  color: #ff4d4f;
+}
+
+/* Pagination */
+.sessions-table .ant-pagination {
+  margin-top: 16px;
+  text-align: right;
+}
+
+.sessions-table .ant-pagination-item-active {
+  border-color: #1890ff;
+}
+
+.sessions-table .ant-pagination-item-active a {
+  color: #1890ff;
+}
+
+/* Pagination styling - use red primary color for all states */
+.sessions-table .ant-pagination .ant-pagination-item {
+  border-color: #d9d9d9;
+}
+
+.sessions-table .ant-pagination .ant-pagination-item:hover {
+  border-color: #ff4d4f !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-item:focus {
+  border-color: #ff4d4f !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-item:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-item-active {
+  border-color: #ff4d4f !important;
+  background: #ff4d4f !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-item-active a {
+  color: #fff !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-item-active:hover {
+  border-color: #ff7875 !important;
+  background: #ff7875 !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-prev,
+.sessions-table .ant-pagination .ant-pagination-next {
+  border-color: #d9d9d9;
+}
+
+.sessions-table .ant-pagination .ant-pagination-prev:hover,
+.sessions-table .ant-pagination .ant-pagination-next:hover {
+  border-color: #ff4d4f !important;
+  color: #ff4d4f !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-prev:focus,
+.sessions-table .ant-pagination .ant-pagination-next:focus {
+  border-color: #ff4d4f !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-prev:focus-visible,
+.sessions-table .ant-pagination .ant-pagination-next:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-jump-prev,
+.sessions-table .ant-pagination .ant-pagination-jump-next {
+  border-color: #d9d9d9;
+}
+
+.sessions-table .ant-pagination .ant-pagination-jump-prev:hover,
+.sessions-table .ant-pagination .ant-pagination-jump-next:hover {
+  border-color: #ff4d4f !important;
+  color: #ff4d4f !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-jump-prev:focus,
+.sessions-table .ant-pagination .ant-pagination-jump-next:focus {
+  border-color: #ff4d4f !important;
+}
+
+.sessions-table .ant-pagination .ant-pagination-jump-prev:focus-visible,
+.sessions-table .ant-pagination .ant-pagination-jump-next:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .sessions-table .ant-table-thead > tr > th {
+    padding: 6px 8px !important;
+    height: 36px !important;
+    font-size: 12px !important;
+  }
+  
+  .sessions-table .ant-table-tbody > tr > td {
+    padding: 4px 8px !important;
+    height: 32px !important;
+    font-size: 12px !important;
+  }
+}
