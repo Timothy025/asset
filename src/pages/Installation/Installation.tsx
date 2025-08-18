@@ -2,10 +2,10 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
 import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Popover, Space, Typography, Badge, Progress } from 'antd';
-import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined, MenuOutlined } from '@ant-design/icons';
+import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined, MenuOutlined, SettingOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faCheckDouble, faHourglassStart, faChevronRight, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faCheckDouble, faHourglassStart, faChevronRight, faChevronLeft, faClipboard, faListCheck } from '@fortawesome/free-solid-svg-icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -938,7 +938,7 @@ const Installation: React.FC = () => {
                             value={searchValue}
                             onChange={(e) => handleSearch(e.target.value)}
                             style={{
-                                width: 500
+                                width: 300
                             }}
                             size="middle"
                             allowClear
@@ -981,7 +981,7 @@ const Installation: React.FC = () => {
                         </Badge>
                         <Button
                             size="large"
-                            icon={<PlusOutlined />}
+                            icon={<FontAwesomeIcon icon={faListCheck} style={{ fontSize: '14px' }} />}
                             style={{
                                 borderColor: '#E23151',
                                 color: '#E23151',
@@ -992,11 +992,9 @@ const Installation: React.FC = () => {
                                 fontSize: 14
                             }}
                             onClick={() => {
-                                setCreateProjectModalVisible(true);
+                                console.log('Create Program clicked')
                             }}
-                        >
-                            Create Project
-                        </Button>
+                        />
                         <Button 
                             type="primary" 
                             size="large" 
@@ -1009,10 +1007,10 @@ const Installation: React.FC = () => {
                                 height: 40
                             }}
                             onClick={() => {
-                                console.log('Create Program clicked')
+                                setCreateProjectModalVisible(true);
                             }}
                         >
-                            Create Program
+                            Create Project
                         </Button>
                     </div>
                 </div>
@@ -1312,41 +1310,22 @@ const Installation: React.FC = () => {
                             {/* Table Header with Toggle Button */}
                             <div style={{ 
                                 display: 'flex', 
-                                justifyContent: 'space-between', 
+                                justifyContent: 'flex-end', 
                                 alignItems: 'center',
-                                marginBottom: '12px',
-                                padding: '0 8px'
+                                marginBottom: '8px',
+                                marginTop: '-16px',
+                                padding: '0px'
                             }}>
-                                <h3 style={{ 
-                                    margin: 0, 
-                                    fontSize: '16px', 
-                                    fontWeight: '600',
-                                    color: '#333'
-                                }}>
-                                    Projects
-                                </h3>
-                                <Button
-                                    type="primary"
-                                    icon={<FontAwesomeIcon icon={drawerVisible ? faChevronRight : faChevronLeft} style={{ fontSize: '12px' }} />}
-                                    size="small"
-                                    style={{
-                                        borderRadius: '6px',
-                                        height: '32px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        backgroundColor: '#E23151',
-                                        borderColor: '#E23151',
-                                        boxShadow: '0 2px 8px rgba(226, 49, 81, 0.3)',
-                                        color: '#ffffff',
-                                        border: '2px solid #ffffff',
-                                        padding: '0 12px'
-                                    }}
-                                    onClick={() => setDrawerVisible(!drawerVisible)}
-                                    title={drawerVisible ? "Hide Timeline Gantt View" : "Show Timeline Gantt View"}
-                                >
-                                    {drawerVisible ? "Hide Timeline" : "Show Timeline"}
-                                </Button>
+                                <Space size="small">
+                                    <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                                        Timeline
+                                    </Typography.Text>
+                                    <Switch 
+                                        checked={drawerVisible} 
+                                        onChange={setDrawerVisible}
+                                        size="small"
+                                    />
+                                </Space>
                             </div>
                             
                             <div style={{ display: 'flex', gap: '16px' }}>

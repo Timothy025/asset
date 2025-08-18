@@ -59,19 +59,49 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                 id: 'item1',
                 label: 'Site Survey Completed',
                 type: 'string' as const,
-                required: true
+                required: true,
+                value: 'Completed',
+                completed: true
             },
             {
                 id: 'item2',
                 label: 'Permit Application Submitted',
                 type: 'string' as const,
-                required: true
+                required: true,
+                value: 'Submitted',
+                completed: true
             },
             {
                 id: 'item3',
                 label: 'Equipment Installation',
                 type: 'string' as const,
-                required: true
+                required: true,
+                value: 'Installed',
+                completed: true
+            },
+            {
+                id: 'item4',
+                label: 'Electrical Inspection Passed',
+                type: 'string' as const,
+                required: true,
+                value: 'Passed',
+                completed: true
+            },
+            {
+                id: 'item5',
+                label: 'Safety Certification Obtained',
+                type: 'string' as const,
+                required: true,
+                value: 'Certified',
+                completed: true
+            },
+            {
+                id: 'item6',
+                label: 'Network Connectivity Tested',
+                type: 'string' as const,
+                required: true,
+                value: 'Connected',
+                completed: true
             }
         ]
     };
@@ -413,6 +443,8 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                 console.log('Worklist saved:', worklist);
                 setWorklistModalVisible(false);
             }}
+            readOnly={true}
+            hideSaveButton={true}
         />
         </>
     );

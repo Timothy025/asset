@@ -46,6 +46,7 @@ interface WorklistModalProps {
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
   reducedMargins?: boolean;
   hideSaveButton?: boolean;
+  readOnly?: boolean;
 }
 
 const WorklistModal: React.FC<WorklistModalProps> = ({
@@ -56,7 +57,8 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
   onSave,
   onTaskUpdate,
   reducedMargins = false,
-  hideSaveButton = false
+  hideSaveButton = false,
+  readOnly = false
 }) => {
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
   React.useEffect(() => {
@@ -306,9 +308,12 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         <Checkbox
           checked={isCompleted}
           onChange={(e) => {
-            const newValue = e.target.checked ? (value || 'Completed') : '';
-            form.setFieldsValue({ [item.id]: newValue });
+            if (!readOnly) {
+              const newValue = e.target.checked ? (value || 'Completed') : '';
+              form.setFieldsValue({ [item.id]: newValue });
+            }
           }}
+          disabled={readOnly}
           style={{ 
             marginRight: '8px', 
             marginTop: '1px',
