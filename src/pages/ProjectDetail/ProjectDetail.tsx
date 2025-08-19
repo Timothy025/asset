@@ -532,9 +532,9 @@ const ProjectDetail: React.FC = () => {
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
-              <Button 
-                type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+              <Button
+                type="text"
+                icon={<HomeOutlined style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -584,18 +584,18 @@ const ProjectDetail: React.FC = () => {
                     </Tag>
                   </Tooltip>
                 )}
-                
+
                 {/* Overall Project Completion Bar */}
-                <div style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
                   gap: '8px',
                   marginLeft: '12px'
                 }}>
-                  <div style={{ 
-                    width: '120px', 
-                    height: '8px', 
-                    backgroundColor: '#f0f0f0', 
+                  <div style={{
+                    width: '120px',
+                    height: '8px',
+                    backgroundColor: '#f0f0f0',
                     borderRadius: '4px',
                     overflow: 'hidden'
                   }}>
@@ -607,8 +607,8 @@ const ProjectDetail: React.FC = () => {
                       transition: 'width 0.3s ease'
                     }} />
                   </div>
-                  <Text style={{ 
-                    fontSize: '12px', 
+                  <Text style={{
+                    fontSize: '12px',
                     color: '#666666',
                     fontWeight: '500'
                   }}>
@@ -1542,8 +1542,7 @@ const ProjectDetail: React.FC = () => {
                         backgroundColor: 'rgba(0, 0, 0, 0.3)',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        position: 'relative'
+                        justifyContent: 'center'
                       }}>
                         <Button
                           size="small"
@@ -1586,27 +1585,25 @@ const ProjectDetail: React.FC = () => {
                           }}
                         />
                       </div>
-                    )}
 
-                        {/* Type badge */}
-                        <div style={{
-                          position: 'absolute',
-                          top: '4px',
-                          right: '4px',
-                          backgroundColor: attachment.type === 'image' ? '#52c41a20' :
-                            attachment.type === 'video' ? '#1890ff20' : '#faad1420',
-                          borderRadius: '3px',
-                          padding: '1px 4px'
+                      {/* Type badge */}
+                      <div style={{
+                        position: 'absolute',
+                        top: '4px',
+                        right: '4px',
+                        backgroundColor: attachment.type === 'image' ? '#52c41a20' :
+                          attachment.type === 'video' ? '#1890ff20' : '#faad1420',
+                        borderRadius: '3px',
+                        padding: '1px 4px'
+                      }}>
+                        <Text style={{
+                          fontSize: '8px',
+                          color: attachment.type === 'image' ? '#52c41a' :
+                            attachment.type === 'video' ? '#1890ff' : '#faad14',
+                          fontWeight: '500'
                         }}>
-                          <Text style={{
-                            fontSize: '8px',
-                            color: attachment.type === 'image' ? '#52c41a' :
-                              attachment.type === 'video' ? '#1890ff' : '#faad14',
-                            fontWeight: '500'
-                          }}>
-                            {attachment.type.toUpperCase()}
-                          </Text>
-                        </div>
+                          {attachment.type.toUpperCase()}
+                        </Text>
                       </div>
 
                       {/* Content */}
@@ -2214,8 +2211,6 @@ const ProjectDetail: React.FC = () => {
           />
         </div>
       </Modal>
-
-
     </div>
   );
 };

@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { 
-  Table, 
-  Button, 
-  Input, 
-  Select, 
-  Space, 
+import {
+  Table,
+  Button,
+  Input,
+  Select,
+  Space,
   Tooltip,
-  message
+  message,
+  Tag
 } from 'antd';
-import { 
-  PlusOutlined, 
+import {
+  PlusOutlined,
   SearchOutlined,
   DeleteOutlined,
   SaveOutlined,
@@ -40,9 +41,9 @@ interface ChargerDetailsTableProps {
   onDataChange?: (data: ChargerData[]) => void;
 }
 
-const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({ 
-  data, 
-  onDataChange 
+const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
+  data,
+  onDataChange
 }) => {
   const [searchText, setSearchText] = useState('');
   const [editingKey, setEditingKey] = useState<string>('');
@@ -104,7 +105,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       }
       return item;
     });
-    
+
     onDataChange?.(newData);
     setEditingKey('');
     setEditingData({});
@@ -263,10 +264,10 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
           );
         }
         return (
-          <Tag 
-            color={text === 'DC' ? 'blue' : 'green'} 
-            style={{ 
-              fontSize: '11px', 
+          <Tag
+            color={text === 'DC' ? 'blue' : 'green'}
+            style={{
+              fontSize: '11px',
               fontWeight: '500',
               borderRadius: '4px',
               border: 'none'
@@ -348,26 +349,26 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       render: (connectors: boolean, record: ChargerData) => {
         const connectorType = record.type === 'DC' ? 'css2' : 'type2';
         const connectorImage = `/connectors/${connectorType}.svg`;
-        
+
         return (
           <Tooltip title={`${record.type} Connector - ${connectorType.toUpperCase()}`}>
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
               justifyContent: 'center',
               padding: '4px',
               borderRadius: '6px',
               backgroundColor: connectors ? '#f6ffed' : '#fff2f0',
               border: `1px solid ${connectors ? '#b7eb8f' : '#ffccc7'}`
             }}>
-              <img 
+              <img
                 src={connectorImage}
                 alt={`${record.type} Connector`}
-                style={{ 
+                style={{
                   width: '24px',
                   height: '24px',
                   opacity: connectors ? 1 : 0.5
-                }} 
+                }}
               />
             </div>
           </Tooltip>
@@ -388,7 +389,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
                 icon={<CheckOutlined />}
                 onClick={() => handleSave(record.key)}
                 size="small"
-                style={{ 
+                style={{
                   backgroundColor: '#52c41a',
                   borderColor: '#52c41a',
                   borderRadius: '6px',
@@ -402,7 +403,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
                 icon={<CloseOutlined />}
                 onClick={handleCancel}
                 size="small"
-                style={{ 
+                style={{
                   borderRadius: '6px',
                   fontSize: '11px',
                   height: '28px',
@@ -417,7 +418,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
             type="link"
             onClick={() => handleUnassign(record.key)}
             size="small"
-            style={{ 
+            style={{
               color: '#E23151',
               fontSize: '12px',
               padding: '0',
@@ -443,9 +444,9 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   return (
     <div style={{ width: '100%' }}>
       {/* Controls */}
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'flex-end', 
+      <div style={{
+        display: 'flex',
+        justifyContent: 'flex-end',
         alignItems: 'center',
         gap: '12px',
         marginBottom: '12px',
@@ -483,7 +484,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
           marginRight: '-48px',
           width: 'calc(100% + 60px)'
         }}
-        rowClassName={(record) => 
+        rowClassName={(record) =>
           record.isNew ? 'new-charger-row' : 'existing-charger-row'
         }
         className="charger-details-table"
