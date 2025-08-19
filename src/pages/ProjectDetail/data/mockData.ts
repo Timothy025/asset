@@ -1,6 +1,6 @@
 import { ProjectDetailData, Task } from '../ProjectDetail';
 
-export interface WorklistItem {
+export interface ChecklistItem {
   id: string;
   type: 'string' | 'number' | 'image' | 'video' | 'document' | 'date' | 'select' | 'textarea';
   label: string;
@@ -12,10 +12,13 @@ export interface WorklistItem {
   assignee?: string;
 }
 
-export interface Worklist {
+export interface Checklist {
   taskId: string;
-  items: WorklistItem[];
+  items: ChecklistItem[];
 }
+
+// Alias for backward compatibility
+export type Worklist = Checklist;
 
 export const mockProjectData: ProjectDetailData = {
   id: 'proj-001',
@@ -479,7 +482,7 @@ export const mockTasksData: Task[] = [
 ];
 
 // Mock worklist data for each task
-export const mockWorklists: Worklist[] = [
+export const mockChecklists: Checklist[] = [
   {
     taskId: 'task-001',
     items: [
@@ -732,4 +735,7 @@ export const mockWorklists: Worklist[] = [
       }
     ]
   }
-]; 
+];
+
+// Alias for backward compatibility
+export const mockWorklists = mockChecklists; 

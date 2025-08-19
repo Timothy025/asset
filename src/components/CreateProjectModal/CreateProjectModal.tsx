@@ -144,7 +144,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         form={form}
         layout="vertical"
         initialValues={{
-          stationType: 'Company Owned',
           station: 'McDonald\'s Wein',
           projectPriority: 'Highest',
           teamLead: 'Tim'
@@ -160,19 +159,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             marginBottom: '8px'
           }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-            <Form.Item
-              label={<span>Station Type <span style={{ color: '#ff4d4f' }}>*</span></span>}
-              name="stationType"
-              rules={[{ required: true, message: 'Please select station type' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Select placeholder="Select station type">
-                <Option value="Company Owned">Company Owned</Option>
-                <Option value="Franchise Owned">Franchise Owned</Option>
-                <Option value="Partnership">Partnership</Option>
-              </Select>
-            </Form.Item>
-
             <Form.Item
               label={<span>Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
               name="station"

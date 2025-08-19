@@ -4,7 +4,7 @@ import { CheckOutlined, CloseOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faImage, faCheck, faTimes, faFilter, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
 import AttachmentModal from '../AttachmentModal';
-import WorklistModal from '../WorklistModal';
+import ChecklistModal from '../ChecklistModal';
 
 interface ApprovalModalProps {
     visible: boolean;
@@ -45,12 +45,12 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
     }>>([]);
     const [selectedTaskName, setSelectedTaskName] = useState('');
     const [filteredData, setFilteredData] = useState<ApprovalItem[]>([]);
-    const [worklistModalVisible, setWorklistModalVisible] = useState(false);
+    const [checklistModalVisible, setChecklistModalVisible] = useState(false);
     const [selectedChecklist, setSelectedChecklist] = useState<string>('');
 
-    // Mock worklist data for the approval modal context
-    const mockWorklist = {
-        id: 'approval-worklist',
+    // Mock checklist data for the approval modal context
+    const mockChecklist = {
+        id: 'approval-checklist',
         taskId: 'approval-task',
         title: 'Approval Checklist',
         description: 'Checklist for approval process',
@@ -230,7 +230,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
     const handleChecklistClick = (checklistName: string) => {
         console.log('Checklist clicked:', checklistName);
         setSelectedChecklist(checklistName);
-        setWorklistModalVisible(true);
+        setChecklistModalVisible(true);
     };
 
     const columns = [
@@ -449,15 +449,15 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             taskName={selectedTaskName}
         />
 
-        {/* Worklist Modal */}
-        <WorklistModal
-            visible={worklistModalVisible}
-            onClose={() => setWorklistModalVisible(false)}
+        {/* Checklist Modal */}
+        <ChecklistModal
+            visible={checklistModalVisible}
+            onClose={() => setChecklistModalVisible(false)}
             task={mockTask}
-            worklist={mockWorklist}
-            onSave={(worklist) => {
-                console.log('Worklist saved:', worklist);
-                setWorklistModalVisible(false);
+            checklist={mockChecklist}
+            onSave={(checklist: any) => {
+                console.log('Checklist saved:', checklist);
+                setChecklistModalVisible(false);
             }}
             readOnly={true}
             hideSaveButton={true}

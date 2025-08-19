@@ -1630,6 +1630,60 @@ const ProjectDetail: React.FC = () => {
                     </div>
                   </div>
                 ))}
+                
+                {/* Add Attachment Button */}
+                <div 
+                  style={{
+                    border: '2px dashed #d9d9d9',
+                    borderRadius: '8px',
+                    backgroundColor: '#fafafa',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    height: '140px'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.border = '2px dashed #E23151';
+                    e.currentTarget.style.backgroundColor = '#fff2f0';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.border = '2px dashed #d9d9d9';
+                    e.currentTarget.style.backgroundColor = '#fafafa';
+                  }}
+                  onClick={() => document.getElementById('attachment-input')?.click()}
+                >
+                  <input
+                    type="file"
+                    multiple
+                    style={{ display: 'none' }}
+                    id="attachment-input"
+                    onChange={(e) => {
+                      const files = e.target.files;
+                      if (files && files.length > 0) {
+                        // Handle file upload logic here
+                        message.success(`${files.length} file(s) selected for upload`);
+                        // You can add your file upload logic here
+                        console.log('Selected files:', files);
+                      }
+                      // Reset the input
+                      e.target.value = '';
+                    }}
+                  />
+                  <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: '24px', color: '#E23151', marginBottom: '4px' }}>
+                      📎
+                    </div>
+                    <Text style={{ 
+                      fontSize: '10px', 
+                      color: '#666',
+                      display: 'block'
+                    }}>
+                      Add File
+                    </Text>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
