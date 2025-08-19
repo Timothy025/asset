@@ -3,7 +3,7 @@ import { Row, Col, Card, Checkbox, Tag, Space, Typography, Avatar, Tooltip, Butt
 import { UserOutlined, CalendarOutlined, CheckCircleOutlined, CameraOutlined, PaperClipOutlined, CheckCircleTwoTone, CloseCircleTwoTone, PlusOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { colors, spacing } from '../../../styles/theme';
-import WorklistModal from '../../../components/WorklistModal';
+import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
 import { mockWorklists, Worklist } from '../data/mockData';
 
@@ -117,7 +117,7 @@ const BoardView: React.FC<BoardViewProps> = ({
   };
 
   const handleCardClick = (task: Task) => {
-    const worklist = mockWorklists.find(wl => wl.taskId === task.id);
+    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === task.id);
     setSelectedTask(task);
     setSelectedWorklist(worklist || null);
     setIsWorklistModalVisible(true);
@@ -254,10 +254,10 @@ const BoardView: React.FC<BoardViewProps> = ({
 
   // Check if task has attachments in worklist
   const hasAttachments = (taskId: string): boolean => {
-    const worklist = mockWorklists.find(wl => wl.taskId === taskId);
+    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === taskId);
     if (!worklist) return false;
     
-    return worklist.items.some(item => 
+    return worklist.items.some((item: any) => 
       item.type === 'image' || item.type === 'video' || item.type === 'document'
     );
   };
@@ -775,11 +775,11 @@ const BoardView: React.FC<BoardViewProps> = ({
         })}
       </div>
 
-      <WorklistModal
+      <ChecklistModal
         visible={isWorklistModalVisible}
         onClose={() => setIsWorklistModalVisible(false)}
         task={selectedTask}
-        worklist={selectedWorklist}
+        checklist={selectedWorklist}
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}

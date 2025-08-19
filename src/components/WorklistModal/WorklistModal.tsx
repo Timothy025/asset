@@ -15,7 +15,8 @@ import {
   message,
   Checkbox,
   Avatar,
-  Card
+  Card,
+  Tabs
 } from 'antd';
 import {
   UploadOutlined,
@@ -26,35 +27,37 @@ import {
   PaperClipOutlined,
   SendOutlined,
   DownOutlined,
-  PlusOutlined
+  PlusOutlined,
+  CloseOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
-import { Worklist, WorklistItem } from '../../pages/ProjectDetail/data/mockData';
+import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
 const { Text, Title } = Typography;
 const { Option } = Select;
+const { TabPane } = Tabs;
 
-interface WorklistModalProps {
+interface ChecklistModalProps {
   visible: boolean;
   onClose: () => void;
   task: Task | null;
-  worklist: Worklist | null;
-  onSave: (worklist: Worklist) => void;
+  checklist: Checklist | null;
+  onSave: (checklist: Checklist) => void;
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
   reducedMargins?: boolean;
   hideSaveButton?: boolean;
   readOnly?: boolean;
 }
 
-const WorklistModal: React.FC<WorklistModalProps> = ({
+const ChecklistModal: React.FC<ChecklistModalProps> = ({
   visible,
   onClose,
   task,
-  worklist,
+  checklist,
   onSave,
   onTaskUpdate,
   reducedMargins = false,
@@ -89,11 +92,11 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
 
   const [form] = Form.useForm();
 
-  // Initialize form with worklist values when modal opens
+  // Initialize form with checklist values when modal opens
   React.useEffect(() => {
-    if (visible && worklist) {
+    if (visible && checklist) {
       const initialValues: Record<string, any> = {};
-      worklist.items.forEach(item => {
+      checklist.items.forEach(item => {
         if (item.value) {
           // Handle different data types properly
           if (item.type === 'date' && item.value) {
@@ -105,7 +108,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
       });
       form.setFieldsValue(initialValues);
     }
-  }, [visible, worklist, form]);
+  }, [visible, checklist, form]);
   const [loading, setLoading] = useState(false);
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
@@ -115,47 +118,70 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     type: 'string'
   });
   const [commentText, setCommentText] = useState('');
+  const [assignees, setAssignees] = useState<string[]>(task?.assignee ? [task.assignee] : []);
+  const [hoveredAssignee, setHoveredAssignee] = useState<string | null>(null);
+  const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
+  const [activeTab, setActiveTab] = useState('all');
 
-  // Mock comments data
-  const allComments = [
-    {
-      id: '1',
-      user: 'John Smith',
-      content: 'Site survey completed. All measurements are within specifications.',
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-      avatar: 'JS'
-    },
-    {
-      id: '2',
-      user: 'Sarah Johnson',
-      content: 'Equipment delivery confirmed for tomorrow morning. Will update once installed.',
-      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
-      avatar: 'SJ'
-    },
-    {
-      id: '3',
-      user: 'Mike Wilson',
-      content: 'Electrical connections tested and verified. Ready for final inspection.',
-      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
-      avatar: 'MW'
-    },
-    {
-      id: '4',
-      user: 'Lisa Chen',
-      content: 'Documentation uploaded to the system. All permits are in order.',
-      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(), // 8 hours ago
-      avatar: 'LC'
-    },
-    {
-      id: '5',
-      user: 'David Brown',
-      content: 'Initial site assessment looks promising. No major obstacles identified.',
-      timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(), // 12 hours ago
-      avatar: 'DB'
+  // Close dropdown when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('.assignee-dropdown-container')) {
+        setIsAssigneeDropdownVisible(false);
+      }
+    };
+
+    if (isAssigneeDropdownVisible) {
+      document.addEventListener('mousedown', handleClickOutside);
     }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isAssigneeDropdownVisible]);
+
+  // Available assignees list from mock data
+  const availableAssignees = [
+    'Sarah Johnson',
+    'Mike Chen', 
+    'Alex Rodriguez',
+    'Emily Davis',
+    'David Kim',
+    'Contractor Team A',
+    'Contractor Team B'
   ];
 
-  const mockComments = allComments;
+    // Mock checklist-specific activities and comments data
+  const checklistActivities = checklist ? checklist.items.map(item => ({
+    itemId: item.id,
+    itemLabel: item.label,
+    activities: [
+      {
+        id: `${item.id}-1`,
+        type: 'comment',
+        user: 'Mike Chen',
+        content: `Progress update on ${item.label}: Working on the requirements and specifications.`,
+        timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+        avatar: 'MC'
+      }
+    ]
+  })) : [];
+
+  const allChecklistActivities = checklistActivities.flatMap(item => item.activities);
+  const sortedActivities = allChecklistActivities.sort((a, b) => 
+    new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+  );
+
+  // Filter activities by type
+  const filterActivitiesByType = (type: string) => {
+    if (type === 'all') return sortedActivities;
+    if (type === 'comments') return sortedActivities.filter(activity => activity.type === 'comment');
+    if (type === 'activities') return sortedActivities.filter(activity => activity.type === 'activity');
+    return sortedActivities;
+  };
+
+  const currentActivities = filterActivitiesByType(activeTab);
 
   const quickActions = [
     { emoji: '🎉', text: 'Looks good!' },
@@ -198,16 +224,16 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
       setLoading(true);
       const values = await form.validateFields();
       
-      if (worklist) {
-        const updatedWorklist: Worklist = {
-          ...worklist,
-          items: worklist.items.map(item => ({
+      if (checklist) {
+        const updatedChecklist: Checklist = {
+          ...checklist,
+          items: checklist.items.map(item => ({
             ...item,
             value: values[item.id] || item.value
           }))
         };
-        onSave(updatedWorklist);
-        message.success('Worklist saved successfully!');
+        onSave(updatedChecklist);
+        message.success('Checklist saved successfully!');
         onClose();
       }
     } catch (error) {
@@ -228,10 +254,10 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
 
   // Check if all required fields are completed
   const isAllRequiredCompleted = () => {
-    if (!worklist) return false;
+    if (!checklist) return false;
     
     const formValues = form.getFieldsValue();
-    const requiredItems = worklist.items.filter(item => item.required);
+    const requiredItems = checklist.items.filter(item => item.required);
     
     return requiredItems.every(item => {
       const value = formValues[item.id] || item.value;
@@ -252,8 +278,8 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     try {
       const values = await addItemForm.validateFields();
       
-      if (worklist) {
-        const newWorklistItem: WorklistItem = {
+      if (checklist) {
+        const newChecklistItem: ChecklistItem = {
           id: `item-${Date.now()}`,
           type: values.type,
           label: values.label,
@@ -262,12 +288,12 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
           options: values.type === 'select' ? values.options?.split(',').map((opt: string) => opt.trim()) : undefined
         };
 
-        const updatedWorklist: Worklist = {
-          ...worklist,
-          items: [...worklist.items, newWorklistItem]
+        const updatedChecklist: Checklist = {
+          ...checklist,
+          items: [...checklist.items, newChecklistItem]
         };
 
-        onSave(updatedWorklist);
+        onSave(updatedChecklist);
         message.success('New item added successfully!');
         setIsAddItemModalVisible(false);
         addItemForm.resetFields();
@@ -282,7 +308,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     addItemForm.resetFields();
   };
 
-  const renderChecklistItem = (item: WorklistItem) => {
+  const renderChecklistItem = (item: ChecklistItem) => {
     const { type, label, value, required, options, placeholder, description } = item;
     const isCompleted = Boolean(value && value !== '');
 
@@ -452,14 +478,14 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     );
   };
 
-  if (!task || !worklist) return null;
+  if (!task || !checklist) return null;
 
   return (
     <>
       <Modal
         title={
           <div>
-            <Title level={5} style={{ margin: 0 }}>Worklist: {task.title}</Title>
+            <Title level={5} style={{ margin: 0 }}>Checklist: {task.title}</Title>
           </div>
         }
         open={visible}
@@ -469,7 +495,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         style={{ top: 0 }}
         bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
         footer={[
-          <Button key="cancel" onClick={onClose} style={{ marginTop: '16px' }}>
+          <Button key="cancel" onClick={onClose} style={{ margin: '4px 0' }}>
             Cancel
           </Button>,
           onTaskUpdate && (
@@ -478,7 +504,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
               type="primary" 
               disabled={!isAllRequiredCompleted()}
               onClick={handleMoveToReview}
-              style={{ color: '#666666' }}
+              style={{ color: '#666666', margin: '4px 0' }}
             >
               Move to Review
             </Button>
@@ -489,38 +515,219 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         {/* Main Content */}
         <div style={{ 
           display: 'flex', 
-          padding: reducedMargins ? '20px 8px' : '20px', 
+          padding: reducedMargins ? '12px 8px' : '12px', 
           gap: '20px' 
         }}>
-          {/* Left Panel - Worklist */}
+          {/* Left Panel - Checklist */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             {/* Task Info */}
             <div style={{ marginBottom: '16px', flexShrink: 0 }}>
               <Space size="middle" wrap>
-                <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <Text strong>Assignee: </Text>
-                  <Text>{task.assignee || 'Unassigned'}</Text>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    {assignees.length > 0 ? (
+                      <>
+                        {assignees.map((assignee, index) => (
+                                                     <div
+                             key={assignee}
+                             style={{
+                               display: 'flex',
+                               alignItems: 'center',
+                               padding: '4px 8px',
+                               borderRadius: '16px',
+                               backgroundColor: index === 0 ? '#1890ff' : '#f0f8ff',
+                               color: index === 0 ? '#ffffff' : '#1890ff',
+                               fontSize: '10px',
+                               fontWeight: '500',
+                               cursor: 'pointer',
+                               position: 'relative',
+                               transition: 'all 0.2s ease',
+                               border: '1px solid transparent'
+                             }}
+                            onMouseEnter={() => setHoveredAssignee(assignee)}
+                            onMouseLeave={() => setHoveredAssignee(null)}
+                          >
+                            <span>{assignee}</span>
+                            {hoveredAssignee === assignee && (
+                                                             <CloseOutlined
+                                 style={{
+                                   marginLeft: '4px',
+                                   fontSize: '8px',
+                                   color: index === 0 ? '#ffffff' : '#1890ff'
+                                 }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setAssignees(assignees.filter(a => a !== assignee));
+                                }}
+                              />
+                            )}
+                          </div>
+                        ))}
+                        <div style={{ position: 'relative' }} className="assignee-dropdown-container">
+                          <Button
+                            type="text"
+                            icon={<PlusOutlined />}
+                            size="small"
+                            style={{
+                              color: '#1890ff',
+                              padding: '3px 6px',
+                              height: '24px',
+                              fontSize: '10px',
+                              border: '1px dashed #1890ff',
+                              borderRadius: '12px',
+                              backgroundColor: 'transparent',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '3px'
+                            }}
+                            onClick={() => setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible)}
+                          >
+                            Add
+                          </Button>
+                          
+                          {isAssigneeDropdownVisible && (
+                            <div style={{
+                              position: 'absolute',
+                              top: '100%',
+                              left: 0,
+                              zIndex: 1000,
+                              backgroundColor: '#ffffff',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '6px',
+                              boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                              padding: '4px 0',
+                              marginTop: '4px',
+                              minWidth: '200px',
+                              maxHeight: '200px',
+                              overflowY: 'auto'
+                            }}>
+                              {availableAssignees
+                                .filter(assignee => !assignees.includes(assignee))
+                                .map(assignee => (
+                                  <div
+                                    key={assignee}
+                                    style={{
+                                      padding: '8px 12px',
+                                      cursor: 'pointer',
+                                      fontSize: '12px',
+                                      color: '#262626',
+                                      transition: 'background-color 0.2s ease'
+                                    }}
+                                    onMouseEnter={(e) => {
+                                      e.currentTarget.style.backgroundColor = '#f5f5f5';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                      e.currentTarget.style.backgroundColor = 'transparent';
+                                    }}
+                                    onClick={() => {
+                                      setAssignees([...assignees, assignee]);
+                                      setIsAssigneeDropdownVisible(false);
+                                    }}
+                                  >
+                                    {assignee}
+                                  </div>
+                                ))}
+                              {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
+                                <div style={{
+                                  padding: '8px 12px',
+                                  fontSize: '12px',
+                                  color: '#8c8c8c',
+                                  textAlign: 'center'
+                                }}>
+                                  All assignees added
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <Text type="secondary">Unassigned</Text>
+                        <div style={{ position: 'relative' }} className="assignee-dropdown-container">
+                          <Button
+                            type="text"
+                            icon={<PlusOutlined />}
+                            size="small"
+                            style={{
+                              color: '#1890ff',
+                              padding: '3px 6px',
+                              height: '24px',
+                              fontSize: '10px',
+                              border: '1px dashed #1890ff',
+                              borderRadius: '12px',
+                              backgroundColor: 'transparent',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '3px'
+                            }}
+                            onClick={() => setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible)}
+                          >
+                            Add
+                          </Button>
+                          
+                          {isAssigneeDropdownVisible && (
+                            <div style={{
+                              position: 'absolute',
+                              top: '100%',
+                              left: 0,
+                              zIndex: 1000,
+                              backgroundColor: '#ffffff',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '6px',
+                              boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                              padding: '4px 0',
+                              marginTop: '4px',
+                              minWidth: '200px',
+                              maxHeight: '200px',
+                              overflowY: 'auto'
+                            }}>
+                              {availableAssignees.map(assignee => (
+                                <div
+                                  key={assignee}
+                                  style={{
+                                    padding: '8px 12px',
+                                    cursor: 'pointer',
+                                    fontSize: '12px',
+                                    color: '#262626',
+                                    transition: 'background-color 0.2s ease'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = '#f5f5f5';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'transparent';
+                                  }}
+                                  onClick={() => {
+                                    setAssignees([assignee]);
+                                    setIsAssigneeDropdownVisible(false);
+                                  }}
+                                >
+                                  {assignee}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <Text strong>Due Date: </Text>
                   <Text>{new Date(task.dueDate).toLocaleDateString()}</Text>
                 </div>
-                <div>
-                  <Text strong>Priority: </Text>
-                  <Tag color={task.priority === 'urgent' ? 'red' : task.priority === 'high' ? 'orange' : 'blue'}>
-                    {task.priority.toUpperCase()}
-                  </Tag>
-                </div>
               </Space>
             </div>
 
-            {/* Worklist Section */}
+            {/* Checklist Section */}
             <div style={{ flexShrink: 0 }}>
               <div style={{ height: 'auto' }}>
-                {worklist.items.map(item => renderChecklistItem(item))}
+                {checklist.items.map(item => renderChecklistItem(item))}
               </div>
               
-              {/* Add Worklist Item Button */}
+              {/* Add Checklist Item Button */}
               <div style={{ marginTop: '12px' }}>
                 <Button
                   type="text"
@@ -542,7 +749,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                     justifyContent: 'center'
                   }}
                 >
-                  Add Worklist Item
+                  Add Checklist Item
                 </Button>
               </div>
             </div>
@@ -554,7 +761,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
               size="small" 
               title={
                 <Text strong style={{ fontSize: '14px', color: '#172b4d' }}>
-                  Comments ({mockComments.length})
+                  Activities & Comments ({sortedActivities.length})
                 </Text>
               }
               style={{ 
@@ -573,14 +780,72 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                 flex: 1
               }}
             >
-              {/* Comments List */}
+              {/* Tab Navigation */}
+              <div style={{ 
+                backgroundColor: '#ffffff',
+                borderBottom: '1px solid #e1e5e9',
+                padding: '0 12px'
+              }}>
+                <Tabs
+                  activeKey={activeTab}
+                  onChange={setActiveTab}
+                  size="small"
+                  style={{ margin: 0 }}
+                  tabBarStyle={{
+                    margin: 0,
+                    borderBottom: 'none'
+                  }}
+                  tabBarGutter={24}
+                >
+                  <TabPane
+                    tab={
+                      <span style={{
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        color: activeTab === 'all' ? '#172b4d' : '#6b778c'
+                      }}>
+                        All ({sortedActivities.length})
+                      </span>
+                    }
+                    key="all"
+                  />
+                  <TabPane
+                    tab={
+                      <span style={{
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        color: activeTab === 'comments' ? '#172b4d' : '#6b778c'
+                      }}>
+                        Comments ({filterActivitiesByType('comments').length})
+                      </span>
+                    }
+                    key="comments"
+                  />
+                  <TabPane
+                    tab={
+                      <span style={{
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        color: activeTab === 'activities' ? '#172b4d' : '#6b778c'
+                      }}>
+                        Activities ({filterActivitiesByType('activities').length})
+                      </span>
+                    }
+                    key="activities"
+                  />
+                </Tabs>
+              </div>
+              {/* Activities & Comments List */}
               <div style={{ 
                 padding: '8px 12px',
                 backgroundColor: '#f5f5f5',
                 flex: 1,
-                overflowY: 'auto'
+                minHeight: '200px',
+                maxHeight: '300px',
+                overflowY: 'auto',
+                marginBottom: '1px'
               }}>
-                {mockComments.length === 0 ? (
+                {currentActivities.length === 0 ? (
                   <div style={{ 
                     textAlign: 'center', 
                     padding: '16px 12px', 
@@ -599,9 +864,9 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    {mockComments.slice().reverse().map((comment) => (
+                    {currentActivities.map((activity: any) => (
                       <div
-                        key={comment.id}
+                        key={activity.id}
                         style={{
                           display: 'flex',
                           alignItems: 'flex-start',
@@ -615,14 +880,14 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                         <Avatar 
                           size={24}
                           style={{ 
-                            backgroundColor: '#27ae60',
+                            backgroundColor: activity.type === 'activity' ? '#1890ff' : '#27ae60',
                             color: '#ffffff',
                             flexShrink: 0,
                             fontWeight: 600,
                             fontSize: '10px'
                           }}
                         >
-                          {comment.avatar}
+                          {activity.avatar}
                         </Avatar>
                         
                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -631,13 +896,13 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                               fontSize: '12px', 
                               color: '#172b4d'
                             }}>
-                              {comment.user}
+                              {activity.user}
                             </Text>
                             <Text style={{ 
                               fontSize: '10px', 
                               color: '#97a0af'
                             }}>
-                              {formatTimestamp(comment.timestamp)}
+                              {formatTimestamp(activity.timestamp)}
                             </Text>
                           </div>
 
@@ -646,7 +911,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
                             color: '#172b4d',
                             lineHeight: '1.3'
                           }}>
-                            {comment.content}
+                            {activity.type === 'activity' ? `${activity.action} ${activity.content}` : activity.content}
                           </Text>
                         </div>
                       </div>
@@ -657,12 +922,14 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
 
               {/* Sticky Comment Input Section */}
               <div style={{ 
-                padding: '8px 12px',
+                padding: '6px 12px',
                 borderTop: '1px solid #e1e5e9',
                 backgroundColor: '#f5f5f5',
                 flexShrink: 0,
                 borderBottomLeftRadius: '8px',
-                borderBottomRightRadius: '8px'
+                borderBottomRightRadius: '8px',
+                marginTop: '1px',
+                marginBottom: '0px'
               }}>
                 <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-end' }}>
                   <Avatar 
@@ -755,7 +1022,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
 
       {/* Add New Item Modal */}
       <Modal
-        title="Add New Worklist Item"
+        title="Add New Checklist Item"
         open={isAddItemModalVisible}
         onCancel={handleCancelAddItem}
         footer={[
@@ -774,10 +1041,10 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         >
           <Form.Item
             name="label"
-            label="Worklist Item Title"
-            rules={[{ required: true, message: 'Please enter worklist item title' }]}
+            label="Checklist Item Title"
+            rules={[{ required: true, message: 'Please enter checklist item title' }]}
           >
-            <Input placeholder="Enter worklist item title" />
+                          <Input placeholder="Enter checklist item title" />
           </Form.Item>
 
           <Form.Item
@@ -840,4 +1107,4 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
   );
 };
 
-export default WorklistModal; 
+export default ChecklistModal; 

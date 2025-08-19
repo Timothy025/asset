@@ -25,7 +25,7 @@ import {
   PlusOutlined
 } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
-import { mockWorklists, Worklist } from '../data/mockData';
+import { mockChecklists, Checklist } from '../data/mockData';
 import dayjs from 'dayjs';
 
 const { Text, Title } = Typography;
@@ -55,9 +55,9 @@ const ListView: React.FC<ListViewProps> = ({
   hideColumns = []
 }) => {
 
-  const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
+  const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
+  const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [showAddChecklist, setShowAddChecklist] = useState(false);
   const [checklistItems, setChecklistItems] = useState<Array<{
     id: string;
@@ -72,14 +72,6 @@ const ListView: React.FC<ListViewProps> = ({
   });
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
-  const [newWorklistItem, setNewWorklistItem] = useState({
-    label: '',
-    type: 'string',
-    required: false,
-    placeholder: '',
-    description: '',
-    options: ''
-  });
   const [showAddTaskForm, setShowAddTaskForm] = useState<Record<ProjectStage, boolean>>({
     'executive-project': false,
     'permitting': false,
@@ -183,24 +175,21 @@ const ListView: React.FC<ListViewProps> = ({
     message.success('Checklist item deleted successfully!');
   };
 
-  const handleAddNewWorklistItem = () => {
+  const handleAddNewChecklistItem = () => {
     setIsAddItemModalVisible(true);
-    setNewWorklistItem({
-      label: '',
-      type: 'string',
-      required: false,
-      placeholder: '',
-      description: '',
-      options: ''
+    setNewChecklistItem({
+      assignee: '',
+      dataType: 'string',
+      taskName: ''
     });
   };
 
-  const handleSaveNewWorklistItem = async () => {
+  const handleSaveNewChecklistItem = async () => {
     try {
       const values = await addItemForm.validateFields();
       
       const newItem = {
-        id: `worklist-item-${Date.now()}`,
+        id: `checklist-item-${Date.now()}`,
         label: values.label,
         type: values.type,
         required: values.required,
@@ -210,8 +199,8 @@ const ListView: React.FC<ListViewProps> = ({
       };
 
       // For now, we'll just show a success message
-      // In a real app, you'd save this to your worklist data
-      message.success('New worklist item added successfully!');
+      // In a real app, you'd save this to your checklist data
+      message.success('New checklist item added successfully!');
       setIsAddItemModalVisible(false);
       addItemForm.resetFields();
     } catch (error) {
@@ -219,7 +208,7 @@ const ListView: React.FC<ListViewProps> = ({
     }
   };
 
-  const handleCancelAddWorklistItem = () => {
+  const handleCancelAddChecklistItem = () => {
     setIsAddItemModalVisible(false);
     addItemForm.resetFields();
   };
@@ -289,13 +278,13 @@ const ListView: React.FC<ListViewProps> = ({
 
   const allColumns = [
     {
-      title: 'Worklist Item',
+              title: 'Checklist Item',
       key: 'title',
       render: (task: Task) => (
         <div>
           {isDraft ? (
             <Input.TextArea
-              placeholder="Enter worklist item description"
+              placeholder="Enter checklist item description"
               value={task.description || ''}
               onChange={(e) => onTaskUpdate(task.id, { description: e.target.value })}
               style={{ 
@@ -391,12 +380,12 @@ const ListView: React.FC<ListViewProps> = ({
       key: 'dataType',
       width: 200,
       render: (task: Task) => {
-        const worklist = mockWorklists.find(wl => wl.taskId === task.id);
+        const checklist = mockChecklists.find((wl: Checklist) => wl.taskId === task.id);
         
         if (isDraft) {
           // For draft mode, show empty editable fields
-          if (!worklist || worklist.items.length === 0) {
-            // Show single dropdown for data type when no worklist items exist
+                  if (!checklist || checklist.items.length === 0) {
+          // Show single dropdown for data type when no checklist items exist
             return (
               <div style={{ padding: '4px' }}>
                 <Select
@@ -454,20 +443,20 @@ const ListView: React.FC<ListViewProps> = ({
           );
         } else {
           // Original non-draft mode logic
-          if (!worklist || worklist.items.length === 0) {
+          if (!checklist || checklist.items.length === 0) {
             return (
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                No worklist data
+                No checklist data
               </Text>
             );
           }
 
           // Show first 2-3 items with their values
-          const displayItems = worklist.items.slice(0, 3);
+          const displayItems = checklist.items.slice(0, 3);
           
           return (
             <div style={{ maxHeight: '80px', overflowY: 'auto' }}>
-              {displayItems.map((item, index) => {
+              {displayItems.map((item: any, index: number) => {
                 if (!item.value || item.value === '') {
                   return null;
                 }
@@ -522,9 +511,9 @@ const ListView: React.FC<ListViewProps> = ({
                   </div>
                 );
               })}
-              {worklist.items.length > 3 && (
+              {checklist.items.length > 3 && (
                 <Text type="secondary" style={{ fontSize: '10px' }}>
-                  +{worklist.items.length - 3} more items
+                  +{checklist.items.length - 3} more items
                 </Text>
               )}
             </div>
@@ -613,7 +602,7 @@ const ListView: React.FC<ListViewProps> = ({
                           type="text"
                           size="small"
                           icon={<PlusOutlined />}
-                          onClick={handleAddNewWorklistItem}
+                          onClick={handleAddNewChecklistItem}
                           style={{
                             color: '#E23151',
                             fontSize: '11px',
@@ -624,7 +613,7 @@ const ListView: React.FC<ListViewProps> = ({
                             gap: '4px'
                           }}
                         >
-                          Add Worklist
+                          Add Checklist
                         </Button>
                       </div>
                       <Text type="secondary">{completedTasks}/{totalTasks} completed</Text>
@@ -740,7 +729,7 @@ const ListView: React.FC<ListViewProps> = ({
                   onClick={() => handleAddTask(stage as ProjectStage)}
                 >
                   <Text type="secondary" style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                    + Add Worklist
+                    + Add Checklist
                   </Text>
                 </div>
               )}
@@ -767,16 +756,16 @@ const ListView: React.FC<ListViewProps> = ({
 
 
 
-      {/* Add New Worklist Item Modal */}
+      {/* Add New Checklist Item Modal */}
       <Modal
-        title="Add New Worklist Item"
+                  title="Add New Checklist Item"
         open={isAddItemModalVisible}
-        onCancel={handleCancelAddWorklistItem}
+                  onCancel={handleCancelAddChecklistItem}
         footer={[
-          <Button key="cancel" onClick={handleCancelAddWorklistItem}>
+                      <Button key="cancel" onClick={handleCancelAddChecklistItem}>
             Cancel
           </Button>,
-          <Button key="save" type="primary" onClick={handleSaveNewWorklistItem}>
+                      <Button key="save" type="primary" onClick={handleSaveNewChecklistItem}>
             Save Item
           </Button>
         ]}

@@ -23,7 +23,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal } from 'antd';
 import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone, PlusOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
-import WorklistModal from '../../../components/WorklistModal';
+import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
 import { mockWorklists, Worklist } from '../data/mockData';
 
@@ -139,10 +139,10 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
 
   // Check if task has attachments in worklist
   const hasAttachments = (taskId: string): boolean => {
-    const worklist = mockWorklists.find(wl => wl.taskId === taskId);
+    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === taskId);
     if (!worklist) return false;
     
-    return worklist.items.some(item => 
+    return worklist.items.some((item: any) => 
       item.type === 'image' || item.type === 'video' || item.type === 'document'
     );
   };
@@ -420,7 +420,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
 
-  const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
+  const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
@@ -553,10 +553,10 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   const handleCardClick = (task: Task) => {
-    const worklist = mockWorklists.find(wl => wl.taskId === task.id);
+    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === task.id);
     setSelectedTask(task);
     setSelectedWorklist(worklist || null);
-    setIsWorklistModalVisible(true);
+    setIsChecklistModalVisible(true);
   };
 
   const handleAddWorklistClick = (stage: ProjectStage) => {
@@ -1125,11 +1125,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         </DragOverlay>
       </DndContext>
 
-      <WorklistModal
-        visible={isWorklistModalVisible}
-        onClose={() => setIsWorklistModalVisible(false)}
+      <ChecklistModal
+        visible={isChecklistModalVisible}
+        onClose={() => setIsChecklistModalVisible(false)}
         task={selectedTask}
-        worklist={selectedWorklist}
+        checklist={selectedWorklist}
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}
