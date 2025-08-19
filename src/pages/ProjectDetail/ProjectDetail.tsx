@@ -150,6 +150,8 @@ const ProjectDetail: React.FC = () => {
   const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate'>('on-hold');
   const [archiveReason, setArchiveReason] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
+  const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
+  const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
   const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
@@ -445,7 +447,7 @@ const ProjectDetail: React.FC = () => {
         message.success('Project marked as completed!');
         break;
       case 'rebaseline':
-        message.success('Project rebaselined successfully!');
+        setIsRebaselineModalVisible(true);
         break;
       case 'archive':
         setIsArchiveModalVisible(true);
@@ -2202,6 +2204,165 @@ const ProjectDetail: React.FC = () => {
         </div>
       </Modal>
 
+      {/* Rebaseline Modal with List View */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <ReloadOutlined style={{ color: '#E23151' }} />
+              <span>Rebaseline Project - {project.name}</span>
+            </div>
+            <Button
+              type="text"
+              icon={<PlusOutlined />}
+              onClick={() => setIsAddChecklistModalVisible(true)}
+              style={{
+                color: '#E23151',
+                fontSize: '12px',
+                height: 'auto',
+                padding: '4px 8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                marginRight: '20px'
+              }}
+            >
+              Add Worklist
+            </Button>
+          </div>
+        }
+        open={isRebaselineModalVisible}
+        onCancel={() => setIsRebaselineModalVisible(false)}
+        footer={null}
+        width={1200}
+        centered={true}
+        destroyOnClose={true}
+        style={{ top: 20 }}
+        bodyStyle={{ 
+          maxHeight: '70vh', 
+          overflowY: 'auto',
+          padding: '16px 24px'
+        }}
+              >
+          
+          <ListView
+          tasks={filteredTasks}
+          stageLabels={stageLabels}
+          getStageColor={getStageColor}
+          getPriorityColor={getPriorityColor}
+          onTaskUpdate={handleTaskUpdate}
+          isDraft={true}
+        />
+        
+        <div style={{ 
+          display: 'flex', 
+          gap: '8px', 
+          justifyContent: 'flex-end',
+          paddingTop: '16px',
+          borderTop: '1px solid #f0f0f0',
+          marginTop: '16px'
+        }}>
+          <Button
+            onClick={() => setIsRebaselineModalVisible(false)}
+            style={{
+              backgroundColor: '#f5f5f5',
+              border: '1px solid #f0f0f0',
+              borderRadius: '6px',
+              color: '#666',
+              fontSize: '12px',
+              padding: '4px 12px',
+              height: '32px'
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={() => {
+              message.success('Project rebaselined successfully!');
+              setIsRebaselineModalVisible(false);
+            }}
+            style={{
+              backgroundColor: '#E23151',
+              borderColor: '#E23151',
+              borderRadius: '6px',
+              color: 'white',
+              fontSize: '12px',
+              padding: '4px 12px',
+              height: '32px'
+            }}
+          >
+            Apply Rebaseline
+          </Button>
+        </div>
+      </Modal>
+
+      {/* Add Checklist Modal */}
+      <Modal
+        title="Create New Worklist"
+        open={isAddChecklistModalVisible}
+        onCancel={() => setIsAddChecklistModalVisible(false)}
+        footer={null}
+        width={400}
+        centered={true}
+        destroyOnClose={true}
+      >
+        <div style={{ padding: '20px 0' }}>
+          <div style={{ marginBottom: '20px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '14px' }}>
+              Worklist Name
+            </Text>
+            <Input
+              placeholder="Enter the title"
+              style={{
+                fontSize: '14px',
+                borderRadius: '4px',
+                border: '1px solid #d9d9d9'
+              }}
+            />
+          </div>
+        </div>
+        
+        <div style={{ 
+          display: 'flex', 
+          gap: '8px', 
+          justifyContent: 'flex-end',
+          paddingTop: '16px',
+          borderTop: '1px solid #f0f0f0',
+          marginTop: '16px'
+        }}>
+          <Button
+            onClick={() => setIsAddChecklistModalVisible(false)}
+            style={{
+              backgroundColor: '#f5f5f5',
+              border: '1px solid #f0f0f0',
+              borderRadius: '6px',
+              color: '#666',
+              fontSize: '12px',
+              padding: '4px 12px',
+              height: '32px'
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={() => {
+              message.success('Checklist created successfully!');
+              setIsAddChecklistModalVisible(false);
+            }}
+            style={{
+              backgroundColor: '#E23151',
+              borderColor: '#E23151',
+              borderRadius: '6px',
+              color: 'white',
+              fontSize: '12px',
+              padding: '4px 12px',
+              height: '32px'
+            }}
+          >
+            Create
+          </Button>
+        </div>
+      </Modal>
 
     </div>
   );

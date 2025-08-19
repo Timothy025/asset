@@ -12,6 +12,7 @@ import { colors } from '../../styles/theme';
 import ProjectsList, { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import ProjectsTable from '../../components/ProjectsTable/ProjectsTable';
 import ProjectDetail from '../ProjectDetail/ProjectDetail';
+import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
 import './Installation.css';
 import { parseISO } from 'date-fns';
 import { subDays, addDays } from 'date-fns';
@@ -244,7 +245,11 @@ const Installation: React.FC = () => {
     };
 
     const handleProjectClick = (project: ProjectData) => {
-        navigate(`/installation/project/${project.key}?view=kanban&expandAll=true`);
+        if (project.lifecycleStatus === 'draft') {
+            navigate(`/installation/project/${project.key}?view=list`);
+        } else {
+            navigate(`/installation/project/${project.key}?view=kanban&expandAll=true`);
+        }
     };
 
     const [timelineMode, setTimelineMode] = useState<'day' | 'month'>('day');
@@ -839,6 +844,11 @@ const Installation: React.FC = () => {
 
     // If a project ID is present, show the project detail view
     if (projectId) {
+        // Find the project to determine if it's a draft
+        const project = projectsData.find(p => p.key === projectId);
+        if (project && project.lifecycleStatus === 'draft') {
+            return <DraftProjectDetail />;
+        }
         return <ProjectDetail />;
     }
 
