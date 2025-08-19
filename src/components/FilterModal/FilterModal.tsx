@@ -102,7 +102,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
     ...stages.map(stage => ({
       value: stage,
       label: stage === 'unassigned' ? 'Unassigned' :
-             stage === 'accepted' ? 'Accepted' :
+                             stage === 'accepted' ? 'Assigned' :
              stage === 'working' ? 'Working' :
              stage === 'under-review' ? 'Under Review' :
              stage === 'completed' ? 'Completed' :
@@ -133,7 +133,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
     ...statuses.map(status => ({
       value: status,
       label: status === 'unassigned' ? 'Unassigned' :
-             status === 'accepted' ? 'Accepted' :
+                             status === 'accepted' ? 'Assigned' :
              status === 'working' ? 'Working' :
              status === 'under-review' ? 'Under Review' :
              status === 'completed' ? 'Completed' :

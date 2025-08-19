@@ -36,7 +36,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const statusLabels: Record<string, string> = {
     'unassigned': 'Unassigned',
-    'accepted': 'Accepted',
+    'accepted': 'Assigned',
     'working': 'Working',
     'under-review': 'Under Review',
     'completed': 'Completed'
@@ -47,7 +47,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     'accepted': '#DAF1D5',
     'working': '#D0E4FF',
     'under-review': '#FAF1CE',
-    'completed': '#D0E4FF'
+    'completed': '#1890ff'
   };
 
   // Function to determine task status (same as Kanban)
@@ -146,13 +146,13 @@ const GanttView: React.FC<GanttViewProps> = ({
   const getRebaselinedColor = (taskId: string) => {
     const colors = [
       '#722ed1', // Purple
-      '#eb2f96', // Magenta
-      '#13c2c2', // Cyan
-      '#fa8c16', // Orange
-      '#f5222d', // Red
-      '#2f54eb', // Blue
-      '#faad14', // Gold
-      '#52c41a', // Green
+      '#9254de', // Light Purple
+      '#b37feb', // Lighter Purple
+      '#d3adf7', // Very Light Purple
+      '#531dab', // Dark Purple
+      '#7c3aed', // Medium Purple
+      '#a855f7', // Bright Purple
+      '#c084fc', // Pale Purple
     ];
     
     // Use task ID to consistently assign colors
@@ -220,7 +220,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           marginRight: 'auto'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#52c41a', borderRadius: 2 }} />
+            <div style={{ width: 16, height: 8, backgroundColor: '#096dd9', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px' }}>Stage Progress</Text>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -229,7 +229,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#DAF1D5', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Accepted</Text>
+            <Text style={{ fontSize: '12px' }}>Assigned</Text>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#D0E4FF', borderRadius: 2 }} />
@@ -240,15 +240,15 @@ const GanttView: React.FC<GanttViewProps> = ({
             <Text style={{ fontSize: '12px' }}>Under Review</Text>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#D0E4FF', borderRadius: 2 }} />
+            <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px' }}>Completed</Text>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#f0f0f0', borderRadius: 2 }} />
+            <div style={{ width: 16, height: 8, backgroundColor: '#bfbfbf', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px' }}>Baseline</Text>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#722ed1', borderRadius: 2 }} />
+            <div style={{ width: 16, height: 8, backgroundColor: '#9254de', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px' }}>Rebaselined</Text>
           </div>
         </div>
@@ -460,7 +460,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                         left: barStyle.left,
                         width: barStyle.width,
                         height: 12,
-                        backgroundColor: '#f0f0f0',
+                        backgroundColor: '#bfbfbf',
                         borderRadius: 2,
                         cursor: 'pointer',
                         bottom: 6

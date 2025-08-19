@@ -528,30 +528,22 @@ const ProjectDetail: React.FC = () => {
   return (
     <div className="project-detail">
       {/* Header */}
-      <div className="project-header" style={{ marginBottom: '-12px' }}>
+      <div className="project-header" style={{ marginBottom: '0px' }}>
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
-              <Button
-                type="text"
-                icon={<ArrowLeftOutlined />}
-                onClick={() => navigate(-1)}
-                style={{ padding: 0, height: 'auto' }}
-              />
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <Button
-                type="text"
-                icon={<HomeOutlined />}
+              <Button 
+                type="text" 
+                icon={<HomeOutlined style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
-                style={{ padding: 0, height: 'auto' }}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             </Breadcrumb.Item>
             <Breadcrumb.Item>
               <Button
                 type="text"
                 onClick={() => navigate('/installation')}
-                style={{ padding: 0, height: 'auto' }}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
                 Installation
               </Button>
@@ -592,6 +584,37 @@ const ProjectDetail: React.FC = () => {
                     </Tag>
                   </Tooltip>
                 )}
+                
+                {/* Overall Project Completion Bar */}
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '8px',
+                  marginLeft: '12px'
+                }}>
+                  <div style={{ 
+                    width: '120px', 
+                    height: '8px', 
+                    backgroundColor: '#f0f0f0', 
+                    borderRadius: '4px',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      width: `${project.progress}%`,
+                      height: '100%',
+                      backgroundColor: '#1890ff',
+                      borderRadius: '4px',
+                      transition: 'width 0.3s ease'
+                    }} />
+                  </div>
+                  <Text style={{ 
+                    fontSize: '12px', 
+                    color: '#666666',
+                    fontWeight: '500'
+                  }}>
+                    {project.progress}%
+                  </Text>
+                </div>
               </div>
 
 
@@ -1511,33 +1534,59 @@ const ProjectDetail: React.FC = () => {
 
                       {/* Thumbnail/Preview */}
                       <div style={{
-                        height: '80px',
-                        backgroundColor: '#fafafa',
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        backgroundColor: 'rgba(0, 0, 0, 0.3)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         position: 'relative'
                       }}>
-                        {attachment.type === 'image' && attachment.thumbnail ? (
-                          <img
-                            src={attachment.thumbnail}
-                            alt={attachment.name}
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'cover'
-                            }}
-                          />
-                        ) : (
-                          <div style={{
-                            fontSize: '24px',
-                            color: attachment.type === 'image' ? '#52c41a' :
-                              attachment.type === 'video' ? '#1890ff' : '#faad14'
-                          }}>
-                            {attachment.type === 'image' ? '🖼️' :
-                              attachment.type === 'video' ? '🎥' : '📄'}
-                          </div>
-                        )}
+                        <Button
+                          size="small"
+                          icon={<EyeOutlined />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            message.info('Preview functionality would open here');
+                          }}
+                          style={{
+                            fontSize: '10px',
+                            height: '24px',
+                            width: '24px',
+                            padding: '0',
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #f0f0f0',
+                            color: '#666',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                        />
+                        <Button
+                          size="small"
+                          icon={<DeleteOutlined />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            message.success('Attachment deleted successfully');
+                          }}
+                          style={{
+                            fontSize: '10px',
+                            height: '24px',
+                            width: '24px',
+                            padding: '0',
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #f0f0f0',
+                            color: '#666',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                        />
+                      </div>
+                    )}
 
                         {/* Type badge */}
                         <div style={{

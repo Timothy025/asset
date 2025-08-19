@@ -442,7 +442,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const statusOrder = ['unassigned', 'accepted', 'working', 'under-review', 'completed'];
   const statusLabels: Record<string, string> = {
     'unassigned': 'Unassigned',
-    'accepted': 'Accepted',
+    'accepted': 'Assigned',
     'working': 'Working',
     'under-review': 'Under Review',
     'completed': 'Completed'
@@ -743,7 +743,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                 cursor: 'pointer'
               }}
             >
-              Move to Accepted
+              Move to Assigned
             </Text>
             <Text
               onClick={() => handleBulkStatusChange('working')}
@@ -1081,6 +1081,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         worklist={selectedWorklist}
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
+        reducedMargins={true}
+        hideSaveButton={true}
       />
 
       <AttachmentModal

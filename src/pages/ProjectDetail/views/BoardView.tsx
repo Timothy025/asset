@@ -552,7 +552,7 @@ const BoardView: React.FC<BoardViewProps> = ({
                 cursor: 'pointer'
               }}
             >
-              Move to Accepted
+              Move to Assigned
             </Text>
             <Text
               onClick={() => handleBulkStatusChange('working')}
@@ -725,6 +725,8 @@ const BoardView: React.FC<BoardViewProps> = ({
         worklist={selectedWorklist}
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
+        reducedMargins={true}
+        hideSaveButton={true}
       />
 
       <AttachmentModal

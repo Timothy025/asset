@@ -14,7 +14,8 @@ import {
   Divider,
   message,
   Checkbox,
-  Avatar
+  Avatar,
+  Card
 } from 'antd';
 import {
   PictureOutlined,
@@ -39,6 +40,9 @@ interface WorklistModalProps {
   worklist: Worklist | null;
   onSave: (worklist: Worklist) => void;
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
+  reducedMargins?: boolean;
+  hideSaveButton?: boolean;
+  readOnly?: boolean;
 }
 
 const WorklistModal: React.FC<WorklistModalProps> = ({
@@ -47,7 +51,10 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
   task,
   worklist,
   onSave,
-  onTaskUpdate
+  onTaskUpdate,
+  reducedMargins = false,
+  hideSaveButton = false,
+  readOnly = false
 }) => {
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
   React.useEffect(() => {
@@ -108,7 +115,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
   const [commentText, setCommentText] = useState('');
 
   // Mock comments data
-  const mockComments = [
+  const allComments = [
     {
       id: '1',
       user: 'John Smith',
@@ -146,7 +153,8 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     }
   ];
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const mockComments = allComments;
+
   const quickActions = [
     { emoji: '🎉', text: 'Looks good!' },
     { emoji: '👋', text: 'Need help?' },
@@ -300,9 +308,12 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         <Checkbox
           checked={isCompleted}
           onChange={(e) => {
-            const newValue = e.target.checked ? (value || 'Completed') : '';
-            form.setFieldsValue({ [item.id]: newValue });
+            if (!readOnly) {
+              const newValue = e.target.checked ? (value || 'Completed') : '';
+              form.setFieldsValue({ [item.id]: newValue });
+            }
           }}
+          disabled={readOnly}
           style={{ 
             marginRight: '8px', 
             marginTop: '1px',
@@ -460,15 +471,11 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         onCancel={onClose}
         width={900}
         className="worklist-modal"
-        centered={true}
-        style={{ top: 20 }}
-        bodyStyle={{ maxHeight: '75vh', overflow: 'visible', padding: 0 }}
+        style={{ top: 0 }}
+        bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
         footer={[
-          <Button key="cancel" onClick={onClose}>
+          <Button key="cancel" onClick={onClose} style={{ marginTop: '16px' }}>
             Cancel
-          </Button>,
-          <Button key="save" loading={loading} onClick={handleSave}>
-            Save Worklist
           </Button>,
           onTaskUpdate && (
             <Button 
@@ -476,19 +483,24 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
               type="primary" 
               disabled={!isAllRequiredCompleted()}
               onClick={handleMoveToReview}
-              style={{ color: 'white' }}
+              style={{ color: '#666666' }}
             >
               Move to Review
             </Button>
           )
-        ]}
+        ].filter(Boolean)}
         destroyOnClose
       >
-        {/* Split Layout */}
-        <div style={{ display: 'flex', height: '70vh' }}>
+        {/* Main Content */}
+        <div style={{ 
+          display: 'flex', 
+          padding: reducedMargins ? '20px 8px' : '20px', 
+          gap: '20px' 
+        }}>
           {/* Left Panel - Worklist */}
-          <div style={{ flex: 1, padding: '20px', borderRight: '1px solid #e1e5e9', overflowY: 'auto' }}>
-            <div style={{ marginBottom: '8px' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            {/* Task Info */}
+            <div style={{ marginBottom: '16px', flexShrink: 0 }}>
               <Space size="middle" wrap>
                 <div>
                   <Text strong>Assignee: </Text>
@@ -507,194 +519,215 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
               </Space>
             </div>
 
-            <Divider style={{ margin: '6px 0' }} />
-
-            <div style={{ height: 'auto', overflowY: 'visible' }}>
-              {worklist.items.map(item => renderChecklistItem(item))}
+            {/* Worklist Section */}
+            <div style={{ flexShrink: 0 }}>
+              <div style={{ height: 'auto' }}>
+                {worklist.items.map(item => renderChecklistItem(item))}
+              </div>
             </div>
           </div>
 
-          {/* Right Panel - Comments */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            {/* Comments Header */}
-            <div style={{ 
-              padding: '16px 20px',
-              borderBottom: '1px solid #e1e5e9'
-            }}>
-              <Text strong style={{ fontSize: '16px', color: '#172b4d' }}>
-                Comments
-              </Text>
-            </div>
-
-            {/* Comments List */}
-            <div style={{ 
-              flex: 1, 
-              overflowY: 'auto',
-              padding: '12px 20px',
-              backgroundColor: '#ffffff'
-            }}>
-              {mockComments.length === 0 ? (
-                <div style={{ 
-                  textAlign: 'center', 
-                  padding: '30px 20px', 
-                  color: '#6b778c',
-                  backgroundColor: '#f4f5f7',
-                  borderRadius: '6px',
-                  margin: '6px 0'
-                }}>
-                  <Text style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }}>💬</Text>
-                  <div style={{ fontSize: '14px', color: '#6b778c' }}>
-                    No comments yet
+          {/* Right Panel - Comments Card */}
+          <div style={{ width: '350px', display: 'flex', flexDirection: 'column' }}>
+            <Card 
+              size="small" 
+              title={
+                <Text strong style={{ fontSize: '14px', color: '#172b4d' }}>
+                  Comments ({mockComments.length})
+                </Text>
+              }
+              style={{ 
+                borderRadius: '8px',
+                border: '1px solid #e1e5e9',
+                backgroundColor: '#f5f5f5',
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1
+              }}
+              bodyStyle={{ 
+                padding: 0,
+                backgroundColor: '#f5f5f5',
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1
+              }}
+            >
+              {/* Comments List */}
+              <div style={{ 
+                padding: '8px 12px',
+                backgroundColor: '#f5f5f5',
+                flex: 1,
+                overflowY: 'auto'
+              }}>
+                {mockComments.length === 0 ? (
+                  <div style={{ 
+                    textAlign: 'center', 
+                    padding: '16px 12px', 
+                    color: '#6b778c',
+                    backgroundColor: '#ffffff',
+                    borderRadius: '6px',
+                    margin: '4px 0'
+                  }}>
+                    <Text style={{ fontSize: '20px', marginBottom: '4px', color: '#c1c7d0' }}>💬</Text>
+                    <div style={{ fontSize: '13px', color: '#6b778c', fontWeight: 500 }}>
+                      No comments yet
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#97a0af', marginTop: '1px' }}>
+                      Be the first to comment
+                    </div>
                   </div>
-                  <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-                    Comments will appear here
-                  </div>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {mockComments.map((comment) => (
-                    <div
-                      key={comment.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        gap: '12px',
-                        padding: '12px 0',
-                        borderBottom: '1px solid #e1e5e9',
-                        color: '#172b4d'
-                      }}
-                    >
-                      <Avatar 
-                        size={32}
-                        style={{ 
-                          backgroundColor: '#27ae60',
-                          color: '#ffffff',
-                          flexShrink: 0,
-                          fontWeight: 600
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    {mockComments.slice().reverse().map((comment) => (
+                      <div
+                        key={comment.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '6px',
+                          padding: '6px 8px',
+                          backgroundColor: '#ffffff',
+                          borderRadius: '6px',
+                          color: '#172b4d'
                         }}
                       >
-                        {comment.avatar}
-                      </Avatar>
-                      
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <Text strong style={{ 
-                            fontSize: '14px', 
-                            color: '#172b4d'
+                        <Avatar 
+                          size={24}
+                          style={{ 
+                            backgroundColor: '#27ae60',
+                            color: '#ffffff',
+                            flexShrink: 0,
+                            fontWeight: 600,
+                            fontSize: '10px'
+                          }}
+                        >
+                          {comment.avatar}
+                        </Avatar>
+                        
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
+                            <Text strong style={{ 
+                              fontSize: '12px', 
+                              color: '#172b4d'
+                            }}>
+                              {comment.user}
+                            </Text>
+                            <Text style={{ 
+                              fontSize: '10px', 
+                              color: '#97a0af'
+                            }}>
+                              {formatTimestamp(comment.timestamp)}
+                            </Text>
+                          </div>
+
+                          <Text style={{ 
+                            fontSize: '12px', 
+                            color: '#172b4d',
+                            lineHeight: '1.3'
                           }}>
-                            {comment.user}
+                            {comment.content}
                           </Text>
                         </div>
-                        
-                        <Text style={{ 
-                          fontSize: '12px', 
-                          color: '#6b778c',
-                          display: 'block',
-                          marginBottom: '6px'
-                        }}>
-                          {formatTimestamp(comment.timestamp)}
-                        </Text>
-
-                        <Text style={{ 
-                          fontSize: '13px', 
-                          color: '#172b4d',
-                          lineHeight: '1.4'
-                        }}>
-                          {comment.content}
-                        </Text>
                       </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Sticky Comment Input Section */}
+              <div style={{ 
+                padding: '8px 12px',
+                borderTop: '1px solid #e1e5e9',
+                backgroundColor: '#f5f5f5',
+                flexShrink: 0,
+                borderBottomLeftRadius: '8px',
+                borderBottomRightRadius: '8px'
+              }}>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-end' }}>
+                  <Avatar 
+                    size={24}
+                    style={{ backgroundColor: '#0052cc', flexShrink: 0, fontSize: '10px' }}
+                  >
+                    TIM
+                  </Avatar>
+                  
+                  <div style={{ flex: 1, position: 'relative' }}>
+                    <TextArea
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      placeholder="Add a comment..."
+                      autoSize={{ minRows: 1, maxRows: 3 }}
+                      style={{
+                        border: '1px solid #e1e5e9',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        resize: 'none',
+                        backgroundColor: '#ffffff',
+                        color: '#172b4d',
+                        paddingRight: '32px',
+                        paddingBottom: '20px'
+                      }}
+                    />
+                    
+                    <div style={{
+                      position: 'absolute',
+                      top: '6px',
+                      right: '6px',
+                      display: 'flex',
+                      gap: '4px'
+                    }}>
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<PaperClipOutlined style={{ fontSize: '11px' }} />}
+                        style={{
+                          width: '20px',
+                          height: '20px',
+                          padding: '0',
+                          border: 'none',
+                          backgroundColor: 'transparent',
+                          color: '#6b778c',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                        onClick={() => {
+                          console.log('Attachment button clicked')
+                        }}
+                      />
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Comment Input Section */}
-            <div style={{ 
-              backgroundColor: '#ffffff',
-              borderTop: '1px solid #e1e5e9',
-              padding: '12px 20px'
-            }}>
-              <div style={{ display: 'flex', gap: '12px' }}>
-                <Avatar 
-                  size={32}
-                  style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
-                >
-                  TIM
-                </Avatar>
-                
-                <div style={{ flex: 1, position: 'relative' }}>
-                  <TextArea
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Add a comment..."
-                    autoSize={{ minRows: 3, maxRows: 6 }}
-                    style={{
-                      border: '1px solid #e1e5e9',
-                      borderRadius: '6px',
-                      fontSize: '13px',
-                      resize: 'none',
-                      backgroundColor: '#ffffff',
-                      color: '#172b4d',
-                      paddingRight: '40px'
-                    }}
-                  />
-                  
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<PaperClipOutlined />}
-                    style={{
-                      position: 'absolute',
-                      top: '8px',
-                      right: '8px',
-                      width: '24px',
-                      height: '24px',
-                      padding: '0',
-                      border: 'none',
-                      backgroundColor: 'transparent',
-                      color: '#6b778c',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onClick={() => {
-                      console.log('Attachment button clicked')
-                    }}
-                  />
-                  
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faPaperPlane} style={{ fontSize: '12px' }} />}
-                    style={{
-                      position: 'absolute',
-                      bottom: '8px',
-                      right: '8px',
-                      width: '24px',
-                      height: '24px',
-                      padding: '0',
-                      border: 'none',
-                      backgroundColor: commentText.trim() ? '#E23151' : 'transparent',
-                      color: commentText.trim() ? '#ffffff' : '#6b778c',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: commentText.trim() ? 'pointer' : 'not-allowed',
-                      opacity: commentText.trim() ? 1 : 0.5,
-                      borderRadius: '4px'
-                    }}
-                    onClick={() => {
-                      if (commentText.trim()) {
-                        handleSendComment();
-                      }
-                    }}
-                  />
-                  
-
+                    
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faPaperPlane} style={{ fontSize: '10px' }} />}
+                      style={{
+                        position: 'absolute',
+                        bottom: '6px',
+                        right: '6px',
+                        width: '20px',
+                        height: '20px',
+                        padding: '0',
+                        border: 'none',
+                        backgroundColor: commentText.trim() ? '#E23151' : 'transparent',
+                        color: commentText.trim() ? '#ffffff' : '#6b778c',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: commentText.trim() ? 'pointer' : 'not-allowed',
+                        opacity: commentText.trim() ? 1 : 0.5,
+                        borderRadius: '4px'
+                      }}
+                      onClick={() => {
+                        if (commentText.trim()) {
+                          handleSendComment();
+                        }
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </Modal>
