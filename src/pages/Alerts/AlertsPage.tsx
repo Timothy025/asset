@@ -37,7 +37,7 @@ function AlertsPage() {
 
   // Search state
   const [searchValue, setSearchValue] = useState('')
-
+  
   // Highlighted cell state for risk matrix
   const [, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
 
@@ -134,15 +134,15 @@ function AlertsPage() {
     if (cellData && cellData.chargerCount > 0) {
       // Set highlighted cell
       setHighlightedMatrixCell({ energyLevel, criticality })
-
+      
       const newFilter = { energyLevel, criticality }
       setMatrixFilter(prev => {
-        const exists = prev.some(filter =>
+        const exists = prev.some(filter => 
           filter.energyLevel === energyLevel && filter.criticality === criticality
         )
         if (exists) {
           // Remove if already selected
-          return prev.filter(filter =>
+          return prev.filter(filter => 
             !(filter.energyLevel === energyLevel && filter.criticality === criticality)
           )
         } else {
@@ -1648,7 +1648,7 @@ function AlertsPage() {
 
     // Get the alert data from the details modal
     const alert = detailsModal.alert
-
+    
     // Create a log entry that corresponds to this specific occurrence
     return [
       2, // Message type (2 for request)
@@ -1785,7 +1785,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>H</div>
                 {(() => {
                   const cellData = getMatrixCellData('H', 'H')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'H' && filter.criticality === 'H'
                   )
                   return (
@@ -1822,7 +1822,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('H', 'M')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'H' && filter.criticality === 'M'
                   )
                   return (
@@ -1859,7 +1859,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('H', 'L')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'H' && filter.criticality === 'L'
                   )
                   return (
@@ -1900,7 +1900,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>M</div>
                 {(() => {
                   const cellData = getMatrixCellData('M', 'H')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'M' && filter.criticality === 'H'
                   )
                   return (
@@ -1937,7 +1937,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('M', 'M')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'M' && filter.criticality === 'M'
                   )
                   return (
@@ -1974,7 +1974,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('M', 'L')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'M' && filter.criticality === 'L'
                   )
                   return (
@@ -2015,7 +2015,7 @@ function AlertsPage() {
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#666', width: 12, textAlign: 'center' }}>L</div>
                 {(() => {
                   const cellData = getMatrixCellData('L', 'H')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'L' && filter.criticality === 'H'
                   )
                   return (
@@ -2052,7 +2052,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('L', 'M')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'L' && filter.criticality === 'M'
                   )
                   return (
@@ -2089,7 +2089,7 @@ function AlertsPage() {
                 })()}
                 {(() => {
                   const cellData = getMatrixCellData('L', 'L')
-                  const isHighlighted = matrixFilter.some(filter =>
+                  const isHighlighted = matrixFilter.some(filter => 
                     filter.energyLevel === 'L' && filter.criticality === 'L'
                   )
                   return (
@@ -2150,12 +2150,12 @@ function AlertsPage() {
             </div>
           </div>
         </div>
-
+        
         {/* Clear Filter Button - only show when filters are applied */}
         {matrixFilter.length > 0 && (
-          <div style={{
-            marginTop: 16,
-            paddingTop: 12,
+          <div style={{ 
+            marginTop: 16, 
+            paddingTop: 12, 
             borderTop: '1px solid #f0f0f0',
             display: 'flex',
             justifyContent: 'center'
@@ -2285,12 +2285,15 @@ function AlertsPage() {
       },
       render: (charger: any) => (
           <div>
-            <Typography.Link
-              style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
-              onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
-            >
-              {charger.cpid}_{charger.connectorId}
-            </Typography.Link>
+            <div>{charger.station}</div>
+            <div>
+              <Typography.Link
+                style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+                onClick={() => handleConnectorClick(charger.cpid, charger.connectorId)}
+              >
+                {charger.cpid}_{charger.connectorId}
+              </Typography.Link>
+            </div>
           </div>
       ),
     },
@@ -2421,12 +2424,12 @@ function AlertsPage() {
           
           const content = (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{
-                fontStyle: 'italic',
-                color: '#999999'
-              }}>
-                {alertText} - Error code: {errorCode}
-              </span>
+            <span style={{
+              fontStyle: 'italic',
+              color: '#999999'
+            }}>
+              {alertText} - Error code: {errorCode}
+            </span>
             </div>
           )
 
@@ -2456,7 +2459,7 @@ function AlertsPage() {
             )}
           </div>
         )
-
+        
         return content
       },
     },
@@ -2530,8 +2533,8 @@ function AlertsPage() {
         else if (isLow) className = 'priority-low-tag'
 
         return (
-          <Tag
-            key={`priority-${priority}`}
+                                    <Tag
+                            key={`priority-${priority}`}
             className={className}
             style={{
               fontWeight: 400,
@@ -2866,13 +2869,13 @@ function AlertsPage() {
 
   // 4. Occurrences table columns with filters
   const occurrencesColumns = [
-    {
-      title: 'S.No',
-      dataIndex: 'serialNumber',
-      key: 'serialNumber',
+    { 
+      title: 'S.No', 
+      dataIndex: 'serialNumber', 
+      key: 'serialNumber', 
       width: 32,
       render: (val: number) => (
-        <span style={{
+        <span style={{ 
           fontSize: 13,
           color: '#666',
           fontWeight: 500
@@ -2881,10 +2884,10 @@ function AlertsPage() {
         </span>
       )
     },
-    {
-      title: 'Received on',
-      dataIndex: 'receivedOn',
-      key: 'receivedOn',
+    { 
+      title: 'Received on', 
+      dataIndex: 'receivedOn', 
+      key: 'receivedOn', 
       width: 120,
       render: (val: Date) => {
         const formattedDate = val.toLocaleString('en-GB', {
@@ -2898,10 +2901,10 @@ function AlertsPage() {
         });
         return (
           <Tooltip title={formattedDate}>
-            <span style={{
+            <span style={{ 
               fontSize: 13,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              overflow: 'hidden', 
+              textOverflow: 'ellipsis', 
               whiteSpace: 'nowrap',
               display: 'block'
             }}>
@@ -2920,7 +2923,7 @@ function AlertsPage() {
         const yesterday = new Date(Date.now() - 86400000).toDateString();
         const recordDate = new Date(record.receivedOn).toDateString();
         const filterValue = String(value);
-
+        
         if (filterValue === 'today') return recordDate === today;
         if (filterValue === 'yesterday') return recordDate === yesterday;
         if (filterValue === 'this_week') {
@@ -2930,17 +2933,17 @@ function AlertsPage() {
         return true;
       }
     },
-    {
-      title: 'Transaction Id',
-      dataIndex: 'transactionId',
-      key: 'transactionId',
+    { 
+      title: 'Transaction Id', 
+      dataIndex: 'transactionId', 
+      key: 'transactionId', 
       width: 120,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{
+          <span style={{ 
             fontSize: 13,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -2955,7 +2958,7 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => {
         const filterValue = String(value);
         const hasTransactionId = record.transactionId && record.transactionId.trim() !== '' && record.transactionId !== '—';
-
+        
         if (filterValue === 'with') return hasTransactionId;
         if (filterValue === 'without') return !hasTransactionId;
         return true;
@@ -3137,10 +3140,10 @@ function AlertsPage() {
       width: 100,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{
+          <span style={{ 
             fontSize: 13,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -3155,23 +3158,23 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => {
         const filterValue = String(value);
         const hasCustomerId = record.customerId && record.customerId.trim() !== '' && record.customerId !== '—';
-
+        
         if (filterValue === 'with') return hasCustomerId;
         if (filterValue === 'without') return !hasCustomerId;
         return true;
       }
     },
-    {
-      title: 'Vehicle',
-      dataIndex: 'vehicle',
-      key: 'vehicle',
+    { 
+      title: 'Vehicle', 
+      dataIndex: 'vehicle', 
+      key: 'vehicle', 
       width: 80,
       render: (val: string) => (
         <Tooltip title={val}>
-          <span style={{
+          <span style={{ 
             fontSize: 13,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis', 
             whiteSpace: 'nowrap',
             display: 'block'
           }}>
@@ -3188,17 +3191,17 @@ function AlertsPage() {
       onFilter: (value: boolean | React.Key, record: any) => record.vehicle === String(value),
       filterSearch: true
     },
-    {
-      title: 'View OCPP log',
-      dataIndex: 'errorCode',
-      key: 'errorCode',
+    { 
+      title: 'View OCPP log', 
+      dataIndex: 'errorCode', 
+      key: 'errorCode', 
       width: 120,
       render: (val: string, record: any) => (
         <span
-          style={{
-            color: '#d72660',
-            textDecoration: 'underline',
-            cursor: 'pointer',
+          style={{ 
+            color: '#d72660', 
+            textDecoration: 'underline', 
+            cursor: 'pointer', 
             fontSize: 13
           }}
           onClick={() => handleViewLogs(record)}
@@ -3215,7 +3218,7 @@ function AlertsPage() {
   function generateOccurrencesTableData() {
     const data: any[] = [];
     let serialNumber = 1;
-
+    
     // Sample data for more realistic occurrences
     const sampleData = [
       {
@@ -3280,7 +3283,7 @@ function AlertsPage() {
       Array.from({ length: occurrence.count }, (_, i) => {
         const sampleIndex = (index + i) % sampleData.length;
         const sample = sampleData[sampleIndex];
-
+        
         data.push({
           key: `${index}-${i}`,
           serialNumber: serialNumber++,
@@ -3302,7 +3305,7 @@ function AlertsPage() {
   return (
     <div className="alerts-page">
       <div className="page-header">
-        <Breadcrumb
+        <Breadcrumb 
           items={[
             {
               title: <Button
@@ -3380,11 +3383,11 @@ function AlertsPage() {
               )}
             </div>
           </div>
-
+          
           {/* Search Bar - Center aligned */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'center',
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
@@ -3400,7 +3403,7 @@ function AlertsPage() {
               allowClear
             />
           </div>
-
+          
           <div style={{ display: 'flex', gap: 12 }}>
             <Popover
               content={renderRiskMatrixContent()}
@@ -3409,7 +3412,7 @@ function AlertsPage() {
               open={showRiskMatrixPopover}
               onOpenChange={setShowRiskMatrixPopover}
               placement="bottomRight"
-              overlayStyle={{
+              overlayStyle={{ 
                 maxWidth: 'none',
                 width: 'auto'
               }}
@@ -3620,7 +3623,7 @@ function AlertsPage() {
                           </Tag>
                         ))}
                         {priorityFilter && (
-                          <Tag
+                                                    <Tag
                             key={`priority-filter-${priorityFilter}`}
                             closable
                             onClose={() => setPriorityFilter(null)}
@@ -3630,7 +3633,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {statusFilter && (
-                          <Tag
+                                                    <Tag
                             key={`status-filter-${statusFilter}`}
                             closable
                             onClose={() => setStatusFilter(null)}
@@ -3640,7 +3643,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {chartFilter && (
-                          <Tag
+                                                    <Tag
                             key={`chart-filter-${chartFilter}`}
                             closable
                             onClose={() => setChartFilter(null)}
@@ -3682,7 +3685,7 @@ function AlertsPage() {
                           </>
                         )}
                         {tableFilters.alert && (
-                          <Tag
+                                                    <Tag
                             key={`alert-filter-${tableFilters.alert}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, alert: undefined }))}
@@ -3692,7 +3695,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.type && (
-                          <Tag
+                                                    <Tag
                             key={`type-filter-${tableFilters.type}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, type: undefined }))}
@@ -3702,7 +3705,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.priority && (
-                          <Tag
+                                                    <Tag
                             key={`table-priority-filter-${tableFilters.priority}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, priority: undefined }))}
@@ -3712,7 +3715,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.status && (
-                          <Tag
+                                                    <Tag
                             key={`table-status-filter-${tableFilters.status}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
@@ -3722,7 +3725,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.linked && (
-                          <Tag
+                                                    <Tag
                             key={`linked-filter-${tableFilters.linked}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, linked: undefined }))}
@@ -3732,7 +3735,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {tableFilters.transaction && (
-                          <Tag
+                                                    <Tag
                             key={`transaction-filter-${tableFilters.transaction}`}
                             closable
                             onClose={() => setTableFilters(prev => ({ ...prev, transaction: undefined }))}
@@ -3742,7 +3745,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {searchValue && (
-                          <Tag
+                                                    <Tag
                             key={`search-filter-${searchValue}`}
                             closable
                             onClose={() => handleSearch('')}
@@ -3752,7 +3755,7 @@ function AlertsPage() {
                           </Tag>
                         )}
                         {(matrixFilter.length > 0 || priorityFilter || statusFilter || chartFilter || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) || searchValue) && (
-                          <Tag
+                                                    <Tag
                             key="clear-all-filters"
                             closable
                             onClose={clearFilters}
@@ -4081,8 +4084,8 @@ function AlertsPage() {
                 </div>
               ),
             },
-            ]}
-          />
+          ]}
+        />
         </div>
 
 
@@ -4482,23 +4485,23 @@ function AlertsPage() {
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
-                        {detailsModal.alert.alert || 'Alert'}
-                      </div>
-                      <span style={{
-                        background: '#E23151',
-                        color: '#fff',
-                        borderRadius: 4,
-                        padding: '2px 8px',
-                        fontWeight: 500,
-                        fontSize: 11
+                  {detailsModal.alert.alert || 'Alert'}
+                </div>
+                      <span style={{ 
+                        background: '#E23151', 
+                        color: '#fff', 
+                        borderRadius: 4, 
+                        padding: '2px 8px', 
+                        fontWeight: 500, 
+                        fontSize: 11 
                       }}>
                         ID: {detailsModal.alert.alertId}
                       </span>
-                    </div>
+                </div>
 
-                  </div>
+                </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    {/* <Button
+                {/* <Button
                   type="default"
                   icon={<SettingOutlined />}
                       size="small"
@@ -4518,7 +4521,7 @@ function AlertsPage() {
                       type="text"
                       size="small"
                       icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
-                      style={{
+                      style={{ 
                         height: 'auto',
                         padding: '4px',
                         minWidth: 'auto',
@@ -4526,8 +4529,8 @@ function AlertsPage() {
                       }}
                       onClick={closeDetailsModal}
                     />
-                  </div>
-                </div>
+              </div>
+              </div>
                 <div style={{ color: '#666', fontSize: 13, lineHeight: '1.4' }}>
                   {detailsModal.alert.description || ''}
                 </div>
@@ -4558,9 +4561,9 @@ function AlertsPage() {
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
                         {detailsModal.alert.priority || '—'}
-                      </span>
-                    </div>
-                  </div>
+                        </span>
+                      </div>
+                        </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Type</div>
                     <div style={{ color: '#262626' }}>{detailsModal.alert.type || '—'}</div>
@@ -4568,25 +4571,25 @@ function AlertsPage() {
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Received</div>
                     <div style={{ color: '#262626', fontSize: 11 }}>
-                      {detailsModal.alert.received ? new Date(detailsModal.alert.received).toLocaleString('en-GB', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: false
+                      {detailsModal.alert.received ? new Date(detailsModal.alert.received).toLocaleString('en-GB', { 
+                                day: '2-digit',
+                        month: 'short', 
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false
                       }) : '—'}
-                    </div>
-                  </div>
+                            </div>
+                            </div>
                   <div>
                     <div style={{ fontWeight: 600, color: '#888', marginBottom: 2 }}>Occurrences</div>
                     <div>
                       <span style={{ background: '#ff4d4f', color: '#fff', borderRadius: 3, padding: '1px 6px', fontWeight: 600, fontSize: 11 }}>
                         {generateAlertOccurrences().length}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                              </span>
+                            </div>
+                          </div>
+                      </div>
               </div>
 
               {/* Compact Availability Chart */}
@@ -4598,7 +4601,7 @@ function AlertsPage() {
                     <span style={{ fontSize: 12, color: '#666' }}>{generateAlertOccurrences().length} alerts</span>
                   </div>
                 </div>
-
+                
                 {/* Compact Legend */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
                   {Object.entries(AVAILABILITY_COLORS).map(([label, color]) => (
@@ -4715,11 +4718,11 @@ function AlertsPage() {
                 <Button
                   type="primary"
                   size="small"
-                  style={{
-                    background: '#E23151',
+                  style={{ 
+                    background: '#E23151', 
                     borderColor: '#E23151',
                     color: '#ffffff',
-                    height: 32,
+                    height: 32, 
                     fontSize: '12px',
                     padding: '0 16px'
                   }}
@@ -4762,7 +4765,7 @@ function AlertsPage() {
                   type="text"
                   size="small"
                   icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
-                  style={{
+                  style={{ 
                     height: 'auto',
                     padding: '4px',
                     minWidth: 'auto',
@@ -4777,7 +4780,7 @@ function AlertsPage() {
             <div style={{ width: '100%', maxHeight: '50vh', overflow: 'auto' }}>
               {ocppLogsModal.logs.map((log, index) => {
                 const [, messageId, callAction, payload] = log
-
+                
                 return (
                   <div key={index} style={{ marginBottom: '16px' }}>
                     {/* Header Row - Message ID, Timestamp, Call Action */}
@@ -4852,7 +4855,7 @@ function AlertsPage() {
               })}
             </div>
 
-            {/* Compact Action Buttons */}
+                        {/* Compact Action Buttons */}
             <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <Button
                 size="small"
@@ -4864,8 +4867,8 @@ function AlertsPage() {
               <Button
                 type="primary"
                 size="small"
-                style={{
-                  height: 32,
+                style={{ 
+                  height: 32, 
                   fontSize: '12px',
                   background: '#E23151',
                   borderColor: '#E23151',

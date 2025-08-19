@@ -25,12 +25,11 @@ interface CreateProjectModalProps {
 
 interface ChargerData {
   id: string;
-  cpidType: string;
   cpid: string;
+  serialNumber: string;
   chargerType: string;
   make: string;
   model: string;
-  serialNumber: string;
 }
 
 const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
@@ -42,33 +41,30 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   const [chargers, setChargers] = useState<ChargerData[]>([
     {
       id: '1',
-      cpidType: 'Ned-DC',
       cpid: 'NED-30012',
+      serialNumber: 'ASD-0232D',
       chargerType: 'AC',
       make: 'ABB',
-      model: 'Tera 7',
-      serialNumber: 'ASD-0232D'
+      model: 'Tera 7'
     },
     {
       id: '2',
-      cpidType: 'NedCommo',
       cpid: 'NED-50012',
+      serialNumber: 'ASD-0232D',
       chargerType: 'DC',
       make: 'ABB',
-      model: 'Tera',
-      serialNumber: 'ASD-0232D'
+      model: 'Tera'
     }
   ]);
 
   const handleAddCharger = () => {
     const newCharger: ChargerData = {
       id: Date.now().toString(),
-      cpidType: '',
       cpid: '',
+      serialNumber: '',
       chargerType: '',
       make: '',
-      model: '',
-      serialNumber: ''
+      model: ''
     };
     setChargers([...chargers, newCharger]);
   };
@@ -91,8 +87,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       const projectData = {
         ...values,
         chargers,
-        startDate: values.startDate?.format('YYYY-MM-DD'),
-        endDate: values.endDate?.format('YYYY-MM-DD')
+        startDate: values.startDate?.format('YYYY-MM-DD')
       };
       onSave(projectData);
       message.success('Project created successfully!');
@@ -100,12 +95,11 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       form.resetFields();
       setChargers([{
         id: '1',
-        cpidType: 'Ned-DC',
         cpid: 'NED-30012',
+        serialNumber: 'ASD-0232D',
         chargerType: 'AC',
         make: 'ABB',
-        model: 'Tera 7',
-        serialNumber: 'ASD-0232D'
+        model: 'Tera 7'
       }]);
     } catch (error) {
       message.error('Please fill in all required fields');
@@ -116,12 +110,11 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     form.resetFields();
     setChargers([{
       id: '1',
-      cpidType: 'Ned-DC',
       cpid: 'NED-30012',
+      serialNumber: 'ASD-0232D',
       chargerType: 'AC',
       make: 'ABB',
-      model: 'Tera 7',
-      serialNumber: 'ASD-0232D'
+      model: 'Tera 7'
     }]);
     onClose();
   };
@@ -145,7 +138,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       footer={null}
       width={900}
       style={{ top: 20 }}
-      bodyStyle={{ padding: '16px' }}
+      bodyStyle={{ padding: '8px' }}
     >
       <Form
         form={form}
@@ -158,19 +151,20 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         }}
       >
         {/* Project Information */}
-        <div style={{ marginBottom: '16px' }}>
+        <div style={{ marginBottom: '8px' }}>
           <div style={{ 
             backgroundColor: '#fafafa', 
-            padding: '8px', 
+            padding: '6px', 
             borderRadius: '6px',
             border: '1px solid #f0f0f0',
-            marginBottom: '12px'
+            marginBottom: '8px'
           }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             <Form.Item
               label={<span>Station Type <span style={{ color: '#ff4d4f' }}>*</span></span>}
               name="stationType"
               rules={[{ required: true, message: 'Please select station type' }]}
+              style={{ marginBottom: '8px' }}
             >
               <Select placeholder="Select station type">
                 <Option value="Company Owned">Company Owned</Option>
@@ -183,6 +177,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               label={<span>Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
               name="station"
               rules={[{ required: true, message: 'Please select station' }]}
+              style={{ marginBottom: '8px' }}
             >
               <Select placeholder="Select station">
                 <Option value="McDonald's Wein">McDonald's Wein</Option>
@@ -195,6 +190,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               label={<span>Project Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
               name="projectTemplate"
               rules={[{ required: true, message: 'Please select project template' }]}
+              style={{ marginBottom: '8px' }}
             >
               <Select placeholder="Select template">
                 <Option value="Standard Installation">Standard Installation</Option>
@@ -206,6 +202,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             <Form.Item
               label="Project Priority"
               name="projectPriority"
+              style={{ marginBottom: '8px' }}
             >
               <Select placeholder="Select priority">
                 <Option value="Highest">Highest</Option>
@@ -219,6 +216,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               label={<span>Assign team lead <span style={{ color: '#ff4d4f' }}>*</span></span>}
               name="teamLead"
               rules={[{ required: true, message: 'Please enter team lead' }]}
+              style={{ marginBottom: '8px' }}
             >
               <Input placeholder="Enter team lead name" />
             </Form.Item>
@@ -227,12 +225,12 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         </div>
 
         {/* Charger Details */}
-        <div style={{ marginBottom: '16px' }}>
+        <div style={{ marginBottom: '8px' }}>
           <div style={{ 
             display: 'flex', 
             justifyContent: 'space-between', 
             alignItems: 'center',
-            marginBottom: '8px'
+            marginBottom: '4px'
           }}>
             <Text strong style={{ fontSize: '14px', color: '#262626' }}>
               Charger Details
@@ -256,15 +254,15 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
           <div style={{ 
             backgroundColor: '#fafafa', 
-            padding: '6px', 
+            padding: '4px', 
             borderRadius: '6px',
             border: '1px solid #f0f0f0'
           }}>
             <div style={{ 
               display: 'grid', 
-              gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1fr auto',
-              gap: '6px',
-              padding: '8px',
+              gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr auto',
+              gap: '4px',
+              padding: '6px',
               backgroundColor: '#ffffff',
               borderBottom: '1px solid #f0f0f0',
               fontSize: '11px',
@@ -272,43 +270,44 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               color: '#262626',
               borderRadius: '4px'
             }}>
-              <div>CPID Type</div>
               <div>CPID</div>
+              <div>Serial Number</div>
               <div>Charger Type</div>
               <div>Make</div>
               <div>Model</div>
-              <div>Serial Number</div>
               <div>Actions</div>
             </div>
 
             {chargers.map((charger, index) => (
               <div key={charger.id} style={{ 
                 display: 'grid', 
-                gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1fr auto',
-                gap: '6px',
-                padding: '8px',
+                gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr auto',
+                gap: '4px',
+                padding: '6px',
                 borderBottom: index < chargers.length - 1 ? '1px solid #f0f0f0' : 'none',
                 alignItems: 'center',
                 backgroundColor: '#ffffff',
                 borderRadius: '4px',
-                marginBottom: '4px'
+                marginBottom: '2px'
               }}>
-                <Select
-                  value={charger.cpidType}
-                  onChange={(value) => handleChargerChange(charger.id, 'cpidType', value)}
-                  placeholder="Select type"
-                  size="small"
-                >
-                  <Option value="Ned-DC">Ned-DC</Option>
-                  <Option value="NedCommo">NedCommo</Option>
-                </Select>
-
                 <Input
                   value={charger.cpid}
                   onChange={(e) => handleChargerChange(charger.id, 'cpid', e.target.value)}
                   placeholder="Enter CPID"
                   size="small"
                 />
+
+                <Select
+                  value={charger.serialNumber}
+                  onChange={(value) => handleChargerChange(charger.id, 'serialNumber', value)}
+                  placeholder="Select serial number"
+                  size="small"
+                >
+                  <Option value="ASD-0232D">ASD-0232D</Option>
+                  <Option value="ASD-0233D">ASD-0233D</Option>
+                  <Option value="ASD-0234D">ASD-0234D</Option>
+                  <Option value="ASD-0235D">ASD-0235D</Option>
+                </Select>
 
                 <Select
                   value={charger.chargerType}
@@ -342,13 +341,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   <Option value="Terra">Terra</Option>
                 </Select>
 
-                <Input
-                  value={charger.serialNumber}
-                  onChange={(e) => handleChargerChange(charger.id, 'serialNumber', e.target.value)}
-                  placeholder="Enter serial number"
-                  size="small"
-                />
-
                 <Button
                   type="text"
                   danger
@@ -364,14 +356,13 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         </div>
 
         {/* Date Fields */}
-        <div style={{ marginBottom: '16px' }}>
+        <div style={{ marginBottom: '8px' }}>
           <div style={{ 
             backgroundColor: '#fafafa', 
-            padding: '8px', 
+            padding: '6px', 
             borderRadius: '6px',
             border: '1px solid #f0f0f0'
           }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <Form.Item
               label="Start date"
               name="startDate"
@@ -381,17 +372,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 style={{ width: '100%' }}
               />
             </Form.Item>
-
-            <Form.Item
-              label="End date"
-              name="endDate"
-            >
-              <DatePicker 
-                placeholder="End date" 
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-          </div>
           </div>
         </div>
 
@@ -400,7 +380,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           display: 'flex', 
           justifyContent: 'flex-end', 
           gap: '8px',
-          marginTop: '16px'
+          marginTop: '8px'
         }}>
           <Button onClick={handleCancel}>
             Cancel

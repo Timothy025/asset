@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Typography, Button, message } from 'antd';
-import { PaperClipOutlined, CheckCircleTwoTone, CloseCircleTwoTone, CalendarOutlined } from '@ant-design/icons';
+import React, { useState, useMemo } from 'react';
+import { Row, Col, Card, Checkbox, Tag, Space, Typography, Avatar, Tooltip, Button, Badge, message, Progress, Modal, Input } from 'antd';
+import { UserOutlined, CalendarOutlined, CheckCircleOutlined, CameraOutlined, PaperClipOutlined, CheckCircleTwoTone, CloseCircleTwoTone, PlusOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
+import { colors, spacing } from '../../../styles/theme';
 import WorklistModal from '../../../components/WorklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
 import { mockWorklists, Worklist } from '../data/mockData';
@@ -39,6 +40,11 @@ const BoardView: React.FC<BoardViewProps> = ({
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null);
+  
+  // New modal state for Add Worklist
+  const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
+  const [worklistTitle, setWorklistTitle] = useState('');
+  const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
 
   // Use the filtered tasks by stage passed from parent
   const filteredTasksByStage = tasksByStage;
@@ -75,7 +81,6 @@ const BoardView: React.FC<BoardViewProps> = ({
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleTaskToggle = (taskId: string, checked: boolean) => {
     onTaskUpdate(taskId, { completed: checked });
   };
@@ -98,7 +103,6 @@ const BoardView: React.FC<BoardViewProps> = ({
     return `${startDay} ${startMonth} '${startYear} - ${endDay} ${endMonth} '${endYear}`;
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isOverdue = (dueDate: string) => {
     return new Date(dueDate) < new Date() && !tasks.find(t => t.id === dueDate)?.completed;
   };
@@ -117,6 +121,30 @@ const BoardView: React.FC<BoardViewProps> = ({
     setSelectedTask(task);
     setSelectedWorklist(worklist || null);
     setIsWorklistModalVisible(true);
+  };
+
+  const handleAddWorklistClick = (stage: ProjectStage) => {
+    setSelectedStageForWorklist(stage);
+    setWorklistTitle('');
+    setIsAddWorklistModalVisible(true);
+  };
+
+  const handleAddWorklistSubmit = () => {
+    if (!worklistTitle.trim()) {
+      message.error('Please enter a worklist title');
+      return;
+    }
+    
+    message.success(`Worklist "${worklistTitle}" created successfully!`);
+    setIsAddWorklistModalVisible(false);
+    setWorklistTitle('');
+    setSelectedStageForWorklist(null);
+  };
+
+  const handleAddWorklistCancel = () => {
+    setIsAddWorklistModalVisible(false);
+    setWorklistTitle('');
+    setSelectedStageForWorklist(null);
   };
 
   const handleWorklistSave = (worklist: Worklist) => {
@@ -713,6 +741,35 @@ const BoardView: React.FC<BoardViewProps> = ({
                   </div>
                 )}
               </div>
+              
+              {/* Add Worklist Button - Only at the bottom of each stage column */}
+              <div style={{ marginTop: '8px' }}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<PlusOutlined />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAddWorklistClick(stage);
+                  }}
+                  style={{
+                    color: '#666666',
+                    fontSize: '10px',
+                    height: '24px',
+                    padding: '0 8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    border: '1px dashed #666666',
+                    borderRadius: '4px',
+                    backgroundColor: 'transparent',
+                    width: '100%',
+                    justifyContent: 'center'
+                  }}
+                >
+                  Add Worklist
+                </Button>
+              </div>
             </div>
           );
         })}
@@ -736,6 +793,44 @@ const BoardView: React.FC<BoardViewProps> = ({
         taskName={selectedTaskForAttachments?.title}
       />
 
+      {/* Add Worklist Modal */}
+      <Modal
+        title="Add New Worklist"
+        open={isAddWorklistModalVisible}
+        onCancel={handleAddWorklistCancel}
+        footer={[
+          <Button key="cancel" onClick={handleAddWorklistCancel}>
+            Cancel
+          </Button>,
+          <Button key="submit" type="primary" onClick={handleAddWorklistSubmit} style={{ color: 'white' }}>
+            Create Worklist
+          </Button>
+        ]}
+        width={400}
+        centered={true}
+        destroyOnClose={true}
+      >
+        <div style={{ padding: '16px 0' }}>
+          <div style={{ marginBottom: '16px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Worklist Title *
+            </Text>
+            <Input
+              placeholder="Enter worklist title"
+              value={worklistTitle}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorklistTitle(e.target.value)}
+              onPressEnter={handleAddWorklistSubmit}
+            />
+          </div>
+          {selectedStageForWorklist && (
+            <div style={{ marginBottom: '16px' }}>
+              <Text type="secondary" style={{ fontSize: '12px' }}>
+                Creating worklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
+              </Text>
+            </div>
+          )}
+        </div>
+      </Modal>
 
     </>
   );

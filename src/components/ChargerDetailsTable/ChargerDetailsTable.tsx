@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
-import {
-  Table,
-  Button,
-  Input,
-  Select,
-  Space,
+import { 
+  Table, 
+  Button, 
+  Input, 
+  Select, 
+  Space, 
+  Tag,
   Tooltip,
-  message,
-  Tag
+  message
 } from 'antd';
 import {
   PlusOutlined,
   SearchOutlined,
+  ThunderboltOutlined,
   DeleteOutlined,
   SaveOutlined,
   SortAscendingOutlined,
@@ -125,7 +126,10 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
     setEditingData({});
   };
 
-
+  const handleEdit = (record: ChargerData) => {
+    setEditingKey(record.key);
+    setEditingData(record);
+  };
 
   const isEditing = (record: ChargerData) => record.key === editingKey;
 

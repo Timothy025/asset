@@ -12,7 +12,8 @@ import {
   Modal,
   Divider,
   Input,
-  Select
+  Select,
+  DatePicker
 } from 'antd';
 import { 
   DownOutlined,
@@ -20,10 +21,12 @@ import {
   ReloadOutlined,
   InboxOutlined,
   PlayCircleOutlined,
-  CheckCircleOutlined
+  CheckCircleOutlined,
+  PlusOutlined
 } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { mockWorklists, Worklist } from '../data/mockData';
+import dayjs from 'dayjs';
 
 const { Text, Title } = Typography;
 const { Panel } = Collapse;
@@ -38,6 +41,8 @@ interface ListViewProps {
   getStageColor: (stage: ProjectStage) => string;
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
+  isDraft?: boolean;
+  hideColumns?: string[];
 }
 
 const ListView: React.FC<ListViewProps> = ({
@@ -45,7 +50,9 @@ const ListView: React.FC<ListViewProps> = ({
   stageLabels,
   getStageColor,
   getPriorityColor,
-  onTaskUpdate
+  onTaskUpdate,
+  isDraft = false,
+  hideColumns = []
 }) => {
 
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
@@ -280,34 +287,50 @@ const ListView: React.FC<ListViewProps> = ({
 
 
 
-  const columns = [
+  const allColumns = [
     {
-      title: 'Task',
+      title: 'Worklist Item',
       key: 'title',
       render: (task: Task) => (
         <div>
-          <Text
-            strong
-            style={{
-              textDecoration: task.completed ? 'line-through' : 'none',
-              color: task.completed ? '#8c8c8c' : '#262626',
-              fontSize: '12px'
-            }}
-          >
-            {task.title.toUpperCase()}
-          </Text>
-          {task.description && (
-            <Text
-              type="secondary"
-              style={{
-                display: 'block',
+          {isDraft ? (
+            <Input.TextArea
+              placeholder="Enter worklist item description"
+              value={task.description || ''}
+              onChange={(e) => onTaskUpdate(task.id, { description: e.target.value })}
+              style={{ 
                 fontSize: '12px',
-                marginTop: '4px',
-                textDecoration: task.completed ? 'line-through' : 'none'
+                border: '1px solid #d9d9d9',
+                borderRadius: '4px'
               }}
-            >
-              {task.description}
-            </Text>
+              rows={3}
+            />
+          ) : (
+            <>
+              <Text
+                strong
+                style={{
+                  textDecoration: task.completed ? 'line-through' : 'none',
+                  color: task.completed ? '#8c8c8c' : '#262626',
+                  fontSize: '12px'
+                }}
+              >
+                {task.title.toUpperCase()}
+              </Text>
+              {task.description && (
+                <Text
+                  type="secondary"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    marginTop: '4px',
+                    textDecoration: task.completed ? 'line-through' : 'none'
+                  }}
+                >
+                  {task.description}
+                </Text>
+              )}
+            </>
           )}
         </div>
       )
@@ -317,108 +340,196 @@ const ListView: React.FC<ListViewProps> = ({
       key: 'assignee',
       width: 150,
       render: (task: Task) => (
-        <Text style={{ 
-          fontSize: '12px', 
-          fontWeight: 500,
-          color: '#595959'
-        }}>
-          {task.assignee ? 
-            (task.assignee.includes(',') ? 
-              task.assignee.split(',').map((assignee: string, index: number) => (
-                <span key={index}>
-                  {assignee.trim()}
-                  {index < task.assignee!.split(',').length - 1 && ', '}
-                </span>
-              )) : 
-              task.assignee
-            ) : 
-            'Unassigned'
-          }
-        </Text>
+        isDraft ? (
+          <Select
+            mode="multiple"
+            placeholder="Select assignees"
+            value={task.assignee ? task.assignee.split(',').map(a => a.trim()) : []}
+            onChange={(values) => onTaskUpdate(task.id, { assignee: values.join(', ') })}
+            style={{ 
+              fontSize: '12px',
+              width: '100%'
+            }}
+            size="small"
+            options={[
+              { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+              { label: 'Mike Chen', value: 'Mike Chen' },
+              { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
+              { label: 'Emily Davis', value: 'Emily Davis' },
+              { label: 'David Kim', value: 'David Kim' },
+              { label: 'Contractor Team A', value: 'Contractor Team A' },
+              { label: 'Contractor Team B', value: 'Contractor Team B' },
+              { label: 'Project Manager', value: 'Project Manager' },
+              { label: 'Site Engineer', value: 'Site Engineer' },
+              { label: 'Quality Inspector', value: 'Quality Inspector' }
+            ]}
+          />
+        ) : (
+          <Text style={{ 
+            fontSize: '12px', 
+            fontWeight: 500,
+            color: '#595959'
+          }}>
+            {task.assignee ? 
+              (task.assignee.includes(',') ? 
+                task.assignee.split(',').map((assignee: string, index: number) => (
+                  <span key={index}>
+                    {assignee.trim()}
+                    {index < task.assignee!.split(',').length - 1 && ', '}
+                  </span>
+                )) : 
+                task.assignee
+              ) : 
+              'Unassigned'
+            }
+          </Text>
+        )
       )
     },
     {
-      title: 'Data Input',
-      key: 'dataInput',
+      title: 'Data Type',
+      key: 'dataType',
       width: 200,
       render: (task: Task) => {
         const worklist = mockWorklists.find(wl => wl.taskId === task.id);
         
-        if (!worklist || worklist.items.length === 0) {
+        if (isDraft) {
+          // For draft mode, show empty editable fields
+          if (!worklist || worklist.items.length === 0) {
+            // Show single dropdown for data type when no worklist items exist
+            return (
+              <div style={{ padding: '4px' }}>
+                <Select
+                  size="small"
+                  placeholder="Select data type"
+                  style={{ fontSize: '10px', width: '100%' }}
+                  options={[
+                    { label: 'Text', value: 'text' },
+                    { label: 'Long Text', value: 'long-text' },
+                    { label: 'Number', value: 'number' },
+                    { label: 'Date', value: 'date' },
+                    { label: 'Multiple Select', value: 'multiple-select' },
+                    { label: 'Radio', value: 'radio' },
+                    { label: 'Checkbox', value: 'checkbox' },
+                    { label: 'Image', value: 'image' },
+                    { label: 'Video', value: 'video' },
+                    { label: 'Document', value: 'document' },
+                    { label: 'Email', value: 'email' },
+                    { label: 'Phone', value: 'phone' },
+                    { label: 'URL', value: 'url' },
+                    { label: 'Currency', value: 'currency' },
+                    { label: 'Percentage', value: 'percentage' }
+                  ]}
+                />
+              </div>
+            );
+          }
+
+          // Show single dropdown for data type
           return (
-            <Text type="secondary" style={{ fontSize: '12px' }}>
-              No worklist data
-            </Text>
+            <div style={{ padding: '4px' }}>
+              <Select
+                size="small"
+                placeholder="Select data type"
+                style={{ fontSize: '10px', width: '100%' }}
+                options={[
+                  { label: 'Text', value: 'text' },
+                  { label: 'Long Text', value: 'long-text' },
+                  { label: 'Number', value: 'number' },
+                  { label: 'Date', value: 'date' },
+                  { label: 'Multiple Select', value: 'multiple-select' },
+                  { label: 'Radio', value: 'radio' },
+                  { label: 'Checkbox', value: 'checkbox' },
+                  { label: 'Image', value: 'image' },
+                  { label: 'Video', value: 'video' },
+                  { label: 'Document', value: 'document' },
+                  { label: 'Email', value: 'email' },
+                  { label: 'Phone', value: 'phone' },
+                  { label: 'URL', value: 'url' },
+                  { label: 'Currency', value: 'currency' },
+                  { label: 'Percentage', value: 'percentage' }
+                ]}
+              />
+            </div>
+          );
+        } else {
+          // Original non-draft mode logic
+          if (!worklist || worklist.items.length === 0) {
+            return (
+              <Text type="secondary" style={{ fontSize: '12px' }}>
+                No worklist data
+              </Text>
+            );
+          }
+
+          // Show first 2-3 items with their values
+          const displayItems = worklist.items.slice(0, 3);
+          
+          return (
+            <div style={{ maxHeight: '80px', overflowY: 'auto' }}>
+              {displayItems.map((item, index) => {
+                if (!item.value || item.value === '') {
+                  return null;
+                }
+
+                let displayValue = '';
+                let icon = null;
+
+                switch (item.type) {
+                  case 'string':
+                  case 'textarea':
+                    displayValue = String(item.value).substring(0, 20);
+                    if (String(item.value).length > 20) {
+                      displayValue += '...';
+                    }
+                    break;
+                  case 'number':
+                    displayValue = String(item.value);
+                    break;
+                  case 'date':
+                    displayValue = new Date(item.value as Date).toLocaleDateString();
+                    break;
+                  case 'select':
+                    displayValue = String(item.value);
+                    break;
+                  case 'image':
+                    displayValue = '📷 Image uploaded';
+                    break;
+                  case 'video':
+                    displayValue = '🎥 Video uploaded';
+                    break;
+                  case 'document':
+                    displayValue = '📄 Document uploaded';
+                    break;
+                  default:
+                    displayValue = String(item.value);
+                }
+
+                return (
+                  <div key={item.id} style={{ 
+                    marginBottom: '4px',
+                    padding: '2px 4px',
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: '4px',
+                    fontSize: '10px'
+                  }}>
+                    <Text strong style={{ fontSize: '10px', color: '#262626' }}>
+                      {item.label}:
+                    </Text>
+                    <Text style={{ fontSize: '10px', color: '#595959', marginLeft: '4px' }}>
+                      {displayValue}
+                    </Text>
+                  </div>
+                );
+              })}
+              {worklist.items.length > 3 && (
+                <Text type="secondary" style={{ fontSize: '10px' }}>
+                  +{worklist.items.length - 3} more items
+                </Text>
+              )}
+            </div>
           );
         }
-
-        // Show first 2-3 items with their values
-        const displayItems = worklist.items.slice(0, 3);
-        
-        return (
-          <div style={{ maxHeight: '80px', overflowY: 'auto' }}>
-            {displayItems.map((item, index) => {
-              if (!item.value || item.value === '') {
-                return null;
-              }
-
-              let displayValue = '';
-              let icon = null;
-
-              switch (item.type) {
-                case 'string':
-                case 'textarea':
-                  displayValue = String(item.value).substring(0, 20);
-                  if (String(item.value).length > 20) {
-                    displayValue += '...';
-                  }
-                  break;
-                case 'number':
-                  displayValue = String(item.value);
-                  break;
-                case 'date':
-                  displayValue = new Date(item.value as Date).toLocaleDateString();
-                  break;
-                case 'select':
-                  displayValue = String(item.value);
-                  break;
-                case 'image':
-                  displayValue = '📷 Image uploaded';
-                  break;
-                case 'video':
-                  displayValue = '🎥 Video uploaded';
-                  break;
-                case 'document':
-                  displayValue = '📄 Document uploaded';
-                  break;
-                default:
-                  displayValue = String(item.value);
-              }
-
-              return (
-                <div key={item.id} style={{ 
-                  marginBottom: '4px',
-                  padding: '2px 4px',
-                  backgroundColor: '#f5f5f5',
-                  borderRadius: '4px',
-                  fontSize: '10px'
-                }}>
-                  <Text strong style={{ fontSize: '10px', color: '#262626' }}>
-                    {item.label}:
-                  </Text>
-                  <Text style={{ fontSize: '10px', color: '#595959', marginLeft: '4px' }}>
-                    {displayValue}
-                  </Text>
-                </div>
-              );
-            })}
-            {worklist.items.length > 3 && (
-              <Text type="secondary" style={{ fontSize: '10px' }}>
-                +{worklist.items.length - 3} more items
-              </Text>
-            )}
-          </div>
-        );
       }
     },
     {
@@ -426,13 +537,24 @@ const ListView: React.FC<ListViewProps> = ({
       key: 'status',
       width: 80,
       render: (task: Task) => (
-        <Checkbox
-          checked={task.completed}
-          onChange={(e) => handleTaskToggle(task.id, e.target.checked)}
-        />
+        isDraft ? (
+          <Checkbox
+            checked={task.completed}
+            onChange={(e) => handleTaskToggle(task.id, e.target.checked)}
+            style={{ pointerEvents: 'auto' }}
+          />
+        ) : (
+          <Checkbox
+            checked={task.completed}
+            onChange={(e) => handleTaskToggle(task.id, e.target.checked)}
+          />
+        )
       )
     }
   ];
+
+  // Filter columns based on hideColumns prop
+  const columns = allColumns.filter(column => !hideColumns.includes(column.key || ''));
 
   return (
     <>
@@ -455,46 +577,62 @@ const ListView: React.FC<ListViewProps> = ({
             <Panel
               key={stage}
               header={
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                  <Space>
-                    <div
-                      style={{
-                        width: '12px',
-                        height: '12px',
-                        borderRadius: '50%',
-                        backgroundColor: getStageColor(stage as ProjectStage),
-                        marginRight: '8px'
-                      }}
-                    />
-                    <Title level={5} style={{ margin: 0, color: getStageColor(stage as ProjectStage) }}>
-                      {stageLabels[stage as ProjectStage]}
-                    </Title>
-                    <Tag color="blue">{totalTasks} tasks</Tag>
-                  </Space>
-                  <Space>
-                    <Text type="secondary">{completedTasks}/{totalTasks} completed</Text>
-                    <Text strong style={{ color: getStageColor(stage as ProjectStage) }}>
-                      {progress}%
-                    </Text>
-                    {totalTasks > 0 && completedTasks === totalTasks && (
-                      <Button
-                        type="primary"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleMoveToReview(stage as ProjectStage);
-                        }}
-                        style={{
-                          fontSize: '12px',
-                          height: '24px',
-                          padding: '0 12px',
-                          color: 'white'
-                        }}
-                      >
-                        Move to Review
-                      </Button>
-                    )}
-                  </Space>
-                </div>
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <Space>
+ 
+                      <Title level={5} style={{ margin: 0, color: '#000000' }}>
+                        {stageLabels[stage as ProjectStage]}
+                      </Title>
+                      <Tag color="blue">{totalTasks} tasks</Tag>
+                    </Space>
+                    <Space>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
+                        <DatePicker.RangePicker
+                          size="small"
+                          style={{
+                            fontSize: '11px',
+                            width: '180px',
+                            height: '24px'
+                          }}
+                          format="MMM DD"
+                          defaultValue={[
+                            stage === 'executive-project' ? dayjs('2024-01-15') : 
+                            stage === 'permitting' ? dayjs('2024-03-01') :
+                            stage === 'installation-planning' ? dayjs('2024-05-16') :
+                            stage === 'in-installation' ? dayjs('2024-07-01') :
+                            dayjs('2024-12-01'),
+                            stage === 'executive-project' ? dayjs('2024-02-28') : 
+                            stage === 'permitting' ? dayjs('2024-05-15') :
+                            stage === 'installation-planning' ? dayjs('2024-08-31') :
+                            stage === 'in-installation' ? dayjs('2024-11-30') :
+                            dayjs('2024-12-31')
+                          ]}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<PlusOutlined />}
+                          onClick={handleAddNewWorklistItem}
+                          style={{
+                            color: '#E23151',
+                            fontSize: '11px',
+                            height: '24px',
+                            padding: '0 8px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px'
+                          }}
+                        >
+                          Add Worklist
+                        </Button>
+                      </div>
+                      <Text type="secondary">{completedTasks}/{totalTasks} completed</Text>
+                      <Text strong style={{ color: '#000000' }}>
+                        {progress}%
+                      </Text>
+                    </Space>
+                  </div>
               }
             >
               <Table
@@ -602,7 +740,7 @@ const ListView: React.FC<ListViewProps> = ({
                   onClick={() => handleAddTask(stage as ProjectStage)}
                 >
                   <Text type="secondary" style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                    + Add Items
+                    + Add Worklist
                   </Text>
                 </div>
               )}
@@ -625,174 +763,9 @@ const ListView: React.FC<ListViewProps> = ({
         </div>
       )}
 
-      {/* Add Checklist Section */}
-      <div style={{ 
-        marginTop: '24px', 
-        padding: '16px', 
-        backgroundColor: 'white', 
-        borderRadius: '8px',
-        border: '1px solid #f0f0f0'
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <Title level={5} style={{ margin: 0 }}>Checklist</Title>
-          <Button 
-            type="primary" 
-            onClick={handleAddChecklist}
-            disabled={showAddChecklist}
-          >
-            Add Checklist
-          </Button>
-        </div>
 
-        {showAddChecklist && (
-          <div style={{ 
-            padding: '16px', 
-            backgroundColor: '#fafafa', 
-            borderRadius: '6px',
-            border: '1px solid #e8e8e8'
-          }}>
-            <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-end' }}>
-              <div style={{ flex: 1 }}>
-                <Text strong style={{ display: 'block', marginBottom: '4px' }}>Task Name *</Text>
-                <Input
-                  placeholder="Enter task name"
-                  value={newChecklistItem.taskName}
-                  onChange={(e) => setNewChecklistItem(prev => ({ ...prev, taskName: e.target.value }))}
-                />
-              </div>
-              
-              <div style={{ flex: 1 }}>
-                <Text strong style={{ display: 'block', marginBottom: '4px' }}>Assignee *</Text>
-                <Input
-                  placeholder="Enter assignee name"
-                  value={newChecklistItem.assignee}
-                  onChange={(e) => setNewChecklistItem(prev => ({ ...prev, assignee: e.target.value }))}
-                />
-              </div>
-              
-              <div style={{ flex: 1 }}>
-                <Text strong style={{ display: 'block', marginBottom: '4px' }}>Data Type</Text>
-                <Select
-                  value={newChecklistItem.dataType}
-                  onChange={(value) => setNewChecklistItem(prev => ({ ...prev, dataType: value }))}
-                  style={{ width: '100%' }}
-                >
-                  <Option value="string">Text</Option>
-                  <Option value="number">Number</Option>
-                  <Option value="date">Date</Option>
-                  <Option value="select">Dropdown</Option>
-                  <Option value="image">Image</Option>
-                  <Option value="video">Video</Option>
-                  <Option value="document">Document</Option>
-                  <Option value="textarea">Long Text</Option>
-                </Select>
-              </div>
-              
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <Button 
-                  type="primary" 
-                  onClick={handleSaveChecklistItem}
-                  style={{ color: 'white' }}
-                >
-                  Save
-                </Button>
-                <Button onClick={handleCancelChecklist}>
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* Checklist Items List */}
-        <div style={{ marginTop: '16px' }}>
-          {checklistItems.length === 0 ? (
-            <Text type="secondary" style={{ fontSize: '12px' }}>
-              No checklist items yet. Click "Add Checklist" to create your first item.
-            </Text>
-          ) : (
-            <div>
-              <Text strong style={{ fontSize: '14px', marginBottom: '12px', display: 'block' }}>
-                Checklist Items ({checklistItems.length})
-              </Text>
-              {checklistItems.map((item, index) => (
-                <div
-                  key={item.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    padding: '12px',
-                    backgroundColor: '#fafafa',
-                    borderRadius: '6px',
-                    marginBottom: '8px',
-                    border: '1px solid #e8e8e8'
-                  }}
-                >
-                  <div style={{ flex: 1 }}>
-                    <Text strong style={{ fontSize: '12px', color: '#262626' }}>
-                      {item.taskName}
-                    </Text>
-                  </div>
-                  
-                  <div style={{ flex: 1 }}>
-                    <Text style={{ fontSize: '12px', color: '#595959' }}>
-                      {item.assignee}
-                    </Text>
-                  </div>
-                  
-                  <div style={{ flex: 1 }}>
-                    <Tag
-                      style={{
-                        fontSize: '10px',
-                        backgroundColor: '#1890ff',
-                        color: 'white',
-                        border: 'none',
-                        fontWeight: 500
-                      }}
-                    >
-                      {item.dataType.toUpperCase()}
-                    </Tag>
-                  </div>
-                  
-                  <div style={{ marginLeft: '12px' }}>
-                    <Button
-                      type="text"
-                      danger
-                      onClick={() => handleDeleteChecklistItem(item.id)}
-                      style={{ padding: '4px 8px' }}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
 
-      {/* Add New Worklist Item Section */}
-      <div style={{ 
-        marginTop: '24px', 
-        padding: '16px', 
-        backgroundColor: 'white', 
-        borderRadius: '8px',
-        border: '1px solid #f0f0f0'
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <Title level={5} style={{ margin: 0 }}>Worklist Items</Title>
-          <Button 
-            type="primary" 
-            onClick={handleAddNewWorklistItem}
-          >
-            Add New Item
-          </Button>
-        </div>
-
-        <Text type="secondary" style={{ fontSize: '14px' }}>
-          Add new worklist items that can be used across all tasks. These items will be available as input fields in worklist modals.
-        </Text>
-      </div>
 
       {/* Add New Worklist Item Modal */}
       <Modal

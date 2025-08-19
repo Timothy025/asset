@@ -9,6 +9,7 @@ export interface WorklistItem {
   options?: string[];
   placeholder?: string;
   description?: string;
+  assignee?: string;
 }
 
 export interface Worklist {

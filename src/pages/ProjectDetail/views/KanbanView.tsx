@@ -11,6 +11,7 @@ import {
   DragStartEvent
 } from '@dnd-kit/core';
 import {
+  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy
@@ -19,8 +20,8 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Card, Typography, Button, message } from 'antd';
-import { PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
+import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal } from 'antd';
+import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone, PlusOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import WorklistModal from '../../../components/WorklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
@@ -93,7 +94,6 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
 
 
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#666666';
@@ -105,7 +105,6 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getStatusTextColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#000000';
@@ -117,7 +116,6 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isCompleted = task.completed;
 
   // Check if task is delayed (limit to 4-5 specific tasks)
@@ -129,7 +127,6 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     return delayedTaskIds.includes(task.id);
   })();
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
     if (action === 'approve') {
       // Move task to completed status
@@ -421,7 +418,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   expandAll
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
 
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
@@ -430,6 +426,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
+  
+  // New modal state for Add Worklist
+  const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
+  const [worklistTitle, setWorklistTitle] = useState('');
+  const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -470,7 +471,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     return 'completed';
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
       case 'unassigned': return '#666666';
@@ -559,6 +559,30 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setIsWorklistModalVisible(true);
   };
 
+  const handleAddWorklistClick = (stage: ProjectStage) => {
+    setSelectedStageForWorklist(stage);
+    setWorklistTitle('');
+    setIsAddWorklistModalVisible(true);
+  };
+
+  const handleAddWorklistSubmit = () => {
+    if (!worklistTitle.trim()) {
+      message.error('Please enter a worklist title');
+      return;
+    }
+    
+    message.success(`Worklist "${worklistTitle}" created successfully!`);
+    setIsAddWorklistModalVisible(false);
+    setWorklistTitle('');
+    setSelectedStageForWorklist(null);
+  };
+
+  const handleAddWorklistCancel = () => {
+    setIsAddWorklistModalVisible(false);
+    setWorklistTitle('');
+    setSelectedStageForWorklist(null);
+  };
+
   const handleWorklistSave = (worklist: Worklist) => {
     // Here you would typically save the worklist to your backend
     console.log('Saving worklist:', worklist);
@@ -580,7 +604,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setSelectedTasks(newSelectedTasks);
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
     if (action === 'approve') {
       // Move task to completed status
@@ -640,7 +663,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   // Get unique assignees for filter
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const assignees = Array.from(new Set(tasks.map(task => task.assignee).filter(Boolean)));
 
   // Mock attachment data
@@ -1024,6 +1046,35 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                 )}
                               </div>
                             </SortableContext>
+                            
+                            {/* Add Worklist Button - Only at the bottom of each status column */}
+                            <div style={{ marginTop: '8px' }}>
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<PlusOutlined />}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleAddWorklistClick(stage as ProjectStage);
+                                }}
+                                style={{
+                                  color: '#666666',
+                                  fontSize: '10px',
+                                  height: '24px',
+                                  padding: '0 8px',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  border: '1px dashed #666666',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'transparent',
+                                  width: '100%',
+                                  justifyContent: 'center'
+                                }}
+                              >
+                                Add Worklist
+                              </Button>
+                            </div>
                           </div>
                         );
                       })}
@@ -1091,6 +1142,45 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         attachments={mockAttachments}
         taskName={selectedTaskForAttachments?.title}
       />
+
+      {/* Add Worklist Modal */}
+      <Modal
+        title="Add New Worklist"
+        open={isAddWorklistModalVisible}
+        onCancel={handleAddWorklistCancel}
+        footer={[
+          <Button key="cancel" onClick={handleAddWorklistCancel}>
+            Cancel
+          </Button>,
+          <Button key="submit" type="primary" onClick={handleAddWorklistSubmit} style={{ color: 'white' }}>
+            Create Worklist
+          </Button>
+        ]}
+        width={400}
+        centered={true}
+        destroyOnClose={true}
+      >
+        <div style={{ padding: '16px 0' }}>
+          <div style={{ marginBottom: '16px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Worklist Title *
+            </Text>
+            <Input
+              placeholder="Enter worklist title"
+              value={worklistTitle}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorklistTitle(e.target.value)}
+              onPressEnter={handleAddWorklistSubmit}
+            />
+          </div>
+          {selectedStageForWorklist && (
+            <div style={{ marginBottom: '16px' }}>
+              <Text type="secondary" style={{ fontSize: '12px' }}>
+                Creating worklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
+              </Text>
+            </div>
+          )}
+        </div>
+      </Modal>
 
     </>
   );
