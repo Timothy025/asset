@@ -315,21 +315,29 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             width: 100,
             align: 'center' as const,
             render: (text: string, record: ApprovalItem) => (
-                <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '24px' }} />}
-                    style={{ 
-                        color: '#E23151',
-                        borderRadius: '3px',
-                        width: '28px',
-                        height: '28px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                    }}
-                    onClick={() => handleGalleryClick(record)}
-                    disabled={!record.attachments || record.attachments.length === 0}
-                />
+                <div style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    width: '100%',
+                    height: '100%'
+                }}>
+                    <Button
+                        type="text"
+                        icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '24px' }} />}
+                        style={{ 
+                            color: '#E23151',
+                            borderRadius: '3px',
+                            width: '28px',
+                            height: '28px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                        }}
+                        onClick={() => handleGalleryClick(record)}
+                        disabled={!record.attachments || record.attachments.length === 0}
+                    />
+                </div>
             )
         },
         {
@@ -338,36 +346,44 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             width: 120,
             align: 'center' as const,
             render: (_: any, record: ApprovalItem) => (
-                <Space size={4}>
-                    <Button
-                        type="text"
-                        icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '24px' }} />}
-                        style={{
-                            color: '#52c41a',
-                            width: '28px',
-                            height: '28px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                        }}
-                        onClick={() => handleApprove(record)}
-                        title="Approve"
-                    />
-                    <Button
-                        type="text"
-                        icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '24px' }} />}
-                        style={{
-                            color: '#ff4d4f',
-                            width: '28px',
-                            height: '28px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                        }}
-                        onClick={() => handleReject(record)}
-                        title="Reject"
-                    />
-                </Space>
+                <div style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    width: '100%',
+                    height: '100%'
+                }}>
+                    <Space size={4}>
+                        <Button
+                            type="text"
+                            icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '24px' }} />}
+                            style={{
+                                color: '#52c41a',
+                                width: '28px',
+                                height: '28px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                            }}
+                            onClick={() => handleApprove(record)}
+                            title="Approve"
+                        />
+                        <Button
+                            type="text"
+                            icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '24px' }} />}
+                            style={{
+                                color: '#ff4d4f',
+                                width: '28px',
+                                height: '28px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                            }}
+                            onClick={() => handleReject(record)}
+                            title="Reject"
+                        />
+                    </Space>
+                </div>
             )
         }
     ];

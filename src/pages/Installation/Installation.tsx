@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Popover, Space, Typography, Badge, Progress } from 'antd';
-import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined, MenuOutlined, SettingOutlined } from '@ant-design/icons';
+import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Popover, Space, Typography, Badge, Progress, Modal, Timeline } from 'antd';
+import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined, MenuOutlined, SettingOutlined, EditOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCheckDouble, faHourglassStart, faChevronRight, faChevronLeft, faClipboard, faListCheck } from '@fortawesome/free-solid-svg-icons';
@@ -16,6 +16,7 @@ import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
 import './Installation.css';
 import { parseISO } from 'date-fns';
 import { subDays, addDays } from 'date-fns';
+import dayjs from 'dayjs';
 import prototypeData from '../../assets/prototypeData.json';
 import Lottie from 'lottie-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -282,7 +283,75 @@ const Installation: React.FC = () => {
     // Enhanced filter state for table filters
     const [tableFilters, setTableFilters] = useState<TableFilters>({});
 
+    // LBE editing state
+    const [isLBEEditModalVisible, setIsLBEEditModalVisible] = useState(false);
+    const [editingProject, setEditingProject] = useState<ProjectData | null>(null);
+    const [newLBEDate, setNewLBEDate] = useState<string>('');
+    const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
+    const [tempSelectedLBEDate, setTempSelectedLBEDate] = useState<string>('');
+
     const stageNames = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
+
+    // LBE editing handlers
+    const handleLBEEdit = (project: ProjectData) => {
+        setEditingProject(project);
+        setNewLBEDate(project.lbeDate || '');
+        setIsLBEEditModalVisible(true);
+    };
+
+    const handleLBESave = () => {
+        if (editingProject && newLBEDate) {
+            const updatedProjects = projectsData.map(project => {
+                if (project.key === editingProject.key) {
+                    return {
+                        ...project,
+                        lbeDate: newLBEDate,
+                        lbeVersion: (project.lbeVersion || 1) + 1
+                    };
+                }
+                return project;
+            });
+            setProjectsData(updatedProjects);
+            setIsLBEEditModalVisible(false);
+            setEditingProject(null);
+            setNewLBEDate('');
+            setTempSelectedLBEDate('');
+        }
+    };
+
+    const handleLBECancel = () => {
+        setIsLBEEditModalVisible(false);
+        setEditingProject(null);
+        setNewLBEDate('');
+        setTempSelectedLBEDate('');
+    };
+
+    const handleLBEConfirm = () => {
+        if (editingProject && tempSelectedLBEDate) {
+            const updatedProjects = projectsData.map(project => {
+                if (project.key === editingProject.key) {
+                    return {
+                        ...project,
+                        lbeDate: tempSelectedLBEDate,
+                        lbeVersion: (project.lbeVersion || 1) + 1
+                    };
+                }
+                return project;
+            });
+            setProjectsData(updatedProjects);
+            setIsLBEEditModalVisible(false);
+            setEditingProject(null);
+            setNewLBEDate('');
+            setTempSelectedLBEDate('');
+        }
+    };
+
+    const handleLBEConfirmCancel = () => {
+        setIsLBEEditModalVisible(false);
+        setEditingProject(null);
+        setNewLBEDate('');
+        setTempSelectedLBEDate('');
+    };
     const processStatuses = [
         { value: 'not-started', label: 'Not Started' },
         { value: 'in-progress', label: 'In Progress' },
@@ -491,7 +560,7 @@ const Installation: React.FC = () => {
             return 50;
         }, [tabTimelineRange]);
 
-        // Generate timeline weeks for header
+        // Generate timeline weeks for header with actual calendar dates
         const timelineWeeks = useMemo(() => {
             const weeks = [];
             const startDate = tabTimelineRange.minDate;
@@ -502,8 +571,23 @@ const Installation: React.FC = () => {
             for (let i = 0; i < Math.min(weeksCount, 8); i++) {
                 const weekStart = new Date(startDate.getTime() + i * 7 * 24 * 60 * 60 * 1000);
                 const weekEnd = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000);
+                
+                // Format the week label to show actual dates
+                const startDay = weekStart.getDate();
+                const endDay = weekEnd.getDate();
+                const startMonth = weekStart.toLocaleDateString('en-US', { month: 'short' });
+                const endMonth = weekEnd.toLocaleDateString('en-US', { month: 'short' });
+                
+                // Create week label with actual dates
+                let weekLabel;
+                if (startMonth === endMonth) {
+                    weekLabel = `${startMonth} ${startDay}-${endDay}`;
+                } else {
+                    weekLabel = `${startMonth} ${startDay}-${endMonth} ${endDay}`;
+                }
+                
                 weeks.push({
-                    week: `Week ${i + 1}`,
+                    week: weekLabel,
                     startDate: weekStart,
                     endDate: weekEnd,
                     month: weekStart.toLocaleDateString('en-US', { month: 'short' })
@@ -542,8 +626,12 @@ const Installation: React.FC = () => {
             const projectEnd = project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
             
             // Add some variation to baseline to make it different from actual
-            const baselineStart = new Date(projectStart.getTime() - (Math.random() * 7 - 3) * 24 * 60 * 60 * 1000);
-            const baselineEnd = new Date(projectEnd.getTime() + (Math.random() * 7 - 3) * 24 * 60 * 60 * 1000);
+            // Use project key to generate deterministic variation
+            const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
+            const variation1 = ((projectKeyHash % 7) - 3) * 24 * 60 * 60 * 1000;
+            const variation2 = (((projectKeyHash + 1) % 7) - 3) * 24 * 60 * 60 * 1000;
+            const baselineStart = new Date(projectStart.getTime() + variation1);
+            const baselineEnd = new Date(projectEnd.getTime() + variation2);
                                     
                                     const timelineStart = timelineDates[0];
                                     const timelineEnd = timelineDates[timelineDates.length - 1];
@@ -561,27 +649,46 @@ const Installation: React.FC = () => {
                                     };
                                 };
 
-        // Get project status color with LBE logic
+        // Get project status color based on actual vs baseline timeline comparison
         const getStatusColor = (project: any) => {
             // If project is completed, always show blue
-            if (project.status === 'completed') return '#1890ff';
+            if (project.lifecycleStatus === 'completed') return '#1890ff';
             
-            // Return different colors based on project status for actual bars
-            switch (project.status) {
-                case 'on-track': return '#52c41a'; // Green
-                case 'at-risk': return '#faad14'; // Orange/Yellow
-                case 'delayed': return '#ff4d4f'; // Red
-                case 'completed': return '#1890ff'; // Blue
-                default: return '#52c41a'; // Default to green
+            // Get actual and baseline bar styles to compare timelines
+            const actualBarStyle = getActualProjectBarStyle(project);
+            const baselineBarStyle = getBaselineProjectBarStyle(project);
+            
+            // Parse the width percentages to compare actual vs baseline
+            const actualWidth = parseFloat(actualBarStyle.width);
+            const baselineWidth = parseFloat(baselineBarStyle.width);
+            
+            // Color logic: Blue for completed, Green for working/on track, Red for delayed
+            if (project.lifecycleStatus === 'completed') {
+                return '#1890ff'; // Blue - completed
+            } else if (actualWidth <= baselineWidth) {
+                return '#52c41a'; // Green - working/on track
+            } else {
+                return '#ff4d4f'; // Red - delayed/extended beyond baseline
             }
         };
 
-        // Calculate LBE marker position relative to actual bar
-        const getLBEPositionStyle = (project: any) => {
-            // Generate random position within the actual bar
-            const randomPosition = 30 + Math.random() * 40; // Random position between 30-70% of the bar
+        // Calculate LBE marker position at baseline end within actual bar
+        const getLBEPositionStyle = (project: any, actualWidth: number, baselineWidth: number) => {
+            // Only show LBE if actual timeline is longer than baseline timeline
+            if (actualWidth <= baselineWidth) {
+                return null; // Don't show LBE
+            }
+            
+            // Position LBE at the end of the baseline bar (within the actual bar)
+            const actualStart = parseFloat(getActualProjectBarStyle(project).left);
+            const baselineEnd = actualStart + baselineWidth;
+            
+            // Ensure LBE is within the actual bar bounds
+            const actualEnd = actualStart + actualWidth;
+            const lbePosition = Math.min(baselineEnd, actualEnd - 3);
+            
             return {
-                left: `${randomPosition}%`,
+                left: `${lbePosition}%`,
                 width: '3px',
                 backgroundColor: '#ffffff'
             };
@@ -652,14 +759,23 @@ const Installation: React.FC = () => {
                                 {tabFilteredProjects.map((project, index) => {
                                     const actualBarStyle = getActualProjectBarStyle(project);
                                     const baselineBarStyle = getBaselineProjectBarStyle(project);
-                                    const lbeMarkerStyle = getLBEPositionStyle(project);
                                     
-                                    // Generate random positions for each project - same start for both bars
-                                    const randomStart = Math.random() * 60; // Random start between 0-60%
-                                    const randomWidth = 20 + Math.random() * 40; // Random width between 20-60%
-                                    // Baseline uses same start position as actual
-                                    const baselineStart = randomStart;
-                                    const baselineWidth = randomWidth;
+                                    // Generate deterministic mock data based on project key
+                                    const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
+                                    const mockStart = (projectKeyHash % 20); // Start from first week (0-20% of timeline)
+                                    const baseWidth = 15 + (projectKeyHash % 25); // Base width between 15-40%
+                                    
+                                    // Make some projects have actual timeline longer than baseline (for LBE demonstration)
+                                    // Projects with even hash will have extended actual timeline
+                                    const isExtendedProject = (projectKeyHash % 2) === 0;
+                                    const actualWidth = isExtendedProject ? baseWidth + 10 : baseWidth; // Extended projects are 10% wider
+                                    const baselineWidth = baseWidth;
+                                    
+                                    // Use mock data for consistent timeline display
+                                    const actualStart = mockStart;
+                                    const baselineStart = mockStart;
+                                    
+                                    const lbeMarkerStyle = getLBEPositionStyle(project, actualWidth, baselineWidth);
                                     
                                     return (
                                         <div key={project.key} style={{ 
@@ -679,8 +795,8 @@ const Installation: React.FC = () => {
                                             <div
                                                 style={{
                                                     position: 'absolute',
-                                                    left: `${randomStart}%`,
-                                                    width: `${randomWidth}%`,
+                                                    left: `${actualStart}%`,
+                                                    width: `${actualWidth}%`,
                                                     height: 12,
                                                     backgroundColor: getStatusColor(project),
                                                     borderRadius: 3,
@@ -689,10 +805,10 @@ const Installation: React.FC = () => {
                                                 }}
                                                 onClick={() => handleProjectClick(project)}
                                             >
-                                                {/* LBE Marker inside actual bar */}
+                                                {/* LBE Marker at baseline end within actual bar */}
                                                 {lbeMarkerStyle && (
                                                     <Tooltip 
-                                                        title={`LBE ${project.lbeVersion || 1}`}
+                                                        title={`LBE ${project.lbeVersion || 1} - Extended Timeline`}
                                                         placement="top"
                                                     >
                                                         <div
@@ -738,20 +854,26 @@ const Installation: React.FC = () => {
                                     left: `${todayPosition}%`,
                                     width: '1px',
                                     height: '100%',
-                                    zIndex: 10,
-                                    backgroundColor: '#000000',
-                                    opacity: 0.8
+                                    zIndex: 100,
+                                    backgroundColor: '#666666',
+                                    opacity: 0.6,
+                                    borderLeft: '1px dotted #666666'
                                 }}>
                                     {/* Today label */}
                                     <div style={{ 
                                         position: 'absolute',
-                                        top: '4px',
-                                        left: '4px',
+                                        top: '-20px',
+                                        left: '50%',
+                                        transform: 'translateX(-50%)',
                                         color: '#000000',
-                                        fontSize: '8px',
+                                        fontSize: '10px',
                                         fontWeight: 'bold',
                                         whiteSpace: 'nowrap',
-                                        zIndex: 11
+                                        zIndex: 101,
+                                        backgroundColor: 'white',
+                                        padding: '2px 4px',
+                                        borderRadius: '2px',
+                                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
                                     }}>
                                         Today
                                     </div>
@@ -874,65 +996,6 @@ const Installation: React.FC = () => {
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <h1>Projects</h1>
-                        <div style={{ position: 'relative' }}>
-                            <Select
-                                placeholder="Select date range"
-                                size="middle"
-                                style={{
-                                    height: 32,
-                                    borderRadius: 4,
-                                    borderColor: '#d9d9d9',
-                                    fontWeight: 500,
-                                    width: 140
-                                }}
-                                value={headerDateFilter}
-                                onChange={(value) => {
-                                    if (value === 'custom') {
-                                        setShowCustomDatePicker(true)
-                                    } else {
-                                        setHeaderDateFilter(value)
-                                        setShowCustomDatePicker(false)
-                                    }
-                                    console.log('Selected date range:', value)
-                                }}
-                                options={[
-                                    { value: 'today', label: 'Today' },
-                                    { value: 'last7days', label: 'Last 7 days' },
-                                    { value: 'last15days', label: 'Last 15 days' },
-                                    { value: 'last30days', label: 'Last 30 Days.' },
-                                    { value: 'custom', label: 'Custom' }
-                                ]}
-                            />
-                            {showCustomDatePicker && (
-                                <div style={{
-                                    position: 'absolute',
-                                    top: '100%',
-                                    left: 0,
-                                    zIndex: 1000,
-                                    background: '#fff',
-                                    border: '1px solid #d9d9d9',
-                                    borderRadius: 4,
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                                    padding: 8,
-                                    marginTop: 4
-                                }}>
-                                    <DatePicker
-                                        placeholder="Select custom date"
-                                        format="YYYY-MM-DD"
-                                        open={true}
-                                        onChange={(date, dateString) => {
-                                            setHeaderDateFilter(`custom:${dateString}`)
-                                            setShowCustomDatePicker(false)
-                                        }}
-                                        onOpenChange={(open) => {
-                                            if (!open) {
-                                                setShowCustomDatePicker(false)
-                                            }
-                                        }}
-                                    />
-                                </div>
-                            )}
-                        </div>
                     </div>
                     
                     {/* Search Bar - Center aligned */}
@@ -1320,14 +1383,92 @@ const Installation: React.FC = () => {
                             {/* Table Header with Toggle Button */}
                             <div style={{ 
                                 display: 'flex', 
-                                justifyContent: 'flex-end', 
+                                justifyContent: 'space-between', 
                                 alignItems: 'center',
                                 marginBottom: '8px',
                                 marginTop: '-16px',
                                 padding: '0px'
                             }}>
-                                <Space size="small">
-                                    <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                                {/* Left side - Date Filter Dropdown (only for completed tab) or empty space */}
+                                <div style={{ flex: 1 }}>
+                                    {selectedTab === 'completed' && (
+                                        <div style={{ position: 'relative' }}>
+                                            <Select
+                                                placeholder="Select date range"
+                                                size="small"
+                                                style={{
+                                                    height: 28,
+                                                    borderRadius: 4,
+                                                    borderColor: '#d9d9d9',
+                                                    fontWeight: 500,
+                                                    width: 120,
+                                                    fontSize: '12px'
+                                                }}
+                                                value={headerDateFilter}
+                                                onChange={(value) => {
+                                                    if (value === 'custom') {
+                                                        setShowCustomDatePicker(true)
+                                                    } else {
+                                                        setHeaderDateFilter(value)
+                                                        setShowCustomDatePicker(false)
+                                                    }
+                                                    console.log('Selected date range:', value)
+                                                }}
+                                                options={[
+                                                    { value: 'today', label: 'Today' },
+                                                    { value: 'last7days', label: 'Last 7 days' },
+                                                    { value: 'last15days', label: 'Last 15 days' },
+                                                    { value: 'last30days', label: 'Last 30 Days' },
+                                                    { value: 'custom', label: 'Custom' }
+                                                ]}
+                                            />
+                                            {showCustomDatePicker && (
+                                                <div style={{
+                                                    position: 'absolute',
+                                                    top: '100%',
+                                                    left: 0,
+                                                    zIndex: 1000,
+                                                    background: '#fff',
+                                                    border: '1px solid #d9d9d9',
+                                                    borderRadius: 4,
+                                                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                                                    padding: 8,
+                                                    marginTop: 4
+                                                }}>
+                                                    <DatePicker
+                                                        placeholder="Select custom date"
+                                                        format="YYYY-MM-DD"
+                                                        open={true}
+                                                        onChange={(date, dateString) => {
+                                                            setHeaderDateFilter(`custom:${dateString}`)
+                                                            setShowCustomDatePicker(false)
+                                                        }}
+                                                        onOpenChange={(open) => {
+                                                            if (!open) {
+                                                                setShowCustomDatePicker(false)
+                                                            }
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                                
+                                {/* Right side - Timeline Toggle (always visible) */}
+                                <div style={{ 
+                                    flex: 0, 
+                                    marginLeft: 'auto',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    whiteSpace: 'nowrap'
+                                }}>
+                                    <Typography.Text type="secondary" style={{ 
+                                        fontSize: 13, 
+                                        lineHeight: 1,
+                                        whiteSpace: 'nowrap'
+                                    }}>
                                         Timeline
                                     </Typography.Text>
                                     <Switch 
@@ -1335,7 +1476,7 @@ const Installation: React.FC = () => {
                                         onChange={setDrawerVisible}
                                         size="small"
                                     />
-                                </Space>
+                                </div>
                             </div>
                             
                             <div style={{ display: 'flex', gap: '16px' }}>
@@ -1346,341 +1487,370 @@ const Installation: React.FC = () => {
                                     position: 'relative'
                                 }}>
                                     <Table
-                                        columns={[
-                                            {
-                                                title: <span style={{ fontWeight: 'bold', color: '#000000' }}>Project Name</span>,
-                                                dataIndex: 'stationName',
-                                                key: 'stationName',
-                                                width: 180,
-                                                ellipsis: { showTitle: false },
-                                                fixed: 'left' as const,
-                                                sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
-                                                sortDirections: ['ascend', 'descend'] as any[],
-                                                render: (text: string, record: any) => (
-                                                    <Typography.Link
-                                                        style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#000000', whiteSpace: 'nowrap' }}
-                                                        onClick={() => handleProjectClick(record)}
-                                                    >
-                                                        {text}
-                                                    </Typography.Link>
-                                                )
-                                            },
-                                            {
-                                                title: 'Charger',
-                                                dataIndex: 'chargers',
-                                                key: 'chargers',
-                                                width: 80,
-                                                align: 'center' as const,
-                                                ellipsis: { showTitle: false },
-                                    render: (chargers: any[], record: any) => {
-                                        // Calculate total charger count
-                                        const totalChargers = record.chargers ? 
-                                            record.chargers.reduce((total: number, charger: any) => total + charger.count, 0) : 0;
-                                        
-                                        // Get charger model from record
-                                        const chargerModel = record.charger || 'Unknown Model';
-                                        
-                                        // Prepare individual charger details for tooltip
-                                        const chargerDetails = record.chargers ? record.chargers.flatMap((charger: any, typeIndex: number) => {
-                                            // Create an array of individual chargers based on count
-                                            const individualChargers = [];
-                                            for (let i = 0; i < charger.count; i++) {
-                                                // Generate different models for each charger based on type and index
-                                                const getChargerModel = (type: string, index: number) => {
-                                                    const models: { [key: string]: string[] } = {
-                                                        'ac': [
-                                                            'ABB Terra AC Wallbox', 'Siemens VersiCharge', 'ChargePoint Home Flex', 'JuiceBox Pro 40',
-                                                            'Tesla Wall Connector', 'ClipperCreek HCS-40', 'Enel X JuiceBox 40', 'Wallbox Pulsar Plus',
-                                                            'EVBox BusinessLine', 'Schneider Electric EVlink', 'Delta Electronics AC Max', 'Phoenix Contact CHARX',
-                                                            'Eaton Green Motion', 'Legrand Green\'Up', 'Hager EV Charger', 'Keba KeContact P30',
-                                                            'Garage EV Charger', 'Pod Point Solo 3', 'Rolec EV Charger', 'Zappi v2.1',
-                                                            'EO Mini Pro 3', 'Andersen A2', 'Ohme Home Pro', 'Hypervolt Home 2.0',
-                                                            'Project EV Homecharge', 'Easee One', 'Go-e Charger Gemini', 'Alfen Eve Single'
-                                                        ],
-                                                        'dc': [
-                                                            'ABB Terra 184', 'Siemens Sicharge D', 'ChargePoint Express 250', 'Electrify America HPC',
-                                                            'Tesla Supercharger V3', 'Ionity HPC', 'Fastned Charger', 'Allego Ultra-Fast',
-                                                            'Shell Recharge', 'BP Pulse', 'EVgo Fast Charger', 'Greenlots DC Fast',
-                                                            'Blink DC Fast', 'EV Connect DC', 'SemaConnect DC', 'Volta DC Fast',
-                                                            'FLO DC Fast', 'Circuit Electrique', 'Petro-Canada DC', 'Canadian Tire DC',
-                                                            'Ultium Charge 360', 'GM Ultium', 'Ford BlueOval', 'Volkswagen Electrify America',
-                                                            'BMW Charging', 'Mercedes-Benz Charging', 'Audi e-tron Charging', 'Porsche Charging',
-                                                            'Nissan Leaf Charger', 'Hyundai IONIQ Charging', 'Kia EV Charging', 'Rivian Adventure Network'
-                                                        ],
-                                                        'hpc': [
-                                                            'ABB Terra 360', 'Siemens Sicharge HPC', 'Tesla Supercharger V4', 'Ionity HPC 350kW',
-                                                            'Porsche Turbo Charging', 'Audi e-tron GT Charging', 'BMW i4 Charging', 'Mercedes EQS Charging',
-                                                            'Volkswagen ID.4 Charging', 'Ford Mustang Mach-E Charging', 'GM Hummer EV Charging', 'Rivian R1T Charging',
-                                                            'Lucid Air Charging', 'Rimac Nevera Charging', 'Pininfarina Battista Charging', 'Lotus Eletre Charging',
-                                                            'McLaren EV Charging', 'Ferrari EV Charging', 'Lamborghini EV Charging', 'Bugatti EV Charging',
-                                                            'Rolls-Royce EV Charging', 'Bentley EV Charging', 'Aston Martin EV Charging', 'Jaguar I-Pace Charging',
-                                                            'Land Rover EV Charging', 'Range Rover EV Charging', 'Mini EV Charging', 'Alpine EV Charging',
-                                                            'Peugeot e-208 Charging', 'Renault Zoe Charging', 'Citroen e-C4 Charging', 'Opel Corsa-e Charging'
-                                                        ]
-                                                    };
-                                                    
-                                                    const typeModels = models[type] || models['ac'];
-                                                    const modelIndex = (typeIndex + i) % typeModels.length;
-                                                    return typeModels[modelIndex];
-                                                };
-                                                
-                                                individualChargers.push({
-                                                    type: charger.type,
-                                                    model: getChargerModel(charger.type, i),
-                                                    make: charger.type === 'ac' ? 'ABB' : charger.type === 'dc' ? 'Siemens' : 'Tesla',
-                                                    peakPower: charger.type === 'ac' ? '22 kW' : charger.type === 'dc' ? '150 kW' : '350 kW',
-                                                    index: individualChargers.length + 1
-                                                });
-                                            }
-                                            return individualChargers;
-                                        }).map((charger: any, index: number) => (
-                                            <div key={index} style={{ 
-                                                marginBottom: '8px', 
-                                                padding: '8px', 
-                                                backgroundColor: '#f8f9fa', 
-                                                borderRadius: '4px',
-                                                border: '1px solid #e9ecef'
-                                            }}>
-                                                <div style={{ 
-                                                    fontWeight: '600', 
-                                                    color: '#262626', 
-                                                    fontSize: '12px',
-                                                    marginBottom: '4px'
-                                                }}>
-                                                    Charger #{index + 1}
-                                                </div>
-                                                <div style={{ color: '#666', fontSize: '11px', marginBottom: '2px' }}>
-                                                    <strong>Make:</strong> {charger.make}
-                                                </div>
-                                                <div style={{ color: '#666', fontSize: '11px', marginBottom: '2px' }}>
-                                                    <strong>Model:</strong> {charger.model}
-                                                </div>
-                                                <div style={{ color: '#666', fontSize: '11px', marginBottom: '2px' }}>
-                                                    <strong>Peak Power:</strong> {charger.peakPower}
-                                                </div>
-                                            </div>
-                                        )) : [];
-                                        
-                                        const tooltipContent = (
-                                            <div style={{ maxWidth: '280px' }}>
-                                                {chargerDetails.length > 0 ? (
-                                                    chargerDetails
-                                                ) : (
-                                                    <div style={{ 
-                                                        color: '#666', 
-                                                        fontSize: '11px',
-                                                        padding: '8px',
-                                                        backgroundColor: '#f8f9fa',
-                                                        borderRadius: '4px',
-                                                        border: '1px solid #e9ecef'
-                                                    }}>
-                                                        No charger information available
-                                                    </div>
-                                                )}
-                                            </div>
-                                        );
-                                        
-                                        return (
-                                            <span>
-                                                {totalChargers}
-                                                <Tooltip 
-                                                    title={tooltipContent}
-                                                    placement="right"
-                                                    overlayStyle={{ maxWidth: '250px' }}
-                                                >
-                                                    <span 
-                                                        style={{ 
-                                                            display: 'inline-block',
-                                                            width: '16px', 
-                                                            height: '16px', 
-                                                            borderRadius: '50%', 
-                                                            border: '1px solid #1890ff', 
-                                                            backgroundColor: '#e6f7ff', 
-                                                            fontSize: '10px', 
-                                                            color: '#1890ff', 
-                                                            cursor: 'pointer',
-                                                            textAlign: 'center',
-                                                            lineHeight: '16px',
-                                                            marginLeft: '4px'
-                                                        }}
-                                                    >
-                                                        i
-                                                    </span>
-                                                </Tooltip>
-                                            </span>
-                                        );
-                                    }
-                                },
-                                {
-                                    title: 'Assignee',
-                                    dataIndex: 'assignees',
-                                    key: 'assignees',
-                                    width: 100,
-                                    ellipsis: { showTitle: false },
-                                    render: (assignees: string[]) => (
-                                        <span>
-                                            <Tag color="blue">{assignees && assignees.length > 0 ? assignees[0] : '-'}</Tag>
-                                            {assignees && assignees.length > 1 && (
-                                                <Tag color="default" style={{ marginLeft: '4px' }}>{assignees[1]}</Tag>
-                                            )}
-                                            {assignees && assignees.length > 2 && (
-                                                <Tag color="default" style={{ marginLeft: '4px' }}>+{assignees.length - 2}</Tag>
-                                            )}
-                                        </span>
-                                    )
-                                },
-                                {
-                                    title: 'Stage',
-                                    children: [
-                                        {
-                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Exec</span>,
-                                            dataIndex: 'stage1',
-                                            key: 'stage1',
-                                            width: 50,
-                                            align: 'center' as const,
-                                            render: () => (
-                                                <img
-                                                    src="/stages/completed.svg"
-                                                    alt="Executive Project"
-                                                    style={{
-                                                        width: '18px',
-                                                        height: '18px',
-                                                        display: 'block',
-                                                        margin: '0 auto'
-                                                    }}
-                                                />
-                                            )
-                                        },
-                                        {
-                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Perm</span>,
-                                            dataIndex: 'stage2',
-                                            key: 'stage2',
-                                            width: 50,
-                                            align: 'center' as const,
-                                            render: () => (
-                                                <img
-                                                    src="/stages/working.svg"
-                                                    alt="Permitting"
-                                                    style={{
-                                                        width: '18px',
-                                                        height: '18px',
-                                                        display: 'block',
-                                                        margin: '0 auto'
-                                                    }}
-                                                />
-                                            )
-                                        },
-                                        {
-                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Inst Plan</span>,
-                                            dataIndex: 'stage3',
-                                            key: 'stage3',
-                                            width: 50,
-                                            align: 'center' as const,
-                                            render: () => (
-                                                <img
-                                                    src="/stages/delayed.svg"
-                                                    alt="Installation Planning"
-                                                    style={{
-                                                        width: '18px',
-                                                        height: '18px',
-                                                        display: 'block',
-                                                        margin: '0 auto'
-                                                    }}
-                                                />
-                                            )
-                                        },
-                                        {
-                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Install</span>,
-                                            dataIndex: 'stage4',
-                                            key: 'stage4',
-                                            width: 50,
-                                            align: 'center' as const,
-                                            render: () => (
-                                                <img
-                                                    src="/stages/working.svg"
-                                                    alt="In Installation"
-                                                    style={{
-                                                        width: '18px',
-                                                        height: '18px',
-                                                        display: 'block',
-                                                        margin: '0 auto'
-                                                    }}
-                                                />
-                                            )
-                                        },
-                                        {
-                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Oper</span>,
-                                            dataIndex: 'stage5',
-                                            key: 'stage5',
-                                            width: 50,
-                                            align: 'center' as const,
-                                            render: () => (
-                                                <img
-                                                    src="/stages/unassinged.svg"
-                                                    alt="Operational"
-                                                    style={{
-                                                        width: '18px',
-                                                        height: '18px',
-                                                        display: 'block',
-                                                        margin: '0 auto'
-                                                    }}
-                                                />
-                                            )
-                                        }
-                                    ]
-                                },
-                                {
-                                    title: 'Progress',
-                                    dataIndex: 'progress',
-                                    key: 'progress',
-                                    width: 150,
-                                    ellipsis: { showTitle: false },
-                                    render: (_, record: any) => {
-                                        // Get the actual progress from the project data
-                                        const progressPercent = record.progress || 0;
-                                        
-                                        return (
-                                            <span>
-                                                <Progress
-                                                    percent={progressPercent}
-                                                    size="small"
-                                                    showInfo={false}
-                                                    strokeColor="#1890ff"
-                                                    trailColor="#f0f0f0"
-                                                    strokeWidth={8}
-                                                    style={{ width: '70px', display: 'inline-block' }}
-                                                />
-                                                <span style={{ fontSize: '11px', marginLeft: '4px' }}>{progressPercent}%</span>
-                                            </span>
-                                        );
-                                    }
-                                },
-                                {
-                                    title: 'LBE',
-                                    dataIndex: 'lbe',
-                                    key: 'lbe',
-                                    width: 140,
-                                    ellipsis: { showTitle: false },
-                                    sorter: (a: any, b: any) => new Date(a.lbe || 0).getTime() - new Date(b.lbe || 0).getTime(),
-                                    sortDirections: ['ascend', 'descend'] as any[],
-                                    render: (_, record: any) => {
-                                        const lbeDate = record.lbeDate || '2020-11-08';
-                                        const lbeVersion = record.lbeVersion || 1;
-                                        
-                                        // Format date to DD Mon YYYY
-                                        const date = new Date(lbeDate);
-                                        const formattedDate = date.toLocaleDateString('en-GB', {
-                                            day: '2-digit',
-                                            month: 'short',
-                                            year: 'numeric'
-                                        });
-                                        
-                                        return (
-                                            <span>{formattedDate} <Tag color="blue">LBE {lbeVersion}</Tag></span>
-                                        );
-                                    }
-                                }
-                            ]}
+                                        columns={(() => {
+                                            // Base columns that are always shown
+                                            const baseColumns = [
+                                                {
+                                                    title: <span style={{ fontWeight: 'bold', color: '#000000' }}>Project Name</span>,
+                                                    dataIndex: 'stationName',
+                                                    key: 'stationName',
+                                                    width: 180,
+                                                    ellipsis: { showTitle: false },
+                                                    fixed: 'left' as const,
+                                                    filters: projectsData.map(project => ({ text: project.stationName, value: project.stationName })),
+                                                    onFilter: (value: any, record: any) => record.stationName === value,
+                                                    filterSearch: true,
+                                                    sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (text: string, record: any) => (
+                                                        <Typography.Link
+                                                            style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#000000', whiteSpace: 'nowrap' }}
+                                                            onClick={() => handleProjectClick(record)}
+                                                        >
+                                                            {text}
+                                                        </Typography.Link>
+                                                    )
+                                                },
+                                                {
+                                                    title: 'Charger',
+                                                    dataIndex: 'chargers',
+                                                    key: 'chargers',
+                                                    width: 80,
+                                                    align: 'left' as const,
+                                                    ellipsis: { showTitle: false },
+                                                    filters: [
+                                                        { text: 'AC Chargers', value: 'AC' },
+                                                        { text: 'DC Chargers', value: 'DC' },
+                                                        { text: 'HPC Chargers', value: 'HPC' },
+                                                        { text: 'Mixed Types', value: 'Mixed' }
+                                                    ],
+                                                    onFilter: (value: any, record: any) => {
+                                                        const chargerType = record.charger || '';
+                                                        switch (value) {
+                                                            case 'AC': return chargerType.toLowerCase().includes('ac');
+                                                            case 'DC': return chargerType.toLowerCase().includes('dc');
+                                                            case 'HPC': return chargerType.toLowerCase().includes('hpc');
+                                                            case 'Mixed': return chargerType.toLowerCase().includes('mixed');
+                                                            default: return true;
+                                                        }
+                                                    },
+                                                    render: (_: any, record: any) => {
+                                                        // Get charger information from the record
+                                                        const chargerInfo = record.charger || 'Unknown';
+                                                        
+                                                        const tooltipContent = (
+                                                            <div style={{ maxWidth: '280px' }}>
+                                                                <div style={{ 
+                                                                    color: '#666', 
+                                                                    fontSize: '11px',
+                                                                    padding: '8px',
+                                                                    backgroundColor: '#f8f9fa',
+                                                                    borderRadius: '4px',
+                                                                    border: '1px solid #e9ecef'
+                                                                }}>
+                                                                    <strong>Charger Type:</strong> {chargerInfo}
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                        
+                                                        return (
+                                                            <span>
+                                                                1
+                                                                <Tooltip 
+                                                                    title={tooltipContent}
+                                                                    placement="right"
+                                                                    overlayStyle={{ maxWidth: '250px' }}
+                                                                >
+                                                                    <span 
+                                                                        style={{ 
+                                                                            display: 'inline-block',
+                                                                            width: '16px', 
+                                                                            height: '16px', 
+                                                                            borderRadius: '50%', 
+                                                                            border: '1px solid #1890ff', 
+                                                                            backgroundColor: '#e6f7ff', 
+                                                                            fontSize: '10px', 
+                                                                            color: '#1890ff', 
+                                                                            cursor: 'pointer',
+                                                                            textAlign: 'center',
+                                                                            lineHeight: '16px',
+                                                                            marginLeft: '4px'
+                                                                        }}
+                                                                    >
+                                                                        i
+                                                                    </span>
+                                                                </Tooltip>
+                                                            </span>
+                                                        );
+                                                    }
+                                                },
+                                                {
+                                                    title: 'Assignee',
+                                                    dataIndex: 'assignees',
+                                                    key: 'assignees',
+                                                    width: 100,
+                                                    ellipsis: { showTitle: false },
+                                                    filters: Array.from(new Set(projectsData.flatMap(project => project.assignees || []))).map(assignee => ({ text: assignee, value: assignee })),
+                                                    onFilter: (value: any, record: any) => record.assignees && record.assignees.includes(value as string),
+                                                    filterSearch: true,
+                                                    render: (assignees: string[]) => (
+                                                        <span>
+                                                            <Tag color="blue">{assignees && assignees.length > 0 ? assignees[0] : '-'}</Tag>
+                                                            {assignees && assignees.length > 1 && (
+                                                                <Tag color="default" style={{ marginLeft: '4px' }}>{assignees[1]}</Tag>
+                                                            )}
+                                                            {assignees && assignees.length > 2 && (
+                                                                <Tag color="default" style={{ marginLeft: '4px' }}>+{assignees.length - 2}</Tag>
+                                                            )}
+                                                        </span>
+                                                    )
+                                                }
+                                            ];
+
+                                            // Check if current tab has any draft projects
+                                            const hasDraftProjects = tabFilteredProjects.some(project => project.lifecycleStatus === 'draft');
+                                            
+                                            // Check if current tab is "completed"
+                                            const isCompletedTab = selectedTab === 'completed';
+                                            
+                                            // Check if current tab is "archived"
+                                            const isArchivedTab = selectedTab === 'archived';
+                                            
+                                            // Additional columns for non-draft projects
+                                            const additionalColumns = [
+                                                // Status column - only show in archived tab
+                                                ...(isArchivedTab ? [{
+                                                    title: 'Status',
+                                                    dataIndex: 'archivedType',
+                                                    key: 'archivedType',
+                                                    width: 120,
+                                                    ellipsis: { showTitle: false },
+                                                    filters: [
+                                                        { text: 'On-hold', value: 'on-hold' },
+                                                        { text: 'Deactivated', value: 'deactivated' }
+                                                    ],
+                                                    onFilter: (value: any, record: any) => record.archivedType === value,
+                                                    filterSearch: true,
+                                                    render: (archivedType: string) => {
+                                                        if (archivedType === 'on-hold') {
+                                                            return <Tag color="orange">On-hold</Tag>;
+                                                        } else if (archivedType === 'deactivated') {
+                                                            return <Tag color="red">Deactivated</Tag>;
+                                                        }
+                                                        return null;
+                                                    }
+                                                }] : []),
+                                                {
+                                                    title: 'Stage',
+                                                    children: [
+                                                        {
+                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Exec</span>,
+                                                            dataIndex: 'stage1',
+                                                            key: 'stage1',
+                                                            width: 50,
+                                                            align: 'center' as const,
+                                                            render: () => (
+                                                                <img
+                                                                    src="/stages/completed.svg"
+                                                                    alt="Executive Project"
+                                                                    style={{
+                                                                        width: '18px',
+                                                                        height: '18px',
+                                                                        display: 'block',
+                                                                        margin: '0 auto'
+                                                                    }}
+                                                                />
+                                                            )
+                                                        },
+                                                        {
+                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Perm</span>,
+                                                            dataIndex: 'stage2',
+                                                            key: 'stage2',
+                                                            width: 50,
+                                                            align: 'center' as const,
+                                                            render: () => (
+                                                                <img
+                                                                    src={isCompletedTab ? "/stages/completed.svg" : "/stages/working.svg"}
+                                                                    alt="Permitting"
+                                                                    style={{
+                                                                        width: '18px',
+                                                                        height: '18px',
+                                                                        display: 'block',
+                                                                        margin: '0 auto'
+                                                                    }}
+                                                                />
+                                                            )
+                                                        },
+                                                        {
+                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Inst Plan</span>,
+                                                            dataIndex: 'stage3',
+                                                            key: 'stage3',
+                                                            width: 50,
+                                                            align: 'center' as const,
+                                                            render: () => (
+                                                                <img
+                                                                    src={isCompletedTab ? "/stages/completed.svg" : "/stages/delayed.svg"}
+                                                                    alt="Installation Planning"
+                                                                    style={{
+                                                                        width: '18px',
+                                                                        height: '18px',
+                                                                        display: 'block',
+                                                                        margin: '0 auto'
+                                                                    }}
+                                                                />
+                                                            )
+                                                        },
+                                                        {
+                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Install</span>,
+                                                            dataIndex: 'stage4',
+                                                            key: 'stage4',
+                                                            width: 50,
+                                                            align: 'center' as const,
+                                                            render: () => (
+                                                                <img
+                                                                    src={isCompletedTab ? "/stages/completed.svg" : "/stages/working.svg"}
+                                                                    alt="In Installation"
+                                                                    style={{
+                                                                        width: '18px',
+                                                                        height: '18px',
+                                                                        display: 'block',
+                                                                        margin: '0 auto'
+                                                                    }}
+                                                                />
+                                                            )
+                                                        },
+                                                        {
+                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Oper</span>,
+                                                            dataIndex: 'stage5',
+                                                            key: 'stage5',
+                                                            width: 50,
+                                                            align: 'center' as const,
+                                                            render: () => (
+                                                                <img
+                                                                    src={isCompletedTab ? "/stages/completed.svg" : "/stages/unassinged.svg"}
+                                                                    alt="Operational"
+                                                                    style={{
+                                                                        width: '18px',
+                                                                        height: '18px',
+                                                                        display: 'block',
+                                                                        margin: '0 auto'
+                                                                    }}
+                                                                />
+                                                            )
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    title: 'Progress',
+                                                    dataIndex: 'progress',
+                                                    key: 'progress',
+                                                    width: 150,
+                                                    ellipsis: { showTitle: false },
+                                                    filters: [
+                                                        { text: '0-25%', value: '0-25' },
+                                                        { text: '26-50%', value: '26-50' },
+                                                        { text: '51-75%', value: '51-75' },
+                                                        { text: '76-100%', value: '76-100' }
+                                                    ],
+                                                    onFilter: (value: any, record: any) => {
+                                                        const progress = record.progress || 0;
+                                                        switch (value) {
+                                                            case '0-25': return progress >= 0 && progress <= 25;
+                                                            case '26-50': return progress >= 26 && progress <= 50;
+                                                            case '51-75': return progress >= 51 && progress <= 75;
+                                                            case '76-100': return progress >= 76 && progress <= 100;
+                                                            default: return true;
+                                                        }
+                                                    },
+                                                    render: (_: any, record: any) => {
+                                                        // Get the actual progress from the project data
+                                                        const progressPercent = isCompletedTab ? 100 : (record.progress || 0);
+                                                        
+                                                        return (
+                                                            <span>
+                                                                <Progress
+                                                                    percent={progressPercent}
+                                                                    size="small"
+                                                                    showInfo={false}
+                                                                    strokeColor="#1890ff"
+                                                                    trailColor="#f0f0f0"
+                                                                    strokeWidth={8}
+                                                                    style={{ width: '70px', display: 'inline-block' }}
+                                                                />
+                                                                <span style={{ fontSize: '11px', marginLeft: '4px' }}>{progressPercent}%</span>
+                                                            </span>
+                                                        );
+                                                    }
+                                                },
+                                                {
+                                                    title: 'LBE',
+                                                    dataIndex: 'lbe',
+                                                    key: 'lbe',
+                                                    width: 140,
+                                                    ellipsis: { showTitle: false },
+                                                    filters: [
+                                                        { text: 'LBE v1', value: '1' },
+                                                        { text: 'LBE v2', value: '2' },
+                                                        { text: 'LBE v3', value: '3' },
+                                                        { text: 'LBE v4+', value: '4+' }
+                                                    ],
+                                                    onFilter: (value: any, record: any) => {
+                                                        const version = record.lbeVersion || 1;
+                                                        switch (value) {
+                                                            case '1': return version === 1;
+                                                            case '2': return version === 2;
+                                                            case '3': return version === 3;
+                                                            case '4+': return version >= 4;
+                                                            default: return true;
+                                                        }
+                                                    },
+                                                    sorter: (a: any, b: any) => new Date(a.lbe || 0).getTime() - new Date(b.lbe || 0).getTime(),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => {
+                                                        const lbeDate = record.lbeDate || '2020-11-08';
+                                                        const lbeVersion = record.lbeVersion || 1;
+                                                        
+                                                        // Format date to DD Mon YYYY
+                                                        const date = new Date(lbeDate);
+                                                        const formattedDate = date.toLocaleDateString('en-GB', {
+                                                            day: '2-digit',
+                                                            month: 'short',
+                                                            year: 'numeric'
+                                                        });
+                                                        
+                                                        // Check if editing should be disabled for completed or archived projects
+                                                        const isEditingDisabled = isCompletedTab || isArchivedTab;
+                                                        
+                                                        return (
+                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                                {formattedDate} <Tag color="blue">LBE {lbeVersion}</Tag>
+                                                                {!isEditingDisabled && (
+                                                                    <Button
+                                                                        type="text"
+                                                                        size="small"
+                                                                        icon={<EditOutlined style={{ fontSize: '12px' }} />}
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            handleLBEEdit(record);
+                                                                        }}
+                                                                        style={{
+                                                                            padding: '2px',
+                                                                            height: 'auto',
+                                                                            minWidth: 'auto',
+                                                                            color: '#666'
+                                                                        }}
+                                                                    />
+                                                                )}
+                                                            </span>
+                                                        );
+                                                    }
+                                                }
+                                            ];
+                                            
+                                            // If there are draft projects in the current tab, only show base columns
+                                            // Otherwise show all columns
+                                            return hasDraftProjects ? baseColumns : [...baseColumns, ...additionalColumns];
+                                        })()}
                             dataSource={tabFilteredProjects}
                             rowKey="key"
                             pagination={{
@@ -1761,6 +1931,194 @@ const Installation: React.FC = () => {
                 setCreateProjectModalVisible(false);
             }}
         />
+
+        {/* LBE Edit Modal */}
+        <Modal
+            title={
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <ClockCircleOutlined style={{ color: '#1890ff' }} />
+                    <span>Last Best Estimate (LBE) - {editingProject?.stationName}</span>
+                </div>
+            }
+            open={isLBEEditModalVisible}
+            onCancel={() => {
+                setIsLBEEditModalVisible(false);
+                setIsCalendarModalVisible(false);
+                setEditingProject(null);
+                setNewLBEDate('');
+                setTempSelectedLBEDate('');
+            }}
+            footer={null}
+            width={500}
+            style={{ top: 20 }}
+        >
+            <div style={{ padding: '4px' }}>
+                {/* LBE History */}
+                <div style={{ marginBottom: '8px', marginTop: '8px' }}>
+                    <div style={{ maxHeight: '180px', overflowY: 'auto', marginTop: '2px' }}>
+                        <Timeline
+                            style={{ margin: 0 }}
+                            items={[
+                                {
+                                    color: '#1890ff',
+                                    children: (
+                                        <div style={{ padding: '2px 0px', marginTop: '8px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1px' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                                                        LBE {editingProject?.lbeVersion || 1}
+                                                    </Text>
+                                                    <Tag
+                                                        style={{
+                                                            fontSize: '10px',
+                                                            padding: '2px 8px',
+                                                            height: '20px',
+                                                            lineHeight: '16px',
+                                                            backgroundColor: '#E23151',
+                                                            color: 'white',
+                                                            border: 'none',
+                                                            borderRadius: '12px',
+                                                            fontWeight: '600',
+                                                            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                                                        }}
+                                                    >
+                                                        CURRENT
+                                                    </Tag>
+                                                    <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                                                        {editingProject?.lbeDate ? dayjs(editingProject.lbeDate).format('DD MMM YYYY') : 'Not set'}
+                                                    </Text>
+                                                </div>
+                                                <div style={{ position: 'relative' }}>
+                                                    <Button
+                                                        type="text"
+                                                        icon={<PlusOutlined />}
+                                                        onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
+                                                        style={{
+                                                            width: '24px',
+                                                            height: '24px',
+                                                            padding: '0',
+                                                            border: '1px solid #E23151',
+                                                            borderRadius: '6px',
+                                                            backgroundColor: '#fff2f0',
+                                                            color: '#E23151',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center'
+                                                        }}
+                                                        onMouseEnter={(e) => {
+                                                            e.currentTarget.style.backgroundColor = '#ffe7e6';
+                                                        }}
+                                                        onMouseLeave={(e) => {
+                                                            e.currentTarget.style.backgroundColor = '#fff2f0';
+                                                        }}
+                                                    />
+                                                    {isCalendarModalVisible && (
+                                                        <div
+                                                            style={{
+                                                                position: 'absolute',
+                                                                top: '100%',
+                                                                right: 0,
+                                                                zIndex: 9998,
+                                                                marginTop: '4px',
+                                                                padding: '0',
+                                                                minWidth: '280px',
+                                                                backgroundColor: 'white',
+                                                                borderRadius: '8px',
+                                                                border: '1px solid #e8e8e8',
+                                                                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                                                overflow: 'hidden'
+                                                            }}
+                                                            onClick={(e) => e.stopPropagation()}
+                                                        >
+                                                            <div style={{ padding: '0' }}>
+                                                                <DatePicker
+                                                                    open={true}
+                                                                    showTime={false}
+                                                                    format="YYYY-MM-DD"
+                                                                    inputReadOnly={false}
+                                                                    allowClear={false}
+                                                                    suffixIcon={null}
+                                                                    showToday={true}
+                                                                    style={{
+                                                                        border: 'none',
+                                                                        backgroundColor: 'transparent',
+                                                                        width: '100%'
+                                                                    }}
+                                                                    popupStyle={{
+                                                                        border: 'none',
+                                                                        boxShadow: 'none',
+                                                                        backgroundColor: 'transparent',
+                                                                        zIndex: 9999,
+                                                                        padding: '0'
+                                                                    }}
+                                                                    panelRender={(panelNode) => (
+                                                                        <div style={{
+                                                                            backgroundColor: 'white',
+                                                                            borderRadius: '8px',
+                                                                            border: '1px solid #e8e8e8',
+                                                                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                                                            overflow: 'hidden'
+                                                                        }}>
+                                                                            {panelNode}
+                                                                            <div style={{ 
+                                                                                display: 'flex', 
+                                                                                gap: '8px', 
+                                                                                justifyContent: 'flex-end',
+                                                                                padding: '8px',
+                                                                                borderTop: '1px solid #f0f0f0',
+                                                                                backgroundColor: '#fafafa'
+                                                                            }}>
+                                                                                <Button
+                                                                                    size="small"
+                                                                                    type="primary"
+                                                                                    disabled={!tempSelectedLBEDate}
+                                                                                    onClick={() => {
+                                                                                        if (tempSelectedLBEDate) {
+                                                                                            setNewLBEDate(tempSelectedLBEDate);
+                                                                                            setIsCalendarModalVisible(false);
+                                                                                            setIsLBEEditModalVisible(false);
+                                                                                            handleLBEConfirm();
+                                                                                        }
+                                                                                    }}
+                                                                                    style={{
+                                                                                        fontSize: '12px',
+                                                                                        padding: '4px 12px',
+                                                                                        height: '28px',
+                                                                                        borderRadius: '4px',
+                                                                                        backgroundColor: '#E23151',
+                                                                                        borderColor: '#E23151',
+                                                                                        color: 'white'
+                                                                                    }}
+                                                                                >
+                                                                                    OK
+                                                                                </Button>
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
+                                                                    onChange={(date) => {
+                                                                        if (date) {
+                                                                            const dateString = date.format('YYYY-MM-DD');
+                                                                            setTempSelectedLBEDate(dateString);
+                                                                        }
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                                                Current LBE for {editingProject?.stationName}
+                                            </Text>
+                                        </div>
+                                    )
+                                }
+                            ]}
+                        />
+                    </div>
+                </div>
+            </div>
+        </Modal>
         </React.Fragment>
     );
 };

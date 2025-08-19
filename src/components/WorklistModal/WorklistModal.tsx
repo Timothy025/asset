@@ -25,7 +25,8 @@ import {
   FileOutlined,
   PaperClipOutlined,
   SendOutlined,
-  DownOutlined
+  DownOutlined,
+  PlusOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
@@ -110,10 +111,8 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
   const [addItemForm] = Form.useForm();
   const [newItem, setNewItem] = useState({
     label: '',
-    type: 'string',
-    required: false,
-    placeholder: '',
-    description: ''
+    assignee: '',
+    type: 'string'
   });
   const [commentText, setCommentText] = useState('');
 
@@ -244,10 +243,8 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
     setIsAddItemModalVisible(true);
     setNewItem({
       label: '',
-      type: 'string',
-      required: false,
-      placeholder: '',
-      description: ''
+      assignee: '',
+      type: 'string'
     });
   };
 
@@ -261,9 +258,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
           type: values.type,
           label: values.label,
           value: '',
-          required: values.required,
-          placeholder: values.placeholder || '',
-          description: values.description || '',
+          assignee: Array.isArray(values.assignee) ? values.assignee.join(', ') : values.assignee || '',
           options: values.type === 'select' ? values.options?.split(',').map((opt: string) => opt.trim()) : undefined
         };
 
@@ -524,6 +519,32 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
               <div style={{ height: 'auto' }}>
                 {worklist.items.map(item => renderChecklistItem(item))}
               </div>
+              
+              {/* Add Worklist Item Button */}
+              <div style={{ marginTop: '12px' }}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<PlusOutlined />}
+                  onClick={handleAddNewItem}
+                  style={{
+                    color: '#666666',
+                    fontSize: '12px',
+                    height: '32px',
+                    padding: '0 12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    border: '1px dashed #666666',
+                    borderRadius: '6px',
+                    backgroundColor: 'transparent',
+                    width: '100%',
+                    justifyContent: 'center'
+                  }}
+                >
+                  Add Worklist Item
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -741,7 +762,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
           <Button key="cancel" onClick={handleCancelAddItem}>
             Cancel
           </Button>,
-          <Button key="save" type="primary" onClick={handleSaveNewItem}>
+          <Button key="save" type="primary" onClick={handleSaveNewItem} style={{ color: 'white' }}>
             Save Item
           </Button>
         ]}
@@ -753,10 +774,34 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
         >
           <Form.Item
             name="label"
-            label="Item Label"
-            rules={[{ required: true, message: 'Please enter item label' }]}
+            label="Worklist Item Title"
+            rules={[{ required: true, message: 'Please enter worklist item title' }]}
           >
-            <Input placeholder="Enter item label" />
+            <Input placeholder="Enter worklist item title" />
+          </Form.Item>
+
+          <Form.Item
+            name="assignee"
+            label="Assignee"
+            rules={[{ required: true, message: 'Please select assignee(s)' }]}
+          >
+            <Select
+              mode="multiple"
+              placeholder="Select assignee(s)"
+              style={{ width: '100%' }}
+              options={[
+                { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+                { label: 'Mike Chen', value: 'Mike Chen' },
+                { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
+                { label: 'Emily Davis', value: 'Emily Davis' },
+                { label: 'David Kim', value: 'David Kim' },
+                { label: 'Contractor Team A', value: 'Contractor Team A' },
+                { label: 'Contractor Team B', value: 'Contractor Team B' },
+                { label: 'Project Manager', value: 'Project Manager' },
+                { label: 'Site Engineer', value: 'Site Engineer' },
+                { label: 'Quality Inspector', value: 'Quality Inspector' }
+              ]}
+            />
           </Form.Item>
 
           <Form.Item
@@ -776,30 +821,7 @@ const WorklistModal: React.FC<WorklistModalProps> = ({
             </Select>
           </Form.Item>
 
-          <Form.Item
-            name="required"
-            label="Required Field"
-            valuePropName="checked"
-          >
-            <Checkbox>This field is required</Checkbox>
-          </Form.Item>
 
-          <Form.Item
-            name="placeholder"
-            label="Placeholder Text"
-          >
-            <Input placeholder="Enter placeholder text (optional)" />
-          </Form.Item>
-
-          <Form.Item
-            name="description"
-            label="Description"
-          >
-            <TextArea 
-              rows={3}
-              placeholder="Enter description (optional)" 
-            />
-          </Form.Item>
 
           <Form.Item
             name="options"

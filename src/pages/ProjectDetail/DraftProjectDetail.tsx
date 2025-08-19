@@ -54,7 +54,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage, faRepeat } from '@fortawesome/free-solid-svg-icons';
 
 import { colors, spacing, typography } from '../../styles/theme';
-import ListView from './views/ListView';
+import DraftListView from './views/DraftListView';
 import GanttView from './views/GanttView';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
@@ -446,13 +446,12 @@ const DraftProjectDetail: React.FC = () => {
           }}
         >
           <TabPane tab="List" key="list">
-            <ListView 
+            <DraftListView 
               tasks={filteredTasks}
               stageLabels={stageLabels}
               getStageColor={getStageColor}
               getPriorityColor={getPriorityColor}
               onTaskUpdate={handleTaskUpdate}
-              isDraft={true}
             />
           </TabPane>
           <TabPane tab="Gantt" key="gantt">
@@ -646,13 +645,12 @@ const DraftProjectDetail: React.FC = () => {
         }}
       >
         
-        <ListView
+        <DraftListView
           tasks={filteredTasks}
           stageLabels={stageLabels}
           getStageColor={getStageColor}
           getPriorityColor={getPriorityColor}
           onTaskUpdate={handleTaskUpdate}
-          isDraft={true}
         />
         
         <div style={{ 

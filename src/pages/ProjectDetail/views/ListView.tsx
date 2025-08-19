@@ -42,6 +42,7 @@ interface ListViewProps {
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
   isDraft?: boolean;
+  hideColumns?: string[];
 }
 
 const ListView: React.FC<ListViewProps> = ({
@@ -50,7 +51,8 @@ const ListView: React.FC<ListViewProps> = ({
   getStageColor,
   getPriorityColor,
   onTaskUpdate,
-  isDraft = false
+  isDraft = false,
+  hideColumns = []
 }) => {
 
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
@@ -285,7 +287,7 @@ const ListView: React.FC<ListViewProps> = ({
 
 
 
-  const columns = [
+  const allColumns = [
     {
       title: 'Worklist Item',
       key: 'title',
@@ -551,6 +553,9 @@ const ListView: React.FC<ListViewProps> = ({
     }
   ];
 
+  // Filter columns based on hideColumns prop
+  const columns = allColumns.filter(column => !hideColumns.includes(column.key || ''));
+
   return (
     <>
 
@@ -619,7 +624,7 @@ const ListView: React.FC<ListViewProps> = ({
                             gap: '4px'
                           }}
                         >
-                          Add Item
+                          Add Worklist
                         </Button>
                       </div>
                       <Text type="secondary">{completedTasks}/{totalTasks} completed</Text>
@@ -735,7 +740,7 @@ const ListView: React.FC<ListViewProps> = ({
                   onClick={() => handleAddTask(stage as ProjectStage)}
                 >
                   <Text type="secondary" style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                    + Add Items
+                    + Add Worklist
                   </Text>
                 </div>
               )}

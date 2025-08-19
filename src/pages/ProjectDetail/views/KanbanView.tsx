@@ -20,8 +20,8 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col } from 'antd';
-import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
+import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal } from 'antd';
+import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone, PlusOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import WorklistModal from '../../../components/WorklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
@@ -426,6 +426,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
+  
+  // New modal state for Add Worklist
+  const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
+  const [worklistTitle, setWorklistTitle] = useState('');
+  const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -552,6 +557,30 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setSelectedTask(task);
     setSelectedWorklist(worklist || null);
     setIsWorklistModalVisible(true);
+  };
+
+  const handleAddWorklistClick = (stage: ProjectStage) => {
+    setSelectedStageForWorklist(stage);
+    setWorklistTitle('');
+    setIsAddWorklistModalVisible(true);
+  };
+
+  const handleAddWorklistSubmit = () => {
+    if (!worklistTitle.trim()) {
+      message.error('Please enter a worklist title');
+      return;
+    }
+    
+    message.success(`Worklist "${worklistTitle}" created successfully!`);
+    setIsAddWorklistModalVisible(false);
+    setWorklistTitle('');
+    setSelectedStageForWorklist(null);
+  };
+
+  const handleAddWorklistCancel = () => {
+    setIsAddWorklistModalVisible(false);
+    setWorklistTitle('');
+    setSelectedStageForWorklist(null);
   };
 
   const handleWorklistSave = (worklist: Worklist) => {
@@ -1017,6 +1046,35 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                 )}
                               </div>
                             </SortableContext>
+                            
+                            {/* Add Worklist Button - Only at the bottom of each status column */}
+                            <div style={{ marginTop: '8px' }}>
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<PlusOutlined />}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleAddWorklistClick(stage as ProjectStage);
+                                }}
+                                style={{
+                                  color: '#666666',
+                                  fontSize: '10px',
+                                  height: '24px',
+                                  padding: '0 8px',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  border: '1px dashed #666666',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'transparent',
+                                  width: '100%',
+                                  justifyContent: 'center'
+                                }}
+                              >
+                                Add Worklist
+                              </Button>
+                            </div>
                           </div>
                         );
                       })}
@@ -1084,6 +1142,45 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         attachments={mockAttachments}
         taskName={selectedTaskForAttachments?.title}
       />
+
+      {/* Add Worklist Modal */}
+      <Modal
+        title="Add New Worklist"
+        open={isAddWorklistModalVisible}
+        onCancel={handleAddWorklistCancel}
+        footer={[
+          <Button key="cancel" onClick={handleAddWorklistCancel}>
+            Cancel
+          </Button>,
+          <Button key="submit" type="primary" onClick={handleAddWorklistSubmit} style={{ color: 'white' }}>
+            Create Worklist
+          </Button>
+        ]}
+        width={400}
+        centered={true}
+        destroyOnClose={true}
+      >
+        <div style={{ padding: '16px 0' }}>
+          <div style={{ marginBottom: '16px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Worklist Title *
+            </Text>
+            <Input
+              placeholder="Enter worklist title"
+              value={worklistTitle}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorklistTitle(e.target.value)}
+              onPressEnter={handleAddWorklistSubmit}
+            />
+          </div>
+          {selectedStageForWorklist && (
+            <div style={{ marginBottom: '16px' }}>
+              <Text type="secondary" style={{ fontSize: '12px' }}>
+                Creating worklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
+              </Text>
+            </div>
+          )}
+        </div>
+      </Modal>
 
     </>
   );
