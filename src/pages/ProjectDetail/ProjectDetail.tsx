@@ -2417,8 +2417,6 @@ const ProjectDetail: React.FC = () => {
           </Button>
         </div>
       </Modal>
-
->>>>>>> 9471713c1c6ac991fd8976f258e3ecc7e96d6095
     </div>
   );
 };
