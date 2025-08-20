@@ -199,7 +199,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     return ranges[stage] || [dayjs('2020-11-08'), dayjs('2020-12-23')];
   };
 
-  const renderWorklistItem = (task: Task) => {
+  const renderChecklistItem = (task: Task) => {
     return (
       <div
         key={task.id}
@@ -515,7 +515,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
                 {/* Checklist Items */}
                 <div style={{ marginTop: '8px' }}>
-                  {stageTasks.map(renderWorklistItem)}
+                                      {stageTasks.map(renderChecklistItem)}
                 </div>
 
               </Card>

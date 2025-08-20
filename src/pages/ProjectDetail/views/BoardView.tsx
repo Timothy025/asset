@@ -5,7 +5,7 @@ import { Task, ProjectStage } from '../ProjectDetail';
 import { colors, spacing } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
-import { mockWorklists, Worklist } from '../data/mockData';
+import { mockChecklists, Checklist } from '../data/mockData';
 
 const { Text } = Typography;
 
@@ -35,7 +35,7 @@ const BoardView: React.FC<BoardViewProps> = ({
 
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
+  const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
@@ -117,10 +117,10 @@ const BoardView: React.FC<BoardViewProps> = ({
   };
 
   const handleCardClick = (task: Task) => {
-    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === task.id);
+    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === task.id);
     setSelectedTask(task);
-    setSelectedWorklist(worklist || null);
-    setIsWorklistModalVisible(true);
+    setSelectedChecklist(checklist || null);
+    setIsChecklistModalVisible(true);
   };
 
   const handleAddWorklistClick = (stage: ProjectStage) => {
@@ -252,12 +252,12 @@ const BoardView: React.FC<BoardViewProps> = ({
     }
   ];
 
-  // Check if task has attachments in worklist
+  // Check if task has attachments in checklist
   const hasAttachments = (taskId: string): boolean => {
-    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === taskId);
-    if (!worklist) return false;
+    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === taskId);
+    if (!checklist) return false;
     
-    return worklist.items.some((item: any) => 
+    return checklist.items.some((item: any) => 
       item.type === 'image' || item.type === 'video' || item.type === 'document'
     );
   };

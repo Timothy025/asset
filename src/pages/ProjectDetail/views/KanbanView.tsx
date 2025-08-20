@@ -431,6 +431,12 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
   const [checklistTitle, setChecklistTitle] = useState('');
   const [selectedStageForChecklist, setSelectedStageForChecklist] = useState<ProjectStage | null>(null);
+  
+  // Worklist modal state
+  const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
+  const [worklistTitle, setWorklistTitle] = useState('');
+  const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
+  const [selectedWorklist, setSelectedWorklist] = useState<any>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -583,7 +589,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setSelectedStageForWorklist(null);
   };
 
-  const handleWorklistSave = (worklist: Worklist) => {
+  const handleWorklistSave = (worklist: Checklist) => {
     // Here you would typically save the worklist to your backend
     console.log('Saving worklist:', worklist);
   };
