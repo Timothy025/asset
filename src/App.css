@@ -111,3 +111,31 @@ h1, h2, h3, h4, h5, h6 {
     transform: rotate(360deg);
   }
 }
+
+/* Force Ant Design Switch to correct size globally */
+.ant-switch {
+  height: 16px !important;
+  min-height: 16px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  line-height: 16px !important;
+}
+
+.ant-switch.ant-switch-small {
+  height: 16px !important;
+  min-height: 16px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  line-height: 16px !important;
+}
+
+.ant-switch .ant-switch-handle {
+  height: 12px !important;
+  width: 12px !important;
+  top: 2px !important;
+  left: 2px !important;
+}
+
+.ant-switch.ant-switch-checked .ant-switch-handle {
+  left: calc(100% - 14px) !important;
+}

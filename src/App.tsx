@@ -44,6 +44,11 @@ const App = () => {
           Input: {
             activeBorderColor: colors.primary.main,
           },
+          Switch: {
+            trackHeight: 16,
+            trackMinWidth: 28,
+            handleSize: 12,
+          },
         },
       }}
     >

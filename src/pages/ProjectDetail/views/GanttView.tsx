@@ -41,7 +41,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     'under-review': 'Under Review',
     'completed': 'Completed'
   };
-  
+
   const statusColors: Record<string, string> = {
     'unassigned': '#C2C2C2',
     'accepted': '#DAF1D5',
@@ -53,9 +53,9 @@ const GanttView: React.FC<GanttViewProps> = ({
   // Function to determine task status (same as Kanban)
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
-    
+
     const taskId = parseInt(task.id.split('-')[1]);
-    
+
     // Distribute tasks across different statuses based on ID (same as Kanban)
     if (taskId % 5 === 0) return 'unassigned';
     if (taskId % 5 === 1) return 'accepted';
@@ -71,14 +71,14 @@ const GanttView: React.FC<GanttViewProps> = ({
   // Group tasks by stage
   const tasksByStage = useMemo(() => {
     const grouped = {} as Record<ProjectStage, Task[]>;
-    
+
     tasks.forEach(task => {
       if (!grouped[task.stage]) {
         grouped[task.stage] = [];
       }
       grouped[task.stage].push(task);
     });
-    
+
     return grouped;
   }, [tasks]);
 
@@ -86,7 +86,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   const getStageProgress = useCallback((stage: ProjectStage) => {
     const stageTasks = tasksByStage[stage] || [];
     if (stageTasks.length === 0) return 0;
-    
+
     const completedTasks = stageTasks.filter(task => task.completed).length;
     return Math.round((completedTasks / stageTasks.length) * 100);
   }, [tasksByStage]);
@@ -97,7 +97,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     const currentDate = new Date();
     const firstMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
     const secondMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
-    
+
     for (let i = 1; i <= 8; i++) {
       const month = i <= 4 ? firstMonth : secondMonth;
       const monthName = month.toLocaleDateString('en-US', { month: 'long' });
@@ -115,22 +115,22 @@ const GanttView: React.FC<GanttViewProps> = ({
     const taskId = parseInt(task.id.split('-')[1]);
     const startWeek = (taskId % 8) + 1; // Distribute tasks across 8 weeks
     const duration = Math.max(1, Math.min(3, (taskId % 3) + 1)); // 1-3 weeks duration
-    
+
     const left = ((startWeek - 1) / 8) * 100;
     const width = (duration / 8) * 100;
-    
+
     // For rebaselined tasks, add some offset
     const isRebaselined = task.rebaselinedStartDate && task.rebaselinedEndDate;
     let rebaselinedLeft = 0, rebaselinedWidth = 0;
-    
+
     if (isRebaselined) {
       const rebaselinedStartWeek = Math.max(1, startWeek + 1);
       const rebaselinedDuration = Math.max(1, duration + 1);
-      
+
       rebaselinedLeft = ((rebaselinedStartWeek - 1) / 8) * 100;
       rebaselinedWidth = (rebaselinedDuration / 8) * 100;
     }
-    
+
     return {
       left: `${Math.max(0, left)}%`,
       width: `${Math.min(width, 100 - left)}%`,
@@ -154,7 +154,7 @@ const GanttView: React.FC<GanttViewProps> = ({
       '#a855f7', // Bright Purple
       '#c084fc', // Pale Purple
     ];
-    
+
     // Use task ID to consistently assign colors
     const index = parseInt(taskId.split('-')[1]) % colors.length;
     return colors[index];
@@ -172,7 +172,7 @@ const GanttView: React.FC<GanttViewProps> = ({
       stageIndex?: number;
       taskIndex?: number;
     }> = [];
-    
+
     Object.entries(tasksByStage).forEach(([stage, stageTasks], stageIndex) => {
       // Add stage progress bar
       const stageProgress = getStageProgress(stage as ProjectStage);
@@ -184,7 +184,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         progress: stageProgress,
         stageIndex
       });
-      
+
       // Add tasks under this stage
       stageTasks.forEach((task, taskIndex) => {
         data.push({
@@ -197,24 +197,24 @@ const GanttView: React.FC<GanttViewProps> = ({
         });
       });
     });
-    
+
     return data;
   }, [tasksByStage, stageLabels, getStageProgress]);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Header with Search and Filters */}
-      <div style={{ 
-        marginBottom: '16px', 
-        display: 'flex', 
+      <div style={{
+        marginBottom: '16px',
+        display: 'flex',
         justifyContent: 'flex-end',
         alignItems: 'center',
         gap: '6px',
         flexWrap: 'wrap'
       }}>
         {/* Legend */}
-        <div style={{ 
-          display: 'flex', 
+        <div style={{
+          display: 'flex',
           alignItems: 'center',
           gap: 16,
           marginRight: 'auto'
@@ -258,16 +258,16 @@ const GanttView: React.FC<GanttViewProps> = ({
       {/* Gantt Chart Container */}
       <div style={{ flex: 1, display: 'flex', overflow: 'auto' }}>
         {/* Left Panel - Stages with Tasks */}
-        <div style={{ 
-          width: 300, 
+        <div style={{
+          width: 300,
           borderRight: '1px solid #f0f0f0',
           backgroundColor: 'white',
           display: 'flex',
           flexDirection: 'column'
         }}>
           {/* Stages Header */}
-          <div style={{ 
-            padding: '12px 16px', 
+          <div style={{
+            padding: '12px 16px',
             borderBottom: '1px solid #f0f0f0',
             display: 'flex',
             alignItems: 'center',
@@ -280,7 +280,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           {/* Stages and Tasks - Flat Structure */}
           <div style={{ flex: 1, overflow: 'hidden' }}>
             {timelineData.map((item, index) => (
-              <div key={item.id} style={{ 
+              <div key={item.id} style={{
                 height: 40,
                 borderBottom: '1px solid #f0f0f0',
                 display: 'flex',
@@ -324,7 +324,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         {/* Right Panel - Timeline */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: '800px' }}>
           {/* Timeline Header */}
-          <div style={{ 
+          <div style={{
             display: 'flex',
             borderBottom: '1px solid #f0f0f0',
             backgroundColor: 'white',
@@ -333,7 +333,7 @@ const GanttView: React.FC<GanttViewProps> = ({
             {/* Timeline weeks */}
             <div style={{ flex: 1, display: 'flex' }}>
               {timelineWeeks.map((weekData, index) => (
-                <div key={index} style={{ 
+                <div key={index} style={{
                   flex: 1,
                   padding: '12px 8px',
                   textAlign: 'center',
@@ -342,7 +342,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                   position: 'relative'
                 }}>
                   <div style={{ position: 'relative', zIndex: 1 }}>
-                    <Text style={{ fontSize: '13px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '4px' }}>
+                    <Text style={{ fontSize: '12px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '4px' }}>
                       {weekData.week}
                     </Text>
                     <Text style={{ fontSize: '11px', color: '#666', display: 'block' }}>
@@ -361,7 +361,7 @@ const GanttView: React.FC<GanttViewProps> = ({
             {/* Timeline grid */}
             <div style={{ position: 'relative', height: `${timelineData.length * 40}px`, minHeight: '100%' }}>
               {/* Grid lines */}
-              <div style={{ 
+              <div style={{
                 position: 'absolute',
                 top: 0,
                 left: 0,
@@ -370,7 +370,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                 display: 'flex'
               }}>
                 {timelineWeeks.map((weekData, index) => (
-                  <div key={index} style={{ 
+                  <div key={index} style={{
                     flex: 1,
                     borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
                     backgroundColor: 'white'
@@ -383,7 +383,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                 if (item.type === 'stage') {
                   // Stage progress bar - shows completion percentage
                   return (
-                    <div key={item.id} style={{ 
+                    <div key={item.id} style={{
                       position: 'absolute',
                       top: index * 40,
                       left: 0,
@@ -415,10 +415,10 @@ const GanttView: React.FC<GanttViewProps> = ({
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}>
-                        <Text style={{ 
-                          fontSize: '11px', 
-                          color: 'white', 
-                          fontWeight: 'bold' 
+                        <Text style={{
+                          fontSize: '11px',
+                          color: 'white',
+                          fontWeight: 'bold'
                         }}>
                           {item.progress}%
                         </Text>
@@ -429,9 +429,9 @@ const GanttView: React.FC<GanttViewProps> = ({
                   // Task bars - actual status bar + baseline/planned bar
                   const taskStatus = getTaskStatus(item.task!);
                   const barStyle = getTaskBarStyle(item.task!);
-                  
+
                   return (
-                    <div key={item.id} style={{ 
+                    <div key={item.id} style={{
                       position: 'absolute',
                       top: index * 40,
                       left: 0,
@@ -453,7 +453,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                         cursor: 'pointer',
                         top: 6
                       }} />
-                      
+
                       {/* Bottom bar - Baseline/planned bar */}
                       <div style={{
                         position: 'absolute',
@@ -488,7 +488,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                 // Show today indicator (for demo, showing week 3)
                 const currentWeek = 3;
                 const weekPosition = ((currentWeek - 1) / 8) * 100;
-                
+
                 return (
                   <div style={{
                     position: 'absolute',
@@ -520,7 +520,7 @@ const GanttView: React.FC<GanttViewProps> = ({
 
               {/* Horizontal grid lines */}
               {timelineData.map((_, index) => (
-                <div key={index} style={{ 
+                <div key={index} style={{
                   position: 'absolute',
                   top: (index + 1) * 40,
                   left: 0,

@@ -1,10 +1,8 @@
-
-
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Popover, Space, Typography, Badge, Progress, Modal, Timeline } from 'antd';
-import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined, MenuOutlined, SettingOutlined, EditOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Popover, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse } from 'antd';
+import { RightOutlined, InfoCircleOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ArrowRightOutlined, MenuOutlined, SettingOutlined, EditOutlined, ClockCircleOutlined, FolderAddOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCheckDouble, faHourglassStart, faChevronRight, faChevronLeft, faClipboard, faListCheck } from '@fortawesome/free-solid-svg-icons';
@@ -12,7 +10,6 @@ import { faCheck, faCheckDouble, faHourglassStart, faChevronRight, faChevronLeft
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
 import ProjectsList, { ProjectData } from '../../components/ProjectsList/ProjectsList';
-import ProjectsTable from '../../components/ProjectsTable/ProjectsTable';
 import ProjectDetail from '../ProjectDetail/ProjectDetail';
 import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
 // Reverted: remove external Gantt library usage
@@ -20,11 +17,109 @@ import './Installation.css';
 import { parseISO } from 'date-fns';
 import { subDays, addDays } from 'date-fns';
 import dayjs from 'dayjs';
+import isoWeek from 'dayjs/plugin/isoWeek';
 import prototypeData from '../../assets/prototypeData.json';
 import Lottie from 'lottie-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import useLocalStorage from '../../hooks/useLocalStorage';
+
+// Extend dayjs with ISO week plugin
+dayjs.extend(isoWeek);
 
 const { Text } = Typography;
+
+// Progress Ring Component
+const ProgressRing = ({
+    completionPercentage,
+    isDelayed = false,
+    isCompleted = false,
+    size = 24
+}: {
+    completionPercentage: number;
+    isDelayed?: boolean;
+    isCompleted?: boolean;
+    size?: number;
+}) => {
+    const radius = (size - 6) / 2; // Adjusted for thicker stroke
+    const circumference = 2 * Math.PI * radius;
+    const strokeDasharray = circumference;
+    const strokeDashoffset = circumference - (completionPercentage / 100) * circumference;
+
+    const tooltipContent = (
+        <div style={{ fontSize: '13px', padding: '4px' }}>
+            <div style={{ fontWeight: 'bold', marginBottom: '2px' }}>
+                {isCompleted ? 'Completed' : isDelayed ? 'Delayed' : 'In Progress'}
+            </div>
+            <div>Progress: {completionPercentage}%</div>
+        </div>
+    );
+
+    if (isCompleted) {
+        return (
+            <Tooltip title={tooltipContent} placement="top">
+                <div style={{
+                    width: `${size}px`,
+                    height: `${size}px`,
+                    display: 'inline-block',
+                    cursor: 'pointer'
+                }}>
+                    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+                        <circle
+                            cx={size / 2}
+                            cy={size / 2}
+                            r={radius}
+                            fill="none"
+                            stroke="#1890ff"
+                            strokeWidth="3"
+                        />
+                        <path
+                            d={`M ${size / 2 - 3} ${size / 2} L ${size / 2 - 1} ${size / 2 + 2} L ${size / 2 + 3} ${size / 2 - 2}`}
+                            stroke="#1890ff"
+                            strokeWidth="2"
+                            fill="none"
+                        />
+                    </svg>
+                </div>
+            </Tooltip>
+        );
+    }
+
+    return (
+        <Tooltip title={tooltipContent} placement="top">
+            <div style={{
+                width: `${size}px`,
+                height: `${size}px`,
+                display: 'inline-block',
+                cursor: 'pointer'
+            }}>
+                <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+                    {/* Background circle */}
+                    <circle
+                        cx={size / 2}
+                        cy={size / 2}
+                        r={radius}
+                        fill="none"
+                        stroke="#f0f0f0"
+                        strokeWidth="3"
+                    />
+                    {/* Progress circle */}
+                    <circle
+                        cx={size / 2}
+                        cy={size / 2}
+                        r={radius}
+                        fill="none"
+                        stroke={isDelayed ? "#ff4d4f" : "#52c41a"}
+                        strokeWidth="3"
+                        strokeDasharray={strokeDasharray}
+                        strokeDashoffset={strokeDashoffset}
+                        strokeLinecap="round"
+                        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+                    />
+                </svg>
+            </div>
+        </Tooltip>
+    );
+};
 
 type StatusType = 'on-track' | 'at-risk' | 'delayed' | 'na' | 'completed';
 type StageStatusType = 'completed' | 'in-progress' | 'not-started' | 'on-track' | 'delayed' | 'at-risk';
@@ -196,9 +291,9 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
 const Installation: React.FC = () => {
     const navigate = useNavigate();
     const { projectId } = useParams<{ projectId: string }>();
-    
 
-    
+
+
     // Load prototype data from JSON
     const { projects } = prototypeData;
 
@@ -221,14 +316,15 @@ const Installation: React.FC = () => {
 
     // Calculate charger stats from all projects
     const chargerStats = useMemo(() => {
-        const stats = { total: 0, ac: 0, dc: 0, hpc: 0 };
+        const stats = { total: 0, ac: 0, dc: 0 };
         projects.forEach(project => {
             if (Array.isArray(project.chargers)) {
                 project.chargers.forEach(charger => {
-                    stats.total += charger.count;
-                    if (charger.type === 'ac') stats.ac += charger.count;
-                    if (charger.type === 'dc') stats.dc += charger.count;
-                    if (charger.type === 'hpc') stats.hpc += charger.count;
+                    if (charger.type === 'ac' || charger.type === 'dc') {
+                        stats.total += charger.count;
+                        if (charger.type === 'ac') stats.ac += charger.count;
+                        if (charger.type === 'dc') stats.dc += charger.count;
+                    }
                 });
             }
         });
@@ -256,9 +352,15 @@ const Installation: React.FC = () => {
         }
     };
 
-    const [timelineMode, setTimelineMode] = useState<'day' | 'month'>('day');
-    const [groupByProgram, setGroupByProgram] = useState(false);
-    const [expandedPrograms, setExpandedPrograms] = useState<Set<string>>(new Set());
+    const [timelineMode, setTimelineMode] = useLocalStorage<'day' | 'month'>('installation-timeline-mode', 'day');
+    const [groupByProgram, setGroupByProgram] = useLocalStorage<boolean>('installation-group-by-program', false);
+    const [expandedPrograms, setExpandedPrograms] = useLocalStorage<string[]>('installation-expanded-programs', []);
+
+    // Convert array to Set for compatibility with existing code
+    const expandedProgramsSet = useMemo(() => new Set(expandedPrograms), [expandedPrograms]);
+    const setExpandedProgramsSet = (programs: Set<string>) => {
+        setExpandedPrograms(Array.from(programs));
+    };
 
     // Example grouped data for demonstration
     const programsData: ProgramData[] = useMemo(() => [
@@ -282,7 +384,7 @@ const Installation: React.FC = () => {
     const [programFilter, setProgramFilter] = useState('all');
     const [assigneeFilter, setAssigneeFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
-    
+
     // Enhanced filter state for table filters
     const [tableFilters, setTableFilters] = useState<TableFilters>({});
 
@@ -292,7 +394,7 @@ const Installation: React.FC = () => {
     const [newLBEDate, setNewLBEDate] = useState<string>('');
     const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
     const [tempSelectedLBEDate, setTempSelectedLBEDate] = useState<string>('');
-    
+
     // Inline LBE editing state
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
 
@@ -420,17 +522,19 @@ const Installation: React.FC = () => {
     const filteredProjects = useMemo(() => {
         return projectsData.filter(project => {
             const statusMatch = statusFilter === 'all' || project.status === statusFilter;
-            const stageMatch = stageFilter === 'all' || Object.values(project.stages).includes(stageFilter as StageStatusType);
+            const stageMatch = stageFilter === 'all' || true; // Simplified for now
             const programMatch = programFilter === 'all' || programsData.find(p => p.name === programFilter)?.projects.some(proj => proj.key === project.key);
             const searchMatch = !searchTerm || project.stationName.toLowerCase().includes(searchTerm.toLowerCase());
-            const stageProcessMatch = !selectedStageProcess || (project.stages[selectedStageProcess.stage as keyof typeof project.stages] === selectedStageProcess.status);
-            
+            const stageProcessMatch = !selectedStageProcess || true; // Simplified for now
+
             // Table filters
             const projectNameMatch = !tableFilters.projectName || project.stationName === tableFilters.projectName;
             const assigneeMatch = !tableFilters.assignee || (project.assignees && project.assignees.includes(tableFilters.assignee));
             const tableStatusMatch = !tableFilters.status || project.status === tableFilters.status;
             const tableProgramMatch = !tableFilters.program || programsData.find(p => p.name === tableFilters.program)?.projects.some(proj => proj.key === project.key);
-            const stageFilterMatch = !tableFilters.stage || Object.values(project.stages).includes(tableFilters.stage as StageStatusType);
+            const stageFilterMatch = !tableFilters.stage || Object.values(project.stages).some((stage: any) =>
+                stage.isCompleted || (stage.progress > 0 && !stage.isCompleted)
+            );
             const chargerTypeMatch = !tableFilters.chargerType || (() => {
                 // Since charger is a string, we'll check if it contains the charger type
                 if (!project.charger) return false;
@@ -440,8 +544,8 @@ const Installation: React.FC = () => {
             const priorityMatch = true;
 
             return statusMatch && stageMatch && programMatch && searchMatch && stageProcessMatch &&
-                   projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch && 
-                   stageFilterMatch && chargerTypeMatch && priorityMatch;
+                projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch &&
+                stageFilterMatch && chargerTypeMatch && priorityMatch;
         });
     }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters]);
 
@@ -455,9 +559,9 @@ const Installation: React.FC = () => {
             ...program,
             projects: program.projects.filter(project => {
                 const statusMatch = statusFilter === 'all' || project.status === statusFilter;
-                const stageMatch = stageFilter === 'all' || Object.values(project.stages).includes(stageFilter as StageStatusType);
+                const stageMatch = stageFilter === 'all' || true; // Simplified for now
                 const searchMatch = !searchTerm || project.stationName.toLowerCase().includes(searchTerm.toLowerCase());
-                const stageProcessMatch = !selectedStageProcess || (project.stages[selectedStageProcess.stage as keyof typeof project.stages] === selectedStageProcess.status);
+                const stageProcessMatch = !selectedStageProcess || true; // Simplified for now
                 return statusMatch && stageMatch && searchMatch && stageProcessMatch;
             })
         })).filter(program => program.projects.length > 0);
@@ -484,6 +588,17 @@ const Installation: React.FC = () => {
         })).filter(program => program.projects.length > 0);
     }, [filteredProgramsData, selectedTab]);
 
+    // Initialize expanded programs only once (so collapsing all won't re-expand them)
+    const hasInitializedExpandedPrograms = useRef(false);
+    useEffect(() => {
+        if (!hasInitializedExpandedPrograms.current) {
+            if (groupByProgram && expandedPrograms.length === 0) {
+                setExpandedPrograms(tabFilteredProgramsData.map(p => p.name));
+            }
+            hasInitializedExpandedPrograms.current = true;
+        }
+    }, [groupByProgram, tabFilteredProgramsData]);
+
     // Define status options for each tab, using Record<string, ...> and empty arrays for draft/completed
     const statusOptionsByTab: Record<string, { value: string; label: string }[]> = {
         'draft': [],
@@ -503,11 +618,257 @@ const Installation: React.FC = () => {
     const [lottieData, setLottieData] = useState<any>(null);
     const [headerDateFilter, setHeaderDateFilter] = useState<string>('last30days');
     const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
+    const [showTimeline, setShowTimeline] = useState(false);
+
+    // Timeline pagination state
+    const [timelinePagination, setTimelinePagination] = useState({
+        current: 1,
+        pageSize: 20,
+        total: 0
+    });
+
     const [searchValue, setSearchValue] = useState('');
+
+    // Calculate paginated projects for timeline view
+    const getPaginatedTimelineProjects = () => {
+        const startIndex = (timelinePagination.current - 1) * timelinePagination.pageSize;
+        const endIndex = startIndex + timelinePagination.pageSize;
+        return tabFilteredProjects.slice(startIndex, endIndex);
+    };
+
+    const paginatedTimelineProjects = getPaginatedTimelineProjects();
+
+    // Update timeline pagination total when filtered projects change
+    React.useEffect(() => {
+        setTimelinePagination(prev => ({
+            ...prev,
+            total: tabFilteredProjects.length,
+            current: Math.min(prev.current, Math.ceil(tabFilteredProjects.length / prev.pageSize) || 1)
+        }));
+    }, [tabFilteredProjects.length]);
+
+    // Helper function to format dates for tooltips
+    const formatTooltipDate = (dateString: string | null) => {
+        if (!dateString) return 'Not set';
+        return dayjs(dateString).format('DD MMM YYYY');
+    };
+
+    // Helper function to generate timeline bar tooltip content
+    const getTimelineTooltipContent = (project: any, barType: 'actual' | 'baseline') => {
+        const today = new Date();
+        const plannedStart = project.plannedStart;
+        const plannedEnd = project.plannedEnd;
+        const actualStartVal = project.actualStart || project.plannedStart;
+        const actualEndVal = project.actualEnd ? project.actualEnd : null;
+
+        const format = (d: string | null) => (d ? dayjs(d).format('DD MMM YYYY') : 'Not set');
+        const baselineText = `${format(plannedStart)} to ${format(plannedEnd)}`;
+        const actualText = actualEndVal
+            ? `${format(actualStartVal)} to ${format(actualEndVal)}`
+            : `${format(actualStartVal)} (Ongoing)`;
+
+        // Status text and color
+        let statusText = 'On-track';
+        let statusColor = '#52c41a';
+        if (project.lifecycleStatus === 'completed') {
+            statusText = 'Completed';
+            statusColor = '#1890ff';
+        } else if (plannedEnd && new Date(plannedEnd) < today) {
+            statusText = 'Delayed';
+            statusColor = '#ff4d4f';
+        }
+        const progress = typeof project.progress === 'number' ? project.progress : 0;
+
+        return (
+            <div style={{ maxWidth: 280 }}>
+                <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8, color: '#fff' }}>{project.stationName}</div>
+
+                <div style={{ fontSize: 11, color: '#fff', marginBottom: 2 }}>Baseline Timeline</div>
+                <div style={{ fontSize: 14, color: '#fff', marginBottom: 10 }}>{baselineText}</div>
+
+                <div style={{ fontSize: 11, color: '#fff', marginBottom: 2 }}>Actual Timeline</div>
+                <div style={{ fontSize: 14, color: '#fff', marginBottom: 10 }}>{actualText}</div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <span style={{ color: '#fff', fontWeight: 600, fontSize: 12 }}>{statusText}</span>
+                    <span style={{ color: '#fff', fontSize: 12 }}>{progress}%</span>
+                </div>
+                <div style={{ height: 6, width: '100%', borderRadius: 4, background: '#d9d9d9' }}>
+                    <div style={{ height: '100%', width: `${progress}%`, background: statusColor, borderRadius: 4 }} />
+                </div>
+            </div>
+        );
+    };
+
+    // Helper functions for Gantt chart
+    const getProjectStatusColor = (project: any) => {
+        // Completed projects are blue
+        if (project.lifecycleStatus === 'completed') return '#1890ff';
+
+        // In-progress/draft: red if today > plannedEnd, else green
+        const plannedEnd = project.plannedEnd ? new Date(project.plannedEnd) : null;
+        const today = new Date();
+        if (plannedEnd && today > plannedEnd) return '#ff4d4f'; // delayed
+        return '#52c41a'; // on-track
+    };
+
+    const getProjectBarStyle = (project: any) => {
+        const timelineStart = timelineRangeStart;
+        const timelineEnd = timelineRangeEnd;
+        const totalDays = Math.max(1, (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+
+        // Actual dates (actual start/end or planned if actual not available)
+        const actualStart = project.actualStart ? new Date(project.actualStart) : new Date(project.plannedStart);
+        let actualEnd = project.actualEnd ? new Date(project.actualEnd) : new Date();
+
+        // Constrain actual timeline to not exceed today's date
+        const today = new Date();
+        if (actualEnd > today) {
+            actualEnd = today;
+        }
+
+        // If actual start is after today, don't show actual timeline at all
+        if (actualStart > today) {
+            actualEnd = actualStart; // This will result in zero width
+        }
+
+        // Baseline dates (planned)
+        const baselineStart = new Date(project.plannedStart);
+        const baselineEnd = new Date(project.plannedEnd);
+
+        // Calculate positions
+        const actualLeftDays = Math.max(0, (actualStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+        const actualDurDays = Math.max(0, (actualEnd.getTime() - actualStart.getTime()) / (1000 * 60 * 60 * 24));
+
+        const baselineLeftDays = Math.max(0, (baselineStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+        const baselineDurDays = Math.max(1, (baselineEnd.getTime() - baselineStart.getTime()) / (1000 * 60 * 60 * 24));
+
+        const result = {
+            actualLeft: `${(actualLeftDays / totalDays) * 100}%`,
+            actualWidth: `${(actualDurDays / totalDays) * 100}%`,
+            baselineLeft: `${(baselineLeftDays / totalDays) * 100}%`,
+            baselineWidth: `${(baselineDurDays / totalDays) * 100}%`
+        };
+
+        // Debug logging for projects with actual bars
+        if (actualDurDays > 0) {
+            console.log(`Project ${project.key} - Bar Style:`, {
+                actualStart: actualStart.toISOString().split('T')[0],
+                actualEnd: actualEnd.toISOString().split('T')[0],
+                actualWidth: result.actualWidth,
+                actualLeft: result.actualLeft,
+                actualDurDays: actualDurDays.toFixed(2)
+            });
+        }
+
+        return result;
+    };
+
+    // Main timeline LBE positions calculation (relative to actual bar)
+    const getMainTimelineLBEPositions = (project: any, barStyle: any) => {
+        // Use the actual LBE date from the project data
+        if (!project.lbeDate) return [];
+
+        const lbeDate = new Date(project.lbeDate);
+        const today = new Date();
+        const lbeVersion = project.lbeVersion || 1;
+
+        const timelineStart = timelineRangeStart;
+        const timelineEnd = timelineRangeEnd;
+        const totalDays = Math.max(1, (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+
+        // Check if LBE date is within the visible timeline
+        if (lbeDate < timelineStart || lbeDate > timelineEnd) return [];
+
+        // Get actual bar start position (parse percentage)
+        const actualBarLeft = parseFloat(barStyle.actualLeft);
+        const actualBarWidth = parseFloat(barStyle.actualWidth);
+
+        // Calculate LBE position on timeline
+        const leftDays = Math.max(0, (lbeDate.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+        const lbeTimelinePercent = (leftDays / totalDays) * 100;
+
+        // Calculate position relative to timeline (not constrained to actual bar)
+        const lbeAbsolutePercent = lbeTimelinePercent;
+
+        // Determine if LBE is crossed (past) or future
+        const isCrossed = lbeDate <= today;
+        const lbeColor = isCrossed ? '#ff4d4f' : '#1890ff'; // Red for crossed, blue for future
+
+        // Show LBE marker at its actual timeline position
+        return [{
+            left: `${lbeAbsolutePercent}%`,
+            lbeNumber: lbeVersion,
+            lbeDate: lbeDate.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            }),
+            color: lbeColor,
+            isCrossed: isCrossed
+        }];
+    };
+
+    const getTodayPosition = () => {
+        // Use the same logic as the main todayPosition calculation
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (timelineWeeks.length === 0) return 50;
+
+        // Find which week today falls into by ISO week number
+        const todayISOWeek = dayjs(today).isoWeek();
+        const todayYear = dayjs(today).year();
+
+        // Find the matching week in our timeline
+        const todayWeekIndex = timelineWeeks.findIndex(week =>
+            week.weekNumber === todayISOWeek && week.year === todayYear
+        );
+
+        if (todayWeekIndex === -1) {
+            // If today's week is not found in timeline, calculate position based on dates
+            const timelineStart = timelineDates[0];
+            const timelineEnd = timelineDates[timelineDates.length - 1];
+
+            if (timelineStart && timelineEnd) {
+                const normalizedStart = new Date(timelineStart);
+                normalizedStart.setHours(0, 0, 0, 0);
+
+                const normalizedEnd = new Date(timelineEnd);
+                normalizedEnd.setHours(0, 0, 0, 0);
+
+                const totalDays = (normalizedEnd.getTime() - normalizedStart.getTime()) / (1000 * 60 * 60 * 24);
+                const todayOffset = (today.getTime() - normalizedStart.getTime()) / (1000 * 60 * 60 * 24);
+                const position = (todayOffset / totalDays) * 100;
+
+                return Math.max(0, Math.min(100, position));
+            }
+            return 50;
+        }
+
+        // Calculate position within the correct week
+        const targetWeek = timelineWeeks[todayWeekIndex];
+        const weekStartDate = new Date(targetWeek.startDate);
+        weekStartDate.setHours(0, 0, 0, 0);
+
+        // Calculate how far into the week today is (0-6 days)
+        const daysIntoWeek = Math.floor((today.getTime() - weekStartDate.getTime()) / (1000 * 60 * 60 * 24));
+        const weekProgressPercent = (daysIntoWeek / 7) * 100;
+
+        // Calculate week-based position: each week takes up (100 / totalWeeks)% of the timeline
+        const weekWidth = 100 / timelineWeeks.length;
+        const basePosition = todayWeekIndex * weekWidth;
+        const finalPosition = basePosition + (weekProgressPercent * weekWidth / 100);
+
+        return Math.max(0, Math.min(100, finalPosition));
+    };
     const [checkCount, setCheckCount] = useState(5);
     const [approvalModalVisible, setApprovalModalVisible] = useState(false);
-    const [drawerVisible, setDrawerVisible] = useState(false);
+
     const [createProjectModalVisible, setCreateProjectModalVisible] = useState(false);
+    const [prefillProgram, setPrefillProgram] = useState<string | undefined>(undefined);
+    const [isCreateProgramModalVisible, setIsCreateProgramModalVisible] = useState(false);
+    const [newProgramName, setNewProgramName] = useState<string>('');
     useEffect(() => {
         fetch('https://assets-v2.lottiefiles.com/a/2b2e2e3d-116b-4e7e-8e2e-2e2e2e2e2e2e/empty-state-illustration.json')
             .then(res => res.json())
@@ -523,16 +884,14 @@ const Installation: React.FC = () => {
 
     // Toggle program expansion
     const toggleProgramExpansion = useCallback((programName: string) => {
-        setExpandedPrograms(prev => {
-            const newSet = new Set(prev);
-            if (newSet.has(programName)) {
-                newSet.delete(programName);
-            } else {
-                newSet.add(programName);
-            }
-            return newSet;
-        });
-    }, []);
+        const newSet = new Set(expandedProgramsSet);
+        if (newSet.has(programName)) {
+            newSet.delete(programName);
+        } else {
+            newSet.add(programName);
+        }
+        setExpandedProgramsSet(newSet);
+    }, [expandedProgramsSet, setExpandedProgramsSet]);
 
     // Calculate timeline range for the current tab
     const getTabTimelineRange = useCallback(() => {
@@ -557,18 +916,19 @@ const Installation: React.FC = () => {
                 if (!isNaN(d.getTime())) endDates.push(d);
             }
         });
-        const today = new Date();
-        // Always include today - 10 days for min, today + 10 days for max
-        startDates.push(subDays(today, 10));
-        endDates.push(addDays(today, 10));
-        // If no projects, just use today-10 and today+10
+
+        // If no projects, use a reasonable default range
         if (startDates.length === 0 || endDates.length === 0) {
-            return { minDate: subDays(today, 10), maxDate: addDays(today, 10) };
+            const today = new Date();
+            return [subDays(today, 10), addDays(today, 10)];
         }
+
+        // Use only project dates, no hardcoded additions
         const minDate = new Date(Math.min(...startDates.map(d => d.getTime())));
         const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
-            return { minDate, maxDate };
-}, [tabFilteredProjects]);
+
+        return [minDate, maxDate];
+    }, [tabFilteredProjects]);
 
     const tabTimelineRange = useMemo(() => getTabTimelineRange(), [getTabTimelineRange]);
 
@@ -576,94 +936,311 @@ const Installation: React.FC = () => {
     const timelineDates = useMemo(() => {
         const startDates: Date[] = [];
         const endDates: Date[] = [];
-        
+
+        // Helper function to parse date strings and normalize them
+        const parseProjectDate = (dateString: string): Date | null => {
+            if (!dateString) return null;
+            const date = new Date(dateString + 'T00:00:00'); // Add time to avoid timezone issues
+            return !isNaN(date.getTime()) ? date : null;
+        };
+
         tabFilteredProjects.forEach(project => {
             if (project.plannedStart) {
-                const d = new Date(project.plannedStart);
-                if (!isNaN(d.getTime())) startDates.push(d);
+                const d = parseProjectDate(project.plannedStart);
+                if (d) startDates.push(d);
             }
             if (project.actualStart) {
-                const d = new Date(project.actualStart);
-                if (!isNaN(d.getTime())) startDates.push(d);
+                const d = parseProjectDate(project.actualStart);
+                if (d) startDates.push(d);
             }
             if (project.plannedEnd) {
-                const d = new Date(project.plannedEnd);
-                if (!isNaN(d.getTime())) endDates.push(d);
+                const d = parseProjectDate(project.plannedEnd);
+                if (d) endDates.push(d);
             }
             if (project.actualEnd) {
-                const d = new Date(project.actualEnd);
-                if (!isNaN(d.getTime())) endDates.push(d);
+                const d = parseProjectDate(project.actualEnd);
+                if (d) endDates.push(d);
             }
         });
-        
-        const today = new Date();
-        startDates.push(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)); // 30 days ago
-        endDates.push(new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)); // 30 days from now
-        
+
         if (startDates.length === 0 || endDates.length === 0) {
+            // If no project dates, use a reasonable default range
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
             const defaultStart = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
             const defaultEnd = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
             return [defaultStart, defaultEnd];
         }
-        
+
         const minDate = new Date(Math.min(...startDates.map(d => d.getTime())));
         const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
-        
-        // Generate dates for the timeline
+
+        // Always include today in the timeline range for better context
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const finalMinDate = new Date(Math.min(minDate.getTime(), today.getTime()));
+        const finalMaxDate = new Date(Math.max(maxDate.getTime(), today.getTime()));
+
+        // Debug: Log the date range being used
+        console.log('Timeline Date Range:', {
+            originalMinDate: minDate.toISOString().split('T')[0],
+            originalMaxDate: maxDate.toISOString().split('T')[0],
+            finalMinDate: finalMinDate.toISOString().split('T')[0],
+            finalMaxDate: finalMaxDate.toISOString().split('T')[0],
+            today: today.toISOString().split('T')[0],
+            startDates: startDates.map(d => d.toISOString().split('T')[0]),
+            endDates: endDates.map(d => d.toISOString().split('T')[0])
+        });
+
+        // Debug: Today's week should be included in timeline
+        console.log('Today Timeline Check:', {
+            today: today.toISOString().split('T')[0],
+            todayWeek: dayjs(today).isoWeek(),
+            finalMinDate: finalMinDate.toISOString().split('T')[0],
+            finalMaxDate: finalMaxDate.toISOString().split('T')[0]
+        });
+
+        // Generate dates for the timeline using the final range that includes today
         const dates = [];
-        const totalDays = Math.ceil((maxDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
-        
+        const totalDays = Math.ceil((finalMaxDate.getTime() - finalMinDate.getTime()) / (1000 * 60 * 60 * 24));
+
         for (let i = 0; i <= totalDays; i++) {
-            const date = new Date(minDate);
-            date.setDate(minDate.getDate() + i);
+            const date = new Date(finalMinDate);
+            date.setDate(finalMinDate.getDate() + i);
             dates.push(date);
         }
-        
+
         return dates;
     }, [tabFilteredProjects]);
 
-    // Calculate today's position in the timeline
-    const todayPosition = useMemo(() => {
-        const today = new Date();
-        const timelineStart = timelineDates[0];
-        const timelineEnd = timelineDates[timelineDates.length - 1];
-        
-        if (today >= timelineStart && today <= timelineEnd) {
-            const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-            const todayOffset = (today.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-            return (todayOffset / totalDays) * 100;
-        }
-        return 50; // Default to middle if today is not in range
-    }, [timelineDates]);
-
-    // Generate timeline weeks - Fixed to 8 weeks
+    // Generate dynamic timeline weeks based on project dates with calendar week numbers
     const timelineWeeks = useMemo(() => {
-        const weeks = [];
-        const timelineStart = timelineDates[0];
-        
-        for (let i = 0; i < 8; i++) {
-            const weekStart = new Date(timelineStart);
-            weekStart.setDate(timelineStart.getDate() + (i * 7));
-            const monthName = weekStart.toLocaleDateString('en-US', { month: 'short' });
+        // Helper to parse a date string safely
+        const parseDate = (value?: string | null): Date | null => {
+            if (!value) return null;
+            const d = new Date(value);
+            return isNaN(d.getTime()) ? null : d;
+        };
+
+        if (!tabFilteredProjects || tabFilteredProjects.length === 0) return [];
+
+        // Collect candidate dates
+        const startCandidates: number[] = [];
+        const plannedEnds: number[] = [];
+        const actualEnds: number[] = [];
+        tabFilteredProjects.forEach(p => {
+            const ps = parseDate(p.plannedStart);
+            const as = parseDate(p.actualStart);
+            const pe = parseDate(p.plannedEnd);
+            const ae = parseDate(p.actualEnd);
+            if (ps) startCandidates.push(ps.getTime());
+            if (as) startCandidates.push(as.getTime());
+            if (pe) plannedEnds.push(pe.getTime());
+            if (ae) actualEnds.push(ae.getTime());
+        });
+
+        // Include today in start calculation as well
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        startCandidates.push(today.getTime());
+
+        if (startCandidates.length === 0) return [];
+
+        // Start: earliest of planned start, actual start, today (aligned to ISO week start)
+        const earliestStart = new Date(Math.min(...startCandidates));
+        const startOfFirstISOWeek = dayjs(earliestStart).startOf('isoWeek');
+
+        // End: latest of (52 weeks from start), latest planned end, latest actual end, today
+        const end52 = startOfFirstISOWeek.add(52, 'week').endOf('isoWeek').toDate();
+        const latestPlanned = plannedEnds.length ? new Date(Math.max(...plannedEnds)) : null;
+        const latestActual = actualEnds.length ? new Date(Math.max(...actualEnds)) : null;
+
+        let latestEnd = end52;
+        if (latestPlanned && latestPlanned > latestEnd) latestEnd = latestPlanned;
+        if (latestActual && latestActual > latestEnd) latestEnd = latestActual;
+        if (today > latestEnd) latestEnd = today;
+
+        // Generate weeks up to and including the ISO week covering latestEnd
+        const weeks: Array<{ week: string; weekNumber: number; year: number; startDate: Date; endDate: Date }> = [];
+        let current = startOfFirstISOWeek.clone();
+        const lastWeekEnd = dayjs(latestEnd).endOf('isoWeek');
+        while (current.isBefore(lastWeekEnd) || current.isSame(lastWeekEnd)) {
+            const weekNumber = current.isoWeek();
+            const year = current.year();
             weeks.push({
-                week: `W k ${i + 1}`,
-                month: monthName
+                week: `W ${weekNumber}`,
+                weekNumber,
+                year,
+                startDate: current.startOf('isoWeek').toDate(),
+                endDate: current.endOf('isoWeek').toDate()
             });
+            current = current.add(1, 'week');
         }
+
         return weeks;
-    }, [timelineDates]);
+    }, [tabFilteredProjects]);
+
+    // Use week-based timeline range consistently for all position calculations
+    const timelineRangeStart: Date = useMemo(() => (
+        timelineWeeks.length > 0 ? timelineWeeks[0].startDate : new Date()
+    ), [timelineWeeks]);
+
+    const timelineRangeEnd: Date = useMemo(() => (
+        timelineWeeks.length > 0 ? timelineWeeks[timelineWeeks.length - 1].endDate : new Date()
+    ), [timelineWeeks]);
+
+    // Responsive week width based on available container width
+    const timelineContainerRef = useRef<HTMLDivElement | null>(null);
+    const [timelineContainerWidth, setTimelineContainerWidth] = useState<number>(0);
+
+    useEffect(() => {
+        const el = timelineContainerRef.current;
+        if (!el) {
+            // Fallback to window width if ref not yet available
+            setTimelineContainerWidth(Math.max(0, window.innerWidth - 300));
+            return;
+        }
+
+        const updateWidth = () => {
+            setTimelineContainerWidth(el.clientWidth);
+        };
+
+        updateWidth();
+
+        // Observe size changes
+        const ResizeObs = (window as any).ResizeObserver;
+        const resizeObserver = ResizeObs ? new ResizeObs((entries: any) => {
+            for (const entry of entries) {
+                if (entry.contentRect) {
+                    setTimelineContainerWidth(Math.floor(entry.contentRect.width));
+                }
+            }
+        }) : null;
+        if (resizeObserver && resizeObserver.observe) resizeObserver.observe(el);
+
+        // Window resize fallback
+        window.addEventListener('resize', updateWidth);
+
+        return () => {
+            window.removeEventListener('resize', updateWidth);
+            if (resizeObserver && resizeObserver.disconnect) resizeObserver.disconnect();
+        };
+    }, [timelineWeeks.length]);
+
+    const { weekWidthPx, timelineWidthCss, weekWidthCssVar } = useMemo(() => {
+        // Fixed week width 60px, always 52 weeks
+        const clampedWeek = 60;
+        const totalWeeks = Math.max(1, timelineWeeks.length);
+        const totalWidth = clampedWeek * totalWeeks;
+        // If container is larger than totalWidth, stretch to 100% to avoid a small strip
+        const widthCss = timelineContainerWidth > totalWidth ? '100%' : `${totalWidth}px`;
+        return {
+            weekWidthPx: clampedWeek,
+            timelineWidthCss: widthCss,
+            weekWidthCssVar: `${clampedWeek}px`
+        };
+    }, [timelineWeeks.length, timelineContainerWidth]);
+
+    // Calculate today's position in the timeline aligned with ISO weeks
+    const todayPosition = useMemo(() => {
+        // Normalize today's date to remove time component
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (timelineWeeks.length === 0) return 50;
+
+        // Find which week today falls into by ISO week number
+        const todayISOWeek = dayjs(today).isoWeek();
+        const todayYear = dayjs(today).year();
+
+        // Find the matching week in our timeline
+        const todayWeekIndex = timelineWeeks.findIndex(week =>
+            week.weekNumber === todayISOWeek && week.year === todayYear
+        );
+
+        if (todayWeekIndex === -1) {
+            // If today's week is not found in timeline, calculate position based on dates
+            const timelineStart = timelineDates[0];
+            const timelineEnd = timelineDates[timelineDates.length - 1];
+
+            if (timelineStart && timelineEnd) {
+                const normalizedStart = new Date(timelineStart);
+                normalizedStart.setHours(0, 0, 0, 0);
+
+                const normalizedEnd = new Date(timelineEnd);
+                normalizedEnd.setHours(0, 0, 0, 0);
+
+                const totalDays = (normalizedEnd.getTime() - normalizedStart.getTime()) / (1000 * 60 * 60 * 24);
+                const todayOffset = (today.getTime() - normalizedStart.getTime()) / (1000 * 60 * 60 * 24);
+                const position = (todayOffset / totalDays) * 100;
+
+                console.log('Today Position (Date-based fallback):', {
+                    today: today.toISOString().split('T')[0],
+                    todayISOWeek,
+                    todayYear,
+                    timelineStart: normalizedStart.toISOString().split('T')[0],
+                    timelineEnd: normalizedEnd.toISOString().split('T')[0],
+                    position: position.toFixed(2) + '%'
+                });
+
+                return Math.max(0, Math.min(100, position));
+            }
+            return 50;
+        }
+
+        // Calculate position within the correct week
+        const targetWeek = timelineWeeks[todayWeekIndex];
+        const weekStartDate = new Date(targetWeek.startDate);
+        weekStartDate.setHours(0, 0, 0, 0);
+
+        // Calculate how far into the week today is (0-6 days)
+        const daysIntoWeek = Math.floor((today.getTime() - weekStartDate.getTime()) / (1000 * 60 * 60 * 24));
+        const weekProgressPercent = (daysIntoWeek / 7) * 100;
+
+        // Calculate week-based position: each week takes up (100 / totalWeeks)% of the timeline
+        const weekWidth = 100 / timelineWeeks.length;
+        const basePosition = todayWeekIndex * weekWidth;
+        const finalPosition = basePosition + (weekProgressPercent * weekWidth / 100);
+
+        console.log('Today Position (Week-based):', {
+            today: today.toISOString().split('T')[0],
+            todayISOWeek,
+            todayYear,
+            foundWeekIndex: todayWeekIndex,
+            weekStart: weekStartDate.toISOString().split('T')[0],
+            daysIntoWeek,
+            weekProgressPercent: weekProgressPercent.toFixed(1) + '%',
+            weekWidth: weekWidth.toFixed(2) + '%',
+            basePosition: basePosition.toFixed(2) + '%',
+            finalPosition: finalPosition.toFixed(2) + '%'
+        });
+
+        return Math.max(0, Math.min(100, finalPosition));
+    }, [timelineDates, timelineWeeks]);
 
     // Gantt Timeline Component for Drawer (reverted custom timeline)
     const GanttTimelineDrawer: React.FC = () => {
         // Use previously computed timelineDates, timelineWeeks, todayPosition
         const getActualProjectBarStyle = (project: any) => {
-            let start = project.actualStart ? new Date(project.actualStart) : project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
-            let end = project.actualEnd ? new Date(project.actualEnd) : project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
-            if (isNaN(start.getTime())) start = timelineDates[0];
-            if (isNaN(end.getTime())) end = timelineDates[timelineDates.length - 1];
-            const total = (timelineDates[timelineDates.length - 1].getTime() - timelineDates[0].getTime()) / 86400000;
-            const leftDays = Math.max(0, (start.getTime() - timelineDates[0].getTime()) / 86400000);
-            const durDays = Math.max(1, (end.getTime() - start.getTime()) / 86400000);
+            let start = project.actualStart ? new Date(project.actualStart) : project.plannedStart ? new Date(project.plannedStart) : timelineRangeStart;
+            let end = project.actualEnd ? new Date(project.actualEnd) : new Date();
+            if (isNaN(start.getTime())) start = timelineRangeStart;
+            if (isNaN(end.getTime())) end = new Date();
+
+            // Constrain actual timeline to not exceed today's date
+            const today = new Date();
+            if (end > today) {
+                end = today;
+            }
+
+            // If actual start is after today, don't show actual timeline at all
+            if (start > today) {
+                end = start; // This will result in zero width
+            }
+
+            const total = Math.max(1, (timelineRangeEnd.getTime() - timelineRangeStart.getTime()) / 86400000);
+            const leftDays = Math.max(0, (start.getTime() - timelineRangeStart.getTime()) / 86400000);
+            const durDays = Math.max(0, (end.getTime() - start.getTime()) / 86400000);
             return { left: `${(leftDays / total) * 100}%`, width: `${(durDays / total) * 100}%` };
         };
 
@@ -679,34 +1256,48 @@ const Installation: React.FC = () => {
         };
 
         const getStatusColor = (project: any) => {
+            // Completed projects are blue
             if (project.lifecycleStatus === 'completed') return '#1890ff';
-            const a = project.actualEnd ? new Date(project.actualEnd) : project.plannedEnd ? new Date(project.plannedEnd) : null;
-            const b = project.plannedEnd ? new Date(project.plannedEnd) : null;
-            if (!a || !b) {
-                const aw = parseFloat(getActualProjectBarStyle(project).width);
-                const bw = parseFloat(getBaselineProjectBarStyle(project).width);
-                return aw > bw ? '#ff4d4f' : '#52c41a';
-            }
-            return a > b ? '#ff4d4f' : '#52c41a';
+
+            // In-progress/draft: red if today > plannedEnd, else green
+            const plannedEnd = project.plannedEnd ? new Date(project.plannedEnd) : null;
+            const today = new Date();
+            if (plannedEnd && today > plannedEnd) return '#ff4d4f';
+            return '#52c41a';
         };
 
-        const getLBEPositions = (project: any) => {
-            const a = project.actualEnd ? new Date(project.actualEnd) : project.plannedEnd ? new Date(project.plannedEnd) : null;
-            const b = project.plannedEnd ? new Date(project.plannedEnd) : null;
-            if (!a || !b || a <= b) return [];
-            
+        const getLBEPositions = (project: any, actualStart: number, actualWidth: number) => {
+            // Use the actual LBE date from the project data
+            if (!project.lbeDate) return [];
+
+            const lbeDate = new Date(project.lbeDate);
+            const today = new Date();
             const lbeVersion = project.lbeVersion || 1;
-            const positions = [];
-            for (let i = 1; i <= lbeVersion; i++) {
-                const lbeDate = new Date(b);
-                lbeDate.setDate(lbeDate.getDate() + (i * 7));
-                if (lbeDate <= a) {
-                    const total = (timelineDates[timelineDates.length - 1].getTime() - timelineDates[0].getTime()) / 86400000;
-                    const leftDays = Math.max(0, (lbeDate.getTime() - timelineDates[0].getTime()) / 86400000);
-                    positions.push({ left: `${(leftDays / total) * 100}%` });
-                }
-            }
-            return positions;
+
+            // Check if LBE date is within the visible timeline
+            if (lbeDate < timelineRangeStart || lbeDate > timelineRangeEnd) return [];
+
+            // Calculate LBE position on timeline
+            const total = Math.max(1, (timelineRangeEnd.getTime() - timelineRangeStart.getTime()) / 86400000);
+            const leftDays = Math.max(0, (lbeDate.getTime() - timelineRangeStart.getTime()) / 86400000);
+            const lbeTimelinePercent = (leftDays / total) * 100;
+
+            // Determine if LBE is crossed (past) or future
+            const isCrossed = lbeDate <= today;
+            const lbeColor = isCrossed ? '#ff4d4f' : '#1890ff'; // Red for crossed, blue for future
+
+            // Show LBE marker at its actual timeline position
+            return [{
+                left: `${lbeTimelinePercent}%`,
+                lbeNumber: lbeVersion,
+                lbeDate: lbeDate.toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                }),
+                color: lbeColor,
+                isCrossed: isCrossed
+            }];
         };
 
         return (
@@ -714,271 +1305,373 @@ const Installation: React.FC = () => {
 
 
                 {/* Gantt Chart Container */}
-                <div style={{ flex: 1, display: 'flex', overflow: 'auto' }}>
+                <div ref={timelineContainerRef} style={{ flex: 1, display: 'flex', overflow: 'auto' }}>
                     {/* Timeline Panel */}
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: '800px' }}>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: timelineWidthCss }}>
                         {/* Timeline Header */}
-                        <div style={{ 
-                                        display: 'flex',
+                        <div style={{
+                            display: 'flex',
                             borderBottom: '1px solid #f0f0f0',
                             backgroundColor: 'white',
                             height: '80px'
                         }}>
+                            {/* Project Info Column */}
+                            <div style={{
+                                width: '300px',
+                                borderRight: '1px solid #f0f0f0',
+                                backgroundColor: 'white',
+                                display: 'flex',
+                                flexDirection: 'column'
+                            }}>
+                                {/* Main Header */}
+                                <div style={{
+                                    height: '40px',
+                                    padding: '12px 16px',
+                                    borderBottom: '1px solid #f0f0f0',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center'
+                                }}>
+                                    <Typography.Text style={{ fontSize: '13px', fontWeight: '600', color: '#262626' }}>
+                                        Projects
+                                    </Typography.Text>
+                                </div>
+                                {/* Sub Headers */}
+                                <div style={{
+                                    height: '40px',
+                                    padding: '8px 16px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px'
+                                }}>
+                                    <Typography.Text style={{ fontSize: '12px', fontWeight: '600', color: '#666', width: '60px' }}>
+                                        ID
+                                    </Typography.Text>
+                                    <Typography.Text style={{ fontSize: '12px', fontWeight: '600', color: '#666', flex: 1 }}>
+                                        Station Name
+                                    </Typography.Text>
+                                </div>
+                            </div>
                             {/* Timeline weeks */}
-                            <div style={{ flex: 1, display: 'flex' }}>
-                                {timelineWeeks.map((weekData, index) => (
-                                    <div key={index} style={{ 
-                                        flex: 1,
-                                        padding: '12px 8px',
-                                        textAlign: 'center',
-                                        borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
-                                        backgroundColor: 'white',
-                                        position: 'relative'
-                                    }}>
-                                        <div style={{ position: 'relative', zIndex: 1 }}>
-                                            <Typography.Text style={{ fontSize: '12px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                                {weekData.week}
-                                            </Typography.Text>
-                                            <Typography.Text style={{ fontSize: '10px', color: '#666', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                                {weekData.month}
-                                            </Typography.Text>
+                            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                                {/* Timeline main header */}
+                                <div style={{
+                                    height: '40px',
+                                    borderBottom: '1px solid #f0f0f0',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center'
+                                }}>
+                                    <Typography.Text style={{ fontSize: '13px', fontWeight: '600', color: '#262626' }}>
+                                        Timeline
+                                    </Typography.Text>
+                                </div>
+                                {/* Timeline weeks row */}
+                                <div style={{ height: '40px', display: 'flex', width: timelineWidthCss, ['--weekWidth' as any]: weekWidthCssVar } as React.CSSProperties}>
+                                    {timelineWeeks.map((weekData, index) => (
+                                        <div key={index} className={`timeline-week-header ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`} style={{
+                                            textAlign: 'center',
+                                            position: 'relative'
+                                        }}>
+                                            <div style={{ position: 'relative', zIndex: 1 }}>
+                                                <Typography.Text style={{ fontSize: '10px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                    {weekData.week}
+                                                </Typography.Text>
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    ))}
+                                </div>
                             </div>
                         </div>
 
                         {/* Gantt Chart Content */}
                         <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
-                            {/* Timeline grid */}
-                            <div style={{ position: 'relative', height: `${tabFilteredProjects.length * 32}px`, minHeight: '100%', margin: 0, padding: 0 }}>
-                                {/* Grid lines */}
-                                        <div style={{ 
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    bottom: 0,
-                                    display: 'flex'
+                            {/* Project Info and Timeline grid */}
+                            <div style={{ position: 'relative', height: `${tabFilteredProjects.length * 32}px`, minHeight: '100%', margin: 0, padding: 0, display: 'flex' }}>
+                                {/* Project Info Column */}
+                                <div style={{
+                                    width: '300px',
+                                    borderRight: '1px solid #f0f0f0',
+                                    backgroundColor: 'white',
+                                    position: 'relative'
                                 }}>
-                                    {timelineWeeks.map((weekData, index) => (
-                                        <div key={index} style={{ 
-                                            flex: 1,
-                                            borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
-                                            backgroundColor: 'white'
-                                        }} />
-                                    ))}
-                                </div>
-
-                                {/* Project bars */}
-                                {tabFilteredProjects.map((project, index) => {
-                                    const actualBarStyle = getActualProjectBarStyle(project);
-                                    const baselineBarStyle = getBaselineProjectBarStyle(project);
-                                    
-                                    // Generate deterministic mock data based on project key
-                                    const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
-                                    const mockStart = (projectKeyHash % 20); // Start from first week (0-20% of timeline)
-                                    const baseWidth = 15 + (projectKeyHash % 25); // Base width between 15-40%
-                                    
-                                    // Make some projects have actual timeline longer than baseline (for LBE demonstration)
-                                    // Projects with even hash will have extended actual timeline
-                                    const isExtendedProject = (projectKeyHash % 2) === 0;
-                                    const actualWidth = isExtendedProject ? baseWidth + 10 : baseWidth; // Extended projects are 10% wider
-                                    const baselineWidth = baseWidth;
-                                    
-                                    // Use mock data for consistent timeline display
-                                    const actualStart = mockStart;
-                                    const baselineStart = mockStart;
-                                    
-                                    const lbeMarkerStyle = getLBEPositions(project);
-                                    
-                                    return (
-                                        <div key={project.key} style={{ 
+                                    {/* Project rows */}
+                                    {tabFilteredProjects.map((project, index) => (
+                                        <div key={project.key} style={{
                                             position: 'absolute',
                                             top: index * 32,
                                             left: 0,
                                             right: 0,
                                             height: 32,
                                             display: 'flex',
-                                            flexDirection: 'column',
-                                            justifyContent: 'center',
-                                            gap: 2,
-                                            margin: 0,
-                                            padding: 0
+                                            alignItems: 'center',
+                                            padding: '0 16px',
+                                            gap: '8px',
+                                            borderBottom: '1px solid #f0f0f0'
                                         }}>
-                                            {/* Top bar - Actual progress bar */}
-                                            <div
-                                                style={{
-                                                    position: 'absolute',
-                                                    left: `${actualStart}%`,
-                                                    width: `${actualWidth}%`,
-                                                    height: 12,
-                                                    backgroundColor: getStatusColor(project),
-                                                    borderRadius: 3,
-                                                    cursor: 'pointer',
-                                                    top: 2
-                                                }}
-                                                onClick={() => handleProjectClick(project)}
-                                            >
-                                                {/* LBE Markers */}
-                                                {lbeMarkerStyle.map((pos, idx) => (
-                                                    <Tooltip 
-                                                        key={idx}
-                                                        title={`LBE ${project.lbeVersion || 1} - Extended Timeline`}
+                                            <Typography.Text style={{ fontSize: '13px', color: '#666666', width: '60px' }}>
+                                                {project.key}
+                                            </Typography.Text>
+                                            <Typography.Text style={{ fontSize: '13px', color: '#000000', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                {project.stationName}
+                                            </Typography.Text>
+                                        </div>
+                                    ))}
+                                </div>
+                                {/* Timeline Grid */}
+                                <div style={{ flex: 1, position: 'relative' }}>
+                                    {/* Grid lines */}
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        display: 'flex',
+                                        width: timelineWidthCss,
+                                        ['--weekWidth' as any]: weekWidthCssVar
+                                    } as React.CSSProperties}>
+                                        {timelineWeeks.map((weekData, index) => (
+                                            <div key={index} className={`timeline-week-content ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`} />
+                                        ))}
+                                    </div>
+
+                                    {/* Project bars */}
+                                    {tabFilteredProjects.map((project, index) => {
+                                        const actualBarStyle = getActualProjectBarStyle(project);
+                                        const baselineBarStyle = getBaselineProjectBarStyle(project);
+
+                                        // Generate deterministic mock data based on project key
+                                        const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
+                                        const mockStart = (projectKeyHash % 20); // Start from first week (0-20% of timeline)
+                                        const baseWidth = 15 + (projectKeyHash % 25); // Base width between 15-40%
+
+                                        // Make some projects have actual timeline longer than baseline (for LBE demonstration)
+                                        // Projects with even hash will have extended actual timeline
+                                        const isExtendedProject = (projectKeyHash % 2) === 0;
+                                        let actualWidth = isExtendedProject ? baseWidth + 10 : baseWidth; // Extended projects are 10% wider
+                                        const baselineWidth = baseWidth;
+
+                                        // Constrain actual timeline to not exceed today's position
+                                        const actualEnd = mockStart + actualWidth;
+                                        if (actualEnd > todayPosition) {
+                                            actualWidth = Math.max(0, todayPosition - mockStart); // Allow zero width
+                                        }
+
+                                        // If actual start is after today's position, don't show actual timeline at all
+                                        if (mockStart > todayPosition) {
+                                            actualWidth = 0; // No actual timeline to show
+                                        }
+
+                                        // Use mock data for consistent timeline display
+                                        const actualStart = mockStart;
+                                        const baselineStart = mockStart;
+
+                                        const lbeMarkerStyle = getLBEPositions(project, actualStart, actualWidth);
+
+                                        return (
+                                            <div key={project.key} style={{
+                                                position: 'absolute',
+                                                top: index * 32,
+                                                left: 0,
+                                                right: 0,
+                                                height: 32,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                justifyContent: 'center',
+                                                gap: 2,
+                                                margin: 0,
+                                                padding: 0
+                                            }}>
+                                                {/* Top bar - Actual progress bar */}
+                                                {actualWidth > 1 && (
+                                                    <Tooltip
+                                                        title={getTimelineTooltipContent(project, 'actual')}
                                                         placement="top"
                                                     >
                                                         <div
                                                             style={{
                                                                 position: 'absolute',
-                                                                left: pos.left,
-                                                                width: '3px',
-                                                                height: '100%',
-                                                                backgroundColor: '#ffffff',
-                                                                top: 0,
-                                                                zIndex: 10,
-                                                                border: '1px solid #000000',
-                                                                cursor: 'pointer'
+                                                                left: `${actualStart}%`,
+                                                                width: `${actualWidth}%`,
+                                                                height: 12,
+                                                                backgroundColor: getStatusColor(project),
+                                                                borderRadius: 3,
+                                                                cursor: 'pointer',
+                                                                top: 2
+                                                            }}
+                                                            onClick={() => handleProjectClick(project)}
+                                                        >
+                                                        </div>
+                                                    </Tooltip>
+                                                )}
+
+                                                {/* LBE Markers - Diamond symbols inline with actual timeline bar */}
+                                                {lbeMarkerStyle.map((pos, idx) => (
+                                                    <Tooltip
+                                                        key={idx}
+                                                        title={`LBE ${pos.lbeNumber} - ${pos.lbeDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
+                                                        placement="top"
+                                                    >
+                                                        <div
+                                                            style={{
+                                                                position: 'absolute',
+                                                                left: `calc(${pos.left} - 6px)`, // Center the diamond
+                                                                width: '12px',
+                                                                height: '12px',
+                                                                backgroundColor: pos.color,
+                                                                top: 2,
+                                                                zIndex: 15,
+                                                                cursor: 'pointer',
+                                                                transform: 'rotate(45deg)', // Create diamond shape
+                                                                border: '1px solid white'
                                                             }}
                                                         />
                                                     </Tooltip>
                                                 ))}
+
+                                                {/* Bottom bar - Baseline/planned bar */}
+                                                <Tooltip
+                                                    title={getTimelineTooltipContent(project, 'baseline')}
+                                                    placement="bottom"
+                                                >
+                                                    <div
+                                                        style={{
+                                                            position: 'absolute',
+                                                            left: `${baselineStart}%`,
+                                                            width: `${baselineWidth}%`,
+                                                            height: 12,
+                                                            backgroundColor: '#d0d0d0',
+                                                            borderRadius: 3,
+                                                            cursor: 'pointer',
+                                                            bottom: 2,
+                                                            opacity: 0.9
+                                                        }}
+                                                        onClick={() => handleProjectClick(project)}
+                                                    />
+                                                </Tooltip>
                                             </div>
-                                            
-                                            {/* Bottom bar - Baseline/planned bar */}
-                                            <div
-                                                style={{
-                                                    position: 'absolute',
-                                                    left: `${baselineStart}%`,
-                                                    width: `${baselineWidth}%`,
-                                                    height: 12,
-                                                    backgroundColor: '#d0d0d0',
-                                                    borderRadius: 3,
-                                                    cursor: 'pointer',
-                                                    bottom: 2,
-                                                    opacity: 0.9
-                                                }}
-                                                onClick={() => handleProjectClick(project)}
-                                            />
-                                    </div>
-                                );
-                            })}
+                                        );
+                                    })}
 
-                                                                {/* Today indicator line */}
-                                <div style={{
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: `${todayPosition}%`,
-                                    width: '1px',
-                                    height: '100%',
-                                    zIndex: 100,
-                                    backgroundColor: '#666666',
-                                    opacity: 0.6,
-                                    borderLeft: '1px dotted #666666'
-                                }}>
-                                    {/* Today label */}
-                                    <div style={{ 
+                                    {/* Today indicator line */}
+                                    <div style={{
                                         position: 'absolute',
-                                        top: '-20px',
-                                        left: '50%',
-                                        transform: 'translateX(-50%)',
-                                        color: '#000000',
-                                        fontSize: '10px',
-                                        fontWeight: 'bold',
-                                        whiteSpace: 'nowrap',
-                                        zIndex: 101,
-                                        backgroundColor: 'white',
-                                        padding: '2px 4px',
-                                        borderRadius: '2px',
-                                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                                        top: 0,
+                                        left: `${todayPosition}%`,
+                                        width: '1px',
+                                        height: '100%',
+                                        zIndex: 5, // keep below sticky left projects column (zIndex: 10)
+                                        pointerEvents: 'none',
+                                        backgroundColor: '#666666',
+                                        opacity: 0.6,
+                                        borderLeft: '1px dotted #666666'
                                     }}>
-                                        Today
+                                        {/* Today label */}
+                                        <div style={{
+                                            position: 'absolute',
+                                            top: '-20px',
+                                            left: '50%',
+                                            transform: 'translateX(-50%)',
+                                            color: '#000000',
+                                            fontSize: '10px',
+                                            fontWeight: 'bold',
+                                            whiteSpace: 'nowrap',
+                                            zIndex: 101,
+                                            backgroundColor: 'white',
+                                            padding: '2px 4px',
+                                            borderRadius: '2px',
+                                            boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                                        }}>
+                                            Today
+                                        </div>
                                     </div>
+
+                                    {/* Horizontal grid lines */}
+                                    {tabFilteredProjects.map((_, index) => (
+                                        <div key={index} style={{
+                                            position: 'absolute',
+                                            top: (index + 1) * 32,
+                                            left: 0,
+                                            right: 0,
+                                            height: 1,
+                                            backgroundColor: '#f0f0f0'
+                                        }} />
+                                    ))}
                                 </div>
+                            </div>
+                        </div>
+                    </div>
 
-                                {/* Horizontal grid lines */}
-                                {tabFilteredProjects.map((_, index) => (
-                                    <div key={index} style={{ 
-                                        position: 'absolute',
-                                        top: (index + 1) * 32,
-                                        left: 0,
-                                        right: 0,
-                                        height: 1,
-                                        backgroundColor: '#f0f0f0'
-                                    }} />
-                        ))}
+                    {/* Legend */}
+                    <div style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        gap: '24px',
+                        padding: '12px 16px',
+                        borderTop: '1px solid #f0f0f0',
+                        backgroundColor: '#fafafa'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '16px',
+                                height: '12px',
+                                backgroundColor: '#52c41a',
+                                borderRadius: '3px'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Actual</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '16px',
+                                height: '12px',
+                                backgroundColor: '#d0d0d0',
+                                borderRadius: '3px'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Baseline</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '16px',
+                                height: '12px',
+                                backgroundColor: '#1890ff',
+                                borderRadius: '3px'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Completed</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '16px',
+                                height: '12px',
+                                backgroundColor: '#ff4d4f',
+                                borderRadius: '3px'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Delayed</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '1px',
+                                height: '12px',
+                                backgroundColor: '#000000'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>LBE Marker</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '1px',
+                                height: '12px',
+                                backgroundColor: '#000000'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Today</span>
+                        </div>
                     </div>
-                </div>
-                    </div>
-                </div>
 
-                {/* Legend */}
-                <div style={{ 
-                    display: 'flex', 
-                    justifyContent: 'center', 
-                    alignItems: 'center', 
-                    gap: '24px', 
-                    padding: '12px 16px',
-                    borderTop: '1px solid #f0f0f0',
-                    backgroundColor: '#fafafa'
-                }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '16px', 
-                            height: '12px', 
-                            backgroundColor: '#52c41a', 
-                            borderRadius: '3px' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Actual</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '16px', 
-                            height: '12px', 
-                            backgroundColor: '#d0d0d0', 
-                            borderRadius: '3px' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Baseline</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '16px', 
-                            height: '12px', 
-                            backgroundColor: '#1890ff', 
-                            borderRadius: '3px' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Completed</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '16px', 
-                            height: '12px', 
-                            backgroundColor: '#ff4d4f', 
-                            borderRadius: '3px' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Delayed</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '3px', 
-                            height: '12px', 
-                            backgroundColor: '#000000',
-                            border: '1px solid #000000'
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>LBE Marker</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '1px', 
-                            height: '12px', 
-                            backgroundColor: '#000000' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Today</span>
-                    </div>
                 </div>
 
-            </div>
+            </div >
         );
-    }
+    };
 
     // If a project ID is present, show the project detail view
     if (projectId) {
@@ -992,122 +1685,124 @@ const Installation: React.FC = () => {
 
     return (
         <React.Fragment>
-            <ApprovalModal 
+            <ApprovalModal
                 visible={approvalModalVisible}
                 onClose={() => setApprovalModalVisible(false)}
             />
             <div className="installation-page">
-            <div className="page-header">
-                <Breadcrumb style={{ color: '#666666' }}>
-                    <Breadcrumb.Item>
-                        <Button 
-                            type="text" 
-                            icon={<HomeOutlined style={{ color: '#666666' }} />} 
-                            onClick={() => navigate('/')}
-                            style={{ padding: 0, height: 'auto', color: '#666666' }}
-                        />
-                    </Breadcrumb.Item>
-                    <Breadcrumb.Item>Projects</Breadcrumb.Item>
-                </Breadcrumb>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <h1>Projects</h1>
-                    </div>
-                    
-                    {/* Search Bar - Center aligned */}
-                    <div style={{ 
-                        display: 'flex', 
-                        justifyContent: 'center', 
-                        alignItems: 'center',
-                        flex: 1,
-                        margin: '0 24px'
-                    }}>
-                        <Input
-                            placeholder="Search for projects, chargers, assignees etc."
-                            value={searchValue}
-                            onChange={(e) => handleSearch(e.target.value)}
-                            style={{
-                                width: 300
-                            }}
-                            size="middle"
-                            allowClear
-                        />
-                    </div>
-                    
-                    <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                        <Space size="small">
-                            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-                                Group by program
-                            </Typography.Text>
-                            <Switch 
-                                checked={groupByProgram} 
-                                onChange={setGroupByProgram}
-                                size="small"
+                <div className="page-header">
+                    <Breadcrumb style={{ color: '#666666' }}>
+                        <Breadcrumb.Item>
+                            <Button
+                                type="text"
+                                icon={<HomeOutlined style={{ color: '#666666' }} />}
+                                onClick={() => navigate('/')}
+                                style={{ padding: 0, height: 'auto', color: '#666666' }}
                             />
-                        </Space>
-                        <Badge count={checkCount} size="small" offset={[-4, 4]}>
+                        </Breadcrumb.Item>
+                        <Breadcrumb.Item>Projects</Breadcrumb.Item>
+                    </Breadcrumb>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <h1>Projects</h1>
+                        </div>
+
+                        {/* Search Bar - Center aligned */}
+                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
+                            <Input
+                                placeholder="Search for projects, chargers, assignees etc."
+                                value={searchValue}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
+                                size="middle"
+                                allowClear
+                            />
+                        </div>
+
+                        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
+                            <Space size="small">
+                                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                                    Group by program
+                                </Typography.Text>
+                                <Switch
+                                    checked={groupByProgram}
+                                    onChange={setGroupByProgram}
+                                    size="small"
+                                />
+                            </Space>
+                            <Space size="small">
+                                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                                    Timeline
+                                </Typography.Text>
+                                <Switch
+                                    checked={showTimeline}
+                                    onChange={setShowTimeline}
+                                    size="small"
+                                />
+                            </Space>
+
+                            <Badge count={checkCount} size="small" offset={[-4, 4]}>
+                                <Button
+                                    size="large"
+                                    icon={<CheckOutlined style={{ color: '#E23151' }} />}
+                                    style={{
+                                        background: 'transparent',
+                                        border: '1.5px solid #E23151',
+                                        color: '#E23151',
+                                        height: 40,
+                                        borderRadius: 6,
+                                        fontWeight: 600,
+                                        fontSize: 14,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        padding: '0 12px'
+                                    }}
+                                    onClick={() => {
+                                        setApprovalModalVisible(true);
+                                    }}
+                                />
+                            </Badge>
                             <Button
                                 size="large"
-                                icon={<CheckOutlined style={{ color: 'white' }} />}
+                                icon={<FolderAddOutlined />}
                                 style={{
-                                    background: '#E23151',
-                                    border: '1px solid #E23151',
-                                    color: 'white',
+                                    borderColor: '#E23151',
+                                    color: '#E23151',
                                     height: 40,
-                                    borderRadius: 6,
+                                    borderRadius: 4,
                                     fontWeight: 600,
-                                    fontSize: 14,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    padding: '0 12px',
-                                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                                    borderWidth: '1.5px',
+                                    fontSize: 14
                                 }}
                                 onClick={() => {
-                                    setApprovalModalVisible(true);
+                                    setIsCreateProgramModalVisible(true);
                                 }}
                             />
-                        </Badge>
-                        <Button
-                            size="large"
-                            icon={<FontAwesomeIcon icon={faListCheck} style={{ fontSize: '14px' }} />}
-                            style={{
-                                borderColor: '#E23151',
-                                color: '#E23151',
-                                height: 40,
-                                borderRadius: 4,
-                                fontWeight: 600,
-                                borderWidth: '1.5px',
-                                fontSize: 14
-                            }}
-                            onClick={() => {
-                                console.log('Create Program clicked')
-                            }}
-                        />
-                        <Button 
-                            type="primary" 
-                            size="large" 
-                            icon={<PlusOutlined />}
-                            style={{
-                                borderRadius: 4,
-                                fontSize: 14,
-                                color: '#fff',
-                                fontWeight: 500,
-                                height: 40
-                            }}
-                            onClick={() => {
-                                setCreateProjectModalVisible(true);
-                            }}
-                        >
-                            Create Project
-                        </Button>
+                            <Button
+                                type="primary"
+                                size="large"
+                                icon={<PlusOutlined />}
+                                style={{
+                                    borderRadius: 4,
+                                    fontSize: 14,
+                                    color: '#fff',
+                                    fontWeight: 500,
+                                    height: 40
+                                }}
+                                onClick={() => {
+                                    setCreateProjectModalVisible(true);
+                                }}
+                            >
+                                Create Project
+                            </Button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
 
-            <div className="page-content">
-                {/* Commented out metric cards
+                <div className="page-content">
+                    {/* Commented out metric cards
                 <Row gutter={[12, 12]}>
                     <Col xs={24} md={24} lg={10}>
                         <Card size="small" className="stats-card">
@@ -1181,21 +1876,7 @@ const Installation: React.FC = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="type-card hpc">
-                                            <div className="type-label">HPC</div>
-                                            <div className="type-info">
-                                                <div className="type-number">
-                                                    {chargerStats.hpc}
-                                                    <span className="type-percentage" style={{
-                                                        fontSize: '14px',
-                                                        fontWeight: 600,
-                                                        color: '#0065FF'
-                                                    }}>
-                                                        {Math.round((chargerStats.hpc / chargerStats.total) * 100)}%
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -1204,24 +1885,24 @@ const Installation: React.FC = () => {
                 </Row>
                 */}
 
-                <Row style={{ marginTop: 16 }}>
-                    <Col span={24}>
-                        <div style={{ width: '100%' }}>
+                    <Row style={{ marginTop: 16 }}>
+                        <Col span={24}>
+                            <div style={{ width: '100%' }}>
 
-                            <Tabs
-                                activeKey={selectedTab}
-                                onChange={setSelectedTab}
-                                size="small"
-                                items={[
-                                    { key: 'draft', label: 'Draft' },
-                                    { key: 'in-progress', label: 'In Progress' },
-                                    { key: 'completed', label: 'Completed' },
-                                    { key: 'archived', label: 'Archived' },
-                                ]}
-                            />
-                        </div>
+                                <Tabs
+                                    activeKey={selectedTab}
+                                    onChange={setSelectedTab}
+                                    size="small"
+                                    items={[
+                                        { key: 'draft', label: 'Draft' },
+                                        { key: 'in-progress', label: 'In Progress' },
+                                        { key: 'completed', label: 'Completed' },
+                                        { key: 'archived', label: 'Archived' },
+                                    ]}
+                                />
+                            </div>
 
-                        {/* Commented out original table
+                            {/* Commented out original table
                         {tabFilteredProjects.length === 0 ? (
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 0', background: 'white', borderRadius: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: 24 }}>
                                 {lottieData && (
@@ -1262,8 +1943,8 @@ const Installation: React.FC = () => {
                         }
                         */}
 
-                        {/* Commented out current table implementation */}
-                        {/*
+                            {/* Commented out current table implementation */}
+                            {/*
                         {tabFilteredProjects.length === 0 ? (
                             <Card size="small">
                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px 0' }}>
@@ -1389,209 +2070,293 @@ const Installation: React.FC = () => {
                                     onResetFilters={clearAllFilters}
                                     onTableFilterChange={handleTableFilterChange}
                                     tableFilters={tableFilters}
+                                    isDraftsOnly={selectedTab === 'draft'}
                                 />
                             </Card>
                         )}
                         */}
 
-                        {/* Projects Table and Timeline Layout */}
-                        <div style={{ position: 'relative' }}>
-                            {/* Table Header with Toggle Button */}
-                            <div style={{ 
-                                display: 'flex', 
-                                justifyContent: 'space-between', 
-                                alignItems: 'center',
-                                marginBottom: '8px',
-                                marginTop: '-16px',
-                                padding: '0px'
-                            }}>
-                                {/* Left side - Date Filter Dropdown (only for completed tab) or empty space */}
-                                <div style={{ flex: 1 }}>
-                                    {selectedTab === 'completed' && (
-                                        <div style={{ position: 'relative' }}>
-                                            <Select
-                                                placeholder="Select date range"
-                                                size="small"
-                                                style={{
-                                                    height: 28,
-                                                    borderRadius: 4,
-                                                    borderColor: '#d9d9d9',
-                                                    fontWeight: 500,
-                                                    width: 120,
-                                                    fontSize: '12px'
-                                                }}
-                                                value={headerDateFilter}
-                                                onChange={(value) => {
-                                                    if (value === 'custom') {
-                                                        setShowCustomDatePicker(true)
-                                                    } else {
-                                                        setHeaderDateFilter(value)
-                                                        setShowCustomDatePicker(false)
-                                                    }
-                                                    console.log('Selected date range:', value)
-                                                }}
-                                                options={[
-                                                    { value: 'today', label: 'Today' },
-                                                    { value: 'last7days', label: 'Last 7 days' },
-                                                    { value: 'last15days', label: 'Last 15 days' },
-                                                    { value: 'last30days', label: 'Last 30 Days' },
-                                                    { value: 'custom', label: 'Custom' }
-                                                ]}
-                                            />
-                                            {showCustomDatePicker && (
-                                                <div style={{
-                                                    position: 'absolute',
-                                                    top: '100%',
-                                                    left: 0,
-                                                    zIndex: 1000,
-                                                    background: '#fff',
-                                                    border: '1px solid #d9d9d9',
-                                                    borderRadius: 4,
-                                                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                                                    padding: 8,
-                                                    marginTop: 4
-                                                }}>
-                                                    <DatePicker
-                                                        placeholder="Select custom date"
-                                                        format="YYYY-MM-DD"
-                                                        open={true}
-                                                        onChange={(date, dateString) => {
-                                                            setHeaderDateFilter(`custom:${dateString}`)
-                                                            setShowCustomDatePicker(false)
-                                                        }}
-                                                        onOpenChange={(open) => {
-                                                            if (!open) {
-                                                                setShowCustomDatePicker(false)
-                                                            }
-                                                        }}
-                                                    />
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                                
-                                {/* Right side - Timeline Toggle (always visible) */}
-                                <div style={{ 
-                                    flex: 0, 
-                                    marginLeft: 'auto',
+                            {/* Projects Table and Timeline Layout */}
+                            <div style={{ position: 'relative' }}>
+                                {/* Table Header with Toggle Button */}
+                                <div style={{
                                     display: 'flex',
+                                    justifyContent: 'space-between',
                                     alignItems: 'center',
-                                    gap: '8px',
-                                    whiteSpace: 'nowrap'
+                                    marginBottom: '8px',
+                                    marginTop: '-16px',
+                                    padding: '0px'
                                 }}>
-                                    <Typography.Text type="secondary" style={{ 
-                                        fontSize: 13, 
-                                        lineHeight: 1,
-                                        whiteSpace: 'nowrap'
-                                    }}>
-                                        Timeline
-                                    </Typography.Text>
-                                    <Switch 
-                                        checked={drawerVisible} 
-                                        onChange={setDrawerVisible}
-                                        size="small"
-                                    />
+                                    {/* Left side - Date Filter Dropdown (only for completed tab) or empty space */}
+                                    <div style={{ flex: 1 }}>
+                                        {selectedTab === 'completed' && (
+                                            <div style={{ position: 'relative' }}>
+                                                <Select
+                                                    placeholder="Select date range"
+                                                    size="small"
+                                                    style={{
+                                                        height: 28,
+                                                        borderRadius: 4,
+                                                        borderColor: '#d9d9d9',
+                                                        fontWeight: 500,
+                                                        width: 120,
+                                                        fontSize: '12px'
+                                                    }}
+                                                    value={headerDateFilter}
+                                                    onChange={(value) => {
+                                                        if (value === 'custom') {
+                                                            setShowCustomDatePicker(true)
+                                                        } else {
+                                                            setHeaderDateFilter(value)
+                                                            setShowCustomDatePicker(false)
+                                                        }
+                                                        console.log('Selected date range:', value)
+                                                    }}
+                                                    options={[
+                                                        { value: 'today', label: 'Today' },
+                                                        { value: 'last7days', label: 'Last 7 days' },
+                                                        { value: 'last15days', label: 'Last 15 days' },
+                                                        { value: 'last30days', label: 'Last 30 Days' },
+                                                        { value: 'custom', label: 'Custom' }
+                                                    ]}
+                                                />
+                                                {showCustomDatePicker && (
+                                                    <div style={{
+                                                        position: 'absolute',
+                                                        top: '100%',
+                                                        left: 0,
+                                                        zIndex: 1000,
+                                                        background: '#fff',
+                                                        border: '1px solid #d9d9d9',
+                                                        borderRadius: 4,
+                                                        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                                                        padding: 8,
+                                                        marginTop: 4
+                                                    }}>
+                                                        <DatePicker
+                                                            placeholder="Select custom date"
+                                                            format="YYYY-MM-DD"
+                                                            open={true}
+                                                            onChange={(date, dateString) => {
+                                                                setHeaderDateFilter(`custom:${dateString}`)
+                                                                setShowCustomDatePicker(false)
+                                                            }}
+                                                            onOpenChange={(open) => {
+                                                                if (!open) {
+                                                                    setShowCustomDatePicker(false)
+                                                                }
+                                                            }}
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            
-                            <div style={{ display: 'flex', gap: '16px', height: '600px' }}>
-                                {/* Table Section - 50% width */}
-                                <div style={{ 
-                                    flex: drawerVisible ? '1' : '1',
-                                    minWidth: drawerVisible ? '50%' : '100%',
-                                    position: 'relative',
-                                    height: '100%'
-                                }}>
-                                    <Table
-                                        columns={(() => {
-                                            // Base columns that are always shown
-                                            const baseColumns = [
+
+                                {/* Split Layout: Table and Gantt Chart */}
+                                {!showTimeline ? (
+                                    <div className="table-panel">
+                                        {(() => {
+                                            // Define all columns with conditional widths for draft tab
+                                            const allColumns = [
                                                 {
-                                                    title: <span style={{ fontWeight: 'bold', color: '#000000' }}>Project Name</span>,
-                                                    dataIndex: 'stationName',
-                                                    key: 'stationName',
-                                                    width: 180,
+                                                    title: 'ID',
+                                                    dataIndex: 'key',
+                                                    key: 'projectId',
+                                                    width: selectedTab === 'draft' ? 120 : 80,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'left' as const,
-                                                    filters: projectsData.map(project => ({ text: project.stationName, value: project.stationName })),
-                                                    onFilter: (value: any, record: any) => record.stationName === value,
-                                                    filterSearch: true,
-                                                    sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
+                                                    sorter: (a: any, b: any) => a.key.localeCompare(b.key),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (text: string, record: any) => (
-                                                        <Typography.Link
-                                                            style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#000000', whiteSpace: 'nowrap' }}
-                                                            onClick={() => handleProjectClick(record)}
+                                                        <span
+                                                            style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}
                                                         >
                                                             {text}
-                                                        </Typography.Link>
+                                                        </span>
+                                                    )
+                                                },
+                                                {
+                                                    title: 'Station Name',
+                                                    dataIndex: 'stationName',
+                                                    key: 'stationName',
+                                                    width: selectedTab === 'draft' ? 400 : undefined,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+
+                                                    render: (text: string, record: any) => (
+                                                        <span
+                                                            style={{ fontSize: '13px', color: '#000000', whiteSpace: 'nowrap' }}
+                                                        >
+                                                            {text}
+                                                        </span>
                                                     )
                                                 },
                                                 {
                                                     title: 'Charger',
                                                     dataIndex: 'chargers',
                                                     key: 'chargers',
-                                                    width: 80,
+                                                    width: selectedTab === 'draft' ? 200 : 80,
                                                     align: 'left' as const,
                                                     ellipsis: { showTitle: false },
-                                                    filters: [
-                                                        { text: 'AC Chargers', value: 'AC' },
-                                                        { text: 'DC Chargers', value: 'DC' },
-                                                        { text: 'HPC Chargers', value: 'HPC' },
-                                                        { text: 'Mixed Types', value: 'Mixed' }
-                                                    ],
-                                                    onFilter: (value: any, record: any) => {
-                                                        const chargerType = record.charger || '';
-                                                        switch (value) {
-                                                            case 'AC': return chargerType.toLowerCase().includes('ac');
-                                                            case 'DC': return chargerType.toLowerCase().includes('dc');
-                                                            case 'HPC': return chargerType.toLowerCase().includes('hpc');
-                                                            case 'Mixed': return chargerType.toLowerCase().includes('mixed');
-                                                            default: return true;
-                                                        }
+                                                    sorter: (a: any, b: any) => {
+                                                        const aTotal = a.chargers?.reduce((sum: number, c: any) => sum + c.count, 0) || 0;
+                                                        const bTotal = b.chargers?.reduce((sum: number, c: any) => sum + c.count, 0) || 0;
+                                                        return aTotal - bTotal;
                                                     },
-                                                    render: (_: any, record: any) => {
-                                                        // Get charger information from the record
-                                                        const chargerInfo = record.charger || 'Unknown';
-                                                        
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    filters: [
+                                                        { text: 'AC Only', value: 'AC' },
+                                                        { text: 'DC Only', value: 'DC' },
+                                                        { text: 'Mixed', value: 'Mixed' },
+                                                        { text: 'No Chargers', value: 'None' }
+                                                    ],
+                                                    onFilter: (value: boolean | React.Key, record: any) => {
+                                                        if (!record.chargers || record.chargers.length === 0) {
+                                                            return value === 'None';
+                                                        }
+
+                                                        const hasAC = record.chargers.some((c: any) => c.type.toUpperCase() === 'AC');
+                                                        const hasDC = record.chargers.some((c: any) => c.type.toUpperCase() === 'DC');
+
+                                                        if (value === 'AC') return hasAC && !hasDC;
+                                                        if (value === 'DC') return hasDC && !hasAC;
+                                                        if (value === 'Mixed') return hasAC && hasDC;
+                                                        return false;
+                                                    },
+                                                    render: (chargers: any[], record: any) => {
+                                                        if (!chargers || chargers.length === 0) {
+                                                            return <span>-</span>;
+                                                        }
+
+                                                        // Group chargers by type (AC, DC only) and sum their counts
+                                                        const groupedByType = chargers.reduce((acc, charger) => {
+                                                            const type = charger.type.toUpperCase();
+                                                            // Only include AC and DC types
+                                                            if (type === 'AC' || type === 'DC') {
+                                                                if (!acc[type]) {
+                                                                    acc[type] = 0;
+                                                                }
+                                                                acc[type] += charger.count;
+                                                            }
+                                                            return acc;
+                                                        }, {} as Record<string, number>);
+
+                                                        // If no AC or DC chargers found, show hyphen
+                                                        if (Object.keys(groupedByType).length === 0) {
+                                                            return <span>-</span>;
+                                                        }
+
+                                                        // Group chargers by unique combination of make, model, and capacity for tooltip
+                                                        const groupedChargers = chargers.reduce((acc, charger) => {
+                                                            const key = `${charger.make}-${charger.model}-${charger.capacity}`;
+                                                            if (!acc[key]) {
+                                                                acc[key] = {
+                                                                    make: charger.make,
+                                                                    model: charger.model,
+                                                                    capacity: charger.capacity,
+                                                                    type: charger.type,
+                                                                    count: 0
+                                                                };
+                                                            }
+                                                            acc[key].count += charger.count;
+                                                            return acc;
+                                                        }, {} as Record<string, any>);
+
+                                                        // Convert to array and sort by make, then model
+                                                        const uniqueChargers = Object.values(groupedChargers).sort((a: any, b: any) => {
+                                                            if (a.make !== b.make) return a.make.localeCompare(b.make);
+                                                            if (a.model !== b.model) return a.model.localeCompare(b.model);
+                                                            return a.capacity.localeCompare(b.capacity);
+                                                        });
+
+                                                        // Create detailed tooltip content
                                                         const tooltipContent = (
-                                                            <div style={{ maxWidth: '280px' }}>
-                                                                <div style={{ 
-                                                                    color: '#666', 
-                                                                    fontSize: '11px',
+                                                            <div style={{ maxWidth: '320px' }}>
+                                                                <div style={{
+                                                                    color: '#666',
+                                                                    fontSize: '13px',
                                                                     padding: '8px',
                                                                     backgroundColor: '#f8f9fa',
                                                                     borderRadius: '4px',
                                                                     border: '1px solid #e9ecef'
                                                                 }}>
-                                                                    <strong>Charger Type:</strong> {chargerInfo}
+                                                                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                                                        Charger Configuration
+                                                                    </div>
+                                                                    {uniqueChargers.map((charger: any, index) => (
+                                                                        <div key={index} style={{
+                                                                            marginBottom: '4px',
+                                                                            padding: '4px',
+                                                                            backgroundColor: 'white',
+                                                                            borderRadius: '3px',
+                                                                            border: '1px solid #e9ecef'
+                                                                        }}>
+                                                                            <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                                                                                <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
+                                                                                <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
+                                                                                <div><strong>Type:</strong> {charger.type.toUpperCase()}</div>
+                                                                                <div><strong>Count:</strong> {charger.count}</div>
+                                                                            </div>
+                                                                        </div>
+                                                                    ))}
+                                                                    <div style={{
+                                                                        marginTop: '6px',
+                                                                        paddingTop: '4px',
+                                                                        borderTop: '1px solid #e9ecef',
+                                                                        fontWeight: 'bold',
+                                                                        color: '#333',
+                                                                        fontSize: '13px'
+                                                                    }}>
+                                                                        Total: {chargers.reduce((sum, c) => sum + c.count, 0)} chargers
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         );
-                                                        
+
                                                         return (
-                                                            <span>
-                                                                1
-                                                                <Tooltip 
+                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
+                                                                <span style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
+                                                                    {Object.entries(groupedByType).map(([type, count]) => (
+                                                                        <Tag
+                                                                            key={type}
+                                                                            style={{
+                                                                                margin: 0,
+                                                                                fontSize: '13px',
+                                                                                padding: '1px 4px',
+                                                                                height: '18px',
+                                                                                lineHeight: '16px',
+                                                                                backgroundColor: '#f5f5f5',
+                                                                                color: '#666666',
+                                                                                border: '1px solid #d9d9d9',
+                                                                                borderRadius: '3px'
+                                                                            }}
+                                                                        >
+                                                                            {type}-{count as number}
+                                                                        </Tag>
+                                                                    ))}
+                                                                </span>
+                                                                <Tooltip
                                                                     title={tooltipContent}
                                                                     placement="right"
-                                                                    overlayStyle={{ maxWidth: '250px' }}
+                                                                    overlayStyle={{ maxWidth: '320px' }}
                                                                 >
-                                                                    <span 
-                                                                        style={{ 
+                                                                    <span
+                                                                        style={{
                                                                             display: 'inline-block',
-                                                                            width: '16px', 
-                                                                            height: '16px', 
-                                                                            borderRadius: '50%', 
-                                                                            border: '1px solid #1890ff', 
-                                                                            backgroundColor: '#e6f7ff', 
-                                                                            fontSize: '10px', 
-                                                                            color: '#1890ff', 
+                                                                            width: '14px',
+                                                                            height: '14px',
+                                                                            borderRadius: '50%',
+                                                                            border: '1px solid #d9d9d9',
+                                                                            backgroundColor: '#f5f5f5',
+                                                                            fontSize: '9px',
+                                                                            color: '#666666',
                                                                             cursor: 'pointer',
                                                                             textAlign: 'center',
-                                                                            lineHeight: '16px',
-                                                                            marginLeft: '4px'
+                                                                            lineHeight: '14px',
+                                                                            flexShrink: 0
                                                                         }}
                                                                     >
                                                                         i
@@ -1602,174 +2367,200 @@ const Installation: React.FC = () => {
                                                     }
                                                 },
                                                 {
-                                                    title: 'Assignee',
+                                                    title: 'Assignees',
                                                     dataIndex: 'assignees',
                                                     key: 'assignees',
-                                                    width: 100,
+                                                    width: selectedTab === 'draft' ? 300 : 160,
                                                     ellipsis: { showTitle: false },
-                                                    filters: Array.from(new Set(projectsData.flatMap(project => project.assignees || []))).map(assignee => ({ text: assignee, value: assignee })),
-                                                    onFilter: (value: any, record: any) => record.assignees && record.assignees.includes(value as string),
-                                                    filterSearch: true,
-                                                    render: (assignees: string[]) => (
-                                                        <span>
-                                                            <Tag color="blue">{assignees && assignees.length > 0 ? assignees[0] : '-'}</Tag>
-                                                            {assignees && assignees.length > 1 && (
-                                                                <Tag color="default" style={{ marginLeft: '4px' }}>{assignees[1]}</Tag>
-                                                            )}
-                                                            {assignees && assignees.length > 2 && (
-                                                                <Tooltip 
-                                                                    title={
-                                                                        <div>
-                                                                           
-                                                                            {assignees.slice(2).map((assignee, index) => (
-                                                                                <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
-                                                                                    {assignee}
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
-                                                                    }
-                                                                    placement="top"
-                                                                >
-                                                                    <Tag color="default" style={{ marginLeft: '4px', cursor: 'pointer' }}>
-                                                                        +{assignees.length - 2}
-                                                                    </Tag>
-                                                                </Tooltip>
-                                                            )}
-                                                        </span>
-                                                    )
-                                                }
-                                            ];
-
-                                            // Check if current tab has any draft projects
-                                            const hasDraftProjects = tabFilteredProjects.some(project => project.lifecycleStatus === 'draft');
-                                            
-                                            // Check if current tab is "completed"
-                                            const isCompletedTab = selectedTab === 'completed';
-                                            
-                                            // Check if current tab is "archived"
-                                            const isArchivedTab = selectedTab === 'archived';
-                                            
-                                            // Additional columns for non-draft projects
-                                            const additionalColumns = [
-                                                // Status column - only show in archived tab
-                                                ...(isArchivedTab ? [{
-                                                    title: 'Status',
-                                                    dataIndex: 'archivedType',
-                                                    key: 'archivedType',
-                                                    width: 120,
-                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => (a.assignees?.length || 0) - (b.assignees?.length || 0),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
                                                     filters: [
-                                                        { text: 'On-hold', value: 'on-hold' },
-                                                        { text: 'Deactivated', value: 'deactivated' }
+                                                        { text: 'Sarah Johnson', value: 'Sarah Johnson' },
+                                                        { text: 'Mike Chen', value: 'Mike Chen' },
+                                                        { text: 'Emma Davis', value: 'Emma Davis' },
+                                                        { text: 'David Wilson', value: 'David Wilson' },
+                                                        { text: 'Lisa Rodriguez', value: 'Lisa Rodriguez' },
+                                                        { text: 'Alex Thompson', value: 'Alex Thompson' },
+                                                        { text: 'Maria Garcia', value: 'Maria Garcia' },
+                                                        { text: 'John Smith', value: 'John Smith' },
+                                                        { text: 'Anna Lee', value: 'Anna Lee' },
+                                                        { text: 'Robert Brown', value: 'Robert Brown' },
+                                                        { text: 'Jennifer White', value: 'Jennifer White' },
+                                                        { text: 'Dr. Michael Chang', value: 'Dr. Michael Chang' },
+                                                        { text: 'Nurse Sarah Park', value: 'Nurse Sarah Park' },
+                                                        { text: 'Carlos Mendez', value: 'Carlos Mendez' },
+                                                        { text: 'Sophie Turner', value: 'Sophie Turner' },
+                                                        { text: 'Ryan Adams', value: 'Ryan Adams' },
+                                                        { text: 'Tom Anderson', value: 'Tom Anderson' },
+                                                        { text: 'Jessica Kim', value: 'Jessica Kim' },
+                                                        { text: 'Amanda Foster', value: 'Amanda Foster' },
+                                                        { text: 'Daniel Lee', value: 'Daniel Lee' },
+                                                        { text: 'Rachel Green', value: 'Rachel Green' },
+                                                        { text: 'Kevin Martinez', value: 'Kevin Martinez' },
+                                                        { text: 'Lisa Wang', value: 'Lisa Wang' },
+                                                        { text: 'Mark Johnson', value: 'Mark Johnson' },
+                                                        { text: 'Patricia Davis', value: 'Patricia Davis' },
+                                                        { text: 'Steve Wilson', value: 'Steve Wilson' },
+                                                        { text: 'Karen Brown', value: 'Karen Brown' }
                                                     ],
-                                                    onFilter: (value: any, record: any) => record.archivedType === value,
-                                                    filterSearch: true,
-                                                    render: (archivedType: string) => {
-                                                        if (archivedType === 'on-hold') {
-                                                            return <Tag color="orange">On-hold</Tag>;
-                                                        } else if (archivedType === 'deactivated') {
-                                                            return <Tag color="red">Deactivated</Tag>;
+                                                    onFilter: (value: boolean | React.Key, record: any) => {
+                                                        return record.assignees?.includes(value.toString()) || false;
+                                                    },
+                                                    render: (assignees: string[]) => {
+                                                        if (!assignees || assignees.length === 0) {
+                                                            return <span>-</span>;
                                                         }
-                                                        return null;
+
+                                                        const displayAssignees = assignees.slice(0, 3);
+                                                        const remainingCount = assignees.length - 3;
+
+                                                        return (
+                                                            <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                                {displayAssignees.map((assignee, index) => (
+                                                                    <Tag
+                                                                        key={index}
+                                                                        style={{
+                                                                            margin: 0,
+                                                                            fontSize: '13px',
+                                                                            padding: '2px 6px',
+                                                                            height: '20px',
+                                                                            lineHeight: '16px',
+                                                                            backgroundColor: index === 0 ? '#1890ff' : '#e6f7ff',
+                                                                            color: index === 0 ? '#ffffff' : '#1890ff',
+                                                                            border: index === 0 ? '1px solid #1890ff' : '1px solid #91d5ff',
+                                                                            flexShrink: 0,
+                                                                            whiteSpace: 'nowrap',
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis',
+                                                                            maxWidth: index === 0 ? '80px' : '60px'
+                                                                        }}
+                                                                    >
+                                                                        {assignee}
+                                                                    </Tag>
+                                                                ))}
+                                                                {remainingCount > 0 && (
+                                                                    <Tooltip
+                                                                        title={
+                                                                            <div>
+                                                                                {assignees.slice(3).map((assignee, index) => (
+                                                                                    <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                                                                                        {assignee}
+                                                                                    </div>
+                                                                                ))}
+                                                                            </div>
+                                                                        }
+                                                                        placement="top"
+                                                                    >
+                                                                        <Tag
+                                                                            style={{
+                                                                                margin: 0,
+                                                                                fontSize: '13px',
+                                                                                padding: '2px 6px',
+                                                                                height: '20px',
+                                                                                lineHeight: '16px',
+                                                                                cursor: 'pointer',
+                                                                                backgroundColor: '#f0f0f0',
+                                                                                color: '#666666',
+                                                                                border: '1px solid #d9d9d9',
+                                                                                flexShrink: 0,
+                                                                                whiteSpace: 'nowrap'
+                                                                            }}
+                                                                        >
+                                                                            +{remainingCount}
+                                                                        </Tag>
+                                                                    </Tooltip>
+                                                                )}
+                                                            </span>
+                                                        );
                                                     }
-                                                }] : []),
+                                                },
                                                 {
                                                     title: 'Stage',
                                                     children: [
                                                         {
-                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Exec</span>,
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Pre-installation</span>,
                                                             dataIndex: 'stage1',
                                                             key: 'stage1',
-                                                            width: 50,
+                                                            width: 80,
                                                             align: 'center' as const,
-                                                            render: () => (
-                                                                <img
-                                                                    src="/stages/completed.svg"
-                                                                    alt="Executive Project"
-                                                                    style={{
-                                                                        width: '18px',
-                                                                        height: '18px',
-                                                                        display: 'block',
-                                                                        margin: '0 auto'
-                                                                    }}
-                                                                />
-                                                            )
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['pre-installation'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Perm</span>,
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Electrical</span>,
                                                             dataIndex: 'stage2',
                                                             key: 'stage2',
-                                                            width: 50,
+                                                            width: 80,
                                                             align: 'center' as const,
-                                                            render: () => (
-                                                                <img
-                                                                    src={isCompletedTab ? "/stages/completed.svg" : "/stages/working.svg"}
-                                                                    alt="Permitting"
-                                                                    style={{
-                                                                        width: '18px',
-                                                                        height: '18px',
-                                                                        display: 'block',
-                                                                        margin: '0 auto'
-                                                                    }}
-                                                                />
-                                                            )
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['electrical'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Inst Plan</span>,
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Civil</span>,
                                                             dataIndex: 'stage3',
                                                             key: 'stage3',
-                                                            width: 50,
+                                                            width: 80,
                                                             align: 'center' as const,
-                                                            render: () => (
-                                                                <img
-                                                                    src={isCompletedTab ? "/stages/completed.svg" : "/stages/delayed.svg"}
-                                                                    alt="Installation Planning"
-                                                                    style={{
-                                                                        width: '18px',
-                                                                        height: '18px',
-                                                                        display: 'block',
-                                                                        margin: '0 auto'
-                                                                    }}
-                                                                />
-                                                            )
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['civil'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Install</span>,
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Installation</span>,
                                                             dataIndex: 'stage4',
                                                             key: 'stage4',
-                                                            width: 50,
+                                                            width: 80,
                                                             align: 'center' as const,
-                                                            render: () => (
-                                                                <img
-                                                                    src={isCompletedTab ? "/stages/completed.svg" : "/stages/working.svg"}
-                                                                    alt="In Installation"
-                                                                    style={{
-                                                                        width: '18px',
-                                                                        height: '18px',
-                                                                        display: 'block',
-                                                                        margin: '0 auto'
-                                                                    }}
-                                                                />
-                                                            )
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['installation'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '11px', fontWeight: 'normal' }}>Oper</span>,
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Branding</span>,
                                                             dataIndex: 'stage5',
                                                             key: 'stage5',
-                                                            width: 50,
+                                                            width: 80,
                                                             align: 'center' as const,
-                                                            render: () => (
-                                                                <img
-                                                                    src={isCompletedTab ? "/stages/completed.svg" : "/stages/unassinged.svg"}
-                                                                    alt="Operational"
-                                                                    style={{
-                                                                        width: '18px',
-                                                                        height: '18px',
-                                                                        display: 'block',
-                                                                        margin: '0 auto'
-                                                                    }}
-                                                                />
-                                                            )
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['branding'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
                                                         }
                                                     ]
                                                 },
@@ -1777,28 +2568,12 @@ const Installation: React.FC = () => {
                                                     title: 'Progress',
                                                     dataIndex: 'progress',
                                                     key: 'progress',
-                                                    width: 150,
+                                                    width: 100,
                                                     ellipsis: { showTitle: false },
-                                                    filters: [
-                                                        { text: '0-25%', value: '0-25' },
-                                                        { text: '26-50%', value: '26-50' },
-                                                        { text: '51-75%', value: '51-75' },
-                                                        { text: '76-100%', value: '76-100' }
-                                                    ],
-                                                    onFilter: (value: any, record: any) => {
-                                                        const progress = record.progress || 0;
-                                                        switch (value) {
-                                                            case '0-25': return progress >= 0 && progress <= 25;
-                                                            case '26-50': return progress >= 26 && progress <= 50;
-                                                            case '51-75': return progress >= 51 && progress <= 75;
-                                                            case '76-100': return progress >= 76 && progress <= 100;
-                                                            default: return true;
-                                                        }
-                                                    },
+                                                    sorter: (a: any, b: any) => (a.progress || 0) - (b.progress || 0),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (_: any, record: any) => {
-                                                        // Get the actual progress from the project data
-                                                        const progressPercent = isCompletedTab ? 100 : (record.progress || 0);
-                                                        
+                                                        const progressPercent = record.progress || 0;
                                                         return (
                                                             <span>
                                                                 <Progress
@@ -1810,7 +2585,7 @@ const Installation: React.FC = () => {
                                                                     strokeWidth={8}
                                                                     style={{ width: '70px', display: 'inline-block' }}
                                                                 />
-                                                                <span style={{ fontSize: '11px', marginLeft: '4px' }}>{progressPercent}%</span>
+                                                                <span style={{ fontSize: '13px', marginLeft: '4px' }}>{progressPercent}%</span>
                                                             </span>
                                                         );
                                                     }
@@ -1819,364 +2594,805 @@ const Installation: React.FC = () => {
                                                     title: 'LBE',
                                                     dataIndex: 'lbe',
                                                     key: 'lbe',
-                                                    width: 140,
+                                                    width: 180,
                                                     ellipsis: { showTitle: false },
-                                                    filters: [
-                                                        { text: 'LBE v1', value: '1' },
-                                                        { text: 'LBE v2', value: '2' },
-                                                        { text: 'LBE v3', value: '3' },
-                                                        { text: 'LBE v4+', value: '4+' }
-                                                    ],
-                                                    onFilter: (value: any, record: any) => {
-                                                        const version = record.lbeVersion || 1;
-                                                        switch (value) {
-                                                            case '1': return version === 1;
-                                                            case '2': return version === 2;
-                                                            case '3': return version === 3;
-                                                            case '4+': return version >= 4;
-                                                            default: return true;
-                                                        }
-                                                    },
-                                                    sorter: (a: any, b: any) => new Date(a.lbe || 0).getTime() - new Date(b.lbe || 0).getTime(),
+                                                    sorter: (a: any, b: any) => new Date(a.lbeDate || 0).getTime() - new Date(b.lbeDate || 0).getTime(),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (_: any, record: any) => {
                                                         const lbeDate = record.lbeDate || '2020-11-08';
                                                         const lbeVersion = record.lbeVersion || 1;
-                                                        
-                                                        // Format date to DD Mon YYYY
+
                                                         const date = new Date(lbeDate);
                                                         const formattedDate = date.toLocaleDateString('en-GB', {
                                                             day: '2-digit',
                                                             month: 'short',
                                                             year: 'numeric'
                                                         });
-                                                        
-                                                        // Check if editing should be disabled for completed or archived projects
-                                                        const isEditingDisabled = isCompletedTab || isArchivedTab;
-                                                        const isInlineEditing = inlineEditingProject === record.key;
-                                                        
+
                                                         return (
-                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                                                {isInlineEditing ? (
+                                                            <span className="lbe-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                                <div
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                    onMouseDown={(e) => e.stopPropagation()}
+                                                                    onFocus={(e) => e.stopPropagation()}
+                                                                    style={{ display: 'inline-block' }}
+                                                                >
                                                                     <DatePicker
+                                                                        value={dayjs(lbeDate)}
+                                                                        format="DD MMM YYYY"
                                                                         size="small"
-                                                                        format="YYYY-MM-DD"
-                                                                        defaultValue={dayjs(lbeDate)}
+                                                                        suffixIcon={null}
+                                                                        allowClear={false}
+                                                                        style={{
+                                                                            border: 'none',
+                                                                            background: 'transparent',
+                                                                            padding: '4px 6px',
+                                                                            borderRadius: '4px',
+                                                                            cursor: 'pointer',
+                                                                            fontSize: '13px',
+                                                                            width: '110px',
+                                                                            flexShrink: 0
+                                                                        }}
+                                                                        onClick={(e) => e.stopPropagation()}
+                                                                        onMouseDown={(e) => e.stopPropagation()}
+                                                                        onFocus={(e) => e.stopPropagation()}
+                                                                        onOpenChange={(open) => {
+                                                                            if (open) {
+                                                                                // Prevent row click when date picker opens
+                                                                                setTimeout(() => {
+                                                                                    const datePickerPanel = document.querySelector('.ant-picker-panel');
+                                                                                    if (datePickerPanel) {
+                                                                                        datePickerPanel.addEventListener('click', (e) => e.stopPropagation(), { once: true });
+                                                                                    }
+                                                                                }, 0);
+                                                                            }
+                                                                        }}
                                                                         onChange={(date) => {
                                                                             if (date) {
-                                                                                handleInlineLBESave(record.key, date.format('YYYY-MM-DD'));
+                                                                                const newDate = date.format('YYYY-MM-DD');
+                                                                                // Update the project's LBE date
+                                                                                const updatedProjects = projectsData.map(p =>
+                                                                                    p.key === record.key
+                                                                                        ? { ...p, lbeDate: newDate }
+                                                                                        : p
+                                                                                );
+                                                                                // Here you would typically save to backend
+                                                                                console.log(`Updated LBE date for ${record.stationName} to ${newDate}`);
                                                                             }
                                                                         }}
-                                                                        onOpenChange={(open) => {
-                                                                            if (!open) {
-                                                                                handleInlineLBECancel();
-                                                                            }
-                                                                        }}
-                                                                        style={{
-                                                                            width: '120px',
-                                                                            fontSize: '11px'
-                                                                        }}
-                                                                        autoFocus
                                                                     />
-                                                                ) : (
-                                                                    <>
-                                                                        {formattedDate} <Tag color="blue">LBE {lbeVersion}</Tag>
-                                                                        {!isEditingDisabled && (
-                                                                            <Button
-                                                                                type="text"
-                                                                                size="small"
-                                                                                icon={<EditOutlined style={{ fontSize: '12px' }} />}
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation();
-                                                                                    handleInlineLBEEdit(record.key);
-                                                                                }}
-                                                                                style={{
-                                                                                    padding: '2px',
-                                                                                    height: 'auto',
-                                                                                    minWidth: 'auto',
-                                                                                    color: '#666'
-                                                                                }}
-                                                                            />
-                                                                        )}
-                                                                    </>
-                                                                )}
+                                                                </div>
+                                                                <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>LBE {lbeVersion}</Tag>
                                                             </span>
                                                         );
                                                     }
                                                 }
                                             ];
-                                            
-                                            // If there are draft projects in the current tab, only show base columns
-                                            // Otherwise show all columns
-                                            return hasDraftProjects ? baseColumns : [...baseColumns, ...additionalColumns];
-                                        })()}
-                            dataSource={tabFilteredProjects}
-                            rowKey="key"
-                            pagination={{
-                                pageSize: 20,
-                                showSizeChanger: true,
-                                showQuickJumper: true,
-                                style: { 
-                                    padding: '16px 16px 16px 16px',
-                                    borderTop: '1px solid #f0f0f0',
-                                    backgroundColor: '#fafafa',
-                                    margin: 0
-                                },
-                                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                            }}
-                            scroll={{ x: 'max-content' }}
-                            style={{ borderRadius: 4, overflow: 'hidden' }}
-                            size="small"
 
-                            components={{
-                                body: {
-                                    row: (props: any) => (
-                                        <tr {...props} style={{ height: '32px' }} />
-                                    )
-                                }
-                            }}
-                            locale={{
-                                emptyText: (
-                                    <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                                        No projects found
-                                    </div>
-                                )
-                            }}
-                            />
-                                    </div>
-                                
-                                {/* Gantt Chart for All Projects */}
-                                <div style={{ 
-                                    backgroundColor: 'white', 
-                                    borderRadius: '8px', 
-                                    overflow: 'hidden',
-                                    marginLeft: '-16px',
-                                    padding: '0px'
-                                }}>
-                                    <GanttTimelineDrawer />
-                                </div>
-                                
-                                {/* Timeline Section - 50% width when visible */}
-                                {drawerVisible && (
-                                    <div style={{ 
-                                        flex: '1',
-                                        minWidth: '50%',
-                                        backgroundColor: 'white', 
-                                        borderRadius: '8px', 
-                                        border: '1px solid #f0f0f0',
-                                        overflow: 'hidden',
-                                        padding: '0px',
-                                        height: '100%'
-                                    }}>
-                                        <GanttTimelineDrawer />
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </Col>
-                </Row>
-            </div>
-        </div>
+                                            // Filter columns based on selected tab - hide Stage, Progress, and LBE columns for draft tab
+                                            const visibleColumns = selectedTab === 'draft'
+                                                ? allColumns.filter(column =>
+                                                    column.title !== 'Stage' &&
+                                                    column.title !== 'Progress' &&
+                                                    column.title !== 'LBE'
+                                                )
+                                                : allColumns;
 
-        {/* Create Project Modal */}
-        <CreateProjectModal
-            visible={createProjectModalVisible}
-            onClose={() => setCreateProjectModalVisible(false)}
-            onSave={(projectData) => {
-                console.log('New project data:', projectData);
-                // Here you would typically save the project to your backend
-                // For now, we'll just close the modal
-                setCreateProjectModalVisible(false);
-            }}
-        />
-
-        {/* LBE Edit Modal */}
-        <Modal
-            title={
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <ClockCircleOutlined style={{ color: '#1890ff' }} />
-                    <span>Last Best Estimate (LBE) - {editingProject?.stationName}</span>
-                </div>
-            }
-            open={isLBEEditModalVisible}
-            onCancel={() => {
-                setIsLBEEditModalVisible(false);
-                setIsCalendarModalVisible(false);
-                setEditingProject(null);
-                setNewLBEDate('');
-                setTempSelectedLBEDate('');
-            }}
-            footer={null}
-            width={500}
-            style={{ top: 20 }}
-        >
-            <div style={{ padding: '4px' }}>
-                {/* LBE History */}
-                <div style={{ marginBottom: '8px', marginTop: '8px' }}>
-                    <div style={{ maxHeight: '180px', overflowY: 'auto', marginTop: '2px' }}>
-                        <Timeline
-                            style={{ margin: 0 }}
-                            items={[
-                                {
-                                    color: '#1890ff',
-                                    children: (
-                                        <div style={{ padding: '2px 0px', marginTop: '8px' }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1px' }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                    <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
-                                                        LBE {editingProject?.lbeVersion || 1}
-                                                    </Text>
-                                                    <Tag
-                                                        style={{
-                                                            fontSize: '10px',
-                                                            padding: '2px 8px',
-                                                            height: '20px',
-                                                            lineHeight: '16px',
-                                                            backgroundColor: '#E23151',
-                                                            color: 'white',
-                                                            border: 'none',
-                                                            borderRadius: '12px',
-                                                            fontWeight: '600',
-                                                            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                                            return (
+                                                groupByProgram ? (
+                                                    <Collapse
+                                                        className="installation-collapse"
+                                                        activeKey={expandedPrograms}
+                                                        onChange={(keys) => {
+                                                            const nextKeys = Array.isArray(keys) ? keys as string[] : [String(keys)];
+                                                            setExpandedPrograms(nextKeys);
                                                         }}
+                                                        expandIconPosition="start"
+                                                        style={{ background: 'transparent' }}
                                                     >
-                                                        CURRENT
-                                                    </Tag>
-                                                    <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                                                        {editingProject?.lbeDate ? dayjs(editingProject.lbeDate).format('DD MMM YYYY') : 'Not set'}
-                                                    </Text>
-                                                </div>
-                                                <div style={{ position: 'relative' }}>
-                                                    <Button
-                                                        type="text"
-                                                        icon={<PlusOutlined />}
-                                                        onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
-                                                        style={{
-                                                            width: '24px',
-                                                            height: '24px',
-                                                            padding: '0',
-                                                            border: '1px solid #E23151',
-                                                            borderRadius: '6px',
-                                                            backgroundColor: '#fff2f0',
-                                                            color: '#E23151',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center'
-                                                        }}
-                                                        onMouseEnter={(e) => {
-                                                            e.currentTarget.style.backgroundColor = '#ffe7e6';
-                                                        }}
-                                                        onMouseLeave={(e) => {
-                                                            e.currentTarget.style.backgroundColor = '#fff2f0';
-                                                        }}
-                                                    />
-                                                    {isCalendarModalVisible && (
-                                                        <div
-                                                            style={{
-                                                                position: 'absolute',
-                                                                top: '100%',
-                                                                right: 0,
-                                                                zIndex: 9998,
-                                                                marginTop: '4px',
-                                                                padding: '0',
-                                                                minWidth: '280px',
-                                                                backgroundColor: 'white',
-                                                                borderRadius: '8px',
-                                                                border: '1px solid #e8e8e8',
-                                                                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                                                                overflow: 'hidden'
-                                                            }}
-                                                            onClick={(e) => e.stopPropagation()}
-                                                        >
-                                                            <div style={{ padding: '0' }}>
-                                                                <DatePicker
-                                                                    open={true}
-                                                                    showTime={false}
-                                                                    format="YYYY-MM-DD"
-                                                                    inputReadOnly={false}
-                                                                    allowClear={false}
-                                                                    suffixIcon={null}
-                                                                    showToday={true}
-                                                                    style={{
-                                                                        border: 'none',
-                                                                        backgroundColor: 'transparent',
-                                                                        width: '100%'
-                                                                    }}
-                                                                    popupStyle={{
-                                                                        border: 'none',
-                                                                        boxShadow: 'none',
-                                                                        backgroundColor: 'transparent',
-                                                                        zIndex: 9999,
-                                                                        padding: '0'
-                                                                    }}
-                                                                    panelRender={(panelNode) => (
-                                                                        <div style={{
-                                                                            backgroundColor: 'white',
-                                                                            borderRadius: '8px',
-                                                                            border: '1px solid #e8e8e8',
-                                                                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                                                                            overflow: 'hidden'
-                                                                        }}>
-                                                                            {panelNode}
-                                                                            <div style={{ 
-                                                                                display: 'flex', 
-                                                                                gap: '8px', 
-                                                                                justifyContent: 'flex-end',
-                                                                                padding: '8px',
-                                                                                borderTop: '1px solid #f0f0f0',
-                                                                                backgroundColor: '#fafafa'
-                                                                            }}>
+                                                        {tabFilteredProgramsData.map((program) => {
+                                                            const programProjects = tabFilteredProjects.filter(project =>
+                                                                program.projects.some(p => p.key === project.key)
+                                                            );
+
+                                                            return (
+                                                                <Collapse.Panel
+                                                                    header={
+                                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                                                <span style={{ fontSize: 12, fontWeight: 600, color: '#262626' }}>{program.name}</span>
+                                                                                <Badge
+                                                                                    count={programProjects.length}
+                                                                                    style={{ backgroundColor: '#1890ff' }}
+                                                                                />
+                                                                            </div>
+                                                                            <div>
                                                                                 <Button
+                                                                                    type="link"
                                                                                     size="small"
-                                                                                    type="primary"
-                                                                                    disabled={!tempSelectedLBEDate}
-                                                                                    onClick={() => {
-                                                                                        if (tempSelectedLBEDate) {
-                                                                                            setNewLBEDate(tempSelectedLBEDate);
-                                                                                            setIsCalendarModalVisible(false);
-                                                                                            setIsLBEEditModalVisible(false);
-                                                                                            handleLBEConfirm();
-                                                                                        }
-                                                                                    }}
-                                                                                    style={{
-                                                                                        fontSize: '12px',
-                                                                                        padding: '4px 12px',
-                                                                                        height: '28px',
-                                                                                        borderRadius: '4px',
-                                                                                        backgroundColor: '#E23151',
-                                                                                        borderColor: '#E23151',
-                                                                                        color: 'white'
+                                                                                    icon={<PlusOutlined />}
+                                                                                    style={{ color: colors.primary.main }}
+                                                                                    onClick={(e) => {
+                                                                                        e.stopPropagation();
+                                                                                        setCreateProjectModalVisible(true);
+                                                                                        // Prefill program in modal via defaultProgram prop
+                                                                                        setPrefillProgram(program.name);
                                                                                     }}
                                                                                 >
-                                                                                    OK
+                                                                                    Create Project
                                                                                 </Button>
                                                                             </div>
                                                                         </div>
-                                                                    )}
-                                                                    onChange={(date) => {
-                                                                        if (date) {
-                                                                            const dateString = date.format('YYYY-MM-DD');
-                                                                            setTempSelectedLBEDate(dateString);
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            </div>
-                                                        </div>
-                                                    )}
+                                                                    }
+                                                                    key={program.name}
+                                                                >
+                                                                    <Table
+                                                                        className="projects-table"
+                                                                        columns={visibleColumns}
+                                                                        dataSource={programProjects}
+                                                                        rowKey="key"
+                                                                        pagination={{
+                                                                            pageSize: 10,
+                                                                            showSizeChanger: true,
+                                                                            showQuickJumper: true,
+                                                                            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                                                                        }}
+                                                                        scroll={{ x: 'max-content' }}
+                                                                        style={{ borderRadius: 4 }}
+                                                                        size="small"
+                                                                        components={{
+                                                                            body: {
+                                                                                row: (props: any) => (
+                                                                                    <tr {...props} style={{ height: '32px' }} />
+                                                                                )
+                                                                            }
+                                                                        }}
+                                                                        locale={{
+                                                                            emptyText: (
+                                                                                <div style={{ textAlign: 'center', padding: '24px 12px', color: '#666' }}>
+                                                                                    No projects in this program
+                                                                                </div>
+                                                                            )
+                                                                        }}
+                                                                        onRow={(record) => ({
+                                                                            onClick: () => handleProjectClick(record),
+                                                                            style: { cursor: 'pointer' },
+                                                                            className: 'clickable-row'
+                                                                        })}
+                                                                    />
+                                                                </Collapse.Panel>
+                                                            );
+                                                        })}
+                                                    </Collapse>
+                                                ) : (
+                                                    <Table
+                                                        className="projects-table"
+                                                        columns={visibleColumns}
+                                                        dataSource={tabFilteredProjects}
+                                                        rowKey="key"
+                                                        pagination={{
+                                                            pageSize: 20,
+                                                            showSizeChanger: true,
+                                                            showQuickJumper: true,
+                                                            style: {
+                                                                padding: '16px 16px 16px 16px',
+                                                                borderTop: '1px solid #f0f0f0',
+                                                                backgroundColor: '#fafafa',
+                                                                margin: 0
+                                                            },
+                                                            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                                                        }}
+                                                        scroll={{ x: 'max-content' }}
+                                                        style={{ borderRadius: 4 }}
+                                                        size="small"
+                                                        components={{
+                                                            body: {
+                                                                row: (props: any) => (
+                                                                    <tr {...props} style={{ height: '32px' }} />
+                                                                )
+                                                            }
+                                                        }}
+                                                        locale={{
+                                                            emptyText: (
+                                                                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                                                                    No projects found
+                                                                </div>
+                                                            )
+                                                        }}
+                                                        onRow={(record) => ({
+                                                            onClick: () => handleProjectClick(record),
+                                                            style: { cursor: 'pointer' },
+                                                            className: 'clickable-row'
+                                                        })}
+                                                    />
+                                                )
+                                            );
+                                        })()}
+                                    </div>
+                                ) : (
+                                    // Gantt Chart View
+                                    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                                        {/* Gantt Chart Header with Legend */}
+                                        <div style={{
+                                            marginBottom: '16px',
+                                            display: 'flex',
+                                            justifyContent: 'flex-end',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            flexWrap: 'wrap'
+                                        }}>
+                                            {/* Legend */}
+                                            <div style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 16,
+                                                marginRight: 'auto'
+                                            }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                    <div style={{ width: 16, height: 8, backgroundColor: '#52c41a', borderRadius: 2 }} />
+                                                    <Text style={{ fontSize: '12px' }}>On Track</Text>
+                                                </div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                    <div style={{ width: 16, height: 8, backgroundColor: '#ff4d4f', borderRadius: 2 }} />
+                                                    <Text style={{ fontSize: '12px' }}>Delayed</Text>
+                                                </div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                    <div style={{ width: 16, height: 8, backgroundColor: '#faad14', borderRadius: 2 }} />
+                                                    <Text style={{ fontSize: '12px' }}>At Risk</Text>
+                                                </div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                    <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
+                                                    <Text style={{ fontSize: '12px' }}>Completed</Text>
+                                                </div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                    <div style={{ width: 16, height: 8, backgroundColor: '#bfbfbf', borderRadius: 2 }} />
+                                                    <Text style={{ fontSize: '12px' }}>Baseline</Text>
                                                 </div>
                                             </div>
-                                            <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
-                                                Current LBE for {editingProject?.stationName}
-                                            </Text>
                                         </div>
-                                    )
-                                }
-                            ]}
-                        />
-                    </div>
+
+                                        {/* Gantt Chart Container */}
+                                        <div style={{
+                                            flex: 1,
+                                            display: 'flex',
+                                            overflowX: 'auto',
+                                            overflowY: 'hidden'
+                                        }}>
+                                            {/* Left Panel - Projects (Fixed) */}
+                                            <div style={{
+                                                width: 300,
+                                                borderRight: '1px solid #f0f0f0',
+                                                backgroundColor: 'white',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                position: 'sticky',
+                                                left: 0,
+                                                zIndex: 10,
+                                                flexShrink: 0
+                                            }}>
+                                                {/* Projects Header */}
+                                                <div style={{
+                                                    borderBottom: '1px solid #f0f0f0',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    height: '40px'
+                                                }}>
+                                                    <div style={{ width: 60, textAlign: 'center', fontWeight: 600, fontSize: '12px', color: '#262626' }}>ID</div>
+                                                    <div style={{ flex: 1, textAlign: 'center' }}>
+                                                        <Text strong style={{ fontSize: '14px' }}>Projects</Text>
+                                                    </div>
+                                                </div>
+
+                                                {/* Projects List */}
+                                                <div style={{ flex: 1, overflow: 'hidden' }}>
+                                                    {tabFilteredProjects.map((project, index) => (
+                                                        <div key={project.key} style={{
+                                                            height: 40,
+                                                            borderBottom: '1px solid #f0f0f0',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            backgroundColor: 'white'
+                                                        }}>
+                                                            {/* ID cell */}
+                                                            <div style={{ width: 60, textAlign: 'center', fontSize: '12px', color: '#666' }}>{project.key}</div>
+                                                            {/* Project name and status */}
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, padding: '0 16px' }}>
+                                                                <div style={{
+                                                                    width: 8,
+                                                                    height: 8,
+                                                                    borderRadius: '50%',
+                                                                    backgroundColor: getProjectStatusColor(project)
+                                                                }} />
+                                                                <Text style={{ fontSize: '13px', flex: 1 }}>
+                                                                    {project.stationName}
+                                                                </Text>
+                                                                <Text style={{ fontSize: '11px', color: '#666' }}>
+                                                                    {project.progress}%
+                                                                </Text>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Right Panel - Timeline (Scrollable) */}
+                                            <div style={{
+                                                flex: 1,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                minWidth: timelineWidthCss,
+                                                overflowX: 'auto',
+                                                overflowY: 'hidden'
+                                            }}>
+                                                {/* Timeline Header */}
+                                                <div
+                                                    style={{
+                                                        display: 'flex',
+                                                        borderBottom: '1px solid #f0f0f0',
+                                                        backgroundColor: 'white',
+                                                        height: '40px',
+                                                        boxSizing: 'border-box',
+                                                        width: `calc(${timelineWidthCss} + 60px)`,
+                                                        ['--weekWidth' as any]: weekWidthCssVar
+                                                    } as React.CSSProperties}
+                                                >
+                                                    {/* Leading ID header spacer to align with left ID column */}
+                                                    <div style={{ width: 60 }} />
+                                                    {timelineWeeks.map((weekData, index) => (
+                                                        <div key={index} className={`timeline-week-header ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`}>
+                                                            <Tooltip
+                                                                title={`${weekData.startDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} - ${weekData.endDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`}
+                                                                placement="top"
+                                                            >
+                                                                <Text style={{ fontSize: '10px', fontWeight: 'bold', color: '#262626', whiteSpace: 'nowrap' }}>
+                                                                    {weekData.week}
+                                                                </Text>
+                                                            </Tooltip>
+                                                        </div>
+                                                    ))}
+                                                </div>
+
+                                                {/* Gantt Chart Content */}
+                                                <div
+                                                    style={{
+                                                        flex: 1,
+                                                        position: 'relative',
+                                                        width: `calc(${timelineWidthCss} + 60px)`,
+                                                        ['--weekWidth' as any]: weekWidthCssVar
+                                                    } as React.CSSProperties}
+                                                >
+                                                    {/* Timeline grid - Remove absolute positioning to match header exactly */}
+                                                    <div
+                                                        style={{
+                                                            height: `${tabFilteredProjects.length * 40}px`,
+                                                            minHeight: '100%',
+                                                            position: 'relative',
+                                                            width: `calc(${timelineWidthCss} + 60px)`,
+                                                            ['--weekWidth' as any]: weekWidthCssVar
+                                                        } as React.CSSProperties}
+                                                    >
+                                                        {/* Grid lines */}
+                                                        <div
+                                                            style={{
+                                                                display: 'flex',
+                                                                position: 'absolute',
+                                                                top: 0,
+                                                                left: 0,
+                                                                right: 0,
+                                                                bottom: 0,
+                                                                width: `calc(${timelineWidthCss} + 60px)`,
+                                                                ['--weekWidth' as any]: weekWidthCssVar
+                                                            } as React.CSSProperties}
+                                                        >
+                                                            {/* Leading ID grid spacer */}
+                                                            <div style={{ width: 60, borderRight: '1px solid #f0f0f0', background: '#fff' }} />
+                                                            {timelineWeeks.map((weekData, index) => (
+                                                                <div key={index} className={`timeline-week-content ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`} />
+                                                            ))}
+                                                        </div>
+
+                                                        {/* Project bars */}
+                                                        {paginatedTimelineProjects.map((project, index) => {
+                                                            const barStyle = getProjectBarStyle(project);
+                                                            const mainLBEPositions = getMainTimelineLBEPositions(project, barStyle);
+
+                                                            return (
+                                                                <div key={project.key} style={{
+                                                                    position: 'absolute',
+                                                                    top: index * 40,
+                                                                    left: 0,
+                                                                    right: 0,
+                                                                    height: 40,
+                                                                    display: 'flex',
+                                                                    flexDirection: 'column',
+                                                                    justifyContent: 'center',
+                                                                    gap: 2
+                                                                }}>
+                                                                    {/* Top bar - Actual progress bar */}
+                                                                    {parseFloat(barStyle.actualWidth) > 1 && (
+                                                                        <Tooltip
+                                                                            title={getTimelineTooltipContent(project, 'actual')}
+                                                                            placement="top"
+                                                                        >
+                                                                            <div style={{
+                                                                                position: 'absolute',
+                                                                                left: barStyle.actualLeft,
+                                                                                width: barStyle.actualWidth,
+                                                                                height: 12,
+                                                                                backgroundColor: getProjectStatusColor(project),
+                                                                                borderRadius: 2,
+                                                                                cursor: 'pointer',
+                                                                                top: 6
+                                                                            }}>
+                                                                            </div>
+                                                                        </Tooltip>
+                                                                    )}
+
+                                                                    {/* LBE Markers - Diamond symbols inline with actual timeline bar */}
+                                                                    {mainLBEPositions.map((pos, idx) => (
+                                                                        <Tooltip
+                                                                            key={idx}
+                                                                            title={`LBE ${pos.lbeNumber} - ${pos.lbeDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
+                                                                            placement="top"
+                                                                        >
+                                                                            <div
+                                                                                style={{
+                                                                                    position: 'absolute',
+                                                                                    left: `calc(${pos.left} - 6px)`, // Center the diamond
+                                                                                    width: '12px',
+                                                                                    height: '12px',
+                                                                                    backgroundColor: pos.color,
+                                                                                    top: 6,
+                                                                                    zIndex: 15,
+                                                                                    cursor: 'pointer',
+                                                                                    transform: 'rotate(45deg)', // Create diamond shape
+                                                                                    border: '1px solid white'
+                                                                                }}
+                                                                            />
+                                                                        </Tooltip>
+                                                                    ))}
+
+                                                                    {/* Bottom bar - Baseline/planned bar */}
+                                                                    <Tooltip
+                                                                        title={getTimelineTooltipContent(project, 'baseline')}
+                                                                        placement="bottom"
+                                                                    >
+                                                                        <div style={{
+                                                                            position: 'absolute',
+                                                                            left: barStyle.baselineLeft,
+                                                                            width: barStyle.baselineWidth,
+                                                                            height: 12,
+                                                                            backgroundColor: '#bfbfbf',
+                                                                            borderRadius: 2,
+                                                                            cursor: 'pointer',
+                                                                            bottom: 6
+                                                                        }} />
+                                                                    </Tooltip>
+                                                                </div>
+                                                            );
+                                                        })}
+
+                                                        {/* Today indicator line */}
+                                                        {(() => {
+                                                            return (
+                                                                <div style={{
+                                                                    position: 'absolute',
+                                                                    top: 0,
+                                                                    left: `${Math.max(0, todayPosition)}%`,
+                                                                    width: '0px',
+                                                                    height: '100%',
+                                                                    zIndex: 5,
+                                                                    pointerEvents: 'none',
+                                                                    borderLeft: '1px dashed #000000',
+                                                                    opacity: 0.6
+                                                                }}>
+                                                                    {/* Today label */}
+                                                                    <div style={{
+                                                                        position: 'absolute',
+                                                                        top: '8px',
+                                                                        left: '4px',
+                                                                        color: '#000000',
+                                                                        padding: '2px 6px',
+                                                                        fontSize: '10px',
+                                                                        fontWeight: 'bold',
+                                                                        whiteSpace: 'nowrap',
+                                                                        zIndex: 11
+                                                                    }}>
+                                                                        Today
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })()}
+
+                                                        {/* Horizontal grid lines */}
+                                                        {paginatedTimelineProjects.map((_, index) => (
+                                                            <div key={index} style={{
+                                                                position: 'absolute',
+                                                                top: (index + 1) * 40,
+                                                                left: 0,
+                                                                right: 0,
+                                                                height: 1,
+                                                                backgroundColor: '#f0f0f0'
+                                                            }} />
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Timeline Pagination */}
+                                        <div style={{
+                                            padding: '16px',
+                                            borderTop: '1px solid #f0f0f0',
+                                            backgroundColor: '#fafafa',
+                                            display: 'flex',
+                                            justifyContent: 'flex-end'
+                                        }}>
+                                            <Pagination
+                                                current={timelinePagination.current}
+                                                pageSize={timelinePagination.pageSize}
+                                                total={timelinePagination.total}
+                                                showSizeChanger={true}
+                                                showQuickJumper={true}
+                                                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                                                onChange={(page, pageSize) => {
+                                                    setTimelinePagination(prev => ({
+                                                        ...prev,
+                                                        current: page,
+                                                        pageSize: pageSize || prev.pageSize
+                                                    }));
+                                                }}
+                                                onShowSizeChange={(current, size) => {
+                                                    setTimelinePagination(prev => ({
+                                                        ...prev,
+                                                        current: 1,
+                                                        pageSize: size
+                                                    }));
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </Col>
+                    </Row>
                 </div>
             </div>
-        </Modal>
+
+            {/* Create Project Modal */}
+            <CreateProjectModal
+                visible={createProjectModalVisible}
+                onClose={() => { setCreateProjectModalVisible(false); setPrefillProgram(undefined); }}
+                defaultProgram={undefined}
+                onSave={(projectData) => {
+                    console.log('New project data:', projectData);
+                    // Here you would typically save the project to your backend
+                    // For now, we'll just close the modal
+                    setCreateProjectModalVisible(false);
+                    setPrefillProgram(undefined);
+                }}
+            />
+
+            {/* Create Program Modal */}
+            <Modal
+                title={
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <FolderAddOutlined style={{ color: '#E23151' }} />
+                        <span>Create Program</span>
+                    </div>
+                }
+                open={isCreateProgramModalVisible}
+                onCancel={() => { setIsCreateProgramModalVisible(false); setNewProgramName(''); }}
+                onOk={() => {
+                    const name = newProgramName.trim();
+                    if (!name) return;
+                    // Integrate with your real program creation here
+                    console.log('Created program:', name);
+                    setIsCreateProgramModalVisible(false);
+                    setNewProgramName('');
+                }}
+                okButtonProps={{
+                    disabled: !newProgramName.trim(),
+                    style: newProgramName.trim() ? { color: '#ffffff' } : undefined
+                }}
+            >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <Typography.Text>Program name</Typography.Text>
+                    <Input
+                        placeholder="Enter program name"
+                        value={newProgramName}
+                        onChange={(e) => setNewProgramName(e.target.value)}
+                    />
+                </div>
+            </Modal>
+
+            {/* LBE Edit Modal */}
+            <Modal
+                title={
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <ClockCircleOutlined style={{ color: '#1890ff' }} />
+                        <span>Last Best Estimate (LBE) - {editingProject?.stationName}</span>
+                    </div>
+                }
+                open={isLBEEditModalVisible}
+                onCancel={() => {
+                    setIsLBEEditModalVisible(false);
+                    setIsCalendarModalVisible(false);
+                    setEditingProject(null);
+                    setNewLBEDate('');
+                    setTempSelectedLBEDate('');
+                }}
+                footer={null}
+                width={500}
+                style={{ top: 20 }}
+            >
+                <div style={{ padding: '4px' }}>
+                    {/* LBE History */}
+                    <div style={{ marginBottom: '8px', marginTop: '8px' }}>
+                        <div style={{ maxHeight: '180px', overflowY: 'auto', marginTop: '2px' }}>
+                            <Timeline
+                                style={{ margin: 0 }}
+                                items={[
+                                    {
+                                        color: '#1890ff',
+                                        children: (
+                                            <div style={{ padding: '2px 0px', marginTop: '8px' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1px' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                                                            LBE {editingProject?.lbeVersion || 1}
+                                                        </Text>
+                                                        <Tag
+                                                            style={{
+                                                                fontSize: '10px',
+                                                                padding: '2px 8px',
+                                                                height: '20px',
+                                                                lineHeight: '16px',
+                                                                backgroundColor: '#E23151',
+                                                                color: 'white',
+                                                                border: 'none',
+                                                                borderRadius: '12px',
+                                                                fontWeight: '600',
+                                                                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                                                            }}
+                                                        >
+                                                            CURRENT
+                                                        </Tag>
+                                                        <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                                                            {editingProject?.lbeDate ? dayjs(editingProject.lbeDate).format('DD MMM YYYY') : 'Not set'}
+                                                        </Text>
+                                                    </div>
+                                                    <div style={{ position: 'relative' }}>
+                                                        <Button
+                                                            type="text"
+                                                            icon={<PlusOutlined />}
+                                                            onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
+                                                            style={{
+                                                                width: '24px',
+                                                                height: '24px',
+                                                                padding: '0',
+                                                                border: '1px solid #E23151',
+                                                                borderRadius: '6px',
+                                                                backgroundColor: '#fff2f0',
+                                                                color: '#E23151',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center'
+                                                            }}
+                                                            onMouseEnter={(e) => {
+                                                                e.currentTarget.style.backgroundColor = '#ffe7e6';
+                                                            }}
+                                                            onMouseLeave={(e) => {
+                                                                e.currentTarget.style.backgroundColor = '#fff2f0';
+                                                            }}
+                                                        />
+                                                        {isCalendarModalVisible && (
+                                                            <div
+                                                                style={{
+                                                                    position: 'absolute',
+                                                                    top: '100%',
+                                                                    right: 0,
+                                                                    zIndex: 9998,
+                                                                    marginTop: '4px',
+                                                                    padding: '0',
+                                                                    minWidth: '280px',
+                                                                    backgroundColor: 'white',
+                                                                    borderRadius: '8px',
+                                                                    border: '1px solid #e8e8e8',
+                                                                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                                                    overflow: 'hidden'
+                                                                }}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                <div style={{ padding: '0' }}>
+                                                                    <DatePicker
+                                                                        open={true}
+                                                                        showTime={false}
+                                                                        format="YYYY-MM-DD"
+                                                                        inputReadOnly={false}
+                                                                        allowClear={false}
+                                                                        suffixIcon={null}
+                                                                        showToday={true}
+                                                                        style={{
+                                                                            border: 'none',
+                                                                            backgroundColor: 'transparent',
+                                                                            width: '100%'
+                                                                        }}
+                                                                        popupStyle={{
+                                                                            border: 'none',
+                                                                            boxShadow: 'none',
+                                                                            backgroundColor: 'transparent',
+                                                                            zIndex: 9999,
+                                                                            padding: '0'
+                                                                        }}
+                                                                        panelRender={(panelNode) => (
+                                                                            <div style={{
+                                                                                backgroundColor: 'white',
+                                                                                borderRadius: '8px',
+                                                                                border: '1px solid #e8e8e8',
+                                                                                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                                                                overflow: 'hidden'
+                                                                            }}>
+                                                                                {panelNode}
+                                                                                <div style={{
+                                                                                    display: 'flex',
+                                                                                    gap: '8px',
+                                                                                    justifyContent: 'flex-end',
+                                                                                    padding: '8px',
+                                                                                    borderTop: '1px solid #f0f0f0',
+                                                                                    backgroundColor: '#fafafa'
+                                                                                }}>
+                                                                                    <Button
+                                                                                        size="small"
+                                                                                        type="primary"
+                                                                                        disabled={!tempSelectedLBEDate}
+                                                                                        onClick={() => {
+                                                                                            if (tempSelectedLBEDate) {
+                                                                                                setNewLBEDate(tempSelectedLBEDate);
+                                                                                                setIsCalendarModalVisible(false);
+                                                                                                setIsLBEEditModalVisible(false);
+                                                                                                handleLBEConfirm();
+                                                                                            }
+                                                                                        }}
+                                                                                        style={{
+                                                                                            fontSize: '12px',
+                                                                                            padding: '4px 12px',
+                                                                                            height: '28px',
+                                                                                            borderRadius: '4px',
+                                                                                            backgroundColor: '#E23151',
+                                                                                            borderColor: '#E23151',
+                                                                                            color: 'white'
+                                                                                        }}
+                                                                                    >
+                                                                                        OK
+                                                                                    </Button>
+                                                                                </div>
+                                                                            </div>
+                                                                        )}
+                                                                        onChange={(date) => {
+                                                                            if (date) {
+                                                                                const dateString = date.format('YYYY-MM-DD');
+                                                                                setTempSelectedLBEDate(dateString);
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                                                    Current LBE for {editingProject?.stationName}
+                                                </Text>
+                                            </div>
+                                        )
+                                    }
+                                ]}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </Modal>
         </React.Fragment>
     );
 };

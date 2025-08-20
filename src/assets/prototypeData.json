@@ -4,196 +4,571 @@
   "projects": [
     {
       "key": "1",
-      "stationName": "Sungam toll station",
+      "stationName": "Downtown Metro Station",
       "status": "on-track",
-      "assignees": ["Tim", "Sarah"],
-      "charger": "ABB ModelA",
-      "progress": 40,
-      "lbeDate": "2020-11-08",
-      "lbeVersion": 1,
+      "assignees": ["Sarah Johnson", "Mike Chen", "Emma Davis"],
+      "charger": "ABB Terra 184",
+      "progress": 80,
+      "lbeDate": "2025-12-15",
+      "lbeVersion": 2,
       "stages": {
-        "planning": "completed",
-        "design": "delayed",
-        "procurement": "completed",
-        "installation": "on-track",
-        "commissioning": "on-track"
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 85, "isCompleted": false, "isDelayed": false },
+        "civil": { "progress": 70, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 45, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
       },
-      "plannedStart": "2025-04-27",
-      "plannedEnd": "2025-05-15",
-      "actualStart": "2025-04-28",
+      "plannedStart": "2025-06-15",
+      "plannedEnd": "2025-09-30",
+      "actualStart": "2025-06-18",
+      "actualEnd": null,
       "lifecycleStatus": "in-progress",
       "chargers": [
-        { "type": "ac", "count": 3 },
-        { "type": "dc", "count": 1 }
+        { "type": "dc", "count": 4, "make": "ABB", "model": "Terra 184", "capacity": "150kW" },
+        { "type": "hpc", "count": 2, "make": "Tesla", "model": "Supercharger V3", "capacity": "250kW" }
       ]
     },
     {
       "key": "2",
-      "stationName": "City Mall Parking",
-      "status": "at-risk",
-      "assignees": ["Alex", "Maria", "John"],
-      "charger": "ABB ModelA",
-      "progress": 40,
-      "lbeDate": "2020-11-08",
-      "lbeVersion": 1,
+      "stationName": "Airport Terminal A",
+      "status": "delayed",
+      "assignees": ["David Wilson", "Lisa Rodriguez"],
+      "charger": "Tesla Supercharger V3",
+      "progress": 20,
+      "lbeDate": "2025-11-20",
+      "lbeVersion": 3,
       "stages": {
-        "planning": "completed",
-        "design": "delayed",
-        "procurement": "completed",
-        "installation": "on-track",
-        "commissioning": "on-track"
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 25, "isCompleted": false, "isDelayed": false },
+        "civil": { "progress": 15, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
       },
-      "plannedStart": "2025-05-01",
-      "plannedEnd": "2025-06-01",
-      "actualStart": "2025-05-02",
+      "plannedStart": "2025-07-01",
+      "plannedEnd": "2025-10-15",
+      "actualStart": "2025-07-05",
+      "actualEnd": null,
       "lifecycleStatus": "in-progress",
       "chargers": [
-        { "type": "ac", "count": 2 },
-        { "type": "hpc", "count": 1 }
+        { "type": "hpc", "count": 6, "make": "Tesla", "model": "Supercharger V3", "capacity": "250kW" }
       ]
     },
     {
       "key": "3",
-      "stationName": "Tech Park",
-      "status": "delayed",
-      "assignees": ["David"],
-      "charger": "ABB ModelA",
-      "progress": 40,
-      "lbeDate": "2020-11-08",
+      "stationName": "Shopping Mall Central",
+      "status": "on-track",
+      "assignees": ["Alex Thompson", "Maria Garcia", "John Smith", "Anna Lee"],
+      "charger": "ChargePoint Express 250",
+      "progress": 60,
+      "lbeDate": "2025-10-10",
       "lbeVersion": 1,
       "stages": {
-        "executive-project": "completed",
-        "permitting": "completed",
-        "installation-planning": "delayed",
-        "in-installation": "on-track",
-        "operational": "on-track"
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "installation": { "progress": 35, "isCompleted": false, "isDelayed": true },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
       },
-      "plannedStart": "2025-05-10",
-      "plannedEnd": "2025-06-10",
-      "actualStart": "2025-05-12",
+      "plannedStart": "2025-08-01",
+      "plannedEnd": "2025-11-30",
+      "actualStart": "2025-08-03",
+      "actualEnd": null,
       "lifecycleStatus": "in-progress",
       "chargers": [
-        { "type": "dc", "count": 2 }
+        { "type": "ac", "count": 4, "make": "ChargePoint", "model": "Express 250", "capacity": "62.5kW" },
+        { "type": "ac", "count": 4, "make": "Siemens", "model": "VersiCharge", "capacity": "7.4kW" },
+        { "type": "dc", "count": 2, "make": "ABB", "model": "Terra 54", "capacity": "50kW" }
       ]
     },
     {
       "key": "4",
-      "stationName": "Hospital Zone",
+      "stationName": "University Campus North",
       "status": "on-track",
-      "assignees": ["Emma", "Lucas", "Sophia", "Oliver"],
-      "charger": "ABB ModelA",
-      "progress": 40,
-      "lbeDate": "2020-11-08",
+      "assignees": ["Robert Brown", "Jennifer White"],
+      "charger": "Delta DC Wallbox",
+      "progress": 100,
+      "lbeDate": "2025-09-05",
       "lbeVersion": 1,
       "stages": {
-        "executive-project": "completed",
-        "permitting": "completed",
-        "installation-planning": "completed",
-        "in-installation": "completed",
-        "operational": "completed"
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "branding": { "progress": 100, "isCompleted": true, "isDelayed": false }
       },
-      "plannedStart": "2025-02-15",
-      "plannedEnd": "2025-03-10",
-      "actualStart": "2025-02-16",
+      "plannedStart": "2025-06-01",
+      "plannedEnd": "2025-09-30",
+      "actualStart": "2025-06-05",
+      "actualEnd": "2025-09-25",
       "lifecycleStatus": "completed",
       "chargers": [
-        { "type": "ac", "count": 1 },
-        { "type": "hpc", "count": 2 }
+        { "type": "ac", "count": 6, "make": "Delta", "model": "DC Wallbox", "capacity": "22kW" },
+        { "type": "ac", "count": 6, "make": "Delta", "model": "DC Wallbox", "capacity": "22kW" },
+        { "type": "dc", "count": 2, "make": "ABB", "model": "Terra 54", "capacity": "50kW" },
+        { "type": "dc", "count": 2, "make": "ABB", "model": "Terra 54", "capacity": "50kW" }
       ]
     },
     {
       "key": "5",
-      "stationName": "SEZ Phase 2",
+      "stationName": "Hospital Emergency Zone",
       "status": "on-track",
-      "assignees": ["Michael", "Lisa"],
-      "charger": "ABB ModelA",
-      "progress": 40,
-      "lbeDate": "2020-11-08",
+      "assignees": ["Dr. Michael Chang", "Nurse Sarah Park"],
+      "charger": "Siemens VersiCharge",
+      "progress": 0,
+      "lbeDate": "2025-01-10",
       "lbeVersion": 1,
       "stages": {
-        "executive-project": "completed",
-        "permitting": "completed",
-        "installation-planning": "completed",
-        "in-installation": "completed",
-        "operational": "on-track"
+        "pre-installation": { "progress": 15, "isCompleted": false, "isDelayed": false },
+        "electrical": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "civil": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
       },
-      "plannedStart": "2025-06-01",
-      "plannedEnd": "2025-07-01",
-      "actualStart": null,
-      "lifecycleStatus": "draft",
+      "plannedStart": "2025-12-01",
+      "plannedEnd": "2025-12-31",
+      "actualStart": "2025-12-02",
+      "actualEnd": null,
+      "lifecycleStatus": "in-progress",
       "chargers": [
-        { "type": "ac", "count": 2 },
-        { "type": "dc", "count": 1 },
-        { "type": "hpc", "count": 1 }
+        { "type": "ac", "count": 2, "make": "Siemens", "model": "VersiCharge", "capacity": "7.4kW" },
+        { "type": "dc", "count": 1, "make": "ABB", "model": "Terra 54", "capacity": "50kW" }
       ]
     },
     {
       "key": "6",
-      "stationName": "Old Town Bus Depot",
+      "stationName": "Tech Park Innovation Hub",
       "status": "delayed",
-      "assignees": ["Anna", "Robert", "Julia", "Thomas", "Nina"],
-      "charger": "ABB ModelA",
+      "assignees": ["Carlos Mendez", "Sophie Turner", "Ryan Adams"],
+      "charger": "ABB Terra 54",
       "progress": 40,
-      "lbeDate": "2020-11-08",
-      "lbeVersion": 1,
+      "lbeDate": "2025-11-15",
+      "lbeVersion": 4,
       "stages": {
-        "executive-project": "completed",
-        "permitting": "completed",
-        "installation-planning": "completed",
-        "in-installation": "delayed",
-        "operational": "on-track"
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 45, "isCompleted": false, "isDelayed": true },
+        "installation": { "progress": 20, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
       },
-      "plannedStart": "2025-03-20",
-      "plannedEnd": "2025-04-15",
-      "actualStart": "2025-03-21",
+      "plannedStart": "2025-10-15",
+      "plannedEnd": "2025-12-31",
+      "actualStart": "2025-10-20",
+      "actualEnd": null,
       "lifecycleStatus": "in-progress",
       "chargers": [
-        { "type": "dc", "count": 3 }
+        { "type": "dc", "count": 2, "make": "ABB", "model": "Terra 54", "capacity": "50kW" },
+        { "type": "dc", "count": 1, "make": "Exicom", "model": "Harmony 60kW 1.5 Gen", "capacity": "60kW" },
+        { "type": "hpc", "count": 1, "make": "Tesla", "model": "Supercharger V3", "capacity": "250kW" }
       ]
     },
     {
       "key": "7",
-      "stationName": "Tech Expo Grounds",
-      "status": "archived",
-      "assignees": ["Carlos", "Isabella"],
-      "charger": "ABB ModelA",
-      "progress": 40,
-      "lbeDate": "2020-11-08",
-      "lbeVersion": 1,
+      "stationName": "Sports Complex Parking",
+      "status": "on-track",
+      "assignees": ["Tom Anderson", "Jessica Kim"],
+      "charger": "Tritium Veefil-PK",
+      "progress": 90,
+      "lbeDate": "2025-08-20",
+      "lbeVersion": 2,
       "stages": {
-        "executive-project": "completed",
-        "permitting": "delayed",
-        "installation-planning": "on-track",
-        "in-installation": "on-track",
-        "operational": "on-track"
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "branding": { "progress": 60, "isCompleted": false, "isDelayed": false }
       },
-      "plannedStart": "2024-11-01",
-      "plannedEnd": "2024-12-01",
-      "actualStart": "2024-11-03",
-      "lifecycleStatus": "archived",
+      "plannedStart": "2025-06-01",
+      "plannedEnd": "2025-12-15",
+      "actualStart": "2025-06-03",
+      "actualEnd": null,
+      "lifecycleStatus": "in-progress",
       "chargers": [
-        { "type": "ac", "count": 1 },
-        { "type": "dc", "count": 1 }
+        { "type": "ac", "count": 3, "make": "Tritium", "model": "Veefil-PK", "capacity": "50kW" },
+        { "type": "ac", "count": 3, "make": "Tritium", "model": "Veefil-PK", "capacity": "50kW" },
+        { "type": "dc", "count": 1, "make": "ABB", "model": "Terra 54", "capacity": "50kW" },
+        { "type": "dc", "count": 1, "make": "ABB", "model": "Terra 54", "capacity": "50kW" }
       ]
     },
     {
       "key": "8",
-      "stationName": "Hospital Zone 2",
-      "status": "on-track",
+      "stationName": "Business District Tower 1",
+      "status": "delayed",
+      "assignees": ["Amanda Foster", "Daniel Lee", "Rachel Green"],
+      "charger": "Evgo Fast Charger Pro",
+      "progress": 30,
+      "lbeDate": "2025-09-30",
+      "lbeVersion": 3,
       "stages": {
-        "executive-project": "completed",
-        "permitting": "completed",
-        "installation-planning": "completed",
-        "in-installation": "completed",
-        "operational": "completed"
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 55, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 10, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
       },
-      "plannedStart": "2025-02-15",
-      "plannedEnd": "2025-03-10",
-      "actualStart": "2025-02-16",
+      "plannedStart": "2025-08-15",
+      "plannedEnd": "2025-12-31",
+      "actualStart": "2025-08-20",
+      "actualEnd": null,
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "dc", "count": 3, "make": "Evgo", "model": "Fast Charger Pro", "capacity": "350kW" },
+        { "type": "ac", "count": 2, "make": "ChargePoint", "model": "Express 250", "capacity": "62.5kW" }
+      ]
+    },
+    {
+      "key": "9",
+      "stationName": "Residential Complex Sunset",
+      "status": "on-track",
+      "assignees": ["Kevin Martinez", "Lisa Wang"],
+      "charger": "Wallbox Pulsar Plus",
+      "progress": 70,
+      "lbeDate": "2025-07-15",
+      "lbeVersion": 1,
+      "stages": {
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "installation": { "progress": 80, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
+      },
+      "plannedStart": "2025-05-01",
+      "plannedEnd": "2025-10-31",
+      "actualStart": "2025-05-05",
+      "actualEnd": null,
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "ac", "count": 8, "make": "Wallbox", "model": "Pulsar Plus", "capacity": "11kW" },
+        { "type": "ac", "count": 4, "make": "Wallbox", "model": "Pulsar Plus", "capacity": "22kW" }
+      ]
+    },
+    {
+      "key": "10",
+      "stationName": "Industrial Zone Alpha",
+      "status": "delayed",
+      "assignees": ["Mark Johnson", "Patricia Davis", "Steve Wilson", "Karen Brown"],
+      "charger": "ABB Terra 184",
+      "progress": 10,
+      "lbeDate": "2025-10-25",
+      "lbeVersion": 5,
+      "stages": {
+        "pre-installation": { "progress": 25, "isCompleted": false, "isDelayed": false },
+        "electrical": { "progress": 0, "isCompleted": false, "isDelayed": true },
+        "civil": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
+      },
+      "plannedStart": "2025-09-01",
+      "plannedEnd": "2025-12-31",
+      "actualStart": "2025-09-10",
+      "actualEnd": null,
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "dc", "count": 4, "make": "ABB", "model": "Terra 184", "capacity": "150kW" },
+        { "type": "hpc", "count": 2, "make": "Tesla", "model": "Supercharger V3", "capacity": "250kW" },
+        { "type": "ac", "count": 6, "make": "Siemens", "model": "VersiCharge", "capacity": "7.4kW" }
+      ]
+    },
+    {
+      "key": "11",
+      "stationName": "Future Mall Plaza",
+      "status": "pending",
+      "assignees": ["John Doe", "Alice Cooper"],
+      "charger": "ChargePoint Express 250",
+      "progress": 0,
+      "lbeDate": null,
+      "lbeVersion": null,
+      "stages": {},
+      "plannedStart": "2026-03-01",
+      "plannedEnd": "2026-08-15",
+      "actualStart": null,
+      "actualEnd": null,
+      "lifecycleStatus": "draft",
+      "chargers": [
+        { "type": "dc", "count": 6, "make": "ChargePoint", "model": "Express 250", "capacity": "62.5kW" },
+        { "type": "ac", "count": 4, "make": "ChargePoint", "model": "CPF25", "capacity": "6.6kW" }
+      ]
+    },
+    {
+      "key": "12",
+      "stationName": "Green Valley Office Park",
+      "status": "pending", 
+      "assignees": ["Bob Smith", "Carol White"],
+      "charger": "Tesla Wall Connector",
+      "progress": 0,
+      "lbeDate": null,
+      "lbeVersion": null,
+      "stages": {},
+      "plannedStart": "2026-02-15",
+      "plannedEnd": "2026-06-30",
+      "actualStart": null,
+      "actualEnd": null,
+      "lifecycleStatus": "draft",
+      "chargers": [
+        { "type": "ac", "count": 12, "make": "Tesla", "model": "Wall Connector", "capacity": "11.5kW" },
+        { "type": "ac", "count": 8, "make": "Tesla", "model": "Wall Connector", "capacity": "7.7kW" }
+      ]
+    },
+    {
+      "key": "13",
+      "stationName": "Coastal Highway Rest Stop",
+      "status": "pending",
+      "assignees": ["Diana Prince", "Clark Kent", "Bruce Wayne"],
+      "charger": "Electrify America Ultra Fast",
+      "progress": 0,
+      "lbeDate": null,
+      "lbeVersion": null,
+      "stages": {},
+      "plannedStart": "2026-04-10",
+      "plannedEnd": "2026-11-20",
+      "actualStart": null,
+      "actualEnd": null,
+      "lifecycleStatus": "draft",
+      "chargers": [
+        { "type": "hpc", "count": 8, "make": "Electrify America", "model": "Ultra Fast", "capacity": "350kW" },
+        { "type": "dc", "count": 4, "make": "Electrify America", "model": "Fast", "capacity": "150kW" }
+      ]
+    },
+    {
+      "key": "14",
+      "stationName": "University Campus North",
+      "status": "pending",
+      "assignees": ["Tony Stark", "Pepper Potts"],
+      "charger": "Siemens VersiCharge",
+      "progress": 0,
+      "lbeDate": null,
+      "lbeVersion": null,
+      "stages": {},
+      "plannedStart": "2026-01-20",
+      "plannedEnd": "2026-05-15",
+      "actualStart": null,
+      "actualEnd": null,
+      "lifecycleStatus": "draft",
+      "chargers": [
+        { "type": "ac", "count": 16, "make": "Siemens", "model": "VersiCharge", "capacity": "7.4kW" },
+        { "type": "dc", "count": 2, "make": "Siemens", "model": "VersiCharge Ultra", "capacity": "50kW" }
+      ]
+    },
+    {
+      "key": "15",
+      "stationName": "Tech District Parking Structure",
+      "status": "pending",
+      "assignees": ["Natasha Romanoff", "Steve Rogers"],
+      "charger": "Blink IQ 200",
+      "progress": 0,
+      "lbeDate": null,
+      "lbeVersion": null,
+      "stages": {},
+      "plannedStart": "2026-05-01",
+      "plannedEnd": "2026-09-30",
+      "actualStart": null,
+      "actualEnd": null,
+      "lifecycleStatus": "draft",
+      "chargers": [
+        { "type": "ac", "count": 24, "make": "Blink", "model": "IQ 200", "capacity": "7.2kW" },
+        { "type": "dc", "count": 6, "make": "Blink", "model": "DC Fast", "capacity": "50kW" }
+      ]
+    },
+    {
+      "key": "16",
+      "stationName": "Old City Garage",
+      "status": "delayed",
+      "assignees": ["Ethan Cole", "Priya Nair"],
+      "charger": "Alpitronic Hypercharger",
+      "progress": 35,
+      "lbeDate": "2025-02-28",
+      "lbeVersion": 1,
+      "stages": {
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 30, "isCompleted": false, "isDelayed": true },
+        "civil": { "progress": 10, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
+      },
+      "plannedStart": "2025-01-10",
+      "plannedEnd": "2025-03-15",
+      "actualStart": "2025-01-12",
+      "actualEnd": null,
+      "lifecycleStatus": "archived",
+      "archivedType": "on-hold",
+      "chargers": [
+        { "type": "dc", "count": 2, "make": "Alpitronic", "model": "Hypercharger", "capacity": "300kW" }
+      ]
+    },
+    {
+      "key": "17",
+      "stationName": "Harbor Side Lot",
+      "status": "on-track",
+      "assignees": ["Liam Turner"],
+      "charger": "Shell Recharge 180",
+      "progress": 100,
+      "lbeDate": "2024-12-05",
+      "lbeVersion": 2,
+      "stages": {
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "branding": { "progress": 100, "isCompleted": true, "isDelayed": false }
+      },
+      "plannedStart": "2024-07-01",
+      "plannedEnd": "2024-12-01",
+      "actualStart": "2024-07-05",
+      "actualEnd": "2024-11-28",
+      "lifecycleStatus": "archived",
+      "archivedType": "deactivated",
+      "chargers": [
+        { "type": "dc", "count": 4, "make": "Shell", "model": "Recharge 180", "capacity": "180kW" }
+      ]
+    },
+    {
+      "key": "18",
+      "stationName": "Mountain View Plaza",
+      "status": "delayed",
+      "assignees": ["Olivia Reed", "Noah Patel"],
+      "charger": "ABB Terra HP",
+      "progress": 20,
+      "lbeDate": "2025-06-20",
+      "lbeVersion": 1,
+      "stages": {
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 40, "isCompleted": false, "isDelayed": true },
+        "civil": { "progress": 25, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
+      },
+      "plannedStart": "2025-04-01",
+      "plannedEnd": "2025-08-10",
+      "actualStart": "2025-04-05",
+      "actualEnd": null,
+      "lifecycleStatus": "archived",
+      "archivedType": "on-hold",
+      "chargers": [
+        { "type": "dc", "count": 2, "make": "ABB", "model": "Terra HP", "capacity": "350kW" }
+      ]
+    },
+    {
+      "key": "19",
+      "stationName": "City Center Annex",
+      "status": "delayed",
+      "assignees": ["Ivy Nguyen"],
+      "charger": "Delta Ultra",
+      "progress": 50,
+      "lbeDate": "2025-09-01",
+      "lbeVersion": 1,
+      "stages": {
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 70, "isCompleted": false, "isDelayed": false },
+        "civil": { "progress": 40, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 10, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
+      },
+      "plannedStart": "2025-05-15",
+      "plannedEnd": "2025-08-01", 
+      "actualStart": "2025-05-20",
+      "actualEnd": null,
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "dc", "count": 2, "make": "Delta", "model": "Ultra", "capacity": "200kW" }
+      ]
+    },
+    {
+      "key": "20",
+      "stationName": "Lakeside Park North",
+      "status": "on-track",
+      "assignees": ["Zoe Martin"],
+      "charger": "Siemens Sicharge D",
+      "progress": 5,
+      "lbeDate": "2025-12-01",
+      "lbeVersion": 1,
+      "stages": {
+        "pre-installation": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "electrical": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "civil": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "installation": { "progress": 0, "isCompleted": false, "isDelayed": false },
+        "branding": { "progress": 0, "isCompleted": false, "isDelayed": false }
+      },
+      "plannedStart": "2025-10-01",
+      "plannedEnd": "2026-02-15",
+      "actualStart": "2025-10-10",
+      "actualEnd": null,
+      "lifecycleStatus": "in-progress",
+      "chargers": [
+        { "type": "dc", "count": 1, "make": "Siemens", "model": "Sicharge D", "capacity": "300kW" }
+      ]
+    },
+    {
+      "key": "21",
+      "stationName": "Seaside Retail Strip",
+      "status": "completed",
+      "assignees": ["Mila Perez"],
+      "charger": "ChargePoint Express 250",
+      "progress": 100,
+      "lbeDate": "2025-08-10",
+      "lbeVersion": 1,
+      "stages": {
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "branding": { "progress": 100, "isCompleted": true, "isDelayed": false }
+      },
+      "plannedStart": "2025-03-01",
+      "plannedEnd": "2025-08-05",
+      "actualStart": "2025-07-05",
+      "actualEnd": "2025-08-08",
       "lifecycleStatus": "completed",
       "chargers": [
-        { "type": "ac", "count": 1 },
-        { "type": "hpc", "count": 2 }
+        { "type": "dc", "count": 2, "make": "ChargePoint", "model": "Express 250", "capacity": "62.5kW" }
+      ]
+    },
+    {
+      "key": "22",
+      "stationName": "Airport South Deck",
+      "status": "completed",
+      "assignees": ["Arjun Mehta"],
+      "charger": "ABB Terra 54",
+      "progress": 100,
+      "lbeDate": "2025-08-05",
+      "lbeVersion": 2,
+      "stages": {
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "branding": { "progress": 100, "isCompleted": true, "isDelayed": false }
+      },
+      "plannedStart": "2025-01-15",
+      "plannedEnd": "2025-08-02",
+      "actualStart": "2025-07-01",
+      "actualEnd": "2025-07-25",
+      "lifecycleStatus": "completed",
+      "chargers": [
+        { "type": "dc", "count": 3, "make": "ABB", "model": "Terra 54", "capacity": "50kW" }
+      ]
+    },
+    {
+      "key": "23",
+      "stationName": "Central Bus Depot",
+      "status": "completed",
+      "assignees": ["Yara Silva"],
+      "charger": "Tritium RTM75",
+      "progress": 100,
+      "lbeDate": "2025-08-15",
+      "lbeVersion": 2,
+      "stages": {
+        "pre-installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "electrical": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "civil": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "installation": { "progress": 100, "isCompleted": true, "isDelayed": false },
+        "branding": { "progress": 100, "isCompleted": true, "isDelayed": false }
+      },
+      "plannedStart": "2025-02-01",
+      "plannedEnd": "2025-08-20",
+      "actualStart": "2025-07-01",
+      "actualEnd": "2025-08-10",
+      "lifecycleStatus": "completed",
+      "chargers": [
+        { "type": "dc", "count": 4, "make": "Tritium", "model": "RTM75", "capacity": "75kW" }
       ]
     }
   ]
