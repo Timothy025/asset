@@ -33,7 +33,7 @@ const BoardView: React.FC<BoardViewProps> = ({
   onTaskMove
 }) => {
 
-  const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
+  const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
@@ -147,10 +147,10 @@ const BoardView: React.FC<BoardViewProps> = ({
     setSelectedStageForWorklist(null);
   };
 
-  const handleWorklistSave = (worklist: Worklist) => {
-    // Here you would typically save the worklist to your backend
-    console.log('Saving worklist:', worklist);
-    message.success('Worklist saved successfully!');
+  const handleChecklistSave = (checklist: Checklist) => {
+    // Here you would typically save the checklist to your backend
+    console.log('Saving checklist:', checklist);
+    message.success('Checklist saved successfully!');
   };
 
   const handleAttachmentClick = (task: Task, e: React.MouseEvent) => {
@@ -776,11 +776,11 @@ const BoardView: React.FC<BoardViewProps> = ({
       </div>
 
       <ChecklistModal
-        visible={isWorklistModalVisible}
-        onClose={() => setIsWorklistModalVisible(false)}
+        visible={isChecklistModalVisible}
+        onClose={() => setIsChecklistModalVisible(false)}
         task={selectedTask}
-        checklist={selectedWorklist}
-        onSave={handleWorklistSave}
+        checklist={selectedChecklist}
+        onSave={handleChecklistSave}
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}
         hideSaveButton={true}
