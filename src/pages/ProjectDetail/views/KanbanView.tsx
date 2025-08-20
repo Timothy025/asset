@@ -571,6 +571,12 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     setIsAddChecklistModalVisible(true);
   };
 
+  const handleAddWorklistClick = (stage: ProjectStage) => {
+    setSelectedStageForWorklist(stage);
+    setWorklistTitle('');
+    setIsAddWorklistModalVisible(true);
+  };
+
   const handleAddWorklistSubmit = () => {
     if (!worklistTitle.trim()) {
       message.error('Please enter a worklist title');
@@ -1053,7 +1059,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                               </div>
                             </SortableContext>
                             
-                            {/* Add Worklist Button - Only at the bottom of each status column */}
+                            {/* Add Checklist Button - Only at the bottom of each status column */}
                             <div style={{ marginTop: '8px' }}>
                               <Button
                                 type="text"
@@ -1078,7 +1084,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                   justifyContent: 'center'
                                 }}
                               >
-                                Add Worklist
+                                Add Checklist
                               </Button>
                             </div>
                           </div>
@@ -1149,9 +1155,9 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         taskName={selectedTaskForAttachments?.title}
       />
 
-      {/* Add Worklist Modal */}
+              {/* Add Checklist Modal */}
       <Modal
-        title="Add New Worklist"
+                  title="Add New Checklist"
         open={isAddWorklistModalVisible}
         onCancel={handleAddWorklistCancel}
         footer={[
@@ -1159,7 +1165,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
             Cancel
           </Button>,
           <Button key="submit" type="primary" onClick={handleAddWorklistSubmit} style={{ color: 'white' }}>
-            Create Worklist
+            Create Checklist
           </Button>
         ]}
         width={400}
@@ -1169,10 +1175,10 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         <div style={{ padding: '16px 0' }}>
           <div style={{ marginBottom: '16px' }}>
             <Text strong style={{ display: 'block', marginBottom: '8px' }}>
-              Worklist Title *
+              Checklist Title *
             </Text>
             <Input
-              placeholder="Enter worklist title"
+                              placeholder="Enter checklist title"
               value={worklistTitle}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorklistTitle(e.target.value)}
               onPressEnter={handleAddWorklistSubmit}
@@ -1181,7 +1187,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           {selectedStageForWorklist && (
             <div style={{ marginBottom: '16px' }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                Creating worklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
+                Creating checklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
               </Text>
             </div>
           )}

@@ -289,6 +289,9 @@ const Installation: React.FC = () => {
     const [newLBEDate, setNewLBEDate] = useState<string>('');
     const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
     const [tempSelectedLBEDate, setTempSelectedLBEDate] = useState<string>('');
+    
+    // Inline LBE editing state
+    const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
 
     const stageNames = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
 
@@ -351,6 +354,32 @@ const Installation: React.FC = () => {
         setEditingProject(null);
         setNewLBEDate('');
         setTempSelectedLBEDate('');
+    };
+
+    // Inline LBE editing handlers
+    const handleInlineLBEEdit = (projectKey: string) => {
+        setInlineEditingProject(projectKey);
+    };
+
+    const handleInlineLBESave = (projectKey: string, newDate: string) => {
+        if (newDate) {
+            const updatedProjects = projectsData.map(project => {
+                if (project.key === projectKey) {
+                    return {
+                        ...project,
+                        lbeDate: newDate,
+                        lbeVersion: (project.lbeVersion || 1) + 1
+                    };
+                }
+                return project;
+            });
+            setProjectsData(updatedProjects);
+        }
+        setInlineEditingProject(null);
+    };
+
+    const handleInlineLBECancel = () => {
+        setInlineEditingProject(null);
     };
     const processStatuses = [
         { value: 'not-started', label: 'Not Started' },
@@ -1602,7 +1631,23 @@ const Installation: React.FC = () => {
                                                                 <Tag color="default" style={{ marginLeft: '4px' }}>{assignees[1]}</Tag>
                                                             )}
                                                             {assignees && assignees.length > 2 && (
-                                                                <Tag color="default" style={{ marginLeft: '4px' }}>+{assignees.length - 2}</Tag>
+                                                                <Tooltip 
+                                                                    title={
+                                                                        <div>
+                                                                            <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>Additional Assignees:</div>
+                                                                            {assignees.slice(2).map((assignee, index) => (
+                                                                                <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                                                                                    {assignee}
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                    }
+                                                                    placement="top"
+                                                                >
+                                                                    <Tag color="default" style={{ marginLeft: '4px', cursor: 'pointer' }}>
+                                                                        +{assignees.length - 2}
+                                                                    </Tag>
+                                                                </Tooltip>
                                                             )}
                                                         </span>
                                                     )
@@ -1822,26 +1867,52 @@ const Installation: React.FC = () => {
                                                         
                                                         // Check if editing should be disabled for completed or archived projects
                                                         const isEditingDisabled = isCompletedTab || isArchivedTab;
+                                                        const isInlineEditing = inlineEditingProject === record.key;
                                                         
                                                         return (
                                                             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                                                {formattedDate} <Tag color="blue">LBE {lbeVersion}</Tag>
-                                                                {!isEditingDisabled && (
-                                                                    <Button
-                                                                        type="text"
+                                                                {isInlineEditing ? (
+                                                                    <DatePicker
                                                                         size="small"
-                                                                        icon={<EditOutlined style={{ fontSize: '12px' }} />}
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                            handleLBEEdit(record);
+                                                                        format="YYYY-MM-DD"
+                                                                        defaultValue={dayjs(lbeDate)}
+                                                                        onChange={(date) => {
+                                                                            if (date) {
+                                                                                handleInlineLBESave(record.key, date.format('YYYY-MM-DD'));
+                                                                            }
+                                                                        }}
+                                                                        onOpenChange={(open) => {
+                                                                            if (!open) {
+                                                                                handleInlineLBECancel();
+                                                                            }
                                                                         }}
                                                                         style={{
-                                                                            padding: '2px',
-                                                                            height: 'auto',
-                                                                            minWidth: 'auto',
-                                                                            color: '#666'
+                                                                            width: '120px',
+                                                                            fontSize: '11px'
                                                                         }}
+                                                                        autoFocus
                                                                     />
+                                                                ) : (
+                                                                    <>
+                                                                        {formattedDate} <Tag color="blue">LBE {lbeVersion}</Tag>
+                                                                        {!isEditingDisabled && (
+                                                                            <Button
+                                                                                type="text"
+                                                                                size="small"
+                                                                                icon={<EditOutlined style={{ fontSize: '12px' }} />}
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    handleInlineLBEEdit(record.key);
+                                                                                }}
+                                                                                style={{
+                                                                                    padding: '2px',
+                                                                                    height: 'auto',
+                                                                                    minWidth: 'auto',
+                                                                                    color: '#666'
+                                                                                }}
+                                                                            />
+                                                                        )}
+                                                                    </>
                                                                 )}
                                                             </span>
                                                         );

@@ -627,7 +627,7 @@ const DraftProjectDetail: React.FC = () => {
                 marginRight: '20px'
               }}
             >
-              Add Worklist
+              Add Checklist
             </Button>
           </div>
         }
@@ -708,7 +708,7 @@ const DraftProjectDetail: React.FC = () => {
         <div style={{ padding: '20px 0' }}>
           <div style={{ marginBottom: '20px' }}>
             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '14px' }}>
-              Worklist
+              Checklist
             </Text>
             <Input
               placeholder="Enter the title"

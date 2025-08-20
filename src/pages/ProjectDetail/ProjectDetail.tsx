@@ -2281,7 +2281,7 @@ const ProjectDetail: React.FC = () => {
                 marginRight: '20px'
               }}
             >
-              Add Worklist
+              Add Checklist
             </Button>
           </div>
         }
@@ -2352,7 +2352,7 @@ const ProjectDetail: React.FC = () => {
 
       {/* Add Checklist Modal */}
       <Modal
-        title="Create New Worklist"
+        title="Create New Checklist"
         open={isAddChecklistModalVisible}
         onCancel={() => setIsAddChecklistModalVisible(false)}
         footer={null}
@@ -2363,7 +2363,7 @@ const ProjectDetail: React.FC = () => {
         <div style={{ padding: '20px 0' }}>
           <div style={{ marginBottom: '20px' }}>
             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '14px' }}>
-              Worklist Name
+              Checklist Name
             </Text>
             <Input
               placeholder="Enter the title"

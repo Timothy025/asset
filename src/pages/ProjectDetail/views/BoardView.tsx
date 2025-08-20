@@ -41,7 +41,7 @@ const BoardView: React.FC<BoardViewProps> = ({
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null);
   
-  // New modal state for Add Worklist
+  // New modal state for Add Checklist
   const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
   const [worklistTitle, setWorklistTitle] = useState('');
   const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
@@ -742,7 +742,7 @@ const BoardView: React.FC<BoardViewProps> = ({
                 )}
               </div>
               
-              {/* Add Worklist Button - Only at the bottom of each stage column */}
+              {/* Add Checklist Button - Only at the bottom of each stage column */}
               <div style={{ marginTop: '8px' }}>
                 <Button
                   type="text"
@@ -767,7 +767,7 @@ const BoardView: React.FC<BoardViewProps> = ({
                     justifyContent: 'center'
                   }}
                 >
-                  Add Worklist
+                  Add Checklist
                 </Button>
               </div>
             </div>
@@ -793,9 +793,9 @@ const BoardView: React.FC<BoardViewProps> = ({
         taskName={selectedTaskForAttachments?.title}
       />
 
-      {/* Add Worklist Modal */}
+              {/* Add Checklist Modal */}
       <Modal
-        title="Add New Worklist"
+                  title="Add New Checklist"
         open={isAddWorklistModalVisible}
         onCancel={handleAddWorklistCancel}
         footer={[
@@ -803,7 +803,7 @@ const BoardView: React.FC<BoardViewProps> = ({
             Cancel
           </Button>,
           <Button key="submit" type="primary" onClick={handleAddWorklistSubmit} style={{ color: 'white' }}>
-            Create Worklist
+            Create Checklist
           </Button>
         ]}
         width={400}
@@ -813,10 +813,10 @@ const BoardView: React.FC<BoardViewProps> = ({
         <div style={{ padding: '16px 0' }}>
           <div style={{ marginBottom: '16px' }}>
             <Text strong style={{ display: 'block', marginBottom: '8px' }}>
-              Worklist Title *
+              Checklist Title *
             </Text>
             <Input
-              placeholder="Enter worklist title"
+                              placeholder="Enter checklist title"
               value={worklistTitle}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorklistTitle(e.target.value)}
               onPressEnter={handleAddWorklistSubmit}
@@ -825,7 +825,7 @@ const BoardView: React.FC<BoardViewProps> = ({
           {selectedStageForWorklist && (
             <div style={{ marginBottom: '16px' }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                Creating worklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
+                Creating checklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
               </Text>
             </div>
           )}
