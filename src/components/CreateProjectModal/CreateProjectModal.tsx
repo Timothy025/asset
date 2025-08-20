@@ -7,15 +7,12 @@ import {
   DatePicker,
   Button,
   Typography,
-  Space,
-  Divider,
   message
 } from 'antd';
-import { PlusOutlined, CloseOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
+import { PlusOutlined } from '@ant-design/icons';
 
 const { Option } = Select;
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 interface CreateProjectModalProps {
   visible: boolean;

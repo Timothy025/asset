@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Modal, Table, Button, Tag, Image, Space } from 'antd';
-import { CheckOutlined, CloseOutlined } from '@ant-design/icons';
+import { Modal, Table, Button, Tag, Space } from 'antd';
+import { CheckOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faCheck, faTimes, faFilter, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faImage, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
 import AttachmentModal from '../AttachmentModal';
 import ChecklistModal from '../ChecklistModal';
 
@@ -44,7 +44,6 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
         thumbnail?: string;
     }>>([]);
     const [selectedTaskName, setSelectedTaskName] = useState('');
-    const [filteredData, setFilteredData] = useState<ApprovalItem[]>([]);
     const [checklistModalVisible, setChecklistModalVisible] = useState(false);
     const [selectedChecklist, setSelectedChecklist] = useState<string>('');
 
