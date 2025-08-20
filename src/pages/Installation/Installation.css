@@ -1,3 +1,60 @@
+/* Remove padding inside Ant Collapse content box for installation page */
+.installation-collapse .ant-collapse-content > .ant-collapse-content-box {
+	padding: 0px;
+}
+
+/* Force table pagination to have equal margins left/right */
+.installation-page :where(.css-dev-only-do-not-override-efnyae).ant-table-wrapper .ant-table-pagination.ant-pagination {
+	margin: 16px 16px;
+}
+
+/* Accordion spacing and rounded corners */
+.installation-collapse.ant-collapse {
+  border: none;
+  background: transparent;
+}
+
+.installation-collapse > .ant-collapse-item {
+  margin-bottom: 16px;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.installation-collapse .ant-collapse-item:last-child {
+  margin-bottom: 0;
+}
+
+.installation-collapse > .ant-collapse-item > .ant-collapse-header {
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+}
+
+/* When expanded, keep only top corners rounded on header */
+.installation-collapse > .ant-collapse-item.ant-collapse-item-active > .ant-collapse-header {
+  border-radius: 8px 8px 0 0 !important;
+  background-color: #ffffff !important;
+}
+
+/* Ensure hover/active states keep white header */
+.installation-collapse > .ant-collapse-item > .ant-collapse-header:hover {
+  background-color: #ffffff !important;
+}
+
+.installation-collapse > .ant-collapse-item > .ant-collapse-content {
+  border-radius: 0 0 8px 8px !important;
+}
+
+/* Ensure first and last items retain full rounding */
+.installation-collapse > .ant-collapse-item:first-child {
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+}
+
+.installation-collapse > .ant-collapse-item:last-child {
+  border-bottom-left-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+}
 .installation-page {
   padding: 0;
 }
@@ -437,12 +494,19 @@
 
 /* Installation Table Styles - Matching Alerts Module */
 .installation-page .ant-table-thead > tr > th {
-  padding: 1px 6px !important;
-  height: 32px !important;
+  padding: 8px 12px !important;
+  height: 40px !important;
   line-height: 20px !important;
   border-bottom: 1px solid #f0f0f0 !important;
   font-size: 13px !important;
   font-weight: 600 !important;
+  display: table-cell !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background-color: #fafafa !important;
+  color: #000 !important;
+  position: relative !important;
+  z-index: 1 !important;
 }
 
 .installation-page .ant-table-tbody > tr > td {
@@ -454,6 +518,168 @@
   margin-bottom: 0 !important;
   vertical-align: middle !important;
   text-align: left !important;
+}
+
+/* Ensure table header row is visible */
+.installation-page .ant-table-thead {
+  display: table-header-group !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 2 !important;
+  background-color: #fafafa !important;
+}
+
+.installation-page .ant-table-thead > tr {
+  display: table-row !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background-color: #fafafa !important;
+}
+
+/* Force table to render headers properly */
+.installation-page .projects-table .ant-table-header {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* Hide empty rows and measure rows */
+.installation-page .ant-table-measure-row {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+}
+
+.installation-page .ant-table-tbody > tr:empty {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* Hide rows with no content or only whitespace */
+.installation-page .ant-table-tbody > tr.ant-table-measure-row {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* Additional aggressive hiding for any problematic rows */
+.installation-page .ant-table-tbody > tr[style*="height: 0px"] {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* Split Layout Styles for Table and Gantt Chart */
+.installation-page .split-layout {
+  display: flex !important;
+  gap: 0px !important;
+  height: auto !important;
+  width: 100% !important;
+  border: 1px solid #f0f0f0 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+.installation-page .table-panel {
+  width: 100% !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  border: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-shadow: none !important;
+}
+
+/* Gantt panel removed - table now takes full width */
+
+.installation-page .table-panel .ant-table {
+  flex: 1 !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+}
+
+/* Remove shadows from all table-related components */
+.installation-page .projects-table,
+.installation-page .projects-table .ant-table,
+.installation-page .projects-table .ant-table-container,
+.installation-page .projects-table .ant-table-content,
+.installation-page .projects-table .ant-table-wrapper {
+  box-shadow: none !important;
+}
+
+.installation-page .table-panel .ant-table-container {
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.installation-page .table-panel .ant-table-body {
+  flex: 1 !important;
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+}
+
+/* Gantt content removed */
+
+/* Ensure table scrolls properly in split layout */
+.installation-page .table-panel .ant-table-wrapper {
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.installation-page .table-panel .ant-spin-nested-loading {
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.installation-page .table-panel .ant-spin-container {
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Gantt Chart styles removed */
+
+/* Responsive adjustments for table layout */
+@media (max-width: 1200px) {
+  .installation-page .split-layout {
+    height: auto !important;
+  }
+  
+  .installation-page .table-panel {
+    width: 100% !important;
+    height: 400px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .installation-page .table-panel {
+    height: 300px !important;
+  }
 }
 
 /* Custom CSS to reduce bottom gap */
@@ -719,7 +945,8 @@
   padding-top: 0 !important;
 }
 
-/* Remove empty row between header and data */
+/* Remove empty row between header and data - DISABLED to fix table rendering */
+/*
 .installation-page .ant-table-thead + .ant-table-tbody tr:first-child {
   margin-top: 0 !important;
   padding-top: 0 !important;
@@ -729,6 +956,7 @@
   max-height: 0 !important;
   display: none !important;
 }
+*/
 
 .installation-page .ant-table-tbody tr:first-child td {
   border-top: none !important;
@@ -834,4 +1062,143 @@
   .installation-page .ant-table-tbody > tr > td > * {
     margin-bottom: 0 !important;
   }
-} 
+}
+
+/* Projects table padding for first and last columns */
+.projects-table .ant-table-thead > tr > th:first-child,
+.projects-table .ant-table-tbody > tr > td:first-child {
+  padding-left: 12px !important;
+}
+
+.projects-table .ant-table-thead > tr > th:last-child,
+.projects-table .ant-table-tbody > tr > td:last-child {
+  padding-right: 12px !important;
+}
+
+/* Prevent table header wrapping */
+.projects-table .ant-table-thead > tr > th {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 13px !important;
+}
+
+.projects-table .ant-table-thead > tr > th > span {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 13px !important;
+}
+
+/* Clickable row styling */
+.projects-table .ant-table-tbody > tr.clickable-row {
+  cursor: pointer !important;
+}
+
+.projects-table .ant-table-tbody > tr.clickable-row:hover {
+  background-color: #f5f5f5 !important;
+  cursor: pointer !important;
+}
+
+.projects-table .ant-table-tbody > tr.clickable-row > td {
+  cursor: pointer !important;
+  font-size: 13px !important;
+}
+
+/* Table body font size */
+.projects-table .ant-table-tbody > tr > td {
+  font-size: 13px !important;
+}
+
+/* Center align stage columns */
+.projects-table .ant-table-tbody > tr > td:nth-child(4),
+.projects-table .ant-table-tbody > tr > td:nth-child(5),
+.projects-table .ant-table-tbody > tr > td:nth-child(6),
+.projects-table .ant-table-tbody > tr > td:nth-child(7),
+.projects-table .ant-table-tbody > tr > td:nth-child(8) {
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+/* Ensure stage column content is centered */
+.projects-table .ant-table-tbody > tr > td > div {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+/* LBE column specific styling to ensure horizontal layout */
+.installation-page .ant-table-tbody > tr > td .lbe-column-content {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+}
+
+/* Override any conflicting CSS for LBE column */
+.installation-page .ant-table-tbody > tr > td .lbe-column-content[style*="flex-direction: column"] {
+  flex-direction: row !important;
+}
+
+/* Prevent DatePicker popover clicks from triggering row click */
+.installation-page .ant-picker-panel {
+  pointer-events: auto !important;
+}
+
+.installation-page .ant-picker-panel * {
+  pointer-events: auto !important;
+}
+
+/* Ensure DatePicker interactions don't bubble up to table row */
+.installation-page .ant-table-tbody > tr > td .lbe-column-content .ant-picker {
+  pointer-events: auto !important;
+}
+
+.installation-page .ant-table-tbody > tr > td .lbe-column-content .ant-picker * {
+  pointer-events: auto !important;
+}
+
+/* Timeline Week Column Consistent Width Styles */
+.timeline-week-column {
+  min-width: 60px !important;
+  flex: 0 0 60px !important;
+  box-sizing: border-box !important;
+}
+
+.timeline-week-header {
+  min-width: var(--weekWidth, 60px) !important;
+  width: var(--weekWidth, 60px) !important;
+  flex: 0 0 var(--weekWidth, 60px) !important;
+  border-right: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box !important;
+  height: 40px !important;
+  padding: 4px 8px !important;
+  font-size: 10px !important;
+}
+
+.timeline-week-header:last-child {
+  border-right: none;
+}
+
+.timeline-week-content {
+  min-width: var(--weekWidth, 60px) !important;
+  width: var(--weekWidth, 60px) !important;
+  flex: 0 0 var(--weekWidth, 60px) !important;
+  border-right: 1px solid #f0f0f0;
+  background-color: white;
+  box-sizing: border-box !important;
+}
+
+.timeline-week-content:last-child {
+  border-right: none;
+}
+
+
+

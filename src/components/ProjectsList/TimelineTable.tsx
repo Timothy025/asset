@@ -147,10 +147,10 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
             let count = 0;
             while (!isAfter(d, overallTimelineRange.maxDate) && count < 5) { // Limit to 5 labels
                 labels.push(
-                    <div key={format(d, 'yyyy-MM-dd')} style={{ 
-                        display: 'inline-block', 
-                        minWidth: 32, 
-                        textAlign: 'center', 
+                    <div key={format(d, 'yyyy-MM-dd')} style={{
+                        display: 'inline-block',
+                        minWidth: 32,
+                        textAlign: 'center',
                         marginRight: gap,
                         fontSize: '9px'
                     }}>
@@ -167,11 +167,11 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
             let count = 0;
             while (!isAfter(d, overallTimelineRange.maxDate) && count < 3) { // Limit to 3 labels
                 labels.push(
-                    <div key={format(d, 'yyyy-MM')} style={{ 
-                        display: 'inline-block', 
-                        minWidth: 48, 
-                        textAlign: 'center', 
-                        fontWeight: 500, 
+                    <div key={format(d, 'yyyy-MM')} style={{
+                        display: 'inline-block',
+                        minWidth: 48,
+                        textAlign: 'center',
+                        fontWeight: 500,
                         marginRight: gap,
                         fontSize: '9px'
                     }}>
@@ -223,40 +223,62 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
                                 pointerEvents: 'none',
                                 transform: 'translateX(-50%)',
                             }} />
-                            {/* Actuals bar (top) */}
-                            {project.actualStart && (() => {
-                                const { start, end } = getActualBarDates(project);
-                                if (start && end) {
-                                    return (
+                            {/* For draft projects, only show baseline bar centered */}
+                            {project.lifecycleStatus === 'draft' ? (
+                                // Draft projects: only baseline bar, centered
+                                project.plannedStart && project.plannedEnd && (
+                                    <div
+                                        className="timeline-bar planned-bar"
+                                        style={{
+                                            position: 'absolute',
+                                            top: 12, // Centered since no actual bar
+                                            height: 8,
+                                            background: colors.status.na.primary,
+                                            borderRadius: 6,
+                                            opacity: 0.8, // More opaque for draft projects
+                                            ...getBarStyle(project.plannedStart, project.plannedEnd, timelineMode),
+                                        }}
+                                    />
+                                )
+                            ) : (
+                                // Non-draft projects: show both actual and planned bars
+                                <>
+                                    {/* Actuals bar (top) */}
+                                    {project.actualStart && (() => {
+                                        const { start, end } = getActualBarDates(project);
+                                        if (start && end) {
+                                            return (
+                                                <div
+                                                    className="timeline-bar actual-bar"
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: 4,
+                                                        height: 8,
+                                                        background: getActualBarColor(project),
+                                                        borderRadius: 6,
+                                                        ...getBarStyle(start, end, timelineMode),
+                                                    }}
+                                                />
+                                            );
+                                        }
+                                        return null;
+                                    })()}
+                                    {/* Planned bar (bottom) */}
+                                    {project.plannedStart && project.plannedEnd && (
                                         <div
-                                            className="timeline-bar actual-bar"
+                                            className="timeline-bar planned-bar"
                                             style={{
                                                 position: 'absolute',
-                                                top: 4,
+                                                top: 20,
                                                 height: 8,
-                                                background: getActualBarColor(project),
+                                                background: colors.status.na.primary,
                                                 borderRadius: 6,
-                                                ...getBarStyle(start, end, timelineMode),
+                                                opacity: 0.4,
+                                                ...getBarStyle(project.plannedStart, project.plannedEnd, timelineMode),
                                             }}
                                         />
-                                    );
-                                }
-                                return null;
-                            })()}
-                            {/* Planned bar (bottom) */}
-                            {project.plannedStart && project.plannedEnd && (
-                                <div
-                                    className="timeline-bar planned-bar"
-                                    style={{
-                                        position: 'absolute',
-                                        top: 20,
-                                        height: 8,
-                                        background: colors.status.na.primary,
-                                        borderRadius: 6,
-                                        opacity: 0.4,
-                                        ...getBarStyle(project.plannedStart, project.plannedEnd, timelineMode),
-                                    }}
-                                />
+                                    )}
+                                </>
                             )}
                         </div>
                     </div>
@@ -281,40 +303,62 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
                             pointerEvents: 'none',
                             transform: 'translateX(-50%)',
                         }} />
-                        {/* Actuals bar (top) */}
-                        {project.actualStart && (() => {
-                            const { start, end } = getActualBarDates(project);
-                            if (start && end) {
-                                return (
+                        {/* For draft projects, only show baseline bar centered */}
+                        {project.lifecycleStatus === 'draft' ? (
+                            // Draft projects: only baseline bar, centered
+                            project.plannedStart && project.plannedEnd && (
+                                <div
+                                    className="timeline-bar planned-bar"
+                                    style={{
+                                        position: 'absolute',
+                                        top: 12, // Centered since no actual bar
+                                        height: 8,
+                                        background: colors.status.na.primary,
+                                        borderRadius: 6,
+                                        opacity: 0.8, // More opaque for draft projects
+                                        ...getBarStyle(project.plannedStart, project.plannedEnd, timelineMode),
+                                    }}
+                                />
+                            )
+                        ) : (
+                            // Non-draft projects: show both actual and planned bars
+                            <>
+                                {/* Actuals bar (top) */}
+                                {project.actualStart && (() => {
+                                    const { start, end } = getActualBarDates(project);
+                                    if (start && end) {
+                                        return (
+                                            <div
+                                                className="timeline-bar actual-bar"
+                                                style={{
+                                                    position: 'absolute',
+                                                    top: 4,
+                                                    height: 8,
+                                                    background: getActualBarColor(project),
+                                                    borderRadius: 6,
+                                                    ...getBarStyle(start, end, timelineMode),
+                                                }}
+                                            />
+                                        );
+                                    }
+                                    return null;
+                                })()}
+                                {/* Planned bar (bottom) */}
+                                {project.plannedStart && project.plannedEnd && (
                                     <div
-                                        className="timeline-bar actual-bar"
+                                        className="timeline-bar planned-bar"
                                         style={{
                                             position: 'absolute',
-                                            top: 4,
+                                            top: 20,
                                             height: 8,
-                                            background: getActualBarColor(project),
+                                            background: colors.status.na.primary,
                                             borderRadius: 6,
-                                            ...getBarStyle(start, end, timelineMode),
+                                            opacity: 0.4,
+                                            ...getBarStyle(project.plannedStart, project.plannedEnd, timelineMode),
                                         }}
                                     />
-                                );
-                            }
-                            return null;
-                        })()}
-                        {/* Planned bar (bottom) */}
-                        {project.plannedStart && project.plannedEnd && (
-                            <div
-                                className="timeline-bar planned-bar"
-                                style={{
-                                    position: 'absolute',
-                                    top: 20,
-                                    height: 8,
-                                    background: colors.status.na.primary,
-                                    borderRadius: 6,
-                                    opacity: 0.4,
-                                    ...getBarStyle(project.plannedStart, project.plannedEnd, timelineMode),
-                                }}
-                            />
+                                )}
+                            </>
                         )}
                     </div>
                 </div>
@@ -340,15 +384,15 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
     }, [timelineMode, overallTimelineRange, projects, programsData, groupByProgram]);
 
     return (
-        <div ref={timelineScrollRef} style={{ 
-            flex: '0 0 200px', 
-            overflowX: 'auto', 
+        <div ref={timelineScrollRef} style={{
+            flex: '0 0 200px',
+            overflowX: 'auto',
             width: '200px',
             borderLeft: '1px solid #f0f0f0',
             backgroundColor: '#fafafa'
         }}>
             {/* Timeline header */}
-            <div className="timeline-header" style={{ 
+            <div className="timeline-header" style={{
                 width: '200px',
                 padding: '12px 8px',
                 backgroundColor: '#fafafa',
@@ -363,7 +407,7 @@ const TimelineTable: React.FC<TimelineTableProps> = ({ projects, timelineMode, s
             <div
                 className="timeline-subheader"
                 ref={subheaderRef}
-                style={{ 
+                style={{
                     width: '200px',
                     padding: '8px',
                     backgroundColor: '#fafafa',

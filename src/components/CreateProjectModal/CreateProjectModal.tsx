@@ -21,6 +21,7 @@ interface CreateProjectModalProps {
   visible: boolean;
   onClose: () => void;
   onSave: (projectData: any) => void;
+  defaultProgram?: string;
 }
 
 interface ChargerData {
@@ -35,25 +36,18 @@ interface ChargerData {
 const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   visible,
   onClose,
-  onSave
+  onSave,
+  defaultProgram
 }) => {
   const [form] = Form.useForm();
   const [chargers, setChargers] = useState<ChargerData[]>([
     {
       id: '1',
-      cpid: 'NED-30012',
-      serialNumber: 'ASD-0232D',
-      chargerType: 'AC',
-      make: 'ABB',
-      model: 'Tera 7'
-    },
-    {
-      id: '2',
-      cpid: 'NED-50012',
-      serialNumber: 'ASD-0232D',
-      chargerType: 'DC',
-      make: 'ABB',
-      model: 'Tera'
+      cpid: '',
+      serialNumber: '',
+      chargerType: '',
+      make: '',
+      model: ''
     }
   ]);
 
@@ -76,7 +70,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   };
 
   const handleChargerChange = (id: string, field: keyof ChargerData, value: string) => {
-    setChargers(chargers.map(charger => 
+    setChargers(chargers.map(charger =>
       charger.id === id ? { ...charger, [field]: value } : charger
     ));
   };
@@ -95,11 +89,11 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       form.resetFields();
       setChargers([{
         id: '1',
-        cpid: 'NED-30012',
-        serialNumber: 'ASD-0232D',
-        chargerType: 'AC',
-        make: 'ABB',
-        model: 'Tera 7'
+        cpid: '',
+        serialNumber: '',
+        chargerType: '',
+        make: '',
+        model: ''
       }]);
     } catch (error) {
       message.error('Please fill in all required fields');
@@ -110,21 +104,23 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     form.resetFields();
     setChargers([{
       id: '1',
-      cpid: 'NED-30012',
-      serialNumber: 'ASD-0232D',
-      chargerType: 'AC',
-      make: 'ABB',
-      model: 'Tera 7'
+      cpid: '',
+      serialNumber: '',
+      chargerType: '',
+      make: '',
+      model: ''
     }]);
     onClose();
   };
 
+  // Do not prefill any dropdowns
+
   return (
     <Modal
       title={
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
           gap: '6px',
           fontSize: '16px',
           fontWeight: '600'
@@ -143,78 +139,120 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       <Form
         form={form}
         layout="vertical"
-        initialValues={{
-          station: 'McDonald\'s Wein',
-          projectPriority: 'Highest',
-          teamLead: 'Tim'
-        }}
+        initialValues={{}}
       >
         {/* Project Information */}
         <div style={{ marginBottom: '8px' }}>
-          <div style={{ 
-            backgroundColor: '#fafafa', 
-            padding: '6px', 
+          <div style={{
+            backgroundColor: '#fafafa',
+            padding: '6px',
             borderRadius: '6px',
             border: '1px solid #f0f0f0',
             marginBottom: '8px'
           }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-            <Form.Item
-              label={<span>Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
-              name="station"
-              rules={[{ required: true, message: 'Please select station' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Select placeholder="Select station">
-                <Option value="McDonald's Wein">McDonald's Wein</Option>
-                <Option value="McDonald's Vienna">McDonald's Vienna</Option>
-                <Option value="McDonald's Salzburg">McDonald's Salzburg</Option>
-              </Select>
-            </Form.Item>
+              <Form.Item
+                label={<span>Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="station"
+                rules={[{ required: true, message: 'Please select station' }]}
+                style={{ marginBottom: '8px' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Select station"
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                >
+                  <Option value="McDonald's Wein">McDonald's Wein</Option>
+                  <Option value="McDonald's Vienna">McDonald's Vienna</Option>
+                  <Option value="McDonald's Salzburg">McDonald's Salzburg</Option>
+                </Select>
+              </Form.Item>
 
-            <Form.Item
-              label={<span>Project Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
-              name="projectTemplate"
-              rules={[{ required: true, message: 'Please select project template' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Select placeholder="Select template">
-                <Option value="Standard Installation">Standard Installation</Option>
-                <Option value="Quick Setup">Quick Setup</Option>
-                <Option value="Custom Project">Custom Project</Option>
-              </Select>
-            </Form.Item>
+              <Form.Item
+                label={<span>Project Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="projectTemplate"
+                rules={[{ required: true, message: 'Please select project template' }]}
+                style={{ marginBottom: '8px' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Select template"
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                >
+                  <Option value="Standard Installation">Standard Installation</Option>
+                  <Option value="Quick Setup">Quick Setup</Option>
+                  <Option value="Custom Project">Custom Project</Option>
+                </Select>
+              </Form.Item>
 
-            <Form.Item
-              label="Project Priority"
-              name="projectPriority"
-              style={{ marginBottom: '8px' }}
-            >
-              <Select placeholder="Select priority">
-                <Option value="Highest">Highest</Option>
-                <Option value="High">High</Option>
-                <Option value="Medium">Medium</Option>
-                <Option value="Low">Low</Option>
-              </Select>
-            </Form.Item>
+              <Form.Item
+                label={<span>Program <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="program"
+                rules={[{ required: true, message: 'Please select program' }]}
+                style={{ marginBottom: '8px' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Select program"
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                >
+                  <Option value="Metro Expansion">Metro Expansion</Option>
+                  <Option value="Bus Stand Upgrades">Bus Stand Upgrades</Option>
+                  <Option value="Industrial Upgrades">Industrial Upgrades</Option>
+                </Select>
+              </Form.Item>
 
-            <Form.Item
-              label={<span>Assign team lead <span style={{ color: '#ff4d4f' }}>*</span></span>}
-              name="teamLead"
-              rules={[{ required: true, message: 'Please enter team lead' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Input placeholder="Enter team lead name" />
-            </Form.Item>
-          </div>
+
+
+              <Form.Item
+                label={<span>Assign team lead</span>}
+                name="teamLead"
+                style={{ marginBottom: '8px' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Select team lead"
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                >
+                  <Option value="Sarah Johnson">Sarah Johnson</Option>
+                  <Option value="Mike Chen">Mike Chen</Option>
+                  <Option value="Emma Davis">Emma Davis</Option>
+                  <Option value="David Wilson">David Wilson</Option>
+                  <Option value="Lisa Rodriguez">Lisa Rodriguez</Option>
+                  <Option value="Alex Thompson">Alex Thompson</Option>
+                  <Option value="Maria Garcia">Maria Garcia</Option>
+                  <Option value="John Smith">John Smith</Option>
+                  <Option value="Anna Lee">Anna Lee</Option>
+                  <Option value="Robert Brown">Robert Brown</Option>
+                  <Option value="Jessica Kim">Jessica Kim</Option>
+                  <Option value="Tim">Tim</Option>
+                </Select>
+              </Form.Item>
+            </div>
           </div>
         </div>
 
         {/* Charger Details */}
         <div style={{ marginBottom: '8px' }}>
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
             alignItems: 'center',
             marginBottom: '4px'
           }}>
@@ -238,14 +276,14 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             </Button>
           </div>
 
-          <div style={{ 
-            backgroundColor: '#fafafa', 
-            padding: '4px', 
+          <div style={{
+            backgroundColor: '#fafafa',
+            padding: '4px',
             borderRadius: '6px',
             border: '1px solid #f0f0f0'
           }}>
-            <div style={{ 
-              display: 'grid', 
+            <div style={{
+              display: 'grid',
               gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr auto',
               gap: '4px',
               padding: '6px',
@@ -265,8 +303,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             </div>
 
             {chargers.map((charger, index) => (
-              <div key={charger.id} style={{ 
-                display: 'grid', 
+              <div key={charger.id} style={{
+                display: 'grid',
                 gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr auto',
                 gap: '4px',
                 padding: '6px',
@@ -288,6 +326,12 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   onChange={(value) => handleChargerChange(charger.id, 'serialNumber', value)}
                   placeholder="Select serial number"
                   size="small"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
                 >
                   <Option value="ASD-0232D">ASD-0232D</Option>
                   <Option value="ASD-0233D">ASD-0233D</Option>
@@ -300,6 +344,12 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   onChange={(value) => handleChargerChange(charger.id, 'chargerType', value)}
                   placeholder="Select type"
                   size="small"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
                 >
                   <Option value="AC">AC</Option>
                   <Option value="DC">DC</Option>
@@ -310,6 +360,12 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   onChange={(value) => handleChargerChange(charger.id, 'make', value)}
                   placeholder="Select make"
                   size="small"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
                 >
                   <Option value="ABB">ABB</Option>
                   <Option value="Siemens">Siemens</Option>
@@ -321,6 +377,12 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   onChange={(value) => handleChargerChange(charger.id, 'model', value)}
                   placeholder="Select model"
                   size="small"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
                 >
                   <Option value="Tera 7">Tera 7</Option>
                   <Option value="Tera">Tera</Option>
@@ -343,9 +405,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
         {/* Date Fields */}
         <div style={{ marginBottom: '8px' }}>
-          <div style={{ 
-            backgroundColor: '#fafafa', 
-            padding: '6px', 
+          <div style={{
+            backgroundColor: '#fafafa',
+            padding: '6px',
             borderRadius: '6px',
             border: '1px solid #f0f0f0'
           }}>
@@ -353,8 +415,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               label="Start date"
               name="startDate"
             >
-              <DatePicker 
-                placeholder="Start date" 
+              <DatePicker
+                placeholder="Start date"
                 style={{ width: '100%' }}
               />
             </Form.Item>
@@ -362,9 +424,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         </div>
 
         {/* Action Buttons */}
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'flex-end', 
+        <div style={{
+          display: 'flex',
+          justifyContent: 'flex-end',
           gap: '8px',
           marginTop: '8px'
         }}>
