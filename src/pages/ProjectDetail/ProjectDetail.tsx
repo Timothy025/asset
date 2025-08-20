@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { 
   Tabs, 
@@ -130,6 +130,7 @@ const ProjectDetail: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const calendarModalRef = useRef<HTMLDivElement>(null);
   
   // Parse URL parameters for view and expanded stage
   const urlParams = new URLSearchParams(location.search);
@@ -412,6 +413,30 @@ const ProjectDetail: React.FC = () => {
   useEffect(() => {
     console.log('LBE Confirm Modal state changed:', isLBEConfirmModalVisible);
   }, [isLBEConfirmModalVisible]);
+
+  // Ensure calendar modal closes when LBE modal closes
+  useEffect(() => {
+    if (!isLBEModalVisible) {
+      setIsCalendarModalVisible(false);
+    }
+  }, [isLBEModalVisible]);
+
+  // Handle click outside calendar modal
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (calendarModalRef.current && !calendarModalRef.current.contains(event.target as Node)) {
+        setIsCalendarModalVisible(false);
+      }
+    };
+
+    if (isCalendarModalVisible) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isCalendarModalVisible]);
 
   const handleNotificationClick = () => {
     setIsActivityModalVisible(true);
@@ -1997,6 +2022,7 @@ const ProjectDetail: React.FC = () => {
                             />
                             {isCalendarModalVisible && (
                               <div
+                                ref={calendarModalRef}
                                 style={{
                                   position: 'absolute',
                                   top: '100%',
@@ -2012,6 +2038,8 @@ const ProjectDetail: React.FC = () => {
                                   overflow: 'hidden'
                                 }}
                                 onClick={(e) => e.stopPropagation()}
+                                onMouseLeave={() => setIsCalendarModalVisible(false)}
+                                onBlur={() => setIsCalendarModalVisible(false)}
                               >
                                 <div style={{ padding: '0' }}>
                                   <DatePicker

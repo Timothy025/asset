@@ -627,10 +627,24 @@ const Installation: React.FC = () => {
 
         // Calculate project bar position and width for actual dates
         const getActualProjectBarStyle = (project: any) => {
-            const projectStart = project.actualStart ? new Date(project.actualStart) : 
-                                project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
-            const projectEnd = project.actualEnd ? new Date(project.actualEnd) : 
-                              project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
+            // Ensure we have valid dates, with fallbacks
+            let projectStart: Date;
+            let projectEnd: Date;
+            
+            try {
+                projectStart = project.actualStart ? new Date(project.actualStart) : 
+                              project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
+                projectEnd = project.actualEnd ? new Date(project.actualEnd) : 
+                            project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
+                
+                // Validate dates
+                if (isNaN(projectStart.getTime())) projectStart = timelineDates[0];
+                if (isNaN(projectEnd.getTime())) projectEnd = timelineDates[timelineDates.length - 1];
+            } catch (error) {
+                // Fallback to timeline bounds if date parsing fails
+                projectStart = timelineDates[0];
+                projectEnd = timelineDates[timelineDates.length - 1];
+            }
             
             const timelineStart = timelineDates[0];
             const timelineEnd = timelineDates[timelineDates.length - 1];
@@ -651,8 +665,21 @@ const Installation: React.FC = () => {
         // Calculate project bar position and width for baseline/planned dates
         const getBaselineProjectBarStyle = (project: any) => {
             // Use actual planned dates for baseline (no artificial variations)
-            const projectStart = project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
-            const projectEnd = project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
+            let projectStart: Date;
+            let projectEnd: Date;
+            
+            try {
+                projectStart = project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
+                projectEnd = project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
+                
+                // Validate dates
+                if (isNaN(projectStart.getTime())) projectStart = timelineDates[0];
+                if (isNaN(projectEnd.getTime())) projectEnd = timelineDates[timelineDates.length - 1];
+            } catch (error) {
+                // Fallback to timeline bounds if date parsing fails
+                projectStart = timelineDates[0];
+                projectEnd = timelineDates[timelineDates.length - 1];
+            }
             
             const timelineStart = timelineDates[0];
             const timelineEnd = timelineDates[timelineDates.length - 1];
@@ -734,7 +761,8 @@ const Installation: React.FC = () => {
             };
         };
 
-                                return (
+                                console.log('GanttTimelineDrawer - tabFilteredProjects:', tabFilteredProjects.length, tabFilteredProjects);
+        return (
             <div style={{ padding: '0px' }}>
 
 
@@ -796,7 +824,23 @@ const Installation: React.FC = () => {
                                 </div>
 
                                 {/* Project bars */}
-                                {tabFilteredProjects.map((project, index) => {
+                                {tabFilteredProjects.length === 0 ? (
+                                    <div style={{ 
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                        height: 200,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: '#666',
+                                        fontSize: '14px'
+                                    }}>
+                                        No projects to display in timeline
+                                    </div>
+                                ) : (
+                                    tabFilteredProjects.map((project, index) => {
                                     const actualBarStyle = getActualProjectBarStyle(project);
                                     const baselineBarStyle = getBaselineProjectBarStyle(project);
                                     
@@ -876,7 +920,8 @@ const Installation: React.FC = () => {
                                             />
                                     </div>
                                 );
-                            })}
+                            })
+                                )}
 
                                                                 {/* Today indicator line */}
                                 <div style={{
@@ -1510,12 +1555,13 @@ const Installation: React.FC = () => {
                                 </div>
                             </div>
                             
-                            <div style={{ display: 'flex', gap: '16px' }}>
+                            <div style={{ display: 'flex', gap: '16px', height: '600px' }}>
                                 {/* Table Section - 50% width */}
                                 <div style={{ 
                                     flex: drawerVisible ? '1' : '1',
                                     minWidth: drawerVisible ? '50%' : '100%',
-                                    position: 'relative'
+                                    position: 'relative',
+                                    height: '100%'
                                 }}>
                                     <Table
                                         columns={(() => {
@@ -1979,7 +2025,8 @@ const Installation: React.FC = () => {
                                         borderRadius: '8px', 
                                         border: '1px solid #f0f0f0',
                                         overflow: 'hidden',
-                                        padding: '0px'
+                                        padding: '0px',
+                                        height: '100%'
                                     }}>
                                         <GanttTimelineDrawer />
                                     </div>
