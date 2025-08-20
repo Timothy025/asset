@@ -1,3 +1,5 @@
+
+
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
@@ -13,6 +15,7 @@ import ProjectsList, { ProjectData } from '../../components/ProjectsList/Project
 import ProjectsTable from '../../components/ProjectsTable/ProjectsTable';
 import ProjectDetail from '../ProjectDetail/ProjectDetail';
 import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
+// Reverted: remove external Gantt library usage
 import './Installation.css';
 import { parseISO } from 'date-fns';
 import { subDays, addDays } from 'date-fns';
@@ -569,199 +572,143 @@ const Installation: React.FC = () => {
 
     const tabTimelineRange = useMemo(() => getTabTimelineRange(), [getTabTimelineRange]);
 
-    // Gantt Timeline Component for Drawer
+    // Calculate timeline dates for Gantt view
+    const timelineDates = useMemo(() => {
+        const startDates: Date[] = [];
+        const endDates: Date[] = [];
+        
+        tabFilteredProjects.forEach(project => {
+            if (project.plannedStart) {
+                const d = new Date(project.plannedStart);
+                if (!isNaN(d.getTime())) startDates.push(d);
+            }
+            if (project.actualStart) {
+                const d = new Date(project.actualStart);
+                if (!isNaN(d.getTime())) startDates.push(d);
+            }
+            if (project.plannedEnd) {
+                const d = new Date(project.plannedEnd);
+                if (!isNaN(d.getTime())) endDates.push(d);
+            }
+            if (project.actualEnd) {
+                const d = new Date(project.actualEnd);
+                if (!isNaN(d.getTime())) endDates.push(d);
+            }
+        });
+        
+        const today = new Date();
+        startDates.push(new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000)); // 30 days ago
+        endDates.push(new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)); // 30 days from now
+        
+        if (startDates.length === 0 || endDates.length === 0) {
+            const defaultStart = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+            const defaultEnd = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+            return [defaultStart, defaultEnd];
+        }
+        
+        const minDate = new Date(Math.min(...startDates.map(d => d.getTime())));
+        const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
+        
+        // Generate dates for the timeline
+        const dates = [];
+        const totalDays = Math.ceil((maxDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
+        
+        for (let i = 0; i <= totalDays; i++) {
+            const date = new Date(minDate);
+            date.setDate(minDate.getDate() + i);
+            dates.push(date);
+        }
+        
+        return dates;
+    }, [tabFilteredProjects]);
+
+    // Calculate today's position in the timeline
+    const todayPosition = useMemo(() => {
+        const today = new Date();
+        const timelineStart = timelineDates[0];
+        const timelineEnd = timelineDates[timelineDates.length - 1];
+        
+        if (today >= timelineStart && today <= timelineEnd) {
+            const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+            const todayOffset = (today.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+            return (todayOffset / totalDays) * 100;
+        }
+        return 50; // Default to middle if today is not in range
+    }, [timelineDates]);
+
+    // Generate timeline weeks - Fixed to 8 weeks
+    const timelineWeeks = useMemo(() => {
+        const weeks = [];
+        const timelineStart = timelineDates[0];
+        
+        for (let i = 0; i < 8; i++) {
+            const weekStart = new Date(timelineStart);
+            weekStart.setDate(timelineStart.getDate() + (i * 7));
+            const monthName = weekStart.toLocaleDateString('en-US', { month: 'short' });
+            weeks.push({
+                week: `W k ${i + 1}`,
+                month: monthName
+            });
+        }
+        return weeks;
+    }, [timelineDates]);
+
+    // Gantt Timeline Component for Drawer (reverted custom timeline)
     const GanttTimelineDrawer: React.FC = () => {
-        // Calculate timeline dates for Gantt view
-        const timelineDates = useMemo(() => {
-            const dates = [];
-            const startDate = tabTimelineRange.minDate;
-            const endDate = tabTimelineRange.maxDate;
-            const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-            
-            for (let i = 0; i <= Math.min(totalDays, 30); i++) {
-                dates.push(new Date(startDate.getTime() + i * 24 * 60 * 60 * 1000));
-            }
-            return dates;
-        }, [tabTimelineRange]);
-
-        const todayPosition = useMemo(() => {
-            // Position Today indicator in the 4th week (approximately 50% of the timeline)
-            return 50;
-        }, [tabTimelineRange]);
-
-        // Generate timeline weeks for header with actual calendar dates
-        const timelineWeeks = useMemo(() => {
-            const weeks = [];
-            const startDate = tabTimelineRange.minDate;
-            const endDate = tabTimelineRange.maxDate;
-            const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-            const weeksCount = Math.ceil(totalDays / 7);
-            
-            for (let i = 0; i < Math.min(weeksCount, 8); i++) {
-                const weekStart = new Date(startDate.getTime() + i * 7 * 24 * 60 * 60 * 1000);
-                const weekEnd = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000);
-                
-                // Format the week label to show actual dates
-                const startDay = weekStart.getDate();
-                const endDay = weekEnd.getDate();
-                const startMonth = weekStart.toLocaleDateString('en-US', { month: 'short' });
-                const endMonth = weekEnd.toLocaleDateString('en-US', { month: 'short' });
-                
-                // Create week label with actual dates
-                let weekLabel;
-                if (startMonth === endMonth) {
-                    weekLabel = `${startMonth} ${startDay}-${endDay}`;
-                } else {
-                    weekLabel = `${startMonth} ${startDay}-${endMonth} ${endDay}`;
-                }
-                
-                weeks.push({
-                    week: weekLabel,
-                    startDate: weekStart,
-                    endDate: weekEnd,
-                    month: weekStart.toLocaleDateString('en-US', { month: 'short' })
-                });
-            }
-            return weeks;
-        }, [tabTimelineRange]);
-
-        // Calculate project bar position and width for actual dates
+        // Use previously computed timelineDates, timelineWeeks, todayPosition
         const getActualProjectBarStyle = (project: any) => {
-            // Ensure we have valid dates, with fallbacks
-            let projectStart: Date;
-            let projectEnd: Date;
-            
-            try {
-                projectStart = project.actualStart ? new Date(project.actualStart) : 
-                              project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
-                projectEnd = project.actualEnd ? new Date(project.actualEnd) : 
-                            project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
-                
-                // Validate dates
-                if (isNaN(projectStart.getTime())) projectStart = timelineDates[0];
-                if (isNaN(projectEnd.getTime())) projectEnd = timelineDates[timelineDates.length - 1];
-            } catch (error) {
-                // Fallback to timeline bounds if date parsing fails
-                projectStart = timelineDates[0];
-                projectEnd = timelineDates[timelineDates.length - 1];
-            }
-            
-            const timelineStart = timelineDates[0];
-            const timelineEnd = timelineDates[timelineDates.length - 1];
-            
-            const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-            const startOffset = Math.max(0, (projectStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
-            const duration = Math.max(1, (projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24));
-            
-            const left = (startOffset / totalDays) * 100;
-            const width = (duration / totalDays) * 100;
-            
-            return {
-                left: `${Math.max(0, left)}%`,
-                width: `${Math.min(width, 100 - left)}%`
-            };
+            let start = project.actualStart ? new Date(project.actualStart) : project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
+            let end = project.actualEnd ? new Date(project.actualEnd) : project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
+            if (isNaN(start.getTime())) start = timelineDates[0];
+            if (isNaN(end.getTime())) end = timelineDates[timelineDates.length - 1];
+            const total = (timelineDates[timelineDates.length - 1].getTime() - timelineDates[0].getTime()) / 86400000;
+            const leftDays = Math.max(0, (start.getTime() - timelineDates[0].getTime()) / 86400000);
+            const durDays = Math.max(1, (end.getTime() - start.getTime()) / 86400000);
+            return { left: `${(leftDays / total) * 100}%`, width: `${(durDays / total) * 100}%` };
         };
 
-        // Calculate project bar position and width for baseline/planned dates
         const getBaselineProjectBarStyle = (project: any) => {
-            // Use actual planned dates for baseline (no artificial variations)
-            let projectStart: Date;
-            let projectEnd: Date;
-            
-            try {
-                projectStart = project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
-                projectEnd = project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
-                
-                // Validate dates
-                if (isNaN(projectStart.getTime())) projectStart = timelineDates[0];
-                if (isNaN(projectEnd.getTime())) projectEnd = timelineDates[timelineDates.length - 1];
-            } catch (error) {
-                // Fallback to timeline bounds if date parsing fails
-                projectStart = timelineDates[0];
-                projectEnd = timelineDates[timelineDates.length - 1];
-            }
-            
-            const timelineStart = timelineDates[0];
-            const timelineEnd = timelineDates[timelineDates.length - 1];
-            
-            const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-            const startOffset = Math.max(0, (projectStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
-            const duration = Math.max(1, (projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24));
-            
-            const left = (startOffset / totalDays) * 100;
-            const width = (duration / totalDays) * 100;
-            
-            return {
-                left: `${Math.max(0, left)}%`,
-                width: `${Math.min(width, 100 - left)}%`
-            };
+            let start = project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
+            let end = project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
+            if (isNaN(start.getTime())) start = timelineDates[0];
+            if (isNaN(end.getTime())) end = timelineDates[timelineDates.length - 1];
+            const total = (timelineDates[timelineDates.length - 1].getTime() - timelineDates[0].getTime()) / 86400000;
+            const leftDays = Math.max(0, (start.getTime() - timelineDates[0].getTime()) / 86400000);
+            const durDays = Math.max(1, (end.getTime() - start.getTime()) / 86400000);
+            return { left: `${(leftDays / total) * 100}%`, width: `${(durDays / total) * 100}%` };
         };
 
-        // Get project status color based on actual vs baseline timeline comparison
         const getStatusColor = (project: any) => {
-            // If project is completed, always show blue
             if (project.lifecycleStatus === 'completed') return '#1890ff';
+            const a = project.actualEnd ? new Date(project.actualEnd) : project.plannedEnd ? new Date(project.plannedEnd) : null;
+            const b = project.plannedEnd ? new Date(project.plannedEnd) : null;
+            if (!a || !b) {
+                const aw = parseFloat(getActualProjectBarStyle(project).width);
+                const bw = parseFloat(getBaselineProjectBarStyle(project).width);
+                return aw > bw ? '#ff4d4f' : '#52c41a';
+            }
+            return a > b ? '#ff4d4f' : '#52c41a';
+        };
+
+        const getLBEPositions = (project: any) => {
+            const a = project.actualEnd ? new Date(project.actualEnd) : project.plannedEnd ? new Date(project.plannedEnd) : null;
+            const b = project.plannedEnd ? new Date(project.plannedEnd) : null;
+            if (!a || !b || a <= b) return [];
             
-            // Get actual and baseline dates for comparison
-            const actualStart = project.actualStart ? new Date(project.actualStart) : 
-                               project.plannedStart ? new Date(project.plannedStart) : null;
-            const actualEnd = project.actualEnd ? new Date(project.actualEnd) : 
-                             project.plannedEnd ? new Date(project.plannedEnd) : null;
-            const baselineStart = project.plannedStart ? new Date(project.plannedStart) : null;
-            const baselineEnd = project.plannedEnd ? new Date(project.plannedEnd) : null;
-            
-            // If we don't have enough date information, fall back to width comparison
-            if (!actualEnd || !baselineEnd) {
-                const actualBarStyle = getActualProjectBarStyle(project);
-                const baselineBarStyle = getBaselineProjectBarStyle(project);
-                const actualWidth = parseFloat(actualBarStyle.width);
-                const baselineWidth = parseFloat(baselineBarStyle.width);
-                
-                if (actualWidth <= baselineWidth) {
-                    return '#52c41a'; // Green - working/on track
-                } else {
-                    return '#ff4d4f'; // Red - delayed/extended beyond baseline
+            const lbeVersion = project.lbeVersion || 1;
+            const positions = [];
+            for (let i = 1; i <= lbeVersion; i++) {
+                const lbeDate = new Date(b);
+                lbeDate.setDate(lbeDate.getDate() + (i * 7));
+                if (lbeDate <= a) {
+                    const total = (timelineDates[timelineDates.length - 1].getTime() - timelineDates[0].getTime()) / 86400000;
+                    const leftDays = Math.max(0, (lbeDate.getTime() - timelineDates[0].getTime()) / 86400000);
+                    positions.push({ left: `${(leftDays / total) * 100}%` });
                 }
             }
-            
-            // Compare actual end date with baseline end date
-            const today = new Date();
-            const isActualEndAfterBaseline = actualEnd > baselineEnd;
-            const isProjectOverdue = actualEnd > today && baselineEnd < today;
-            
-            // Color logic: Blue for completed, Green for working/on track, Red for delayed
-            if (project.lifecycleStatus === 'completed') {
-                return '#1890ff'; // Blue - completed
-            } else if (isActualEndAfterBaseline || isProjectOverdue) {
-                return '#ff4d4f'; // Red - delayed/extended beyond baseline
-            } else {
-                return '#52c41a'; // Green - working/on track
-            }
+            return positions;
         };
 
-        // Calculate LBE marker position at baseline end within actual bar
-        const getLBEPositionStyle = (project: any, actualWidth: number, baselineWidth: number) => {
-            // Only show LBE if actual timeline is longer than baseline timeline
-            if (actualWidth <= baselineWidth) {
-                return null; // Don't show LBE
-            }
-            
-            // Position LBE at the end of the baseline bar (within the actual bar)
-            const actualStart = parseFloat(getActualProjectBarStyle(project).left);
-            const baselineEnd = actualStart + baselineWidth;
-            
-            // Ensure LBE is within the actual bar bounds
-            const actualEnd = actualStart + actualWidth;
-            const lbePosition = Math.min(baselineEnd, actualEnd - 3);
-            
-            return {
-                left: `${lbePosition}%`,
-                width: '3px',
-                backgroundColor: '#ffffff'
-            };
-        };
-
-                                console.log('GanttTimelineDrawer - tabFilteredProjects:', tabFilteredProjects.length, tabFilteredProjects);
         return (
             <div style={{ padding: '0px' }}>
 
@@ -789,10 +736,10 @@ const Installation: React.FC = () => {
                                         position: 'relative'
                                     }}>
                                         <div style={{ position: 'relative', zIndex: 1 }}>
-                                            <Typography.Text style={{ fontSize: '13px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '4px' }}>
+                                            <Typography.Text style={{ fontSize: '12px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                                 {weekData.week}
                                             </Typography.Text>
-                                            <Typography.Text style={{ fontSize: '11px', color: '#666', display: 'block' }}>
+                                            <Typography.Text style={{ fontSize: '10px', color: '#666', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                                 {weekData.month}
                                             </Typography.Text>
                                         </div>
@@ -804,7 +751,7 @@ const Installation: React.FC = () => {
                         {/* Gantt Chart Content */}
                         <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
                             {/* Timeline grid */}
-                            <div style={{ position: 'relative', height: `${Math.max(tabFilteredProjects.length * 32, 200)}px`, minHeight: '200px', margin: 0, padding: 0 }}>
+                            <div style={{ position: 'relative', height: `${tabFilteredProjects.length * 32}px`, minHeight: '100%', margin: 0, padding: 0 }}>
                                 {/* Grid lines */}
                                         <div style={{ 
                                     position: 'absolute',
@@ -824,33 +771,26 @@ const Installation: React.FC = () => {
                                 </div>
 
                                 {/* Project bars */}
-                                {tabFilteredProjects.length === 0 ? (
-                                    <div style={{ 
-                                        position: 'absolute',
-                                        top: 0,
-                                        left: 0,
-                                        right: 0,
-                                        height: 200,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        color: '#666',
-                                        fontSize: '14px'
-                                    }}>
-                                        No projects to display in timeline
-                                    </div>
-                                ) : (
-                                    tabFilteredProjects.map((project, index) => {
+                                {tabFilteredProjects.map((project, index) => {
                                     const actualBarStyle = getActualProjectBarStyle(project);
                                     const baselineBarStyle = getBaselineProjectBarStyle(project);
                                     
-                                    // Use actual calculated bar styles instead of mock data
-                                    const actualStart = parseFloat(actualBarStyle.left);
-                                    const actualWidth = parseFloat(actualBarStyle.width);
-                                    const baselineStart = parseFloat(baselineBarStyle.left);
-                                    const baselineWidth = parseFloat(baselineBarStyle.width);
+                                    // Generate deterministic mock data based on project key
+                                    const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
+                                    const mockStart = (projectKeyHash % 20); // Start from first week (0-20% of timeline)
+                                    const baseWidth = 15 + (projectKeyHash % 25); // Base width between 15-40%
                                     
-                                    const lbeMarkerStyle = getLBEPositionStyle(project, actualWidth, baselineWidth);
+                                    // Make some projects have actual timeline longer than baseline (for LBE demonstration)
+                                    // Projects with even hash will have extended actual timeline
+                                    const isExtendedProject = (projectKeyHash % 2) === 0;
+                                    const actualWidth = isExtendedProject ? baseWidth + 10 : baseWidth; // Extended projects are 10% wider
+                                    const baselineWidth = baseWidth;
+                                    
+                                    // Use mock data for consistent timeline display
+                                    const actualStart = mockStart;
+                                    const baselineStart = mockStart;
+                                    
+                                    const lbeMarkerStyle = getLBEPositions(project);
                                     
                                     return (
                                         <div key={project.key} style={{ 
@@ -880,16 +820,17 @@ const Installation: React.FC = () => {
                                                 }}
                                                 onClick={() => handleProjectClick(project)}
                                             >
-                                                {/* LBE Marker at baseline end within actual bar */}
-                                                {lbeMarkerStyle && (
+                                                {/* LBE Markers */}
+                                                {lbeMarkerStyle.map((pos, idx) => (
                                                     <Tooltip 
+                                                        key={idx}
                                                         title={`LBE ${project.lbeVersion || 1} - Extended Timeline`}
                                                         placement="top"
                                                     >
                                                         <div
                                                             style={{
                                                                 position: 'absolute',
-                                                                left: lbeMarkerStyle.left,
+                                                                left: pos.left,
                                                                 width: '3px',
                                                                 height: '100%',
                                                                 backgroundColor: '#ffffff',
@@ -900,7 +841,7 @@ const Installation: React.FC = () => {
                                                             }}
                                                         />
                                                     </Tooltip>
-                                                )}
+                                                ))}
                                             </div>
                                             
                                             {/* Bottom bar - Baseline/planned bar */}
@@ -920,8 +861,7 @@ const Installation: React.FC = () => {
                                             />
                                     </div>
                                 );
-                            })
-                                )}
+                            })}
 
                                                                 {/* Today indicator line */}
                                 <div style={{
@@ -1038,7 +978,7 @@ const Installation: React.FC = () => {
 
             </div>
         );
-    };
+    }
 
     // If a project ID is present, show the project detail view
     if (projectId) {
@@ -1680,7 +1620,7 @@ const Installation: React.FC = () => {
                                                                 <Tooltip 
                                                                     title={
                                                                         <div>
-                                                                            <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>Additional Assignees:</div>
+                                                                           
                                                                             {assignees.slice(2).map((assignee, index) => (
                                                                                 <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
                                                                                     {assignee}
