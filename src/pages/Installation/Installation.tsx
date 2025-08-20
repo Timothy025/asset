@@ -776,7 +776,7 @@ const Installation: React.FC = () => {
                         {/* Gantt Chart Content */}
                         <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
                             {/* Timeline grid */}
-                            <div style={{ position: 'relative', height: `${tabFilteredProjects.length * 32}px`, minHeight: '100%', margin: 0, padding: 0 }}>
+                            <div style={{ position: 'relative', height: `${Math.max(tabFilteredProjects.length * 32, 200)}px`, minHeight: '200px', margin: 0, padding: 0 }}>
                                 {/* Grid lines */}
                                         <div style={{ 
                                     position: 'absolute',
@@ -1959,18 +1959,16 @@ const Installation: React.FC = () => {
                             />
                                     </div>
                                 
-                                {/* Gantt Chart for In Progress Projects */}
-                                {selectedTab === 'in-progress' && (
-                                    <div style={{ 
-                                        backgroundColor: 'white', 
-                                        borderRadius: '8px', 
-                                        overflow: 'hidden',
-                                        marginLeft: '-16px',
-                                        padding: '0px'
-                                    }}>
-                                        <GanttTimelineDrawer />
-                                    </div>
-                                )}
+                                {/* Gantt Chart for All Projects */}
+                                <div style={{ 
+                                    backgroundColor: 'white', 
+                                    borderRadius: '8px', 
+                                    overflow: 'hidden',
+                                    marginLeft: '-16px',
+                                    padding: '0px'
+                                }}>
+                                    <GanttTimelineDrawer />
+                                </div>
                                 
                                 {/* Timeline Section - 50% width when visible */}
                                 {drawerVisible && (

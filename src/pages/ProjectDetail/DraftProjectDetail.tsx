@@ -339,35 +339,7 @@ const DraftProjectDetail: React.FC = () => {
                     }}
                   />
                 </Tooltip>
-                <Tooltip title="Gallery">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsAttachmentModalVisible(true)}
-                    style={{ 
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #fa8c16';
-                      e.currentTarget.style.backgroundColor = '#fff7e6';
-                      e.currentTarget.style.color = '#fa8c16';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
+
                 <div style={{ position: 'relative', zIndex: 10000 }}>
                   <Button 
                     type="primary"
