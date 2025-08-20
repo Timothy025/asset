@@ -25,7 +25,7 @@ import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, Chec
 import { Task, ProjectStage } from '../ProjectDetail';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
-import { mockWorklists, Worklist } from '../data/mockData';
+import { mockChecklists, Checklist } from '../data/mockData';
 
 const { Text } = Typography;
 
@@ -137,12 +137,12 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     }
   };
 
-  // Check if task has attachments in worklist
+  // Check if task has attachments in checklist
   const hasAttachments = (taskId: string): boolean => {
-    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === taskId);
-    if (!worklist) return false;
+    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === taskId);
+    if (!checklist) return false;
     
-    return worklist.items.some((item: any) => 
+    return checklist.items.some((item: any) => 
       item.type === 'image' || item.type === 'video' || item.type === 'document'
     );
   };
@@ -422,15 +422,15 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
+  const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   
-  // New modal state for Add Worklist
-  const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
-  const [worklistTitle, setWorklistTitle] = useState('');
-  const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
+  // New modal state for Add Checklist
+  const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
+  const [checklistTitle, setChecklistTitle] = useState('');
+  const [selectedStageForChecklist, setSelectedStageForChecklist] = useState<ProjectStage | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -553,16 +553,16 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   const handleCardClick = (task: Task) => {
-    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === task.id);
+    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === task.id);
     setSelectedTask(task);
-    setSelectedWorklist(worklist || null);
+    setSelectedChecklist(checklist || null);
     setIsChecklistModalVisible(true);
   };
 
-  const handleAddWorklistClick = (stage: ProjectStage) => {
-    setSelectedStageForWorklist(stage);
-    setWorklistTitle('');
-    setIsAddWorklistModalVisible(true);
+  const handleAddChecklistClick = (stage: ProjectStage) => {
+    setSelectedStageForChecklist(stage);
+    setChecklistTitle('');
+    setIsAddChecklistModalVisible(true);
   };
 
   const handleAddWorklistSubmit = () => {

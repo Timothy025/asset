@@ -621,54 +621,65 @@ const Installation: React.FC = () => {
 
         // Calculate project bar position and width for baseline/planned dates
         const getBaselineProjectBarStyle = (project: any) => {
-            // Use planned dates for baseline, with some variation to show difference
+            // Use actual planned dates for baseline (no artificial variations)
             const projectStart = project.plannedStart ? new Date(project.plannedStart) : timelineDates[0];
             const projectEnd = project.plannedEnd ? new Date(project.plannedEnd) : timelineDates[timelineDates.length - 1];
             
-            // Add some variation to baseline to make it different from actual
-            // Use project key to generate deterministic variation
-            const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
-            const variation1 = ((projectKeyHash % 7) - 3) * 24 * 60 * 60 * 1000;
-            const variation2 = (((projectKeyHash + 1) % 7) - 3) * 24 * 60 * 60 * 1000;
-            const baselineStart = new Date(projectStart.getTime() + variation1);
-            const baselineEnd = new Date(projectEnd.getTime() + variation2);
-                                    
-                                    const timelineStart = timelineDates[0];
-                                    const timelineEnd = timelineDates[timelineDates.length - 1];
-                                    
-                                    const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-            const startOffset = Math.max(0, (baselineStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
-            const duration = Math.max(1, (baselineEnd.getTime() - baselineStart.getTime()) / (1000 * 60 * 60 * 24));
-                                    
-                                    const left = (startOffset / totalDays) * 100;
-                                    const width = (duration / totalDays) * 100;
-                                    
-                                    return {
-                                        left: `${Math.max(0, left)}%`,
-                                        width: `${Math.min(width, 100 - left)}%`
-                                    };
-                                };
+            const timelineStart = timelineDates[0];
+            const timelineEnd = timelineDates[timelineDates.length - 1];
+            
+            const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+            const startOffset = Math.max(0, (projectStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+            const duration = Math.max(1, (projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24));
+            
+            const left = (startOffset / totalDays) * 100;
+            const width = (duration / totalDays) * 100;
+            
+            return {
+                left: `${Math.max(0, left)}%`,
+                width: `${Math.min(width, 100 - left)}%`
+            };
+        };
 
         // Get project status color based on actual vs baseline timeline comparison
         const getStatusColor = (project: any) => {
             // If project is completed, always show blue
             if (project.lifecycleStatus === 'completed') return '#1890ff';
             
-            // Get actual and baseline bar styles to compare timelines
-            const actualBarStyle = getActualProjectBarStyle(project);
-            const baselineBarStyle = getBaselineProjectBarStyle(project);
+            // Get actual and baseline dates for comparison
+            const actualStart = project.actualStart ? new Date(project.actualStart) : 
+                               project.plannedStart ? new Date(project.plannedStart) : null;
+            const actualEnd = project.actualEnd ? new Date(project.actualEnd) : 
+                             project.plannedEnd ? new Date(project.plannedEnd) : null;
+            const baselineStart = project.plannedStart ? new Date(project.plannedStart) : null;
+            const baselineEnd = project.plannedEnd ? new Date(project.plannedEnd) : null;
             
-            // Parse the width percentages to compare actual vs baseline
-            const actualWidth = parseFloat(actualBarStyle.width);
-            const baselineWidth = parseFloat(baselineBarStyle.width);
+            // If we don't have enough date information, fall back to width comparison
+            if (!actualEnd || !baselineEnd) {
+                const actualBarStyle = getActualProjectBarStyle(project);
+                const baselineBarStyle = getBaselineProjectBarStyle(project);
+                const actualWidth = parseFloat(actualBarStyle.width);
+                const baselineWidth = parseFloat(baselineBarStyle.width);
+                
+                if (actualWidth <= baselineWidth) {
+                    return '#52c41a'; // Green - working/on track
+                } else {
+                    return '#ff4d4f'; // Red - delayed/extended beyond baseline
+                }
+            }
+            
+            // Compare actual end date with baseline end date
+            const today = new Date();
+            const isActualEndAfterBaseline = actualEnd > baselineEnd;
+            const isProjectOverdue = actualEnd > today && baselineEnd < today;
             
             // Color logic: Blue for completed, Green for working/on track, Red for delayed
             if (project.lifecycleStatus === 'completed') {
                 return '#1890ff'; // Blue - completed
-            } else if (actualWidth <= baselineWidth) {
-                return '#52c41a'; // Green - working/on track
-            } else {
+            } else if (isActualEndAfterBaseline || isProjectOverdue) {
                 return '#ff4d4f'; // Red - delayed/extended beyond baseline
+            } else {
+                return '#52c41a'; // Green - working/on track
             }
         };
 
@@ -760,20 +771,11 @@ const Installation: React.FC = () => {
                                     const actualBarStyle = getActualProjectBarStyle(project);
                                     const baselineBarStyle = getBaselineProjectBarStyle(project);
                                     
-                                    // Generate deterministic mock data based on project key
-                                    const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
-                                    const mockStart = (projectKeyHash % 20); // Start from first week (0-20% of timeline)
-                                    const baseWidth = 15 + (projectKeyHash % 25); // Base width between 15-40%
-                                    
-                                    // Make some projects have actual timeline longer than baseline (for LBE demonstration)
-                                    // Projects with even hash will have extended actual timeline
-                                    const isExtendedProject = (projectKeyHash % 2) === 0;
-                                    const actualWidth = isExtendedProject ? baseWidth + 10 : baseWidth; // Extended projects are 10% wider
-                                    const baselineWidth = baseWidth;
-                                    
-                                    // Use mock data for consistent timeline display
-                                    const actualStart = mockStart;
-                                    const baselineStart = mockStart;
+                                    // Use actual calculated bar styles instead of mock data
+                                    const actualStart = parseFloat(actualBarStyle.left);
+                                    const actualWidth = parseFloat(actualBarStyle.width);
+                                    const baselineStart = parseFloat(baselineBarStyle.left);
+                                    const baselineWidth = parseFloat(baselineBarStyle.width);
                                     
                                     const lbeMarkerStyle = getLBEPositionStyle(project, actualWidth, baselineWidth);
                                     
