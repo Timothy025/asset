@@ -5,7 +5,7 @@ import { Task, ProjectStage } from '../ProjectDetail';
 import { colors, spacing } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
-import { mockWorklists, Worklist } from '../data/mockData';
+import { mockChecklists, Checklist } from '../data/mockData';
 
 const { Text } = Typography;
 
@@ -33,15 +33,15 @@ const BoardView: React.FC<BoardViewProps> = ({
   onTaskMove
 }) => {
 
-  const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
+  const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
+  const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null);
   
-  // New modal state for Add Worklist
+  // New modal state for Add Checklist
   const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
   const [worklistTitle, setWorklistTitle] = useState('');
   const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
@@ -117,10 +117,10 @@ const BoardView: React.FC<BoardViewProps> = ({
   };
 
   const handleCardClick = (task: Task) => {
-    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === task.id);
+    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === task.id);
     setSelectedTask(task);
-    setSelectedWorklist(worklist || null);
-    setIsWorklistModalVisible(true);
+    setSelectedChecklist(checklist || null);
+    setIsChecklistModalVisible(true);
   };
 
   const handleAddWorklistClick = (stage: ProjectStage) => {
@@ -147,10 +147,10 @@ const BoardView: React.FC<BoardViewProps> = ({
     setSelectedStageForWorklist(null);
   };
 
-  const handleWorklistSave = (worklist: Worklist) => {
-    // Here you would typically save the worklist to your backend
-    console.log('Saving worklist:', worklist);
-    message.success('Worklist saved successfully!');
+  const handleChecklistSave = (checklist: Checklist) => {
+    // Here you would typically save the checklist to your backend
+    console.log('Saving checklist:', checklist);
+    message.success('Checklist saved successfully!');
   };
 
   const handleAttachmentClick = (task: Task, e: React.MouseEvent) => {
@@ -252,12 +252,12 @@ const BoardView: React.FC<BoardViewProps> = ({
     }
   ];
 
-  // Check if task has attachments in worklist
+  // Check if task has attachments in checklist
   const hasAttachments = (taskId: string): boolean => {
-    const worklist = mockWorklists.find((wl: Worklist) => wl.taskId === taskId);
-    if (!worklist) return false;
+    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === taskId);
+    if (!checklist) return false;
     
-    return worklist.items.some((item: any) => 
+    return checklist.items.some((item: any) => 
       item.type === 'image' || item.type === 'video' || item.type === 'document'
     );
   };
@@ -742,7 +742,7 @@ const BoardView: React.FC<BoardViewProps> = ({
                 )}
               </div>
               
-              {/* Add Worklist Button - Only at the bottom of each stage column */}
+              {/* Add Checklist Button - Only at the bottom of each stage column */}
               <div style={{ marginTop: '8px' }}>
                 <Button
                   type="text"
@@ -767,7 +767,7 @@ const BoardView: React.FC<BoardViewProps> = ({
                     justifyContent: 'center'
                   }}
                 >
-                  Add Worklist
+                  Add Checklist
                 </Button>
               </div>
             </div>
@@ -776,11 +776,11 @@ const BoardView: React.FC<BoardViewProps> = ({
       </div>
 
       <ChecklistModal
-        visible={isWorklistModalVisible}
-        onClose={() => setIsWorklistModalVisible(false)}
+        visible={isChecklistModalVisible}
+        onClose={() => setIsChecklistModalVisible(false)}
         task={selectedTask}
-        checklist={selectedWorklist}
-        onSave={handleWorklistSave}
+        checklist={selectedChecklist}
+        onSave={handleChecklistSave}
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}
         hideSaveButton={true}
@@ -793,9 +793,9 @@ const BoardView: React.FC<BoardViewProps> = ({
         taskName={selectedTaskForAttachments?.title}
       />
 
-      {/* Add Worklist Modal */}
+              {/* Add Checklist Modal */}
       <Modal
-        title="Add New Worklist"
+                  title="Add New Checklist"
         open={isAddWorklistModalVisible}
         onCancel={handleAddWorklistCancel}
         footer={[
@@ -803,7 +803,7 @@ const BoardView: React.FC<BoardViewProps> = ({
             Cancel
           </Button>,
           <Button key="submit" type="primary" onClick={handleAddWorklistSubmit} style={{ color: 'white' }}>
-            Create Worklist
+            Create Checklist
           </Button>
         ]}
         width={400}
@@ -813,10 +813,10 @@ const BoardView: React.FC<BoardViewProps> = ({
         <div style={{ padding: '16px 0' }}>
           <div style={{ marginBottom: '16px' }}>
             <Text strong style={{ display: 'block', marginBottom: '8px' }}>
-              Worklist Title *
+              Checklist Title *
             </Text>
             <Input
-              placeholder="Enter worklist title"
+                              placeholder="Enter checklist title"
               value={worklistTitle}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorklistTitle(e.target.value)}
               onPressEnter={handleAddWorklistSubmit}
@@ -825,7 +825,7 @@ const BoardView: React.FC<BoardViewProps> = ({
           {selectedStageForWorklist && (
             <div style={{ marginBottom: '16px' }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                Creating worklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
+                Creating checklist for stage: <Text strong>{stageLabels[selectedStageForWorklist]}</Text>
               </Text>
             </div>
           )}

@@ -25,7 +25,7 @@ import {
   DownOutlined
 } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
-import { mockWorklists, Worklist } from '../data/mockData';
+import { mockChecklists, Checklist } from '../data/mockData';
 import dayjs from 'dayjs';
 
 const { Text, Title } = Typography;
@@ -50,7 +50,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 }) => {
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [selectedWorklist, setSelectedWorklist] = useState<Worklist | null>(null);
+  const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [showAddChecklist, setShowAddChecklist] = useState(false);
   const [checklistItems, setChecklistItems] = useState<Array<{
     id: string;
@@ -65,7 +65,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   });
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
-  const [newWorklistItem, setNewWorklistItem] = useState({
+  const [newChecklistItemForm, setNewChecklistItemForm] = useState({
     label: '',
     type: 'string',
     required: false,
@@ -91,11 +91,11 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onTaskUpdate(taskId, { completed });
   };
 
-  const handleAddNewWorklistItem = () => {
+  const handleAddNewChecklistItem = () => {
     setIsAddItemModalVisible(true);
   };
 
-  const handleAddWorklistItem = async () => {
+  const handleAddChecklistItem = async () => {
     try {
       const values = await addItemForm.validateFields();
       
@@ -109,7 +109,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         options: values.type === 'select' ? values.options?.split(',').map((opt: string) => opt.trim()) : undefined
       };
 
-      message.success('New worklist item added successfully!');
+      message.success('New checklist item added successfully!');
       setIsAddItemModalVisible(false);
       addItemForm.resetFields();
     } catch (error) {
@@ -117,7 +117,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     }
   };
 
-  const handleCancelAddWorklistItem = () => {
+  const handleCancelAddChecklistItem = () => {
     setIsAddItemModalVisible(false);
     addItemForm.resetFields();
   };
@@ -199,7 +199,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     return ranges[stage] || [dayjs('2020-11-08'), dayjs('2020-12-23')];
   };
 
-  const renderWorklistItem = (task: Task) => {
+  const renderChecklistItem = (task: Task) => {
     return (
       <div
         key={task.id}
@@ -319,7 +319,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                         icon={<PlusOutlined />}
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleAddNewWorklistItem();
+                          handleAddNewChecklistItem();
                         }}
                         style={{
                           color: '#E23151',
@@ -333,7 +333,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           boxShadow: 'none'
                         }}
                       >
-                        Add Worklist
+                        Add Checklist
                       </Button>
                       <Button
                         type="text"
@@ -341,7 +341,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                         icon={<DeleteOutlined />}
                         onClick={(e) => {
                           e.stopPropagation();
-                          message.info('Delete worklist functionality would be implemented here');
+                          message.info('Delete checklist functionality would be implemented here');
                         }}
                         style={{
                           color: '#E23151',
@@ -419,7 +419,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                         padding: '0 8px'
                       }}
                     >
-                      + Add Worklist item
+                      + Add Checklist item
                     </Button>
                     
                     <Button
@@ -513,9 +513,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   </div>
                 )}
 
-                {/* Worklist Items */}
+                {/* Checklist Items */}
                 <div style={{ marginTop: '8px' }}>
-                  {stageTasks.map(renderWorklistItem)}
+                                      {stageTasks.map(renderChecklistItem)}
                 </div>
 
               </Card>
@@ -524,11 +524,11 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         })}
       </Collapse>
 
-      {/* Add Worklist Modal */}
+              {/* Add Checklist Modal */}
       <Modal
-        title="Add New Worklist"
+                  title="Add New Checklist"
         open={isAddItemModalVisible}
-        onCancel={handleCancelAddWorklistItem}
+        onCancel={handleCancelAddChecklistItem}
         footer={null}
         width={400}
         centered={true}
@@ -537,14 +537,14 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         <Form
           form={addItemForm}
           layout="vertical"
-          onFinish={handleAddWorklistItem}
+          onFinish={handleAddChecklistItem}
         >
           <Form.Item
             name="label"
-            label="Worklist Title"
-            rules={[{ required: true, message: 'Please enter the worklist title' }]}
+                          label="Checklist Title"
+                          rules={[{ required: true, message: 'Please enter the checklist title' }]}
           >
-            <Input placeholder="Enter worklist title" />
+                          <Input placeholder="Enter checklist title" />
           </Form.Item>
           
           <div style={{ 
@@ -555,11 +555,11 @@ const DraftListView: React.FC<DraftListViewProps> = ({
             borderTop: '1px solid #f0f0f0',
             marginTop: '16px'
           }}>
-            <Button onClick={handleCancelAddWorklistItem}>
+            <Button onClick={handleCancelAddChecklistItem}>
               Cancel
             </Button>
             <Button type="primary" htmlType="submit">
-              Add Worklist
+              Add Checklist
             </Button>
           </div>
         </Form>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { 
   Tabs, 
@@ -23,7 +23,10 @@ import {
   Timeline,
   Select,
   Drawer,
-  Calendar
+  Calendar,
+  Collapse,
+  Form,
+  Radio
 } from 'antd';
 import { 
   ArrowLeftOutlined, 
@@ -66,6 +69,8 @@ import dayjs from 'dayjs';
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 const { TabPane } = Tabs;
+const { Panel } = Collapse;
+const { Option } = Select;
 
 export interface Task {
   id: string;
@@ -125,6 +130,7 @@ const ProjectDetail: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const calendarModalRef = useRef<HTMLDivElement>(null);
   
   // Parse URL parameters for view and expanded stage
   const urlParams = new URLSearchParams(location.search);
@@ -209,6 +215,21 @@ const ProjectDetail: React.FC = () => {
   ]);
 
   const [hoveredAttachment, setHoveredAttachment] = useState<string | null>(null);
+
+  // Draft list view state variables
+  const [showAddTaskForm, setShowAddTaskForm] = useState<Record<ProjectStage, boolean>>({
+    'executive-project': false,
+    'permitting': false,
+    'installation-planning': false,
+    'in-installation': false,
+    'operational': false
+  });
+  const [newTask, setNewTask] = useState({
+    title: '',
+    description: '',
+    assignee: '',
+    dataType: 'string'
+  });
 
   // Mock attachment data for the project
   const projectAttachments = [
@@ -393,6 +414,30 @@ const ProjectDetail: React.FC = () => {
     console.log('LBE Confirm Modal state changed:', isLBEConfirmModalVisible);
   }, [isLBEConfirmModalVisible]);
 
+  // Ensure calendar modal closes when LBE modal closes
+  useEffect(() => {
+    if (!isLBEModalVisible) {
+      setIsCalendarModalVisible(false);
+    }
+  }, [isLBEModalVisible]);
+
+  // Handle click outside calendar modal
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (calendarModalRef.current && !calendarModalRef.current.contains(event.target as Node)) {
+        setIsCalendarModalVisible(false);
+      }
+    };
+
+    if (isCalendarModalVisible) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isCalendarModalVisible]);
+
   const handleNotificationClick = () => {
     setIsActivityModalVisible(true);
   };
@@ -532,6 +577,156 @@ const ProjectDetail: React.FC = () => {
       return acc;
     }, {} as Record<ProjectStage, Task[]>);
   }, [filteredTasks]);
+
+  // Get stage date range (using the original logic)
+  const getStageDateRange = (stage: ProjectStage) => {
+    const ranges = {
+      'executive-project': [dayjs('2024-01-15'), dayjs('2024-02-28')],
+      'permitting': [dayjs('2024-03-01'), dayjs('2024-05-15')],
+      'installation-planning': [dayjs('2024-05-16'), dayjs('2024-08-31')],
+      'in-installation': [dayjs('2024-07-01'), dayjs('2024-11-30')],
+      'operational': [dayjs('2024-12-01'), dayjs('2024-12-31')]
+    };
+    return ranges[stage] || [dayjs('2020-11-08'), dayjs('2020-12-23')];
+  };
+
+  // Draft list view handlers
+  const handleAddNewChecklistItem = () => {
+    message.info('Add checklist functionality would be implemented here');
+  };
+
+  const handleAddTask = (stage: ProjectStage) => {
+    setShowAddTaskForm(prev => ({ ...prev, [stage]: true }));
+    setNewTask({
+      title: '',
+      description: '',
+      assignee: '',
+      dataType: 'string'
+    });
+  };
+
+  const handleSaveNewTask = (stage: ProjectStage) => {
+    if (!newTask.title.trim()) {
+      message.error('Please enter a task title');
+      return;
+    }
+
+    const newTaskItem: Task = {
+      id: `task-${Date.now()}`,
+      title: newTask.title,
+      description: newTask.description,
+      assignee: newTask.assignee,
+      stage: stage,
+      dueDate: new Date().toISOString(),
+      completed: false,
+      priority: 'medium' as const,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    setTasks(prev => [...prev, newTaskItem]);
+    message.success(`New task "${newTask.title}" added to ${stageLabels[stage]}!`);
+    
+    setShowAddTaskForm(prev => ({ ...prev, [stage]: false }));
+    setNewTask({
+      title: '',
+      description: '',
+      assignee: '',
+      dataType: 'string'
+    });
+  };
+
+  const handleCancelAddTask = (stage: ProjectStage) => {
+    setShowAddTaskForm(prev => ({ ...prev, [stage]: false }));
+    setNewTask({
+      title: '',
+      description: '',
+      assignee: '',
+      dataType: 'string'
+    });
+  };
+
+  const renderChecklistItem = (task: Task) => {
+    return (
+      <div
+        key={task.id}
+        style={{
+          padding: '8px 0',
+          borderBottom: '1px solid #f0f0f0'
+        }}
+      >
+        <Row gutter={[16, 16]} align="middle">
+          <Col flex="1">
+            <Input
+              placeholder="Enter Description"
+              value={task.description || ''}
+              onChange={(e) => handleTaskUpdate(task.id, { description: e.target.value })}
+              style={{ fontSize: '12px' }}
+            />
+          </Col>
+          
+          <Col style={{ width: '180px' }}>
+            <Select
+              placeholder="Select Data Type"
+              style={{ width: '100%' }}
+            >
+              <Option value="text">Text</Option>
+              <Option value="multiple-choice">Multiple Choice</Option>
+              <Option value="image">Image</Option>
+              <Option value="number">Number</Option>
+              <Option value="date">Date</Option>
+              <Option value="checkbox">Checkbox</Option>
+              <Option value="radio">Radio</Option>
+              <Option value="textarea">Long Text</Option>
+            </Select>
+          </Col>
+          
+          <Col>
+            <Button
+              type="text"
+              icon={<DeleteOutlined />}
+              onClick={() => message.info('Delete functionality would be implemented here')}
+              style={{ 
+                color: '#E23151',
+                border: 'none',
+                boxShadow: 'none'
+              }}
+            />
+          </Col>
+        </Row>
+        
+        {task.title && task.title.toLowerCase().includes('choice') && (
+          <div style={{ marginTop: '12px', paddingLeft: '16px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Options
+            </Text>
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Radio checked style={{ color: '#E23151' }} />
+                <Text>Approved</Text>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Radio style={{ color: '#E23151' }} />
+                <Text>Rejected</Text>
+              </div>
+              <Button
+                type="text"
+                style={{ 
+                  color: '#E23151', 
+                  padding: '0', 
+                  fontSize: '12px',
+                  border: 'none',
+                  boxShadow: 'none'
+                }}
+              >
+                + Add Option
+              </Button>
+            </Space>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   if (!project) {
     return <div>Project not found</div>;
@@ -1827,6 +2022,7 @@ const ProjectDetail: React.FC = () => {
                             />
                             {isCalendarModalVisible && (
                               <div
+                                ref={calendarModalRef}
                                 style={{
                                   position: 'absolute',
                                   top: '100%',
@@ -1842,6 +2038,8 @@ const ProjectDetail: React.FC = () => {
                                   overflow: 'hidden'
                                 }}
                                 onClick={(e) => e.stopPropagation()}
+                                onMouseLeave={() => setIsCalendarModalVisible(false)}
+                                onBlur={() => setIsCalendarModalVisible(false)}
                               >
                                 <div style={{ padding: '0' }}>
                                   <DatePicker
@@ -2281,7 +2479,7 @@ const ProjectDetail: React.FC = () => {
                 marginRight: '20px'
               }}
             >
-              Add Worklist
+              Add Checklist
             </Button>
           </div>
         }
@@ -2299,14 +2497,246 @@ const ProjectDetail: React.FC = () => {
         }}
               >
           
-          <ListView
-          tasks={filteredTasks}
-          stageLabels={stageLabels}
-          getStageColor={getStageColor}
-          getPriorityColor={getPriorityColor}
-          onTaskUpdate={handleTaskUpdate}
-          isDraft={true}
-        />
+          {/* Stages Accordion */}
+          <Collapse 
+            defaultActiveKey={Object.keys(tasksByStage)}
+            ghost
+            expandIcon={({ isActive }) => (
+              <DownOutlined rotate={isActive ? 180 : 0} />
+            )}
+          >
+            {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
+              const completedTasks = stageTasks.filter(task => task.completed).length;
+              const totalTasks = stageTasks.length;
+              const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+              const [startDate, endDate] = getStageDateRange(stage as ProjectStage);
+
+              return (
+                <Panel
+                  key={stage}
+                  header={
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                      <Space>
+                        <Title level={5} style={{ margin: 0, color: '#000000' }}>
+                          {stageLabels[stage as ProjectStage]}
+                        </Title>
+                      </Space>
+                      <Space>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
+                          <Text style={{ fontSize: '11px' }}>
+                            {startDate.format('MMM DD')} - {endDate.format('MMM DD')}
+                          </Text>
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={<PlusOutlined />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleAddNewChecklistItem();
+                            }}
+                            style={{
+                              color: '#E23151',
+                              fontSize: '11px',
+                              height: '24px',
+                              padding: '0 8px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              border: 'none',
+                              boxShadow: 'none'
+                            }}
+                          >
+                            Add Checklist
+                          </Button>
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={<DeleteOutlined />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              message.info('Delete checklist functionality would be implemented here');
+                            }}
+                            style={{
+                              color: '#E23151',
+                              fontSize: '11px',
+                              height: '24px',
+                              padding: '0 4px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              border: 'none',
+                              boxShadow: 'none'
+                            }}
+                          />
+                        </div>
+                      </Space>
+                    </div>
+                  }
+                >
+                  {/* Stage Content Card */}
+                  <Card
+                    style={{
+                      borderRadius: '6px',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                      marginTop: '2px'
+                    }}
+                    bodyStyle={{ padding: '12px' }}
+                  >
+                    {/* Stage Header */}
+                    <div style={{ 
+                      display: 'flex', 
+                      justifyContent: 'space-between', 
+                      alignItems: 'center',
+                      marginBottom: '12px',
+                      paddingBottom: '6px',
+                      borderBottom: '1px solid #f0f0f0'
+                    }}>
+                      <Title level={5} style={{ margin: 0, color: '#000000', fontSize: '14px' }}>Project Charter Development</Title>
+                      
+                      <Space size="large">
+                        <Select
+                          mode="multiple"
+                          placeholder="Select assignees"
+                          size="small"
+                          style={{ width: '180px', fontSize: '12px' }}
+                          options={[
+                            { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+                            { label: 'Mike Chen', value: 'Mike Chen' },
+                            { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
+                            { label: 'Emily Davis', value: 'Emily Davis' },
+                            { label: 'David Kim', value: 'David Kim' },
+                            { label: 'Contractor Team A', value: 'Contractor Team A' },
+                            { label: 'Contractor Team B', value: 'Contractor Team B' },
+                            { label: 'Project Manager', value: 'Project Manager' },
+                            { label: 'Site Engineer', value: 'Site Engineer' },
+                            { label: 'Quality Inspector', value: 'Quality Inspector' }
+                          ]}
+                        />
+                        
+                        <DatePicker.RangePicker
+                          value={[startDate, endDate]}
+                          size="small"
+                          style={{ width: '220px', fontSize: '12px' }}
+                          suffixIcon={<CalendarOutlined />}
+                        />
+                        
+                        <Button
+                          type="text"
+                          size="small"
+                          onClick={() => handleAddTask(stage as ProjectStage)}
+                          style={{ 
+                            color: '#E23151',
+                            border: 'none',
+                            boxShadow: 'none',
+                            fontSize: '11px',
+                            height: '24px',
+                            padding: '0 8px'
+                          }}
+                        >
+                          + Add Checklist item
+                        </Button>
+                        
+                        <Button
+                          type="text"
+                          icon={<DeleteOutlined />}
+                          style={{ 
+                            color: '#E23151',
+                            border: 'none',
+                            boxShadow: 'none'
+                          }}
+                        />
+                      </Space>
+                    </div>
+
+                    {/* Add Task Form */}
+                    {showAddTaskForm[stage as ProjectStage] && (
+                      <div style={{ 
+                        padding: '12px', 
+                        backgroundColor: '#fafafa',
+                        border: '1px dashed #d9d9d9',
+                        borderRadius: '4px',
+                        marginBottom: '12px'
+                      }}>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                          <div style={{ flex: 1, minWidth: '200px' }}>
+                            <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Task Title *</Text>
+                            <Input
+                              placeholder="Enter task title"
+                              value={newTask.title}
+                              onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
+                              size="small"
+                            />
+                          </div>
+                          
+                          <div style={{ flex: 1, minWidth: '150px' }}>
+                            <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Assignee</Text>
+                            <Input
+                              placeholder="Enter assignee"
+                              value={newTask.assignee}
+                              onChange={(e) => setNewTask(prev => ({ ...prev, assignee: e.target.value }))}
+                              size="small"
+                            />
+                          </div>
+                          
+                          <div style={{ flex: 1, minWidth: '120px' }}>
+                            <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Data Type</Text>
+                            <Select
+                              value={newTask.dataType}
+                              onChange={(value) => setNewTask(prev => ({ ...prev, dataType: value }))}
+                              size="small"
+                              style={{ width: '100%' }}
+                            >
+                              <Option value="string">Text</Option>
+                              <Option value="number">Number</Option>
+                              <Option value="textarea">Long Text</Option>
+                              <Option value="date">Date</Option>
+                              <Option value="select">Dropdown</Option>
+                              <Option value="image">Image</Option>
+                              <Option value="video">Video</Option>
+                              <Option value="document">Document</Option>
+                            </Select>
+                          </div>
+                          
+                          <div style={{ flex: 2, minWidth: '200px' }}>
+                            <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Description</Text>
+                            <Input
+                              placeholder="Enter task description"
+                              value={newTask.description}
+                              onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
+                              size="small"
+                            />
+                          </div>
+                          
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            <Button 
+                              type="primary" 
+                              size="small"
+                              onClick={() => handleSaveNewTask(stage as ProjectStage)}
+                              style={{ color: 'white' }}
+                            >
+                              Save
+                            </Button>
+                            <Button 
+                              size="small"
+                              onClick={() => handleCancelAddTask(stage as ProjectStage)}
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Checklist Items */}
+                    <div style={{ marginTop: '8px' }}>
+                      {stageTasks.map(renderChecklistItem)}
+                    </div>
+
+                  </Card>
+                </Panel>
+              );
+            })}
+          </Collapse>
         
         <div style={{ 
           display: 'flex', 
@@ -2352,7 +2782,7 @@ const ProjectDetail: React.FC = () => {
 
       {/* Add Checklist Modal */}
       <Modal
-        title="Create New Worklist"
+        title="Create New Checklist"
         open={isAddChecklistModalVisible}
         onCancel={() => setIsAddChecklistModalVisible(false)}
         footer={null}
@@ -2363,7 +2793,7 @@ const ProjectDetail: React.FC = () => {
         <div style={{ padding: '20px 0' }}>
           <div style={{ marginBottom: '20px' }}>
             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '14px' }}>
-              Worklist Name
+              Checklist Name
             </Text>
             <Input
               placeholder="Enter the title"
