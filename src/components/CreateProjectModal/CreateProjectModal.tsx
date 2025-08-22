@@ -9,7 +9,8 @@ import {
   Typography,
   message
 } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, CloseOutlined, DeleteOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -61,9 +62,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   };
 
   const handleRemoveCharger = (id: string) => {
-    if (chargers.length > 1) {
-      setChargers(chargers.filter(charger => charger.id !== id));
-    }
+    setChargers(chargers.filter(charger => charger.id !== id));
   };
 
   const handleChargerChange = (id: string, field: keyof ChargerData, value: string) => {
@@ -281,7 +280,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           }}>
             <div style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr auto',
+              gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1fr auto',
               gap: '4px',
               padding: '6px',
               backgroundColor: '#ffffff',
@@ -292,17 +291,17 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               borderRadius: '4px'
             }}>
               <div>CPID</div>
-              <div>Serial Number</div>
               <div>Charger Type</div>
               <div>Make</div>
               <div>Model</div>
+              <div>Serial Number</div>
               <div>Actions</div>
             </div>
 
             {chargers.map((charger, index) => (
               <div key={charger.id} style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr auto',
+                gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1fr auto',
                 gap: '4px',
                 padding: '6px',
                 borderBottom: index < chargers.length - 1 ? '1px solid #f0f0f0' : 'none',
@@ -317,24 +316,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   placeholder="Enter CPID"
                   size="small"
                 />
-
-                <Select
-                  value={charger.serialNumber}
-                  onChange={(value) => handleChargerChange(charger.id, 'serialNumber', value)}
-                  placeholder="Select serial number"
-                  size="small"
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                >
-                  <Option value="ASD-0232D">ASD-0232D</Option>
-                  <Option value="ASD-0233D">ASD-0233D</Option>
-                  <Option value="ASD-0234D">ASD-0234D</Option>
-                  <Option value="ASD-0235D">ASD-0235D</Option>
-                </Select>
 
                 <Select
                   value={charger.chargerType}
@@ -386,15 +367,32 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   <Option value="Terra">Terra</Option>
                 </Select>
 
+                <Select
+                  value={charger.serialNumber}
+                  onChange={(value) => handleChargerChange(charger.id, 'serialNumber', value)}
+                  placeholder="Select serial number"
+                  size="small"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                >
+                  <Option value="ASD-0232D">ASD-0232D</Option>
+                  <Option value="ASD-0233D">ASD-0233D</Option>
+                  <Option value="ASD-0234D">ASD-0234D</Option>
+                  <Option value="ASD-0235D">ASD-0235D</Option>
+                </Select>
+
                 <Button
                   type="text"
                   danger
                   size="small"
                   onClick={() => handleRemoveCharger(charger.id)}
-                  disabled={chargers.length === 1}
-                >
-                  Remove
-                </Button>
+                  icon={<DeleteOutlined />}
+                  style={{ padding: '4px 8px' }}
+                />
               </div>
             ))}
           </div>

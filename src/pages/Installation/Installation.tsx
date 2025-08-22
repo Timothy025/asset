@@ -245,14 +245,7 @@ const ProjectChart = React.memo(({
                     onMouseEnter={() => handleMouseEnter('On Track', chartData[0].value, colors.status['on-track'].primary)}
                     onMouseLeave={handleMouseLeave}
                 />
-                <Bar
-                    dataKey="At Risk"
-                    stackId="a"
-                    fill={colors.status['at-risk'].primary}
-                    isAnimationActive={false}
-                    onMouseEnter={() => handleMouseEnter('At Risk', chartData[1].value, colors.status['at-risk'].primary)}
-                    onMouseLeave={handleMouseLeave}
-                />
+
                 <Bar
                     dataKey="Delayed"
                     stackId="a"
@@ -300,14 +293,12 @@ const Installation: React.FC = () => {
     // Calculate project stats for the chart
     const projectStats = {
         onTrack: projects.filter(p => p.status === 'on-track' && p.lifecycleStatus !== 'completed').length,
-        atRisk: projects.filter(p => p.status === 'at-risk' && p.lifecycleStatus !== 'completed').length,
         delayed: projects.filter(p => p.status === 'delayed' && p.lifecycleStatus !== 'completed').length,
         completed: projects.filter(p => p.lifecycleStatus === 'completed').length,
     };
 
     const chartData: ChartDataItem[] = [
         { name: 'On Track', value: projectStats.onTrack, color: colors.status['on-track'].primary },
-        { name: 'At Risk', value: projectStats.atRisk, color: colors.status['at-risk'].primary },
         { name: 'Delayed', value: projectStats.delayed, color: colors.status.delayed.primary },
         { name: 'Completed', value: projectStats.completed, color: colors.status.completed.primary },
     ];
@@ -490,7 +481,6 @@ const Installation: React.FC = () => {
         { value: 'in-progress', label: 'In Progress' },
         { value: 'on-track', label: 'On Track' },
         { value: 'delayed', label: 'Delayed' },
-        { value: 'at-risk', label: 'At Risk' },
         { value: 'completed', label: 'Completed' },
     ];
 
@@ -604,7 +594,6 @@ const Installation: React.FC = () => {
         'in-progress': [
             { value: 'na', label: 'NA' },
             { value: 'on-track', label: 'On Track' },
-            { value: 'at-risk', label: 'At Risk' },
             { value: 'delayed', label: 'Delayed' },
         ],
         'completed': [],
@@ -1333,6 +1322,15 @@ const Installation: React.FC = () => {
         const getStatusColor = (project: any) => {
             // Completed projects are blue
             if (project.lifecycleStatus === 'completed') return '#1890ff';
+
+            // Check if progress extends over LBE dot
+            if (project.lbeDate) {
+                const lbeDate = new Date(project.lbeDate);
+                const today = new Date();
+                if (today > lbeDate) {
+                    return '#ff4d4f'; // Red if progress extends over LBE dot
+                }
+            }
 
             // In-progress/draft: red if today > plannedEnd, else green
             const plannedEnd = project.plannedEnd ? new Date(project.plannedEnd) : null;
@@ -2550,6 +2548,87 @@ const Installation: React.FC = () => {
                                                         );
                                                     }
                                                 },
+                                                // Status column for archived tab
+                                                ...(selectedTab === 'archived' ? [{
+                                                    title: 'Status',
+                                                    dataIndex: 'archivedType',
+                                                    key: 'archivedType',
+                                                    width: 120,
+                                                    align: 'left' as const,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => (a.archivedType || '').localeCompare(b.archivedType || ''),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (archivedType: string) => {
+                                                        if (!archivedType) return <span style={{ textAlign: 'left', display: 'block' }}>-</span>;
+                                                        
+                                                        const isOnHold = archivedType === 'on-hold';
+                                                        return (
+                                                            <Tag
+                                                                style={{
+                                                                    margin: 0,
+                                                                    fontSize: '12px',
+                                                                    padding: '4px 8px',
+                                                                    height: '22px',
+                                                                    lineHeight: '14px',
+                                                                    backgroundColor: isOnHold ? '#fff7e6' : '#fff2f0',
+                                                                    color: isOnHold ? '#d46b08' : '#cf1322',
+                                                                    border: isOnHold ? '1px solid #ffd591' : '1px solid #ffccc7',
+                                                                    borderRadius: '4px',
+                                                                    fontWeight: '500',
+                                                                    float: 'left'
+                                                                }}
+                                                            >
+                                                                {isOnHold ? 'On-Hold' : 'Deactivated'}
+                                                            </Tag>
+                                                        );
+                                                    }
+                                                },
+                                                {
+                                                    title: 'Reason',
+                                                    dataIndex: 'archiveReason',
+                                                    key: 'archiveReason',
+                                                    width: 200,
+                                                    align: 'left' as const,
+                                                    ellipsis: { showTitle: false },
+                                                    sorter: (a: any, b: any) => (a.archiveReason || '').localeCompare(b.archiveReason || ''),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (archiveReason: string, record: any) => {
+                                                        if (!archiveReason) {
+                                                            // Generate default reasons based on archivedType
+                                                            const isOnHold = record.archivedType === 'on-hold';
+                                                            const defaultReasons = isOnHold 
+                                                                ? ['Pending approval', 'Budget review', 'Technical issues', 'Resource constraints']
+                                                                : ['Project completed', 'Scope change', 'Budget cuts', 'Strategic realignment'];
+                                                            
+                                                            // Use project key to generate consistent mock reason
+                                                            const projectKeyHash = record.key ? record.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
+                                                            const mockReason = defaultReasons[projectKeyHash % defaultReasons.length];
+                                                            
+                                                            return (
+                                                                <span style={{ 
+                                                                    fontSize: '12px', 
+                                                                    color: '#666666',
+                                                                    fontStyle: 'italic',
+                                                                    textAlign: 'left',
+                                                                    display: 'block'
+                                                                }}>
+                                                                    {mockReason}
+                                                                </span>
+                                                            );
+                                                        }
+                                                        
+                                                        return (
+                                                            <span style={{ 
+                                                                fontSize: '12px', 
+                                                                color: '#262626',
+                                                                textAlign: 'left',
+                                                                display: 'block'
+                                                            }}>
+                                                                {archiveReason}
+                                                            </span>
+                                                        );
+                                                    }
+                                                }] : []),
                                                 {
                                                     title: 'Stage',
                                                     children: [
@@ -2667,7 +2746,23 @@ const Installation: React.FC = () => {
                                                     }
                                                 },
                                                 {
-                                                    title: 'LBE',
+                                                    title: (
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                            <span>LBE</span>
+                                                            <Tooltip
+                                                                title="Last Best Estimate - The most recent estimated completion date for this project"
+                                                                placement="top"
+                                                            >
+                                                                <InfoCircleOutlined 
+                                                                    style={{ 
+                                                                        fontSize: '12px', 
+                                                                        color: '#8c8c8c',
+                                                                        cursor: 'pointer'
+                                                                    }} 
+                                                                />
+                                                            </Tooltip>
+                                                        </div>
+                                                    ),
                                                     dataIndex: 'lbe',
                                                     key: 'lbe',
                                                     width: 180,
@@ -2912,10 +3007,7 @@ const Installation: React.FC = () => {
                                                     <div style={{ width: 16, height: 8, backgroundColor: '#ff4d4f', borderRadius: 2 }} />
                                                     <Text style={{ fontSize: '12px' }}>Delayed</Text>
                                                 </div>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                    <div style={{ width: 16, height: 8, backgroundColor: '#faad14', borderRadius: 2 }} />
-                                                    <Text style={{ fontSize: '12px' }}>At Risk</Text>
-                                                </div>
+
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                     <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
                                                     <Text style={{ fontSize: '12px' }}>Completed</Text>

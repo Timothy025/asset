@@ -168,7 +168,6 @@ const ProjectDetail: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
-    chargePointId: '100039',
     serialNumber: 'Abb-10199',
     chargerType: 'AC | DC',
     scheduledDate: '2 Oct 2024 - 3 Oct 2024',
@@ -200,7 +199,7 @@ const ProjectDetail: React.FC = () => {
       type: 'DC',
       power: 120,
       serialNumber: 'AES-321342...',
-      connectors: true
+      numberOfConnectors: 2
     },
     {
       key: '2',
@@ -210,7 +209,7 @@ const ProjectDetail: React.FC = () => {
       type: 'AC',
       power: 30,
       serialNumber: 'BFT-987654...',
-      connectors: true
+      numberOfConnectors: 1
     }
   ]);
 
@@ -1378,21 +1377,6 @@ const ProjectDetail: React.FC = () => {
                       <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
                     )}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Point ID</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.chargePointId}
-                        onChange={(e) => handleFieldChange('chargePointId', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.chargePointId}</span>
-                    )}
-                  </div>
-
-
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>
                     {isEditing ? (

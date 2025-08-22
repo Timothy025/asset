@@ -15,8 +15,6 @@ import {
   ThunderboltOutlined,
   DeleteOutlined,
   SaveOutlined,
-  SortAscendingOutlined,
-  SortDescendingOutlined,
   EditOutlined,
   CloseOutlined,
   CheckOutlined
@@ -33,7 +31,7 @@ export interface ChargerData {
   type: string;
   power: number;
   serialNumber: string;
-  connectors: boolean;
+  numberOfConnectors: number;
   isNew?: boolean;
 }
 
@@ -89,7 +87,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       type: 'AC',
       power: 120,
       serialNumber: 'ASD-0232D',
-      connectors: true,
+      numberOfConnectors: 2,
       isNew: true
     };
 
@@ -135,15 +133,16 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
 
   const columns: ColumnsType<ChargerData> = [
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>CPID</span>
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
-        </div>
-      ),
+      title: 'CPID',
       dataIndex: 'cpid',
       key: 'cpid',
       width: 100,
+      sorter: (a, b) => {
+        // Don't sort new charger rows
+        if (a.isNew || b.isNew) return 0;
+        return a.cpid.localeCompare(b.cpid);
+      },
+      sortDirections: ['ascend', 'descend'] as any[],
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
@@ -170,15 +169,16 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       }
     },
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Make</span>
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
-        </div>
-      ),
+      title: 'Make',
       dataIndex: 'make',
       key: 'make',
       width: 90,
+      sorter: (a, b) => {
+        // Don't sort new charger rows
+        if (a.isNew || b.isNew) return 0;
+        return a.make.localeCompare(b.make);
+      },
+      sortDirections: ['ascend', 'descend'] as any[],
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
@@ -205,15 +205,16 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       }
     },
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Model</span>
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
-        </div>
-      ),
+      title: 'Model',
       dataIndex: 'model',
       key: 'model',
       width: 90,
+      sorter: (a, b) => {
+        // Don't sort new charger rows
+        if (a.isNew || b.isNew) return 0;
+        return a.model.localeCompare(b.model);
+      },
+      sortDirections: ['ascend', 'descend'] as any[],
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
@@ -240,15 +241,16 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       }
     },
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Type</span>
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
-        </div>
-      ),
+      title: 'Type',
       dataIndex: 'type',
       key: 'type',
       width: 70,
+      sorter: (a, b) => {
+        // Don't sort new charger rows
+        if (a.isNew || b.isNew) return 0;
+        return a.type.localeCompare(b.type);
+      },
+      sortDirections: ['ascend', 'descend'] as any[],
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
@@ -283,15 +285,16 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       }
     },
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Power (kW)</span>
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
-        </div>
-      ),
+      title: 'Power (kW)',
       dataIndex: 'power',
       key: 'power',
       width: 90,
+      sorter: (a, b) => {
+        // Don't sort new charger rows
+        if (a.isNew || b.isNew) return 0;
+        return a.power - b.power;
+      },
+      sortDirections: ['ascend', 'descend'] as any[],
       render: (text: number, record: ChargerData) => {
         if (isEditing(record)) {
           return (
@@ -313,15 +316,16 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       }
     },
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Serial Number</span>
-          <SortAscendingOutlined style={{ fontSize: '10px', color: '#bfbfbf' }} />
-        </div>
-      ),
+      title: 'Serial Number',
       dataIndex: 'serialNumber',
       key: 'serialNumber',
       width: 130,
+      sorter: (a, b) => {
+        // Don't sort new charger rows
+        if (a.isNew || b.isNew) return 0;
+        return a.serialNumber.localeCompare(b.serialNumber);
+      },
+      sortDirections: ['ascend', 'descend'] as any[],
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
           return (
@@ -342,45 +346,38 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       }
     },
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Connectors</span>
-        </div>
-      ),
-      dataIndex: 'connectors',
-      key: 'connectors',
-      width: 90,
-      render: (connectors: boolean, record: ChargerData) => {
-        const connectorType = record.type === 'DC' ? 'css2' : 'type2';
-        const connectorImage = `/connectors/${connectorType}.svg`;
-
+      title: 'Number of Connectors',
+      dataIndex: 'numberOfConnectors',
+      key: 'numberOfConnectors',
+      width: 120,
+      sorter: (a, b) => {
+        // Don't sort new charger rows
+        if (a.isNew || b.isNew) return 0;
+        return a.numberOfConnectors - b.numberOfConnectors;
+      },
+      sortDirections: ['ascend', 'descend'] as any[],
+      render: (numberOfConnectors: number, record: ChargerData) => {
+        if (isEditing(record)) {
+          return (
+            <Input
+              value={editingData.numberOfConnectors || numberOfConnectors}
+              onChange={(e) => setEditingData({ ...editingData, numberOfConnectors: parseInt(e.target.value) || 0 })}
+              size="small"
+              type="number"
+              placeholder="Count"
+              style={{ fontSize: '13px' }}
+            />
+          );
+        }
         return (
-          <Tooltip title={`${record.type} Connector - ${connectorType.toUpperCase()}`}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '4px',
-              borderRadius: '6px',
-              backgroundColor: connectors ? '#f6ffed' : '#fff2f0',
-              border: `1px solid ${connectors ? '#b7eb8f' : '#ffccc7'}`
-            }}>
-              <img
-                src={connectorImage}
-                alt={`${record.type} Connector`}
-                style={{
-                  width: '24px',
-                  height: '24px',
-                  opacity: connectors ? 1 : 0.5
-                }}
-              />
-            </div>
-          </Tooltip>
+          <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
+            {numberOfConnectors}
+          </span>
         );
       }
     },
     {
-      title: <span style={{ fontSize: '12px', fontWeight: '600', color: '#262626' }}>Actions</span>,
+      title: 'Actions',
       key: 'actions',
       width: 120,
       fixed: 'right' as const,
@@ -443,7 +440,12 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
     item.model.toLowerCase().includes(searchText.toLowerCase()) ||
     item.type.toLowerCase().includes(searchText.toLowerCase()) ||
     item.serialNumber.toLowerCase().includes(searchText.toLowerCase())
-  );
+  ).sort((a, b) => {
+    // Always put new chargers at the end
+    if (a.isNew && !b.isNew) return 1;
+    if (!a.isNew && b.isNew) return -1;
+    return 0;
+  });
 
   return (
     <div style={{ width: '100%' }}>
@@ -493,7 +495,6 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         }
         className="charger-details-table"
       />
-
     </div>
   );
 };
