@@ -1304,7 +1304,7 @@ const Installation: React.FC = () => {
 
 
                 {/* Gantt Chart Container */}
-                <div ref={timelineContainerRef} style={{ flex: 1, display: 'flex', overflow: 'auto' }}>
+                <div ref={timelineContainerRef} style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
                     {/* Timeline Panel */}
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: timelineWidthCss }}>
                         {/* Timeline Header */}
@@ -1366,7 +1366,7 @@ const Installation: React.FC = () => {
                                     </Typography.Text>
                                 </div>
                                 {/* Timeline weeks row */}
-                                <div style={{ height: '40px', display: 'flex', width: timelineWidthCss, ['--weekWidth' as any]: weekWidthCssVar } as React.CSSProperties}>
+                                <div style={{ height: '40px', display: 'flex', width: timelineWidthCss, overflow: 'hidden', ['--weekWidth' as any]: weekWidthCssVar } as React.CSSProperties}>
                                     {timelineWeeks.map((weekData, index) => (
                                         <div key={index} className={`timeline-week-header ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`} style={{
                                             textAlign: 'center',
@@ -1520,7 +1520,7 @@ const Installation: React.FC = () => {
                                                                 height: '12px',
                                                                 backgroundColor: pos.color,
                                                                 top: 2,
-                                                                zIndex: 15,
+                                                                zIndex: 6, // keep below sticky left projects column (zIndex: 10)
                                                                 cursor: 'pointer',
                                                                 transform: 'rotate(45deg)', // Create diamond shape
                                                                 border: '1px solid white'
@@ -2180,8 +2180,9 @@ const Installation: React.FC = () => {
                                                     title: 'Station Name',
                                                     dataIndex: 'stationName',
                                                     key: 'stationName',
-                                                    width: selectedTab === 'draft' ? 400 : undefined,
+                                                    width: selectedTab === 'draft' ? 400 : 240,
                                                     ellipsis: { showTitle: false },
+                                                    fixed: 'left' as const,
                                                     sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
                                                     sortDirections: ['ascend', 'descend'] as any[],
 
@@ -2854,7 +2855,7 @@ const Installation: React.FC = () => {
                                         <div style={{
                                             flex: 1,
                                             display: 'flex',
-                                            overflowX: 'auto',
+                                            overflowX: 'hidden',
                                             overflowY: 'hidden'
                                         }}>
                                             {/* Left Panel - Projects (Fixed) */}
@@ -2920,7 +2921,7 @@ const Installation: React.FC = () => {
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 minWidth: timelineWidthCss,
-                                                overflowX: 'auto',
+                                                overflowX: 'hidden',
                                                 overflowY: 'hidden'
                                             }}>
                                                 {/* Timeline Header */}
@@ -2932,6 +2933,7 @@ const Installation: React.FC = () => {
                                                         height: '40px',
                                                         boxSizing: 'border-box',
                                                         width: `calc(${timelineWidthCss} + 60px)`,
+                                                        overflow: 'hidden',
                                                         ['--weekWidth' as any]: weekWidthCssVar
                                                     } as React.CSSProperties}
                                                 >
@@ -2957,7 +2959,9 @@ const Installation: React.FC = () => {
                                                         flex: 1,
                                                         position: 'relative',
                                                         width: `calc(${timelineWidthCss} + 60px)`,
-                                                        ['--weekWidth' as any]: weekWidthCssVar
+                                                        ['--weekWidth' as any]: weekWidthCssVar,
+                                                        overflowX: 'auto',
+                                                        overflowY: 'hidden'
                                                     } as React.CSSProperties}
                                                 >
                                                     {/* Timeline grid - Remove absolute positioning to match header exactly */}
@@ -3042,7 +3046,7 @@ const Installation: React.FC = () => {
                                                                                     height: '12px',
                                                                                     backgroundColor: pos.color,
                                                                                     top: 6,
-                                                                                    zIndex: 15,
+                                                                                    zIndex: 6, // keep below sticky left projects column (zIndex: 10)
                                                                                     cursor: 'pointer',
                                                                                     transform: 'rotate(45deg)', // Create diamond shape
                                                                                     border: '1px solid white'
