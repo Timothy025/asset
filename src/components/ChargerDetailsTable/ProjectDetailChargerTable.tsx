@@ -204,14 +204,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             />
           );
         }
-        return (
-          <Tag 
-            color={text === 'DC' ? 'blue' : 'green'}
-            style={{ fontSize: '11px', padding: '2px 6px' }}
-          >
-            {text}
-          </Tag>
-        );
+        return <span style={{ fontSize: '12px' }}>{text}</span>;
       }
     },
     {

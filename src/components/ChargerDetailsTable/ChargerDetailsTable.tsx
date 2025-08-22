@@ -263,19 +263,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
             </Select>
           );
         }
-        return (
-          <Tag
-            color={text === 'DC' ? 'blue' : 'green'}
-            style={{
-              fontSize: '11px',
-              fontWeight: '500',
-              borderRadius: '4px',
-              border: 'none'
-            }}
-          >
-            {text}
-          </Tag>
-        );
+        return <span style={{ fontSize: '12px' }}>{text}</span>;
       }
     },
     {
