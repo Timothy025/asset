@@ -198,7 +198,7 @@ const ProjectDetail: React.FC = () => {
       model: 'ModelA',
       type: 'DC',
       power: 120,
-      serialNumber: 'AES-321342...',
+      serialNumber: 'AES-32134',
       numberOfConnectors: 2
     },
     {
@@ -208,7 +208,7 @@ const ProjectDetail: React.FC = () => {
       model: 'ModelZ',
       type: 'AC',
       power: 30,
-      serialNumber: 'BFT-987654...',
+      serialNumber: 'BFT-98765',
       numberOfConnectors: 1
     }
   ]);
@@ -1283,7 +1283,7 @@ const ProjectDetail: React.FC = () => {
         open={isInfoModalVisible}
         onCancel={() => setIsInfoModalVisible(false)}
         footer={null}
-        width={1200}
+        width={1400}
         zIndex={1000}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
         destroyOnClose={false}

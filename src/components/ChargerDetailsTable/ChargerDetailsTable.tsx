@@ -9,6 +9,7 @@ import {
   Tooltip,
   message
 } from 'antd';
+import './ChargerDetailsTable.css';
 import {
   PlusOutlined,
   SearchOutlined,
@@ -86,7 +87,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       model: 'Tera 7',
       type: 'AC',
       power: 120,
-      serialNumber: 'ASD-0232D',
+      serialNumber: 'ASD-02321',
       numberOfConnectors: 2,
       isNew: true
     };
@@ -162,7 +163,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
           );
         }
         return (
-          <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
+          <span style={{ fontSize: '12px', color: '#262626' }}>
             {text}
           </span>
         );
@@ -319,7 +320,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       title: 'Serial Number',
       dataIndex: 'serialNumber',
       key: 'serialNumber',
-      width: 130,
+      width: 150,
       sorter: (a, b) => {
         // Don't sort new charger rows
         if (a.isNew || b.isNew) return 0;
@@ -328,25 +329,38 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       sortDirections: ['ascend', 'descend'] as any[],
       render: (text: string, record: ChargerData) => {
         if (isEditing(record)) {
-          return (
-            <Input
-              value={editingData.serialNumber || text}
-              onChange={(e) => setEditingData({ ...editingData, serialNumber: e.target.value })}
-              size="small"
-              placeholder="Serial Number"
-              style={{ fontSize: '13px' }}
-            />
-          );
+                  return (
+          <Input
+            value={editingData.serialNumber || text}
+            onChange={(e) => {
+              const value = e.target.value.toUpperCase();
+              // Allow only 3 letters + hyphen + 5 numbers format
+              const regex = /^[A-Z]{0,3}-?\d{0,5}$/;
+              if (value === '' || regex.test(value)) {
+                setEditingData({ ...editingData, serialNumber: value });
+              }
+            }}
+            size="small"
+            placeholder="ABC-12345"
+            style={{ fontSize: '13px' }}
+            maxLength={9}
+          />
+        );
         }
         return (
-          <span style={{ fontSize: '12px', color: '#595959', fontFamily: 'monospace' }}>
+          <span style={{ 
+            fontSize: '12px', 
+            color: '#262626',
+            whiteSpace: 'nowrap',
+            overflow: 'visible'
+          }}>
             {text}
           </span>
         );
       }
     },
     {
-      title: 'Number of Connectors',
+      title: 'No. of Connectors',
       dataIndex: 'numberOfConnectors',
       key: 'numberOfConnectors',
       width: 120,
@@ -438,8 +452,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   const filteredData = data.filter(item =>
     item.make.toLowerCase().includes(searchText.toLowerCase()) ||
     item.model.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.type.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.serialNumber.toLowerCase().includes(searchText.toLowerCase())
+    item.type.toLowerCase().includes(searchText.toLowerCase())
   ).sort((a, b) => {
     // Always put new chargers at the end
     if (a.isNew && !b.isNew) return 1;
@@ -448,7 +461,11 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   });
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ 
+      width: '100%',
+      margin: '0',
+      padding: '0'
+    }}>
       {/* Controls */}
       <div style={{
         display: 'flex',
@@ -481,20 +498,23 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         dataSource={filteredData}
         pagination={false}
         size="small"
-        style={{
-          fontSize: '13px',
-          backgroundColor: '#fff',
-          borderRadius: '8px',
-          border: '1px solid #f0f0f0',
-          marginLeft: '-12px',
-          marginRight: '-48px',
-          width: 'calc(100% + 60px)'
+        style={{ 
+          borderRadius: 4,
+          width: '100%'
         }}
         rowClassName={(record) =>
           record.isNew ? 'new-charger-row' : 'existing-charger-row'
         }
         className="charger-details-table"
+        components={{
+          body: {
+            row: (props: any) => (
+              <tr {...props} style={{ height: '32px' }} />
+            )
+          }
+        }}
       />
+
     </div>
   );
 };

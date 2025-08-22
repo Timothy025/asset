@@ -1,0 +1,237 @@
+/* Import Installation table styles */
+@import '../../pages/Installation/Installation.css';
+
+/* ChargerDetailsTable specific styles */
+.charger-details-table {
+  /* Use the same styles as Installation table */
+}
+
+/* Ensure the table uses Installation styling */
+.charger-details-table .ant-table-thead > tr > th {
+  padding: 8px 12px !important;
+  height: 40px !important;
+  line-height: 20px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: table-cell !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background-color: #fafafa !important;
+  color: #000 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.charger-details-table .ant-table-tbody > tr > td {
+  padding: 4px 6px 0px 6px !important;
+  height: 24px !important;
+  line-height: 16px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  font-size: 13px !important;
+  margin-bottom: 0 !important;
+  vertical-align: middle !important;
+  text-align: left !important;
+}
+
+/* Ensure table header row is visible */
+.charger-details-table .ant-table-thead {
+  display: table-header-group !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 2 !important;
+  background-color: #fafafa !important;
+}
+
+.charger-details-table .ant-table-thead > tr {
+  display: table-row !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background-color: #fafafa !important;
+}
+
+/* Force table to render headers properly */
+.charger-details-table .ant-table-header {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* Hide empty rows and measure rows */
+.charger-details-table .ant-table-measure-row {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+}
+
+.charger-details-table .ant-table-tbody > tr:empty {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* Remove shadows from all table-related components */
+.charger-details-table,
+.charger-details-table .ant-table,
+.charger-details-table .ant-table-container,
+.charger-details-table .ant-table-content,
+.charger-details-table .ant-table-wrapper {
+  box-shadow: none !important;
+}
+
+/* Table body font size */
+.charger-details-table .ant-table-tbody > tr > td {
+  font-size: 13px !important;
+}
+
+/* Ensure no gaps in table structure */
+.charger-details-table .ant-table-tbody {
+  border-top: none !important;
+}
+
+.charger-details-table .ant-table-thead tr:last-child th {
+  border-bottom: 1px solid #f0f0f0 !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 1px !important;
+}
+
+/* Remove any empty rows or gaps */
+.charger-details-table .ant-table-tbody tr:empty {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+/* Table spacing */
+.charger-details-table .ant-table {
+  border-spacing: 0 !important;
+  border-collapse: collapse !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+.charger-details-table .ant-table table {
+  border-spacing: 0 !important;
+  border-collapse: collapse !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+.charger-details-table .ant-table-container {
+  border-spacing: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.charger-details-table .ant-table-thead {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-spacing: 0 !important;
+}
+
+.charger-details-table .ant-table-tbody {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-spacing: 0 !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.charger-details-table .ant-table-tbody > tr:first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+}
+
+.charger-details-table .ant-table-thead + .ant-table-tbody {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.charger-details-table .ant-table .ant-tag {
+  font-size: 12px !important;
+  padding: 1px 6px !important;
+  line-height: 16px !important;
+  height: 18px !important;
+}
+
+.charger-details-table .ant-table .ant-btn {
+  height: 20px !important;
+  padding: 0 6px !important;
+  font-size: 11px !important;
+}
+
+.charger-details-table .ant-table-cell {
+  vertical-align: middle !important;
+}
+
+.charger-details-table .ant-table-row {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.charger-details-table .ant-table-row + .ant-table-row {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.charger-details-table .ant-table-tbody tr:first-child td {
+  border-top: none !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+}
+
+/* Ensure table extends to full width without right indentation */
+.charger-details-table {
+  width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+.charger-details-table .ant-table {
+  width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+.charger-details-table .ant-table-container {
+  width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+.charger-details-table .ant-table-content {
+  width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+.charger-details-table .ant-table-wrapper {
+  width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
