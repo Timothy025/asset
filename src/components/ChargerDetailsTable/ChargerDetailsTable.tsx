@@ -447,6 +447,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
     }}>
 
 
+
       {/* Table */}
       <Table
         columns={columns}

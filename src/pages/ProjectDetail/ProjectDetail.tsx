@@ -63,6 +63,7 @@ import ActivityModal from '../../components/ActivityModal';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
 import ChargerDetailsTable, { ChargerData } from '../../components/ChargerDetailsTable';
+import ProjectDetailChargerTable from '../../components/ChargerDetailsTable/ProjectDetailChargerTable';
 import { mockProjectData, mockTasksData } from './data/mockData';
 import './ProjectDetail.css';
 import dayjs from 'dayjs';
@@ -783,7 +784,7 @@ const ProjectDetail: React.FC = () => {
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '6px',
+                        gap: '8px',
                         padding: '8px 12px',
                         fontSize: '14px',
                         fontWeight: '500'
@@ -1424,7 +1425,7 @@ const ProjectDetail: React.FC = () => {
               </div>
 
               <div style={{ padding: '0 12px' }}>
-                <ChargerDetailsTable
+                <ProjectDetailChargerTable
                   data={chargerData}
                   onDataChange={setChargerData}
                 />
