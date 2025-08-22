@@ -48,7 +48,8 @@ import {
   FilterOutlined,
   PlusOutlined,
   DeleteOutlined,
-  EyeOutlined
+  EyeOutlined,
+  ArrowUpOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
@@ -156,9 +157,12 @@ const ProjectDetail: React.FC = () => {
   const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate'>('on-hold');
   const [archiveReason, setArchiveReason] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
+  const [isLiveEditModalVisible, setIsLiveEditModalVisible] = useState(false);
   const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [bulkTakeLiveDate, setBulkTakeLiveDate] = useState<string>('');
   const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
@@ -368,7 +372,7 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleLiveChipClick = () => {
-    message.info('Navigating to Station CPID screen...');
+    setIsLiveEditModalVisible(true);
   };
 
   const handleLBEClick = () => {
@@ -787,6 +791,7 @@ const ProjectDetail: React.FC = () => {
                       onClick={handleLiveChipClick}
                     >
                       Live
+                      <ArrowUpOutlined style={{ fontSize: '12px', transform: 'rotate(45deg)' }} />
                     </Tag>
                   </Tooltip>
                 )}
@@ -1032,7 +1037,7 @@ const ProjectDetail: React.FC = () => {
                       {
                         key: 'take-live',
                         label: 'Take Live',
-                        icon: <PlayCircleOutlined />
+                        icon: <ArrowUpOutlined style={{ transform: 'rotate(45deg)' }} />
                       },
                       {
                         key: 'complete',
@@ -2322,52 +2327,63 @@ const ProjectDetail: React.FC = () => {
         open={isTakeLiveModalVisible}
         onCancel={handleTakeLiveCancel}
         footer={null}
-        width={400}
+        width={1200}
         destroyOnClose
         style={{ top: 20 }}
       >
         <div style={{ 
-          maxHeight: '60vh', 
+          maxHeight: '70vh', 
           overflowY: 'auto',
-          padding: '0 4px'
+          padding: '0'
         }}>
+          {/* Instructions */}
           <div style={{ 
-            textAlign: 'left', 
-            margin: '8px 0 16px 0'
+            marginBottom: '16px',
+            padding: '0'
           }}>
-            <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>Select the date when the station will go live</div>
-            <div style={{ fontSize: '11px', color: '#595959' }}>
-              This action will activate the station for public use
+            <div style={{ fontSize: '13px', color: '#262626', fontWeight: '500', marginBottom: '12px' }}>
+              Select the chargers to be take live
             </div>
+            
+            {/* Bulk Date Picker - Shows when multiple chargers are selected */}
+            {selectedRowKeys && selectedRowKeys.length > 1 && (
+              <div style={{ 
+                marginBottom: '12px',
+                display: 'flex',
+                justifyContent: 'flex-end'
+              }}>
+                <DatePicker
+                  value={bulkTakeLiveDate ? dayjs(bulkTakeLiveDate) : null}
+                  onChange={(date, dateString) => setBulkTakeLiveDate(dateString as string)}
+                  style={{ 
+                    width: '200px',
+                    fontSize: '12px'
+                  }}
+                  format="YYYY-MM-DD"
+                  placeholder="Set date for all selected"
+                  size="small"
+                />
+              </div>
+            )}
           </div>
 
+          {/* Charger Details Section */}
           <div style={{ marginBottom: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <Text strong style={{ fontSize: '12px', color: '#262626' }}>
-                Live Date
-              </Text>
-              <span style={{ color: '#ff4d4f', fontSize: '12px' }}>*</span>
+            <div style={{ padding: '0' }}>
+              <ChargerDetailsTable
+                data={chargerData}
+                onDataChange={setChargerData}
+                selectedRowKeys={selectedRowKeys}
+                onSelectionChange={setSelectedRowKeys}
+              />
             </div>
-            <DatePicker
-              value={selectedLiveDate ? dayjs(selectedLiveDate) : null}
-              onChange={handleLiveDateChange}
-              style={{ 
-                width: '100%',
-                backgroundColor: 'white',
-                borderRadius: '6px',
-                border: '1px solid #f0f0f0'
-              }}
-              format="YYYY-MM-DD"
-              placeholder="Select live date"
-              bordered={false}
-            />
           </div>
 
           <div style={{ 
             display: 'flex', 
             gap: '8px', 
             justifyContent: 'flex-end',
-            paddingTop: '8px',
+            paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button
@@ -2397,6 +2413,72 @@ const ProjectDetail: React.FC = () => {
               }}
             >
               Take Live
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Live Edit Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ArrowUpOutlined style={{ color: '#E23151', transform: 'rotate(45deg)' }} />
+            <span>Live Charger Details</span>
+          </div>
+        }
+        open={isLiveEditModalVisible}
+        onCancel={() => setIsLiveEditModalVisible(false)}
+        footer={null}
+        width={1200}
+        destroyOnClose
+        style={{ top: 20 }}
+      >
+        <div style={{ 
+          maxHeight: '70vh', 
+          overflowY: 'auto',
+          padding: '0'
+        }}>
+          {/* Instructions */}
+          <div style={{ 
+            marginBottom: '16px',
+            padding: '0'
+          }}>
+          </div>
+
+          {/* Charger Details Section */}
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ padding: '0' }}>
+              <ChargerDetailsTable
+                data={chargerData}
+                onDataChange={setChargerData}
+                selectedRowKeys={selectedRowKeys}
+                onSelectionChange={setSelectedRowKeys}
+                isLiveMode={true}
+                liveDate={project.liveFromDate}
+              />
+            </div>
+          </div>
+
+          <div style={{ 
+            display: 'flex', 
+            gap: '8px', 
+            justifyContent: 'flex-end',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button
+              onClick={() => setIsLiveEditModalVisible(false)}
+              style={{
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #f0f0f0',
+                borderRadius: '6px',
+                color: '#666',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Close
             </Button>
           </div>
         </div>

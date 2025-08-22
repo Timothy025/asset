@@ -7,11 +7,11 @@ import {
   Space, 
   Tag,
   Tooltip,
-  message
+  message,
+  DatePicker
 } from 'antd';
 import './ChargerDetailsTable.css';
 import {
-  PlusOutlined,
   SearchOutlined,
   ThunderboltOutlined,
   DeleteOutlined,
@@ -21,6 +21,7 @@ import {
   CheckOutlined
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import dayjs from 'dayjs';
 
 const { Search } = Input;
 
@@ -39,15 +40,24 @@ export interface ChargerData {
 interface ChargerDetailsTableProps {
   data: ChargerData[];
   onDataChange?: (data: ChargerData[]) => void;
+  selectedRowKeys?: React.Key[];
+  onSelectionChange?: (selectedKeys: React.Key[]) => void;
+  isLiveMode?: boolean;
+  liveDate?: string;
 }
 
 const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   data,
-  onDataChange
+  onDataChange,
+  selectedRowKeys = [],
+  onSelectionChange,
+  isLiveMode = false,
+  liveDate
 }) => {
   const [searchText, setSearchText] = useState('');
   const [editingKey, setEditingKey] = useState<string>('');
   const [editingData, setEditingData] = useState<Partial<ChargerData>>({});
+  const [takeLiveDates, setTakeLiveDates] = useState<Record<string, string>>({});
 
   // Mock data for dropdowns
   const makeOptions = [
@@ -79,24 +89,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
     { value: 'Ned-AC', label: 'Ned-AC' }
   ];
 
-  const handleAddCharger = () => {
-    const newCharger: ChargerData = {
-      key: `new-${Date.now()}`,
-      cpid: 'Ned-AC',
-      make: 'ABB',
-      model: 'Tera 7',
-      type: 'AC',
-      power: 120,
-      serialNumber: 'ASD-02321',
-      numberOfConnectors: 2,
-      isNew: true
-    };
 
-    const newData = [...data, newCharger];
-    onDataChange?.(newData);
-    setEditingKey(newCharger.key);
-    setEditingData(newCharger);
-  };
 
   const handleSave = (key: string) => {
     const newData = data.map(item => {
@@ -391,62 +384,48 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       }
     },
     {
-      title: 'Actions',
-      key: 'actions',
-      width: 120,
-      fixed: 'right' as const,
-      render: (_, record: ChargerData) => {
-        if (isEditing(record)) {
+      title: 'Live From',
+      key: 'takeLiveDate',
+      width: 150,
+      render: (text: any, record: ChargerData) => {
+        if (isLiveMode) {
           return (
-            <Space size="small">
-              <Button
-                type="primary"
-                icon={<CheckOutlined />}
-                onClick={() => handleSave(record.key)}
-                size="small"
-                style={{
-                  backgroundColor: '#52c41a',
-                  borderColor: '#52c41a',
-                  borderRadius: '6px',
-                  fontSize: '11px',
-                  height: '28px',
-                  padding: '0 8px'
-                }}
-              />
-              <Button
-                type="default"
-                icon={<CloseOutlined />}
-                onClick={handleCancel}
-                size="small"
-                style={{
-                  borderRadius: '6px',
-                  fontSize: '11px',
-                  height: '28px',
-                  padding: '0 8px'
-                }}
-              />
-            </Space>
+            <span style={{ fontSize: '12px', color: '#262626' }}>
+              {liveDate || 'N/A'}
+            </span>
           );
         }
         return (
-          <Button
-            type="link"
-            onClick={() => handleUnassign(record.key)}
-            size="small"
-            style={{
-              color: '#E23151',
-              fontSize: '12px',
-              padding: '0',
-              height: 'auto',
-              border: 'none',
-              textDecoration: 'underline'
+          <DatePicker
+            value={takeLiveDates[record.key] ? dayjs(takeLiveDates[record.key]) : null}
+            onChange={(date, dateString) => {
+              setTakeLiveDates(prev => ({
+                ...prev,
+                [record.key]: dateString as string
+              }));
             }}
-          >
-            Unassign
-          </Button>
+            style={{ 
+              width: '100%',
+              fontSize: '12px'
+            }}
+            format="YYYY-MM-DD"
+            placeholder="Select date"
+            size="small"
+            bordered={false}
+          />
         );
       }
-    }
+    },
+    ...(isLiveMode ? [{
+      title: 'Avg Energy Sold',
+      key: 'avgEnergySold',
+      width: 120,
+      render: (text: any, record: ChargerData) => (
+        <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
+          {Math.floor(Math.random() * 100) + 50} kWh
+        </span>
+      )
+    }] : [])
   ];
 
   const filteredData = data.filter(item =>
@@ -466,31 +445,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       margin: '0',
       padding: '0'
     }}>
-      {/* Controls */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        gap: '12px',
-        marginBottom: '12px',
-        padding: '0'
-      }}>
-        <Button
-          type="text"
-          icon={<PlusOutlined />}
-          onClick={handleAddCharger}
-          size="small"
-          style={{
-            color: '#E23151',
-            fontSize: '12px',
-            height: '20px',
-            padding: '0 8px',
-            margin: '-4px'
-          }}
-        >
-          Add Charger
-        </Button>
-      </div>
+
 
       {/* Table */}
       <Table
@@ -506,6 +461,15 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
           record.isNew ? 'new-charger-row' : 'existing-charger-row'
         }
         className="charger-details-table"
+        rowSelection={isLiveMode ? undefined : {
+          selectedRowKeys,
+          onChange: (selectedKeys) => {
+            onSelectionChange?.(selectedKeys);
+          },
+          getCheckboxProps: (record) => ({
+            disabled: record.isNew || false,
+          }),
+        }}
         components={{
           body: {
             row: (props: any) => (

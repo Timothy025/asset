@@ -205,6 +205,41 @@
   max-height: 24px !important;
 }
 
+/* Fix checkbox alignment */
+.charger-details-table .ant-table-selection-col {
+  width: 50px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.charger-details-table .ant-table-selection {
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.charger-details-table .ant-checkbox-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  height: 100% !important;
+}
+
+.charger-details-table .ant-checkbox {
+  margin: 0 !important;
+  top: 0 !important;
+}
+
+.charger-details-table .ant-table-thead .ant-table-selection-col {
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.charger-details-table .ant-table-tbody .ant-table-selection-col {
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: 4px 0 !important;
+}
+
 /* Ensure table extends to full width without right indentation */
 .charger-details-table {
   width: 100% !important;
