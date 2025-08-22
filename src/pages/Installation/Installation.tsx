@@ -704,11 +704,27 @@ const Installation: React.FC = () => {
         // Completed projects are blue
         if (project.lifecycleStatus === 'completed') return '#1890ff';
 
-        // In-progress/draft: red if today > plannedEnd, else green
-        const plannedEnd = project.plannedEnd ? new Date(project.plannedEnd) : null;
-        const today = new Date();
-        if (plannedEnd && today > plannedEnd) return '#ff4d4f'; // delayed
-        return '#52c41a'; // on-track
+        // In-progress: use the same logic as TimelineTable
+        if (project.plannedStart && project.plannedEnd && project.actualStart) {
+            const plannedStart = new Date(project.plannedStart);
+            const plannedEnd = new Date(project.plannedEnd);
+            const today = new Date();
+            const totalDuration = +plannedEnd - +plannedStart;
+            const elapsed = +today - +plannedStart;
+            if (today > plannedEnd) {
+                // Overdue
+                return '#ff4d4f'; // delayed
+            } else if (elapsed / totalDuration > 0.9) {
+                // Last 10% of duration
+                return '#faad14'; // at-risk
+            } else {
+                // More than 10% duration left
+                return '#52c41a'; // on-track
+            }
+        }
+
+        // Not started or NA
+        return '#bfbfbf';
     };
 
     const getProjectBarStyle = (project: any) => {
@@ -1139,6 +1155,66 @@ const Installation: React.FC = () => {
             weekWidthCssVar: `${clampedWeek}px`
         };
     }, [timelineWeeks.length, timelineContainerWidth]);
+
+    // Generate month/year headers for timeline
+    const monthYearHeaders = useMemo(() => {
+        if (timelineWeeks.length === 0) return [];
+
+        const headers: Array<{
+            monthYear: string;
+            startIndex: number;
+            endIndex: number;
+            width: number;
+            startDate: Date;
+            endDate: Date;
+        }> = [];
+
+        let currentMonthYear = '';
+        let startIndex = 0;
+
+        timelineWeeks.forEach((week, index) => {
+            // Determine the primary month for this week
+            // If week spans multiple months, use the month that contains the middle of the week
+            const weekMiddle = new Date(week.startDate.getTime() + (week.endDate.getTime() - week.startDate.getTime()) / 2);
+            const monthYear = `${weekMiddle.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`;
+
+            if (monthYear !== currentMonthYear) {
+                // Save previous month/year group
+                if (currentMonthYear !== '') {
+                    const endIndex = index - 1;
+                    const width = (endIndex - startIndex + 1) * parseFloat(weekWidthCssVar || '60');
+                    headers.push({
+                        monthYear: currentMonthYear,
+                        startIndex,
+                        endIndex,
+                        width,
+                        startDate: timelineWeeks[startIndex].startDate,
+                        endDate: timelineWeeks[endIndex].endDate
+                    });
+                }
+
+                // Start new month/year group
+                currentMonthYear = monthYear;
+                startIndex = index;
+            }
+        });
+
+        // Add the last group
+        if (currentMonthYear !== '') {
+            const endIndex = timelineWeeks.length - 1;
+            const width = (endIndex - startIndex + 1) * parseFloat(weekWidthCssVar || '60');
+            headers.push({
+                monthYear: currentMonthYear,
+                startIndex,
+                endIndex,
+                width,
+                startDate: timelineWeeks[startIndex].startDate,
+                endDate: timelineWeeks[endIndex].endDate
+            });
+        }
+
+        return headers;
+    }, [timelineWeeks, weekWidthCssVar]);
 
     // Calculate today's position in the timeline aligned with ISO weeks
     const todayPosition = useMemo(() => {
@@ -2855,7 +2931,7 @@ const Installation: React.FC = () => {
                                         <div style={{
                                             flex: 1,
                                             display: 'flex',
-                                            overflowX: 'hidden',
+                                            overflowX: 'auto',
                                             overflowY: 'hidden'
                                         }}>
                                             {/* Left Panel - Projects (Fixed) */}
@@ -2875,11 +2951,11 @@ const Installation: React.FC = () => {
                                                     borderBottom: '1px solid #f0f0f0',
                                                     display: 'flex',
                                                     alignItems: 'center',
-                                                    height: '40px'
+                                                    height: '70px'
                                                 }}>
                                                     <div style={{ width: 60, textAlign: 'center', fontWeight: 600, fontSize: '12px', color: '#262626' }}>ID</div>
-                                                    <div style={{ flex: 1, textAlign: 'center' }}>
-                                                        <Text strong style={{ fontSize: '14px' }}>Projects</Text>
+                                                    <div style={{ flex: 1, textAlign: 'left', paddingLeft: '16px' }}>
+                                                        <Text strong style={{ fontSize: '14px' }}>Station Name</Text>
                                                     </div>
                                                 </div>
 
@@ -2924,6 +3000,41 @@ const Installation: React.FC = () => {
                                                 overflowX: 'hidden',
                                                 overflowY: 'hidden'
                                             }}>
+                                                {/* Month/Year Header */}
+                                                <div
+                                                    style={{
+                                                        display: 'flex',
+                                                        borderBottom: '1px solid #f0f0f0',
+                                                        backgroundColor: '#fafafa',
+                                                        height: '30px',
+                                                        boxSizing: 'border-box',
+                                                        width: `calc(${timelineWidthCss} + 60px)`,
+                                                        overflow: 'hidden',
+                                                        ['--weekWidth' as any]: weekWidthCssVar
+                                                    } as React.CSSProperties}
+                                                >
+                                                    {/* Leading ID header spacer to align with left ID column */}
+                                                    <div style={{ width: 60 }} />
+                                                    {monthYearHeaders.map((header, index) => (
+                                                        <div
+                                                            key={index}
+                                                            style={{
+                                                                width: `${header.width}px`,
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                borderRight: index === monthYearHeaders.length - 1 ? 'none' : '1px solid #f0f0f0',
+                                                                backgroundColor: '#fafafa',
+                                                                fontSize: '11px',
+                                                                fontWeight: '600',
+                                                                color: '#666',
+                                                                whiteSpace: 'nowrap'
+                                                            }}
+                                                        >
+                                                            {header.monthYear}
+                                                        </div>
+                                                    ))}
+                                                </div>
                                                 {/* Timeline Header */}
                                                 <div
                                                     style={{
@@ -2960,7 +3071,7 @@ const Installation: React.FC = () => {
                                                         position: 'relative',
                                                         width: `calc(${timelineWidthCss} + 60px)`,
                                                         ['--weekWidth' as any]: weekWidthCssVar,
-                                                        overflowX: 'auto',
+                                                        overflowX: 'hidden',
                                                         overflowY: 'hidden'
                                                     } as React.CSSProperties}
                                                 >
