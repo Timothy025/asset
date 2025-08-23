@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Progress } from 'antd'
+import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown } from 'antd'
 import {
   UserOutlined,
   ClockCircleOutlined,
@@ -16,30 +16,13 @@ import {
   EllipsisOutlined
 } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCheck, faTimes, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
+import { faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
+import ChecklistModal from '../ChecklistModal/ChecklistModal'
+import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail'
 
 const { Text } = Typography
 const { TabPane } = Tabs
 const { TextArea } = Input
-
-interface Task {
-  id: string
-  title: string
-  description?: string
-  stage: string
-  completed: boolean
-  dueDate: string
-  assignee?: string
-  priority: 'low' | 'medium' | 'high' | 'urgent'
-  tags?: string[]
-  estimatedHours?: number
-  actualHours?: number
-  workgroup?: string
-  createdAt: string
-  updatedAt: string
-  rebaselinedStartDate?: string
-  rebaselinedEndDate?: string
-}
 
 interface Activity {
   id: string
@@ -85,6 +68,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const [commentText, setCommentText] = useState('')
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
   const [editingCommentText, setEditingCommentText] = useState('')
+  const [checklistModalVisible, setChecklistModalVisible] = useState(false)
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
   // Mock data for different activity types using our project context
   const mockActivities: Activity[] = [
@@ -1037,7 +1022,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-1',
       title: 'Site 31-40 Installation',
       description: 'Installation of charging stations at sites 31-40. All equipment has been installed and tested. Ready for final approval before moving to operational stage.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-14',
       assignee: 'Contractor Team B',
@@ -1049,7 +1034,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-2',
       title: 'Electrical Safety Inspection',
       description: 'Final electrical safety inspection for all installed equipment. All safety protocols have been followed and documented. Inspection report attached.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-20',
       assignee: 'Safety Inspector',
@@ -1061,7 +1046,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-3',
       title: 'Network Configuration',
       description: 'Configure network settings for all charging stations. Network connectivity tests completed successfully. Configuration files and test results attached.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-15',
       assignee: 'IT Team',
@@ -1073,7 +1058,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-4',
       title: 'Environmental Compliance Review',
       description: 'Environmental impact assessment completed. All compliance requirements have been met. Documentation and test results ready for review.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-18',
       assignee: 'Environmental Specialist',
@@ -1085,7 +1070,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-5',
       title: 'Customer Training Materials',
       description: 'Training materials and documentation prepared for customer onboarding. All videos, manuals, and guides are complete and ready for approval.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-22',
       assignee: 'Training Coordinator',
@@ -1097,7 +1082,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-6',
       title: 'Quality Assurance Testing',
       description: 'QA testing completed for all charging stations. All quality standards have been met. Test reports and certification documents attached.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-16',
       assignee: 'QA Engineer',
@@ -1109,7 +1094,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-7',
       title: 'Site Security Assessment',
       description: 'Security assessment completed for all installation sites. Security protocols and access controls have been implemented and tested.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-19',
       assignee: 'Security Specialist',
@@ -1121,7 +1106,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-8',
       title: 'Maintenance Schedule Planning',
       description: 'Preventive maintenance schedule has been developed for all charging stations. Maintenance procedures and schedules are ready for review.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-25',
       assignee: 'Maintenance Coordinator',
@@ -1134,6 +1119,57 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const underReviewTasks = tasks.filter(task => task.stage === 'in-installation').length > 0 
     ? tasks.filter(task => task.stage === 'in-installation') 
     : mockUnderReviewTasks
+
+  // Mock checklist data for approval tasks
+  const getMockChecklist = (taskId: string) => ({
+    id: `checklist-${taskId}`,
+    taskId: taskId,
+    items: [
+      {
+        id: 'item-1',
+        type: 'string' as const,
+        label: 'Site Assessment Completed',
+        value: '',
+        required: true,
+        assignee: 'Site Engineer',
+        placeholder: 'Enter assessment details'
+      },
+      {
+        id: 'item-2',
+        type: 'select' as const,
+        label: 'Safety Equipment Status',
+        value: '',
+        required: true,
+        assignee: 'Safety Inspector',
+        options: ['All Present', 'Partially Available', 'Missing Items', 'Under Maintenance']
+      },
+      {
+        id: 'item-3',
+        type: 'date' as const,
+        label: 'Completion Date',
+        value: '',
+        required: true,
+        assignee: 'Project Manager'
+      },
+      {
+        id: 'item-4',
+        type: 'image' as const,
+        label: 'Site Photos',
+        value: '',
+        required: false,
+        assignee: 'Documentation Team'
+      },
+      {
+        id: 'item-5',
+        type: 'textarea' as const,
+        label: 'Additional Notes',
+        value: '',
+        required: false,
+        assignee: 'Team Lead',
+        placeholder: 'Enter any additional observations or comments'
+      }
+    ]
+  })
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getActivityIcon = (type: Activity['type']) => {
@@ -1289,6 +1325,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     console.log('Deleting comment:', activityId)
   }
 
+  const handleCardClick = (task: Task) => {
+    setSelectedTask(task)
+    setChecklistModalVisible(true)
+  }
+
+  const handleChecklistSave = (checklist: any) => {
+    console.log('Checklist saved:', checklist)
+    // Here you would typically save the checklist to your backend
+  }
+
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
     const task = underReviewTasks.find(t => t.id === taskId)
     
@@ -1348,13 +1394,26 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     return (
       <div
         key={task.id}
+        onClick={() => handleCardClick(task)}
         style={{
           backgroundColor: '#F6F6F6',
           borderRadius: 6,
           padding: 8,
           marginBottom: 6,
           border: '1px solid #e1e5e9',
-          position: 'relative'
+          position: 'relative',
+          cursor: 'pointer',
+          transition: 'all 0.2s ease'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#f0f0f0'
+          e.currentTarget.style.transform = 'translateY(-1px)'
+          e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)'
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#F6F6F6'
+          e.currentTarget.style.transform = 'translateY(0)'
+          e.currentTarget.style.boxShadow = 'none'
         }}
       >
         {/* Checklist Heading */}
@@ -1391,10 +1450,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             type="primary"
             size="small"
             icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '12px', color: 'white' }} />}
-            onClick={() => handleApproval(task.id, 'approve')}
+            onClick={(e) => {
+              e.stopPropagation()
+              handleApproval(task.id, 'approve')
+            }}
             style={{
-              backgroundColor: '#10B981',
-              borderColor: '#10B981',
+              backgroundColor: '#52c41a',
+              borderColor: '#52c41a',
               fontSize: '11px',
               fontWeight: 600,
               height: '28px',
@@ -1409,12 +1471,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               color: 'white'
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#059669'
+              e.currentTarget.style.backgroundColor = '#389e0d'
               e.currentTarget.style.transform = 'translateY(-1px)'
               e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)'
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#10B981'
+              e.currentTarget.style.backgroundColor = '#52c41a'
               e.currentTarget.style.transform = 'translateY(0)'
               e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
             }}
@@ -1424,7 +1486,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           <Button
             size="small"
             icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '12px' }} />}
-            onClick={() => handleApproval(task.id, 'reject')}
+            onClick={(e) => {
+              e.stopPropagation()
+              handleApproval(task.id, 'reject')
+            }}
             style={{
               backgroundColor: '#FEF2F2',
               borderColor: '#F87171',
@@ -1818,6 +1883,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   }
 
   return (
+    <>
     <Modal
       title={
         <div style={{
@@ -2047,6 +2113,25 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         {renderTabContent(activeTab)}
       </div>
     </Modal>
+
+    {/* Checklist Modal */}
+    {selectedTask && (
+      <ChecklistModal
+        visible={checklistModalVisible}
+        onClose={() => {
+          setChecklistModalVisible(false)
+          setSelectedTask(null)
+        }}
+        task={selectedTask}
+        checklist={getMockChecklist(selectedTask.id)}
+        onSave={handleChecklistSave}
+        onTaskUpdate={onTaskUpdate}
+        isCompletedState={true}
+        onApprove={(taskId) => handleApproval(taskId, 'approve')}
+        onReject={(taskId) => handleApproval(taskId, 'reject')}
+      />
+    )}
+  </>
   )
 }
 

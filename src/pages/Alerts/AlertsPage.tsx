@@ -18,7 +18,7 @@ function AlertsPage() {
   const [chartFilter, setChartFilter] = useState<'active' | 'promoted' | null>(null)
 
   const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
-  const [chargerTypeFilter, setChargerTypeFilter] = useState<'AC' | 'DC' | 'All'>('All')
+  const [chargerTypeFilter, setChargerTypeFilter] = useState<'AC' | 'DC' | null>('AC')
   const [tableFilters, setTableFilters] = useState<{
     charger?: string | string[]
     chargerDetails?: string | string[]
@@ -128,8 +128,8 @@ function AlertsPage() {
 
   // Filter risk matrix data based on charger type
   const filteredRiskMatrixData = riskMatrixData.map(cell => {
-    if (chargerTypeFilter === 'All') {
-      return cell
+    if (chargerTypeFilter === null) {
+      return cell // Show all chargers when no filter is selected
     }
     
     const filteredChargers = cell.chargers.filter(charger => charger.chargerType === chargerTypeFilter)
@@ -144,6 +144,15 @@ function AlertsPage() {
     return filteredRiskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
   }
 
+  // Handle charger type filter toggle
+  function handleChargerTypeFilterClick(type: 'AC' | 'DC') {
+    if (chargerTypeFilter === type) {
+      setChargerTypeFilter(null) // Deselect if already selected
+    } else {
+      setChargerTypeFilter(type) // Select if not selected
+    }
+  }
+
   function handleMatrixCellClick(energyLevel: string, criticality: string) {
     const cellData = getMatrixCellData(energyLevel, criticality)
     if (cellData && cellData.chargerCount > 0) {
@@ -156,13 +165,11 @@ function AlertsPage() {
           filter.energyLevel === energyLevel && filter.criticality === criticality
         )
         if (exists) {
-          // Remove if already selected
-          return prev.filter(filter => 
-            !(filter.energyLevel === energyLevel && filter.criticality === criticality)
-          )
+          // Remove if already selected (deselect)
+          return []
         } else {
-          // Add if not selected
-          return [...prev, newFilter]
+          // Replace with single selection (only one cell can be selected)
+          return [newFilter]
         }
       })
     }
@@ -1760,10 +1767,10 @@ function AlertsPage() {
             Risk Matrix Filter
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            {(['All', 'AC', 'DC'] as const).map(type => (
+            {(['AC', 'DC'] as const).map(type => (
               <button
                 key={type}
-                onClick={() => setChargerTypeFilter(type)}
+                onClick={() => handleChargerTypeFilterClick(type)}
                 style={{
                   padding: '4px 8px',
                   border: chargerTypeFilter === type ? '1px solid #1890ff' : '1px solid #d9d9d9',
@@ -3364,15 +3371,14 @@ function AlertsPage() {
       <div className="page-header">
         <Breadcrumb 
           items={[
-            {
-              title: <Button
-                type="text"
-                icon={<ArrowLeftOutlined />}
-                onClick={() => navigate(-1)}
-                style={{ padding: 0, height: 'auto' }}
+            { 
+              title: <Button 
+                type="text" 
+                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                onClick={() => navigate('/')}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             },
-            { title: <HomeOutlined /> },
             { title: 'Alerts' }
           ]}
           style={{ color: '#666666' }}
