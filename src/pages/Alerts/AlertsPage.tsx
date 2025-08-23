@@ -18,6 +18,7 @@ function AlertsPage() {
   const [chartFilter, setChartFilter] = useState<'active' | 'promoted' | null>(null)
 
   const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
+  const [chargerTypeFilter, setChargerTypeFilter] = useState<'AC' | 'DC' | 'All'>('All')
   const [tableFilters, setTableFilters] = useState<{
     charger?: string | string[]
     chargerDetails?: string | string[]
@@ -48,9 +49,9 @@ function AlertsPage() {
       criticality: 'H',
       chargerCount: 15,
       chargers: [
-        { stationName: 'Ornate Restaurant Station', cpid: 'CPID001', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 7 },
-        { stationName: 'The Gateway Station', cpid: 'CPID002', make: 'Evgo', model: 'Fast Charger Pro', activeAlerts: 5 },
-        { stationName: 'E Square Mall Station', cpid: 'CPID003', make: 'ABB', model: 'Terra 184', activeAlerts: 6 }
+        { stationName: 'Ornate Restaurant Station', cpid: 'CPID001', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 7, chargerType: 'DC' },
+        { stationName: 'The Gateway Station', cpid: 'CPID002', make: 'Evgo', model: 'Fast Charger Pro', activeAlerts: 5, chargerType: 'DC' },
+        { stationName: 'E Square Mall Station', cpid: 'CPID003', make: 'ABB', model: 'Terra 184', activeAlerts: 6, chargerType: 'DC' }
       ]
     },
     {
@@ -58,9 +59,9 @@ function AlertsPage() {
       criticality: 'M',
       chargerCount: 14,
       chargers: [
-        { stationName: 'M.M Cooks Restaurant', cpid: 'CPID004', make: 'Chargepoint', model: 'Express 250', activeAlerts: 3 },
-        { stationName: 'Metro Station', cpid: 'CPID123', make: 'ABB', model: 'Terra 54', activeAlerts: 2 },
-        { stationName: 'Central Park Station', cpid: 'CPID024', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 1 }
+        { stationName: 'M.M Cooks Restaurant', cpid: 'CPID004', make: 'Chargepoint', model: 'Express 250', activeAlerts: 3, chargerType: 'DC' },
+        { stationName: 'Metro Station', cpid: 'CPID123', make: 'ABB', model: 'Terra 54', activeAlerts: 2, chargerType: 'AC' },
+        { stationName: 'Central Park Station', cpid: 'CPID024', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 1, chargerType: 'DC' }
       ]
     },
     {
@@ -68,8 +69,8 @@ function AlertsPage() {
       criticality: 'L',
       chargerCount: 9,
       chargers: [
-        { stationName: 'City Mall', cpid: 'CPID456', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1 },
-        { stationName: 'Hospital Station', cpid: 'CPID101', make: 'Siemens', model: 'VersiCharge', activeAlerts: 1 }
+        { stationName: 'City Mall', cpid: 'CPID456', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1, chargerType: 'DC' },
+        { stationName: 'Hospital Station', cpid: 'CPID101', make: 'Siemens', model: 'VersiCharge', activeAlerts: 1, chargerType: 'AC' }
       ]
     },
     {
@@ -77,8 +78,8 @@ function AlertsPage() {
       criticality: 'H',
       chargerCount: 22,
       chargers: [
-        { stationName: 'Airport Station', cpid: 'CPID005', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 3 },
-        { stationName: 'Hotel Station', cpid: 'CPID006', make: 'Evgo', model: 'Fast Charger Pro', activeAlerts: 2 }
+        { stationName: 'Airport Station', cpid: 'CPID005', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 3, chargerType: 'DC' },
+        { stationName: 'Hotel Station', cpid: 'CPID006', make: 'Evgo', model: 'Fast Charger Pro', activeAlerts: 2, chargerType: 'DC' }
       ]
     },
     {
@@ -86,9 +87,9 @@ function AlertsPage() {
       criticality: 'M',
       chargerCount: 20,
       chargers: [
-        { stationName: 'Shopping Center', cpid: 'CPID007', make: 'ABB', model: 'Terra 184', activeAlerts: 3 },
-        { stationName: 'University Station', cpid: 'CPID008', make: 'Delta', model: 'DC Wallbox', activeAlerts: 2 },
-        { stationName: 'University Campus', cpid: 'CPID789', make: 'Chargepoint', model: 'Express 250', activeAlerts: 1 }
+        { stationName: 'Shopping Center', cpid: 'CPID007', make: 'ABB', model: 'Terra 184', activeAlerts: 3, chargerType: 'DC' },
+        { stationName: 'University Station', cpid: 'CPID008', make: 'Delta', model: 'DC Wallbox', activeAlerts: 2, chargerType: 'DC' },
+        { stationName: 'University Campus', cpid: 'CPID789', make: 'Chargepoint', model: 'Express 250', activeAlerts: 1, chargerType: 'DC' }
       ]
     },
     {
@@ -96,7 +97,7 @@ function AlertsPage() {
       criticality: 'L',
       chargerCount: 14,
       chargers: [
-        { stationName: 'Park Station', cpid: 'CPID009', make: 'Tritium', model: 'Veefil-PK', activeAlerts: 1 }
+        { stationName: 'Park Station', cpid: 'CPID009', make: 'Tritium', model: 'Veefil-PK', activeAlerts: 1, chargerType: 'AC' }
       ]
     },
     {
@@ -104,7 +105,7 @@ function AlertsPage() {
       criticality: 'H',
       chargerCount: 6,
       chargers: [
-        { stationName: 'Downtown Station', cpid: 'CPID010', make: 'ABB', model: 'Terra 54', activeAlerts: 2 }
+        { stationName: 'Downtown Station', cpid: 'CPID010', make: 'ABB', model: 'Terra 54', activeAlerts: 2, chargerType: 'AC' }
       ]
     },
     {
@@ -112,7 +113,7 @@ function AlertsPage() {
       criticality: 'M',
       chargerCount: 9,
       chargers: [
-        { stationName: 'Mall Station', cpid: 'CPID011', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1 }
+        { stationName: 'Mall Station', cpid: 'CPID011', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1, chargerType: 'DC' }
       ]
     },
     {
@@ -120,13 +121,27 @@ function AlertsPage() {
       criticality: 'L',
       chargerCount: 4,
       chargers: [
-        { stationName: 'Library Station', cpid: 'CPID012', make: 'Chargepoint', model: 'Express 250', activeAlerts: 0 }
+        { stationName: 'Library Station', cpid: 'CPID012', make: 'Chargepoint', model: 'Express 250', activeAlerts: 0, chargerType: 'DC' }
       ]
     }
   ]
 
+  // Filter risk matrix data based on charger type
+  const filteredRiskMatrixData = riskMatrixData.map(cell => {
+    if (chargerTypeFilter === 'All') {
+      return cell
+    }
+    
+    const filteredChargers = cell.chargers.filter(charger => charger.chargerType === chargerTypeFilter)
+    return {
+      ...cell,
+      chargerCount: filteredChargers.length,
+      chargers: filteredChargers
+    }
+  })
+
   function getMatrixCellData(energyLevel: string, criticality: string) {
-    return riskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
+    return filteredRiskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
   }
 
   function handleMatrixCellClick(energyLevel: string, criticality: string) {
@@ -1735,8 +1750,50 @@ function AlertsPage() {
   function renderRiskMatrixContent() {
     return (
       <div style={{ padding: '16px', minWidth: '320px' }}>
-        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: '#333' }}>
-          Risk Matrix Filter
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center', 
+          marginBottom: 12 
+        }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#333' }}>
+            Risk Matrix Filter
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            {(['All', 'AC', 'DC'] as const).map(type => (
+              <button
+                key={type}
+                onClick={() => setChargerTypeFilter(type)}
+                style={{
+                  padding: '4px 8px',
+                  border: chargerTypeFilter === type ? '1px solid #1890ff' : '1px solid #d9d9d9',
+                  backgroundColor: chargerTypeFilter === type ? '#e6f7ff' : '#ffffff',
+                  color: chargerTypeFilter === type ? '#1890ff' : '#666',
+                  borderRadius: '4px',
+                  fontSize: '11px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
+                  minWidth: '32px',
+                  textAlign: 'center'
+                }}
+                onMouseEnter={(e) => {
+                  if (chargerTypeFilter !== type) {
+                    e.currentTarget.style.borderColor = '#40a9ff'
+                    e.currentTarget.style.color = '#40a9ff'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (chargerTypeFilter !== type) {
+                    e.currentTarget.style.borderColor = '#d9d9d9'
+                    e.currentTarget.style.color = '#666'
+                  }
+                }}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {/* Y-axis label with proper rotation */}

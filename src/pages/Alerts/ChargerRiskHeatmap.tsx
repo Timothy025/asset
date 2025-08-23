@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Card, Tooltip, Modal, Table, Button, Space } from 'antd'
+import { Card, Tooltip, Modal, Table, Button, Space, Select } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { primaryButtonStyle } from '../../styles/theme'
 
@@ -9,6 +9,7 @@ interface ChargerData {
   make: string
   model: string
   activeAlerts: number
+  chargerType: 'AC' | 'DC'
 }
 
 interface HeatmapCell {
@@ -37,8 +38,8 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'Low',
     chargerCount: 22,
     chargers: [
-      { stationName: 'Downtown Station', cpid: 'CPID001', make: 'ABB', model: 'Terra 54', activeAlerts: 2 },
-      { stationName: 'Mall Station', cpid: 'CPID002', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1 },
+      { stationName: 'Downtown Station', cpid: 'CPID001', make: 'ABB', model: 'Terra 54', activeAlerts: 2, chargerType: 'AC' },
+      { stationName: 'Mall Station', cpid: 'CPID002', make: 'Delta', model: 'DC Wallbox', activeAlerts: 1, chargerType: 'DC' },
     ]
   },
   {
@@ -46,8 +47,8 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'Low',
     chargerCount: 38,
     chargers: [
-      { stationName: 'Airport Station', cpid: 'CPID003', make: 'Siemens', model: 'VersiCharge', activeAlerts: 3 },
-      { stationName: 'Hotel Station', cpid: 'CPID004', make: 'Chargepoint', model: 'Express 250', activeAlerts: 2 },
+      { stationName: 'Airport Station', cpid: 'CPID003', make: 'Siemens', model: 'VersiCharge', activeAlerts: 3, chargerType: 'AC' },
+      { stationName: 'Hotel Station', cpid: 'CPID004', make: 'Chargepoint', model: 'Express 250', activeAlerts: 2, chargerType: 'DC' },
     ]
   },
   {
@@ -55,8 +56,8 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'Low',
     chargerCount: 45,
     chargers: [
-      { stationName: 'Restaurant Station', cpid: 'CPID005', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 5 },
-      { stationName: 'Office Station', cpid: 'CPID006', make: 'Evgo', model: 'Fast Charger Pro', activeAlerts: 4 },
+      { stationName: 'Restaurant Station', cpid: 'CPID005', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 5, chargerType: 'DC' },
+      { stationName: 'Office Station', cpid: 'CPID006', make: 'Evgo', model: 'Fast Charger Pro', activeAlerts: 4, chargerType: 'DC' },
     ]
   },
   {
@@ -64,7 +65,7 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'Medium',
     chargerCount: 15,
     chargers: [
-      { stationName: 'Park Station', cpid: 'CPID007', make: 'Tritium', model: 'Veefil-PK', activeAlerts: 1 },
+      { stationName: 'Park Station', cpid: 'CPID007', make: 'Tritium', model: 'Veefil-PK', activeAlerts: 1, chargerType: 'AC' },
     ]
   },
   {
@@ -72,8 +73,8 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'Medium',
     chargerCount: 25,
     chargers: [
-      { stationName: 'Shopping Center', cpid: 'CPID008', make: 'ABB', model: 'Terra 184', activeAlerts: 3 },
-      { stationName: 'University Station', cpid: 'CPID009', make: 'Delta', model: 'DC Wallbox', activeAlerts: 2 },
+      { stationName: 'Shopping Center', cpid: 'CPID008', make: 'ABB', model: 'Terra 184', activeAlerts: 3, chargerType: 'DC' },
+      { stationName: 'University Station', cpid: 'CPID009', make: 'Delta', model: 'DC Wallbox', activeAlerts: 2, chargerType: 'DC' },
     ]
   },
   {
@@ -81,8 +82,8 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'Medium',
     chargerCount: 32,
     chargers: [
-      { stationName: 'Hospital Station', cpid: 'CPID010', make: 'Siemens', model: 'VersiCharge', activeAlerts: 6 },
-      { stationName: 'Library Station', cpid: 'CPID011', make: 'Chargepoint', model: 'Express 250', activeAlerts: 4 },
+      { stationName: 'Hospital Station', cpid: 'CPID010', make: 'Siemens', model: 'VersiCharge', activeAlerts: 6, chargerType: 'AC' },
+      { stationName: 'Library Station', cpid: 'CPID011', make: 'Chargepoint', model: 'Express 250', activeAlerts: 4, chargerType: 'DC' },
     ]
   },
   {
@@ -90,7 +91,7 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'High',
     chargerCount: 8,
     chargers: [
-      { stationName: 'Highway Station', cpid: 'CPID012', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 1 },
+      { stationName: 'Highway Station', cpid: 'CPID012', make: 'Tesla', model: 'Supercharger V3', activeAlerts: 1, chargerType: 'DC' },
     ]
   },
   {
@@ -98,8 +99,8 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'High',
     chargerCount: 12,
     chargers: [
-      { stationName: 'Metro Station', cpid: 'CPID013', make: 'Evgo', model: 'Fast Charger Pro', activeAlerts: 3 },
-      { stationName: 'City Center', cpid: 'CPID014', make: 'ABB', model: 'Terra 54', activeAlerts: 2 },
+      { stationName: 'Metro Station', cpid: 'CPID013', make: 'Evgo', model: 'Fast Charger Pro', activeAlerts: 3, chargerType: 'DC' },
+      { stationName: 'City Center', cpid: 'CPID014', make: 'ABB', model: 'Terra 54', activeAlerts: 2, chargerType: 'AC' },
     ]
   },
   {
@@ -107,8 +108,8 @@ const mockHeatmapData: HeatmapCell[] = [
     businessImpact: 'High',
     chargerCount: 18,
     chargers: [
-      { stationName: 'Main Square', cpid: 'CPID015', make: 'Siemens', model: 'VersiCharge', activeAlerts: 7 },
-      { stationName: 'Business District', cpid: 'CPID016', make: 'Chargepoint', model: 'Express 250', activeAlerts: 5 },
+      { stationName: 'Main Square', cpid: 'CPID015', make: 'Siemens', model: 'VersiCharge', activeAlerts: 7, chargerType: 'AC' },
+      { stationName: 'Business District', cpid: 'CPID016', make: 'Chargepoint', model: 'Express 250', activeAlerts: 5, chargerType: 'DC' },
     ]
   },
 ]
@@ -138,6 +139,7 @@ function ChargerRiskHeatmap({ onNavigateToAlerts, onClearFilters }: HeatmapProps
   const [modalVisible, setModalVisible] = useState(false)
   const [selectedCell, setSelectedCell] = useState<HeatmapCell | null>(null)
   const [highlightedCell, setHighlightedCell] = useState<HeatmapCell | null>(null)
+
 
   function handleCellClick(cell: HeatmapCell) {
     if (cell.chargerCount > 0) {
@@ -208,6 +210,24 @@ function ChargerRiskHeatmap({ onNavigateToAlerts, onClearFilters }: HeatmapProps
       title: 'CPID',
       dataIndex: 'cpid',
       key: 'cpid',
+    },
+    {
+      title: 'Type',
+      dataIndex: 'chargerType',
+      key: 'chargerType',
+      render: (chargerType: 'AC' | 'DC') => (
+        <span style={{
+          padding: '2px 8px',
+          borderRadius: '4px',
+          fontSize: '11px',
+          fontWeight: 600,
+          backgroundColor: chargerType === 'DC' ? '#e6f7ff' : '#f6ffed',
+          color: chargerType === 'DC' ? '#1890ff' : '#52c41a',
+          border: `1px solid ${chargerType === 'DC' ? '#91d5ff' : '#b7eb8f'}`
+        }}>
+          {chargerType}
+        </span>
+      ),
     },
     {
       title: 'Make & Model',
