@@ -31,7 +31,7 @@ import {
   CloseOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
+import { faPaperPlane, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import dayjs from 'dayjs';
@@ -51,6 +51,9 @@ interface ChecklistModalProps {
   reducedMargins?: boolean;
   hideSaveButton?: boolean;
   readOnly?: boolean;
+  isCompletedState?: boolean;
+  onApprove?: (taskId: string) => void;
+  onReject?: (taskId: string) => void;
 }
 
 const ChecklistModal: React.FC<ChecklistModalProps> = ({
@@ -62,7 +65,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   onTaskUpdate,
   reducedMargins = false,
   hideSaveButton = false,
-  readOnly = false
+  readOnly = false,
+  isCompletedState = false,
+  onApprove,
+  onReject
 }) => {
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
   React.useEffect(() => {
@@ -323,6 +329,42 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     addItemForm.resetFields();
   };
 
+  // Create completed checklist items when in completed state
+  const getCompletedChecklist = () => {
+    if (!checklist || !isCompletedState) return checklist;
+    
+    return {
+      ...checklist,
+      items: checklist.items.map(item => ({
+        ...item,
+        value: item.value || getCompletedValue(item)
+      }))
+    };
+  };
+
+  const getCompletedValue = (item: ChecklistItem) => {
+    switch (item.type) {
+      case 'string':
+        return 'Completed successfully';
+      case 'select':
+        return item.options?.[0] || 'All Present';
+      case 'date':
+        return new Date().toISOString();
+      case 'image':
+        return 'site-photo-completed.jpg';
+      case 'video':
+        return 'installation-video.mp4';
+      case 'document':
+        return 'compliance-report.pdf';
+      case 'textarea':
+        return 'All requirements have been met and verified according to project specifications.';
+      case 'number':
+        return '100';
+      default:
+        return 'Completed';
+    }
+  };
+
   const renderChecklistItem = (item: ChecklistItem) => {
     const { type, label, value, required, options, placeholder, description } = item;
     const isCompleted = Boolean(value && value !== '');
@@ -344,12 +386,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         <Checkbox
           checked={isCompleted}
           onChange={(e) => {
-            if (!readOnly) {
+            if (!readOnly && !isCompletedState) {
               const newValue = e.target.checked ? (value || 'Completed') : '';
               form.setFieldsValue({ [item.id]: newValue });
             }
           }}
-          disabled={readOnly}
+          disabled={readOnly || isCompletedState}
           style={{ 
             marginRight: '8px', 
             marginTop: '1px',
@@ -381,7 +423,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </Text>
           )}
           
-          {!isCompleted && (
+          {!isCompleted && !isCompletedState && (
             <div style={{ marginTop: '4px' }}>
               {type === 'string' && (
                 <Input 
@@ -500,7 +542,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       <Modal
         title={
           <div>
-            <Title level={5} style={{ margin: 0 }}>Checklist: {task.title}</Title>
+            <Title level={5} style={{ margin: 0 }}>
+              {isCompletedState ? 'Completed Checklist: ' : 'Checklist: '}{task.title}
+            </Title>
           </div>
         }
         open={visible}
@@ -509,7 +553,86 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         className="worklist-modal"
         style={{ top: 0 }}
         bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
-        footer={[
+        footer={isCompletedState ? [
+          <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
+            Cancel
+          </Button>,
+          <Button 
+            key="reject" 
+            size="large"
+            icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '14px' }} />}
+            onClick={() => {
+              if (task && onReject) {
+                onReject(task.id);
+                onClose();
+              }
+            }}
+            style={{
+              backgroundColor: '#FEF2F2',
+              borderColor: '#F87171',
+              color: '#DC2626',
+              fontSize: '14px',
+              fontWeight: 600,
+              height: '36px',
+              padding: '0 20px',
+              borderRadius: '6px',
+              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+              border: '1px solid #F87171',
+              margin: '2px 4px',
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#FEE2E2';
+              e.currentTarget.style.transform = 'translateY(-1px)';
+              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#FEF2F2';
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+            }}
+          >
+            Reject
+          </Button>,
+          <Button 
+            key="approve" 
+            type="primary"
+            size="large"
+            icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '14px', color: 'white' }} />}
+            onClick={() => {
+              if (task && onApprove) {
+                onApprove(task.id);
+                onClose();
+              }
+            }}
+            style={{
+              backgroundColor: '#52c41a',
+              borderColor: '#52c41a',
+              color: 'white',
+              fontSize: '14px',
+              fontWeight: 600,
+              height: '36px',
+              padding: '0 20px',
+              borderRadius: '6px',
+              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+              border: 'none',
+              margin: '2px 4px',
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#389e0d';
+              e.currentTarget.style.transform = 'translateY(-1px)';
+              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#52c41a';
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+            }}
+          >
+            Approve
+          </Button>
+        ] : [
           <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
             Cancel
           </Button>,
@@ -739,34 +862,36 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             {/* Checklist Section */}
             <div style={{ flexShrink: 0 }}>
               <div style={{ height: 'auto' }}>
-                {checklist.items.map(item => renderChecklistItem(item))}
+                {(getCompletedChecklist()?.items || []).map(item => renderChecklistItem(item))}
               </div>
               
               {/* Add Checklist Item Button */}
-              <div style={{ marginTop: '12px' }}>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<PlusOutlined />}
-                  onClick={handleAddNewItem}
-                  style={{
-                    color: '#666666',
-                    fontSize: '12px',
-                    height: '32px',
-                    padding: '0 12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    border: '1px dashed #666666',
-                    borderRadius: '6px',
-                    backgroundColor: 'transparent',
-                    width: '100%',
-                    justifyContent: 'center'
-                  }}
-                >
-                  Add Checklist Item
-                </Button>
-              </div>
+              {!isCompletedState && (
+                <div style={{ marginTop: '12px' }}>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<PlusOutlined />}
+                    onClick={handleAddNewItem}
+                    style={{
+                      color: '#666666',
+                      fontSize: '12px',
+                      height: '32px',
+                      padding: '0 12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      border: '1px dashed #666666',
+                      borderRadius: '6px',
+                      backgroundColor: 'transparent',
+                      width: '100%',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    Add Checklist Item
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
 

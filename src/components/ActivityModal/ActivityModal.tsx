@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown, Progress } from 'antd'
+import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown } from 'antd'
 import {
   UserOutlined,
   ClockCircleOutlined,
@@ -15,29 +15,14 @@ import {
   CloseCircleTwoTone,
   EllipsisOutlined
 } from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
+import ChecklistModal from '../ChecklistModal/ChecklistModal'
+import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail'
 
 const { Text } = Typography
 const { TabPane } = Tabs
 const { TextArea } = Input
-
-interface Task {
-  id: string
-  title: string
-  description?: string
-  stage: string
-  completed: boolean
-  dueDate: string
-  assignee?: string
-  priority: 'low' | 'medium' | 'high' | 'urgent'
-  tags?: string[]
-  estimatedHours?: number
-  actualHours?: number
-  workgroup?: string
-  createdAt: string
-  updatedAt: string
-  rebaselinedStartDate?: string
-  rebaselinedEndDate?: string
-}
 
 interface Activity {
   id: string
@@ -79,10 +64,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   onTaskUpdate,
   onTaskMove
 }) => {
-  const [activeTab, setActiveTab] = useState('all')
+  const [activeTab, setActiveTab] = useState('approvals')
   const [commentText, setCommentText] = useState('')
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
   const [editingCommentText, setEditingCommentText] = useState('')
+  const [checklistModalVisible, setChecklistModalVisible] = useState(false)
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
   // Mock data for different activity types using our project context
   const mockActivities: Activity[] = [
@@ -486,6 +473,346 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       ]
     },
     {
+      id: '16',
+      type: 'approval',
+      title: 'Environmental Compliance Approved',
+      description: 'Environmental impact assessment approved after thorough review. All compliance requirements have been met and documentation is complete. Project can proceed to next phase.',
+      user: 'Environmental Specialist',
+      timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Environmental Compliance Review',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att60',
+          name: 'environmental_approval.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att61',
+          name: 'compliance_certificate.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_3.webp'
+        },
+        {
+          id: 'att62',
+          name: 'assessment_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '17',
+      type: 'approval',
+      title: 'Quality Assurance Rejected',
+      description: 'QA testing rejected due to incomplete test coverage. Several critical test cases were not executed. Additional testing required before approval can be granted.',
+      user: 'QA Manager',
+      timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Quality Assurance Testing',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att63',
+          name: 'qa_rejection_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att64',
+          name: 'missing_test_cases.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att65',
+          name: 'test_coverage_analysis.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '18',
+      type: 'approval',
+      title: 'Security Assessment Approved',
+      description: 'Security assessment approved after comprehensive review. All security protocols have been implemented correctly and access controls are functioning properly.',
+      user: 'Security Specialist',
+      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Site Security Assessment',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att66',
+          name: 'security_approval.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att67',
+          name: 'security_certificate.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_4.webp'
+        },
+        {
+          id: 'att68',
+          name: 'access_control_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '19',
+      type: 'approval',
+      title: 'Training Materials Rejected',
+      description: 'Customer training materials rejected due to outdated information and missing critical procedures. Content needs to be updated with latest system features and safety protocols.',
+      user: 'Training Manager',
+      timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Customer Training Materials',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att69',
+          name: 'training_rejection.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att70',
+          name: 'outdated_content_list.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att71',
+          name: 'required_updates.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '20',
+      type: 'approval',
+      title: 'Maintenance Schedule Approved',
+      description: 'Preventive maintenance schedule approved after technical review. All maintenance procedures are well-defined and schedules are realistic. Ready for implementation.',
+      user: 'Maintenance Coordinator',
+      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Maintenance Schedule Planning',
+      stage: 'In Installation',
+      attachments: [
+        {
+          id: 'att72',
+          name: 'maintenance_approval.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att73',
+          name: 'maintenance_schedule.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att74',
+          name: 'procedures_manual.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '21',
+      type: 'approval',
+      title: 'Baseline Change Approval Required',
+      description: 'Project timeline baseline change request submitted. Additional 2 weeks required due to supply chain delays. Impact analysis and revised schedule attached.',
+      user: 'Project Manager',
+      timestamp: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'baseline',
+      taskName: 'Project Timeline',
+      stage: 'Executive Project',
+      attachments: [
+        {
+          id: 'att75',
+          name: 'baseline_change_request.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att76',
+          name: 'impact_analysis.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att77',
+          name: 'revised_schedule.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '22',
+      type: 'approval',
+      title: 'Budget Overrun Approval Required',
+      description: 'Budget overrun request submitted for additional equipment costs. Detailed cost breakdown and justification provided. Requires executive approval.',
+      user: 'Finance Manager',
+      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Budget Management',
+      stage: 'Executive Project',
+      attachments: [
+        {
+          id: 'att78',
+          name: 'budget_overrun_request.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att79',
+          name: 'cost_breakdown.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att80',
+          name: 'justification_document.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '23',
+      type: 'approval',
+      title: 'Safety Protocol Approval Required',
+      description: 'New safety protocols developed for high-voltage equipment handling. Safety training materials and procedures ready for review and approval.',
+      user: 'Safety Manager',
+      timestamp: new Date(Date.now() - 9 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Safety Protocol Development',
+      stage: 'Installation Planning',
+      attachments: [
+        {
+          id: 'att81',
+          name: 'safety_protocols.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att82',
+          name: 'training_materials.zip',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att83',
+          name: 'safety_checklist.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '24',
+      type: 'approval',
+      title: 'Vendor Contract Approved',
+      description: 'Vendor contract for electrical components approved after legal review. All terms and conditions are acceptable and within budget constraints.',
+      user: 'Legal Team',
+      timestamp: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Vendor Contract Review',
+      stage: 'Installation Planning',
+      attachments: [
+        {
+          id: 'att84',
+          name: 'vendor_contract.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att85',
+          name: 'legal_review.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att86',
+          name: 'contract_summary.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
+      id: '25',
+      type: 'approval',
+      title: 'Technical Specification Rejected',
+      description: 'Technical specifications rejected due to non-compliance with industry standards. Several key requirements are missing and need to be addressed.',
+      user: 'Technical Lead',
+      timestamp: new Date(Date.now() - 11 * 60 * 60 * 1000).toISOString(),
+      approvalType: 'work',
+      taskName: 'Technical Specifications',
+      stage: 'Installation Planning',
+      attachments: [
+        {
+          id: 'att87',
+          name: 'technical_rejection.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att88',
+          name: 'compliance_issues.xlsx',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att89',
+          name: 'required_changes.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        }
+      ]
+    },
+    {
       id: '11',
       type: 'comment',
       title: 'Comment Added',
@@ -695,7 +1022,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-1',
       title: 'Site 31-40 Installation',
       description: 'Installation of charging stations at sites 31-40. All equipment has been installed and tested. Ready for final approval before moving to operational stage.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-14',
       assignee: 'Contractor Team B',
@@ -707,7 +1034,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-2',
       title: 'Electrical Safety Inspection',
       description: 'Final electrical safety inspection for all installed equipment. All safety protocols have been followed and documented. Inspection report attached.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-20',
       assignee: 'Safety Inspector',
@@ -719,17 +1046,130 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       id: 'task-3',
       title: 'Network Configuration',
       description: 'Configure network settings for all charging stations. Network connectivity tests completed successfully. Configuration files and test results attached.',
-      stage: 'in-installation',
+      stage: 'in-installation' as ProjectStage,
       completed: false,
       dueDate: '2024-12-15',
       assignee: 'IT Team',
       priority: 'medium',
       createdAt: '2024-12-02',
       updatedAt: '2024-12-03'
+    },
+    {
+      id: 'task-4',
+      title: 'Environmental Compliance Review',
+      description: 'Environmental impact assessment completed. All compliance requirements have been met. Documentation and test results ready for review.',
+      stage: 'in-installation' as ProjectStage,
+      completed: false,
+      dueDate: '2024-12-18',
+      assignee: 'Environmental Specialist',
+      priority: 'high',
+      createdAt: '2024-12-03',
+      updatedAt: '2024-12-04'
+    },
+    {
+      id: 'task-5',
+      title: 'Customer Training Materials',
+      description: 'Training materials and documentation prepared for customer onboarding. All videos, manuals, and guides are complete and ready for approval.',
+      stage: 'in-installation' as ProjectStage,
+      completed: false,
+      dueDate: '2024-12-22',
+      assignee: 'Training Coordinator',
+      priority: 'medium',
+      createdAt: '2024-12-04',
+      updatedAt: '2024-12-05'
+    },
+    {
+      id: 'task-6',
+      title: 'Quality Assurance Testing',
+      description: 'QA testing completed for all charging stations. All quality standards have been met. Test reports and certification documents attached.',
+      stage: 'in-installation' as ProjectStage,
+      completed: false,
+      dueDate: '2024-12-16',
+      assignee: 'QA Engineer',
+      priority: 'high',
+      createdAt: '2024-12-05',
+      updatedAt: '2024-12-06'
+    },
+    {
+      id: 'task-7',
+      title: 'Site Security Assessment',
+      description: 'Security assessment completed for all installation sites. Security protocols and access controls have been implemented and tested.',
+      stage: 'in-installation' as ProjectStage,
+      completed: false,
+      dueDate: '2024-12-19',
+      assignee: 'Security Specialist',
+      priority: 'urgent',
+      createdAt: '2024-12-06',
+      updatedAt: '2024-12-07'
+    },
+    {
+      id: 'task-8',
+      title: 'Maintenance Schedule Planning',
+      description: 'Preventive maintenance schedule has been developed for all charging stations. Maintenance procedures and schedules are ready for review.',
+      stage: 'in-installation' as ProjectStage,
+      completed: false,
+      dueDate: '2024-12-25',
+      assignee: 'Maintenance Coordinator',
+      priority: 'low',
+      createdAt: '2024-12-07',
+      updatedAt: '2024-12-08'
     }
   ]
 
-  const underReviewTasks = tasks.filter(task => task.stage === 'in-installation') || mockUnderReviewTasks
+  const underReviewTasks = tasks.filter(task => task.stage === 'in-installation').length > 0 
+    ? tasks.filter(task => task.stage === 'in-installation') 
+    : mockUnderReviewTasks
+
+  // Mock checklist data for approval tasks
+  const getMockChecklist = (taskId: string) => ({
+    id: `checklist-${taskId}`,
+    taskId: taskId,
+    items: [
+      {
+        id: 'item-1',
+        type: 'string' as const,
+        label: 'Site Assessment Completed',
+        value: '',
+        required: true,
+        assignee: 'Site Engineer',
+        placeholder: 'Enter assessment details'
+      },
+      {
+        id: 'item-2',
+        type: 'select' as const,
+        label: 'Safety Equipment Status',
+        value: '',
+        required: true,
+        assignee: 'Safety Inspector',
+        options: ['All Present', 'Partially Available', 'Missing Items', 'Under Maintenance']
+      },
+      {
+        id: 'item-3',
+        type: 'date' as const,
+        label: 'Completion Date',
+        value: '',
+        required: true,
+        assignee: 'Project Manager'
+      },
+      {
+        id: 'item-4',
+        type: 'image' as const,
+        label: 'Site Photos',
+        value: '',
+        required: false,
+        assignee: 'Documentation Team'
+      },
+      {
+        id: 'item-5',
+        type: 'textarea' as const,
+        label: 'Additional Notes',
+        value: '',
+        required: false,
+        assignee: 'Team Lead',
+        placeholder: 'Enter any additional observations or comments'
+      }
+    ]
+  })
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getActivityIcon = (type: Activity['type']) => {
@@ -885,23 +1325,68 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     console.log('Deleting comment:', activityId)
   }
 
+  const handleCardClick = (task: Task) => {
+    setSelectedTask(task)
+    setChecklistModalVisible(true)
+  }
+
+  const handleChecklistSave = (checklist: any) => {
+    console.log('Checklist saved:', checklist)
+    // Here you would typically save the checklist to your backend
+  }
+
   const handleApproval = (taskId: string, action: 'approve' | 'reject') => {
+    const task = underReviewTasks.find(t => t.id === taskId)
+    
     if (action === 'approve') {
-      console.log('Approving task:', taskId)
+      console.log('Approving task:', taskId, task?.title)
+      
+      // Mock approval feedback
+      const approvalMessages = [
+        'Task approved successfully! Moving to operational stage.',
+        'Approval granted. All requirements have been met.',
+        'Work approved. Proceeding to next phase.',
+        'Approval confirmed. Quality standards satisfied.',
+        'Task approved. Ready for production deployment.'
+      ]
+      
+      const randomMessage = approvalMessages[Math.floor(Math.random() * approvalMessages.length)]
+      console.log('Approval message:', randomMessage)
+      
       if (onTaskUpdate) {
         onTaskUpdate(taskId, { completed: true })
       }
       if (onTaskMove) {
         onTaskMove(taskId, 'operational')
       }
+      
+      // Show success notification (you can implement this with your notification system)
+      // message.success(randomMessage)
+      
     } else {
-      console.log('Rejecting task:', taskId)
+      console.log('Rejecting task:', taskId, task?.title)
+      
+      // Mock rejection feedback
+      const rejectionMessages = [
+        'Task rejected. Additional work required before approval.',
+        'Rejection: Please address the identified issues.',
+        'Work rejected. Quality standards not met.',
+        'Approval denied. Further review needed.',
+        'Task rejected. Please revise and resubmit.'
+      ]
+      
+      const randomMessage = rejectionMessages[Math.floor(Math.random() * rejectionMessages.length)]
+      console.log('Rejection message:', randomMessage)
+      
       if (onTaskUpdate) {
         onTaskUpdate(taskId, { completed: false })
       }
       if (onTaskMove) {
         onTaskMove(taskId, 'installation-planning')
       }
+      
+      // Show error notification (you can implement this with your notification system)
+      // message.error(randomMessage)
     }
   }
 
@@ -909,74 +1394,54 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     return (
       <div
         key={task.id}
+        onClick={() => handleCardClick(task)}
         style={{
           backgroundColor: '#F6F6F6',
-          borderRadius: 8,
-          padding: 12,
-          marginBottom: 8,
-          border: '1px solid #e1e5e9'
+          borderRadius: 6,
+          padding: 8,
+          marginBottom: 6,
+          border: '1px solid #e1e5e9',
+          position: 'relative',
+          cursor: 'pointer',
+          transition: 'all 0.2s ease'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#f0f0f0'
+          e.currentTarget.style.transform = 'translateY(-1px)'
+          e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)'
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#F6F6F6'
+          e.currentTarget.style.transform = 'translateY(0)'
+          e.currentTarget.style.boxShadow = 'none'
         }}
       >
-        {/* Top Row: Title and Status */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+        {/* Checklist Heading */}
+        <div style={{ marginBottom: 4, paddingRight: 120 }}>
           <Text strong style={{
-            fontSize: 12,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            display: 'block',
-            width: '100%',
-            color: '#172b4d'
+            fontSize: 13,
+            color: '#172b4d',
+            fontWeight: 600
           }}>
             {task.title}
           </Text>
         </div>
 
-        {/* Middle Row: Assignee and Dates */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-          <Text type="secondary" style={{ fontSize: 10, color: '#6b778c' }}>
-            {task.assignee || 'Unassigned'}
-          </Text>
-          <Text type="secondary" style={{ fontSize: 10, color: '#6b778c' }}>
-            {task.dueDate ? (() => {
-              const startDate = new Date(task.dueDate)
-              const endDate = new Date(startDate)
-              endDate.setDate(startDate.getDate() + 14)
-              return formatDateRange(task.dueDate, endDate.toISOString().split('T')[0])
-            })() : 'Unscheduled'}
+        {/* Stage and Moved by Information - Same line */}
+        <div style={{ marginBottom: 0 }}>
+          <Text type="secondary" style={{ fontSize: 11, color: '#6b778c' }}>
+            Stage: <Text strong style={{ color: '#172b4d' }}>{task.stage}</Text>
+            {' • '}
+            Moved by: <Text strong style={{ color: '#172b4d' }}>{task.assignee || 'Unknown'}</Text>
           </Text>
         </div>
 
-        {/* Bottom Row: Progress */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 8 }}>
-          <Text style={{ fontSize: 10, color: '#1990FF', flexShrink: 0 }}>2/5</Text>
-          <Progress
-            percent={(2 / 5) * 100}
-            showInfo={false}
-            strokeColor="#1990FF"
-            trailColor="#DEDEDE"
-            strokeWidth={6}
-            style={{ flex: 1, minWidth: 0 }}
-          />
-        </div>
-
-        {/* Status Tag */}
-        <div style={{ marginBottom: 8 }}>
-          <Tag
-            style={{
-              fontSize: 10,
-              backgroundColor: '#FAF1CE',
-              color: '#866B00',
-              border: 'none',
-              fontWeight: 500
-            }}
-          >
-            UNDER REVIEW
-          </Tag>
-        </div>
-
-        {/* Approval Actions */}
+        {/* Approval Actions - Positioned in right center */}
         <div style={{
+          position: 'absolute',
+          top: '50%',
+          right: 8,
+          transform: 'translateY(-50%)',
           display: 'flex',
           alignItems: 'center',
           gap: '8px'
@@ -984,29 +1449,72 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           <Button
             type="primary"
             size="small"
-            icon={<CheckCircleTwoTone twoToneColor="#48B72F" />}
-            onClick={() => handleApproval(task.id, 'approve')}
+            icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '12px', color: 'white' }} />}
+            onClick={(e) => {
+              e.stopPropagation()
+              handleApproval(task.id, 'approve')
+            }}
             style={{
-              backgroundColor: '#48B72F',
-              borderColor: '#48B72F',
-              fontSize: 10,
-              height: '24px',
-              padding: '0 8px'
+              backgroundColor: '#52c41a',
+              borderColor: '#52c41a',
+              fontSize: '11px',
+              fontWeight: 600,
+              height: '28px',
+              padding: '0 12px',
+              borderRadius: '6px',
+              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              transition: 'all 0.2s ease',
+              border: 'none',
+              color: 'white'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#389e0d'
+              e.currentTarget.style.transform = 'translateY(-1px)'
+              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#52c41a'
+              e.currentTarget.style.transform = 'translateY(0)'
+              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
             }}
           >
-            Approve
+            Accept
           </Button>
           <Button
             size="small"
-            icon={<CloseCircleTwoTone twoToneColor="#EB2139" />}
-            onClick={() => handleApproval(task.id, 'reject')}
+            icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '12px' }} />}
+            onClick={(e) => {
+              e.stopPropagation()
+              handleApproval(task.id, 'reject')
+            }}
             style={{
-              backgroundColor: 'transparent',
-              borderColor: '#EB2139',
-              color: '#EB2139',
-              fontSize: 10,
-              height: '24px',
-              padding: '0 8px'
+              backgroundColor: '#FEF2F2',
+              borderColor: '#F87171',
+              color: '#DC2626',
+              fontSize: '11px',
+              fontWeight: 600,
+              height: '28px',
+              padding: '0 12px',
+              borderRadius: '6px',
+              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              transition: 'all 0.2s ease',
+              border: '1px solid #F87171'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#FEE2E2'
+              e.currentTarget.style.transform = 'translateY(-1px)'
+              e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#FEF2F2'
+              e.currentTarget.style.transform = 'translateY(0)'
+              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)'
             }}
           >
             Reject
@@ -1375,6 +1883,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   }
 
   return (
+    <>
     <Modal
       title={
         <div style={{
@@ -1604,6 +2113,25 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         {renderTabContent(activeTab)}
       </div>
     </Modal>
+
+    {/* Checklist Modal */}
+    {selectedTask && (
+      <ChecklistModal
+        visible={checklistModalVisible}
+        onClose={() => {
+          setChecklistModalVisible(false)
+          setSelectedTask(null)
+        }}
+        task={selectedTask}
+        checklist={getMockChecklist(selectedTask.id)}
+        onSave={handleChecklistSave}
+        onTaskUpdate={onTaskUpdate}
+        isCompletedState={true}
+        onApprove={(taskId) => handleApproval(taskId, 'approve')}
+        onReject={(taskId) => handleApproval(taskId, 'reject')}
+      />
+    )}
+  </>
   )
 }
 
