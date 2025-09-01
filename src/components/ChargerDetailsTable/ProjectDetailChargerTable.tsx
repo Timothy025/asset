@@ -92,6 +92,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   ];
 
   const cpidOptions = [
+    { value: 'add-charger', label: '+ Add Charger', disabled: true },
     { value: 'NED-30012', label: 'NED-30012' },
     { value: 'Ned-AC', label: 'Ned-AC' }
   ];
@@ -133,7 +134,13 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           return (
             <Select
               value={editingData.cpid || text}
-              onChange={(value) => setEditingData({ ...editingData, cpid: value })}
+              onChange={(value) => {
+                if (value === 'add-charger') {
+                  handleAddCharger();
+                } else {
+                  setEditingData({ ...editingData, cpid: value });
+                }
+              }}
               style={{ width: '100%', fontSize: '12px' }}
               size="small"
               placeholder="Select CPID"

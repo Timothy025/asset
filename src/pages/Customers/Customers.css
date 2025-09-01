@@ -1,0 +1,252 @@
+.customers-page {
+    padding: 0;
+}
+
+.page-header {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+
+.page-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #262626;
+}
+
+.page-content {
+    margin-top: 16px;
+}
+
+.page-header .ant-btn {
+    color: white;
+}
+
+.page-header .ant-btn:hover {
+    color: white;
+}
+
+.page-header .ant-btn-primary {
+    color: white;
+}
+
+.page-header .ant-btn-primary:hover,
+.page-header .ant-btn-primary:focus {
+    color: white !important;
+}
+
+.page-breadcrumb {
+    padding: 0;
+}
+
+.page-breadcrumb .ant-breadcrumb {
+    font-size: 14px;
+}
+
+.page-breadcrumb .ant-breadcrumb-link {
+    color: rgba(0, 0, 0, 0.45);
+}
+
+/* Stats Card Styles */
+.stats-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stats-card .ant-card-body {
+    padding: 8px !important;
+}
+
+.stats-card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    gap: 16px;
+}
+
+.chart-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Stats Card Content Styles */
+.total-chargers {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.total-chargers .number {
+    font-size: 24px;
+    font-weight: 600;
+    color: #262626;
+    line-height: 1;
+}
+
+.total-chargers .label {
+    font-size: 12px;
+    color: #8c8c8c;
+    line-height: 1;
+}
+
+.charger-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.charger-stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.charger-types {
+    display: flex;
+    gap: 8px;
+}
+
+.type-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 6px;
+    min-width: 60px;
+}
+
+.type-card.ac {
+    background-color: #f6ffed;
+    border: 1px solid #b7eb8f;
+}
+
+.type-card.dc {
+    background-color: #fff7e6;
+    border: 1px solid #ffd591;
+}
+
+.type-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #8c8c8c;
+    margin-bottom: 4px;
+}
+
+.type-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.type-number {
+    font-size: 16px;
+    font-weight: 600;
+    color: #262626;
+    line-height: 1;
+}
+
+.type-percentage {
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+/* Table Styles */
+.customers-page .ant-table {
+    border-radius: 8px;
+}
+
+.customers-page .ant-table-thead > tr > th {
+    background-color: #fafafa;
+    font-weight: 600;
+    color: #262626;
+    font-size: 13px !important;
+}
+
+.customers-page .ant-table-tbody > tr > td {
+    font-size: 13px !important;
+}
+
+.customers-page .ant-tag {
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.customers-page .ant-btn-text {
+    border-radius: 4px;
+}
+
+.customers-page .ant-btn-text:hover {
+    background-color: #f5f5f5;
+}
+
+.customers-page .ant-input-search {
+    border-radius: 6px;
+}
+
+.customers-page .ant-select {
+    border-radius: 6px;
+}
+
+.customers-page .ant-pagination {
+    margin-top: 16px;
+}
+
+/* Table action buttons */
+.customers-page .ant-table-tbody .ant-btn-text {
+    padding: 4px 8px;
+    height: 28px;
+    min-width: 28px;
+}
+
+/* Search and filter section */
+.customers-page .ant-card .ant-row {
+    margin-bottom: 0;
+}
+
+/* Customer type and status tags */
+.customers-page .ant-tag[data-status="active"] {
+    background-color: #f6ffed;
+    border-color: #b7eb8f;
+    color: #52c41a;
+}
+
+.customers-page .ant-tag[data-status="inactive"] {
+    background-color: #fff2f0;
+    border-color: #ffccc7;
+    color: #ff4d4f;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .customers-page {
+        padding: 16px;
+    }
+    
+    .customers-page .ant-table {
+        font-size: 12px;
+    }
+    
+    .customers-page .ant-card {
+        margin-bottom: 16px;
+    }
+}

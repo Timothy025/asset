@@ -11,6 +11,7 @@ import {
 } from 'antd';
 import { PlusOutlined, CloseOutlined, DeleteOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { colors } from '../../styles/theme';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -38,6 +39,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   defaultProgram
 }) => {
   const [form] = Form.useForm();
+  const [customerForm] = Form.useForm();
   const [chargers, setChargers] = useState<ChargerData[]>([
     {
       id: '1',
@@ -47,6 +49,13 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       make: '',
       model: ''
     }
+  ]);
+  const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
+  const [customerOptions, setCustomerOptions] = useState([
+    'TechCorp Solutions',
+    'PowerGrid Distributors', 
+    'Mike Chen',
+    'Lisa Rodriguez'
   ]);
 
   const handleAddCharger = () => {
@@ -109,9 +118,54 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     onClose();
   };
 
+  const handleAddCustomer = async () => {
+    try {
+      const values = await customerForm.validateFields();
+      const newCustomerName = values.customerName;
+      
+      // Add new customer to the options
+      setCustomerOptions(prev => [...prev, newCustomerName]);
+      
+      // Set the newly created customer as selected in the main form
+      form.setFieldsValue({ customer: newCustomerName });
+      
+      // Close the customer modal and reset the form
+      setIsAddCustomerModalOpen(false);
+      customerForm.resetFields();
+      
+      message.success(`Customer "${newCustomerName}" added successfully!`);
+    } catch (error) {
+      message.error('Please fill in all required fields');
+    }
+  };
+
+  const stationOptions = [
+    { name: 'Downtown Station', address: '123 Main St, Downtown, Springfield' },
+    { name: 'Mall Station', address: '45 Market Ave, Central Mall, Springfield' },
+    { name: 'Airport Station', address: '1 Terminal Rd, Intl Airport, Springfield' },
+    { name: 'University Station', address: '500 Campus Dr, University District, Springfield' },
+    { name: 'Business Park Station', address: '890 Corporate Blvd, Business District, Springfield' },
+    { name: 'Transit Hub Station', address: '200 Transit Way, Central Hub, Springfield' },
+    { name: 'Residential Complex Station', address: '15 Oak Street, Suburban Hills, Springfield' },
+    { name: 'Logistics Center Station', address: '500 Warehouse Rd, Industrial Zone, Springfield' },
+    { name: 'Community Center Station', address: '75 Community Dr, Eastside, Springfield' },
+    { name: 'Shopping Center Station', address: '300 Retail Plaza, West End, Springfield' },
+    { name: 'City Center Station', address: '100 Main Plaza, City Center, Springfield' },
+    { name: 'Neighborhood Station', address: '25 Pine Avenue, Northside, Springfield' },
+    { name: 'Distribution Center Station', address: '750 Logistics Dr, South Industrial, Springfield' },
+    { name: 'Local Station', address: '42 Maple Street, Westside, Springfield' },
+    { name: 'Government Complex Station', address: '400 Government Ave, Civic Center, Springfield' },
+  ];
+
+  const stationDirectory = stationOptions.reduce<Record<string, string>>((acc, s) => {
+    acc[s.name] = s.address;
+    return acc;
+  }, {});
+
   // Do not prefill any dropdowns
 
   return (
+    <>
     <Modal
       title={
         <div style={{
@@ -207,6 +261,36 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   <Option value="Metro Expansion">Metro Expansion</Option>
                   <Option value="Bus Stand Upgrades">Bus Stand Upgrades</Option>
                   <Option value="Industrial Upgrades">Industrial Upgrades</Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                label="Assign Customer"
+                name="customer"
+                style={{ marginBottom: '8px' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Select customer"
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                  onChange={(value) => {
+                    if (value === 'add-customer') {
+                      setIsAddCustomerModalOpen(true);
+                      // Reset the form field so it doesn't stay selected
+                      form.setFieldsValue({ customer: undefined });
+                    }
+                  }}
+                >
+                  <Option value="add-customer">
+                    + Add Customer
+                  </Option>
+                  {customerOptions.map(customer => (
+                    <Option key={customer} value={customer}>{customer}</Option>
+                  ))}
                 </Select>
               </Form.Item>
 
@@ -443,6 +527,81 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         </div>
       </Form>
     </Modal>
+
+    {/* Add Customer Modal */}
+    <Modal
+      title="Add New Customer"
+      open={isAddCustomerModalOpen}
+      onOk={handleAddCustomer}
+      onCancel={() => setIsAddCustomerModalOpen(false)}
+      okText="Add"
+      okButtonProps={{ 
+        type: 'primary', 
+        style: { 
+          color: '#fff', 
+          backgroundColor: colors.primary.main, 
+          borderColor: colors.primary.main 
+        } 
+      }}
+    >
+      <Form form={customerForm} layout="vertical">
+        <Form.Item 
+          name="customerName" 
+          label="Customer Name" 
+          rules={[{ required: true, message: 'Please enter customer name' }]}
+        >
+          <Input placeholder="Enter customer name" />
+        </Form.Item>
+                          <Form.Item name="ownedBy" label="Owned By">
+          <Select placeholder="Select ownership">
+            <Option value="Company">Company</Option>
+            <Option value="Customer">Customer</Option>
+          </Select>
+        </Form.Item>
+        <Form.Item name="operateBy" label="Operate By">
+          <Select placeholder="Select operation">
+            <Option value="Company">Company</Option>
+            <Option value="Customer">Customer</Option>
+          </Select>
+        </Form.Item>
+        <Form.Item name="warrantyAmc" label="Warranty/AMC">
+          <Select placeholder="Select warranty period">
+            <Option value="1 Year">1 Year</Option>
+            <Option value="2 Years">2 Years</Option>
+            <Option value="3 Years">3 Years</Option>
+            <Option value="4 Years">4 Years</Option>
+            <Option value="5 Years">5 Years</Option>
+          </Select>
+        </Form.Item>
+        <Form.Item name="maintainedBy" label="Maintained By">
+          <Input placeholder="Enter maintenance team" />
+        </Form.Item>
+
+        
+        <Form.Item 
+          name="contactPerson" 
+          label="Contact Person" 
+          rules={[{ required: true, message: 'Please enter contact person' }]}
+        >
+          <Input placeholder="Enter contact person" />
+        </Form.Item>
+        <Form.Item 
+          name="mailId" 
+          label="Mail ID" 
+          rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}
+        >
+          <Input placeholder="Enter email" />
+        </Form.Item>
+        <Form.Item 
+          name="phoneNumber" 
+          label="Phone Number" 
+          rules={[{ required: true, message: 'Please enter phone number' }]}
+        >
+          <Input placeholder="Enter phone number" />
+        </Form.Item>
+      </Form>
+    </Modal>
+    </>
   );
 };
 

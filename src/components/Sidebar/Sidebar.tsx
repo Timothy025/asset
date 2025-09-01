@@ -13,6 +13,7 @@ import {
     faXmark,
     faSignOutAlt,
     faClockRotateLeft,
+    faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -58,13 +59,19 @@ const Sidebar: React.FC = () => {
             icon: <FontAwesomeIcon icon={faChargingStation} />,
             label: 'Charge Points',
         },
+                    {
+                key: '7',
+                icon: <FontAwesomeIcon icon={faUsers} />,
+                label: 'Customers',
+                path: '/customers',
+            },
         {
-            key: '7',
+            key: '8',
             icon: <FontAwesomeIcon icon={faBox} />,
             label: 'Inventory',
         },
         {
-            key: '8',
+            key: '9',
             icon: <FontAwesomeIcon icon={faDatabase} />,
             label: 'Master Data',
         },
@@ -94,7 +101,8 @@ const Sidebar: React.FC = () => {
                     selectedKeys={[
                         location.pathname === '/alerts' ? '2' :
                             location.pathname === '/installation' ? '1' :
-                                location.pathname === '/charging-sessions' ? '3' : ''
+                                location.pathname === '/charging-sessions' ? '3' :
+                                    location.pathname === '/customers' ? '7' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"
