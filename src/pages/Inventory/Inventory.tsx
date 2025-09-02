@@ -151,7 +151,7 @@ const Inventory: React.FC = () => {
       type: 'AC',
       power: '22 kW',
       connectors: 2,
-      ownership: 'Client Owned',
+      ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
       status: 'Maintenance Required',
       warehouseLocation: 'Secondary Storage'
@@ -407,13 +407,8 @@ const Inventory: React.FC = () => {
       title: 'Ownership',
       key: 'ownership',
       width: 140,
-      sorter: (a, b) => a.ownership.localeCompare(b.ownership),
-      filters: [{ text: 'Company Owned', value: 'Company Owned' }, { text: 'Client Owned', value: 'Client Owned' }],
-      onFilter: (value, record) => record.ownership === value,
-      render: (_, record) => (
-        <Tag color={record.ownership === 'Company Owned' ? 'blue' : 'purple'}>
-          {record.ownership === 'Company Owned' ? 'Company' : 'Client'}
-        </Tag>
+      render: () => (
+        <Tag color="blue">Company</Tag>
       ),
     },
     {
