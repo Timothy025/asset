@@ -254,21 +254,14 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Warranty | Status',
+      title: 'Warranty',
       key: 'warrantyExpiration',
       width: 150,
       sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
       filters: [{ text: '2025-12-31', value: '2025-12-31' }, { text: '2026-06-30', value: '2026-06-30' }],
       onFilter: (value, record) => record.warrantyExpiration === value,
       render: (_, record) => (
-        <div>
-          <div className="warranty-date">{record.warrantyExpiration}</div>
-          <div className="warranty-status">
-            <Tag color={record.warrantyExpiration === 'Yet to be commissioned' ? 'orange' : 'green'}>
-              {record.warrantyExpiration === 'Yet to be commissioned' ? 'Pending' : 'Active'}
-            </Tag>
-          </div>
-        </div>
+        <div className="warranty-date">{record.warrantyExpiration}</div>
       ),
     },
     {
