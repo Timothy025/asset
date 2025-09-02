@@ -650,7 +650,6 @@ const Inventory: React.FC = () => {
           activeKey={activeTab}
           onChange={setActiveTab}
           items={tabItems}
-          style={{ marginLeft: 8, marginRight: 8 }}
         />
       </div>
     </div>

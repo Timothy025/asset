@@ -72,38 +72,6 @@
     background: transparent;
 }
 
-.tab-content {
-    padding: 0;
-}
-
-.tab-header {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    margin-bottom: 16px;
-    padding: 0;
-}
-
-.actions-section {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-}
-
-/* Primary Button Styles */
-.actions-section .ant-btn-primary {
-    color: white !important;
-}
-
-.actions-section .ant-btn-primary:hover,
-.actions-section .ant-btn-primary:focus {
-    color: white !important;
-}
-
-.actions-section .ant-btn-primary:active {
-    color: white !important;
-}
-
 /* Table Styles */
 .ant-table {
     background: transparent;
@@ -115,6 +83,10 @@
     font-weight: 600;
     color: #262626;
     font-size: 13px !important;
+    padding: 2px 8px !important;
+    height: 40px !important;
+    line-height: 24px !important;
+    border-bottom: 1px solid #f0f0f0 !important;
 }
 
 .ant-table-tbody > tr > td {
@@ -123,11 +95,29 @@
     height: 36px !important;
     line-height: 24px !important;
     font-weight: 400 !important;
+    border-bottom: 1px solid #f0f0f0 !important;
 }
 
 .ant-table-tbody > tr {
     height: 36px !important;
 }
+
+/* Remove gap between header and data rows */
+.ant-table-thead > tr:last-child > th {
+    border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.ant-table-tbody > tr:first-child > td {
+    border-top: none !important;
+}
+
+/* Ensure no extra spacing in table container */
+.ant-table {
+    border-spacing: 0 !important;
+    border-collapse: collapse !important;
+}
+
+
 
 .ant-tag {
     border-radius: 4px;
