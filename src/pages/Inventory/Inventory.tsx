@@ -24,11 +24,19 @@ interface ChargerData {
 
 interface WarehouseData {
   key: string;
-  location: string;
-  capacity: number;
-  available: number;
-  status: 'Active' | 'Maintenance' | 'Inactive';
-  lastUpdated: string;
+  serialNumber: string;
+  invoiceNumber: string;
+  cpId: string;
+  station: string;
+  make: string;
+  model: string;
+  type: 'AC' | 'DC';
+  power: string;
+  connectors: number;
+  ownership: 'Company Owned' | 'Client Owned';
+  warrantyExpiration: string;
+  status: 'Operational' | 'Faulted' | 'Maintenance Required' | 'Offline';
+  warehouseLocation: string;
 }
 
 interface ClientChargerData {
@@ -102,27 +110,51 @@ const Inventory: React.FC = () => {
   const warehouseData: WarehouseData[] = [
     {
       key: '1',
-      location: 'Main Warehouse',
-      capacity: 1000,
-      available: 800,
-      status: 'Active',
-      lastUpdated: '2024-01-15'
+      serialNumber: 'BB78421C6D4411',
+      invoiceNumber: 'BB/25-26/075',
+      cpId: 'CP004',
+      station: 'Warehouse A',
+      make: 'BrightBlu',
+      model: 'Jolt 22',
+      type: 'AC',
+      power: '22 kW',
+      connectors: 2,
+      ownership: 'Company Owned',
+      warrantyExpiration: '2025-12-31',
+      status: 'Operational',
+      warehouseLocation: 'Main Warehouse'
     },
     {
       key: '2',
-      location: 'Regional Hub',
-      capacity: 500,
-      available: 400,
-      status: 'Active',
-      lastUpdated: '2024-01-15'
+      serialNumber: 'BB78421C6D4412',
+      invoiceNumber: 'BB/25-26/076',
+      cpId: 'CP005',
+      station: 'Warehouse B',
+      make: 'ABB',
+      model: 'Terra 44',
+      type: 'DC',
+      power: '44 kW',
+      connectors: 1,
+      ownership: 'Company Owned',
+      warrantyExpiration: '2026-06-30',
+      status: 'Operational',
+      warehouseLocation: 'Regional Hub'
     },
     {
       key: '3',
-      location: 'Secondary Storage',
-      capacity: 300,
-      available: 250,
-      status: 'Maintenance',
-      lastUpdated: '2024-01-15'
+      serialNumber: 'BB78421C6D4413',
+      invoiceNumber: 'BB/25-26/077',
+      cpId: 'CP006',
+      station: 'Warehouse C',
+      make: 'BrightBlu',
+      model: 'Jolt 22',
+      type: 'AC',
+      power: '22 kW',
+      connectors: 2,
+      ownership: 'Client Owned',
+      warrantyExpiration: '2025-12-31',
+      status: 'Maintenance Required',
+      warehouseLocation: 'Secondary Storage'
     }
   ];
 
@@ -303,77 +335,139 @@ const Inventory: React.FC = () => {
   // Warehouse columns
   const warehouseColumns: ColumnsType<WarehouseData> = [
     {
-      title: 'Location | Address',
-      key: 'location',
-      width: 180,
-      sorter: (a, b) => a.location.localeCompare(b.location),
+      title: 'Serial # | Invoice #',
+      key: 'serialNumber',
+      width: 150,
+      sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
+      filters: [{ text: 'BB78', value: 'BB78' }],
+      onFilter: (value, record) => record.serialNumber.includes(value as string),
+      render: (_, record) => (
+        <div>
+          <div className="serial-number">{record.serialNumber}</div>
+          <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'CPID | Station',
+      key: 'cpId',
+      width: 140,
+      sorter: (a, b) => a.cpId.localeCompare(b.cpId),
+      filters: [{ text: 'CP004', value: 'CP004' }, { text: 'CP005', value: 'CP005' }],
+      onFilter: (value, record) => record.cpId === value,
+      render: (_, record) => (
+        <div>
+          <div className="cp-id">{record.cpId}</div>
+          <div className="station-name">{record.station}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'OEM | Model',
+      key: 'oemModel',
+      width: 150,
+      sorter: (a, b) => a.make.localeCompare(b.make),
+      filters: [{ text: 'BrightBlu', value: 'BrightBlu' }, { text: 'ABB', value: 'ABB' }],
+      onFilter: (value, record) => record.make === value,
+      render: (_, record) => (
+        <div>
+          <div className="oem-name">{record.make}</div>
+          <div className="model-name">{record.model}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Type | Power',
+      key: 'typePower',
+      width: 120,
+      sorter: (a, b) => a.type.localeCompare(b.type),
+      filters: [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
+      onFilter: (value, record) => record.type === value,
+      render: (_, record) => (
+        <div>
+          <div className="charger-type">{record.type}</div>
+          <div className="power-rating">{record.power}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Connectors',
+      key: 'connectors',
+      width: 120,
+      sorter: (a, b) => a.connectors - b.connectors,
+      filters: [{ text: '1', value: 1 }, { text: '2', value: 2 }],
+      onFilter: (value, record) => record.connectors === value,
+      render: (_, record) => (
+        <div>
+          <div className="connector-count">{record.connectors}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Ownership',
+      key: 'ownership',
+      width: 140,
+      sorter: (a, b) => a.ownership.localeCompare(b.ownership),
+      filters: [{ text: 'Company Owned', value: 'Company Owned' }, { text: 'Client Owned', value: 'Client Owned' }],
+      onFilter: (value, record) => record.ownership === value,
+      render: (_, record) => (
+        <Tag color={record.ownership === 'Company Owned' ? 'blue' : 'purple'}>
+          {record.ownership === 'Company Owned' ? 'Company' : 'Client'}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Warranty',
+      key: 'warrantyExpiration',
+      width: 150,
+      sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
+      filters: [{ text: '2025-12-31', value: '2025-12-31' }, { text: '2026-06-30', value: '2026-06-30' }],
+      onFilter: (value, record) => record.warrantyExpiration === value,
+      render: (_, record) => (
+        <div className="warranty-date">{record.warrantyExpiration}</div>
+      ),
+    },
+    {
+      title: 'Warehouse',
+      key: 'warehouseLocation',
+      width: 140,
+      sorter: (a, b) => a.warehouseLocation.localeCompare(b.warehouseLocation),
       filters: [{ text: 'Main Warehouse', value: 'Main Warehouse' }, { text: 'Regional Hub', value: 'Regional Hub' }],
-      onFilter: (value, record) => record.location === value,
+      onFilter: (value, record) => record.warehouseLocation === value,
       render: (_, record) => (
-        <div>
-          <div className="warehouse-location">{record.location}</div>
-          <div className="warehouse-address">123 Industrial Ave, Zone A</div>
-        </div>
+        <Tag color="default">{record.warehouseLocation}</Tag>
       ),
     },
     {
-      title: 'Capacity | Total',
-      key: 'capacity',
-      width: 140,
-      sorter: (a, b) => a.capacity - b.capacity,
-      filters: [{ text: '1000', value: 1000 }, { text: '500', value: 500 }],
-      onFilter: (value, record) => record.capacity === value,
-      render: (_, record) => (
-        <div>
-          <div className="capacity-value">{record.capacity} units</div>
-          <div className="capacity-type">Charging Equipment</div>
-        </div>
-      ),
-    },
-    {
-      title: 'Available | Free',
-      key: 'available',
-      width: 140,
-      sorter: (a, b) => a.available - b.available,
-      filters: [{ text: '800', value: 800 }, { text: '400', value: 400 }],
-      onFilter: (value, record) => record.available === value,
-      render: (_, record) => (
-        <div>
-          <div className="available-value">{record.available} units</div>
-          <div className="available-status">Ready for deployment</div>
-        </div>
-      ),
-    },
-    {
-      title: 'Utilization | Rate',
-      key: 'utilization',
-      width: 140,
-      render: (_, record) => {
-        const percentage = ((record.capacity - record.available) / record.capacity) * 100;
-        return (
-          <div>
-            <div className="utilization-percentage">{percentage.toFixed(1)}%</div>
-            <div className="utilization-status">
-              {percentage > 80 ? 'High' : percentage > 50 ? 'Medium' : 'Low'}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      title: 'Status | Condition',
+      title: 'Status',
       key: 'status',
       width: 140,
       sorter: (a, b) => a.status.localeCompare(b.status),
-      filters: [{ text: 'Active', value: 'Active' }, { text: 'Maintenance', value: 'Maintenance' }],
+      filters: [
+        { text: 'Operational', value: 'Operational' },
+        { text: 'Faulted', value: 'Faulted' },
+        { text: 'Maintenance Required', value: 'Maintenance Required' },
+        { text: 'Offline', value: 'Offline' }
+      ],
       onFilter: (value, record) => record.status === value,
-      render: (_, record) => (
+      render: (_, record) => {
+        const colorMap: Record<string, string> = {
+          'Operational': 'green',
+          'Faulted': 'red',
+          'Maintenance Required': 'orange',
+          'Offline': 'default'
+        };
+        return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
+      },
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: () => (
         <div>
-          <div className="status-main">
-            <Tag color={record.status === 'Active' ? 'green' : 'orange'}>{record.status}</Tag>
-          </div>
-          <div className="status-condition">
-            {record.status === 'Active' ? 'Operational' : 'Under Maintenance'}
+          <div className="action-button">
+            <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
           </div>
         </div>
       ),
