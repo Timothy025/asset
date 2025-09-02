@@ -627,7 +627,14 @@ const Inventory: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <h1>Inventory Management</h1>
           </div>
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <Input
+              placeholder="Search for chargers, warehouses, clients, etc."
+              prefix={<SearchOutlined />}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{ width: 300 }}
+            />
             <Button type="primary" icon={<PlusOutlined />}>
               Add Charger
             </Button>
@@ -639,22 +646,6 @@ const Inventory: React.FC = () => {
       </div>
 
       <div className="page-content">
-        {/* Search Bar */}
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          alignItems: 'center',
-          marginBottom: 16
-        }}>
-          <Input
-            placeholder="Search for chargers, warehouses, clients, etc."
-            prefix={<SearchOutlined />}
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            style={{ width: 400 }}
-          />
-        </div>
-        
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
