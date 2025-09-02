@@ -42,15 +42,17 @@ interface WarehouseData {
 interface ClientChargerData {
   key: string;
   serialNumber: string;
+  invoiceNumber: string;
+  cpId: string;
+  station: string;
   make: string;
   model: string;
   type: 'AC' | 'DC';
   power: string;
   connectors: number;
-  client: string;
-  location: string;
-  status: 'Active' | 'Inactive' | 'Maintenance';
-  lastUpdated: string;
+  ownership: 'Client Owned';
+  warrantyExpiration: string;
+  status: 'Operational' | 'Faulted' | 'Maintenance Required' | 'Offline';
 }
 
 const Inventory: React.FC = () => {
@@ -535,197 +537,227 @@ const Inventory: React.FC = () => {
     {
       key: '1',
       serialNumber: 'BB78421C6D4408',
+      invoiceNumber: 'BB/25-26/072',
+      cpId: 'CP001',
+      station: 'Client Site A',
       make: 'BrightBlu',
       model: 'Jolt 22',
       type: 'AC',
       power: '22 kW',
       connectors: 2,
-      client: 'Company A',
-      location: 'Client Site A',
-      status: 'Active',
-      lastUpdated: '2024-01-15'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2025-12-31',
+      status: 'Operational'
     },
     {
       key: '2',
       serialNumber: 'BB78421C6D4409',
+      invoiceNumber: 'BB/25-26/073',
+      cpId: 'CP002',
+      station: 'Client Site B',
       make: 'ABB',
       model: 'Terra 44',
       type: 'DC',
       power: '44 kW',
       connectors: 1,
-      client: 'Company B',
-      location: 'Client Site B',
-      status: 'Active',
-      lastUpdated: '2024-01-15'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2026-06-30',
+      status: 'Operational'
     },
     {
       key: '3',
       serialNumber: 'BB78421C6D4410',
+      invoiceNumber: 'BB/25-26/074',
+      cpId: 'CP003',
+      station: 'Client Site C',
       make: 'BrightBlu',
       model: 'Jolt 22',
       type: 'AC',
       power: '22 kW',
       connectors: 2,
-      client: 'Company C',
-      location: 'Client Site C',
-      status: 'Maintenance',
-      lastUpdated: '2024-01-15'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2025-12-31',
+      status: 'Maintenance Required'
     },
     {
       key: '4',
       serialNumber: 'BB78421C6D4424',
+      invoiceNumber: 'BB/25-26/078',
+      cpId: 'CP007',
+      station: 'Client Site D',
       make: 'BrightBlu',
       model: 'Jolt 35',
       type: 'AC',
       power: '35 kW',
       connectors: 2,
-      client: 'Company D',
-      location: 'Client Site D',
-      status: 'Active',
-      lastUpdated: '2024-01-20'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2026-12-31',
+      status: 'Operational'
     },
     {
       key: '5',
       serialNumber: 'BB78421C6D4425',
+      invoiceNumber: 'BB/25-26/079',
+      cpId: 'CP008',
+      station: 'Client Site E',
       make: 'ABB',
       model: 'Terra 75',
       type: 'DC',
       power: '75 kW',
       connectors: 2,
-      client: 'Company E',
-      location: 'Client Site E',
-      status: 'Inactive',
-      lastUpdated: '2024-01-18'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2025-08-15',
+      status: 'Offline'
     },
     {
       key: '6',
       serialNumber: 'BB78421C6D4426',
+      invoiceNumber: 'BB/25-26/080',
+      cpId: 'CP009',
+      station: 'Client Site F',
       make: 'BrightBlu',
       model: 'Jolt 28',
       type: 'AC',
       power: '28 kW',
       connectors: 3,
-      client: 'Company F',
-      location: 'Client Site F',
-      status: 'Active',
-      lastUpdated: '2024-01-22'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2026-03-20',
+      status: 'Operational'
     },
     {
       key: '7',
       serialNumber: 'BB78421C6D4427',
+      invoiceNumber: 'BB/25-26/081',
+      cpId: 'CP010',
+      station: 'Client Site G',
       make: 'ABB',
       model: 'Terra 100',
       type: 'DC',
       power: '100 kW',
       connectors: 1,
-      client: 'Company G',
-      location: 'Client Site G',
-      status: 'Maintenance',
-      lastUpdated: '2024-01-19'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2025-11-30',
+      status: 'Maintenance Required'
     },
     {
       key: '8',
       serialNumber: 'BB78421C6D4428',
+      invoiceNumber: 'BB/25-26/082',
+      cpId: 'CP011',
+      station: 'Client Site H',
       make: 'BrightBlu',
       model: 'Jolt 45',
       type: 'AC',
       power: '45 kW',
       connectors: 2,
-      client: 'Company H',
-      location: 'Client Site H',
-      status: 'Active',
-      lastUpdated: '2024-01-21'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2026-09-15',
+      status: 'Operational'
     },
     {
       key: '9',
       serialNumber: 'BB78421C6D4444',
+      invoiceNumber: 'BB/25-26/088',
+      cpId: 'CP017',
+      station: 'Client Site I',
       make: 'ABB',
       model: 'Terra 125',
       type: 'DC',
       power: '125 kW',
       connectors: 2,
-      client: 'Company I',
-      location: 'Client Site I',
-      status: 'Active',
-      lastUpdated: '2024-01-24'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2026-05-15',
+      status: 'Operational'
     },
     {
       key: '10',
       serialNumber: 'BB78421C6D4445',
+      invoiceNumber: 'BB/25-26/089',
+      cpId: 'CP018',
+      station: 'Client Site J',
       make: 'BrightBlu',
       model: 'Jolt 33',
       type: 'AC',
       power: '33 kW',
       connectors: 2,
-      client: 'Company J',
-      location: 'Client Site J',
-      status: 'Inactive',
-      lastUpdated: '2024-01-23'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2025-07-20',
+      status: 'Offline'
     },
     {
       key: '11',
       serialNumber: 'BB78421C6D4446',
+      invoiceNumber: 'BB/25-26/090',
+      cpId: 'CP019',
+      station: 'Client Site K',
       make: 'ABB',
       model: 'Terra 140',
       type: 'DC',
       power: '140 kW',
       connectors: 1,
-      client: 'Company K',
-      location: 'Client Site K',
-      status: 'Active',
-      lastUpdated: '2024-01-25'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2026-02-28',
+      status: 'Operational'
     },
     {
       key: '12',
       serialNumber: 'BB78421C6D4447',
+      invoiceNumber: 'BB/25-26/091',
+      cpId: 'CP020',
+      station: 'Client Site L',
       make: 'BrightBlu',
       model: 'Jolt 58',
       type: 'AC',
       power: '58 kW',
       connectors: 3,
-      client: 'Company L',
-      location: 'Client Site L',
-      status: 'Maintenance',
-      lastUpdated: '2024-01-22'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2025-10-10',
+      status: 'Maintenance Required'
     },
     {
       key: '13',
       serialNumber: 'BB78421C6D4448',
+      invoiceNumber: 'BB/25-26/092',
+      cpId: 'CP021',
+      station: 'Client Site M',
       make: 'ABB',
       model: 'Terra 175',
       type: 'DC',
       power: '175 kW',
       connectors: 2,
-      client: 'Company M',
-      location: 'Client Site M',
-      status: 'Active',
-      lastUpdated: '2024-01-26'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2026-08-30',
+      status: 'Operational'
     },
     {
       key: '14',
       serialNumber: 'BB78421C6D4449',
+      invoiceNumber: 'BB/25-26/093',
+      cpId: 'CP022',
+      station: 'Client Site N',
       make: 'BrightBlu',
       model: 'Jolt 40',
       type: 'AC',
       power: '40 kW',
       connectors: 2,
-      client: 'Company N',
-      location: 'Client Site N',
-      status: 'Active',
-      lastUpdated: '2024-01-24'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2025-11-25',
+      status: 'Operational'
     },
     {
       key: '15',
       serialNumber: 'BB78421C6D4450',
+      invoiceNumber: 'BB/25-26/094',
+      cpId: 'CP023',
+      station: 'Client Site O',
       make: 'ABB',
       model: 'Terra 220',
       type: 'DC',
       power: '220 kW',
       connectors: 2,
-      client: 'Company O',
-      location: 'Client Site O',
-      status: 'Inactive',
-      lastUpdated: '2024-01-25'
+      ownership: 'Client Owned',
+      warrantyExpiration: '2026-01-15',
+      status: 'Offline'
     }
   ];
 
@@ -1000,30 +1032,44 @@ const Inventory: React.FC = () => {
   // Client Chargers columns
   const clientChargersColumns: ColumnsType<ClientChargerData> = [
     {
-      title: 'Serial # | ID',
-      key: 'serialNumber',
+      title: 'Serial # | Invoice #',
+      key: 'serialInvoice',
       width: 150,
       sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-      filters: [{ text: 'BB78', value: 'BB78' }],
+      filters: [{ text: 'BB78', value: 'BB78' }, { text: 'BB94', value: 'BB94' }],
       onFilter: (value, record) => record.serialNumber.includes(value as string),
       render: (_, record) => (
         <div>
           <div className="serial-number">{record.serialNumber}</div>
-          <div className="serial-id">ID: {record.serialNumber.slice(-8)}</div>
+          <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
         </div>
       ),
     },
     {
-      title: 'Make | Model',
-      key: 'makeModel',
+      title: 'CPID | Station',
+      key: 'cpStation',
+      width: 150,
+      sorter: (a, b) => a.cpId.localeCompare(b.cpId),
+      filters: [{ text: 'CP001', value: 'CP001' }, { text: 'CP002', value: 'CP002' }, { text: 'CP003', value: 'CP003' }],
+      onFilter: (value, record) => record.cpId === value,
+      render: (_, record) => (
+        <div>
+          <div className="cp-id">{record.cpId}</div>
+          <div className="station-name">{record.station}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'OEM | Model',
+      key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
       filters: [{ text: 'BrightBlu', value: 'BrightBlu' }, { text: 'ABB', value: 'ABB' }],
       onFilter: (value, record) => record.make === value,
       render: (_, record) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <div style={{ fontWeight: '500' }}>{record.make}</div>
-          <div style={{ color: '#8c8c8c', fontSize: '12px' }}>{record.model}</div>
+        <div>
+          <div className="oem-name">{record.make}</div>
+          <div className="model-name">{record.model}</div>
         </div>
       ),
     },
@@ -1035,9 +1081,9 @@ const Inventory: React.FC = () => {
       filters: [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
       onFilter: (value, record) => record.type === value,
       render: (_, record) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <div style={{ fontWeight: '500' }}>{record.type}</div>
-          <div style={{ color: '#8c8c8c', fontSize: '12px' }}>{record.power}</div>
+        <div>
+          <div className="type-name">{record.type}</div>
+          <div className="power-value">{record.power}</div>
         </div>
       ),
     },
@@ -1047,52 +1093,29 @@ const Inventory: React.FC = () => {
       key: 'connectors',
       width: 100,
       sorter: (a, b) => a.connectors - b.connectors,
-      filters: [{ text: '1', value: 1 }, { text: '2', value: 2 }],
+      filters: [{ text: '1', value: 1 }, { text: '2', value: 2 }, { text: '3', value: 3 }],
       onFilter: (value, record) => record.connectors === value,
-      render: (connectors: number) => (
-        <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
-          {Array.from({ length: connectors }, (_, i) => (
-            <div
-              key={i}
-              style={{
-                width: '16px', height: '16px', backgroundColor: '#1890ff', borderRadius: '2px',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white',
-                fontSize: '10px', fontWeight: 'bold'
-              }}
-            >
-              {connectors}
-            </div>
-          ))}
-        </div>
-      ),
+      render: (connectors: number) => connectors,
     },
     {
-      title: 'Client | Type',
-      key: 'client',
+      title: 'Ownership',
+      key: 'ownership',
       width: 140,
-      sorter: (a, b) => a.client.localeCompare(b.client),
-      filters: [{ text: 'Company A', value: 'Company A' }, { text: 'Company B', value: 'Company B' }, { text: 'Company C', value: 'Company C' }],
-      onFilter: (value, record) => record.client === value,
-      render: (_, record) => (
-        <div>
-          <div className="client-name">{record.client}</div>
-          <div className="client-type">Business Client</div>
-        </div>
+      render: () => (
+        <Tag color="purple">Client</Tag>
       ),
     },
     {
-      title: 'Location | Site',
-      key: 'location',
-      width: 160,
-      sorter: (a, b) => a.location.localeCompare(b.location),
-      filters: [{ text: 'Client Site A', value: 'Client Site A' }, { text: 'Client Site B', value: 'Client Site B' }, { text: 'Client Site C', value: 'Client Site C' }],
-      onFilter: (value, record) => record.location === value,
-      render: (_, record) => (
-        <div>
-          <div className="location-name">{record.location}</div>
-          <div className="site-type">Charging Station</div>
-        </div>
-      ),
+      title: 'Warranty',
+      key: 'warrantyExpiration',
+      width: 120,
+      sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
+      filters: [
+        { text: '2025', value: '2025' },
+        { text: '2026', value: '2026' }
+      ],
+      onFilter: (value, record) => record.warrantyExpiration.includes(value as string),
+      render: (_, record) => record.warrantyExpiration,
     },
     {
       title: 'Status',
@@ -1100,42 +1123,27 @@ const Inventory: React.FC = () => {
       width: 140,
       sorter: (a, b) => a.status.localeCompare(b.status),
       filters: [
-        { text: 'Active', value: 'Active' },
-        { text: 'Inactive', value: 'Inactive' },
-        { text: 'Maintenance', value: 'Maintenance' }
+        { text: 'Operational', value: 'Operational' },
+        { text: 'Maintenance Required', value: 'Maintenance Required' },
+        { text: 'Offline', value: 'Offline' }
       ],
       onFilter: (value, record) => record.status === value,
       render: (_, record) => {
         const colorMap: Record<string, string> = {
-          'Active': 'green',
-          'Inactive': 'red',
-          'Maintenance': 'orange'
+          'Operational': 'green',
+          'Maintenance Required': 'orange',
+          'Offline': 'red',
+          'Faulted': 'red'
         };
         return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
-    },
-    {
-      title: 'Last Updated | Age',
-      key: 'lastUpdated',
-      width: 140,
-      sorter: (a, b) => a.lastUpdated.localeCompare(b.lastUpdated),
-      render: (_, record) => (
-        <div>
-          <div className="update-date">{record.lastUpdated}</div>
-          <div className="update-age">2 days ago</div>
-        </div>
-      ),
     },
     {
       title: 'Actions',
       key: 'actions',
       width: 100,
       render: () => (
-        <div>
-          <div className="action-button">
-            <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
-          </div>
-        </div>
+        <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
       ),
     },
   ];
