@@ -228,7 +228,7 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Connectors | Count',
+      title: 'Connectors',
       key: 'connectors',
       width: 120,
       sorter: (a, b) => a.connectors - b.connectors,
@@ -236,18 +236,7 @@ const Inventory: React.FC = () => {
       onFilter: (value, record) => record.connectors === value,
       render: (_, record) => (
         <div>
-          <div className="connector-icons">
-            {Array.from({ length: record.connectors }, (_, i) => (
-              <div
-                key={i}
-                style={{
-                  width: '16px', height: '16px', backgroundColor: '#1890ff', borderRadius: '2px',
-                  display: 'inline-block', marginRight: '2px'
-                }}
-              />
-            ))}
-          </div>
-          <div className="connector-count">{record.connectors} connector(s)</div>
+          <div className="connector-count">{record.connectors}</div>
         </div>
       ),
     },
