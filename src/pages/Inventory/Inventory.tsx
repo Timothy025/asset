@@ -555,16 +555,6 @@ const Inventory: React.FC = () => {
       label: 'Network Chargers',
       children: (
         <div style={{ overflowX: 'auto' }}>
-          <div className="tab-header">
-            <div className="actions-section">
-              <Button type="primary" icon={<PlusOutlined />}>
-                Add Network Charger
-              </Button>
-              <Button icon={<DownloadOutlined />}>
-                Export
-              </Button>
-            </div>
-          </div>
           <Table
             columns={networkChargersColumns}
             dataSource={getFilteredData('network')}
@@ -584,16 +574,6 @@ const Inventory: React.FC = () => {
       label: 'Warehouse',
       children: (
         <div style={{ overflowX: 'auto' }}>
-          <div className="tab-header">
-            <div className="actions-section">
-              <Button type="primary" icon={<PlusOutlined />}>
-                Add Charger to Warehouse
-              </Button>
-              <Button icon={<DownloadOutlined />}>
-                Export
-              </Button>
-            </div>
-          </div>
           <Table
             columns={warehouseColumns}
             dataSource={getFilteredData('warehouse')}
@@ -613,16 +593,6 @@ const Inventory: React.FC = () => {
       label: 'Client Charger',
       children: (
         <div style={{ overflowX: 'auto' }}>
-          <div className="tab-header">
-            <div className="actions-section">
-              <Button type="primary" icon={<PlusOutlined />}>
-                Add Client Charger
-              </Button>
-              <Button icon={<DownloadOutlined />}>
-                Export
-              </Button>
-            </div>
-          </div>
           <Table
             columns={clientChargersColumns}
             dataSource={getFilteredData('client')}
@@ -653,11 +623,11 @@ const Inventory: React.FC = () => {
           ]}
           style={{ color: '#666666' }}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <h1>Inventory Management</h1>
           </div>
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
             <Input
               placeholder="Search for chargers, warehouses, clients, etc."
               prefix={<SearchOutlined />}
@@ -665,6 +635,14 @@ const Inventory: React.FC = () => {
               onChange={(e) => setSearchText(e.target.value)}
               style={{ width: 300 }}
             />
+          </div>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <Button type="primary" icon={<PlusOutlined />}>
+              Add Network Charger
+            </Button>
+            <Button icon={<DownloadOutlined />}>
+              Export
+            </Button>
           </div>
         </div>
       </div>
