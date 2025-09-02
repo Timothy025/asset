@@ -90,6 +90,20 @@
     align-items: center;
 }
 
+/* Primary Button Styles */
+.actions-section .ant-btn-primary {
+    color: white !important;
+}
+
+.actions-section .ant-btn-primary:hover,
+.actions-section .ant-btn-primary:focus {
+    color: white !important;
+}
+
+.actions-section .ant-btn-primary:active {
+    color: white !important;
+}
+
 /* Table Styles */
 .ant-table {
     background: transparent;
