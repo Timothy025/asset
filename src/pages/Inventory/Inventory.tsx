@@ -186,7 +186,7 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'CP id | Station',
+      title: 'CPID | Station',
       key: 'cpStation',
       width: 150,
       sorter: (a, b) => a.cpId.localeCompare(b.cpId),
@@ -287,7 +287,7 @@ const Inventory: React.FC = () => {
       },
     },
     {
-      title: 'Actions | Edit',
+      title: 'Actions',
       key: 'actions',
       width: 100,
       render: () => (
@@ -295,7 +295,6 @@ const Inventory: React.FC = () => {
           <div className="action-button">
             <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
           </div>
-          <div className="action-text">Edit Charger</div>
         </div>
       ),
     },
@@ -511,7 +510,7 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Actions | Edit',
+      title: 'Actions',
       key: 'actions',
       width: 100,
       render: () => (
@@ -519,7 +518,6 @@ const Inventory: React.FC = () => {
           <div className="action-button">
             <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
           </div>
-          <div className="action-text">Edit Charger</div>
         </div>
       ),
     },
