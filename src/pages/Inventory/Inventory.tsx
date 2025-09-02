@@ -241,21 +241,16 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Ownership | Type',
+      title: 'Ownership',
       key: 'ownership',
       width: 140,
       sorter: (a, b) => a.ownership.localeCompare(b.ownership),
       filters: [{ text: 'Company Owned', value: 'Company Owned' }, { text: 'Client Owned', value: 'Client Owned' }],
       onFilter: (value, record) => record.ownership === value,
       render: (_, record) => (
-        <div>
-          <div className="ownership-status">{record.ownership}</div>
-          <div className="ownership-type">
-            <Tag color={record.ownership === 'Company Owned' ? 'blue' : 'purple'}>
-              {record.ownership === 'Company Owned' ? 'Company' : 'Client'}
-            </Tag>
-          </div>
-        </div>
+        <Tag color={record.ownership === 'Company Owned' ? 'blue' : 'purple'}>
+          {record.ownership === 'Company Owned' ? 'Company' : 'Client'}
+        </Tag>
       ),
     },
     {
