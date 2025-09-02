@@ -13,12 +13,7 @@ import {
 import './ChargerDetailsTable.css';
 import {
   SearchOutlined,
-  ThunderboltOutlined,
-  DeleteOutlined,
-  SaveOutlined,
-  EditOutlined,
-  CloseOutlined,
-  CheckOutlined
+  ThunderboltOutlined
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
@@ -34,6 +29,7 @@ export interface ChargerData {
   power: number;
   serialNumber: string;
   numberOfConnectors: number;
+  ownedBy?: string;
   isNew?: boolean;
 }
 
@@ -55,9 +51,9 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   liveDate
 }) => {
   const [searchText, setSearchText] = useState('');
-  const [editingKey, setEditingKey] = useState<string>('');
   const [editingData, setEditingData] = useState<Partial<ChargerData>>({});
   const [takeLiveDates, setTakeLiveDates] = useState<Record<string, string>>({});
+  const [editingOwnedBy, setEditingOwnedBy] = useState<string>('');
 
   // Mock data for dropdowns
   const makeOptions = [
@@ -91,39 +87,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
 
 
 
-  const handleSave = (key: string) => {
-    const newData = data.map(item => {
-      if (item.key === key) {
-        return { ...item, ...editingData, isNew: false };
-      }
-      return item;
-    });
 
-    onDataChange?.(newData);
-    setEditingKey('');
-    setEditingData({});
-    message.success('Charger saved successfully');
-  };
-
-  const handleUnassign = (key: string) => {
-    const newData = data.filter(item => item.key !== key);
-    onDataChange?.(newData);
-    message.success('Charger unassigned successfully');
-  };
-
-  const handleCancel = () => {
-    const newData = data.filter(item => !item.isNew);
-    onDataChange?.(newData);
-    setEditingKey('');
-    setEditingData({});
-  };
-
-  const handleEdit = (record: ChargerData) => {
-    setEditingKey(record.key);
-    setEditingData(record);
-  };
-
-  const isEditing = (record: ChargerData) => record.key === editingKey;
 
   const columns: ColumnsType<ChargerData> = [
     {
@@ -137,30 +101,11 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         return a.cpid.localeCompare(b.cpid);
       },
       sortDirections: ['ascend', 'descend'] as any[],
-      render: (text: string, record: ChargerData) => {
-        if (isEditing(record)) {
-          return (
-            <Select
-              value={editingData.cpid || text}
-              onChange={(value) => setEditingData({ ...editingData, cpid: value })}
-              style={{ width: '100%' }}
-              size="small"
-              placeholder="Select CPID"
-            >
-              {cpidOptions.map(option => (
-                <Select.Option key={option.value} value={option.value}>
-                  {option.label}
-                </Select.Option>
-              ))}
-            </Select>
-          );
-        }
-        return (
-          <span style={{ fontSize: '12px', color: '#262626' }}>
-            {text}
-          </span>
-        );
-      }
+      render: (text: string, record: ChargerData) => (
+        <span style={{ fontSize: '12px', color: '#262626' }}>
+          {text}
+        </span>
+      )
     },
     {
       title: 'Make',
@@ -173,30 +118,11 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         return a.make.localeCompare(b.make);
       },
       sortDirections: ['ascend', 'descend'] as any[],
-      render: (text: string, record: ChargerData) => {
-        if (isEditing(record)) {
-          return (
-            <Select
-              value={editingData.make || text}
-              onChange={(value) => setEditingData({ ...editingData, make: value })}
-              style={{ width: '100%' }}
-              size="small"
-              placeholder="Select Make"
-            >
-              {makeOptions.map(option => (
-                <Select.Option key={option.value} value={option.value}>
-                  {option.label}
-                </Select.Option>
-              ))}
-            </Select>
-          );
-        }
-        return (
-          <span style={{ fontSize: '12px', color: '#262626' }}>
-            {text}
-          </span>
-        );
-      }
+      render: (text: string, record: ChargerData) => (
+        <span style={{ fontSize: '12px', color: '#262626' }}>
+          {text}
+        </span>
+      )
     },
     {
       title: 'Model',
@@ -209,30 +135,11 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         return a.model.localeCompare(b.model);
       },
       sortDirections: ['ascend', 'descend'] as any[],
-      render: (text: string, record: ChargerData) => {
-        if (isEditing(record)) {
-          return (
-            <Select
-              value={editingData.model || text}
-              onChange={(value) => setEditingData({ ...editingData, model: value })}
-              style={{ width: '100%' }}
-              size="small"
-              placeholder="Select Model"
-            >
-              {modelOptions.map(option => (
-                <Select.Option key={option.value} value={option.value}>
-                  {option.label}
-                </Select.Option>
-              ))}
-            </Select>
-          );
-        }
-        return (
-          <span style={{ fontSize: '12px', color: '#262626' }}>
-            {text}
-          </span>
-        );
-      }
+      render: (text: string, record: ChargerData) => (
+        <span style={{ fontSize: '12px', color: '#262626' }}>
+          {text}
+        </span>
+      )
     },
     {
       title: 'Type',
@@ -245,26 +152,9 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         return a.type.localeCompare(b.type);
       },
       sortDirections: ['ascend', 'descend'] as any[],
-      render: (text: string, record: ChargerData) => {
-        if (isEditing(record)) {
-          return (
-            <Select
-              value={editingData.type || text}
-              onChange={(value) => setEditingData({ ...editingData, type: value })}
-              style={{ width: '100%' }}
-              size="small"
-              placeholder="Type"
-            >
-              {typeOptions.map(option => (
-                <Select.Option key={option.value} value={option.value}>
-                  {option.label}
-                </Select.Option>
-              ))}
-            </Select>
-          );
-        }
-        return <span style={{ fontSize: '12px' }}>{text}</span>;
-      }
+      render: (text: string, record: ChargerData) => (
+        <span style={{ fontSize: '12px' }}>{text}</span>
+      )
     },
     {
       title: 'Power (kW)',
@@ -277,25 +167,11 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         return a.power - b.power;
       },
       sortDirections: ['ascend', 'descend'] as any[],
-      render: (text: number, record: ChargerData) => {
-        if (isEditing(record)) {
-          return (
-            <Input
-              value={editingData.power || text}
-              onChange={(e) => setEditingData({ ...editingData, power: parseInt(e.target.value) || 0 })}
-              size="small"
-              type="number"
-              placeholder="Power"
-              style={{ fontSize: '13px' }}
-            />
-          );
-        }
-        return (
-          <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
-            {text} kW
-          </span>
-        );
-      }
+      render: (text: number, record: ChargerData) => (
+        <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
+          {text} kW
+        </span>
+      )
     },
     {
       title: 'Serial Number',
@@ -308,37 +184,16 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         return a.serialNumber.localeCompare(b.serialNumber);
       },
       sortDirections: ['ascend', 'descend'] as any[],
-      render: (text: string, record: ChargerData) => {
-        if (isEditing(record)) {
-                  return (
-          <Input
-            value={editingData.serialNumber || text}
-            onChange={(e) => {
-              const value = e.target.value.toUpperCase();
-              // Allow only 3 letters + hyphen + 5 numbers format
-              const regex = /^[A-Z]{0,3}-?\d{0,5}$/;
-              if (value === '' || regex.test(value)) {
-                setEditingData({ ...editingData, serialNumber: value });
-              }
-            }}
-            size="small"
-            placeholder="ABC-12345"
-            style={{ fontSize: '13px' }}
-            maxLength={9}
-          />
-        );
-        }
-        return (
-          <span style={{ 
-            fontSize: '12px', 
-            color: '#262626',
-            whiteSpace: 'nowrap',
-            overflow: 'visible'
-          }}>
-            {text}
-          </span>
-        );
-      }
+      render: (text: string, record: ChargerData) => (
+        <span style={{ 
+          fontSize: '12px', 
+          color: '#262626',
+          whiteSpace: 'nowrap',
+          overflow: 'visible'
+        }}>
+          {text}
+        </span>
+      )
     },
     {
       title: 'No. of Connectors',
@@ -351,23 +206,87 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         return a.numberOfConnectors - b.numberOfConnectors;
       },
       sortDirections: ['ascend', 'descend'] as any[],
-      render: (numberOfConnectors: number, record: ChargerData) => {
-        if (isEditing(record)) {
+      render: (numberOfConnectors: number, record: ChargerData) => (
+        <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
+          {numberOfConnectors}
+        </span>
+      )
+    },
+    {
+      title: 'Owned By',
+      dataIndex: 'ownedBy',
+      key: 'ownedBy',
+      width: 120,
+      render: (text: string, record: ChargerData) => {
+        if (editingOwnedBy === record.key) {
           return (
-            <Input
-              value={editingData.numberOfConnectors || numberOfConnectors}
-              onChange={(e) => setEditingData({ ...editingData, numberOfConnectors: parseInt(e.target.value) || 0 })}
+            <Select
+              value={editingData.ownedBy || text || ''}
+              onChange={(value) => setEditingData({ ...editingData, ownedBy: value })}
+              style={{ width: '100%' }}
               size="small"
-              type="number"
-              placeholder="Count"
-              style={{ fontSize: '13px' }}
-            />
+              placeholder="Select owner"
+              onBlur={() => {
+                // Save on blur
+                if (editingData.ownedBy && editingData.ownedBy !== text) {
+                  const newData = data.map(item => {
+                    if (item.key === record.key) {
+                      return { ...item, ownedBy: editingData.ownedBy };
+                    }
+                    return item;
+                  });
+                  onDataChange?.(newData);
+                }
+                setEditingOwnedBy('');
+                setEditingData({});
+              }}
+              autoFocus
+            >
+              <Select.Option value="Company">Company</Select.Option>
+              <Select.Option value="Customer">Customer</Select.Option>
+              <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
+              <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
+              <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
+              <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
+              <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
+              <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
+              <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
+              <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
+              <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
+              <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
+              <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
+              <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
+              <Select.Option value="David Chen">David Chen</Select.Option>
+              <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
+              <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
+            </Select>
           );
         }
         return (
-          <span style={{ fontSize: '12px', color: '#262626', fontWeight: '500' }}>
-            {numberOfConnectors}
-          </span>
+          <div 
+            style={{ 
+              fontSize: '12px', 
+              color: '#262626',
+              cursor: 'pointer',
+              padding: '2px 4px',
+              borderRadius: '3px',
+              border: '1px solid transparent'
+            }}
+            onClick={() => {
+              setEditingOwnedBy(record.key);
+              setEditingData({ ownedBy: text || '' });
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#f5f5f5';
+              e.currentTarget.style.border = '1px solid #d9d9d9';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'transparent';
+              e.currentTarget.style.border = '1px solid transparent';
+            }}
+          >
+            {text || 'N/A'}
+          </div>
         );
       }
     },
@@ -419,7 +338,8 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   const filteredData = data.filter(item =>
     item.make.toLowerCase().includes(searchText.toLowerCase()) ||
     item.model.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.type.toLowerCase().includes(searchText.toLowerCase())
+    item.type.toLowerCase().includes(searchText.toLowerCase()) ||
+    (item.ownedBy && item.ownedBy.toLowerCase().includes(searchText.toLowerCase()))
   ).sort((a, b) => {
     // Always put new chargers at the end
     if (a.isNew && !b.isNew) return 1;

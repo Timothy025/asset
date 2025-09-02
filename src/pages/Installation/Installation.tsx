@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse } from 'antd';
-import { RightOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ClockCircleOutlined, FolderAddOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown } from 'antd';
+import { RightOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ClockCircleOutlined, FolderAddOutlined, InfoCircleOutlined, DownOutlined, CaretUpOutlined, CaretDownOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
@@ -378,6 +378,7 @@ const Installation: React.FC = () => {
     
     // Enhanced filter state for table filters
     const [tableFilters, setTableFilters] = useState<TableFilters>({});
+    const [liveChargerSortType, setLiveChargerSortType] = useState<'ratio' | 'liveDate' | 'totalChargers' | 'liveChargers'>('ratio');
 
     // LBE editing state
     const [isLBEEditModalVisible, setIsLBEEditModalVisible] = useState(false);
@@ -2629,7 +2630,8 @@ const Installation: React.FC = () => {
                                                         );
                                                     }
                                                 }] : []),
-                                                {
+                                                // Stage column - not shown in completed tab
+                                                ...(selectedTab !== 'completed' ? [{
                                                     title: 'Stage',
                                                     children: [
                                                         {
@@ -2718,7 +2720,180 @@ const Installation: React.FC = () => {
                                                             }
                                                         }
                                                     ]
-                                                },
+                                                }] : []),
+                                                // Live Charger column - only for in-progress and completed tabs
+                                                ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
+                                                    title: (
+                                                        <Dropdown
+                                                            dropdownRender={(menu) => (
+                                                                <div style={{ maxWidth: '200px' }}>
+                                                                    {menu}
+                                                                </div>
+                                                            )}
+                                                            menu={{
+                                                                items: [
+                                                                    {
+                                                                        key: 'liveDate',
+                                                                        label: 'Sort by Live Date',
+                                                                        onClick: () => setLiveChargerSortType('liveDate')
+                                                                    },
+                                                                    {
+                                                                        key: 'totalChargers',
+                                                                        label: 'Sort by Assigned Chargers',
+                                                                        onClick: () => setLiveChargerSortType('totalChargers')
+                                                                    },
+                                                                    {
+                                                                        key: 'liveChargers',
+                                                                        label: 'Sort by Live Chargers',
+                                                                        onClick: () => setLiveChargerSortType('liveChargers')
+                                                                    }
+                                                                ]
+                                                            }}
+                                                            trigger={['click']}
+                                                            placement="bottomRight"
+                                                            overlayStyle={{ zIndex: 1000 }}
+                                                        >
+                                                            <div 
+                                                                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', width: '100%' }}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                <span>Live Charger</span>
+                                                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0px', height: '16px', justifyContent: 'center' }}>
+                                                                    <CaretUpOutlined style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginBottom: '-2px' }} />
+                                                                    <CaretDownOutlined style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginTop: '-2px' }} />
+                                                                </div>
+                                                            </div>
+                                                        </Dropdown>
+                                                    ),
+                                                    dataIndex: 'chargers',
+                                                    key: 'liveCharger',
+                                                    width: 120,
+                                                    align: 'center' as const,
+                                                                                                        ellipsis: { showTitle: false },
+
+                                                    render: (chargers: any[], record: any) => {
+                                                        if (!chargers || chargers.length === 0) {
+                                                            return <span style={{ fontSize: '12px', color: '#999' }}>-</span>;
+                                                        }
+
+                                                        // Calculate total chargers using the same logic as the Charger column
+                                                        const totalChargers = chargers.reduce((sum: number, c: any) => {
+                                                            const type = c.type.toUpperCase();
+                                                            // Only include AC and DC types (same as Charger column)
+                                                            if (type === 'AC' || type === 'DC') {
+                                                                return sum + c.count;
+                                                            }
+                                                            return sum;
+                                                        }, 0);
+
+                                                        if (totalChargers === 0) {
+                                                            return <span style={{ fontSize: '12px', color: '#999' }}>-</span>;
+                                                        }
+
+                                                        // Mock live chargers data (100% for completed tab, 70% for others)
+                                                        const liveChargers = selectedTab === 'completed' ? totalChargers : Math.floor(totalChargers * 0.7);
+                                                        const percentage = Math.round((liveChargers / totalChargers) * 100);
+                                                        
+                                                        // Generate mock live charger details
+                                                        const liveChargerDetails = chargers.slice(0, liveChargers).map((charger, index) => ({
+                                                            cpid: `CPID${String(record.key || index).padStart(3, '0')}`,
+                                                            make: charger.make || 'ABB',
+                                                            model: charger.model || 'Terra 184',
+                                                            liveDate: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB', {
+                                                                day: '2-digit',
+                                                                month: 'short',
+                                                                year: 'numeric'
+                                                            })
+                                                        }));
+                                                        
+                                                        return (
+                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
+                                                                <span style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
+                                                                    <Tag
+                                                                        style={{
+                                                                            margin: 0,
+                                                                            fontSize: '13px',
+                                                                            padding: '1px 4px',
+                                                                            height: '18px',
+                                                                            lineHeight: '16px',
+                                                                            backgroundColor: '#f5f5f5',
+                                                                            color: '#666666',
+                                                                            border: '1px solid #d9d9d9',
+                                                                            borderRadius: '3px'
+                                                                        }}
+                                                                    >
+                                                                        {liveChargers}/{totalChargers}
+                                                                    </Tag>
+                                                                </span>
+                                                                <Tooltip 
+                                                                    title={
+                                                                        <div style={{ maxWidth: '320px' }}>
+                                                                            <div style={{ 
+                                                                                color: '#666', 
+                                                                                fontSize: '13px',
+                                                                                padding: '8px',
+                                                                                backgroundColor: '#f8f9fa',
+                                                                                borderRadius: '4px',
+                                                                                border: '1px solid #e9ecef'
+                                                                            }}>
+                                                                                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                                                                    Live Charger Details
+                                                                                </div>
+                                                                                {liveChargerDetails.map((charger, index) => (
+                                                                                    <div key={index} style={{
+                                                                                        marginBottom: '4px',
+                                                                                        padding: '4px',
+                                                                                        backgroundColor: 'white',
+                                                                                        borderRadius: '3px',
+                                                                                        border: '1px solid #e9ecef'
+                                                                                    }}>
+                                                                                        <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                                                                                            <div><strong>CPID:</strong> {charger.cpid}</div>
+                                                                                            <div><strong>Make:</strong> {charger.make}</div>
+                                                                                            <div><strong>Model:</strong> {charger.model}</div>
+                                                                                            <div><strong>Live Date:</strong> {charger.liveDate}</div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                ))}
+                                                                                <div style={{
+                                                                                    marginTop: '6px',
+                                                                                    paddingTop: '4px',
+                                                                                    borderTop: '1px solid #e9ecef',
+                                                                                    fontWeight: 'bold',
+                                                                                    color: '#333',
+                                                                                    fontSize: '13px'
+                                                                                }}>
+                                                                                    Total: {liveChargers} live chargers
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                    placement="right"
+                                                                    overlayStyle={{ maxWidth: '320px' }}
+                                                                >
+                                                                    <span 
+                                                                        style={{ 
+                                                                            display: 'inline-block',
+                                                                            width: '14px',
+                                                                            height: '14px',
+                                                                            borderRadius: '50%', 
+                                                                            border: '1px solid #d9d9d9',
+                                                                            backgroundColor: '#f5f5f5',
+                                                                            fontSize: '9px',
+                                                                            color: '#666666',
+                                                                            cursor: 'pointer',
+                                                                            textAlign: 'center',
+                                                                            lineHeight: '14px',
+                                                                            flexShrink: 0
+                                                                        }}
+                                                                    >
+                                                                        i
+                                                                    </span>
+                                                                </Tooltip>
+                                                            </span>
+                                                        );
+                                                    }
+                                                }] : []),
                                                 {
                                                     title: 'Progress',
                                                     dataIndex: 'progress',
@@ -2911,6 +3086,7 @@ const Installation: React.FC = () => {
                                                                         scroll={{ x: 'max-content' }}
                                                                         style={{ borderRadius: 4 }}
                                                                         size="small"
+                                                                        sortDirections={['ascend', 'descend']}
                                                                         components={{
                                                                             body: {
                                                                                 row: (props: any) => (
@@ -2956,6 +3132,7 @@ const Installation: React.FC = () => {
                             scroll={{ x: 'max-content' }}
                                                         style={{ borderRadius: 4 }}
                             size="small"
+                            sortDirections={['ascend', 'descend']}
                             components={{
                                 body: {
                                     row: (props: any) => (

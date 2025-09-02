@@ -1,171 +1,218 @@
 .inventory-page {
-  padding: 0;
+    padding: 0;
 }
 
 .page-header {
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
 }
 
 .page-header h2 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-  color: #262626;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #262626;
 }
 
 .page-content {
-  margin-top: 16px;
+    margin-top: 16px;
 }
 
 .page-header .ant-btn {
-  color: white;
+    color: white;
 }
 
 .page-header .ant-btn:hover {
-  color: white;
+    color: white;
 }
 
 .page-header .ant-btn-primary {
-  color: white;
+    color: white;
 }
 
 .page-header .ant-btn-primary:hover,
 .page-header .ant-btn-primary:focus {
-  color: white !important;
+    color: white !important;
 }
 
 .page-breadcrumb {
-  padding: 0;
+    padding: 0;
 }
 
 .page-breadcrumb .ant-breadcrumb {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 .page-breadcrumb .ant-breadcrumb-link {
-  color: rgba(0, 0, 0, 0.45);
+    color: rgba(0, 0, 0, 0.45);
 }
 
 /* Tabs Styling */
 .ant-tabs {
-  background: transparent;
+    background: transparent;
 }
 
 .ant-tabs .ant-tabs-nav {
-  margin-bottom: 16px;
+    margin-bottom: 16px;
 }
 
 .ant-tabs .ant-tabs-tab {
-  padding: 8px 16px;
-  font-weight: 500;
+    padding: 8px 16px;
+    font-weight: 500;
 }
 
 .ant-tabs .ant-tabs-tab-active {
-  background-color: #f0f0f0;
-  border-radius: 6px 6px 0 0;
+    background-color: transparent;
 }
 
 .ant-tabs .ant-tabs-content-holder {
-  background: transparent;
+    background: transparent;
 }
 
 .tab-content {
-  padding: 0;
+    padding: 0;
 }
 
 .tab-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  padding: 16px;
-  background-color: #fafafa;
-  border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 16px;
+    background-color: #fafafa;
+    border-radius: 8px;
 }
 
 .actions-section {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+    display: flex;
+    gap: 12px;
+    align-items: center;
 }
 
 /* Table Styles */
 .ant-table {
-  background: transparent;
-  border-radius: 8px;
+    background: transparent;
+    border-radius: 8px;
 }
 
 .ant-table-thead > tr > th {
-  background-color: #fafafa;
-  font-weight: 600;
-  color: #262626;
-  font-size: 13px !important;
+    background-color: #fafafa;
+    font-weight: 600;
+    color: #262626;
+    font-size: 13px !important;
 }
 
 .ant-table-tbody > tr > td {
-  font-size: 13px !important;
-  padding: 8px 12px !important;
-  height: 40px !important;
-  line-height: 1.2 !important;
+    font-size: 13px !important;
+    padding: 2px 8px !important;
+    height: 36px !important;
+    line-height: 24px !important;
+    font-weight: 400 !important;
 }
 
 .ant-table-tbody > tr {
-  height: 40px !important;
+    height: 36px !important;
 }
 
 .ant-tag {
-  border-radius: 4px;
-  font-weight: 500;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+/* Dual-line column styling */
+.ant-table-tbody > tr > td > div > div:first-child {
+    font-weight: 500;
+    color: #262626;
+    line-height: 18px;
+}
+
+.ant-table-tbody > tr > td > div > div:last-child {
+    font-size: 12px;
+    color: #8c8c8c;
+    line-height: 16px;
+    margin-top: 2px;
+}
+
+/* Specific column styling */
+.serial-number, .cp-id, .oem-name, .charger-type, .warehouse-location, .capacity-value, .available-value, .utilization-percentage, .customer-name, .location-name, .update-date {
+    font-weight: 500;
+    color: #262626;
+}
+
+.invoice-number, .station-name, .model-name, .power-rating, .connector-count, .warehouse-address, .capacity-type, .available-status, .utilization-status, .serial-id, .customer-type, .site-type, .update-age {
+    font-size: 12px;
+    color: #8c8c8c;
+}
+
+.ownership-status, .warranty-date, .status-main, .action-button {
+    margin-bottom: 2px;
+}
+
+.ownership-type, .warranty-status, .status-condition, .action-text {
+    font-size: 12px;
+    color: #8c8c8c;
+}
+
+.connector-icons {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 2px;
+}
+
+.connector-icons > div {
+    width: 12px;
+    height: 12px;
+    background-color: #1890ff;
+    border-radius: 2px;
 }
 
 .ant-btn-text {
-  border-radius: 4px;
+    border-radius: 4px;
 }
 
 .ant-btn-text:hover {
-  background-color: #f5f5f5;
+    background-color: #f5f5f5;
 }
 
 .ant-input-search {
-  border-radius: 6px;
+    border-radius: 6px;
 }
 
 .ant-select {
-  border-radius: 6px;
+    border-radius: 6px;
 }
 
 .ant-pagination {
-  margin-top: 16px;
+    margin-top: 16px;
 }
 
 /* Table action buttons */
 .ant-table-tbody .ant-btn-text {
-  padding: 4px 8px;
-  height: 28px;
-  min-width: 28px;
+    padding: 4px 8px;
+    height: 28px;
+    min-width: 28px;
 }
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  .inventory-page {
-    padding: 16px;
-  }
-  
-  .ant-table {
-    font-size: 12px;
-  }
-  
-  .tab-header {
-    flex-direction: column;
-    gap: 12px;
-    align-items: stretch;
-  }
-  
-  .actions-section {
-    justify-content: center;
-  }
+    .inventory-page {
+        padding: 16px;
+    }
+    
+    .ant-table {
+        font-size: 12px;
+    }
+    
+    .tab-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+    }
+    
+    .actions-section {
+        justify-content: center;
+    }
 }

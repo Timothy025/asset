@@ -5,7 +5,7 @@ import type { Key } from 'react';
 import { PlusOutlined, EditOutlined, DeleteOutlined, HomeOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { colors } from '../../styles/theme';
-import './Customers.css';
+import './Clients.css';
 
 const { Title, Text } = Typography;
 const { Search } = Input;
@@ -40,7 +40,7 @@ const Customers: React.FC = () => {
     const navigate = useNavigate();
     const [searchText, setSearchText] = useState('');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-    const [selectedCustomerType, setSelectedCustomerType] = useState<string>('');
+
     const [form] = Form.useForm();
 
     // Mock data for customers
@@ -362,10 +362,10 @@ const Customers: React.FC = () => {
             const newCustomer: CustomerData = {
                 key: String(customerData.length + 1),
                 customerName: values.customerName,
-                ownedBy: values.ownedBy ?? 'Company',
-                operateBy: values.operateBy ?? 'Company',
-                warrantyAmc: values.warrantyAmc ?? '3 Years',
-                maintainedBy: values.maintainedBy ?? 'Internal Team',
+                ownedBy: 'Company',
+                operateBy: 'Company',
+                warrantyAmc: '3 Years',
+                maintainedBy: 'Internal Team',
                 stations: [],
                 stationAddresses: [],
                 chargers: [],
@@ -373,12 +373,11 @@ const Customers: React.FC = () => {
                 contactPerson: values.contactPerson,
                 mailId: values.mailId,
                 phoneNumber: values.phoneNumber,
-                status: values.status ?? 'active',
+                status: 'active',
             };
             setCustomerData([newCustomer, ...customerData]);
-            message.success('Customer added');
+            message.success('Client added');
             form.resetFields();
-            setSelectedCustomerType('');
             setIsAddModalOpen(false);
         } catch (e) {
             // validation errors are handled by antd
@@ -405,48 +404,7 @@ const Customers: React.FC = () => {
             key: 'customerName',
             sorter: (a: CustomerData, b: CustomerData) => a.customerName.localeCompare(b.customerName),
         },
-        {
-            title: 'Owned By',
-            dataIndex: 'ownedBy',
-            key: 'ownedBy',
-            render: (ownedBy: string) => (
-                <span style={{ fontSize: '13px', color: '#333' }}>{ownedBy}</span>
-            ),
-            filters: [
-                { text: 'Company', value: 'Company' },
-                { text: 'Customer', value: 'Customer' },
-            ],
-            onFilter: (value: boolean | Key, record: CustomerData) => record.ownedBy === value,
-        },
-        {
-            title: 'Operate By',
-            dataIndex: 'operateBy',
-            key: 'operateBy',
-            render: (operateBy: string) => (
-                <span style={{ fontSize: '13px', color: '#333' }}>{operateBy}</span>
-            ),
-            filters: [
-                { text: 'Company', value: 'Company' },
-                { text: 'Customer', value: 'Customer' },
-            ],
-            onFilter: (value: boolean | Key, record: CustomerData) => record.operateBy === value,
-        },
-        {
-            title: 'Warranty/AMC',
-            dataIndex: 'warrantyAmc',
-            key: 'warrantyAmc',
-            render: (warrantyAmc: string) => (
-                <span style={{ fontSize: '13px', color: '#333' }}>{warrantyAmc}</span>
-            ),
-        },
-        {
-            title: 'Maintained By',
-            dataIndex: 'maintainedBy',
-            key: 'maintainedBy',
-            render: (maintainedBy: string) => (
-                <span style={{ fontSize: '13px', color: '#333' }}>{maintainedBy}</span>
-            ),
-        },
+
         {
             title: 'Stations',
             dataIndex: 'stations',
@@ -698,13 +656,13 @@ const Customers: React.FC = () => {
                                 style={{ padding: 0, height: 'auto', color: '#666666' }}
                             />
                         },
-                        { title: 'Customers' }
+                        { title: 'Clients' }
                     ]}
                     style={{ color: '#666666' }}
                 />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                        <h1>Customer Management</h1>
+                        <h1>Client Management</h1>
                     </div>
                     
                     {/* Search Bar - Center aligned */}
@@ -716,7 +674,7 @@ const Customers: React.FC = () => {
                         margin: '0 24px'
                     }}>
                         <Input
-                            placeholder="Search for customers, contacts, etc."
+                            placeholder="Search for clients, contacts, etc."
                             value={searchText}
                             onChange={(e) => setSearchText(e.target.value)}
                             style={{
@@ -728,7 +686,7 @@ const Customers: React.FC = () => {
                     {/* Action Buttons - Right aligned */}
                     <div style={{ display: 'flex', gap: 12 }}>
                         <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsAddModalOpen(true)}>
-                            Add New Customer
+                            Add New Client
                         </Button>
                     </div>
                 </div>
@@ -747,52 +705,26 @@ const Customers: React.FC = () => {
                                     pageSize: 10,
                                     showSizeChanger: true,
                                     showQuickJumper: true,
-                                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} customers`,
+                                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} clients`,
                                 }}
                             />
                     </Col>
                 </Row>
                 <Modal
-                    title="Add New Customer"
+                    title="Add New Client"
                     open={isAddModalOpen}
                     onOk={handleAddCustomer}
                     onCancel={() => {
                         setIsAddModalOpen(false);
-                        setSelectedCustomerType('');
                         form.resetFields();
                     }}
                     okText="Add"
                     okButtonProps={{ type: 'primary', style: { color: '#fff', backgroundColor: colors.primary.main, borderColor: colors.primary.main } }}
                 >
                     <Form form={form} layout="vertical">
-                        <Form.Item name="customerName" label="Customer Name" rules={[{ required: true, message: 'Please enter customer name' }]}>
-                            <Input placeholder="Enter customer name" />
+                        <Form.Item name="customerName" label="Client Name" rules={[{ required: true, message: 'Please enter client name' }]}>
+                            <Input placeholder="Enter client name" />
                         </Form.Item>
-                        <Form.Item name="ownedBy" label="Owned By">
-                            <Select placeholder="Select ownership">
-                                <Option value="Company">Company</Option>
-                                <Option value="Customer">Customer</Option>
-                            </Select>
-                        </Form.Item>
-                        <Form.Item name="operateBy" label="Operate By">
-                            <Select placeholder="Select operation">
-                                <Option value="Company">Company</Option>
-                                <Option value="Customer">Customer</Option>
-                            </Select>
-                        </Form.Item>
-                        <Form.Item name="warrantyAmc" label="Warranty/AMC">
-                            <Select placeholder="Select warranty period">
-                                <Option value="1 Year">1 Year</Option>
-                                <Option value="2 Years">2 Years</Option>
-                                <Option value="3 Years">3 Years</Option>
-                                <Option value="4 Years">4 Years</Option>
-                                <Option value="5 Years">5 Years</Option>
-                            </Select>
-                        </Form.Item>
-                        <Form.Item name="maintainedBy" label="Maintained By">
-                            <Input placeholder="Enter maintenance team" />
-                        </Form.Item>
-                        
                         <Form.Item name="contactPerson" label="Contact Person" rules={[{ required: true, message: 'Please enter contact person' }]}>
                             <Input placeholder="Enter contact person" />
                         </Form.Item>
@@ -802,7 +734,6 @@ const Customers: React.FC = () => {
                         <Form.Item name="phoneNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
                             <Input placeholder="Enter phone number" />
                         </Form.Item>
-                        
                     </Form>
                 </Modal>
             </div>

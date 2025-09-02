@@ -184,6 +184,23 @@
 
 .customers-page .ant-table-tbody > tr > td {
     font-size: 13px !important;
+    padding: 8px 12px !important;
+    height: 40px !important;
+    line-height: 1.2 !important;
+}
+
+.customers-page .ant-table-tbody > tr {
+    height: 40px !important;
+}
+
+.customers-page .ant-table-thead > tr > th {
+    background-color: #fafafa;
+    font-weight: 600;
+    color: #262626;
+    font-size: 13px !important;
+    padding: 8px 12px !important;
+    height: 40px !important;
+    line-height: 1.2 !important;
 }
 
 .customers-page .ant-tag {

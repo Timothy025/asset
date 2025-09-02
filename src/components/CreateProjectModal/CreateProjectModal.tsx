@@ -30,6 +30,7 @@ interface ChargerData {
   chargerType: string;
   make: string;
   model: string;
+  customer: string;
 }
 
 const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
@@ -47,7 +48,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       serialNumber: '',
       chargerType: '',
       make: '',
-      model: ''
+      model: '',
+      customer: ''
     }
   ]);
   const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
@@ -65,7 +67,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       serialNumber: '',
       chargerType: '',
       make: '',
-      model: ''
+      model: '',
+      customer: ''
     };
     setChargers([...chargers, newCharger]);
   };
@@ -75,6 +78,10 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   };
 
   const handleChargerChange = (id: string, field: keyof ChargerData, value: string) => {
+    if (field === 'customer' && value === 'add-customer') {
+      setIsAddCustomerModalOpen(true);
+      return;
+    }
     setChargers(chargers.map(charger =>
       charger.id === id ? { ...charger, [field]: value } : charger
     ));
@@ -98,7 +105,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         serialNumber: '',
         chargerType: '',
         make: '',
-        model: ''
+        model: '',
+        customer: ''
       }]);
     } catch (error) {
       message.error('Please fill in all required fields');
@@ -113,7 +121,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       serialNumber: '',
       chargerType: '',
       make: '',
-      model: ''
+      model: '',
+      customer: ''
     }]);
     onClose();
   };
@@ -123,17 +132,17 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       const values = await customerForm.validateFields();
       const newCustomerName = values.customerName;
       
-      // Add new customer to the options
+      // Add new client to the options
       setCustomerOptions(prev => [...prev, newCustomerName]);
       
-      // Set the newly created customer as selected in the main form
+              // Set the newly created client as selected in the main form
       form.setFieldsValue({ customer: newCustomerName });
       
-      // Close the customer modal and reset the form
+              // Close the client modal and reset the form
       setIsAddCustomerModalOpen(false);
       customerForm.resetFields();
       
-      message.success(`Customer "${newCustomerName}" added successfully!`);
+              message.success(`Client "${newCustomerName}" added successfully!`);
     } catch (error) {
       message.error('Please fill in all required fields');
     }
@@ -161,6 +170,91 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     acc[s.name] = s.address;
     return acc;
   }, {});
+
+  // Combined charger options for multi-select
+  const chargerOptions = [
+            // Add Client option - moved to top
+    { label: '+ Add Customer', value: 'add-customer', category: 'Customer' },
+    
+            // Complete charger configurations with make, model, serial, client, and type
+    { 
+      label: 'ABB Terra 44', 
+      value: 'ABB_Terra44_AC', 
+      category: 'Charger',
+      make: 'ABB',
+      model: 'Terra 44',
+      serial: 'HFHEI124232',
+      customer: 'Mike Dauls',
+      type: 'AC',
+      ownership: 'Customer Owned'
+    },
+    { 
+      label: 'ABB Tera 7', 
+      value: 'ABB_Tera7_DC', 
+      category: 'Charger',
+      make: 'ABB',
+      model: 'Tera 7',
+      serial: 'ASD-0232D',
+      customer: 'TechCorp Solutions',
+      type: 'DC',
+      ownership: 'Customer Owned'
+    },
+    { 
+      label: 'Siemens Tera', 
+      value: 'Siemens_Tera_AC', 
+      category: 'Charger',
+      make: 'Siemens',
+      model: 'Tera',
+      serial: 'ASD-0233D',
+      customer: 'PowerGrid Distributors',
+      type: 'AC',
+      ownership: 'Customer Owned'
+    },
+    { 
+      label: 'Tesla Terra', 
+      value: 'Tesla_Terra_DC', 
+      category: 'Charger',
+      make: 'Tesla',
+      model: 'Terra',
+      serial: 'ASD-0234D',
+      customer: 'Metro Transit Authority',
+      type: 'DC',
+      ownership: 'Customer Owned'
+    },
+    { 
+      label: 'ABB Tera', 
+      value: 'ABB_Tera_AC', 
+      category: 'Charger',
+      make: 'ABB',
+      model: 'Tera',
+      serial: 'ASD-0235D',
+      customer: 'UrbanCharge Networks',
+      type: 'AC',
+      ownership: 'Customer Owned'
+    },
+    { 
+      label: 'Company Terra 50', 
+      value: 'Company_Terra50_DC', 
+      category: 'Charger',
+      make: 'Company',
+      model: 'Terra 50',
+      serial: 'COMP-001',
+      customer: 'Company',
+      type: 'DC',
+      ownership: 'Company Owned'
+    },
+    { 
+      label: 'Company Tera 30', 
+      value: 'Company_Tera30_AC', 
+      category: 'Charger',
+      make: 'Company',
+      model: 'Tera 30',
+      serial: 'COMP-002',
+      customer: 'Company',
+      type: 'AC',
+      ownership: 'Company Owned'
+    }
+  ];
 
   // Do not prefill any dropdowns
 
@@ -264,35 +358,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 </Select>
               </Form.Item>
 
-              <Form.Item
-                label="Assign Customer"
-                name="customer"
-                style={{ marginBottom: '8px' }}
-              >
-                <Select
-                  showSearch
-                  placeholder="Select customer"
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                  onChange={(value) => {
-                    if (value === 'add-customer') {
-                      setIsAddCustomerModalOpen(true);
-                      // Reset the form field so it doesn't stay selected
-                      form.setFieldsValue({ customer: undefined });
-                    }
-                  }}
-                >
-                  <Option value="add-customer">
-                    + Add Customer
-                  </Option>
-                  {customerOptions.map(customer => (
-                    <Option key={customer} value={customer}>{customer}</Option>
-                  ))}
-                </Select>
-              </Form.Item>
+
 
 
 
@@ -364,7 +430,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           }}>
             <div style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1fr auto',
+              gridTemplateColumns: '1fr 200px 200px auto',
               gap: '4px',
               padding: '6px',
               backgroundColor: '#ffffff',
@@ -374,18 +440,16 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               color: '#262626',
               borderRadius: '4px'
             }}>
-              <div>CPID</div>
-              <div>Charger Type</div>
-              <div>Make</div>
-              <div>Model</div>
-              <div>Serial Number</div>
-              <div>Actions</div>
+              <div style={{ textAlign: 'left' }}>Charger</div>
+              <div style={{ textAlign: 'left' }}>Owned by</div>
+              <div style={{ textAlign: 'left' }}>CPID</div>
+              <div style={{ textAlign: 'left' }}>Actions</div>
             </div>
 
             {chargers.map((charger, index) => (
               <div key={charger.id} style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1fr auto',
+                gridTemplateColumns: '1fr 200px 215px auto',
                 gap: '4px',
                 padding: '6px',
                 borderBottom: index < chargers.length - 1 ? '1px solid #f0f0f0' : 'none',
@@ -394,80 +458,219 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 borderRadius: '4px',
                 marginBottom: '2px'
               }}>
+                <Select
+                  mode="multiple"
+                  value={[
+                    charger.chargerType,
+                    charger.make,
+                    charger.model,
+                    charger.serialNumber,
+                    charger.customer
+                  ].filter(Boolean)}
+                  onChange={(values) => {
+                    // Check if add-client was selected
+                    if (values.includes('add-customer')) {
+                      setIsAddCustomerModalOpen(true);
+                      return;
+                    }
+                    
+                    // Handle complete charger configurations
+                    const chargerValue = values.find(v => v.toString().includes('_')) || '';
+                    let chargerType = '';
+                    let make = '';
+                    let model = '';
+                    let serialNumber = '';
+                    let customer = '';
+                    
+                    if (chargerValue) {
+                      const parts = chargerValue.toString().split('_');
+                      if (parts.length >= 3) {
+                        make = parts[0];
+                        model = parts[1];
+                        chargerType = parts[2];
+                        
+                        // Find the corresponding charger option to get serial and client
+                        const chargerOption = chargerOptions.find(opt => opt.value === chargerValue);
+                        if (chargerOption) {
+                          serialNumber = chargerOption.serial || '';
+                          customer = chargerOption.customer || '';
+                        }
+                      }
+                    }
+                    
+                    // Update charger with new values
+                    setChargers(chargers.map(c =>
+                      c.id === charger.id ? {
+                        ...c,
+                        chargerType,
+                        make,
+                        model,
+                        serialNumber,
+                        customer
+                      } : c
+                    ));
+                  }}
+                  placeholder="Search all charger options..."
+                  size="small"
+                  showSearch
+                  optionFilterProp="label"
+                  filterOption={(input, option) => {
+                    const label = option?.label?.toString() || '';
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                  style={{ 
+                    width: '100%',
+                    textAlign: 'left'
+                  }}
+                >
+                  {chargerOptions.map(option => {
+                    // Special handling for add-client option
+                    if (option.value === 'add-customer') {
+                      return (
+                        <Option key={option.value} value={option.value} label={option.label}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span style={{ color: colors.primary.main, fontWeight: '500' }}>{option.label}</span>
+                            <span style={{ fontSize: '10px', color: '#8c8c8c' }}>{option.category}</span>
+                          </div>
+                        </Option>
+                      );
+                    }
+
+                    // For all other options, create structured layout based on category
+                    return (
+                      <Option key={option.value} value={option.value} label={option.label}>
+                        <div style={{ 
+                          display: 'flex', 
+                          justifyContent: 'space-between', 
+                          alignItems: 'flex-start',
+                          width: '100%',
+                          minHeight: '40px'
+                        }}>
+                          <div style={{ flex: 1 }}>
+                            {/* Main display - different for each category */}
+                            {option.category === 'Charger' && (
+                              <div style={{ 
+                                fontSize: '14px', 
+                                fontWeight: '600', 
+                                color: '#262626',
+                                marginBottom: '2px'
+                              }}>
+                                {option.label}
+                              </div>
+                            )}
+                            
+                            {option.category === 'Customer' && (
+                              <div style={{ 
+                                fontSize: '14px', 
+                                fontWeight: '600', 
+                                color: '#262626',
+                                marginBottom: '2px'
+                              }}>
+                                {option.label}
+                              </div>
+                            )}
+                            
+                            {/* Secondary info line */}
+                            <div style={{ fontSize: '11px', color: '#666' }}>
+                              {option.category === 'Charger' && (
+                                <div>{option.serial}, {option.customer}</div>
+                              )}
+                              {option.category === 'Customer' && (
+                                <div>Customer</div>
+                              )}
+                            </div>
+                          </div>
+                          
+                          {/* Right corner badges for charger type and ownership */}
+                          <div style={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            gap: '4px',
+                            marginLeft: '8px',
+                            alignItems: 'center'
+                          }}>
+                            {/* Charger Type Badge */}
+                            <div style={{
+                              fontSize: '10px',
+                              color: '#1890ff',
+                              fontWeight: '600',
+                              backgroundColor: '#e6f7ff',
+                              padding: '2px 6px',
+                              borderRadius: '3px',
+                              border: '1px solid #91d5ff',
+                              textAlign: 'center',
+                              minWidth: '32px'
+                            }}>
+                              {option.category === 'Charger' ? option.type : option.category}
+                            </div>
+                            
+                            {/* Ownership Badge */}
+                            {option.category === 'Charger' && (
+                              <div style={{
+                                fontSize: '10px',
+                                color: option.ownership === 'Company Owned' ? '#52c41a' : '#fa8c16',
+                                fontWeight: '600',
+                                backgroundColor: option.ownership === 'Company Owned' ? '#f6ffed' : '#fff7e6',
+                                padding: '2px 6px',
+                                borderRadius: '3px',
+                                border: `1px solid ${option.ownership === 'Company Owned' ? '#b7eb8f' : '#ffd591'}`,
+                                textAlign: 'center',
+                                minWidth: '32px'
+                              }}>
+                                {option.ownership === 'Company Owned' ? 'Company' : 'Customer'}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </Option>
+                    );
+                  })}
+                </Select>
+
+                <Select
+                  value={charger.customer || ''}
+                  onChange={(value) => handleChargerChange(charger.id, 'customer', value)}
+                  placeholder="Select owner"
+                  size="small"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                  style={{ 
+                    width: '100%',
+                    textAlign: 'left'
+                  }}
+                >
+                  <Option value="Company">Company</Option>
+                  <Option value="TechCorp Solutions">TechCorp Solutions</Option>
+                  <Option value="PowerGrid Distributors">PowerGrid Distributors</Option>
+                  <Option value="Metro Transit Authority">Metro Transit Authority</Option>
+                  <Option value="UrbanCharge Networks">UrbanCharge Networks</Option>
+                  <Option value="SmartCity Infrastructure">SmartCity Infrastructure</Option>
+                  <Option value="Green Energy Corp">Green Energy Corp</Option>
+                  <Option value="EV Solutions Ltd">EV Solutions Ltd</Option>
+                  <Option value="ChargePoint Partners">ChargePoint Partners</Option>
+                  <Option value="Electro Mobility">Electro Mobility</Option>
+                  <Option value="Sustainable Transport">Sustainable Transport</Option>
+                  <Option value="Mike Dauls">Mike Dauls</Option>
+                  <Option value="Sarah Johnson">Sarah Johnson</Option>
+                  <Option value="David Chen">David Chen</Option>
+                  <Option value="Emily Rodriguez">Emily Rodriguez</Option>
+                  <Option value="Michael Thompson">Michael Thompson</Option>
+                </Select>
+
                 <Input
                   value={charger.cpid}
                   onChange={(e) => handleChargerChange(charger.id, 'cpid', e.target.value)}
                   placeholder="Enter CPID"
                   size="small"
+                  style={{ 
+                    width: '100%',
+                    textAlign: 'left'
+                  }}
                 />
-
-                <Select
-                  value={charger.chargerType}
-                  onChange={(value) => handleChargerChange(charger.id, 'chargerType', value)}
-                  placeholder="Select type"
-                  size="small"
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                >
-                  <Option value="AC">AC</Option>
-                  <Option value="DC">DC</Option>
-                </Select>
-
-                <Select
-                  value={charger.make}
-                  onChange={(value) => handleChargerChange(charger.id, 'make', value)}
-                  placeholder="Select make"
-                  size="small"
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                >
-                  <Option value="ABB">ABB</Option>
-                  <Option value="Siemens">Siemens</Option>
-                  <Option value="Tesla">Tesla</Option>
-                </Select>
-
-                <Select
-                  value={charger.model}
-                  onChange={(value) => handleChargerChange(charger.id, 'model', value)}
-                  placeholder="Select model"
-                  size="small"
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                >
-                  <Option value="Tera 7">Tera 7</Option>
-                  <Option value="Tera">Tera</Option>
-                  <Option value="Terra">Terra</Option>
-                </Select>
-
-                <Select
-                  value={charger.serialNumber}
-                  onChange={(value) => handleChargerChange(charger.id, 'serialNumber', value)}
-                  placeholder="Select serial number"
-                  size="small"
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                >
-                  <Option value="ASD-0232D">ASD-0232D</Option>
-                  <Option value="ASD-0233D">ASD-0233D</Option>
-                  <Option value="ASD-0234D">ASD-0234D</Option>
-                  <Option value="ASD-0235D">ASD-0235D</Option>
-                </Select>
 
                 <Button
                   type="text"
@@ -475,7 +678,10 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   size="small"
                   onClick={() => handleRemoveCharger(charger.id)}
                   icon={<DeleteOutlined />}
-                  style={{ padding: '4px 8px' }}
+                  style={{ 
+                    padding: '4px 8px',
+                    textAlign: 'left'
+                  }}
                 />
               </div>
             ))}
@@ -528,9 +734,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       </Form>
     </Modal>
 
-    {/* Add Customer Modal */}
+            {/* Add Client Modal */}
     <Modal
-      title="Add New Customer"
+              title="Add New Client"
       open={isAddCustomerModalOpen}
       onOk={handleAddCustomer}
       onCancel={() => setIsAddCustomerModalOpen(false)}
@@ -547,37 +753,11 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       <Form form={customerForm} layout="vertical">
         <Form.Item 
           name="customerName" 
-          label="Customer Name" 
-          rules={[{ required: true, message: 'Please enter customer name' }]}
+          label="Client Name" 
+          rules={[{ required: true, message: 'Please enter client name' }]}
         >
-          <Input placeholder="Enter customer name" />
+          <Input placeholder="Enter client name" />
         </Form.Item>
-                          <Form.Item name="ownedBy" label="Owned By">
-          <Select placeholder="Select ownership">
-            <Option value="Company">Company</Option>
-            <Option value="Customer">Customer</Option>
-          </Select>
-        </Form.Item>
-        <Form.Item name="operateBy" label="Operate By">
-          <Select placeholder="Select operation">
-            <Option value="Company">Company</Option>
-            <Option value="Customer">Customer</Option>
-          </Select>
-        </Form.Item>
-        <Form.Item name="warrantyAmc" label="Warranty/AMC">
-          <Select placeholder="Select warranty period">
-            <Option value="1 Year">1 Year</Option>
-            <Option value="2 Years">2 Years</Option>
-            <Option value="3 Years">3 Years</Option>
-            <Option value="4 Years">4 Years</Option>
-            <Option value="5 Years">5 Years</Option>
-          </Select>
-        </Form.Item>
-        <Form.Item name="maintainedBy" label="Maintained By">
-          <Input placeholder="Enter maintenance team" />
-        </Form.Item>
-
-        
         <Form.Item 
           name="contactPerson" 
           label="Contact Person" 
