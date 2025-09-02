@@ -265,7 +265,7 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Status | Health',
+            title: 'Status',
       key: 'status',
       width: 140,
       sorter: (a, b) => a.status.localeCompare(b.status),
@@ -283,18 +283,7 @@ const Inventory: React.FC = () => {
           'Maintenance Required': 'orange',
           'Offline': 'default'
         };
-        return (
-          <div>
-            <div className="status-main">
-              <Tag color={colorMap[record.status]}>{record.status}</Tag>
-            </div>
-            <div className="status-health">
-                          <Tag color={record.status === 'Operational' ? 'green' : 'red'}>
-              {record.status === 'Operational' ? 'Healthy' : 'Needs Attention'}
-            </Tag>
-            </div>
-          </div>
-        );
+        return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
     },
     {
@@ -490,7 +479,7 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Status | Health',
+      title: 'Status',
       key: 'status',
       width: 140,
       sorter: (a, b) => a.status.localeCompare(b.status),
@@ -506,16 +495,7 @@ const Inventory: React.FC = () => {
           'Inactive': 'red',
           'Maintenance': 'orange'
         };
-        return (
-          <div>
-            <div className="status-main">
-              <Tag color={colorMap[record.status]}>{record.status}</Tag>
-            </div>
-            <div className="status-health">
-              {record.status === 'Active' ? 'Operational' : record.status === 'Inactive' ? 'Offline' : 'Under Service'}
-            </div>
-          </div>
-        );
+        return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
     },
     {
