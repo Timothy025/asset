@@ -17,7 +17,7 @@ interface ChargerData {
   type: 'AC' | 'DC';
   power: string;
   connectors: number;
-  ownership: 'Company Owned' | 'Customer Owned';
+  ownership: 'Company Owned' | 'Client Owned';
   warrantyExpiration: string;
   status: 'Operational' | 'Faulted' | 'Maintenance Required' | 'Offline';
 }
@@ -31,7 +31,7 @@ interface WarehouseData {
   lastUpdated: string;
 }
 
-interface CustomerChargerData {
+interface ClientChargerData {
   key: string;
   serialNumber: string;
   make: string;
@@ -39,7 +39,7 @@ interface CustomerChargerData {
   type: 'AC' | 'DC';
   power: string;
   connectors: number;
-  customer: string;
+  client: string;
   location: string;
   status: 'Active' | 'Inactive' | 'Maintenance';
   lastUpdated: string;
@@ -77,7 +77,7 @@ const Inventory: React.FC = () => {
       type: 'DC',
       power: '44 kW',
       connectors: 1,
-      ownership: 'Customer Owned',
+      ownership: 'Client Owned',
       warrantyExpiration: '2026-06-30',
       status: 'Operational'
     },
@@ -126,8 +126,8 @@ const Inventory: React.FC = () => {
     }
   ];
 
-  // Mock data for Customer Chargers
-  const customerChargersData: CustomerChargerData[] = [
+  // Mock data for Client Chargers
+  const clientChargersData: ClientChargerData[] = [
     {
       key: '1',
       serialNumber: 'BB78421C6D4408',
@@ -136,8 +136,8 @@ const Inventory: React.FC = () => {
       type: 'AC',
       power: '22 kW',
       connectors: 2,
-      customer: 'Company A',
-      location: 'Customer Site A',
+      client: 'Company A',
+      location: 'Client Site A',
       status: 'Active',
       lastUpdated: '2024-01-15'
     },
@@ -149,8 +149,8 @@ const Inventory: React.FC = () => {
       type: 'DC',
       power: '44 kW',
       connectors: 1,
-      customer: 'Company B',
-      location: 'Customer Site B',
+      client: 'Company B',
+      location: 'Client Site B',
       status: 'Active',
       lastUpdated: '2024-01-15'
     },
@@ -162,8 +162,8 @@ const Inventory: React.FC = () => {
       type: 'AC',
       power: '22 kW',
       connectors: 2,
-      customer: 'Company C',
-      location: 'Customer Site C',
+      client: 'Company C',
+      location: 'Client Site C',
       status: 'Maintenance',
       lastUpdated: '2024-01-15'
     }
@@ -256,14 +256,14 @@ const Inventory: React.FC = () => {
       key: 'ownership',
       width: 140,
       sorter: (a, b) => a.ownership.localeCompare(b.ownership),
-      filters: [{ text: 'Company Owned', value: 'Company Owned' }, { text: 'Customer Owned', value: 'Customer Owned' }],
+      filters: [{ text: 'Company Owned', value: 'Company Owned' }, { text: 'Client Owned', value: 'Client Owned' }],
       onFilter: (value, record) => record.ownership === value,
       render: (_, record) => (
         <div>
           <div className="ownership-status">{record.ownership}</div>
           <div className="ownership-type">
             <Tag color={record.ownership === 'Company Owned' ? 'blue' : 'purple'}>
-              {record.ownership === 'Company Owned' ? 'Company' : 'Customer'}
+              {record.ownership === 'Company Owned' ? 'Company' : 'Client'}
             </Tag>
           </div>
         </div>
@@ -415,8 +415,8 @@ const Inventory: React.FC = () => {
     },
   ];
 
-  // Customer Chargers columns
-  const customerChargersColumns: ColumnsType<CustomerChargerData> = [
+  // Client Chargers columns
+  const clientChargersColumns: ColumnsType<ClientChargerData> = [
     {
       title: 'Serial # | ID',
       key: 'serialNumber',
@@ -485,16 +485,16 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Customer | Type',
-      key: 'customer',
+      title: 'Client | Type',
+      key: 'client',
       width: 140,
-      sorter: (a, b) => a.customer.localeCompare(b.customer),
+      sorter: (a, b) => a.client.localeCompare(b.client),
       filters: [{ text: 'Company A', value: 'Company A' }, { text: 'Company B', value: 'Company B' }, { text: 'Company C', value: 'Company C' }],
-      onFilter: (value, record) => record.customer === value,
+      onFilter: (value, record) => record.client === value,
       render: (_, record) => (
         <div>
-          <div className="customer-name">{record.customer}</div>
-          <div className="customer-type">Business Client</div>
+          <div className="client-name">{record.client}</div>
+          <div className="client-type">Business Client</div>
         </div>
       ),
     },
@@ -503,7 +503,7 @@ const Inventory: React.FC = () => {
       key: 'location',
       width: 160,
       sorter: (a, b) => a.location.localeCompare(b.location),
-      filters: [{ text: 'Customer Site A', value: 'Customer Site A' }, { text: 'Customer Site B', value: 'Customer Site B' }, { text: 'Customer Site C', value: 'Customer Site C' }],
+      filters: [{ text: 'Client Site A', value: 'Client Site A' }, { text: 'Client Site B', value: 'Client Site B' }, { text: 'Client Site C', value: 'Client Site C' }],
       onFilter: (value, record) => record.location === value,
       render: (_, record) => (
         <div>
@@ -577,8 +577,8 @@ const Inventory: React.FC = () => {
       case 'warehouse':
         data = warehouseData;
         break;
-      case 'customer':
-        data = customerChargersData;
+      case 'client':
+        data = clientChargersData;
         break;
       default:
         data = networkChargersData;
@@ -654,14 +654,14 @@ const Inventory: React.FC = () => {
       )
     },
     {
-      key: 'customer',
-      label: 'Customer Charger',
+      key: 'client',
+      label: 'Client Charger',
       children: (
         <div style={{ overflowX: 'auto' }}>
           <div className="tab-header">
             <div className="actions-section">
               <Button type="primary" icon={<PlusOutlined />}>
-                Add Customer Charger
+                Add Client Charger
               </Button>
               <Button icon={<DownloadOutlined />}>
                 Export
@@ -669,8 +669,8 @@ const Inventory: React.FC = () => {
             </div>
           </div>
           <Table
-            columns={customerChargersColumns}
-            dataSource={getFilteredData('customer')}
+            columns={clientChargersColumns}
+            dataSource={getFilteredData('client')}
             pagination={{
               pageSize: 10,
               showSizeChanger: true,

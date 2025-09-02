@@ -19,9 +19,9 @@ interface ChargerInfo {
     count: number;
 }
 
-interface CustomerData {
-    key: string;
-    customerName: string;
+interface ClientData {
+  key: string;
+  clientName: string;
     ownedBy: string;
     operateBy: string;
     warrantyAmc: string;
@@ -36,7 +36,7 @@ interface CustomerData {
     status: 'active' | 'inactive';
 }
 
-const Customers: React.FC = () => {
+const Clients: React.FC = () => {
     const navigate = useNavigate();
     const [searchText, setSearchText] = useState('');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -44,10 +44,10 @@ const Customers: React.FC = () => {
     const [form] = Form.useForm();
 
     // Mock data for customers
-    const [customerData, setCustomerData] = useState<CustomerData[]>([
+    const [clientData, setClientData] = useState<ClientData[]>([
         {
             key: '1',
-            customerName: 'TechCorp Solutions',
+            clientName: 'TechCorp Solutions',
             ownedBy: 'Company',
             operateBy: 'Company',
             warrantyAmc: '3 Years',
@@ -66,7 +66,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '2',
-            customerName: 'PowerGrid Distributors',
+            clientName: 'PowerGrid Distributors',
             ownedBy: 'Customer',
             operateBy: 'Company',
             warrantyAmc: '5 Years',
@@ -85,7 +85,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '3',
-            customerName: 'Mike Chen',
+            clientName: 'Mike Chen',
             ownedBy: 'Customer',
             operateBy: 'Customer',
             warrantyAmc: '2 Years',
@@ -103,7 +103,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '4',
-            customerName: 'Lisa Rodriguez',
+            clientName: 'Lisa Rodriguez',
             ownedBy: 'Customer',
             operateBy: 'Customer',
             warrantyAmc: '1 Year',
@@ -122,7 +122,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '5',
-            customerName: 'GreenEnergy Corp',
+            clientName: 'GreenEnergy Corp',
             ownedBy: 'Company',
             operateBy: 'Company',
             warrantyAmc: '4 Years',
@@ -141,7 +141,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '6',
-            customerName: 'Metro Transit Authority',
+            clientName: 'Metro Transit Authority',
             ownedBy: 'Customer',
             operateBy: 'Company',
             warrantyAmc: '3 Years',
@@ -161,7 +161,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '7',
-            customerName: 'Robert Martinez',
+            clientName: 'Robert Martinez',
             ownedBy: 'Customer',
             operateBy: 'Customer',
             warrantyAmc: '2 Years',
@@ -179,7 +179,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '8',
-            customerName: 'FleetCharge Solutions',
+            clientName: 'FleetCharge Solutions',
             ownedBy: 'Company',
             operateBy: 'Company',
             warrantyAmc: '4 Years',
@@ -198,7 +198,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '9',
-            customerName: 'Emily Davis',
+            clientName: 'Emily Davis',
             ownedBy: 'Customer',
             operateBy: 'Customer',
             warrantyAmc: '1 Year',
@@ -217,7 +217,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '10',
-            customerName: 'RetailMax Corporation',
+            clientName: 'RetailMax Corporation',
             ownedBy: 'Customer',
             operateBy: 'Company',
             warrantyAmc: '3 Years',
@@ -236,7 +236,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '11',
-            customerName: 'UrbanCharge Networks',
+            clientName: 'UrbanCharge Networks',
             ownedBy: 'Company',
             operateBy: 'Company',
             warrantyAmc: '5 Years',
@@ -257,7 +257,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '12',
-            customerName: 'James Wilson',
+            clientName: 'James Wilson',
             ownedBy: 'Customer',
             operateBy: 'Customer',
             warrantyAmc: '1 Year',
@@ -275,7 +275,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '13',
-            customerName: 'EcoFleet Logistics',
+            clientName: 'EcoFleet Logistics',
             ownedBy: 'Customer',
             operateBy: 'Company',
             warrantyAmc: '3 Years',
@@ -295,7 +295,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '14',
-            customerName: 'Maria Gonzalez',
+            clientName: 'Maria Gonzalez',
             ownedBy: 'Customer',
             operateBy: 'Customer',
             warrantyAmc: '1 Year',
@@ -313,7 +313,7 @@ const Customers: React.FC = () => {
         },
         {
             key: '15',
-            customerName: 'SmartCity Infrastructure',
+            clientName: 'SmartCity Infrastructure',
             ownedBy: 'Company',
             operateBy: 'Company',
             warrantyAmc: '5 Years',
@@ -356,12 +356,12 @@ const Customers: React.FC = () => {
         return acc;
     }, {});
 
-    const handleAddCustomer = async () => {
+    const handleAddClient = async () => {
         try {
             const values = await form.validateFields();
-            const newCustomer: CustomerData = {
-                key: String(customerData.length + 1),
-                customerName: values.customerName,
+                  const newClient: ClientData = {
+        key: String(clientData.length + 1),
+        clientName: values.clientName,
                 ownedBy: 'Company',
                 operateBy: 'Company',
                 warrantyAmc: '3 Years',
@@ -375,7 +375,7 @@ const Customers: React.FC = () => {
                 phoneNumber: values.phoneNumber,
                 status: 'active',
             };
-            setCustomerData([newCustomer, ...customerData]);
+            setClientData([newClient, ...clientData]);
             message.success('Client added');
             form.resetFields();
             setIsAddModalOpen(false);
@@ -397,19 +397,19 @@ const Customers: React.FC = () => {
 
 
 
-    const columns: ColumnsType<CustomerData> = [
+    const columns: ColumnsType<ClientData> = [
         {
-            title: 'Customer Name',
-            dataIndex: 'customerName',
-            key: 'customerName',
-            sorter: (a: CustomerData, b: CustomerData) => a.customerName.localeCompare(b.customerName),
+                  title: 'Client Name',
+      dataIndex: 'clientName',
+      key: 'clientName',
+      sorter: (a: ClientData, b: ClientData) => a.clientName.localeCompare(b.clientName),
         },
 
         {
             title: 'Stations',
             dataIndex: 'stations',
             key: 'stations',
-            render: (stations: string[], record: CustomerData) => (
+            render: (stations: string[], record: ClientData) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <div style={{ fontWeight: '500', fontSize: '14px' }}>
                         {stations?.length || 0}
@@ -493,14 +493,14 @@ const Customers: React.FC = () => {
                     </Tooltip>
                 </div>
             ),
-            sorter: (a: CustomerData, b: CustomerData) => (a.stations?.length || 0) - (b.stations?.length || 0),
+            sorter: (a: ClientData, b: ClientData) => (a.stations?.length || 0) - (b.stations?.length || 0),
         },
         {
             title: 'No of Chargers',
             dataIndex: 'chargers',
             key: 'noOfChargers',
-            sorter: (a: CustomerData, b: CustomerData) => a.noOfChargers - b.noOfChargers,
-            render: (chargers: ChargerInfo[], record: CustomerData) => (
+                  sorter: (a: ClientData, b: ClientData) => a.noOfChargers - b.noOfChargers,
+      render: (chargers: ChargerInfo[], record: ClientData) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <div style={{ fontWeight: '500', fontSize: '14px' }}>
                         {record.noOfChargers}
@@ -616,12 +616,12 @@ const Customers: React.FC = () => {
                 { text: 'Active', value: 'active' },
                 { text: 'Inactive', value: 'inactive' },
             ],
-            onFilter: (value: boolean | Key, record: CustomerData) => record.status === value,
+            onFilter: (value: boolean | Key, record: ClientData) => record.status === value,
         },
         {
             title: 'Actions',
             key: 'actions',
-            render: (_: unknown, record: CustomerData) => (
+            render: (_: unknown, record: ClientData) => (
                 <Space size="small">
                     <Button type="text" icon={<EditOutlined />} size="small" />
                     <Button type="text" icon={<DeleteOutlined />} size="small" danger />
@@ -630,15 +630,15 @@ const Customers: React.FC = () => {
         },
     ];
 
-    const filteredData = customerData.filter(customer => {
-        const query = searchText.toLowerCase();
-        return (
-            customer.customerName.toLowerCase().includes(query) ||
-            customer.contactPerson.toLowerCase().includes(query) ||
-            customer.stations.some(station => station.toLowerCase().includes(query)) ||
-            customer.stationAddresses.some(address => address.toLowerCase().includes(query)) ||
-            customer.mailId.toLowerCase().includes(query)
-        );
+        const filteredData = clientData.filter(client => {
+      const query = searchText.toLowerCase();
+      return (
+        client.clientName.toLowerCase().includes(query) ||
+        client.contactPerson.toLowerCase().includes(query) ||
+        client.stations.some(station => station.toLowerCase().includes(query)) ||
+        client.stationAddresses.some(address => address.toLowerCase().includes(query)) ||
+        client.mailId.toLowerCase().includes(query)
+      );
     });
 
 
@@ -713,7 +713,7 @@ const Customers: React.FC = () => {
                 <Modal
                     title="Add New Client"
                     open={isAddModalOpen}
-                    onOk={handleAddCustomer}
+                    onOk={handleAddClient}
                     onCancel={() => {
                         setIsAddModalOpen(false);
                         form.resetFields();
@@ -722,7 +722,7 @@ const Customers: React.FC = () => {
                     okButtonProps={{ type: 'primary', style: { color: '#fff', backgroundColor: colors.primary.main, borderColor: colors.primary.main } }}
                 >
                     <Form form={form} layout="vertical">
-                        <Form.Item name="customerName" label="Client Name" rules={[{ required: true, message: 'Please enter client name' }]}>
+                        <Form.Item name="clientName" label="Client Name" rules={[{ required: true, message: 'Please enter client name' }]}>
                             <Input placeholder="Enter client name" />
                         </Form.Item>
                         <Form.Item name="contactPerson" label="Contact Person" rules={[{ required: true, message: 'Please enter contact person' }]}>
@@ -741,4 +741,4 @@ const Customers: React.FC = () => {
     );
 };
 
-export default Customers;
+export default Clients;

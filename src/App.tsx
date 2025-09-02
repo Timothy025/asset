@@ -64,7 +64,7 @@ const App = () => {
                 <Route path="/" element={<Navigate to="/installation" replace />} />
                 <Route path="/installation" element={<Installation />} />
                 <Route path="/installation/project/:projectId" element={<Installation />} />
-                <Route path="/customers" element={<Clients />} />
+                <Route path="/clients" element={<Clients />} />
                 <Route path="/inventory" element={<Inventory />} />
                 <Route path="/alerts" element={<AlertsPage />} />
                 <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />

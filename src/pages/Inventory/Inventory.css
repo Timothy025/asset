@@ -137,12 +137,12 @@
 }
 
 /* Specific column styling */
-.serial-number, .cp-id, .oem-name, .charger-type, .warehouse-location, .capacity-value, .available-value, .utilization-percentage, .customer-name, .location-name, .update-date {
+.serial-number, .cp-id, .oem-name, .charger-type, .warehouse-location, .capacity-value, .available-value, .utilization-percentage, .client-name, .location-name, .update-date {
     font-weight: 500;
     color: #262626;
 }
 
-.invoice-number, .station-name, .model-name, .power-rating, .connector-count, .warehouse-address, .capacity-type, .available-status, .utilization-status, .serial-id, .customer-type, .site-type, .update-age {
+.invoice-number, .station-name, .model-name, .power-rating, .connector-count, .warehouse-address, .capacity-type, .available-status, .utilization-status, .serial-id, .client-type, .site-type, .update-age {
     font-size: 12px;
     color: #8c8c8c;
 }

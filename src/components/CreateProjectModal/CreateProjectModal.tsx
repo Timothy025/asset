@@ -30,7 +30,7 @@ interface ChargerData {
   chargerType: string;
   make: string;
   model: string;
-  customer: string;
+  client: string;
 }
 
 const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
@@ -40,7 +40,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   defaultProgram
 }) => {
   const [form] = Form.useForm();
-  const [customerForm] = Form.useForm();
+  const [clientForm] = Form.useForm();
   const [chargers, setChargers] = useState<ChargerData[]>([
     {
       id: '1',
@@ -49,7 +49,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       chargerType: '',
       make: '',
       model: '',
-      customer: ''
+      client: ''
     }
   ]);
   const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
@@ -68,7 +68,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       chargerType: '',
       make: '',
       model: '',
-      customer: ''
+      client: ''
     };
     setChargers([...chargers, newCharger]);
   };
@@ -78,7 +78,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   };
 
   const handleChargerChange = (id: string, field: keyof ChargerData, value: string) => {
-    if (field === 'customer' && value === 'add-customer') {
+    if (field === 'client' && value === 'add-client') {
       setIsAddCustomerModalOpen(true);
       return;
     }
@@ -106,7 +106,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         chargerType: '',
         make: '',
         model: '',
-        customer: ''
+        client: ''
       }]);
     } catch (error) {
       message.error('Please fill in all required fields');
@@ -115,32 +115,32 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
   const handleCancel = () => {
     form.resetFields();
-    setChargers([{
-      id: '1',
-      cpid: '',
-      serialNumber: '',
-      chargerType: '',
-      make: '',
-      model: '',
-      customer: ''
-    }]);
+        setChargers([{
+        id: '1',
+        cpid: '',
+        serialNumber: '',
+        chargerType: '',
+        make: '',
+        model: '',
+        client: ''
+      }]);
     onClose();
   };
 
   const handleAddCustomer = async () => {
     try {
-      const values = await customerForm.validateFields();
+      const values = await clientForm.validateFields();
       const newCustomerName = values.customerName;
       
       // Add new client to the options
       setCustomerOptions(prev => [...prev, newCustomerName]);
       
               // Set the newly created client as selected in the main form
-      form.setFieldsValue({ customer: newCustomerName });
+      form.setFieldsValue({ client: newCustomerName });
       
               // Close the client modal and reset the form
       setIsAddCustomerModalOpen(false);
-      customerForm.resetFields();
+      clientForm.resetFields();
       
               message.success(`Client "${newCustomerName}" added successfully!`);
     } catch (error) {
@@ -174,7 +174,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   // Combined charger options for multi-select
   const chargerOptions = [
             // Add Client option - moved to top
-    { label: '+ Add Customer', value: 'add-customer', category: 'Customer' },
+    { label: '+ Add Client', value: 'add-client', category: 'Client' },
     
             // Complete charger configurations with make, model, serial, client, and type
     { 
@@ -184,7 +184,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       make: 'ABB',
       model: 'Terra 44',
       serial: 'HFHEI124232',
-      customer: 'Mike Dauls',
+              client: 'Mike Dauls',
       type: 'AC',
       ownership: 'Customer Owned'
     },
@@ -195,7 +195,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       make: 'ABB',
       model: 'Tera 7',
       serial: 'ASD-0232D',
-      customer: 'TechCorp Solutions',
+              client: 'TechCorp Solutions',
       type: 'DC',
       ownership: 'Customer Owned'
     },
@@ -206,7 +206,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       make: 'Siemens',
       model: 'Tera',
       serial: 'ASD-0233D',
-      customer: 'PowerGrid Distributors',
+      client: 'PowerGrid Distributors',
       type: 'AC',
       ownership: 'Customer Owned'
     },
@@ -217,7 +217,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       make: 'Tesla',
       model: 'Terra',
       serial: 'ASD-0234D',
-      customer: 'Metro Transit Authority',
+      client: 'Metro Transit Authority',
       type: 'DC',
       ownership: 'Customer Owned'
     },
@@ -228,7 +228,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       make: 'ABB',
       model: 'Tera',
       serial: 'ASD-0235D',
-      customer: 'UrbanCharge Networks',
+      client: 'UrbanCharge Networks',
       type: 'AC',
       ownership: 'Customer Owned'
     },
@@ -465,11 +465,11 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     charger.make,
                     charger.model,
                     charger.serialNumber,
-                    charger.customer
+                    charger.client
                   ].filter(Boolean)}
                   onChange={(values) => {
                     // Check if add-client was selected
-                    if (values.includes('add-customer')) {
+                    if (values.includes('add-client')) {
                       setIsAddCustomerModalOpen(true);
                       return;
                     }
@@ -493,7 +493,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                         const chargerOption = chargerOptions.find(opt => opt.value === chargerValue);
                         if (chargerOption) {
                           serialNumber = chargerOption.serial || '';
-                          customer = chargerOption.customer || '';
+                          customer = chargerOption.client || '';
                         }
                       }
                     }
@@ -525,7 +525,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 >
                   {chargerOptions.map(option => {
                     // Special handling for add-client option
-                    if (option.value === 'add-customer') {
+                    if (option.value === 'add-client') {
                       return (
                         <Option key={option.value} value={option.value} label={option.label}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -559,7 +559,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                               </div>
                             )}
                             
-                            {option.category === 'Customer' && (
+                            {option.category === 'Client' && (
                               <div style={{ 
                                 fontSize: '14px', 
                                 fontWeight: '600', 
@@ -575,8 +575,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                               {option.category === 'Charger' && (
                                 <div>{option.serial}, {option.customer}</div>
                               )}
-                              {option.category === 'Customer' && (
-                                <div>Customer</div>
+                              {option.category === 'Client' && (
+                                <div>Client</div>
                               )}
                             </div>
                           </div>
@@ -617,7 +617,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                                 textAlign: 'center',
                                 minWidth: '32px'
                               }}>
-                                {option.ownership === 'Company Owned' ? 'Company' : 'Customer'}
+                                {option.ownership === 'Company Owned' ? 'Company' : 'Client'}
                               </div>
                             )}
                           </div>
@@ -628,8 +628,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 </Select>
 
                 <Select
-                  value={charger.customer || ''}
-                  onChange={(value) => handleChargerChange(charger.id, 'customer', value)}
+                  value={charger.client || ''}
+                  onChange={(value) => handleChargerChange(charger.id, 'client', value)}
                   placeholder="Select owner"
                   size="small"
                   showSearch
@@ -750,7 +750,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         } 
       }}
     >
-      <Form form={customerForm} layout="vertical">
+      <Form form={clientForm} layout="vertical">
         <Form.Item 
           name="customerName" 
           label="Client Name" 
