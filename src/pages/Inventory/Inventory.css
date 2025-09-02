@@ -78,12 +78,10 @@
 
 .tab-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     margin-bottom: 16px;
-    padding: 16px;
-    background-color: #fafafa;
-    border-radius: 8px;
+    padding: 0;
 }
 
 .actions-section {
