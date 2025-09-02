@@ -69,6 +69,7 @@ const Sidebar: React.FC = () => {
             key: '8',
             icon: <FontAwesomeIcon icon={faBox} />,
             label: 'Inventory',
+            path: '/inventory',
         },
         {
             key: '9',
@@ -102,7 +103,8 @@ const Sidebar: React.FC = () => {
                         location.pathname === '/alerts' ? '2' :
                             location.pathname === '/installation' ? '1' :
                                 location.pathname === '/charging-sessions' ? '3' :
-                                    location.pathname === '/customers' ? '7' : ''
+                                    location.pathname === '/customers' ? '7' :
+                                        location.pathname === '/inventory' ? '8' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

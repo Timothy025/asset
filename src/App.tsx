@@ -8,6 +8,7 @@ import AlertsPage from './pages/Alerts/AlertsPage';
 import OcppAlertsPage from './pages/Alerts/OcppAlertsPage';
 import ChargingSessionsPage from './pages/ChargingSessions';
 import Customers from './pages/Customers';
+import Inventory from './pages/Inventory';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { colors } from './styles/theme';
 import './App.css';
@@ -64,6 +65,7 @@ const App = () => {
                 <Route path="/installation" element={<Installation />} />
                 <Route path="/installation/project/:projectId" element={<Installation />} />
                 <Route path="/customers" element={<Customers />} />
+                <Route path="/inventory" element={<Inventory />} />
                 <Route path="/alerts" element={<AlertsPage />} />
                 <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
                 <Route path="/charging-sessions" element={<ChargingSessionsPage />} />
