@@ -1,10 +1,85 @@
-import React, { useState } from 'react';
-import { Button, Table, Tag, Input, Breadcrumb, Tabs } from 'antd';
-import { SearchOutlined, PlusOutlined, DownloadOutlined, HomeOutlined, EditOutlined } from '@ant-design/icons';
+import React, { useState, useMemo } from 'react';
+import { Button, Table, Tag, Input, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider } from 'antd';
+import { SearchOutlined, PlusOutlined, DownloadOutlined, HomeOutlined, EditOutlined, ClearOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import './Inventory.css';
 
-
+// Warranty Filter Component
+const WarrantyFilterDropdown: React.FC<{
+  setSelectedKeys: (keys: any[]) => void;
+  selectedKeys: any[];
+  confirm: () => void;
+  clearFilters?: () => void;
+}> = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
+  const [warrantyType, setWarrantyType] = useState<'all' | 'warranty' | 'amc'>('all');
+  const [dateRange, setDateRange] = useState<[number, number]>([0, 100]);
+  
+  const handleFilter = () => {
+    setSelectedKeys([{ warrantyType, dateRange } as any]);
+    confirm();
+  };
+  
+  const handleReset = () => {
+    setWarrantyType('all');
+    setDateRange([0, 100]);
+    if (clearFilters) clearFilters();
+    confirm();
+  };
+  
+  return (
+    <div style={{ padding: 16, width: 300 }}>
+      <div style={{ marginBottom: 16 }}>
+        <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>Warranty Type:</label>
+        <Select
+          value={warrantyType}
+          onChange={setWarrantyType}
+          style={{ width: '100%' }}
+          options={[
+            { value: 'all', label: 'All Types' },
+            { value: 'warranty', label: 'Warranty (W)' },
+            { value: 'amc', label: 'AMC (A)' }
+          ]}
+        />
+      </div>
+      
+      <div style={{ marginBottom: 16 }}>
+        <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>Date Range:</label>
+        <Slider
+          range
+          min={0}
+          max={100}
+          value={dateRange}
+          onChange={(value) => setDateRange(value as [number, number])}
+          marks={{
+            0: '2025',
+            25: '2026',
+            50: '2027',
+            75: '2028',
+            100: '2029'
+          }}
+        />
+      </div>
+      
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button
+          type="primary"
+          onClick={handleFilter}
+          size="small"
+          style={{ width: 90, color: '#fff' }}
+        >
+          Filter
+        </Button>
+        <Button
+          onClick={handleReset}
+          size="small"
+          style={{ width: 90 }}
+        >
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+};
 
 interface ChargerData {
   key: string;
@@ -19,7 +94,7 @@ interface ChargerData {
   connectors: number;
   ownership: 'Company Owned' | 'Client Owned';
   warrantyExpiration: string;
-  status: 'Operational' | 'Faulted' | 'Maintenance Required' | 'Offline';
+  status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
 }
 
 interface WarehouseData {
@@ -35,7 +110,7 @@ interface WarehouseData {
   connectors: number;
   ownership: 'Company Owned' | 'Client Owned';
   warrantyExpiration: string;
-  status: 'Operational' | 'Faulted' | 'Maintenance Required' | 'Offline';
+  status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
   warehouseLocation: string;
 }
 
@@ -51,13 +126,23 @@ interface ClientChargerData {
   power: string;
   connectors: number;
   ownership: 'Client Owned';
+  operations: 'Company' | 'Client';
+  soldBy: 'Company' | '3rd party';
   warrantyExpiration: string;
-  status: 'Operational' | 'Faulted' | 'Maintenance Required' | 'Offline';
+  warrantyType: 'Warranty' | 'AMC';
+  status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
 }
 
 const Inventory: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [activeTab, setActiveTab] = useState('network');
+  const [tableFilters, setTableFilters] = useState<{
+    station?: string | string[];
+    makeModel?: string | string[];
+    typePower?: string | string[];
+    ownership?: string | string[];
+    status?: string | string[];
+  }>({});
 
   // Mock data for Network Chargers
   const networkChargersData: ChargerData[] = [
@@ -104,7 +189,7 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
-      status: 'Maintenance Required'
+      status: 'Waiting for Replacement'
     },
     {
       key: '4',
@@ -149,7 +234,7 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-03-20',
-      status: 'Offline'
+      status: 'Waiting for Replacement'
     },
     {
       key: '7',
@@ -179,7 +264,7 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-09-15',
-      status: 'Maintenance Required'
+      status: 'Waiting for Replacement'
     },
     {
       key: '9',
@@ -239,7 +324,7 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-10-10',
-      status: 'Offline'
+      status: 'Waiting for Replacement'
     },
     {
       key: '13',
@@ -254,7 +339,7 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Client Owned',
       warrantyExpiration: '2026-08-30',
-      status: 'Maintenance Required'
+      status: 'Waiting for Replacement'
     },
     {
       key: '14',
@@ -335,7 +420,7 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
-      status: 'Maintenance Required',
+      status: 'Waiting for Replacement',
       warehouseLocation: 'Secondary Storage'
     },
     {
@@ -367,7 +452,7 @@ const Inventory: React.FC = () => {
       connectors: 3,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-10-20',
-      status: 'Offline',
+      status: 'Waiting for Replacement',
       warehouseLocation: 'Regional Hub'
     },
     {
@@ -415,7 +500,7 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-11-25',
-      status: 'Maintenance Required',
+      status: 'Waiting for Replacement',
       warehouseLocation: 'Regional Hub'
     },
     {
@@ -479,7 +564,7 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-10-15',
-      status: 'Offline',
+      status: 'Waiting for Replacement',
       warehouseLocation: 'Main Warehouse'
     },
     {
@@ -495,7 +580,7 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-09-25',
-      status: 'Maintenance Required',
+      status: 'Waiting for Replacement',
       warehouseLocation: 'Secondary Storage'
     },
     {
@@ -546,7 +631,10 @@ const Inventory: React.FC = () => {
       power: '22 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Company',
+      soldBy: 'Company',
       warrantyExpiration: '2025-12-31',
+      warrantyType: 'Warranty',
       status: 'Operational'
     },
     {
@@ -561,7 +649,10 @@ const Inventory: React.FC = () => {
       power: '44 kW',
       connectors: 1,
       ownership: 'Client Owned',
+      operations: 'Client',
+      soldBy: '3rd party',
       warrantyExpiration: '2026-06-30',
+      warrantyType: 'AMC',
       status: 'Operational'
     },
     {
@@ -576,8 +667,11 @@ const Inventory: React.FC = () => {
       power: '22 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Company',
+      soldBy: 'Company',
       warrantyExpiration: '2025-12-31',
-      status: 'Maintenance Required'
+      warrantyType: 'Warranty',
+      status: 'Waiting for Replacement'
     },
     {
       key: '4',
@@ -591,7 +685,10 @@ const Inventory: React.FC = () => {
       power: '35 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Client',
+      soldBy: '3rd party',
       warrantyExpiration: '2026-12-31',
+      warrantyType: 'AMC',
       status: 'Operational'
     },
     {
@@ -606,8 +703,11 @@ const Inventory: React.FC = () => {
       power: '75 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Company',
+      soldBy: 'Company',
       warrantyExpiration: '2025-08-15',
-      status: 'Offline'
+      warrantyType: 'Warranty',
+      status: 'Waiting for Replacement'
     },
     {
       key: '6',
@@ -621,7 +721,10 @@ const Inventory: React.FC = () => {
       power: '28 kW',
       connectors: 3,
       ownership: 'Client Owned',
+      operations: 'Client',
+      soldBy: '3rd party',
       warrantyExpiration: '2026-03-20',
+      warrantyType: 'AMC',
       status: 'Operational'
     },
     {
@@ -636,8 +739,11 @@ const Inventory: React.FC = () => {
       power: '100 kW',
       connectors: 1,
       ownership: 'Client Owned',
+      operations: 'Company',
+      soldBy: 'Company',
       warrantyExpiration: '2025-11-30',
-      status: 'Maintenance Required'
+      warrantyType: 'Warranty',
+      status: 'Waiting for Replacement'
     },
     {
       key: '8',
@@ -651,7 +757,10 @@ const Inventory: React.FC = () => {
       power: '45 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Client',
+      soldBy: '3rd party',
       warrantyExpiration: '2026-09-15',
+      warrantyType: 'AMC',
       status: 'Operational'
     },
     {
@@ -666,7 +775,10 @@ const Inventory: React.FC = () => {
       power: '125 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Company',
+      soldBy: 'Company',
       warrantyExpiration: '2026-05-15',
+      warrantyType: 'Warranty',
       status: 'Operational'
     },
     {
@@ -681,8 +793,11 @@ const Inventory: React.FC = () => {
       power: '33 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Client',
+      soldBy: '3rd party',
       warrantyExpiration: '2025-07-20',
-      status: 'Offline'
+      warrantyType: 'AMC',
+      status: 'Waiting for Replacement'
     },
     {
       key: '11',
@@ -696,7 +811,10 @@ const Inventory: React.FC = () => {
       power: '140 kW',
       connectors: 1,
       ownership: 'Client Owned',
+      operations: 'Company',
+      soldBy: 'Company',
       warrantyExpiration: '2026-02-28',
+      warrantyType: 'Warranty',
       status: 'Operational'
     },
     {
@@ -711,8 +829,11 @@ const Inventory: React.FC = () => {
       power: '58 kW',
       connectors: 3,
       ownership: 'Client Owned',
+      operations: 'Client',
+      soldBy: 'Company',
       warrantyExpiration: '2025-10-10',
-      status: 'Maintenance Required'
+      warrantyType: 'Warranty',
+      status: 'Waiting for Replacement'
     },
     {
       key: '13',
@@ -726,7 +847,10 @@ const Inventory: React.FC = () => {
       power: '175 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Company',
+      soldBy: 'Company',
       warrantyExpiration: '2026-08-30',
+      warrantyType: 'Warranty',
       status: 'Operational'
     },
     {
@@ -741,7 +865,10 @@ const Inventory: React.FC = () => {
       power: '40 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Client',
+      soldBy: 'Company',
       warrantyExpiration: '2025-11-25',
+      warrantyType: 'Warranty',
       status: 'Operational'
     },
     {
@@ -756,10 +883,190 @@ const Inventory: React.FC = () => {
       power: '220 kW',
       connectors: 2,
       ownership: 'Client Owned',
+      operations: 'Company',
+      soldBy: 'Company',
       warrantyExpiration: '2026-01-15',
-      status: 'Offline'
+      warrantyType: 'Warranty',
+      status: 'Waiting for Replacement'
     }
   ];
+
+  // Build tree data for station filter
+  const stationTreeData = useMemo(() => {
+    const stationMap = new Map()
+
+    const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
+    
+    allData.forEach(charger => {
+      const station = charger.station
+      const cpid = charger.cpId
+
+      if (!stationMap.has(station)) {
+        stationMap.set(station, {
+          text: station,
+          value: station,
+          children: new Map()
+        })
+      }
+
+      const stationNode = stationMap.get(station)
+
+      if (!stationNode.children.has(cpid)) {
+        stationNode.children.set(cpid, {
+          text: cpid,
+          value: `${station}-${cpid}`
+        })
+      }
+    })
+
+    // Convert Map to array format
+    const result = Array.from(stationMap.values()).map(station => ({
+      ...station,
+      children: Array.from(station.children.values())
+    }))
+
+    return result
+  }, [networkChargersData, warehouseData, clientChargersData])
+
+  // Build tree data for make/model filter
+  const makeModelTreeData = useMemo(() => {
+    const makeMap = new Map()
+
+    const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
+    
+    allData.forEach(charger => {
+      const make = charger.make
+      const model = charger.model
+      const makeModelKey = `${make}_${model}`
+
+      if (!makeMap.has(make)) {
+        makeMap.set(make, {
+          text: make,
+          value: make,
+          children: new Map()
+        })
+      }
+
+      const makeNode = makeMap.get(make)
+
+      if (!makeNode.children.has(model)) {
+        makeNode.children.set(model, {
+          text: model,
+          value: makeModelKey
+        })
+      }
+    })
+
+    // Convert Map to array format
+    const result = Array.from(makeMap.values()).map(make => ({
+      ...make,
+      children: Array.from(make.children.values())
+    }))
+
+    return result
+  }, [networkChargersData, warehouseData, clientChargersData])
+
+  // Build tree data for type/power filter
+  const typePowerTreeData = useMemo(() => {
+    const typeMap = new Map()
+
+    const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
+    
+    allData.forEach(charger => {
+      const type = charger.type
+      const power = charger.power
+      const typePowerKey = `${type}_${power}`
+
+      if (!typeMap.has(type)) {
+        typeMap.set(type, {
+          text: type,
+          value: type,
+          children: new Map()
+        })
+      }
+
+      const typeNode = typeMap.get(type)
+
+      if (!typeNode.children.has(power)) {
+        typeNode.children.set(power, {
+          text: power,
+          value: typePowerKey
+        })
+      }
+    })
+
+    // Convert Map to array format
+    const result = Array.from(typeMap.values()).map(type => ({
+      ...type,
+      children: Array.from(type.children.values())
+    }))
+
+    return result
+  }, [networkChargersData, warehouseData, clientChargersData])
+
+  // Build tree data for ownership filter
+  const ownershipTreeData = useMemo(() => {
+    const ownershipMap = new Map()
+
+    const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
+    
+    allData.forEach(charger => {
+      const ownership = charger.ownership
+      const operations = 'operations' in charger ? charger.operations : null
+      const soldBy = 'soldBy' in charger ? charger.soldBy : null
+
+      if (!ownershipMap.has(ownership)) {
+        ownershipMap.set(ownership, {
+          text: ownership,
+          value: ownership,
+          children: []
+        })
+      }
+
+      const ownershipNode = ownershipMap.get(ownership)
+      
+      if (operations && !ownershipNode.children.find((child: any) => child.value === operations)) {
+        ownershipNode.children.push({
+          text: operations,
+          value: `${ownership}_${operations}`
+        })
+      }
+      
+      if (soldBy && !ownershipNode.children.find((child: any) => child.value === soldBy)) {
+        ownershipNode.children.push({
+          text: soldBy,
+          value: `${ownership}_${soldBy}`
+        })
+      }
+    })
+
+    return Array.from(ownershipMap.values())
+  }, [networkChargersData, warehouseData, clientChargersData])
+
+  // Build tree data for status filter
+  const statusTreeData = useMemo(() => {
+    const statusMap = new Map()
+
+    const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
+    
+    allData.forEach(charger => {
+      const status = charger.status
+
+      if (!statusMap.has(status)) {
+        statusMap.set(status, {
+          text: status,
+          value: status
+        })
+      }
+    })
+
+    return Array.from(statusMap.values())
+  }, [networkChargersData, warehouseData, clientChargersData])
+
+  // Clear all filters
+  const clearAllFilters = () => {
+    setTableFilters({})
+  }
 
   // Network Chargers columns
   const networkChargersColumns: ColumnsType<ChargerData> = [
@@ -768,11 +1075,74 @@ const Inventory: React.FC = () => {
       key: 'serialInvoice',
       width: 150,
       sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-      filters: [{ text: 'BB78', value: 'BB78' }, { text: 'BB94', value: 'BB94' }],
-      onFilter: (value, record) => record.serialNumber.includes(value as string),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <TreeSelect
+            treeData={[
+              {
+                title: 'Serial Numbers',
+                value: 'serial',
+                children: [
+                  { title: 'BB78', value: 'BB78' },
+                  { title: 'BB94', value: 'BB94' }
+                ]
+              },
+              {
+                title: 'Invoice Numbers',
+                value: 'invoice',
+                children: [
+                  { title: 'BB/25-26/072', value: 'BB/25-26/072' },
+                  { title: 'BB/25-26/073', value: 'BB/25-26/073' },
+                  { title: 'BB/25-26/074', value: 'BB/25-26/074' }
+                ]
+              }
+            ]}
+            value={selectedKeys}
+            onChange={(value) => setSelectedKeys(value)}
+            treeCheckable
+            showCheckedStrategy={TreeSelect.SHOW_PARENT}
+            placeholder="Please select"
+            style={{ width: 200 }}
+          />
+          <div style={{ marginTop: 8, textAlign: 'right' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{ marginRight: 8, color: 'white' }}
+            >
+              OK
+            </Button>
+            <Button onClick={() => clearFilters?.()} size="small">
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value, record) => {
+        if (Array.isArray(value)) {
+          return value.some(v => 
+            record.serialNumber.includes(v) || record.invoiceNumber.includes(v)
+          );
+        }
+        return record.serialNumber.includes(value as string) || record.invoiceNumber.includes(value as string);
+      },
       render: (_, record) => (
         <div>
-          <div className="serial-number">{record.serialNumber}</div>
+          <div className="serial-number">
+            <a 
+              href={`/charger/${record.serialNumber}`} 
+              style={{ 
+                color: '#E23151', 
+                textDecoration: 'none',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+              onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+            >
+              {record.serialNumber}
+            </a>
+          </div>
           <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
         </div>
       ),
@@ -782,8 +1152,59 @@ const Inventory: React.FC = () => {
       key: 'cpStation',
       width: 150,
       sorter: (a, b) => a.cpId.localeCompare(b.cpId),
-      filters: [{ text: 'CP001', value: 'CP001' }, { text: 'CP002', value: 'CP002' }],
-      onFilter: (value, record) => record.cpId === value,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <TreeSelect
+            treeData={[
+              {
+                title: 'CP IDs',
+                value: 'cpids',
+                children: [
+                  { title: 'CP001', value: 'CP001' },
+                  { title: 'CP002', value: 'CP002' },
+                  { title: 'CP003', value: 'CP003' }
+                ]
+              },
+              {
+                title: 'Stations',
+                value: 'stations',
+                children: [
+                  { title: 'Station A', value: 'Station A' },
+                  { title: 'Station B', value: 'Station B' },
+                  { title: 'Station C', value: 'Station C' }
+                ]
+              }
+            ]}
+            value={selectedKeys}
+            onChange={(value) => setSelectedKeys(value)}
+            treeCheckable
+            showCheckedStrategy={TreeSelect.SHOW_PARENT}
+            placeholder="Please select"
+            style={{ width: 200 }}
+          />
+          <div style={{ marginTop: 8, textAlign: 'right' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{ marginRight: 8 }}
+            >
+              OK
+            </Button>
+            <Button onClick={() => clearFilters?.()} size="small">
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value, record) => {
+        if (Array.isArray(value)) {
+          return value.some(v => 
+            record.cpId === v || record.station === v
+          );
+        }
+        return record.cpId === value || record.station === value;
+      },
       render: (_, record) => (
         <div>
           <div className="cp-id">{record.cpId}</div>
@@ -792,12 +1213,28 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'OEM | Model',
+      title: 'Chargers',
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
-      filters: [{ text: 'BrightBlu', value: 'BrightBlu' }, { text: 'ABB', value: 'ABB' }],
-      onFilter: (value, record) => record.make === value,
+      filters: makeModelTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.make) {
+            // Make level - match any model from this make
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Model level - match specific make and model
+            const [make, model] = selectedValue.split('_')
+            return record.make === make && record.model === model
+          }
+          return false
+        })
+      },
       render: (_, record) => (
         <div>
           <div className="oem-name">{record.make}</div>
@@ -810,8 +1247,24 @@ const Inventory: React.FC = () => {
       key: 'typePower',
       width: 120,
       sorter: (a, b) => a.type.localeCompare(b.type),
-      filters: [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
-      onFilter: (value, record) => record.type === value,
+      filters: typePowerTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.type) {
+            // Type level - match any power from this type
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Power level - match specific type and power
+            const [type, power] = selectedValue.split('_')
+            return record.type === type && record.power === power
+          }
+          return false
+        })
+      },
       render: (_, record) => (
         <div>
           <div className="charger-type">{record.type}</div>
@@ -837,8 +1290,24 @@ const Inventory: React.FC = () => {
       key: 'ownership',
       width: 140,
       sorter: (a, b) => a.ownership.localeCompare(b.ownership),
-      filters: [{ text: 'Company Owned', value: 'Company Owned' }, { text: 'Client Owned', value: 'Client Owned' }],
-      onFilter: (value, record) => record.ownership === value,
+      filters: ownershipTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.ownership) {
+            // Ownership level - match any operations/soldBy from this ownership
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Operations/SoldBy level - match specific ownership and operations/soldBy
+            const [ownership, detail] = selectedValue.split('_')
+            return record.ownership === ownership
+          }
+          return false
+        })
+      },
       render: (_, record) => (
         <Tag color={record.ownership === 'Company Owned' ? 'blue' : 'purple'}>
           {record.ownership === 'Company Owned' ? 'Company' : 'Client'}
@@ -846,15 +1315,51 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Warranty',
+      title: 'Warranty | AMC',
       key: 'warrantyExpiration',
       width: 150,
       sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
-      filters: [{ text: '2025-12-31', value: '2025-12-31' }, { text: '2026-06-30', value: '2026-06-30' }],
-      onFilter: (value, record) => record.warrantyExpiration === value,
-      render: (_, record) => (
-        <div className="warranty-date">{record.warrantyExpiration}</div>
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <WarrantyFilterDropdown
+          setSelectedKeys={setSelectedKeys}
+          selectedKeys={selectedKeys}
+          confirm={confirm}
+          clearFilters={clearFilters}
+        />
       ),
+      onFilter: (value, record) => {
+        if (!value || typeof value !== 'object') return true;
+        const filterValue = value as any;
+        if (!filterValue.warrantyType || !filterValue.dateRange) return true;
+        
+        // Check warranty type - for Network chargers, all are warranty (not AMC)
+        if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== 'warranty') {
+          return false;
+        }
+        
+        // Check date range
+        const recordDate = new Date(record.warrantyExpiration);
+        const year = recordDate.getFullYear();
+        const yearPercent = ((year - 2025) / 4) * 100; // 2025-2029 range
+        
+        return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
+      },
+      render: (_, record) => {
+        const today = new Date();
+        const warrantyDate = new Date(record.warrantyExpiration);
+        const isExpired = warrantyDate < today;
+        
+        if (isExpired) {
+          return <span style={{ color: '#ff4d4f' }}>Out of Warranty</span>;
+        }
+        
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>{record.warrantyExpiration}</span>
+            <Tag color="blue">W</Tag>
+          </div>
+        );
+      },
     },
     {
             title: 'Status',
@@ -864,16 +1369,14 @@ const Inventory: React.FC = () => {
       filters: [
         { text: 'Operational', value: 'Operational' },
         { text: 'Faulted', value: 'Faulted' },
-        { text: 'Maintenance Required', value: 'Maintenance Required' },
-        { text: 'Offline', value: 'Offline' }
+        { text: 'Waiting for Replacement', value: 'Waiting for Replacement' }
       ],
       onFilter: (value, record) => record.status === value,
       render: (_, record) => {
         const colorMap: Record<string, string> = {
           'Operational': 'green',
           'Faulted': 'red',
-          'Maintenance Required': 'orange',
-          'Offline': 'default'
+          'Waiting for Replacement': 'orange'
         };
         return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
@@ -903,32 +1406,48 @@ const Inventory: React.FC = () => {
       onFilter: (value, record) => record.serialNumber.includes(value as string),
       render: (_, record) => (
         <div>
-          <div className="serial-number">{record.serialNumber}</div>
+          <div className="serial-number">
+            <a 
+              href={`/charger/${record.serialNumber}`} 
+              style={{ 
+                color: '#E23151', 
+                textDecoration: 'none',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+              onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+            >
+              {record.serialNumber}
+            </a>
+          </div>
           <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
         </div>
       ),
     },
+
     {
-      title: 'CPID | Station',
-      key: 'cpId',
-      width: 140,
-      sorter: (a, b) => a.cpId.localeCompare(b.cpId),
-      filters: [{ text: 'CP004', value: 'CP004' }, { text: 'CP005', value: 'CP005' }],
-      onFilter: (value, record) => record.cpId === value,
-      render: (_, record) => (
-        <div>
-          <div className="cp-id">{record.cpId}</div>
-          <div className="station-name">{record.station}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'OEM | Model',
+      title: 'Chargers',
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
-      filters: [{ text: 'BrightBlu', value: 'BrightBlu' }, { text: 'ABB', value: 'ABB' }],
-      onFilter: (value, record) => record.make === value,
+      filters: makeModelTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.make) {
+            // Make level - match any model from this make
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Model level - match specific make and model
+            const [make, model] = selectedValue.split('_')
+            return record.make === make && record.model === model
+          }
+          return false
+        })
+      },
       render: (_, record) => (
         <div>
           <div className="oem-name">{record.make}</div>
@@ -941,8 +1460,24 @@ const Inventory: React.FC = () => {
       key: 'typePower',
       width: 120,
       sorter: (a, b) => a.type.localeCompare(b.type),
-      filters: [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
-      onFilter: (value, record) => record.type === value,
+      filters: typePowerTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.type) {
+            // Type level - match any power from this type
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Power level - match specific type and power
+            const [type, power] = selectedValue.split('_')
+            return record.type === type && record.power === power
+          }
+          return false
+        })
+      },
       render: (_, record) => (
         <div>
           <div className="charger-type">{record.type}</div>
@@ -963,24 +1498,53 @@ const Inventory: React.FC = () => {
         </div>
       ),
     },
+
     {
-      title: 'Ownership',
-      key: 'ownership',
-      width: 140,
-      render: () => (
-        <Tag color="blue">Company</Tag>
-      ),
-    },
-    {
-      title: 'Warranty',
+      title: 'Warranty | AMC',
       key: 'warrantyExpiration',
       width: 150,
       sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
-      filters: [{ text: '2025-12-31', value: '2025-12-31' }, { text: '2026-06-30', value: '2026-06-30' }],
-      onFilter: (value, record) => record.warrantyExpiration === value,
-      render: (_, record) => (
-        <div className="warranty-date">{record.warrantyExpiration}</div>
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <WarrantyFilterDropdown
+          setSelectedKeys={setSelectedKeys}
+          selectedKeys={selectedKeys}
+          confirm={confirm}
+          clearFilters={clearFilters}
+        />
       ),
+      onFilter: (value, record) => {
+        if (!value || typeof value !== 'object') return true;
+        const filterValue = value as any;
+        if (!filterValue.warrantyType || !filterValue.dateRange) return true;
+        
+        // Check warranty type - for Network chargers, all are warranty (not AMC)
+        if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== 'warranty') {
+          return false;
+        }
+        
+        // Check date range
+        const recordDate = new Date(record.warrantyExpiration);
+        const year = recordDate.getFullYear();
+        const yearPercent = ((year - 2025) / 4) * 100; // 2025-2029 range
+        
+        return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
+      },
+      render: (_, record) => {
+        const today = new Date();
+        const warrantyDate = new Date(record.warrantyExpiration);
+        const isExpired = warrantyDate < today;
+        
+        if (isExpired) {
+          return <span style={{ color: '#ff4d4f' }}>Out of Warranty</span>;
+        }
+        
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>{record.warrantyExpiration}</span>
+            <Tag color="blue">W</Tag>
+          </div>
+        );
+      },
     },
     {
       title: 'Warehouse',
@@ -993,24 +1557,24 @@ const Inventory: React.FC = () => {
         <Tag color="default">{record.warehouseLocation}</Tag>
       ),
     },
-    {
+        {
       title: 'Status',
       key: 'status',
       width: 140,
       sorter: (a, b) => a.status.localeCompare(b.status),
-      filters: [
-        { text: 'Operational', value: 'Operational' },
-        { text: 'Faulted', value: 'Faulted' },
-        { text: 'Maintenance Required', value: 'Maintenance Required' },
-        { text: 'Offline', value: 'Offline' }
-      ],
-      onFilter: (value, record) => record.status === value,
+      filters: statusTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => record.status === selectedValue)
+      },
       render: (_, record) => {
         const colorMap: Record<string, string> = {
           'Operational': 'green',
           'Faulted': 'red',
-          'Maintenance Required': 'orange',
-          'Offline': 'default'
+          'Waiting for Replacement': 'orange'
         };
         return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
@@ -1040,7 +1604,20 @@ const Inventory: React.FC = () => {
       onFilter: (value, record) => record.serialNumber.includes(value as string),
       render: (_, record) => (
         <div>
-          <div className="serial-number">{record.serialNumber}</div>
+          <div className="serial-number">
+            <a 
+              href={`/charger/${record.serialNumber}`} 
+              style={{ 
+                color: '#E23151', 
+                textDecoration: 'none',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+              onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+            >
+              {record.serialNumber}
+            </a>
+          </div>
           <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
         </div>
       ),
@@ -1050,8 +1627,22 @@ const Inventory: React.FC = () => {
       key: 'cpStation',
       width: 150,
       sorter: (a, b) => a.cpId.localeCompare(b.cpId),
-      filters: [{ text: 'CP001', value: 'CP001' }, { text: 'CP002', value: 'CP002' }, { text: 'CP003', value: 'CP003' }],
-      onFilter: (value, record) => record.cpId === value,
+      filters: stationTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.station) {
+            return true
+          } else if (selectedValue.includes('-') && selectedValue.startsWith(record.station)) {
+            const cpid = selectedValue.split('-')[1]
+            return record.cpId === cpid
+          }
+          return false
+        })
+      },
       render: (_, record) => (
         <div>
           <div className="cp-id">{record.cpId}</div>
@@ -1060,12 +1651,28 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'OEM | Model',
+      title: 'Chargers',
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
-      filters: [{ text: 'BrightBlu', value: 'BrightBlu' }, { text: 'ABB', value: 'ABB' }],
-      onFilter: (value, record) => record.make === value,
+      filters: makeModelTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.make) {
+            // Make level - match any model from this make
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Model level - match specific make and model
+            const [make, model] = selectedValue.split('_')
+            return record.make === make && record.model === model
+          }
+          return false
+        })
+      },
       render: (_, record) => (
         <div>
           <div className="oem-name">{record.make}</div>
@@ -1078,8 +1685,24 @@ const Inventory: React.FC = () => {
       key: 'typePower',
       width: 120,
       sorter: (a, b) => a.type.localeCompare(b.type),
-      filters: [{ text: 'AC', value: 'AC' }, { text: 'DC', value: 'DC' }],
-      onFilter: (value, record) => record.type === value,
+      filters: typePowerTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.type) {
+            // Type level - match any power from this type
+            return true
+          } else if (selectedValue.includes('_')) {
+            // Power level - match specific type and power
+            const [type, power] = selectedValue.split('_')
+            return record.type === type && record.power === power
+          }
+          return false
+        })
+      },
       render: (_, record) => (
         <div>
           <div className="type-name">{record.type}</div>
@@ -1097,43 +1720,114 @@ const Inventory: React.FC = () => {
       onFilter: (value, record) => record.connectors === value,
       render: (connectors: number) => connectors,
     },
+
     {
-      title: 'Ownership',
-      key: 'ownership',
+      title: 'Operations',
+      key: 'operations',
       width: 140,
-      render: () => (
-        <Tag color="purple">Client</Tag>
-      ),
+      sorter: (a, b) => a.operations.localeCompare(b.operations),
+      filters: [
+        { text: 'Company', value: 'Company' },
+        { text: 'Client', value: 'Client' }
+      ],
+      onFilter: (value, record) => record.operations === value,
+      render: (_, record) => {
+        const colorMap: Record<string, string> = {
+          'Company': 'blue',
+          'Client': 'green'
+        };
+        return <Tag color={colorMap[record.operations]}>{record.operations}</Tag>;
+      },
     },
     {
-      title: 'Warranty',
+      title: 'Sold By',
+      key: 'soldBy',
+      width: 120,
+      sorter: (a, b) => a.soldBy.localeCompare(b.soldBy),
+      filters: [
+        { text: 'Company', value: 'Company' },
+        { text: '3rd party', value: '3rd party' }
+      ],
+      onFilter: (value, record) => record.soldBy === value,
+      render: (_, record) => {
+        const colorMap: Record<string, string> = {
+          'Company': 'blue',
+          '3rd party': 'purple'
+        };
+        return <Tag color={colorMap[record.soldBy]}>{record.soldBy}</Tag>;
+      },
+    },
+    {
+      title: 'Warranty | AMC',
       key: 'warrantyExpiration',
       width: 120,
       sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
-      filters: [
-        { text: '2025', value: '2025' },
-        { text: '2026', value: '2026' }
-      ],
-      onFilter: (value, record) => record.warrantyExpiration.includes(value as string),
-      render: (_, record) => record.warrantyExpiration,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <WarrantyFilterDropdown
+          setSelectedKeys={setSelectedKeys}
+          selectedKeys={selectedKeys}
+          confirm={confirm}
+          clearFilters={clearFilters}
+        />
+      ),
+      onFilter: (value, record) => {
+        if (!value || typeof value !== 'object') return true;
+        const filterValue = value as any;
+        if (!filterValue.warrantyType || !filterValue.dateRange) return true;
+        
+        // Check warranty type - for Client chargers, check if it's AMC or Warranty
+        const isClientOwnedAndOperated = record.ownership === "Client Owned" && record.operations === "Client";
+        const recordWarrantyType = isClientOwnedAndOperated ? 'amc' : 'warranty';
+        
+        if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== recordWarrantyType) {
+          return false;
+        }
+        
+        // Check date range
+        const recordDate = new Date(record.warrantyExpiration);
+        const year = recordDate.getFullYear();
+        const yearPercent = ((year - 2025) / 4) * 100; // 2025-2029 range
+        
+        return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
+      },
+      render: (_, record) => {
+        const today = new Date();
+        const warrantyDate = new Date(record.warrantyExpiration);
+        const isExpired = warrantyDate < today;
+        
+        if (isExpired) {
+          return <span style={{ color: '#ff4d4f' }}>Out of {record.warrantyType}</span>;
+        }
+        
+        const chipText = record.warrantyType === 'Warranty' ? 'W' : 'AMC';
+        const chipColor = record.warrantyType === 'Warranty' ? 'blue' : 'green';
+        
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>{record.warrantyExpiration}</span>
+            <Tag color={chipColor}>{chipText}</Tag>
+          </div>
+        );
+      },
     },
-    {
+        {
       title: 'Status',
       key: 'status',
       width: 140,
       sorter: (a, b) => a.status.localeCompare(b.status),
-      filters: [
-        { text: 'Operational', value: 'Operational' },
-        { text: 'Maintenance Required', value: 'Maintenance Required' },
-        { text: 'Offline', value: 'Offline' }
-      ],
-      onFilter: (value, record) => record.status === value,
+      filters: statusTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value]
+        return selectedValues.some(selectedValue => record.status === selectedValue)
+      },
       render: (_, record) => {
         const colorMap: Record<string, string> = {
           'Operational': 'green',
-          'Maintenance Required': 'orange',
-          'Offline': 'red',
-          'Faulted': 'red'
+          'Faulted': 'red',
+          'Waiting for Replacement': 'orange'
         };
         return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
       },
@@ -1177,7 +1871,7 @@ const Inventory: React.FC = () => {
   const tabItems = [
     {
       key: 'network',
-      label: 'Network Chargers',
+      label: 'Network Inventory',
       children: (
         <div style={{ overflowX: 'auto' }}>
           <Table
@@ -1196,7 +1890,7 @@ const Inventory: React.FC = () => {
     },
     {
       key: 'warehouse',
-      label: 'Warehouse',
+      label: 'Warehouse Inventory',
       children: (
         <div style={{ overflowX: 'auto' }}>
           <Table
@@ -1215,7 +1909,7 @@ const Inventory: React.FC = () => {
     },
     {
       key: 'client',
-      label: 'Client Charger',
+      label: 'Client Inventory',
       children: (
         <div style={{ overflowX: 'auto' }}>
           <Table
@@ -1270,7 +1964,236 @@ const Inventory: React.FC = () => {
         </div>
       </div>
 
+      {/* Metric Cards */}
+      <div style={{ marginTop: 16, marginBottom: 8 }}>
+        <div style={{ display: 'flex', gap: 16 }}>
+            {/* Network Inventory Card */}
+            <Card
+              style={{
+                flex: 1,
+                backgroundColor: '#f6ffed',
+                border: '1px solid #d9f7be',
+                borderRadius: 8,
+                boxShadow: 'none'
+              }}
+              bodyStyle={{
+                padding: '20px',
+                backgroundColor: '#f6ffed'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{
+                    fontSize: 16,
+                    color: '#52c41a',
+                    fontWeight: 600
+                  }}>
+                    Network Inventory
+                  </div>
+                  <div style={{
+                    fontSize: 36,
+                    color: '#52c41a',
+                    fontWeight: 'bold',
+                    lineHeight: 1
+                  }}>
+                    {networkChargersData.length}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>AC</div>
+                    <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
+                      {networkChargersData.filter(c => c.type === 'AC').length}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>DC</div>
+                    <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
+                      {networkChargersData.filter(c => c.type === 'DC').length}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* Warehouse Inventory Card */}
+            <Card
+              style={{
+                flex: 1,
+                backgroundColor: '#fff7e6',
+                border: '1px solid #ffd591',
+                borderRadius: 8,
+                boxShadow: 'none'
+              }}
+              bodyStyle={{
+                padding: '20px',
+                backgroundColor: '#fff7e6'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{
+                    fontSize: 16,
+                    color: '#fa8c16',
+                    fontWeight: 600
+                  }}>
+                    Warehouse Inventory
+                  </div>
+                  <div style={{
+                    fontSize: 36,
+                    color: '#fa8c16',
+                    fontWeight: 'bold',
+                    lineHeight: 1
+                  }}>
+                    {warehouseData.length}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>AC</div>
+                    <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
+                      {warehouseData.filter(c => c.type === 'AC').length}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>DC</div>
+                    <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
+                      {warehouseData.filter(c => c.type === 'DC').length}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* Client Inventory Card */}
+            <Card
+              style={{
+                flex: 1,
+                backgroundColor: '#f0f9ff',
+                border: '1px solid #bae7ff',
+                borderRadius: 8,
+                boxShadow: 'none'
+              }}
+              bodyStyle={{
+                padding: '20px',
+                backgroundColor: '#f0f9ff'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{
+                    fontSize: 16,
+                    color: '#1890ff',
+                    fontWeight: 600
+                  }}>
+                    Client Inventory
+                  </div>
+                  <div style={{
+                    fontSize: 36,
+                    color: '#1890ff',
+                    fontWeight: 'bold',
+                    lineHeight: 1
+                  }}>
+                    {clientChargersData.length}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>AC</div>
+                    <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
+                      {clientChargersData.filter(c => c.type === 'AC').length}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>DC</div>
+                    <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
+                      {clientChargersData.filter(c => c.type === 'DC').length}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+      </div>
+
       <div className="page-content">
+        {/* Filter Bar */}
+        {(Object.keys(tableFilters).length > 0 && Object.values(tableFilters).some(v => v && (Array.isArray(v) ? v.length > 0 : true))) && (
+          <div style={{ 
+            marginBottom: 16, 
+            padding: '12px 16px', 
+            backgroundColor: '#f6f8fa', 
+            borderRadius: 8, 
+            border: '1px solid #e1e4e8',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            flexWrap: 'wrap'
+          }}>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#24292e' }}>Active Filters:</span>
+            
+            {tableFilters.station && (
+              <Tag 
+                closable 
+                onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
+                style={{ margin: 0 }}
+              >
+                <span style={{ fontWeight: 600 }}>Station:</span> {Array.isArray(tableFilters.station) ? tableFilters.station.join(', ') : tableFilters.station}
+              </Tag>
+            )}
+            
+            {tableFilters.makeModel && (
+              <Tag 
+                closable 
+                onClose={() => setTableFilters(prev => ({ ...prev, makeModel: undefined }))}
+                style={{ margin: 0 }}
+              >
+                <span style={{ fontWeight: 600 }}>Make/Model:</span> {Array.isArray(tableFilters.makeModel) ? tableFilters.makeModel.join(', ') : tableFilters.makeModel}
+              </Tag>
+            )}
+            
+            {tableFilters.typePower && (
+              <Tag 
+                closable 
+                onClose={() => setTableFilters(prev => ({ ...prev, typePower: undefined }))}
+                style={{ margin: 0 }}
+              >
+                <span style={{ fontWeight: 600 }}>Type/Power:</span> {Array.isArray(tableFilters.typePower) ? tableFilters.typePower.join(', ') : tableFilters.typePower}
+              </Tag>
+            )}
+            
+            {tableFilters.ownership && (
+              <Tag 
+                closable 
+                onClose={() => setTableFilters(prev => ({ ...prev, ownership: undefined }))}
+                style={{ margin: 0 }}
+              >
+                <span style={{ fontWeight: 600 }}>Ownership:</span> {Array.isArray(tableFilters.ownership) ? tableFilters.ownership.join(', ') : tableFilters.ownership}
+              </Tag>
+            )}
+            
+            {tableFilters.status && (
+              <Tag 
+                closable 
+                onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
+                style={{ margin: 0 }}
+              >
+                <span style={{ fontWeight: 600 }}>Status:</span> {Array.isArray(tableFilters.status) ? tableFilters.status.join(', ') : tableFilters.status}
+              </Tag>
+            )}
+            
+            <Button 
+              type="text" 
+              size="small" 
+
+              onClick={clearAllFilters}
+              style={{ marginLeft: 'auto', color: '#586069' }}
+            >
+              Clear All
+            </Button>
+          </div>
+        )}
+
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}

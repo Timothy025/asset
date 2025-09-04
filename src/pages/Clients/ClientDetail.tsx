@@ -1,0 +1,2290 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { 
+  Card, 
+  Row, 
+  Col, 
+  Typography, 
+  Button, 
+  Space,
+  Breadcrumb,
+  Divider,
+  Tag,
+  Modal,
+  message,
+  Timeline,
+  Form,
+  Input,
+  Select,
+  Table,
+  Tabs,
+  DatePicker,
+  Slider
+} from 'antd';
+import { 
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  InfoCircleOutlined,
+  ExclamationCircleOutlined,
+  EditOutlined,
+  HomeOutlined,
+  DeleteOutlined,
+  PhoneOutlined,
+  MailOutlined,
+  PictureOutlined,
+  FileOutlined,
+  EyeOutlined,
+  DownloadOutlined,
+  VideoCameraOutlined,
+  PlusOutlined
+} from '@ant-design/icons';
+import AttachmentModal from '../../components/AttachmentModal';
+
+import CompanyOperatedModal from '../../components/CompanyOperatedModal/CompanyOperatedModal';
+import ClientOperatedModal from '../../components/ClientOperatedModal/ClientOperatedModal';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faInfoCircle, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { colors } from '../../styles/theme';
+import './ClientDetail.css';
+
+const { RangePicker } = DatePicker;
+
+const { Title, Text } = Typography;
+const { TabPane } = Tabs;
+
+// Warranty Filter Component
+const WarrantyFilterDropdown: React.FC<{
+  setSelectedKeys: (keys: any[]) => void;
+  selectedKeys: any[];
+  confirm: () => void;
+  clearFilters?: () => void;
+}> = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
+  const [warrantyType, setWarrantyType] = useState<'all' | 'warranty' | 'amc'>('all');
+  const [dateRange, setDateRange] = useState<[number, number]>([0, 100]);
+  
+  const handleFilter = () => {
+    setSelectedKeys([{ warrantyType, dateRange } as any]);
+    confirm();
+  };
+  
+  const handleReset = () => {
+    setWarrantyType('all');
+    setDateRange([0, 100]);
+    if (clearFilters) clearFilters();
+    confirm();
+  };
+  
+  return (
+    <div style={{ padding: 16, width: 300 }}>
+      <div style={{ marginBottom: 16 }}>
+        <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>Warranty Type:</label>
+        <Select
+          value={warrantyType}
+          onChange={setWarrantyType}
+          style={{ width: '100%' }}
+          options={[
+            { value: 'all', label: 'All Types' },
+            { value: 'warranty', label: 'Warranty (W)' },
+            { value: 'amc', label: 'AMC (A)' }
+          ]}
+        />
+      </div>
+      
+      <div style={{ marginBottom: 16 }}>
+        <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>Date Range:</label>
+        <Slider
+          range
+          min={0}
+          max={100}
+          value={dateRange}
+          onChange={(value) => setDateRange(value as [number, number])}
+          marks={{
+            0: '2026',
+            25: '2027',
+            50: '2028',
+            75: '2029',
+            100: '2030'
+          }}
+        />
+      </div>
+      
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Button
+          type="primary"
+          onClick={handleFilter}
+          size="small"
+          style={{ width: 90, color: '#fff' }}
+        >
+          Filter
+        </Button>
+        <Button
+          onClick={handleReset}
+          size="small"
+          style={{ width: 90 }}
+        >
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+interface ChargerInfo {
+  key: string;
+  serialNumber: string;
+  invoiceNumber: string;
+  cpId: string;
+  station: string;
+  make: string;
+  model: string;
+  type: 'AC' | 'DC';
+  power: string;
+  connectors: number;
+  ownership: 'Company' | 'Client';
+  operations: 'Company' | 'Client';
+  soldBy: 'Company' | '3rd party';
+  warrantyExpiration: string;
+  warrantyType: 'Warranty' | 'AMC';
+  status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
+  installationDate: string;
+  lastMaintenance: string;
+  nextMaintenance: string;
+}
+
+interface StationInfo {
+  name: string;
+  address: string;
+  totalChargers: number;
+  operationalChargers: number;
+  faultedChargers: number;
+  waitingChargers: number;
+  revenue: number;
+  utilization: number;
+}
+
+interface ClientData {
+  key: string;
+  clientName: string;
+  ownedBy: string;
+  operateBy: string;
+  warrantyAmc: string;
+  maintainedBy: string;
+  contractStartDate: string;
+  contractEndDate: string;
+  contractValue: number;
+  paymentTerms: string;
+  billingCycle: string;
+  stations: StationInfo[];
+  chargers: ChargerInfo[];
+  noOfChargers: number;
+  companyOperatedChargers: number;
+  clientOperatedChargers: number;
+  contactPerson: string;
+  mailId: string;
+  phoneNumber: string;
+  businessType: string;
+  industry: string;
+  annualRevenue: number;
+  employeeCount: number;
+  primaryContact: {
+    name: string;
+    email: string;
+    phone: string;
+    role: string;
+  };
+  technicalContact: {
+    name: string;
+    email: string;
+    phone: string;
+    role: string;
+  };
+  billingContact: {
+    name: string;
+    email: string;
+    phone: string;
+    role: string;
+  };
+}
+
+const ClientDetail: React.FC = () => {
+  const { clientId } = useParams<{ clientId: string }>();
+  const navigate = useNavigate();
+  const [client, setClient] = useState<ClientData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isAttachmentsModalOpen, setIsAttachmentsModalOpen] = useState(false);
+
+  const [isCompanyOperatedModalOpen, setIsCompanyOperatedModalOpen] = useState(false);
+  const [isClientOperatedModalOpen, setIsClientOperatedModalOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [activeTab, setActiveTab] = useState('company-operates');
+  const [editForm] = Form.useForm();
+
+  // Build tree data for make/model filter
+  const makeModelTreeData = useMemo(() => {
+    const makeMap = new Map();
+
+    client?.chargers.forEach(charger => {
+      const make = charger.make;
+      const model = charger.model;
+      const makeModelKey = `${make}_${model}`;
+
+      if (!makeMap.has(make)) {
+        makeMap.set(make, {
+          text: make,
+          value: make,
+          children: new Map()
+        });
+      }
+
+      const makeNode = makeMap.get(make);
+
+      if (!makeNode.children.has(model)) {
+        makeNode.children.set(model, {
+          text: model,
+          value: makeModelKey
+        });
+      }
+    });
+
+    // Convert to array format
+    const result = Array.from(makeMap.values()).map(makeNode => ({
+      ...makeNode,
+      children: Array.from(makeNode.children.values())
+    }));
+
+    return result;
+  }, [client?.chargers]);
+
+  // Mock data - in real app this would come from API
+  const mockClientData: ClientData[] = [
+    {
+      key: '1',
+      clientName: 'TechCorp Solutions',
+      ownedBy: 'Company',
+      operateBy: 'Company',
+      warrantyAmc: '3 Years',
+      maintainedBy: 'Internal Team',
+      contractStartDate: '2024-01-15',
+      contractEndDate: '2027-01-15',
+      contractValue: 150000,
+      paymentTerms: 'Net 30',
+      billingCycle: 'Monthly',
+      stations: [
+        {
+          name: 'Downtown Station',
+          address: '123 Main St, Downtown, Springfield',
+          totalChargers: 4,
+          operationalChargers: 3,
+          faultedChargers: 1,
+          waitingChargers: 0,
+          revenue: 2500,
+          utilization: 75
+        },
+        {
+          name: 'Business Park Station',
+          address: '890 Corporate Blvd, Business District, Springfield',
+          totalChargers: 3,
+          operationalChargers: 3,
+          faultedChargers: 0,
+          waitingChargers: 0,
+          revenue: 1800,
+          utilization: 90
+        },
+        {
+          name: 'Airport Station',
+          address: '1 Terminal Rd, Intl Airport, Springfield',
+          totalChargers: 3,
+          operationalChargers: 2,
+          faultedChargers: 0,
+          waitingChargers: 1,
+          revenue: 3200,
+          utilization: 67
+        }
+      ],
+      chargers: [
+        {
+          key: '2',
+          serialNumber: 'BB78421C6D4409',
+          invoiceNumber: 'BB/25-26/073',
+          cpId: 'CP002',
+          station: 'Downtown Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Operational',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '3',
+          serialNumber: 'BB78421C6D4410',
+          invoiceNumber: 'BB/25-26/074',
+          cpId: 'CP003',
+          station: 'Downtown Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Client',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Faulted',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '4',
+          serialNumber: 'BB78421C6D4411',
+          invoiceNumber: 'BB/25-26/075',
+          cpId: 'CP004',
+          station: 'Downtown Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Operational',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '5',
+          serialNumber: 'BB78421C6D4412',
+          invoiceNumber: 'BB/25-26/076',
+          cpId: 'CP005',
+          station: 'Business Park Station',
+          make: 'ABB',
+          model: 'Terra 184',
+          type: 'DC',
+          power: '184kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Operational',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '6',
+          serialNumber: 'BB78421C6D4413',
+          invoiceNumber: 'BB/25-26/077',
+          cpId: 'CP006',
+          station: 'Business Park Station',
+          make: 'ABB',
+          model: 'Terra 184',
+          type: 'DC',
+          power: '184kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Operational',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '7',
+          serialNumber: 'BB78421C6D4414',
+          invoiceNumber: 'BB/25-26/078',
+          cpId: 'CP007',
+          station: 'Business Park Station',
+          make: 'ABB',
+          model: 'Terra 184',
+          type: 'DC',
+          power: '184kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Operational',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '8',
+          serialNumber: 'BB78421C6D4415',
+          invoiceNumber: 'BB/25-26/079',
+          cpId: 'CP008',
+          station: 'Airport Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Operational',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '9',
+          serialNumber: 'BB78421C6D4416',
+          invoiceNumber: 'BB/25-26/080',
+          cpId: 'CP009',
+          station: 'Airport Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Operational',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '10',
+          serialNumber: 'BB78421C6D4417',
+          invoiceNumber: 'BB/25-26/081',
+          cpId: 'CP010',
+          station: 'Airport Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Waiting for Replacement',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '1',
+          serialNumber: 'BB78421C6D4408',
+          invoiceNumber: 'BB/25-26/072',
+          cpId: 'CP001',
+          station: 'Downtown Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Company',
+          soldBy: 'Company',
+          warrantyExpiration: '2027-01-15',
+          warrantyType: 'Warranty',
+          status: 'Operational',
+          installationDate: '2024-01-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-02-15'
+        },
+        {
+          key: '11',
+          serialNumber: 'BB78421C6D4418',
+          invoiceNumber: 'BB/25-26/081',
+          cpId: 'CP011',
+          station: 'Downtown Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Client',
+          soldBy: '3rd party',
+          warrantyExpiration: '2027-06-15',
+          warrantyType: 'AMC',
+          status: 'Operational',
+          installationDate: '2024-03-15',
+          lastMaintenance: '2024-12-15',
+          nextMaintenance: '2025-05-15'
+        },
+        {
+          key: '12',
+          serialNumber: 'BB78421C6D4419',
+          invoiceNumber: 'BB/25-26/082',
+          cpId: 'CP012',
+          station: 'Business Park Station',
+          make: 'ABB',
+          model: 'Terra 184',
+          type: 'DC',
+          power: '184kW',
+          connectors: 1,
+          ownership: 'Client',
+          operations: 'Client',
+          soldBy: '3rd party',
+          warrantyExpiration: '2027-08-15',
+          warrantyType: 'AMC',
+          status: 'Operational',
+          installationDate: '2024-04-15',
+          lastMaintenance: '2024-12-15',
+          nextMaintenance: '2025-06-15'
+        },
+        {
+          key: '13',
+          serialNumber: 'BB78421C6D4420',
+          invoiceNumber: 'BB/25-26/083',
+          cpId: 'CP013',
+          station: 'Airport Station',
+          make: 'Tesla',
+          model: 'Supercharger V3',
+          type: 'DC',
+          power: '250kW',
+          connectors: 2,
+          ownership: 'Client',
+          operations: 'Client',
+          soldBy: '3rd party',
+          warrantyExpiration: '2027-09-15',
+          warrantyType: 'AMC',
+          status: 'Faulted',
+          installationDate: '2024-05-15',
+          lastMaintenance: '2024-11-15',
+          nextMaintenance: '2025-07-15'
+        }
+      ],
+      noOfChargers: 13,
+      companyOperatedChargers: 8,
+      clientOperatedChargers: 5,
+      contactPerson: 'John Smith',
+      mailId: 'john.smith@techcorp.com',
+      phoneNumber: '+1-555-0123',
+      businessType: 'Technology Solutions',
+      industry: 'Information Technology',
+      annualRevenue: 5000000,
+      employeeCount: 150,
+      primaryContact: {
+        name: 'John Smith',
+        email: 'john.smith@techcorp.com',
+        phone: '+1-555-0123',
+        role: 'CEO'
+      },
+      technicalContact: {
+        name: 'Mike Johnson',
+        email: 'mike.johnson@techcorp.com',
+        phone: '+1-555-0124',
+        role: 'CTO'
+      },
+      billingContact: {
+        name: 'Sarah Wilson',
+        email: 'sarah.wilson@techcorp.com',
+        phone: '+1-555-0125',
+        role: 'Finance Manager'
+      }
+    }
+  ];
+
+  useEffect(() => {
+    // Simulate API call
+    setTimeout(() => {
+      const foundClient = mockClientData.find(c => c.key === clientId);
+      if (foundClient) {
+        setClient(foundClient);
+      } else {
+        message.error('Client not found');
+        navigate('/clients');
+      }
+      setLoading(false);
+    }, 500);
+  }, [clientId, navigate]);
+
+  const handleEditClient = async () => {
+    try {
+      const values = await editForm.validateFields();
+      // In real app, this would update the client via API
+      setClient(prev => prev ? { ...prev, ...values } : null);
+      setIsEditModalOpen(false);
+      message.success('Client updated successfully');
+    } catch (error) {
+      console.error('Validation failed:', error);
+    }
+  };
+
+
+
+  const getOwnershipColor = (ownedBy: string) => {
+    switch (ownedBy) {
+      case 'Company':
+        return 'blue';
+      case 'Customer':
+        return 'purple';
+      default:
+        return 'default';
+    }
+  };
+
+  const getOperationColor = (operateBy: string) => {
+    switch (operateBy) {
+      case 'Company':
+        return 'blue';
+      case 'Customer':
+        return 'green';
+      default:
+        return 'default';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="client-detail">
+        <div style={{ textAlign: 'center', padding: '50px' }}>
+          <div className="ant-spin-dot">
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <div style={{ marginTop: '16px' }}>Loading client details...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!client) {
+    return (
+      <div className="client-detail">
+        <div style={{ textAlign: 'center', padding: '50px' }}>
+          <div>Client not found</div>
+          <Button type="primary" onClick={() => navigate('/clients')} style={{ marginTop: '16px' }}>
+            Back to Clients
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const chargerColumns = [
+    {
+      title: 'Serial Number',
+      dataIndex: 'serialNumber',
+      key: 'serialNumber',
+    },
+    {
+      title: 'CP ID',
+      dataIndex: 'cpId',
+      key: 'cpId',
+    },
+    {
+      title: 'Station',
+      dataIndex: 'station',
+      key: 'station',
+    },
+    {
+      title: 'Make',
+      dataIndex: 'make',
+      key: 'make',
+    },
+    {
+      title: 'Model',
+      dataIndex: 'model',
+      key: 'model',
+    },
+    {
+      title: 'Type',
+      dataIndex: 'type',
+      key: 'type',
+      render: (type: string) => (
+        <Tag color={type === 'DC' ? 'blue' : 'purple'}>
+          {type}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Power',
+      dataIndex: 'power',
+      key: 'power',
+    },
+    {
+      title: 'Connectors',
+      dataIndex: 'connectors',
+      key: 'connectors',
+    },
+    {
+      title: 'Ownership',
+      dataIndex: 'ownership',
+      key: 'ownership',
+      render: (ownership: string) => (
+        <Tag color={ownership === 'Client' ? 'blue' : 'purple'}>
+          {ownership}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Operations',
+      dataIndex: 'operations',
+      key: 'operations',
+      render: (operations: string) => (
+        <Tag color={operations === 'Company' ? 'blue' : 'purple'}>
+          {operations}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status: string) => {
+        let color = 'default';
+        switch (status) {
+          case 'Operational':
+            color = 'green';
+            break;
+          case 'Faulted':
+            color = 'red';
+            break;
+          case 'Waiting for Replacement':
+            color = 'orange';
+            break;
+        }
+        return <Tag color={color}>{status}</Tag>;
+      },
+    },
+    {
+      title: 'Warranty Expiry',
+      dataIndex: 'warrantyExpiration',
+      key: 'warrantyExpiration',
+    },
+    {
+      title: 'Next Maintenance',
+      dataIndex: 'nextMaintenance',
+      key: 'nextMaintenance',
+    },
+  ];
+
+  const stationColumns = [
+    {
+      title: 'Station Name',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: 'Address',
+      dataIndex: 'address',
+      key: 'address',
+    },
+    {
+      title: 'Total Chargers',
+      dataIndex: 'totalChargers',
+      key: 'totalChargers',
+    },
+    {
+      title: 'Operational',
+      dataIndex: 'operationalChargers',
+      key: 'operationalChargers',
+      render: (value: number) => (
+        <Tag color="green">{value}</Tag>
+      ),
+    },
+    {
+      title: 'Faulted',
+      dataIndex: 'faultedChargers',
+      key: 'faultedChargers',
+      render: (value: number) => (
+        <Tag color="red">{value}</Tag>
+      ),
+    },
+    {
+      title: 'Waiting',
+      dataIndex: 'waitingChargers',
+      key: 'waitingChargers',
+      render: (value: number) => (
+        <Tag color="orange">{value}</Tag>
+      ),
+    },
+
+  ];
+
+
+
+  return (
+    <div className="client-detail">
+      <div className="client-header">
+        <Breadcrumb 
+          items={[
+            { 
+              title: <Button 
+                type="text" 
+                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                onClick={() => navigate('/')}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
+              />
+            },
+            { 
+              title: <Button 
+                type="text" 
+                onClick={() => navigate('/clients')}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
+              >
+                Clients
+              </Button>
+            },
+            { title: client.clientName }
+          ]}
+          style={{ color: '#666666' }}
+        />
+        
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <Title level={2} style={{ margin: 0, fontSize: '24px', fontWeight: 600, color: '#262626', fontFamily: "'IBM Plex Mono', monospace" }}>{client.clientName}</Title>
+            <Button 
+              icon={<FontAwesomeIcon icon={faInfoCircle} style={{ color: '#666666', fontSize: '16px' }} />} 
+              onClick={() => setIsDetailsModalOpen(true)}
+              style={{
+                height: '32px',
+                width: '32px',
+                padding: '0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#fff'
+              }}
+            />
+          </div>
+          
+          <Space>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                // Open appropriate modal based on active tab
+                if (activeTab === 'company-operates') {
+                  setIsCompanyOperatedModalOpen(true);
+                } else if (activeTab === 'client-operates') {
+                  setIsClientOperatedModalOpen(true);
+                }
+              }}
+              style={{
+                height: '32px',
+                padding: '0 12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                color: '#fff'
+              }}
+            >
+              Add Charger
+            </Button>
+            <Button 
+              icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f', fontSize: '16px' }} />} 
+              onClick={() => {
+                Modal.confirm({
+                  title: 'Delete Client',
+                  content: `Are you sure you want to delete ${client.clientName}?`,
+                  okText: 'Delete',
+                  okType: 'danger',
+                  cancelText: 'Cancel',
+                  onOk: () => {
+                    message.success('Client deleted successfully');
+                    navigate('/clients');
+                  },
+                });
+              }}
+              style={{
+                height: '32px',
+                width: '32px',
+                padding: '0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: '1px solid #d9d9d9',
+                backgroundColor: '#fff'
+              }}
+            />
+          </Space>
+        </div>
+      </div>
+
+      <div className="client-content">
+        {/* Tabs Section */}
+        <div style={{ marginTop: '0px' }}>
+          <Tabs 
+            defaultActiveKey="company-operates" 
+            activeKey={activeTab}
+            onChange={setActiveTab}
+            className="client-tabs"
+          >
+            <TabPane tab="Company Operated" key="company-operates">
+              <Table 
+                columns={[
+                  {
+                    title: 'Serial Number',
+                    dataIndex: 'serialNumber',
+                    key: 'serialNumber',
+                    filters: [
+                      { text: 'BB78421C6D4408', value: 'BB78421C6D4408' },
+                      { text: 'BB78421C6D4409', value: 'BB78421C6D4409' },
+                      { text: 'BB78421C6D4410', value: 'BB78421C6D4410' },
+                      { text: 'BB78421C6D4411', value: 'BB78421C6D4411' },
+                      { text: 'BB78421C6D4412', value: 'BB78421C6D4412' },
+                    ],
+                    onFilter: (value, record) => record.serialNumber.includes(String(value)),
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'CP ID',
+                    dataIndex: 'cpId',
+                    key: 'cpId',
+                    filters: [
+                      { text: 'CP001', value: 'CP001' },
+                      { text: 'CP002', value: 'CP002' },
+                      { text: 'CP003', value: 'CP003' },
+                      { text: 'CP004', value: 'CP004' },
+                      { text: 'CP005', value: 'CP005' },
+                    ],
+                    onFilter: (value, record) => record.cpId.includes(String(value)),
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Station',
+                    dataIndex: 'station',
+                    key: 'station',
+                    filters: [
+                      { text: 'Downtown Station', value: 'Downtown Station' },
+                      { text: 'Business Park Station', value: 'Business Park Station' },
+                      { text: 'Airport Station', value: 'Airport Station' },
+                    ],
+                    onFilter: (value, record) => record.station === value,
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Charger',
+                    key: 'charger',
+                    width: 150,
+                    sorter: (a, b) => a.make.localeCompare(b.make),
+                    filters: makeModelTreeData,
+                    filterMode: 'tree' as const,
+                    filterSearch: true,
+                    filterMultiple: true,
+                    onFilter: (value, record) => {
+                      const selectedValues = Array.isArray(value) ? value : [value];
+                      return selectedValues.some(selectedValue => {
+                        if (selectedValue === record.make) {
+                          // Make level - match any model from this make
+                          return true;
+                        } else if (selectedValue.includes('_')) {
+                          // Model level - match specific make and model
+                          const [make, model] = selectedValue.split('_');
+                          return record.make === make && record.model === model;
+                        }
+                        return false;
+                      });
+                    },
+                    render: (_, record) => (
+                      <div>
+                        <div style={{ fontWeight: 600, color: '#333' }}>{record.make}</div>
+                        <div style={{ fontSize: '12px', color: '#666' }}>{record.model}</div>
+                      </div>
+                    ),
+                  },
+                  {
+                    title: 'Type',
+                    dataIndex: 'type',
+                    key: 'type',
+                    filters: [
+                      { text: 'AC', value: 'AC' },
+                      { text: 'DC', value: 'DC' },
+                    ],
+                    onFilter: (value, record) => record.type === value,
+                    filterSearch: true,
+                    render: (type: string) => (
+                      <Tag color={type === 'DC' ? 'blue' : 'purple'}>
+                        {type}
+                      </Tag>
+                    ),
+                  },
+                  {
+                    title: 'Power',
+                    dataIndex: 'power',
+                    key: 'power',
+                    filters: [
+                      { text: '250kW', value: '250kW' },
+                      { text: '184kW', value: '184kW' },
+                    ],
+                    onFilter: (value, record) => record.power === value,
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Connectors',
+                    dataIndex: 'connectors',
+                    key: 'connectors',
+                    filters: [
+                      { text: '2', value: 2 },
+                      { text: '1', value: 1 },
+                    ],
+                    onFilter: (value, record) => record.connectors === value,
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Ownership',
+                    dataIndex: 'ownership',
+                    key: 'ownership',
+                    filters: [
+                      { text: 'Client', value: 'Client' },
+                    ],
+                    onFilter: (value, record) => record.ownership === value,
+                    filterSearch: true,
+                    render: (ownership: string) => (
+                      <Tag color="purple">
+                        {ownership}
+                      </Tag>
+                    ),
+                  },
+                  {
+                    title: 'Operations',
+                    dataIndex: 'operations',
+                    key: 'operations',
+                    filters: [
+                      { text: 'Company', value: 'Company' },
+                      { text: 'Client', value: 'Client' },
+                    ],
+                    onFilter: (value, record) => record.operations === value,
+                    filterSearch: true,
+                    render: (operations: string) => (
+                      <Tag color={operations === 'Company' ? 'blue' : 'purple'}>
+                        {operations}
+                      </Tag>
+                    ),
+                  },
+                  {
+                    title: 'Status',
+                    dataIndex: 'status',
+                    key: 'status',
+                    filters: [
+                      { text: 'Operational', value: 'Operational' },
+                      { text: 'Faulted', value: 'Faulted' },
+                      { text: 'Waiting for Replacement', value: 'Waiting for Replacement' },
+                    ],
+                    onFilter: (value, record) => record.status === value,
+                    filterSearch: true,
+                    render: (status: string) => {
+                      let color = 'default';
+                      switch (status) {
+                        case 'Operational':
+                          color = 'green';
+                          break;
+                        case 'Faulted':
+                          color = 'red';
+                          break;
+                        case 'Waiting for Replacement':
+                          color = 'orange';
+                          break;
+                      }
+                      return <Tag color={color}>{status}</Tag>;
+                    },
+                  },
+                  {
+                    title: 'Warranty Expiry',
+                    dataIndex: 'warrantyExpiration',
+                    key: 'warrantyExpiration',
+                    filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+                      <WarrantyFilterDropdown
+                        setSelectedKeys={setSelectedKeys}
+                        selectedKeys={selectedKeys}
+                        confirm={confirm}
+                        clearFilters={clearFilters}
+                      />
+                    ),
+                    onFilter: (value, record) => {
+                      if (!value || typeof value !== 'object') return true;
+                      const filterValue = value as any;
+                      if (!filterValue.warrantyType || !filterValue.dateRange) return true;
+                      
+                      // Check warranty type
+                      const isClientOwnedAndOperated = record.ownership === "Client" && record.operations === "Client";
+                      const recordWarrantyType = isClientOwnedAndOperated ? 'amc' : 'warranty';
+                      
+                      if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== recordWarrantyType) {
+                        return false;
+                      }
+                      
+                      // Check date range (simplified for demo)
+                      const recordDate = new Date(record.warrantyExpiration);
+                      const year = recordDate.getFullYear();
+                      const yearPercent = ((year - 2026) / 4) * 100; // 2026-2030 range
+                      
+                      return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
+                    },
+                    render: (warrantyExpiration: string, record: any) => (
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span>{warrantyExpiration}</span>
+                        <Tag color={record.ownership === "Client" && record.operations === "Client" ? "purple" : "blue"} >
+                          {record.ownership === "Client" && record.operations === "Client" ? "A" : "W"}
+                        </Tag>
+                      </div>
+                    ),
+                  },
+                  {
+                    title: 'Next Maintenance',
+                    dataIndex: 'nextMaintenance',
+                    key: 'nextMaintenance',
+                    filters: [
+                      { text: '2025-02-15', value: '2025-02-15' },
+                      { text: '2025-03-15', value: '2025-03-15' },
+                    ],
+                    onFilter: (value, record) => record.nextMaintenance === value,
+                    filterSearch: true,
+                  },
+                ]}
+                dataSource={client.chargers.filter(charger => charger.operations === 'Company')} 
+                pagination={{ pageSize: 10 }}
+                rowKey="key"
+                
+                scroll={{ x: 1400 }}
+              />
+            </TabPane>
+            
+            <TabPane tab="Client Operated" key="client-operates">
+              <Table 
+                columns={[
+                  {
+                    title: 'Serial Number',
+                    dataIndex: 'serialNumber',
+                    key: 'serialNumber',
+                    filters: [
+                      { text: 'BB78421C6D4408', value: 'BB78421C6D4408' },
+                      { text: 'BB78421C6D4409', value: 'BB78421C6D4409' },
+                      { text: 'BB78421C6D4410', value: 'BB78421C6D4410' },
+                      { text: 'BB78421C6D4411', value: 'BB78421C6D4411' },
+                      { text: 'BB78421C6D4412', value: 'BB78421C6D4412' },
+                    ],
+                    onFilter: (value, record) => record.serialNumber.includes(String(value)),
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Charger',
+                    key: 'charger',
+                    width: 150,
+                    sorter: (a, b) => a.make.localeCompare(b.make),
+                    filters: makeModelTreeData,
+                    filterMode: 'tree' as const,
+                    filterSearch: true,
+                    filterMultiple: true,
+                    onFilter: (value, record) => {
+                      const selectedValues = Array.isArray(value) ? value : [value];
+                      return selectedValues.some(selectedValue => {
+                        if (selectedValue === record.make) {
+                          // Make level - match any model from this make
+                          return true;
+                        } else if (selectedValue.includes('_')) {
+                          // Model level - match specific make and model
+                          const [make, model] = selectedValue.split('_');
+                          return record.make === make && record.model === model;
+                        }
+                        return false;
+                      });
+                    },
+                    render: (_, record) => (
+                      <div>
+                        <div style={{ fontWeight: 600, color: '#333' }}>{record.make}</div>
+                        <div style={{ fontSize: '12px', color: '#666' }}>{record.model}</div>
+                      </div>
+                    ),
+                  },
+                  {
+                    title: 'Type',
+                    dataIndex: 'type',
+                    key: 'type',
+                    filters: [
+                      { text: 'AC', value: 'AC' },
+                      { text: 'DC', value: 'DC' },
+                    ],
+                    onFilter: (value, record) => record.type === value,
+                    filterSearch: true,
+                    render: (type: string) => (
+                      <Tag color={type === 'DC' ? 'blue' : 'purple'}>
+                        {type}
+                      </Tag>
+                    ),
+                  },
+                  {
+                    title: 'Power',
+                    dataIndex: 'power',
+                    key: 'power',
+                    filters: [
+                      { text: '250kW', value: '250kW' },
+                      { text: '184kW', value: '184kW' },
+                    ],
+                    onFilter: (value, record) => record.power === value,
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Connectors',
+                    dataIndex: 'connectors',
+                    key: 'connectors',
+                    filters: [
+                      { text: '2', value: 2 },
+                      { text: '1', value: 1 },
+                    ],
+                    onFilter: (value, record) => record.connectors === value,
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Ownership',
+                    dataIndex: 'ownership',
+                    key: 'ownership',
+                    filters: [
+                      { text: 'Client', value: 'Client' },
+                    ],
+                    onFilter: (value, record) => record.ownership === value,
+                    filterSearch: true,
+                    render: (ownership: string) => (
+                      <Tag color="purple">
+                        {ownership}
+                      </Tag>
+                    ),
+                  },
+                  {
+                    title: 'Operations',
+                    dataIndex: 'operations',
+                    key: 'operations',
+                    filters: [
+                      { text: 'Company', value: 'Company' },
+                      { text: 'Client', value: 'Client' },
+                    ],
+                    onFilter: (value, record) => record.operations === value,
+                    filterSearch: true,
+                    render: (operations: string) => (
+                      <Tag color={operations === 'Company' ? 'blue' : 'purple'}>
+                        {operations}
+                      </Tag>
+                    ),
+                  },
+                  {
+                    title: 'Status',
+                    dataIndex: 'status',
+                    key: 'status',
+                    filters: [
+                      { text: 'Operational', value: 'Operational' },
+                      { text: 'Faulted', value: 'Faulted' },
+                      { text: 'Waiting for Replacement', value: 'Waiting for Replacement' },
+                    ],
+                    onFilter: (value, record) => record.status === value,
+                    filterSearch: true,
+                    render: (status: string) => {
+                      let color = 'default';
+                      switch (status) {
+                        case 'Operational':
+                          color = 'green';
+                          break;
+                        case 'Faulted':
+                          color = 'red';
+                          break;
+                        case 'Waiting for Replacement':
+                          color = 'orange';
+                          break;
+                      }
+                      return <Tag color={color}>{status}</Tag>;
+                    },
+                  },
+                  {
+                    title: 'Warranty Expiry',
+                    dataIndex: 'warrantyExpiration',
+                    key: 'warrantyExpiration',
+                    filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+                      <WarrantyFilterDropdown
+                        setSelectedKeys={setSelectedKeys}
+                        selectedKeys={selectedKeys}
+                        confirm={confirm}
+                        clearFilters={clearFilters}
+                      />
+                    ),
+                    onFilter: (value, record) => {
+                      if (!value || typeof value !== 'object') return true;
+                      const filterValue = value as any;
+                      if (!filterValue.warrantyType || !filterValue.dateRange) return true;
+                      
+                      // Check warranty type
+                      const isClientOwnedAndOperated = record.ownership === "Client" && record.operations === "Client";
+                      const recordWarrantyType = isClientOwnedAndOperated ? 'amc' : 'warranty';
+                      
+                      if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== recordWarrantyType) {
+                        return false;
+                      }
+                      
+                      // Check date range (simplified for demo)
+                      const recordDate = new Date(record.warrantyExpiration);
+                      const year = recordDate.getFullYear();
+                      const yearPercent = ((year - 2026) / 4) * 100; // 2026-2030 range
+                      
+                      return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
+                    },
+                    render: (warrantyExpiration: string, record: any) => (
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span>{warrantyExpiration}</span>
+                        <Tag color={record.ownership === "Client" && record.operations === "Client" ? "purple" : "blue"} >
+                          {record.ownership === "Client" && record.operations === "Client" ? "A" : "W"}
+                        </Tag>
+                      </div>
+                    ),
+                  },
+                  {
+                    title: 'Next Maintenance',
+                    dataIndex: 'nextMaintenance',
+                    key: 'nextMaintenance',
+                    filters: [
+                      { text: '2025-02-15', value: '2025-02-15' },
+                      { text: '2025-03-15', value: '2025-03-15' },
+                    ],
+                    onFilter: (value, record) => record.nextMaintenance === value,
+                    filterSearch: true,
+                  },
+                ]}
+                dataSource={client.chargers.filter(charger => charger.operations === 'Client')} 
+                pagination={{ pageSize: 10 }}
+                rowKey="key"
+                
+                scroll={{ x: 1400 }}
+              />
+            </TabPane>
+            
+
+            
+
+            
+            <TabPane tab="Recent Activity" key="activity">
+              <Table 
+                columns={[
+                  {
+                    title: 'Activity Type',
+                    dataIndex: 'activityType',
+                    key: 'activityType',
+                    filters: [
+                      { text: 'Maintenance', value: 'Maintenance' },
+                      { text: 'Installation', value: 'Installation' },
+                      { text: 'Warranty', value: 'Warranty' },
+                    ],
+                    onFilter: (value, record) => record.activityType === value,
+                    filterSearch: true,
+                    render: (activityType: string) => {
+                      let color = 'default';
+                      let icon = null;
+                      switch (activityType) {
+                        case 'Maintenance':
+                          color = 'green';
+                          icon = <CheckCircleOutlined style={{ color: '#52c41a' }} />;
+                          break;
+                        case 'Installation':
+                          color = 'blue';
+                          icon = <InfoCircleOutlined style={{ color: '#1890ff' }} />;
+                          break;
+                        case 'Warranty':
+                          color = 'orange';
+                          icon = <CheckCircleOutlined style={{ color: '#fa8c16' }} />;
+                          break;
+                      }
+                      return (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {icon}
+                          <Tag color={color}>{activityType}</Tag>
+                        </div>
+                      );
+                    },
+                  },
+                  {
+                    title: 'Description',
+                    dataIndex: 'description',
+                    key: 'description',
+                    filters: [
+                      { text: 'Completed', value: 'Completed' },
+                      { text: 'Scheduled', value: 'Scheduled' },
+                      { text: 'Installed', value: 'Installed' },
+                      { text: 'Processed', value: 'Processed' },
+                      { text: 'Renewed', value: 'Renewed' },
+                    ],
+                    onFilter: (value, record) => record.description.includes(String(value)),
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Location',
+                    dataIndex: 'location',
+                    key: 'location',
+                    filters: [
+                      { text: 'Downtown Station', value: 'Downtown Station' },
+                      { text: 'Business Park Station', value: 'Business Park Station' },
+                      { text: 'Airport Station', value: 'Airport Station' },
+                    ],
+                    onFilter: (value, record) => record.location === value,
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Status',
+                    dataIndex: 'status',
+                    key: 'status',
+                    filters: [
+                      { text: 'Completed', value: 'Completed' },
+                      { text: 'Scheduled', value: 'Scheduled' },
+                      { text: 'In Progress', value: 'In Progress' },
+                      { text: 'Pending', value: 'Pending' },
+                    ],
+                    onFilter: (value, record) => record.status === value,
+                    filterSearch: true,
+                    render: (status: string) => {
+                      let color = 'default';
+                      switch (status) {
+                        case 'Completed':
+                          color = 'success';
+                          break;
+                        case 'Scheduled':
+                          color = 'warning';
+                          break;
+                        case 'In Progress':
+                          color = 'processing';
+                          break;
+                        case 'Pending':
+                          color = 'default';
+                          break;
+                      }
+                      return <Tag color={color}>{status}</Tag>;
+                    },
+                  },
+                  {
+                    title: 'Date',
+                    dataIndex: 'date',
+                    key: 'date',
+                    filters: [
+                      { text: '2 hours ago', value: '2 hours ago' },
+                      { text: '1 day ago', value: '1 day ago' },
+                      { text: '3 days ago', value: '3 days ago' },
+                      { text: '5 days ago', value: '5 days ago' },
+                      { text: '1 week ago', value: '1 week ago' },
+                    ],
+                    onFilter: (value, record) => record.date === value,
+                    filterSearch: true,
+                  },
+                  {
+                    title: 'Priority',
+                    dataIndex: 'priority',
+                    key: 'priority',
+                    filters: [
+                      { text: 'High', value: 'High' },
+                      { text: 'Medium', value: 'Medium' },
+                      { text: 'Low', value: 'Low' },
+                    ],
+                    onFilter: (value, record) => record.priority === value,
+                    filterSearch: true,
+                    render: (priority: string) => {
+                      let color = 'default';
+                      switch (priority) {
+                        case 'High':
+                          color = 'error';
+                          break;
+                        case 'Medium':
+                          color = 'warning';
+                          break;
+                        case 'Low':
+                          color = 'success';
+                          break;
+                      }
+                      return <Tag color={color}>{priority}</Tag>;
+                    },
+                  },
+                ]}
+                dataSource={[
+                  {
+                    key: '1',
+                    activityType: 'Maintenance',
+                    description: 'Downtown Station maintenance completed successfully',
+                    location: 'Downtown Station',
+                    status: 'Completed',
+                    date: '2 hours ago',
+                    priority: 'Medium'
+                  },
+                  {
+                    key: '2',
+                    activityType: 'Maintenance',
+                    description: 'Next maintenance scheduled for Business Park Station',
+                    location: 'Business Park Station',
+                    status: 'Scheduled',
+                    date: '1 day ago',
+                    priority: 'Low'
+                  },
+                  {
+                    key: '3',
+                    activityType: 'Installation',
+                    description: 'ABB Terra 184 charger installed at Airport Station',
+                    location: 'Airport Station',
+                    status: 'Completed',
+                    date: '3 days ago',
+                    priority: 'Medium'
+                  },
+                  {
+                    key: '4',
+                    activityType: 'Warranty',
+                    description: 'Warranty claim for Downtown Station charger approved',
+                    location: 'Downtown Station',
+                    status: 'Completed',
+                    date: '5 days ago',
+                    priority: 'High'
+                  },
+                  {
+                    key: '5',
+                    activityType: 'Maintenance',
+                    description: 'Preventive maintenance check completed for all stations',
+                    location: 'All Stations',
+                    status: 'Completed',
+                    date: '2 days ago',
+                    priority: 'Low'
+                  },
+                  {
+                    key: '6',
+                    activityType: 'Installation',
+                    description: 'New charging infrastructure setup initiated',
+                    location: 'Downtown Station',
+                    status: 'Pending',
+                    date: '4 days ago',
+                    priority: 'Medium'
+                  }
+                ]}
+                pagination={{ pageSize: 10 }}
+                rowKey="key"
+                size="small"
+                scroll={{ x: 1200 }}
+              />
+            </TabPane>
+          </Tabs>
+        </div>
+      </div>
+
+      {/* Edit Client Modal */}
+      <Modal
+        title="Edit Client"
+        open={isEditModalOpen}
+        onOk={handleEditClient}
+        onCancel={() => setIsEditModalOpen(false)}
+        okText="Update"
+        okButtonProps={{ type: 'primary' }}
+      >
+        <Form form={editForm} layout="vertical" initialValues={client}>
+          <Form.Item name="clientName" label="Client Name" rules={[{ required: true, message: 'Please enter client name' }]}>
+            <Input placeholder="Enter client name" />
+          </Form.Item>
+          <Form.Item name="contactPerson" label="Contact Person" rules={[{ required: true, message: 'Please enter contact person' }]}>
+            <Input placeholder="Enter contact person" />
+          </Form.Item>
+          <Form.Item name="mailId" label="Email ID" rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}>
+            <Input placeholder="Enter email" />
+          </Form.Item>
+          <Form.Item name="phoneNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
+            <Input placeholder="Enter phone number" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Client Details Modal */}
+      <Modal
+        title={null}
+        open={isDetailsModalOpen}
+        onCancel={() => setIsDetailsModalOpen(false)}
+        footer={null}
+        width={1400}
+        zIndex={1000}
+        maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
+        destroyOnClose={false}
+        centered={true}
+        closeIcon={null}
+      >
+        <div style={{ background: '#fff', borderRadius: 8, padding: '4px', width: '100%', boxSizing: 'border-box' }}>
+          {/* Compact Header */}
+          <div style={{ padding: '2px 0 2px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 2 }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <FontAwesomeIcon icon={faInfoCircle} style={{ color: '#E23151', fontSize: '16px' }} />
+                  <span style={{ 
+                    background: '#E23151', 
+                    color: '#fff', 
+                    borderRadius: 4, 
+                    padding: '2px 8px', 
+                    fontWeight: 500, 
+                    fontSize: 11 
+                  }}>
+                    {client.clientName}
+                  </span>
+                </div>
+              </div>
+                             <Button
+                 type="text"
+                 
+                 icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
+                 style={{ 
+                   height: 'auto',
+                   padding: '4px',
+                   minWidth: 'auto',
+                   border: 'none'
+                 }}
+                 onClick={() => setIsDetailsModalOpen(false)}
+               />
+            </div>
+          </div>
+
+          {/* Split Content */}
+          <div style={{ 
+            display: 'flex',
+            height: 'auto'
+          }}>
+            {/* Left Side - Client Details */}
+            <div style={{ 
+              flex: '1',
+              padding: '8px 0',
+              borderRight: '1px solid #f0f0f0'
+            }}>
+              {/* Client Overview Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                    Client Overview
+                  </span>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Client Name</span>
+                      {isEditing ? (
+                        <Input 
+                          defaultValue={client.clientName}
+                          
+                          style={{ fontSize: '13px' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{client.clientName}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Contact Person</span>
+                      {isEditing ? (
+                        <Input 
+                          defaultValue={client.contactPerson}
+                          
+                          style={{ fontSize: '13px' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{client.contactPerson}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Email</span>
+                      {isEditing ? (
+                        <Input 
+                          defaultValue={client.mailId}
+                          
+                          style={{ fontSize: '13px' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{client.mailId}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Phone</span>
+                      {isEditing ? (
+                        <Input 
+                          defaultValue={client.phoneNumber}
+                          
+                          style={{ fontSize: '13px' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{client.phoneNumber}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Business Type</span>
+                      {isEditing ? (
+                        <Input 
+                          defaultValue={client.businessType}
+                          
+                          style={{ fontSize: '13px' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{client.businessType}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Industry</span>
+                      {isEditing ? (
+                        <Input 
+                          defaultValue={client.industry}
+                          
+                          style={{ fontSize: '13px' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{client.industry}</span>
+                      )}
+                    </div>
+
+
+                    
+                  </div>
+                </div>
+              </div>
+
+              {/* Contract Information Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                    Contract Information
+                  </span>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Contract Start</span>
+                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{new Date(client.contractStartDate).toLocaleDateString()}</span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: '600', marginBottom: '3px' }}>Contract End</span>
+                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: '500' }}>{new Date(client.contractEndDate).toLocaleDateString()}</span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: '600', marginBottom: '3px' }}>Payment Terms</span>
+                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: '500' }}>{client.paymentTerms}</span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: '600', marginBottom: '3px' }}>Billing Cycle</span>
+                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: '500' }}>{client.billingCycle}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+
+            {/* Right Side - Attachments */}
+            <div style={{ 
+              flex: '1',
+              padding: '8px 0',
+              paddingLeft: '12px'
+            }}>
+              {/* Attachments Section */}
+              <div style={{ marginBottom: '12px' }}>
+                                <div style={{ 
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                    Contract Attachments
+                  </span>
+                </div>
+
+                <div style={{ 
+                  padding: '0 12px',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
+                  gap: '8px'
+                }}>
+                  {/* Mock attachments - in real app this would come from API */}
+                  {[
+                    {
+                      id: '1',
+                      name: 'Service Agreement - TechCorp Solutions.pdf',
+                      type: 'document',
+                      size: '2.4 MB',
+                      uploadedBy: 'Legal Team',
+                      uploadedAt: '2024-01-15',
+                      url: '#'
+                    },
+                    {
+                      id: '2',
+                      name: 'Warranty Certificate.pdf',
+                      type: 'document',
+                      size: '1.8 MB',
+                      uploadedBy: 'Technical Team',
+                      uploadedAt: '2024-01-15',
+                      url: '#'
+                    },
+                    {
+                      id: '3',
+                      name: 'Installation Photos',
+                      type: 'image',
+                      size: '4.2 MB',
+                      uploadedBy: 'Installation Team',
+                      uploadedAt: '2024-01-16',
+                      url: '#'
+                    },
+                    {
+                      id: '4',
+                      name: 'Maintenance Schedule.xlsx',
+                      type: 'document',
+                      size: '0.8 MB',
+                      uploadedBy: 'Operations Team',
+                      uploadedAt: '2024-01-17',
+                      url: '#'
+                    },
+                    {
+                      id: '5',
+                      name: 'Contract Terms & Conditions.pdf',
+                      type: 'document',
+                      size: '3.1 MB',
+                      uploadedBy: 'Legal Team',
+                      uploadedAt: '2024-01-18',
+                      url: '#'
+                    },
+                    {
+                      id: '6',
+                      name: 'Site Survey Report.pdf',
+                      type: 'document',
+                      size: '1.5 MB',
+                      uploadedBy: 'Engineering Team',
+                      uploadedAt: '2024-01-19',
+                      url: '#'
+                    },
+                    {
+                      id: '7',
+                      name: 'Installation Progress Video.mp4',
+                      type: 'video',
+                      size: '15.7 MB',
+                      uploadedBy: 'Installation Team',
+                      uploadedAt: '2024-01-20',
+                      url: '#'
+                    },
+                    {
+                      id: '8',
+                      name: 'Equipment Specifications.pdf',
+                      type: 'document',
+                      size: '2.1 MB',
+                      uploadedBy: 'Engineering Team',
+                      uploadedAt: '2024-01-21',
+                      url: '#'
+                    }
+                  ].map((attachment) => (
+                    <div
+                      key={attachment.id}
+                      style={{
+                        backgroundColor: 'white',
+                        borderRadius: '6px',
+                        border: '1px solid #f0f0f0',
+                        overflow: 'hidden',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+                        e.currentTarget.style.transform = 'translateY(-2px)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = 'none';
+                        e.currentTarget.style.transform = 'translateY(0)';
+                      }}
+                    >
+                      {/* Thumbnail/Preview */}
+                      <div style={{ 
+                        height: '80px', 
+                        backgroundColor: '#fafafa',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        position: 'relative'
+                      }}>
+                        <div style={{
+                          fontSize: '24px',
+                          color: (attachment.type === 'image' ? '#52c41a' : attachment.type === 'video' ? '#1890ff' : '#faad14') + '40'
+                        }}>
+                          {attachment.type === 'image' ? <PictureOutlined /> : attachment.type === 'video' ? <VideoCameraOutlined /> : <FileOutlined />}
+                        </div>
+                        
+                        {/* Type badge */}
+                        <div style={{
+                          position: 'absolute',
+                          top: '4px',
+                          right: '4px',
+                          backgroundColor: (attachment.type === 'image' ? '#52c41a' : attachment.type === 'video' ? '#1890ff' : '#faad14') + '20',
+                          borderRadius: '3px',
+                          padding: '1px 4px'
+                        }}>
+                          <Text style={{ 
+                            fontSize: '8px', 
+                            color: attachment.type === 'image' ? '#52c41a' : attachment.type === 'video' ? '#1890ff' : '#faad14',
+                            fontWeight: '500'
+                          }}>
+                            {attachment.type.toUpperCase()}
+                          </Text>
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div style={{ padding: '8px' }}>
+                        <Text strong style={{ 
+                          fontSize: '11px', 
+                          color: '#262626',
+                          display: 'block',
+                          marginBottom: '3px',
+                          lineHeight: '1.2',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}>
+                          {attachment.name}
+                        </Text>
+                        
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '3px' }}>
+                          <Text style={{ 
+                            fontSize: '9px', 
+                            color: '#8c8c8c'
+                          }}>
+                            {attachment.size}
+                          </Text>
+                          <Text style={{ 
+                            fontSize: '9px', 
+                            color: '#bfbfbf'
+                          }}>
+                            {new Date(attachment.uploadedAt).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric'
+                            })}
+                          </Text>
+                        </div>
+
+                        <Text style={{ 
+                          fontSize: '9px', 
+                          color: '#8c8c8c',
+                          display: 'block',
+                          marginBottom: '4px',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}>
+                          by {attachment.uploadedBy}
+                        </Text>
+
+                        {/* Action buttons */}
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          <Button
+                            
+                            icon={<EyeOutlined />}
+                            onClick={() => console.log('Preview:', attachment.name)}
+                            style={{
+                              fontSize: '9px',
+                              height: '20px',
+                              width: '20px',
+                              padding: '0',
+                              backgroundColor: 'rgba(245, 245, 245, 0.8)',
+                              border: '1px solid #f0f0f0',
+                              color: '#666',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                          />
+                          <Button
+                            
+                            icon={<DownloadOutlined />}
+                            onClick={() => console.log('Download:', attachment.name)}
+                            style={{
+                              fontSize: '9px',
+                              height: '20px',
+                              width: '20px',
+                              padding: '0',
+                              backgroundColor: 'rgba(245, 245, 245, 0.8)',
+                              border: '1px solid #f0f0f0',
+                              color: '#666',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+
+            </div>
+                     </div>
+         </div>
+         
+         {/* Modal Footer */}
+         <div style={{
+           borderTop: '1px solid #f0f0f0',
+           padding: '12px 16px',
+           background: '#fafafa',
+           borderRadius: '0 0 8px 8px',
+           margin: '0 -4px -4px -4px'
+         }}>
+           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+             {isEditing ? (
+               <>
+                 <Button
+                   onClick={() => setIsEditing(false)}
+                   style={{
+                     border: '1px solid #d9d9d9',
+                     backgroundColor: '#fff',
+                     color: '#666'
+                   }}
+                 >
+                   Cancel
+                 </Button>
+                 <Button
+                   type="primary"
+                   onClick={() => {
+                     // Handle save logic here
+                     message.success('Client updated successfully');
+                     setIsEditing(false);
+                   }}
+                   style={{
+                     backgroundColor: '#E23151',
+                     borderColor: '#E23151',
+                     color: '#fff'
+                   }}
+                 >
+                   Save
+                 </Button>
+               </>
+             ) : (
+               <>
+                 <Button
+                   onClick={() => setIsDetailsModalOpen(false)}
+                   style={{
+                     border: '1px solid #d9d9d9',
+                     backgroundColor: '#fff',
+                     color: '#666'
+                   }}
+                 >
+                   Close
+                 </Button>
+                 <Button
+                   type="primary"
+                   icon={<EditOutlined />}
+                   onClick={() => setIsEditing(true)}
+                   style={{
+                     backgroundColor: '#E23151',
+                     borderColor: '#E23151',
+                     color: '#fff'
+                   }}
+                 >
+                   Edit
+                 </Button>
+               </>
+             )}
+           </div>
+         </div>
+       </Modal>
+
+      {/* Attachments Modal */}
+      <AttachmentModal
+        visible={isAttachmentsModalOpen}
+        onClose={() => setIsAttachmentsModalOpen(false)}
+        attachments={[
+          {
+            id: '1',
+            name: 'Service Agreement - TechCorp Solutions.pdf',
+            type: 'document',
+            size: '2.4 MB',
+            uploadedBy: 'Legal Team',
+            uploadedAt: '2024-01-15',
+            url: '#'
+          },
+          {
+            id: '2',
+            name: 'Warranty Certificate.pdf',
+            type: 'document',
+            size: '1.8 MB',
+            uploadedBy: 'Technical Team',
+            uploadedAt: '2024-01-15',
+            url: '#'
+          },
+          {
+            id: '3',
+            name: 'Installation Photos',
+            type: 'image',
+            size: '4.2 MB',
+            uploadedBy: 'Installation Team',
+            uploadedAt: '2024-01-16',
+            url: '#'
+          },
+          {
+            id: '4',
+            name: 'Maintenance Schedule.xlsx',
+            type: 'document',
+            size: '0.8 MB',
+            uploadedBy: 'Operations Team',
+            uploadedAt: '2024-01-17',
+            url: '#'
+          },
+          {
+            id: '5',
+            name: 'Contract Terms & Conditions.pdf',
+            type: 'document',
+            size: '3.1 MB',
+            uploadedBy: 'Legal Team',
+            uploadedAt: '2024-01-18',
+            url: '#'
+          },
+          {
+            id: '6',
+            name: 'Site Survey Report.pdf',
+            type: 'document',
+            size: '1.5 MB',
+            uploadedBy: 'Engineering Team',
+            uploadedAt: '2024-01-19',
+            url: '#'
+          },
+          {
+            id: '7',
+            name: 'Installation Progress Video.mp4',
+            type: 'video',
+            size: '15.7 MB',
+            uploadedBy: 'Installation Team',
+            uploadedAt: '2024-01-20',
+            url: '#'
+          },
+          {
+            id: '8',
+            name: 'Equipment Specifications.pdf',
+            type: 'document',
+            size: '2.1 MB',
+            uploadedBy: 'Engineering Team',
+            uploadedAt: '2024-01-21',
+            url: '#'
+          }
+        ]}
+        taskName={client.clientName}
+      />
+
+      {/* Company Operated Modal */}
+      <CompanyOperatedModal
+        visible={isCompanyOperatedModalOpen}
+        onClose={() => setIsCompanyOperatedModalOpen(false)}
+        onAdd={(chargerData: any) => {
+          message.success('Company operated charger added successfully');
+          setIsCompanyOperatedModalOpen(false);
+          
+          // Create new company operated charger entry
+          const newCharger: ChargerInfo = {
+            key: Date.now().toString(),
+            serialNumber: chargerData.serialNumber,
+            invoiceNumber: 'INV-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
+            cpId: chargerData.cpId,
+            station: chargerData.station,
+            make: chargerData.make,
+            model: chargerData.model,
+            type: chargerData.type,
+            power: chargerData.type === 'DC' ? '75 kW' : '28 kW',
+            connectors: chargerData.type === 'DC' ? 2 : 1,
+            ownership: chargerData.ownership,
+            operations: chargerData.operations,
+            soldBy: 'Company',
+            warrantyExpiration: '2027-12-31',
+            warrantyType: 'Warranty',
+            status: 'Operational',
+            installationDate: new Date().toISOString().split('T')[0],
+            lastMaintenance: new Date().toISOString().split('T')[0],
+            nextMaintenance: '2026-06-30'
+          };
+          
+          // Add to client's chargers list
+          if (client) {
+            setClient({
+              ...client,
+              chargers: [...client.chargers, newCharger]
+            });
+          }
+        }}
+      />
+
+      {/* Client Operated Modal */}
+      <ClientOperatedModal
+        visible={isClientOperatedModalOpen}
+        onClose={() => setIsClientOperatedModalOpen(false)}
+        onAdd={(chargerData: any) => {
+          message.success('Client operated charger added successfully');
+          setIsClientOperatedModalOpen(false);
+          
+          // Create new client operated charger entry
+          const newCharger: ChargerInfo = {
+            key: Date.now().toString(),
+            serialNumber: chargerData.serialNumber,
+            invoiceNumber: 'INV-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
+            cpId: chargerData.cpId,
+            station: chargerData.station,
+            make: chargerData.make,
+            model: chargerData.model,
+            type: chargerData.type,
+            power: chargerData.type === 'DC' ? '75 kW' : '28 kW',
+            connectors: chargerData.type === 'DC' ? 2 : 1,
+            ownership: chargerData.ownership,
+            operations: chargerData.operations,
+            soldBy: 'Company',
+            warrantyExpiration: '2027-12-31',
+            warrantyType: 'AMC',
+            status: 'Operational',
+            installationDate: new Date().toISOString().split('T')[0],
+            lastMaintenance: new Date().toISOString().split('T')[0],
+            nextMaintenance: '2026-06-30'
+          };
+          
+          // Add to client's chargers list
+          if (client) {
+            setClient({
+              ...client,
+              chargers: [...client.chargers, newCharger]
+            });
+          }
+        }}
+      />
+
+
+    </div>
+  );
+};
+
+export default ClientDetail;

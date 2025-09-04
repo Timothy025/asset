@@ -23,6 +23,7 @@ import {
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { colors } from '../../styles/theme';
+import AddChargerModal from '../AddChargerModal';
 
 const { Search } = Input;
 
@@ -57,6 +58,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const [deleteDestination, setDeleteDestination] = useState<string>('');
   const [warehouseLocation, setWarehouseLocation] = useState<string>('');
   const [ownershipTransfer, setOwnershipTransfer] = useState<string>('Company');
+  const [isAddChargerModalVisible, setIsAddChargerModalVisible] = useState(false);
 
   // Mock data for demonstration
   const warehouseLocations = [
@@ -148,21 +150,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const displayData = data && data.length > 0 ? data : mockChargerData;
 
   const handleAddCharger = () => {
-    const newCharger: ChargerData = {
-      key: `new-${Date.now()}`,
-      cpid: '',
-      make: '',
-      model: '',
-      type: '',
-      power: 0,
-      serialNumber: '',
-      numberOfConnectors: 0,
-      customer: 'Company',
-      isNew: true
-    };
-    onDataChange?.([...displayData, newCharger]);
-    setEditingKey(newCharger.key);
-    setEditingData(newCharger);
+    setIsAddChargerModalVisible(true);
+  };
+
+  const handleChargerAdded = (chargerData: any) => {
+    console.log('New charger data:', chargerData);
+    // Here you would typically add the charger to your inventory system
+    // For now, we'll just show a success message
+    message.success('Charger added successfully!');
+    setIsAddChargerModalVisible(false);
   };
 
   // Mock data for dropdowns
@@ -193,7 +189,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   // Combined charger options for multi-select
   const chargerOptions = [
     // Add Charger option - moved to top
-    { label: '+ Add Charger', value: 'add-charger', category: 'Action' },
+    { label: '+ Create Charger', value: 'add-charger', category: 'Action' },
     
             // Complete charger configurations with make, model, serial, client, and type
     { 
@@ -260,7 +256,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       serial: 'COMP-001',
       customer: 'Company',
       type: 'DC',
-      ownership: 'Company Owned'
+      ownership: 'Client'
     },
     { 
       label: 'Company Tera 30', 
@@ -271,7 +267,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       serial: 'COMP-002',
       customer: 'Company',
       type: 'AC',
-      ownership: 'Company Owned'
+      ownership: 'Client'
     }
   ];
 
@@ -380,6 +376,18 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 editingData.model,
                 editingData.type
               ].filter(Boolean)}
+              tagRender={(props) => {
+                const { label } = props;
+                return (
+                  <span style={{ 
+                    display: 'inline',
+                    marginRight: '8px',
+                    color: '#262626'
+                  }}>
+                    {label}
+                  </span>
+                );
+              }}
               onChange={(values) => {
                 // Check if add-charger was selected
                 if (values.includes('add-charger')) {
@@ -565,7 +573,40 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
              </Select>
            );
          }
-         return <span style={{ fontSize: '12px' }}>{record.customer || ''}</span>;
+         return (
+           <Select
+             value="Company"
+             placeholder="Select owner"
+             size="small"
+             showSearch
+             optionFilterProp="children"
+             filterOption={(input, option) => {
+               const label = option?.children?.toString() || '';
+               return label.toLowerCase().includes(input.toLowerCase());
+             }}
+             style={{ 
+               width: '100%',
+               textAlign: 'left'
+             }}
+           >
+             <Select.Option value="Company">Company</Select.Option>
+             <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
+             <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
+             <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
+             <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
+             <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
+             <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
+             <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
+             <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
+             <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
+             <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
+             <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
+             <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
+             <Select.Option value="David Chen">David Chen</Select.Option>
+             <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
+             <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
+           </Select>
+         );
        }
      },
      {
@@ -922,8 +963,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
               marginBottom: '8px', 
               fontWeight: '500',
               color: '#262626'
-            }}>
-              Transfer Ownership To: *
+            }}>Choose Client: *
             </label>
             <Select
               placeholder="Select new owner"
@@ -950,6 +990,13 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           * Required fields. Please select both a reason and destination before proceeding with deletion.
         </div>
       </Modal>
+
+      {/* Add Charger Modal */}
+      <AddChargerModal
+        visible={isAddChargerModalVisible}
+        onClose={() => setIsAddChargerModalVisible(false)}
+        onAdd={handleChargerAdded}
+      />
 
     </div>
   );

@@ -64,6 +64,7 @@ import FilterModal, { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
 import ChargerDetailsTable, { ChargerData } from '../../components/ChargerDetailsTable';
 import ProjectDetailChargerTable from '../../components/ChargerDetailsTable/ProjectDetailChargerTable';
+import CompleteProjectModal from '../../components/CompleteProjectModal';
 import { mockProjectData, mockTasksData } from './data/mockData';
 import './ProjectDetail.css';
 import dayjs from 'dayjs';
@@ -161,6 +162,7 @@ const ProjectDetail: React.FC = () => {
   const [isLiveEditModalVisible, setIsLiveEditModalVisible] = useState(false);
   const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
+  const [isCompleteProjectModalVisible, setIsCompleteProjectModalVisible] = useState(false);
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [bulkTakeLiveDate, setBulkTakeLiveDate] = useState<string>('');
@@ -487,13 +489,21 @@ const ProjectDetail: React.FC = () => {
     setSelectedLiveDate('');
   };
 
+  const handleProjectComplete = (completionData: any) => {
+    console.log('Project completed with data:', completionData);
+    // Here you would typically update the project status in your backend
+    // For now, we'll just show a success message
+    message.success(`Project completed successfully on ${completionData.completionDate}`);
+    setIsCompleteProjectModalVisible(false);
+  };
+
   const handleActionClick = (key: string) => {
     switch (key) {
       case 'take-live':
         setIsTakeLiveModalVisible(true);
         break;
       case 'complete':
-        message.success('Project marked as completed!');
+        setIsCompleteProjectModalVisible(true);
         break;
       case 'rebaseline':
         setIsRebaselineModalVisible(true);
@@ -2666,6 +2676,19 @@ const ProjectDetail: React.FC = () => {
                           placeholder="Select assignees"
                           size="small"
                           style={{ width: '180px', fontSize: '12px' }}
+                          tagRender={(props) => {
+                            const { label } = props;
+                            return (
+                              <span style={{ 
+                                display: 'inline',
+                                marginRight: '6px',
+                                color: '#262626',
+                                fontSize: '10px'
+                              }}>
+                                {label}
+                              </span>
+                            );
+                          }}
                           options={[
                             { label: 'Sarah Johnson', value: 'Sarah Johnson' },
                             { label: 'Mike Chen', value: 'Mike Chen' },
@@ -2914,6 +2937,15 @@ const ProjectDetail: React.FC = () => {
           </Button>
         </div>
       </Modal>
+
+      {/* Complete Project Modal */}
+      <CompleteProjectModal
+        visible={isCompleteProjectModalVisible}
+        onClose={() => setIsCompleteProjectModalVisible(false)}
+        onComplete={handleProjectComplete}
+        projectName={project.name}
+        chargerData={chargerData}
+      />
     </div>
   );
 };

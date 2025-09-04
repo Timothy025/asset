@@ -385,6 +385,19 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                       placeholder="Select assignees"
                       size="small"
                       style={{ width: '180px', fontSize: '12px' }}
+                      tagRender={(props) => {
+                        const { label } = props;
+                        return (
+                          <span style={{ 
+                            display: 'inline',
+                            marginRight: '6px',
+                            color: '#262626',
+                            fontSize: '10px'
+                          }}>
+                            {label}
+                          </span>
+                        );
+                      }}
                       options={[
                         { label: 'Sarah Johnson', value: 'Sarah Johnson' },
                         { label: 'Mike Chen', value: 'Mike Chen' },

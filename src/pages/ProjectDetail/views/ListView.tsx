@@ -340,6 +340,19 @@ const ListView: React.FC<ListViewProps> = ({
               width: '100%'
             }}
             size="small"
+            tagRender={(props) => {
+              const { label } = props;
+              return (
+                <span style={{ 
+                  display: 'inline',
+                  marginRight: '6px',
+                  color: '#262626',
+                  fontSize: '10px'
+                }}>
+                  {label}
+                </span>
+              );
+            }}
             options={[
               { label: 'Sarah Johnson', value: 'Sarah Johnson' },
               { label: 'Mike Chen', value: 'Mike Chen' },

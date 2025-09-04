@@ -185,8 +185,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Terra 44',
       serial: 'HFHEI124232',
               client: 'Mike Dauls',
-      type: 'AC',
-      ownership: 'Customer Owned'
+      type: 'AC'
     },
     { 
       label: 'ABB Tera 7', 
@@ -196,8 +195,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Tera 7',
       serial: 'ASD-0232D',
               client: 'TechCorp Solutions',
-      type: 'DC',
-      ownership: 'Customer Owned'
+      type: 'DC'
     },
     { 
       label: 'Siemens Tera', 
@@ -207,8 +205,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Tera',
       serial: 'ASD-0233D',
       client: 'PowerGrid Distributors',
-      type: 'AC',
-      ownership: 'Customer Owned'
+      type: 'AC'
     },
     { 
       label: 'Tesla Terra', 
@@ -218,8 +215,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Terra',
       serial: 'ASD-0234D',
       client: 'Metro Transit Authority',
-      type: 'DC',
-      ownership: 'Customer Owned'
+      type: 'DC'
     },
     { 
       label: 'ABB Tera', 
@@ -229,8 +225,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Tera',
       serial: 'ASD-0235D',
       client: 'UrbanCharge Networks',
-      type: 'AC',
-      ownership: 'Customer Owned'
+      type: 'AC'
     },
     { 
       label: 'Company Terra 50', 
@@ -240,8 +235,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Terra 50',
       serial: 'COMP-001',
       customer: 'Company',
-      type: 'DC',
-      ownership: 'Company Owned'
+      type: 'DC'
     },
     { 
       label: 'Company Tera 30', 
@@ -251,8 +245,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Tera 30',
       serial: 'COMP-002',
       customer: 'Company',
-      type: 'AC',
-      ownership: 'Company Owned'
+      type: 'AC'
     }
   ];
 
@@ -430,7 +423,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           }}>
             <div style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 200px 200px auto',
+              gridTemplateColumns: '1fr 300px auto',
               gap: '4px',
               padding: '6px',
               backgroundColor: '#ffffff',
@@ -441,7 +434,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               borderRadius: '4px'
             }}>
               <div style={{ textAlign: 'left' }}>Charger</div>
-              <div style={{ textAlign: 'left' }}>Owned by</div>
               <div style={{ textAlign: 'left' }}>CPID</div>
               <div style={{ textAlign: 'left' }}>Actions</div>
             </div>
@@ -449,7 +441,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             {chargers.map((charger, index) => (
               <div key={charger.id} style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 200px 215px auto',
+                gridTemplateColumns: '1fr 300px auto',
                 gap: '4px',
                 padding: '6px',
                 borderBottom: index < chargers.length - 1 ? '1px solid #f0f0f0' : 'none',
@@ -467,6 +459,18 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     charger.serialNumber,
                     charger.client
                   ].filter(Boolean)}
+                  tagRender={(props) => {
+                    const { label } = props;
+                    return (
+                      <span style={{ 
+                        display: 'inline',
+                        marginRight: '8px',
+                        color: '#262626'
+                      }}>
+                        {label}
+                      </span>
+                    );
+                  }}
                   onChange={(values) => {
                     // Check if add-client was selected
                     if (values.includes('add-client')) {
@@ -604,22 +608,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                               {option.category === 'Charger' ? option.type : option.category}
                             </div>
                             
-                            {/* Ownership Badge */}
-                            {option.category === 'Charger' && (
-                              <div style={{
-                                fontSize: '10px',
-                                color: option.ownership === 'Company Owned' ? '#52c41a' : '#fa8c16',
-                                fontWeight: '600',
-                                backgroundColor: option.ownership === 'Company Owned' ? '#f6ffed' : '#fff7e6',
-                                padding: '2px 6px',
-                                borderRadius: '3px',
-                                border: `1px solid ${option.ownership === 'Company Owned' ? '#b7eb8f' : '#ffd591'}`,
-                                textAlign: 'center',
-                                minWidth: '32px'
-                              }}>
-                                {option.ownership === 'Company Owned' ? 'Company' : 'Client'}
-                              </div>
-                            )}
+
                           </div>
                         </div>
                       </Option>
@@ -627,39 +616,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   })}
                 </Select>
 
-                <Select
-                  value={charger.client || ''}
-                  onChange={(value) => handleChargerChange(charger.id, 'client', value)}
-                  placeholder="Select owner"
-                  size="small"
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                  style={{ 
-                    width: '100%',
-                    textAlign: 'left'
-                  }}
-                >
-                  <Option value="Company">Company</Option>
-                  <Option value="TechCorp Solutions">TechCorp Solutions</Option>
-                  <Option value="PowerGrid Distributors">PowerGrid Distributors</Option>
-                  <Option value="Metro Transit Authority">Metro Transit Authority</Option>
-                  <Option value="UrbanCharge Networks">UrbanCharge Networks</Option>
-                  <Option value="SmartCity Infrastructure">SmartCity Infrastructure</Option>
-                  <Option value="Green Energy Corp">Green Energy Corp</Option>
-                  <Option value="EV Solutions Ltd">EV Solutions Ltd</Option>
-                  <Option value="ChargePoint Partners">ChargePoint Partners</Option>
-                  <Option value="Electro Mobility">Electro Mobility</Option>
-                  <Option value="Sustainable Transport">Sustainable Transport</Option>
-                  <Option value="Mike Dauls">Mike Dauls</Option>
-                  <Option value="Sarah Johnson">Sarah Johnson</Option>
-                  <Option value="David Chen">David Chen</Option>
-                  <Option value="Emily Rodriguez">Emily Rodriguez</Option>
-                  <Option value="Michael Thompson">Michael Thompson</Option>
-                </Select>
+
 
                 <Input
                   value={charger.cpid}
@@ -767,7 +724,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         </Form.Item>
         <Form.Item 
           name="mailId" 
-          label="Mail ID" 
+          label="Email ID" 
           rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}
         >
           <Input placeholder="Enter email" />

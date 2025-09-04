@@ -263,30 +263,35 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
           );
         }
         return (
-          <div 
-            style={{ 
-              fontSize: '12px', 
-              color: '#262626',
-              cursor: 'pointer',
-              padding: '2px 4px',
-              borderRadius: '3px',
-              border: '1px solid transparent'
+          <Select
+            value="Company"
+            style={{ width: '100%' }}
+            size="small"
+            placeholder="Select owner"
+            onBlur={() => {
+              setEditingOwnedBy('');
+              setEditingData({});
             }}
-            onClick={() => {
-              setEditingOwnedBy(record.key);
-              setEditingData({ ownedBy: text || '' });
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#f5f5f5';
-              e.currentTarget.style.border = '1px solid #d9d9d9';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.border = '1px solid transparent';
-            }}
+            autoFocus
           >
-            {text || 'N/A'}
-          </div>
+            <Select.Option value="Company">Company</Select.Option>
+            <Select.Option value="Customer">Customer</Select.Option>
+            <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
+            <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
+            <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
+            <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
+            <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
+            <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
+            <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
+            <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
+            <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
+            <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
+            <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
+            <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
+            <Select.Option value="David Chen">David Chen</Select.Option>
+            <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
+            <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
+          </Select>
         );
       }
     },

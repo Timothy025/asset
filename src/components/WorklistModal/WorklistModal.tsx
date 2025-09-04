@@ -1056,6 +1056,18 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               mode="multiple"
               placeholder="Select assignee(s)"
               style={{ width: '100%' }}
+              tagRender={(props) => {
+                const { label } = props;
+                return (
+                  <span style={{ 
+                    display: 'inline',
+                    marginRight: '8px',
+                    color: '#262626'
+                  }}>
+                    {label}
+                  </span>
+                );
+              }}
               options={[
                 { label: 'Sarah Johnson', value: 'Sarah Johnson' },
                 { label: 'Mike Chen', value: 'Mike Chen' },

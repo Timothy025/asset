@@ -1,0 +1,418 @@
+import React, { useState } from 'react';
+import {
+  Modal,
+  Form,
+  Input,
+  Select,
+  Button,
+  message,
+  Space
+} from 'antd';
+import { CloseOutlined } from '@ant-design/icons';
+
+const { Option } = Select;
+
+interface CompanyOperatedModalProps {
+  visible: boolean;
+  onClose: () => void;
+  onAdd: (chargerData: any) => void;
+}
+
+
+
+const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
+  visible,
+  onClose,
+  onAdd
+}) => {
+  const [form] = Form.useForm();
+  const [loading, setLoading] = useState(false);
+
+  // Charger options similar to create project modal
+  const chargerOptions = [
+    { 
+      label: 'ABB Terra 75', 
+      value: 'ABB_Terra75_DC', 
+      category: 'Charger',
+      make: 'ABB',
+      model: 'Terra 75',
+      serial: 'ABB-001',
+      type: 'DC'
+    },
+    { 
+      label: 'ABB Terra 100', 
+      value: 'ABB_Terra100_DC', 
+      category: 'Charger',
+      make: 'ABB',
+      model: 'Terra 100',
+      serial: 'ABB-002',
+      type: 'DC'
+    },
+    { 
+      label: 'BrightBlu Jolt 28', 
+      value: 'BrightBlu_Jolt28_AC', 
+      category: 'Charger',
+      make: 'BrightBlu',
+      model: 'Jolt 28',
+      serial: 'BB-001',
+      type: 'AC'
+    },
+    { 
+      label: 'BrightBlu Jolt 33', 
+      value: 'BrightBlu_Jolt33_AC', 
+      category: 'Charger',
+      make: 'BrightBlu',
+      model: 'Jolt 33',
+      serial: 'BB-002',
+      type: 'AC'
+    },
+    { 
+      label: 'ChargePoint CT4000', 
+      value: 'ChargePoint_CT4000_AC', 
+      category: 'Charger',
+      make: 'ChargePoint',
+      model: 'CT4000',
+      serial: 'CP-001',
+      type: 'AC'
+    },
+    { 
+      label: 'EVBox Pulsar Plus', 
+      value: 'EVBox_PulsarPlus_AC', 
+      category: 'Charger',
+      make: 'EVBox',
+      model: 'Pulsar Plus',
+      serial: 'EV-001',
+      type: 'AC'
+    },
+    { 
+      label: 'Siemens VersiCharge', 
+      value: 'Siemens_VersiCharge_AC', 
+      category: 'Charger',
+      make: 'Siemens',
+      model: 'VersiCharge',
+      serial: 'SI-001',
+      type: 'AC'
+    },
+    { 
+      label: 'Tesla Supercharger V3', 
+      value: 'Tesla_SuperchargerV3_DC', 
+      category: 'Charger',
+      make: 'Tesla',
+      model: 'Supercharger V3',
+      serial: 'TS-001',
+      type: 'DC'
+    },
+    { 
+      label: 'Wallbox Pulsar Plus', 
+      value: 'Wallbox_PulsarPlus_AC', 
+      category: 'Charger',
+      make: 'Wallbox',
+      model: 'Pulsar Plus',
+      serial: 'WB-001',
+      type: 'AC'
+    }
+  ];
+
+  // Station options
+  const stationOptions = [
+    'McDonald\'s Wein',
+    'McDonald\'s Vienna', 
+    'McDonald\'s Salzburg',
+    'McDonald\'s Graz',
+    'McDonald\'s Linz',
+    'McDonald\'s Innsbruck',
+    'McDonald\'s Klagenfurt',
+    'McDonald\'s Bregenz'
+  ];
+
+  const handleAdd = async () => {
+    try {
+      const values = await form.validateFields();
+      
+      // Extract charger details from selection
+      const selectedCharger = chargerOptions.find(opt => opt.value === values.chargerSelection[0]);
+      
+      if (!selectedCharger) {
+        message.error('Please select a valid charger');
+        return;
+      }
+
+      // Show confirmation modal
+      Modal.confirm({
+        title: 'Confirm Charger Addition',
+        content: 'This charger will be added to the Network Inventory',
+        okText: 'Proceed to Add',
+        cancelText: 'Cancel',
+        okButtonProps: {
+          style: {
+            backgroundColor: '#E23151',
+            borderColor: '#E23151',
+            color: 'white'
+          }
+        },
+        onOk: async () => {
+          try {
+            setLoading(true);
+            
+            const chargerData = {
+              make: selectedCharger.make,
+              model: selectedCharger.model,
+              type: selectedCharger.type,
+              serialNumber: values.serialNumber,
+              station: values.station,
+              cpId: values.cpId,
+              ownership: 'Company',
+              operations: 'Company'
+            };
+
+            onAdd(chargerData);
+            message.success('Charger added successfully');
+            form.resetFields();
+            onClose();
+          } catch (error) {
+            console.error('Error adding charger:', error);
+          } finally {
+            setLoading(false);
+          }
+        }
+      });
+    } catch (error) {
+      console.error('Validation failed:', error);
+    }
+  };
+
+  const handleCancel = () => {
+    form.resetFields();
+    onClose();
+  };
+
+  return (
+    <>
+      <style>
+        {`
+          .custom-plain-text-tag {
+            background: transparent !important;
+            border: none !important;
+            color: #000 !important;
+            font-size: 14px !important;
+            font-weight: normal !important;
+            padding: 0 !important;
+            margin: 0 4px 0 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            display: inline !important;
+            line-height: normal !important;
+            height: auto !important;
+            min-height: auto !important;
+          }
+          .ant-select-selection-item {
+            background: transparent !important;
+            border: none !important;
+            color: #000 !important;
+            font-size: 14px !important;
+            font-weight: normal !important;
+            padding: 0 !important;
+            margin: 0 4px 0 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            display: inline !important;
+            line-height: normal !important;
+            height: auto !important;
+            min-height: auto !important;
+          }
+        `}
+      </style>
+    <Modal
+      title={
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          fontSize: '16px',
+          fontWeight: '600'
+        }}>
+          Add Company Operated Charger
+        </div>
+      }
+      open={visible}
+      onCancel={handleCancel}
+      footer={null}
+      width={700}
+      destroyOnClose
+      closeIcon={<CloseOutlined />}
+    >
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={{}}
+      >
+        {/* Charger Selection */}
+        <div style={{ marginBottom: '24px' }}>
+          <div style={{
+            fontSize: '16px',
+            fontWeight: '600',
+            marginBottom: '16px',
+            color: '#262626'
+          }}>
+            Charger Selection
+          </div>
+
+          <Form.Item
+            name="chargerSelection"
+            label="Charger"
+            rules={[{ required: true, message: 'Please select a charger' }]}
+          >
+            <Select
+              mode="multiple"
+              placeholder="Search and select charger..."
+              showSearch
+              optionFilterProp="label"
+              maxTagCount={10}
+              tagRender={(props) => {
+                const { label } = props;
+                return (
+                  <span 
+                    className="custom-plain-text-tag"
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#000',
+                      fontSize: '14px',
+                      fontWeight: 'normal',
+                      padding: '0',
+                      margin: '0 4px 0 0',
+                      borderRadius: '0',
+                      boxShadow: 'none',
+                      display: 'inline',
+                      lineHeight: 'normal',
+                      height: 'auto',
+                      minHeight: 'auto'
+                    }}
+                  >
+                    {label}
+                  </span>
+                );
+              }}
+              filterOption={(input, option) => {
+                const label = option?.label?.toString() || '';
+                return label.toLowerCase().includes(input.toLowerCase());
+              }}
+              style={{ width: '100%' }}
+            >
+              {chargerOptions.map(option => (
+                <Option key={option.value} value={option.value} label={option.label}>
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'flex-start',
+                    width: '100%',
+                    minHeight: '40px'
+                  }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ 
+                        fontSize: '14px', 
+                        fontWeight: '600', 
+                        color: '#262626',
+                        marginBottom: '2px'
+                      }}>
+                        {option.label}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#666' }}>
+                        {option.serial}
+                      </div>
+                    </div>
+                    
+                    <div style={{
+                      fontSize: '10px',
+                      color: '#1890ff',
+                      fontWeight: '600',
+                      backgroundColor: '#e6f7ff',
+                      padding: '2px 6px',
+                      borderRadius: '3px',
+                      border: '1px solid #91d5ff',
+                      textAlign: 'center',
+                      minWidth: '32px'
+                    }}>
+                      {option.type}
+                    </div>
+                  </div>
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </div>
+
+        {/* Additional Details */}
+        <div style={{ marginBottom: '24px' }}>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <Form.Item
+              name="serialNumber"
+              label="Serial Number"
+              rules={[{ required: true, message: 'Please enter serial number' }]}
+            >
+              <Input placeholder="Enter serial number" />
+            </Form.Item>
+
+            <Form.Item
+              name="station"
+              label="Station"
+              rules={[{ required: true, message: 'Please select station' }]}
+            >
+              <Select
+                showSearch
+                placeholder="Select station"
+                optionFilterProp="children"
+                filterOption={(input, option) => {
+                  const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                  return label.toLowerCase().includes(input.toLowerCase());
+                }}
+              >
+                {stationOptions.map(station => (
+                  <Option key={station} value={station}>{station}</Option>
+                ))}
+              </Select>
+            </Form.Item>
+
+            <Form.Item
+              name="cpId"
+              label="CPID"
+              rules={[{ required: true, message: 'Please enter CPID' }]}
+            >
+              <Input placeholder="Enter CPID" />
+            </Form.Item>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          borderTop: '1px solid #f0f0f0',
+          paddingTop: '16px'
+        }}>
+          <Space>
+            <Button onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleAdd}
+              loading={loading}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                color: 'white'
+              }}
+            >
+              Add Charger
+            </Button>
+          </Space>
+        </div>
+      </Form>
+    </Modal>
+    </>
+  );
+};
+
+export default CompanyOperatedModal;

@@ -2,6 +2,16 @@
     padding: 0;
 }
 
+/* Table row hover effects */
+.customers-page .ant-table-tbody > tr:hover > td {
+    background-color: #f5f5f5 !important;
+    transition: background-color 0.2s ease;
+}
+
+.customers-page .ant-table-tbody > tr {
+    transition: background-color 0.2s ease;
+}
+
 .page-header {
     padding: 0;
     display: flex;

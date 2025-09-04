@@ -1,0 +1,492 @@
+.client-detail {
+  padding: 0;
+}
+
+.client-header {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.client-content {
+  margin-top: 0;
+}
+
+.client-detail .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab {
+  background: white;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px 6px 0 0;
+  margin-right: 8px;
+  padding: 8px 16px;
+  font-weight: 500;
+}
+
+.client-detail .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab-active {
+  background: white;
+  border-bottom-color: white;
+  color: #E23151;
+}
+
+.client-detail .ant-card {
+  border-radius: 6px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+}
+
+.client-detail .ant-card-head {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.client-detail .ant-card-head-title {
+  font-weight: 600;
+  font-size: 16px;
+  color: #262626;
+}
+
+.client-detail .ant-card-body {
+  padding: 24px;
+}
+
+.overview-card .ant-card-body {
+  padding: 24px;
+}
+
+.stats-card .ant-card-body {
+  padding: 24px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.info-item .ant-typography {
+  margin: 0;
+}
+
+.info-item .ant-typography-strong {
+  color: #262626;
+  font-weight: 600;
+  min-width: 120px;
+}
+
+/* Compact styles for more condensed layout */
+.info-item-compact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.info-item-compact:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.info-item-compact .ant-typography {
+  margin: 0;
+}
+
+.info-item-compact .ant-typography-strong {
+  color: #262626;
+  font-weight: 600;
+  min-width: 100px;
+  font-size: 13px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.stat-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: #E23151;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+/* Compact statistics styles */
+.stat-item-compact {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.stat-number-compact {
+  font-size: 24px;
+  font-weight: 700;
+  color: #E23151;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-label-compact {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+/* Metric Cards - similar to inventory management */
+.metric-card {
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 16px;
+  height: 100%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Contact Cards */
+.contact-card {
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+}
+
+.contact-card .ant-card-head {
+  background: #fafafa;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.contact-card .ant-card-head-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.metric-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.metric-title {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.metric-number {
+  font-size: 28px;
+  font-weight: 700;
+  color: #262626;
+  line-height: 1;
+}
+
+.metric-breakdown {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.metric-value {
+  font-size: 16px;
+  color: #262626;
+  font-weight: 600;
+}
+
+.client-tabs .ant-tabs-content-holder {
+  padding: 0;
+}
+
+.client-tabs .ant-tabs-tabpane {
+  padding: 0;
+}
+
+.client-tabs .ant-table {
+  margin-top: 0;
+}
+
+/* Hide Ant Design measurement row */
+.client-tabs .ant-table-measure-row {
+  display: none !important;
+  height: 0 !important;
+  visibility: hidden !important;
+}
+
+.client-tabs .ant-table-tbody .ant-table-measure-row {
+  display: none !important;
+  height: 0 !important;
+  visibility: hidden !important;
+}
+
+.client-tabs .ant-table-thead > tr > th {
+  background-color: #fafafa;
+  border-bottom: 1px solid #f0f0f0;
+  font-weight: 600;
+  color: #262626;
+}
+
+.client-tabs .ant-table-tbody > tr > td {
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.client-tabs .ant-timeline {
+  padding: 16px 0;
+}
+
+.client-tabs .ant-timeline-item {
+  padding-bottom: 20px;
+}
+
+.client-tabs .ant-timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.client-detail .ant-breadcrumb {
+  font-size: 14px;
+}
+
+.client-detail .ant-breadcrumb .ant-breadcrumb-link {
+  color: #666;
+}
+
+.client-detail .ant-breadcrumb .ant-breadcrumb-link:hover {
+  color: #E23151;
+}
+
+.client-detail .ant-tag {
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.client-detail .ant-btn {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.client-detail .ant-btn-primary {
+  background-color: #E23151;
+  border-color: #E23151;
+}
+
+.client-detail .ant-btn-primary:hover {
+  background-color: #c41d3f;
+  border-color: #c41d3f;
+}
+
+.client-detail .ant-btn-danger {
+  border-color: #ff4d4f;
+  color: #ff4d4f;
+}
+
+.client-detail .ant-btn-danger:hover {
+  background-color: #ff4d4f;
+  border-color: #ff4d4f;
+  color: white;
+}
+
+.client-detail .ant-divider {
+  margin: 16px 0;
+  border-color: #f0f0f0;
+}
+
+.client-detail .ant-typography h2 {
+  color: #262626;
+  font-weight: 600;
+  margin: 0;
+}
+
+.client-detail .ant-typography h4 {
+  color: #262626;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+
+.client-detail .ant-typography strong {
+  color: #262626;
+  font-weight: 600;
+}
+
+.client-detail .ant-typography {
+  color: #595959;
+}
+
+.client-detail .ant-typography.ant-typography-secondary {
+  color: #8c8c8c;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .client-header {
+    padding: 12px 0 0 0;
+  }
+  
+  .client-content {
+    margin-top: 16px;
+  }
+  
+  .client-detail .ant-row {
+    margin-bottom: 16px;
+  }
+  
+  .client-detail .ant-col {
+    margin-bottom: 16px;
+  }
+  
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .info-item .ant-typography-strong {
+    min-width: auto;
+  }
+  
+  .stat-item {
+    padding: 12px 0;
+  }
+  
+  .stat-number {
+    font-size: 24px;
+  }
+  
+  .client-detail .ant-card-body {
+    padding: 16px;
+  }
+  
+  .overview-card .ant-card-body,
+  .stats-card .ant-card-body {
+    padding: 16px;
+  }
+  
+  /* Metric cards responsive */
+  .metric-card {
+    padding: 12px;
+    min-height: 100px;
+  }
+  
+  .metric-number {
+    font-size: 24px;
+  }
+  
+  .metric-title {
+    font-size: 13px;
+  }
+  
+  .metric-value {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 576px) {
+  .client-detail .ant-card-body {
+    padding: 12px;
+  }
+  
+  .overview-card .ant-card-body,
+  .stats-card .ant-card-body {
+    padding: 12px;
+  }
+  
+  .client-detail .ant-tabs-tab {
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  
+  .stat-number {
+    font-size: 20px;
+  }
+  
+  .stat-label {
+    font-size: 12px;
+  }
+}
+
+/* Loading spinner styles */
+.ant-spin-dot {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  transform: rotate(45deg);
+  animation: antRotate 1.2s infinite linear;
+}
+
+.ant-spin-dot i {
+  position: absolute;
+  display: block;
+  width: 9px;
+  height: 9px;
+  background-color: #E23151;
+  border-radius: 100%;
+  opacity: 0.3;
+  animation: antSpinMove 1s infinite linear alternate;
+  transform: scale(0.75);
+}
+
+.ant-spin-dot i:nth-child(1) {
+  top: 0;
+  left: 0;
+}
+
+.ant-spin-dot i:nth-child(2) {
+  top: 0;
+  right: 0;
+  animation-delay: 0.4s;
+}
+
+.ant-spin-dot i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  animation-delay: 0.8s;
+}
+
+.ant-spin-dot i:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  animation-delay: 1.2s;
+}
+
+@keyframes antRotate {
+  100% {
+    transform: rotate(405deg);
+  }
+}
+
+@keyframes antSpinMove {
+  100% {
+    opacity: 1;
+  }
+}

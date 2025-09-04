@@ -34,6 +34,8 @@ interface ClientData {
     mailId: string;
     phoneNumber: string;
     status: 'active' | 'inactive';
+    companyOperatedChargers: number;
+    clientOperatedChargers: number;
 }
 
 const Clients: React.FC = () => {
@@ -59,6 +61,8 @@ const Clients: React.FC = () => {
                 { make: 'ABB', model: 'Terra 184', type: 'DC', capacity: '180kW', count: 4 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'John Smith',
             mailId: 'john.smith@techcorp.com',
             phoneNumber: '+1-555-0123',
@@ -78,6 +82,8 @@ const Clients: React.FC = () => {
                 { make: 'Siemens', model: 'VersiCharge', type: 'AC', capacity: '22kW', count: 2 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'Sarah Johnson',
             mailId: 'sarah.j@powergrid.com',
             phoneNumber: '+1-555-0456',
@@ -96,6 +102,8 @@ const Clients: React.FC = () => {
                 { make: 'Tesla', model: 'Supercharger V2', type: 'DC', capacity: '150kW', count: 5 }
             ],
             noOfChargers: 5,
+            companyOperatedChargers: 0,
+            clientOperatedChargers: 5,
             contactPerson: 'Mike Chen',
             mailId: 'mike.chen@email.com',
             phoneNumber: '+1-555-0789',
@@ -115,6 +123,8 @@ const Clients: React.FC = () => {
                 { make: 'ABB', model: 'Terra 184', type: 'DC', capacity: '180kW', count: 4 }
             ],
             noOfChargers: 8,
+            companyOperatedChargers: 0,
+            clientOperatedChargers: 8,
             contactPerson: 'Lisa Rodriguez',
             mailId: 'lisa.r@email.com',
             phoneNumber: '+1-555-0321',
@@ -134,6 +144,8 @@ const Clients: React.FC = () => {
                 { make: 'ChargePoint', model: 'Express 250', type: 'DC', capacity: '250kW', count: 4 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'David Wilson',
             mailId: 'david.wilson@greenenergy.com',
             phoneNumber: '+1-555-0987',
@@ -154,6 +166,8 @@ const Clients: React.FC = () => {
                 { make: 'ChargePoint', model: 'Express 250', type: 'DC', capacity: '250kW', count: 3 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'Jennifer Lee',
             mailId: 'j.lee@metrotransit.gov',
             phoneNumber: '+1-555-0234',
@@ -172,6 +186,8 @@ const Clients: React.FC = () => {
                 { make: 'Tesla', model: 'Wall Connector', type: 'AC', capacity: '11.5kW', count: 4 }
             ],
             noOfChargers: 4,
+            companyOperatedChargers: 0,
+            clientOperatedChargers: 4,
             contactPerson: 'Robert Martinez',
             mailId: 'robert.martinez@email.com',
             phoneNumber: '+1-555-0567',
@@ -191,6 +207,8 @@ const Clients: React.FC = () => {
                 { make: 'Siemens', model: 'VersiCharge', type: 'AC', capacity: '22kW', count: 4 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'Amanda Thompson',
             mailId: 'amanda.t@fleetcharge.com',
             phoneNumber: '+1-555-0890',
@@ -210,6 +228,8 @@ const Clients: React.FC = () => {
                 { make: 'EVBox', model: 'Ionity', type: 'DC', capacity: '350kW', count: 2 }
             ],
             noOfChargers: 6,
+            companyOperatedChargers: 0,
+            clientOperatedChargers: 6,
             contactPerson: 'Emily Davis',
             mailId: 'emily.davis@email.com',
             phoneNumber: '+1-555-0345',
@@ -229,6 +249,8 @@ const Clients: React.FC = () => {
                 { make: 'ChargePoint', model: 'Express 250', type: 'DC', capacity: '250kW', count: 4 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'Michael Brown',
             mailId: 'michael.brown@retailmax.com',
             phoneNumber: '+1-555-0678',
@@ -250,6 +272,8 @@ const Clients: React.FC = () => {
                 { make: 'Siemens', model: 'VersiCharge', type: 'AC', capacity: '22kW', count: 1 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'Susan Garcia',
             mailId: 'susan.garcia@urbancharge.com',
             phoneNumber: '+1-555-0123',
@@ -268,6 +292,8 @@ const Clients: React.FC = () => {
                 { make: 'Tesla', model: 'Wall Connector', type: 'AC', capacity: '11.5kW', count: 3 }
             ],
             noOfChargers: 3,
+            companyOperatedChargers: 0,
+            clientOperatedChargers: 3,
             contactPerson: 'James Wilson',
             mailId: 'james.wilson@email.com',
             phoneNumber: '+1-555-0456',
@@ -288,6 +314,8 @@ const Clients: React.FC = () => {
                 { make: 'ChargePoint', model: 'Express 250', type: 'DC', capacity: '250kW', count: 2 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'Kevin Anderson',
             mailId: 'kevin.anderson@ecofleet.com',
             phoneNumber: '+1-555-0789',
@@ -306,6 +334,8 @@ const Clients: React.FC = () => {
                 { make: 'Tesla', model: 'Wall Connector', type: 'AC', capacity: '11.5kW', count: 2 }
             ],
             noOfChargers: 2,
+            companyOperatedChargers: 0,
+            clientOperatedChargers: 2,
             contactPerson: 'Maria Gonzalez',
             mailId: 'maria.gonzalez@email.com',
             phoneNumber: '+1-555-0321',
@@ -326,6 +356,8 @@ const Clients: React.FC = () => {
                 { make: 'ChargePoint', model: 'Express 250', type: 'DC', capacity: '250kW', count: 2 }
             ],
             noOfChargers: 10,
+            companyOperatedChargers: 10,
+            clientOperatedChargers: 0,
             contactPerson: 'Rachel Taylor',
             mailId: 'rachel.taylor@smartcity.gov',
             phoneNumber: '+1-555-0987',
@@ -370,6 +402,8 @@ const Clients: React.FC = () => {
                 stationAddresses: [],
                 chargers: [],
                 noOfChargers: 0,
+                companyOperatedChargers: 0,
+                clientOperatedChargers: 0,
                 contactPerson: values.contactPerson,
                 mailId: values.mailId,
                 phoneNumber: values.phoneNumber,
@@ -406,31 +440,50 @@ const Clients: React.FC = () => {
         },
 
         {
-            title: 'Stations',
-            dataIndex: 'stations',
-            key: 'stations',
-            render: (stations: string[], record: ClientData) => (
+            title: '# Company Operated Chargers',
+            dataIndex: 'companyOperatedChargers',
+            key: 'companyOperatedChargers',
+            sorter: (a: ClientData, b: ClientData) => a.companyOperatedChargers - b.companyOperatedChargers,
+            render: (companyOperatedChargers: number, record: ClientData) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <div style={{ fontWeight: '500', fontSize: '14px' }}>
-                        {stations?.length || 0}
+                        {companyOperatedChargers}
                     </div>
-                    <Tooltip
-                        title={
-                            <div style={{ maxWidth: '320px' }}>
-                                <div style={{ 
-                                    color: '#666', 
-                                    fontSize: '13px',
-                                    padding: '8px',
-                                    backgroundColor: '#f8f9fa',
-                                    borderRadius: '4px',
-                                    border: '1px solid #e9ecef'
-                                }}>
-                                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                                        Station Details
-                                    </div>
-                                    {stations && stations.length > 0 ? (
-                                        stations.map((station, index) => (
-                                            <div key={index} style={{
+                    {companyOperatedChargers > 0 && (
+                        <Tooltip
+                            title={
+                                <div style={{ maxWidth: '320px' }}>
+                                    <div style={{ 
+                                        color: '#666', 
+                                        fontSize: '13px',
+                                        padding: '8px',
+                                        backgroundColor: '#f8f9fa',
+                                        borderRadius: '4px',
+                                        border: '1px solid #e9ecef'
+                                    }}>
+                                        <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                            Company Operated Charger Details
+                                        </div>
+                                        {record.chargers && record.chargers.length > 0 ? (
+                                            record.chargers.map((charger, index) => (
+                                                <div key={index} style={{
+                                                    marginBottom: '4px',
+                                                    padding: '4px',
+                                                    backgroundColor: 'white',
+                                                    borderRadius: '3px',
+                                                    border: '1px solid #e9ecef'
+                                                }}>
+                                                    <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                                                        <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
+                                                        <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
+                                                        <div><strong>Type:</strong> {charger.type}</div>
+                                                        <div><strong>Capacity:</strong> {charger.capacity}</div>
+                                                        <div><strong>Count:</strong> {charger.count}</div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div style={{
                                                 marginBottom: '4px',
                                                 padding: '4px',
                                                 backgroundColor: 'white',
@@ -438,90 +491,94 @@ const Clients: React.FC = () => {
                                                 border: '1px solid #e9ecef'
                                             }}>
                                                 <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                                    <div><strong>Station:</strong> {station}</div>
-                                                    <div><strong>Address:</strong> {record.stationAddresses?.[index] || 'N/A'}</div>
+                                                    No company operated chargers
                                                 </div>
                                             </div>
-                                        ))
-                                    ) : (
+                                        )}
                                         <div style={{
-                                            marginBottom: '4px',
-                                            padding: '4px',
-                                            backgroundColor: 'white',
-                                            borderRadius: '3px',
-                                            border: '1px solid #e9ecef'
+                                            marginTop: '6px',
+                                            paddingTop: '4px',
+                                            borderTop: '1px solid #e9ecef',
+                                            fontWeight: 'bold',
+                                            color: '#333',
+                                            fontSize: '13px'
                                         }}>
-                                            <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                                No stations assigned
-                                            </div>
+                                            Total: {companyOperatedChargers} company operated chargers
                                         </div>
-                                    )}
-                                    <div style={{
-                                        marginTop: '6px',
-                                        paddingTop: '4px',
-                                        borderTop: '1px solid #e9ecef',
-                                        fontWeight: 'bold',
-                                        color: '#333',
-                                        fontSize: '13px'
-                                    }}>
-                                        Total: {stations?.length || 0} stations
                                     </div>
                                 </div>
-                            </div>
-                        }
-                        placement="right"
-                        overlayStyle={{ maxWidth: '320px' }}
-                    >
-                        <span 
-                            style={{ 
-                                display: 'inline-block',
-                                width: '14px',
-                                height: '14px',
-                                borderRadius: '50%', 
-                                border: '1px solid #d9d9d9',
-                                backgroundColor: '#f5f5f5',
-                                fontSize: '9px',
-                                color: '#666666',
-                                cursor: 'pointer',
-                                textAlign: 'center',
-                                lineHeight: '14px',
-                                flexShrink: 0
-                            }}
+                            }
+                            placement="right"
+                            overlayStyle={{ maxWidth: '320px' }}
                         >
-                            i
-                        </span>
-                    </Tooltip>
+                            <span 
+                                style={{ 
+                                    display: 'inline-block',
+                                    width: '14px',
+                                    height: '14px',
+                                    borderRadius: '50%', 
+                                    border: '1px solid #d9d9d9',
+                                    backgroundColor: '#f5f5f5',
+                                    fontSize: '9px',
+                                    color: '#666666',
+                                    cursor: 'pointer',
+                                    textAlign: 'center',
+                                    lineHeight: '14px',
+                                    flexShrink: 0
+                                }}
+                            >
+                                i
+                            </span>
+                        </Tooltip>
+                    )}
                 </div>
             ),
-            sorter: (a: ClientData, b: ClientData) => (a.stations?.length || 0) - (b.stations?.length || 0),
         },
         {
-            title: 'No of Chargers',
-            dataIndex: 'chargers',
-            key: 'noOfChargers',
-                  sorter: (a: ClientData, b: ClientData) => a.noOfChargers - b.noOfChargers,
-      render: (chargers: ChargerInfo[], record: ClientData) => (
+            title: '# Client Operated Chargers',
+            dataIndex: 'clientOperatedChargers',
+            key: 'clientOperatedChargers',
+            sorter: (a: ClientData, b: ClientData) => a.clientOperatedChargers - b.clientOperatedChargers,
+            render: (clientOperatedChargers: number, record: ClientData) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <div style={{ fontWeight: '500', fontSize: '14px' }}>
-                        {record.noOfChargers}
+                        {clientOperatedChargers}
                     </div>
-                    <Tooltip
-                        title={
-                            <div style={{ maxWidth: '320px' }}>
-                                <div style={{ 
-                                    color: '#666', 
-                                    fontSize: '13px',
-                                    padding: '8px',
-                                    backgroundColor: '#f8f9fa',
-                                    borderRadius: '4px',
-                                    border: '1px solid #e9ecef'
-                                }}>
-                                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                                        Charger Configuration
-                                    </div>
-                                    {chargers && chargers.length > 0 ? (
-                                        chargers.map((charger, index) => (
-                                            <div key={index} style={{
+                    {clientOperatedChargers > 0 && (
+                        <Tooltip
+                            title={
+                                <div style={{ maxWidth: '320px' }}>
+                                    <div style={{ 
+                                        color: '#666', 
+                                        fontSize: '13px',
+                                        padding: '8px',
+                                        backgroundColor: '#f8f9fa',
+                                        borderRadius: '4px',
+                                        border: '1px solid #e9ecef'
+                                    }}>
+                                        <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                            Client Operated Charger Details
+                                        </div>
+                                        {record.chargers && record.chargers.length > 0 ? (
+                                            record.chargers.map((charger, index) => (
+                                                <div key={index} style={{
+                                                    marginBottom: '4px',
+                                                    padding: '4px',
+                                                    backgroundColor: 'white',
+                                                    borderRadius: '3px',
+                                                    border: '1px solid #e9ecef'
+                                                }}>
+                                                    <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                                                        <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
+                                                        <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
+                                                        <div><strong>Type:</strong> {charger.type}</div>
+                                                        <div><strong>Capacity:</strong> {charger.capacity}</div>
+                                                        <div><strong>Count:</strong> {charger.count}</div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div style={{
                                                 marginBottom: '4px',
                                                 padding: '4px',
                                                 backgroundColor: 'white',
@@ -529,62 +586,46 @@ const Clients: React.FC = () => {
                                                 border: '1px solid #e9ecef'
                                             }}>
                                                 <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                                    <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
-                                                    <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
-                                                    <div><strong>Type:</strong> {charger.type}</div>
-                                                    <div><strong>Capacity:</strong> {charger.capacity}</div>
-                                                    <div><strong>Count:</strong> {charger.count}</div>
+                                                    No client operated chargers
                                                 </div>
                                             </div>
-                                        ))
-                                    ) : (
+                                        )}
                                         <div style={{
-                                            marginBottom: '4px',
-                                            padding: '4px',
-                                            backgroundColor: 'white',
-                                            borderRadius: '3px',
-                                            border: '1px solid #e9ecef'
+                                            marginTop: '6px',
+                                            paddingTop: '4px',
+                                            borderTop: '1px solid #e9ecef',
+                                            fontWeight: 'bold',
+                                            color: '#333',
+                                            fontSize: '13px'
                                         }}>
-                                            <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                                No chargers assigned
-                                            </div>
+                                            Total: {clientOperatedChargers} client operated chargers
                                         </div>
-                                    )}
-                                    <div style={{
-                                        marginTop: '6px',
-                                        paddingTop: '4px',
-                                        borderTop: '1px solid #e9ecef',
-                                        fontWeight: 'bold',
-                                        color: '#333',
-                                        fontSize: '13px'
-                                    }}>
-                                        Total: {record.noOfChargers} chargers
                                     </div>
                                 </div>
-                            </div>
-                        }
-                        placement="right"
-                        overlayStyle={{ maxWidth: '320px' }}
-                    >
-                        <span 
-                            style={{ 
-                                display: 'inline-block',
-                                width: '14px',
-                                height: '14px',
-                                borderRadius: '50%', 
-                                border: '1px solid #d9d9d9',
-                                backgroundColor: '#f5f5f5',
-                                fontSize: '9px',
-                                color: '#666666',
-                                cursor: 'pointer',
-                                textAlign: 'center',
-                                lineHeight: '14px',
-                                flexShrink: 0
-                            }}
+                            }
+                            placement="right"
+                            overlayStyle={{ maxWidth: '320px' }}
                         >
-                            i
-                        </span>
-                    </Tooltip>
+                            <span 
+                                style={{ 
+                                    display: 'inline-block',
+                                    width: '14px',
+                                    height: '14px',
+                                    borderRadius: '50%', 
+                                    border: '1px solid #d9d9d9',
+                                    backgroundColor: '#f5f5f5',
+                                    fontSize: '9px',
+                                    color: '#666666',
+                                    cursor: 'pointer',
+                                    textAlign: 'center',
+                                    lineHeight: '14px',
+                                    flexShrink: 0
+                                }}
+                            >
+                                i
+                            </span>
+                        </Tooltip>
+                    )}
                 </div>
             ),
         },
@@ -637,7 +678,9 @@ const Clients: React.FC = () => {
         client.contactPerson.toLowerCase().includes(query) ||
         client.stations.some(station => station.toLowerCase().includes(query)) ||
         client.stationAddresses.some(address => address.toLowerCase().includes(query)) ||
-        client.mailId.toLowerCase().includes(query)
+        client.mailId.toLowerCase().includes(query) ||
+        client.companyOperatedChargers.toString().includes(query) ||
+        client.clientOperatedChargers.toString().includes(query)
       );
     });
 
@@ -707,6 +750,10 @@ const Clients: React.FC = () => {
                                     showQuickJumper: true,
                                 showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} clients`,
                                 }}
+                                onRow={(record) => ({
+                                    onClick: () => navigate(`/clients/${record.key}`),
+                                    style: { cursor: 'pointer' }
+                                })}
                             />
                     </Col>
                 </Row>
@@ -728,7 +775,7 @@ const Clients: React.FC = () => {
                         <Form.Item name="contactPerson" label="Contact Person" rules={[{ required: true, message: 'Please enter contact person' }]}>
                             <Input placeholder="Enter contact person" />
                         </Form.Item>
-                        <Form.Item name="mailId" label="Mail ID" rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}>
+                        <Form.Item name="mailId" label="Email ID" rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}>
                             <Input placeholder="Enter email" />
                         </Form.Item>
                         <Form.Item name="phoneNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
