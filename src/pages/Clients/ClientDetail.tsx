@@ -220,6 +220,9 @@ const ClientDetail: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('company-operates');
   const [editForm] = Form.useForm();
+  
+  // Row selection state
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
   // Build tree data for make/model filter
   const makeModelTreeData = useMemo(() => {
@@ -635,7 +638,69 @@ const ClientDetail: React.FC = () => {
     }
   };
 
+  // Bulk action functions
+  const handleBulkTakeLive = () => {
+    if (selectedRowKeys.length === 0) {
+      message.warning('Please select at least one charger to take live');
+      return;
+    }
 
+    let selectedDate = '';
+    Modal.confirm({
+      title: 'Take Selected Chargers Live',
+      content: (
+        <div>
+          <p>Select the date to take {selectedRowKeys.length} selected charger(s) live:</p>
+          <DatePicker
+            style={{ width: '100%', marginTop: '10px' }}
+            placeholder="Select live date"
+            format="YYYY-MM-DD"
+            onChange={(date, dateString) => {
+              selectedDate = dateString as string;
+            }}
+          />
+        </div>
+      ),
+      okText: 'Take Live',
+      cancelText: 'Cancel',
+      icon: null,
+      okButtonProps: {
+        style: {
+          backgroundColor: '#E23151',
+          borderColor: '#E23151',
+          color: 'white'
+        }
+      },
+      onOk: () => {
+        if (!selectedDate) {
+          message.error('Please select a date');
+          return Promise.reject(new Error('No date selected'));
+        }
+        message.success(`${selectedRowKeys.length} charger(s) taken live successfully on ${selectedDate}`);
+        setSelectedRowKeys([]);
+      }
+    });
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedRowKeys.length === 0) {
+      message.warning('Please select at least one charger to delete');
+      return;
+    }
+
+    Modal.confirm({
+      title: 'Delete Selected Chargers',
+      content: `Are you sure you want to delete ${selectedRowKeys.length} selected charger(s)?`,
+      okText: 'Delete',
+      cancelText: 'Cancel',
+      okType: 'danger',
+      icon: null,
+      onOk: () => {
+        message.success(`${selectedRowKeys.length} charger(s) deleted successfully`);
+        setSelectedRowKeys([]);
+      }
+    });
+  };
 
   const getOwnershipColor = (ownedBy: string) => {
     switch (ownedBy) {
@@ -908,6 +973,7 @@ const ClientDetail: React.FC = () => {
                   okText: 'Delete',
                   okType: 'danger',
                   cancelText: 'Cancel',
+                  icon: null,
                   onOk: () => {
                     message.success('Client deleted successfully');
                     navigate('/clients');
@@ -938,6 +1004,45 @@ const ClientDetail: React.FC = () => {
             onChange={setActiveTab}
             className="client-tabs"
           >
+            {/* Bulk Action Bar - Shows when rows are selected */}
+            {selectedRowKeys.length > 0 && (
+              <div style={{
+                padding: '12px 16px',
+                backgroundColor: '#f0f2f5',
+                border: '1px solid #d9d9d9',
+                borderRadius: '6px 6px 0 0',
+                marginBottom: '0',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <div style={{ fontSize: '14px', color: '#262626', fontWeight: '500' }}>
+                  {selectedRowKeys.length} charger(s) selected
+                </div>
+                <Space size="small">
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={handleBulkTakeLive}
+                    style={{
+                      backgroundColor: '#E23151',
+                      borderColor: '#E23151',
+                      color: 'white'
+                    }}
+                  >
+                    Take Live
+                  </Button>
+                  <Button
+                    type="primary"
+                    danger
+                    size="small"
+                    onClick={handleBulkDelete}
+                  >
+                    Delete
+                  </Button>
+                </Space>
+              </div>
+            )}
             <TabPane tab="Company Operated" key="company-operates">
               <Table 
                 columns={[
@@ -1159,11 +1264,94 @@ const ClientDetail: React.FC = () => {
                     onFilter: (value, record) => record.nextMaintenance === value,
                     filterSearch: true,
                   },
+                  {
+                    title: 'Action',
+                    key: 'action',
+                    width: 150,
+                    render: (_, record) => (
+                      <Space size="small">
+                        <Button
+                          type="text"
+                          size="small"
+                          disabled={record.status === 'Operational'}
+                          onClick={() => {
+                            let selectedDate = '';
+                            Modal.confirm({
+                              title: 'Take Charger Live',
+                              content: (
+                                <div>
+                                  <p>Select the date to take charger {record.serialNumber} live:</p>
+                                  <DatePicker
+                                    style={{ width: '100%', marginTop: '10px' }}
+                                    placeholder="Select live date"
+                                    format="YYYY-MM-DD"
+                                    onChange={(date, dateString) => {
+                                      selectedDate = dateString as string;
+                                    }}
+                                  />
+                                </div>
+                              ),
+                              okText: 'Take Live',
+                              cancelText: 'Cancel',
+                              icon: null,
+                              okButtonProps: {
+                                style: {
+                                  backgroundColor: '#E23151',
+                                  borderColor: '#E23151',
+                                  color: 'white'
+                                }
+                              },
+                              onOk: () => {
+                                if (!selectedDate) {
+                                  message.error('Please select a date');
+                                  return Promise.reject(new Error('No date selected'));
+                                }
+                                message.success(`Charger taken live successfully on ${selectedDate}`);
+                              }
+                            });
+                          }}
+                          style={{
+                            color: record.status === 'Operational' ? '#d9d9d9' : '#52c41a',
+                            fontWeight: 'normal'
+                          }}
+                        >
+                          Take Live
+                        </Button>
+                        <Button
+                          type="text"
+                          icon={<DeleteOutlined />}
+                          size="small"
+                          danger
+                          onClick={() => {
+                            Modal.confirm({
+                              title: 'Delete Charger',
+                              content: `Are you sure you want to delete charger ${record.serialNumber}?`,
+                              okText: 'Delete',
+                              cancelText: 'Cancel',
+                              okType: 'danger',
+                              icon: null,
+                              onOk: () => {
+                                message.success('Charger deleted successfully');
+                              }
+                            });
+                          }}
+                        />
+                      </Space>
+                    ),
+                  },
                 ]}
                 dataSource={client.chargers.filter(charger => charger.operations === 'Company')} 
                 pagination={{ pageSize: 10 }}
                 rowKey="key"
-                
+                rowSelection={{
+                  selectedRowKeys,
+                  onChange: (selectedKeys) => {
+                    setSelectedRowKeys(selectedKeys);
+                  },
+                  getCheckboxProps: (record) => ({
+                    disabled: record.status === 'Operational',
+                  }),
+                }}
                 scroll={{ x: 1400 }}
               />
             </TabPane>
@@ -1363,11 +1551,94 @@ const ClientDetail: React.FC = () => {
                     onFilter: (value, record) => record.nextMaintenance === value,
                     filterSearch: true,
                   },
+                  {
+                    title: 'Action',
+                    key: 'action',
+                    width: 150,
+                    render: (_, record) => (
+                      <Space size="small">
+                        <Button
+                          type="text"
+                          size="small"
+                          disabled={record.status === 'Operational'}
+                          onClick={() => {
+                            let selectedDate = '';
+                            Modal.confirm({
+                              title: 'Take Charger Live',
+                              content: (
+                                <div>
+                                  <p>Select the date to take charger {record.serialNumber} live:</p>
+                                  <DatePicker
+                                    style={{ width: '100%', marginTop: '10px' }}
+                                    placeholder="Select live date"
+                                    format="YYYY-MM-DD"
+                                    onChange={(date, dateString) => {
+                                      selectedDate = dateString as string;
+                                    }}
+                                  />
+                                </div>
+                              ),
+                              okText: 'Take Live',
+                              cancelText: 'Cancel',
+                              icon: null,
+                              okButtonProps: {
+                                style: {
+                                  backgroundColor: '#E23151',
+                                  borderColor: '#E23151',
+                                  color: 'white'
+                                }
+                              },
+                              onOk: () => {
+                                if (!selectedDate) {
+                                  message.error('Please select a date');
+                                  return Promise.reject(new Error('No date selected'));
+                                }
+                                message.success(`Charger taken live successfully on ${selectedDate}`);
+                              }
+                            });
+                          }}
+                          style={{
+                            color: record.status === 'Operational' ? '#d9d9d9' : '#52c41a',
+                            fontWeight: 'normal'
+                          }}
+                        >
+                          Take Live
+                        </Button>
+                        <Button
+                          type="text"
+                          icon={<DeleteOutlined />}
+                          size="small"
+                          danger
+                          onClick={() => {
+                            Modal.confirm({
+                              title: 'Delete Charger',
+                              content: `Are you sure you want to delete charger ${record.serialNumber}?`,
+                              okText: 'Delete',
+                              cancelText: 'Cancel',
+                              okType: 'danger',
+                              icon: null,
+                              onOk: () => {
+                                message.success('Charger deleted successfully');
+                              }
+                            });
+                          }}
+                        />
+                      </Space>
+                    ),
+                  },
                 ]}
                 dataSource={client.chargers.filter(charger => charger.operations === 'Client')} 
                 pagination={{ pageSize: 10 }}
                 rowKey="key"
-                
+                rowSelection={{
+                  selectedRowKeys,
+                  onChange: (selectedKeys) => {
+                    setSelectedRowKeys(selectedKeys);
+                  },
+                  getCheckboxProps: (record) => ({
+                    disabled: record.status === 'Operational',
+                  }),
+                }}
                 scroll={{ x: 1400 }}
               />
             </TabPane>

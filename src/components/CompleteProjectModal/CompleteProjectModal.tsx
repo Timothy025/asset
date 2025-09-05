@@ -64,6 +64,7 @@ const CompleteProjectModal: React.FC<CompleteProjectModalProps> = ({
       }
       open={visible}
       onCancel={handleCancel}
+      maskClosable={true}
       footer={null}
       width={1200}
       destroyOnClose

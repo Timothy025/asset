@@ -1899,6 +1899,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       }
       open={visible}
       onCancel={onClose}
+      maskClosable={true}
       footer={null}
       width={700}
       destroyOnClose

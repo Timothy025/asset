@@ -9,9 +9,11 @@ import {
   Space,
   DatePicker,
   Upload,
-  Tooltip
+  Tooltip,
+  Dropdown,
+  Menu
 } from 'antd';
-import { CloseOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
+import { CloseOutlined, PlusOutlined, UploadOutlined, DownOutlined } from '@ant-design/icons';
 
 const { Option } = Select;
 
@@ -125,16 +127,15 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
   ];
 
   // Handle charger selection change
-  const handleChargerChange = (values: string[]) => {
-    // For multi-select, we'll use the first selected charger for warranty calculations
-    const firstCharger = chargerOptions.find(opt => opt.value === values[0]);
-    setSelectedCharger(firstCharger || null);
+  const handleChargerChange = (value: string) => {
+    const selectedCharger = chargerOptions.find(opt => opt.value === value);
+    setSelectedCharger(selectedCharger || null);
     
-    if (firstCharger) {
+    if (selectedCharger) {
       // Auto-fill warranty expiration based on commissioning date
       const commissioningDate = form.getFieldValue('commissioningDate');
       if (commissioningDate) {
-        const warrantyExpiration = commissioningDate.add(firstCharger.warrantyPeriod, 'month');
+        const warrantyExpiration = commissioningDate.add(selectedCharger.warrantyPeriod, 'month');
         form.setFieldsValue({ warrantyExpiration });
       }
     }
@@ -158,8 +159,8 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
     try {
       const values = await form.validateFields();
       
-      if (!values.chargerSelection || values.chargerSelection.length === 0) {
-        message.error('Please select at least one charger');
+      if (!values.chargerSelection) {
+        message.error('Please select a charger');
         return;
       }
 
@@ -180,26 +181,27 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
           try {
             setLoading(true);
             
-            // Process each selected charger
-            const selectedChargers = values.chargerSelection.map((chargerValue: string) => {
-              const charger = chargerOptions.find(opt => opt.value === chargerValue);
-              return {
-                make: charger?.make || '',
-                model: charger?.model || '',
-                type: charger?.type || '',
-                serialNumber: values.salesInvoiceNumber,
-                salesInvoiceNumber: values.salesInvoiceNumber,
-                salesInvoiceAttachment: values.salesInvoiceAttachment,
-                commissioningDate: values.commissioningDate?.format('YYYY-MM-DD'),
-                warrantyExpiration: values.warrantyExpiration?.format('YYYY-MM-DD'),
-                warrantyType: values.warrantyType || 'Warranty',
-                ownership: 'Client',
-                operations: 'Client'
-              };
-            });
+            // Process the selected charger
+            const charger = chargerOptions.find(opt => opt.value === values.chargerSelection);
+            const chargerData = {
+              make: charger?.make || '',
+              model: charger?.model || '',
+              type: charger?.type || '',
+              serialNumber: values.salesInvoiceNumber,
+              salesInvoiceNumber: values.salesInvoiceNumber,
+              salesInvoiceAttachment: values.salesInvoiceAttachment,
+              commissioningDate: values.commissioningDate?.format('YYYY-MM-DD'),
+              warrantyExpiration: values.warrantyExpiration?.format('YYYY-MM-DD'),
+              warrantyType: values.warrantyType || 'Warranty',
+              // AMC fields (only if AMC option is shown)
+              amcStartDate: values.amcStartDate?.format('YYYY-MM-DD'),
+              amcEndDate: values.amcEndDate?.format('YYYY-MM-DD'),
+              amcDocumentAttachment: values.amcDocumentAttachment,
+              ownership: 'Client',
+              operations: 'Client'
+            };
 
-            // For now, we'll add the first charger (you can modify this logic as needed)
-            onAdd(selectedChargers[0]);
+            onAdd(chargerData);
             message.success('Charger added successfully');
             form.resetFields();
             setSelectedCharger(null);
@@ -210,6 +212,82 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
           } finally {
             setLoading(false);
           }
+        }
+      });
+    } catch (error) {
+      console.error('Validation failed:', error);
+    }
+  };
+
+  const handleTakeLive = async () => {
+    try {
+      const values = await form.validateFields();
+      
+      if (!values.chargerSelection) {
+        message.error('Please select a charger');
+        return;
+      }
+
+      let selectedDate = '';
+      Modal.confirm({
+        title: 'Take Charger Live',
+        content: (
+          <div>
+            <p>Select the date to take the charger live:</p>
+            <DatePicker
+              style={{ width: '100%', marginTop: '10px' }}
+              placeholder="Select live date"
+              format="YYYY-MM-DD"
+              onChange={(date, dateString) => {
+                selectedDate = dateString as string;
+              }}
+            />
+          </div>
+        ),
+        okText: 'Take Live',
+        cancelText: 'Cancel',
+        icon: null,
+        okButtonProps: {
+          style: {
+            backgroundColor: '#E23151',
+            borderColor: '#E23151',
+            color: 'white'
+          }
+        },
+        onOk: () => {
+          if (!selectedDate) {
+            message.error('Please select a date');
+            return Promise.reject(new Error('No date selected'));
+          }
+          
+          // Process the selected charger for take live
+          const charger = chargerOptions.find(opt => opt.value === values.chargerSelection);
+          const chargerData = {
+            make: charger?.make || '',
+            model: charger?.model || '',
+            type: charger?.type || '',
+            serialNumber: values.salesInvoiceNumber,
+            salesInvoiceNumber: values.salesInvoiceNumber,
+            salesInvoiceAttachment: values.salesInvoiceAttachment,
+            commissioningDate: values.commissioningDate?.format('YYYY-MM-DD'),
+            warrantyExpiration: values.warrantyExpiration?.format('YYYY-MM-DD'),
+            warrantyType: values.warrantyType || 'Warranty',
+            // AMC fields (only if AMC option is shown)
+            amcStartDate: values.amcStartDate?.format('YYYY-MM-DD'),
+            amcEndDate: values.amcEndDate?.format('YYYY-MM-DD'),
+            amcDocumentAttachment: values.amcDocumentAttachment,
+            ownership: 'Client',
+            operations: 'Client',
+            liveDate: selectedDate,
+            status: 'Operational'
+          };
+
+          onAdd(chargerData);
+          message.success(`Charger taken live successfully on ${selectedDate}`);
+          form.resetFields();
+          setSelectedCharger(null);
+          setShowAMCOption(false);
+          onClose();
         }
       });
     } catch (error) {
@@ -258,6 +336,14 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
             height: auto !important;
             min-height: auto !important;
           }
+          .ant-select-selection-search-input {
+            font-size: 14px !important;
+            font-weight: normal !important;
+          }
+          .ant-select-selection-placeholder {
+            font-size: 14px !important;
+            font-weight: normal !important;
+          }
         `}
       </style>
     <Modal
@@ -274,6 +360,7 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
       }
       open={visible}
       onCancel={handleCancel}
+      maskClosable={true}
       footer={null}
       width={700}
       destroyOnClose
@@ -302,37 +389,10 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
             rules={[{ required: true, message: 'Please select a charger' }]}
           >
             <Select
-              mode="multiple"
               placeholder="Search and select charger..."
               showSearch
               optionFilterProp="label"
-              maxTagCount={10}
               onChange={handleChargerChange}
-              tagRender={(props) => {
-                const { label } = props;
-                return (
-                  <span 
-                    className="custom-plain-text-tag"
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: '#000',
-                      fontSize: '14px',
-                      fontWeight: 'normal',
-                      padding: '0',
-                      margin: '0 4px 0 0',
-                      borderRadius: '0',
-                      boxShadow: 'none',
-                      display: 'inline',
-                      lineHeight: 'normal',
-                      height: 'auto',
-                      minHeight: 'auto'
-                    }}
-                  >
-                    {label}
-                  </span>
-                );
-              }}
               filterOption={(input, option) => {
                 const label = option?.label?.toString() || '';
                 return label.toLowerCase().includes(input.toLowerCase());
@@ -341,41 +401,7 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
             >
               {chargerOptions.map(option => (
                 <Option key={option.value} value={option.value} label={option.label}>
-                  <div style={{ 
-                    display: 'flex', 
-                    justifyContent: 'space-between', 
-                    alignItems: 'flex-start',
-                    width: '100%',
-                    minHeight: '40px'
-                  }}>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ 
-                        fontSize: '14px', 
-                        fontWeight: '600', 
-                        color: '#262626',
-                        marginBottom: '2px'
-                      }}>
-                        {option.make} {option.model} ({option.type})
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#666' }}>
-                        Serial: {option.serial}
-                      </div>
-                    </div>
-                    
-                    <div style={{
-                      fontSize: '10px',
-                      color: '#1890ff',
-                      fontWeight: '600',
-                      backgroundColor: '#e6f7ff',
-                      padding: '2px 6px',
-                      borderRadius: '3px',
-                      border: '1px solid #91d5ff',
-                      textAlign: 'center',
-                      minWidth: '32px'
-                    }}>
-                      {option.type}
-                    </div>
-                  </div>
+                  {option.make} {option.model} ({option.type}) - Serial: {option.serial}
                 </Option>
               ))}
             </Select>
@@ -430,19 +456,29 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
           }}>
             Commissioning & Warranty
             {selectedCharger?.isOutOfWarranty && (
-              <Tooltip title="Add AMC">
-                <Button
-                  type="text"
-                  icon={<PlusOutlined />}
-                  size="small"
-                  onClick={handleAddAMC}
-                  style={{ color: '#E23151' }}
-                />
-              </Tooltip>
+              <>
+                <span style={{ 
+                  fontSize: '14px', 
+                  color: '#ff4d4f', 
+                  fontWeight: '500',
+                  marginLeft: '8px'
+                }}>
+                  Out of Warranty
+                </span>
+                <Tooltip title="Add AMC">
+                  <Button
+                    type="text"
+                    icon={<PlusOutlined />}
+                    size="small"
+                    onClick={handleAddAMC}
+                    style={{ color: '#E23151' }}
+                  />
+                </Tooltip>
+              </>
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: selectedCharger?.isOutOfWarranty ? '1fr' : '1fr 1fr', gap: '12px' }}>
             <Form.Item
               name="commissioningDate"
               label="Date of Commissioning"
@@ -455,30 +491,74 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
               />
             </Form.Item>
 
-            <Form.Item
-              name="warrantyExpiration"
-              label="Warranty Expiration Date"
-              rules={[{ required: true, message: 'Please select warranty expiration date' }]}
-            >
-              <DatePicker
-                style={{ width: '100%' }}
-                placeholder="Select warranty expiration date"
-              />
-            </Form.Item>
+            {!selectedCharger?.isOutOfWarranty && (
+              <Form.Item
+                name="warrantyExpiration"
+                label="Warranty Expiration Date"
+                rules={[{ required: true, message: 'Please select warranty expiration date' }]}
+              >
+                <DatePicker
+                  style={{ width: '100%' }}
+                  placeholder="Select warranty expiration date"
+                />
+              </Form.Item>
+            )}
           </div>
 
           {showAMCOption && (
-            <Form.Item
-              name="warrantyType"
-              label="Warranty Type"
-              initialValue="AMC"
-            >
-              <Select placeholder="Select warranty type">
-                <Option value="Warranty">Warranty</Option>
-                <Option value="AMC">AMC</Option>
-                <Option value="Out of Warranty">Out of Warranty</Option>
-              </Select>
-            </Form.Item>
+            <div style={{ 
+              marginTop: '16px', 
+              padding: '16px', 
+              backgroundColor: '#f9f9f9', 
+              borderRadius: '6px',
+              border: '1px solid #e8e8e8'
+            }}>
+              <div style={{
+                fontSize: '14px',
+                fontWeight: '600',
+                marginBottom: '12px',
+                color: '#262626'
+              }}>
+                AMC Details
+              </div>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <Form.Item
+                  name="amcStartDate"
+                  label="AMC Start Date"
+                  rules={[{ required: true, message: 'Please select AMC start date' }]}
+                >
+                  <DatePicker
+                    style={{ width: '100%' }}
+                    placeholder="Select AMC start date"
+                  />
+                </Form.Item>
+
+                <Form.Item
+                  name="amcEndDate"
+                  label="AMC End Date"
+                  rules={[{ required: true, message: 'Please select AMC end date' }]}
+                >
+                  <DatePicker
+                    style={{ width: '100%' }}
+                    placeholder="Select AMC end date"
+                  />
+                </Form.Item>
+              </div>
+
+              <Form.Item
+                name="amcDocumentAttachment"
+                label="AMC Document Attachment (Optional)"
+              >
+                <Upload
+                  beforeUpload={() => false}
+                  maxCount={1}
+                  listType="text"
+                >
+                  <Button icon={<UploadOutlined />}>Upload AMC Document</Button>
+                </Upload>
+              </Form.Item>
+            </div>
           )}
         </div>
 
@@ -493,18 +573,35 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
             <Button onClick={handleCancel}>
               Cancel
             </Button>
-            <Button
-              type="primary"
-              onClick={handleAdd}
-              loading={loading}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                color: 'white'
-              }}
+            <Dropdown
+              overlay={
+                <Menu
+                  onClick={({ key }) => {
+                    if (key === 'add') {
+                      handleAdd();
+                    } else if (key === 'addAndTakeLive') {
+                      handleTakeLive();
+                    }
+                  }}
+                >
+                  <Menu.Item key="add">Add Charger</Menu.Item>
+                  <Menu.Item key="addAndTakeLive">Add Charger and Take Live</Menu.Item>
+                </Menu>
+              }
+              trigger={['click']}
             >
-              Add Charger
-            </Button>
+              <Button
+                type="primary"
+                loading={loading}
+                style={{
+                  backgroundColor: '#E23151',
+                  borderColor: '#E23151',
+                  color: 'white'
+                }}
+              >
+                Add Charger <DownOutlined />
+              </Button>
+            </Dropdown>
           </Space>
         </div>
       </Form>

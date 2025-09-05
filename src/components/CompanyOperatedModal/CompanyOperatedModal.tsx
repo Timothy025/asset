@@ -6,9 +6,12 @@ import {
   Select,
   Button,
   message,
-  Space
+  Space,
+  DatePicker,
+  Dropdown,
+  Menu
 } from 'antd';
-import { CloseOutlined } from '@ant-design/icons';
+import { CloseOutlined, DownOutlined } from '@ant-design/icons';
 
 const { Option } = Select;
 
@@ -130,7 +133,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
       const values = await form.validateFields();
       
       // Extract charger details from selection
-      const selectedCharger = chargerOptions.find(opt => opt.value === values.chargerSelection[0]);
+      const selectedCharger = chargerOptions.find(opt => opt.value === values.chargerSelection);
       
       if (!selectedCharger) {
         message.error('Please select a valid charger');
@@ -181,6 +184,74 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
     }
   };
 
+  const handleTakeLive = async () => {
+    try {
+      const values = await form.validateFields();
+      
+      // Extract charger details from selection
+      const selectedCharger = chargerOptions.find(opt => opt.value === values.chargerSelection);
+      
+      if (!selectedCharger) {
+        message.error('Please select a valid charger');
+        return;
+      }
+
+      let selectedDate = '';
+      Modal.confirm({
+        title: 'Take Charger Live',
+        content: (
+          <div>
+            <p>Select the date to take the charger live:</p>
+            <DatePicker
+              style={{ width: '100%', marginTop: '10px' }}
+              placeholder="Select live date"
+              format="YYYY-MM-DD"
+              onChange={(date, dateString) => {
+                selectedDate = dateString as string;
+              }}
+            />
+          </div>
+        ),
+        okText: 'Take Live',
+        cancelText: 'Cancel',
+        icon: null,
+        okButtonProps: {
+          style: {
+            backgroundColor: '#E23151',
+            borderColor: '#E23151',
+            color: 'white'
+          }
+        },
+        onOk: () => {
+          if (!selectedDate) {
+            message.error('Please select a date');
+            return Promise.reject(new Error('No date selected'));
+          }
+          
+          const chargerData = {
+            make: selectedCharger.make,
+            model: selectedCharger.model,
+            type: selectedCharger.type,
+            serialNumber: values.serialNumber,
+            station: values.station,
+            cpId: values.cpId,
+            ownership: 'Company',
+            operations: 'Company',
+            liveDate: selectedDate,
+            status: 'Operational'
+          };
+
+          onAdd(chargerData);
+          message.success(`Charger taken live successfully on ${selectedDate}`);
+          form.resetFields();
+          onClose();
+        }
+      });
+    } catch (error) {
+      console.error('Validation failed:', error);
+    }
+  };
+
   const handleCancel = () => {
     form.resetFields();
     onClose();
@@ -220,6 +291,14 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
             height: auto !important;
             min-height: auto !important;
           }
+          .ant-select-selection-search-input {
+            font-size: 14px !important;
+            font-weight: normal !important;
+          }
+          .ant-select-selection-placeholder {
+            font-size: 14px !important;
+            font-weight: normal !important;
+          }
         `}
       </style>
     <Modal
@@ -236,6 +315,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
       }
       open={visible}
       onCancel={handleCancel}
+      maskClosable={true}
       footer={null}
       width={700}
       destroyOnClose
@@ -263,36 +343,9 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
             rules={[{ required: true, message: 'Please select a charger' }]}
           >
             <Select
-              mode="multiple"
               placeholder="Search and select charger..."
               showSearch
               optionFilterProp="label"
-              maxTagCount={10}
-              tagRender={(props) => {
-                const { label } = props;
-                return (
-                  <span 
-                    className="custom-plain-text-tag"
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: '#000',
-                      fontSize: '14px',
-                      fontWeight: 'normal',
-                      padding: '0',
-                      margin: '0 4px 0 0',
-                      borderRadius: '0',
-                      boxShadow: 'none',
-                      display: 'inline',
-                      lineHeight: 'normal',
-                      height: 'auto',
-                      minHeight: 'auto'
-                    }}
-                  >
-                    {label}
-                  </span>
-                );
-              }}
               filterOption={(input, option) => {
                 const label = option?.label?.toString() || '';
                 return label.toLowerCase().includes(input.toLowerCase());
@@ -301,41 +354,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
             >
               {chargerOptions.map(option => (
                 <Option key={option.value} value={option.value} label={option.label}>
-                  <div style={{ 
-                    display: 'flex', 
-                    justifyContent: 'space-between', 
-                    alignItems: 'flex-start',
-                    width: '100%',
-                    minHeight: '40px'
-                  }}>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ 
-                        fontSize: '14px', 
-                        fontWeight: '600', 
-                        color: '#262626',
-                        marginBottom: '2px'
-                      }}>
-                        {option.label}
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#666' }}>
-                        {option.serial}
-                      </div>
-                    </div>
-                    
-                    <div style={{
-                      fontSize: '10px',
-                      color: '#1890ff',
-                      fontWeight: '600',
-                      backgroundColor: '#e6f7ff',
-                      padding: '2px 6px',
-                      borderRadius: '3px',
-                      border: '1px solid #91d5ff',
-                      textAlign: 'center',
-                      minWidth: '32px'
-                    }}>
-                      {option.type}
-                    </div>
-                  </div>
+                  {option.label} - Serial: {option.serial}
                 </Option>
               ))}
             </Select>
@@ -395,18 +414,35 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
             <Button onClick={handleCancel}>
               Cancel
             </Button>
-            <Button
-              type="primary"
-              onClick={handleAdd}
-              loading={loading}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                color: 'white'
-              }}
+            <Dropdown
+              overlay={
+                <Menu
+                  onClick={({ key }) => {
+                    if (key === 'add') {
+                      handleAdd();
+                    } else if (key === 'addAndTakeLive') {
+                      handleTakeLive();
+                    }
+                  }}
+                >
+                  <Menu.Item key="add">Add Charger</Menu.Item>
+                  <Menu.Item key="addAndTakeLive">Add Charger and Take Live</Menu.Item>
+                </Menu>
+              }
+              trigger={['click']}
             >
-              Add Charger
-            </Button>
+              <Button
+                type="primary"
+                loading={loading}
+                style={{
+                  backgroundColor: '#E23151',
+                  borderColor: '#E23151',
+                  color: 'white'
+                }}
+              >
+                Add Charger <DownOutlined />
+              </Button>
+            </Dropdown>
           </Space>
         </div>
       </Form>

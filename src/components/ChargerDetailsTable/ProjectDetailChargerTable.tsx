@@ -846,6 +846,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         open={deleteModalVisible}
         onOk={confirmDelete}
         onCancel={cancelDelete}
+        maskClosable={true}
         okText="Delete"
         cancelText="Cancel"
         okButtonProps={{ 

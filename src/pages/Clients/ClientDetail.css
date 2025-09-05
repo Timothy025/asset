@@ -224,6 +224,10 @@
   font-weight: 600;
 }
 
+.client-tabs .ant-tabs-nav {
+  text-align: left;
+}
+
 .client-tabs .ant-tabs-content-holder {
   padding: 0;
 }

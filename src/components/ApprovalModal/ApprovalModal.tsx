@@ -404,6 +404,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             }
             open={visible}
             onCancel={onClose}
+            maskClosable={true}
             footer={null}
             width={1000}
             style={{ top: 20 }}

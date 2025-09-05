@@ -490,6 +490,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         }
         open={visible}
         onCancel={onClose}
+        maskClosable={true}
         width={900}
         className="worklist-modal"
         style={{ top: 0 }}
@@ -1025,6 +1026,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         title="Add New Checklist Item"
         open={isAddItemModalVisible}
         onCancel={handleCancelAddItem}
+        maskClosable={true}
         footer={[
           <Button key="cancel" onClick={handleCancelAddItem}>
             Cancel

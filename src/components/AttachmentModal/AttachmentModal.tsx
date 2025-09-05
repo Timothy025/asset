@@ -98,6 +98,7 @@ const AttachmentModal: React.FC<AttachmentModalProps> = ({
       }
       open={visible}
       onCancel={onClose}
+      maskClosable={true}
       footer={null}
       width={700}
       destroyOnClose

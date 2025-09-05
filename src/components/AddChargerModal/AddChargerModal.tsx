@@ -90,6 +90,7 @@ const AddChargerModal: React.FC<AddChargerModalProps> = ({
       title="Add New Charger"
       open={visible}
       onCancel={handleCancel}
+      maskClosable={true}
       footer={null}
       width={700}
       destroyOnClose

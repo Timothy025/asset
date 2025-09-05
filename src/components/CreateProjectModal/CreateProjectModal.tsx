@@ -268,6 +268,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       }
       open={visible}
       onCancel={handleCancel}
+      maskClosable={true}
       footer={null}
       width={900}
       style={{ top: 20 }}
@@ -697,6 +698,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       open={isAddCustomerModalOpen}
       onOk={handleAddCustomer}
       onCancel={() => setIsAddCustomerModalOpen(false)}
+      maskClosable={true}
       okText="Add"
       okButtonProps={{ 
         type: 'primary', 
