@@ -9,6 +9,8 @@ import OcppAlertsPage from './pages/Alerts/OcppAlertsPage';
 import ChargingSessionsPage from './pages/ChargingSessions';
 import Clients, { ClientDetail } from './pages/Clients';
 import Inventory from './pages/Inventory';
+import PreventiveMaintenance from './pages/PreventiveMaintenance';
+import WorkDetail from './pages/WorkDetail';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { colors } from './styles/theme';
 import './App.css';
@@ -67,6 +69,8 @@ const App = () => {
                 <Route path="/clients" element={<Clients />} />
                 <Route path="/clients/:clientId" element={<ClientDetail />} />
                 <Route path="/inventory" element={<Inventory />} />
+                <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
+                <Route path="/work/:workId" element={<WorkDetail />} />
                 <Route path="/alerts" element={<AlertsPage />} />
                 <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
                 <Route path="/charging-sessions" element={<ChargingSessionsPage />} />

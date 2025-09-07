@@ -14,6 +14,7 @@ import {
     faSignOutAlt,
     faClockRotateLeft,
     faUsers,
+    faToolbox,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -48,6 +49,12 @@ const Sidebar: React.FC = () => {
             key: '4',
             icon: <FontAwesomeIcon icon={faWrench} />,
             label: 'Work Management',
+        },
+        {
+            key: '4.1',
+            icon: <FontAwesomeIcon icon={faToolbox} />,
+            label: 'Preventive Maintenance',
+            path: '/preventive-maintenance',
         },
         {
             key: '5',
@@ -103,8 +110,9 @@ const Sidebar: React.FC = () => {
                         location.pathname === '/alerts' ? '2' :
                             location.pathname === '/installation' ? '1' :
                                 location.pathname === '/charging-sessions' ? '3' :
-                                    location.pathname === '/clients' ? '7' :
-                                        location.pathname === '/inventory' ? '8' : ''
+                                    location.pathname === '/preventive-maintenance' ? '4.1' :
+                                        location.pathname === '/clients' ? '7' :
+                                            location.pathname === '/inventory' ? '8' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

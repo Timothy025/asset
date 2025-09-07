@@ -1,0 +1,1271 @@
+import React, { useState, useMemo } from 'react';
+import {
+  Card,
+  Row,
+  Col,
+  Typography,
+  Button,
+  Space,
+  Table,
+  Input,
+  Select,
+  DatePicker,
+  message,
+  Badge,
+  Tabs,
+  Breadcrumb,
+  Tag,
+  Segmented,
+  Tooltip
+} from 'antd';
+import dayjs from 'dayjs';
+import type { SortOrder } from 'antd/es/table/interface';
+import {
+  CalendarOutlined,
+  ExclamationCircleOutlined,
+  SearchOutlined,
+  DownloadOutlined,
+  EyeOutlined,
+  InfoCircleOutlined,
+  CaretUpOutlined,
+  CaretDownOutlined,
+  DownOutlined,
+  HomeOutlined
+} from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import IssueWorkModal from '../../components/IssueWorkModal';
+import './PreventiveMaintenance.css';
+
+const { Title, Text } = Typography;
+const { Option } = Select;
+const { RangePicker } = DatePicker;
+
+interface MaintenanceTask {
+  key: string;
+  id: string;
+  serialNumber: string;
+  workTitle: string;
+  stationName: string;
+  cpId: string;
+  commissionedOn: string;
+  maintenanceDue: string;
+  lastService: string;
+  workAge: string;
+  sla: string;
+  status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
+  priority: number;
+  location: string;
+}
+
+const PreventiveMaintenance: React.FC = () => {
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('summary');
+  const [tableKey, setTableKey] = useState(0);
+  const [globalSearch, setGlobalSearch] = useState('');
+  const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<MaintenanceTask | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState<string>('all');
+  const [currentYear, setCurrentYear] = useState<number>(2025);
+
+  // Mock data for maintenance tasks
+  const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>([
+    {
+      key: '1',
+      id: 'WID:1647',
+      serialNumber: 'TWBCE-HU1-4622-132',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Victory Tata Showroom',
+      cpId: '1093',
+      commissionedOn: '2024-09-02',
+      maintenanceDue: '2024-12-02',
+      lastService: '2024-09-01',
+      workAge: '7 days ago',
+      sla: 'N/A',
+      status: 'UnAssigned',
+      priority: 3,
+      location: 'Erode'
+    },
+    {
+      key: '2',
+      id: 'WID:1648',
+      serialNumber: 'TWBCE-HU1-4622-133',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'McDonald\'s Vienna',
+      cpId: '1094',
+      commissionedOn: '2024-08-15',
+      maintenanceDue: '2024-11-15',
+      lastService: '2024-08-15',
+      workAge: '14 days ago',
+      sla: 'N/A',
+      status: 'UnAssigned',
+      priority: 3,
+      location: 'Vienna'
+    },
+    {
+      key: '3',
+      id: 'WID:1752',
+      serialNumber: 'TWBCE-HU1-4622-134',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'McDonald\'s Salzburg',
+      cpId: '1095',
+      commissionedOn: '2024-07-20',
+      maintenanceDue: '2024-10-20',
+      lastService: '2024-10-20',
+      workAge: '2 days ago',
+      sla: 'N/A',
+      status: 'Completed',
+      priority: 1,
+      location: 'Salzburg'
+    },
+    {
+      key: '4',
+      id: 'WID:1753',
+      serialNumber: 'TWBCE-HU1-4622-135',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'McDonald\'s Graz',
+      cpId: '1096',
+      commissionedOn: '2024-06-10',
+      maintenanceDue: '2024-09-10',
+      lastService: '2024-09-10',
+      workAge: '1 day ago',
+      sla: 'N/A',
+      status: 'UnAssigned',
+      priority: 3,
+      location: 'Graz'
+    },
+    {
+      key: '5',
+      id: 'WID:1754',
+      serialNumber: 'TWBCE-HU1-4622-136',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'McDonald\'s Linz',
+      cpId: '1097',
+      commissionedOn: '2024-05-05',
+      maintenanceDue: '2024-08-05',
+      lastService: '2024-08-05',
+      workAge: '3 days ago',
+      sla: 'N/A',
+      status: 'UnAssigned',
+      priority: 3,
+      location: 'Linz'
+    },
+    {
+      key: '6',
+      id: 'WID:1755',
+      serialNumber: 'TWBCE-HU1-4622-137',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Shell Station Central',
+      cpId: '1098',
+      commissionedOn: '2024-04-12',
+      maintenanceDue: '2024-07-12',
+      lastService: '2024-07-12',
+      workAge: '5 days ago',
+      sla: 'N/A',
+      status: 'In Progress',
+      priority: 2,
+      location: 'Vienna'
+    },
+    {
+      key: '7',
+      id: 'WID:1756',
+      serialNumber: 'TWBCE-HU1-4622-138',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'BP Express Mall',
+      cpId: '1099',
+      commissionedOn: '2024-03-18',
+      maintenanceDue: '2024-06-18',
+      lastService: '2024-06-18',
+      workAge: '8 days ago',
+      sla: 'N/A',
+      status: 'Assigned',
+      priority: 2,
+      location: 'Graz'
+    },
+    {
+      key: '8',
+      id: 'WID:1757',
+      serialNumber: 'TWBCE-HU1-4622-139',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Eni Service Center',
+      cpId: '1100',
+      commissionedOn: '2024-02-25',
+      maintenanceDue: '2024-05-25',
+      lastService: '2024-05-25',
+      workAge: '12 days ago',
+      sla: 'N/A',
+      status: 'Completed',
+      priority: 1,
+      location: 'Salzburg'
+    },
+    {
+      key: '9',
+      id: 'WID:1758',
+      serialNumber: 'TWBCE-HU1-4622-140',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'OMV Highway Stop',
+      cpId: '1101',
+      commissionedOn: '2024-01-30',
+      maintenanceDue: '2024-04-30',
+      lastService: '2024-04-30',
+      workAge: '15 days ago',
+      sla: 'N/A',
+      status: 'Overdue',
+      priority: 1,
+      location: 'Linz'
+    },
+    {
+      key: '10',
+      id: 'WID:1759',
+      serialNumber: 'TWBCE-HU1-4622-141',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Aral City Center',
+      cpId: '1102',
+      commissionedOn: '2023-12-15',
+      maintenanceDue: '2024-03-15',
+      lastService: '2024-03-15',
+      workAge: '20 days ago',
+      sla: 'N/A',
+      status: 'Completed',
+      priority: 3,
+      location: 'Vienna'
+    },
+    {
+      key: '11',
+      id: 'WID:1760',
+      serialNumber: 'TWBCE-HU1-4622-142',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Total Energy Hub',
+      cpId: '1103',
+      commissionedOn: '2023-11-20',
+      maintenanceDue: '2024-02-20',
+      lastService: '2024-02-20',
+      workAge: '25 days ago',
+      sla: 'N/A',
+      status: 'UnAssigned',
+      priority: 2,
+      location: 'Graz'
+    },
+    {
+      key: '12',
+      id: 'WID:1761',
+      serialNumber: 'TWBCE-HU1-4622-143',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Esso Shopping Plaza',
+      cpId: '1104',
+      commissionedOn: '2023-10-10',
+      maintenanceDue: '2024-01-10',
+      lastService: '2024-01-10',
+      workAge: '30 days ago',
+      sla: 'N/A',
+      status: 'In Progress',
+      priority: 1,
+      location: 'Salzburg'
+    },
+    {
+      key: '13',
+      id: 'WID:1762',
+      serialNumber: 'TWBCE-HU1-4622-144',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Jet Fuel Station',
+      cpId: '1105',
+      commissionedOn: '2023-09-05',
+      maintenanceDue: '2023-12-05',
+      lastService: '2023-12-05',
+      workAge: '35 days ago',
+      sla: 'N/A',
+      status: 'Completed',
+      priority: 3,
+      location: 'Linz'
+    },
+    {
+      key: '14',
+      id: 'WID:1763',
+      serialNumber: 'TWBCE-HU1-4622-145',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Repsol Service Point',
+      cpId: '1106',
+      commissionedOn: '2023-08-15',
+      maintenanceDue: '2023-11-15',
+      lastService: '2023-11-15',
+      workAge: '40 days ago',
+      sla: 'N/A',
+      status: 'Assigned',
+      priority: 2,
+      location: 'Vienna'
+    },
+    {
+      key: '15',
+      id: 'WID:1764',
+      serialNumber: 'TWBCE-HU1-4622-146',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Cepsa Express',
+      cpId: '1107',
+      commissionedOn: '2023-07-22',
+      maintenanceDue: '2023-10-22',
+      lastService: '2023-10-22',
+      workAge: '45 days ago',
+      sla: 'N/A',
+      status: 'UnAssigned',
+      priority: 3,
+      location: 'Graz'
+    },
+    {
+      key: '16',
+      id: 'WID:1765',
+      serialNumber: 'TWBCE-HU1-4622-147',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Q8 Service Center',
+      cpId: '1108',
+      commissionedOn: '2023-06-18',
+      maintenanceDue: '2023-09-18',
+      lastService: '2023-09-18',
+      workAge: '50 days ago',
+      sla: 'N/A',
+      status: 'Completed',
+      priority: 1,
+      location: 'Salzburg'
+    },
+    {
+      key: '17',
+      id: 'WID:1766',
+      serialNumber: 'TWBCE-HU1-4622-148',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Avia Fuel Stop',
+      cpId: '1109',
+      commissionedOn: '2023-05-12',
+      maintenanceDue: '2023-08-12',
+      lastService: '2023-08-12',
+      workAge: '55 days ago',
+      sla: 'N/A',
+      status: 'In Progress',
+      priority: 2,
+      location: 'Linz'
+    },
+    {
+      key: '18',
+      id: 'WID:1767',
+      serialNumber: 'TWBCE-HU1-4622-149',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'MOL Station',
+      cpId: '1110',
+      commissionedOn: '2023-04-08',
+      maintenanceDue: '2023-07-08',
+      lastService: '2023-07-08',
+      workAge: '60 days ago',
+      sla: 'N/A',
+      status: 'Overdue',
+      priority: 1,
+      location: 'Vienna'
+    },
+    {
+      key: '19',
+      id: 'WID:1768',
+      serialNumber: 'TWBCE-HU1-4622-150',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Lukoil Express',
+      cpId: '1111',
+      commissionedOn: '2023-03-25',
+      maintenanceDue: '2023-06-25',
+      lastService: '2023-06-25',
+      workAge: '65 days ago',
+      sla: 'N/A',
+      status: 'Assigned',
+      priority: 3,
+      location: 'Graz'
+    },
+    {
+      key: '20',
+      id: 'WID:1769',
+      serialNumber: 'TWBCE-HU1-4622-151',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Gazprom Energy',
+      cpId: '1112',
+      commissionedOn: '2023-02-14',
+      maintenanceDue: '2023-05-14',
+      lastService: '2023-05-14',
+      workAge: '70 days ago',
+      sla: 'N/A',
+      status: 'Completed',
+      priority: 2,
+      location: 'Salzburg'
+    },
+    {
+      key: '21',
+      id: 'WID:1770',
+      serialNumber: 'TWBCE-HU1-4622-152',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Rosneft Station',
+      cpId: '1113',
+      commissionedOn: '2023-01-10',
+      maintenanceDue: '2023-04-10',
+      lastService: '2023-04-10',
+      workAge: '75 days ago',
+      sla: 'N/A',
+      status: 'UnAssigned',
+      priority: 1,
+      location: 'Linz'
+    },
+    {
+      key: '22',
+      id: 'WID:1771',
+      serialNumber: 'TWBCE-HU1-4622-153',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Tatneft Service',
+      cpId: '1114',
+      commissionedOn: '2022-12-05',
+      maintenanceDue: '2023-03-05',
+      lastService: '2023-03-05',
+      workAge: '80 days ago',
+      sla: 'N/A',
+      status: 'In Progress',
+      priority: 2,
+      location: 'Vienna'
+    },
+    {
+      key: '23',
+      id: 'WID:1772',
+      serialNumber: 'TWBCE-HU1-4622-154',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Surgutneftegaz',
+      cpId: '1115',
+      commissionedOn: '2022-11-20',
+      maintenanceDue: '2023-02-20',
+      lastService: '2023-02-20',
+      workAge: '85 days ago',
+      sla: 'N/A',
+      status: 'Completed',
+      priority: 3,
+      location: 'Graz'
+    },
+    {
+      key: '24',
+      id: 'WID:1773',
+      serialNumber: 'TWBCE-HU1-4622-155',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Bashneft Station',
+      cpId: '1116',
+      commissionedOn: '2022-10-15',
+      maintenanceDue: '2023-01-15',
+      lastService: '2023-01-15',
+      workAge: '90 days ago',
+      sla: 'N/A',
+      status: 'Assigned',
+      priority: 1,
+      location: 'Salzburg'
+    },
+    {
+      key: '25',
+      id: 'WID:1774',
+      serialNumber: 'TWBCE-HU1-4622-156',
+      workTitle: 'Preventive Maintenance',
+      stationName: 'Yukos Energy Hub',
+      cpId: '1117',
+      commissionedOn: '2022-09-08',
+      maintenanceDue: '2022-12-08',
+      lastService: '2022-12-08',
+      workAge: '95 days ago',
+      sla: 'N/A',
+      status: 'Overdue',
+      priority: 1,
+      location: 'Linz'
+    }
+  ]);
+
+  // Monthly overview data
+  const monthlyData = [
+    { month: 'Jan', count: 3 },
+    { month: 'Feb', count: 8 },
+    { month: 'Mar', count: 12 },
+    { month: 'April', count: 15 },
+    { month: 'May', count: 18 },
+    { month: 'June', count: 22 },
+    { month: 'July', count: 28 },
+    { month: 'Aug', count: 35 },
+    { month: 'Sept', count: 42, active: true },
+    { month: 'Oct', count: 38 },
+    { month: 'Nov', count: 45 },
+    { month: 'Dec', count: 52 },
+    { month: '2025', count: null, isYear: true }
+  ];
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'UnAssigned': return '#ff4d4f';
+      case 'Assigned': return '#faad14';
+      case 'In Progress': return '#1890ff';
+      case 'Completed': return '#52c41a';
+      case 'Overdue': return '#ff4d4f';
+      default: return '#d9d9d9';
+    }
+  };
+
+  const getPriorityColor = (priority: number) => {
+    switch (priority) {
+      case 1: return '#ff4d4f';
+      case 2: return '#fa8c16';
+      case 3: return '#faad14';
+      case 4: return '#52c41a';
+      default: return '#d9d9d9';
+    }
+  };
+
+  const getPriorityIcon = (priority: number) => {
+    if (priority === 1) {
+      return <ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />;
+    }
+    return null;
+  };
+
+  const columns = [
+    {
+      title: 'Priority',
+      dataIndex: 'priority',
+      key: 'priority',
+      width: 80,
+      ellipsis: true,
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.priority - b.priority,
+      sortDirections: ['descend', 'ascend'] as SortOrder[],
+      filters: [
+        { text: 'Priority 1', value: 1 },
+        { text: 'Priority 2', value: 2 },
+        { text: 'Priority 3', value: 3 },
+        { text: 'Priority 4', value: 4 }
+      ],
+      render: (priority: number) => (
+        <Space>
+          {getPriorityIcon(priority)}
+          <Badge 
+            count={priority} 
+            style={{ 
+              backgroundColor: getPriorityColor(priority),
+              color: 'white',
+              minWidth: '20px',
+              height: '20px',
+              lineHeight: '20px',
+              borderRadius: '50%'
+            }} 
+          />
+        </Space>
+      ),
+    },
+    {
+      title: 'ID',
+      dataIndex: 'id',
+      key: 'id',
+      width: 100,
+      ellipsis: true,
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.id.localeCompare(b.id),
+      sortDirections: ['ascend', 'descend'] as SortOrder[]
+    },
+    {
+      title: 'Serial number',
+      dataIndex: 'serialNumber',
+      key: 'serialNumber',
+      width: 180,
+      ellipsis: true,
+    },
+    {
+      title: 'Work title',
+      dataIndex: 'workTitle',
+      key: 'workTitle',
+      width: 150,
+      ellipsis: true,
+    },
+    {
+      title: 'Charger Station & CPID',
+      key: 'station',
+      width: 200,
+      ellipsis: true,
+      filters: [
+        { text: 'Victory Tata Showroom', value: 'Victory Tata Showroom' },
+        { text: 'McDonald\'s Vienna', value: 'McDonald\'s Vienna' },
+        { text: 'McDonald\'s Salzburg', value: 'McDonald\'s Salzburg' },
+        { text: 'McDonald\'s Graz', value: 'McDonald\'s Graz' },
+        { text: 'McDonald\'s Linz', value: 'McDonald\'s Linz' }
+      ],
+      onFilter: (value: boolean | React.Key, record: MaintenanceTask) => 
+        record.stationName === value,
+      render: (record: MaintenanceTask) => (
+        <div>
+          <div style={{ fontWeight: 500 }}>{record.stationName} | {record.location}</div>
+          <div style={{ fontSize: '12px', color: '#E23151', fontWeight: 500 }}>{record.cpId}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Commissioned on',
+      dataIndex: 'commissionedOn',
+      key: 'commissionedOn',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) => 
+        new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
+      sortDirections: ['ascend', 'descend'] as SortOrder[]
+    },
+    {
+      title: 'Maintenance Due',
+      dataIndex: 'maintenanceDue',
+      key: 'maintenanceDue',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) => 
+        new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
+      sortDirections: ['ascend', 'descend'] as SortOrder[]
+    },
+    {
+      title: 'Last service',
+      dataIndex: 'lastService',
+      key: 'lastService',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) => 
+        new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
+      sortDirections: ['ascend', 'descend'] as SortOrder[]
+    },
+    {
+      title: 'Work age',
+      dataIndex: 'workAge',
+      key: 'workAge',
+      width: 100,
+      ellipsis: true,
+    },
+    {
+      title: 'SLA',
+      dataIndex: 'sla',
+      key: 'sla',
+      width: 80,
+      ellipsis: true,
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 100,
+      ellipsis: true,
+      filters: [
+        { text: 'UnAssigned', value: 'UnAssigned' },
+        { text: 'Assigned', value: 'Assigned' },
+        { text: 'In Progress', value: 'In Progress' },
+        { text: 'Completed', value: 'Completed' },
+        { text: 'Overdue', value: 'Overdue' }
+      ],
+      onFilter: (value: boolean | React.Key, record: MaintenanceTask) => 
+        record.status === value,
+      render: (status: string) => (
+        <Tag 
+          color={status === 'Completed' ? 'green' : 
+                 status === 'In Progress' ? 'blue' : 
+                 status === 'Overdue' ? 'red' : 
+                 status === 'Assigned' ? 'orange' : 'default'}
+          style={{ 
+            color: getStatusColor(status), 
+            fontWeight: 500,
+            border: 'none',
+            borderRadius: '4px'
+          }}
+        >
+          {status}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      width: 120,
+      ellipsis: true,
+      render: (record: MaintenanceTask) => (
+        <Space>
+          {record.status === 'UnAssigned' ? (
+            <>
+              <Button 
+                type="primary" 
+                danger 
+                size="small"
+                style={{ 
+                  backgroundColor: '#E23151', 
+                  borderColor: '#E23151',
+                  fontSize: '12px',
+                  height: '24px',
+                  padding: '0 8px'
+                }}
+                onClick={() => handleIssueWork(record.id)}
+              >
+                + Issue work
+              </Button>
+              <Button 
+                type="text" 
+                size="small"
+                style={{ 
+                  color: '#d9d9d9',
+                  fontSize: '16px'
+                }}
+              >
+                /
+              </Button>
+            </>
+          ) : (
+            <Button 
+              type="default" 
+              size="small"
+              icon={<EyeOutlined />}
+              style={{ 
+                fontSize: '12px',
+                height: '24px',
+                padding: '0 8px'
+              }}
+              onClick={() => handleViewWork(record.id)}
+            >
+              View Work
+            </Button>
+          )}
+        </Space>
+      ),
+    },
+  ];
+
+  const handleIssueWork = (taskId: string) => {
+    const task = maintenanceTasks.find(t => t.id === taskId);
+    if (task) {
+      setSelectedTask(task);
+      setIsIssueWorkModalVisible(true);
+    }
+  };
+
+  const handleIssueWorkModalOk = (data: any) => {
+    console.log('Work issued with data:', data);
+    // Here you would typically make an API call to create the work order
+    message.success('Work order created successfully!');
+  };
+
+  const handleIssueWorkModalClose = () => {
+    setIsIssueWorkModalVisible(false);
+    setSelectedTask(null);
+  };
+
+  const handleYearChange = (date: any) => {
+    if (date) {
+      const year = date.year();
+      setCurrentYear(year);
+      message.success(`Year changed to ${year}`);
+    }
+  };
+
+  const handleViewWork = (taskId: string) => {
+    navigate(`/work/${taskId}`);
+  };
+
+  // Filter tasks based on global search
+  const filteredMaintenanceTasks = useMemo(() => {
+    if (!globalSearch.trim()) {
+      return maintenanceTasks;
+    }
+
+    const searchTerm = globalSearch.toLowerCase();
+    return maintenanceTasks.filter(task => 
+      task.id.toLowerCase().includes(searchTerm) ||
+      task.serialNumber.toLowerCase().includes(searchTerm) ||
+      task.workTitle.toLowerCase().includes(searchTerm) ||
+      task.stationName.toLowerCase().includes(searchTerm) ||
+      task.location.toLowerCase().includes(searchTerm) ||
+      task.cpId.toLowerCase().includes(searchTerm) ||
+      task.status.toLowerCase().includes(searchTerm) ||
+      task.commissionedOn.toLowerCase().includes(searchTerm) ||
+      task.maintenanceDue.toLowerCase().includes(searchTerm) ||
+      task.lastService.toLowerCase().includes(searchTerm) ||
+      task.workAge.toLowerCase().includes(searchTerm) ||
+      task.sla.toLowerCase().includes(searchTerm)
+    );
+  }, [maintenanceTasks, globalSearch]);
+
+  return (
+    <div className="preventive-maintenance">
+      {/* Header Section */}
+      <div className="page-header">
+        <Breadcrumb 
+          items={[
+            { 
+              title: <Button 
+                type="text" 
+                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                onClick={() => navigate('/')}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
+              />
+            },
+            { title: 'Preventive Maintenance' }
+          ]}
+          style={{ color: '#666666' }}
+        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <h1>Preventive Maintenance</h1>
+          </div>
+          
+          {/* Search Bar - Center aligned */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center',
+            flex: 1,
+            margin: '0 24px'
+          }}>
+            <Input
+              placeholder="Search across all fields..."
+              value={globalSearch}
+              onChange={(e) => setGlobalSearch(e.target.value)}
+              style={{
+                borderRadius: '6px',
+                border: '1px solid #e1e5e9',
+                width: 400
+              }}
+              size="middle"
+              allowClear
+              prefix={<SearchOutlined style={{ color: '#8c8c8c' }} />}
+            />
+          </div>
+          
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {/* Maintenance Due Filter */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Text strong style={{ fontSize: '13px', color: '#262626' }}>Maintenance Due</Text>
+              <RangePicker
+                style={{ width: '200px' }}
+                placeholder={['Start date', 'End date']}
+                suffixIcon={<CalendarOutlined />}
+                size="middle"
+              />
+            </div>
+            
+            <Button
+              type="default"
+              icon={<DownloadOutlined />}
+              style={{
+                height: '40px',
+                padding: '0 16px'
+              }}
+            >
+              Export
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="page-content">
+        {/* Tabs */}
+        <Tabs 
+          activeKey={activeTab} 
+          onChange={setActiveTab} 
+          className="work-management-tabs"
+          items={[
+            {
+              key: 'summary',
+              label: 'Summary',
+            },
+            {
+              key: 'schedule',
+              label: 'Schedule',
+            }
+          ]}
+        />
+
+        {/* Tab Content */}
+        {activeTab === 'summary' && (
+          <div style={{ padding: '16px 8px' }}>
+            <div style={{ marginBottom: 16 }}>
+              <Typography.Title level={4} style={{ margin: 0, color: '#262626' }}>
+                Summary Schedule
+              </Typography.Title>
+            </div>
+            
+            <Table
+              dataSource={maintenanceTasks}
+              columns={[
+                {
+                  title: 'CPID',
+                  dataIndex: 'cpId',
+                  key: 'cpId',
+                  width: 120,
+                  sorter: (a, b) => a.cpId.localeCompare(b.cpId),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                },
+                {
+                  title: 'Station',
+                  dataIndex: 'stationName',
+                  key: 'stationName',
+                  width: 200,
+                  sorter: (a, b) => a.stationName.localeCompare(b.stationName),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                },
+                {
+                  title: 'Serial #',
+                  dataIndex: 'serialNumber',
+                  key: 'serialNumber',
+                  width: 150,
+                  sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                },
+                {
+                  title: 'Commissioned on',
+                  dataIndex: 'commissionedOn',
+                  key: 'commissionedOn',
+                  width: 140,
+                  sorter: (a, b) => new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  render: (date: string) => {
+                    const d = new Date(date);
+                    const day = d.getDate().toString().padStart(2, '0');
+                    const month = d.toLocaleDateString('en-GB', { month: 'short' });
+                    const year = d.getFullYear();
+                    return `${day} ${month} ${year}`;
+                  }
+                },
+                {
+                  title: 'Last Maintenance',
+                  dataIndex: 'lastService',
+                  key: 'lastService',
+                  width: 140,
+                  sorter: (a, b) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  render: (date: string, record: MaintenanceTask) => {
+                    const d = new Date(date);
+                    const day = d.getDate().toString().padStart(2, '0');
+                    const month = d.toLocaleDateString('en-GB', { month: 'short' });
+                    const year = d.getFullYear();
+                    const formattedDate = `${day} ${month} ${year}`;
+                    
+                    return (
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        fontSize: 12
+                      }}>
+                        <span style={{ color: '#262626', fontSize: 12 }}>
+                          {formattedDate}
+                        </span>
+                        <Tooltip 
+                          title={
+                            <div style={{ maxWidth: '320px' }}>
+                              <div style={{ 
+                                color: '#666', 
+                                fontSize: '13px',
+                                padding: '8px',
+                                backgroundColor: '#f8f9fa',
+                                borderRadius: '4px',
+                                border: '1px solid #e9ecef'
+                              }}>
+                                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                  Last Maintenance Details
+                                </div>
+                                <div style={{
+                                  padding: '4px',
+                                  backgroundColor: 'white',
+                                  borderRadius: '3px',
+                                  border: '1px solid #e9ecef'
+                                }}>
+                                  <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                                    <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
+                                    <div><strong>Location:</strong> {record.location}</div>
+                                    <div><strong>Station:</strong> {record.stationName}</div>
+                                    <div><strong>CPID:</strong> {record.cpId}</div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          }
+                          placement="right"
+                          overlayStyle={{ maxWidth: '320px' }}
+                        >
+                          <span 
+                            style={{ 
+                              display: 'inline-block',
+                              width: '14px',
+                              height: '14px',
+                              borderRadius: '50%', 
+                              border: '1px solid #d9d9d9',
+                              backgroundColor: '#f5f5f5',
+                              fontSize: '9px',
+                              color: '#666666',
+                              cursor: 'pointer',
+                              textAlign: 'center',
+                              lineHeight: '14px',
+                              flexShrink: 0
+                            }}
+                          >
+                            i
+                          </span>
+                        </Tooltip>
+                      </div>
+                    );
+                  }
+                },
+                {
+                  title: 'Maintenance Due',
+                  dataIndex: 'maintenanceDue',
+                  key: 'maintenanceDue',
+                  width: 140,
+                  sorter: (a, b) => new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  render: (date: string, record: MaintenanceTask) => {
+                    const d = new Date(date);
+                    const day = d.getDate().toString().padStart(2, '0');
+                    const month = d.toLocaleDateString('en-GB', { month: 'short' });
+                    const year = d.getFullYear();
+                    const formattedDate = `${day} ${month} ${year}`;
+                    
+                    return (
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        fontSize: 12
+                      }}>
+                        <span style={{ color: '#262626', fontSize: 12 }}>
+                          {formattedDate}
+                        </span>
+                        <Tooltip 
+                          title={
+                            <div style={{ maxWidth: '320px' }}>
+                              <div style={{ 
+                                color: '#666', 
+                                fontSize: '13px',
+                                padding: '8px',
+                                backgroundColor: '#f8f9fa',
+                                borderRadius: '4px',
+                                border: '1px solid #e9ecef'
+                              }}>
+                                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                  Maintenance Due Details
+                                </div>
+                                <div style={{
+                                  padding: '4px',
+                                  backgroundColor: 'white',
+                                  borderRadius: '3px',
+                                  border: '1px solid #e9ecef'
+                                }}>
+                                  <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                                    <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
+                                    <div><strong>Location:</strong> {record.location}</div>
+                                    <div><strong>Station:</strong> {record.stationName}</div>
+                                    <div><strong>CPID:</strong> {record.cpId}</div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          }
+                          placement="right"
+                          overlayStyle={{ maxWidth: '320px' }}
+                        >
+                          <span 
+                            style={{ 
+                              display: 'inline-block',
+                              width: '14px',
+                              height: '14px',
+                              borderRadius: '50%', 
+                              border: '1px solid #d9d9d9',
+                              backgroundColor: '#f5f5f5',
+                              fontSize: '9px',
+                              color: '#666666',
+                              cursor: 'pointer',
+                              textAlign: 'center',
+                              lineHeight: '14px',
+                              flexShrink: 0
+                            }}
+                          >
+                            i
+                          </span>
+                        </Tooltip>
+                      </div>
+                    );
+                  }
+                },
+                  {
+                    title: 'Action',
+                    key: 'action',
+                    width: 180,
+                    render: (_, record) => (
+                      <Space>
+                        <Button
+                          type="primary"
+                          size="small"
+                          onClick={() => handleIssueWork(record.id)}
+                          style={{ 
+                            height: 24, 
+                            fontSize: 12,
+                            padding: '0 8px',
+                            color: '#fff !important'
+                          }}
+                        >
+                          Issue work
+                        </Button>
+                        <Button
+                          type="default"
+                          size="small"
+                          icon={<EyeOutlined />}
+                          onClick={() => handleViewWork(record.id)}
+                          style={{ 
+                            height: 24, 
+                            fontSize: 12,
+                            padding: '0 8px'
+                          }}
+                        >
+                          View
+                        </Button>
+                      </Space>
+                    ),
+                  },
+              ]}
+              pagination={{
+                pageSize: 20,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
+                style: { marginTop: 16, textAlign: 'right' }
+              }}
+              scroll={{ x: 1000 }}
+              className="summary-table"
+              rowKey="key"
+            />
+          </div>
+        )}
+
+        {activeTab === 'schedule' && (
+          <>
+            {/* Monthly Overview */}
+            <div className="monthly-overview">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <Segmented
+                  value={selectedMonth}
+                  onChange={setSelectedMonth}
+                  options={[
+                    { label: 'All (524)', value: 'all' },
+                    { label: 'Jan (12)', value: 'jan' },
+                    { label: 'Feb (28)', value: 'feb' },
+                    { label: 'Mar (45)', value: 'mar' },
+                    { label: 'Apr (67)', value: 'apr' },
+                    { label: 'May (89)', value: 'may' },
+                    { label: 'Jun (34)', value: 'jun' },
+                    { label: 'Jul (56)', value: 'jul' },
+                    { label: 'Aug (78)', value: 'aug' },
+                    { label: 'Sep (23)', value: 'sep' },
+                    { label: 'Oct (91)', value: 'oct' },
+                    { label: 'Nov (45)', value: 'nov' },
+                    { label: 'Dec (156)', value: 'dec' }
+                  ]}
+                  size="small"
+                  className="monthly-segmented"
+                />
+                
+                <DatePicker
+                  picker="year"
+                  value={currentYear ? dayjs(`${currentYear}-01-01`) : null}
+                  onChange={handleYearChange}
+                  placeholder="Select Year"
+                  style={{
+                    width: 120,
+                    height: 32,
+                    borderRadius: 6,
+                    border: '1px solid #e1e5e9'
+                  }}
+                  suffixIcon={<CalendarOutlined style={{ color: '#8c8c8c' }} />}
+                />
+              </div>
+            </div>
+
+
+            {/* Search Results Indicator */}
+            {globalSearch && (
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 8, 
+                marginBottom: 16,
+                padding: '8px 12px',
+                backgroundColor: '#fafafa',
+                borderRadius: '6px',
+                border: '1px solid #e8e8e8'
+              }}>
+                <Text style={{ fontSize: '13px', color: '#666' }}>
+                  Showing {filteredMaintenanceTasks.length} of {maintenanceTasks.length} maintenance tasks
+                </Text>
+                <Tag
+                  closable
+                  onClose={() => setGlobalSearch('')}
+                  style={{
+                    background: 'rgba(0, 0, 0, 0.10)',
+                    color: '#000000',
+                    border: 'none',
+                    margin: 0,
+                    fontSize: '12px',
+                    padding: '1px 12px',
+                    height: '24px',
+                    lineHeight: '22px',
+                    borderRadius: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}
+                >
+                  <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
+                </Tag>
+              </div>
+            )}
+
+            {/* Table */}
+            <div className="table-section">
+              <Table
+                key={tableKey}
+                columns={columns}
+                dataSource={filteredMaintenanceTasks}
+                rowKey="key"
+                pagination={{
+                  pageSize: 20,
+                  showSizeChanger: true,
+                  showQuickJumper: true,
+                  style: { padding: '16px 24px 16px 0' },
+                  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                }}
+                scroll={{ x: 'max-content' }}
+                style={{ borderRadius: 4, overflow: 'hidden' }}
+                onChange={(pagination, filters, sorter) => {
+                  // Handle table changes if needed
+                  console.log('Table changed:', { pagination, filters, sorter });
+                }}
+                locale={{
+                  emptyText: (
+                    <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                      {globalSearch ? `No maintenance tasks found matching "${globalSearch}"` : 'No maintenance tasks found'}
+                    </div>
+                  )
+                }}
+              />
+            </div>
+          </>
+        )}
+      </div>
+
+
+      {/* Issue Work Modal */}
+      <IssueWorkModal
+        visible={isIssueWorkModalVisible}
+        onClose={handleIssueWorkModalClose}
+        onOk={handleIssueWorkModalOk}
+        initialData={selectedTask ? {
+          id: selectedTask.id,
+          serialNumber: selectedTask.serialNumber,
+          workTitle: selectedTask.workTitle,
+          stationName: selectedTask.stationName,
+          location: selectedTask.location,
+          cpId: selectedTask.cpId,
+          priority: selectedTask.priority
+        } : undefined}
+      />
+    </div>
+  );
+};
+
+export default PreventiveMaintenance;
