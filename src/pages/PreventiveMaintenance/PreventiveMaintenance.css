@@ -119,25 +119,21 @@
 }
 
 .monthly-overview {
-  padding: 16px 8px;
+  padding: 4px 8px;
   border-bottom: 1px solid #f0f0f0;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  background: transparent;
 }
 
 .monthly-segmented {
-  flex: 1;
-  max-width: calc(100% - 140px);
+  width: 100%;
 }
 
 .monthly-segmented .ant-segmented {
-  background-color: #ffffff;
-  border: 2px solid #e8e8e8;
-  border-radius: 12px;
-  padding: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
   width: 100%;
   display: flex;
   flex-wrap: nowrap;
@@ -147,8 +143,8 @@
 .monthly-segmented .ant-segmented-item {
   flex: 1;
   min-width: 80px;
-  height: 36px;
-  line-height: 34px;
+  height: 32px;
+  line-height: 1;
   font-size: 13px;
   font-weight: 500;
   border-radius: 8px;
@@ -156,6 +152,10 @@
   text-align: center;
   white-space: nowrap;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
 }
 
 .monthly-segmented .ant-segmented-item:hover {
@@ -170,6 +170,10 @@
   font-weight: 600;
   box-shadow: 0 4px 12px rgba(226, 49, 81, 0.4);
   transform: translateY(-2px);
+}
+
+.monthly-segmented .ant-segmented-item-selected span:last-child {
+  color: #ffffff !important;
 }
 
 .monthly-segmented .ant-segmented-item-selected:hover {
@@ -683,6 +687,7 @@
     min-width: 50px;
     height: 28px;
     font-size: 11px;
+    padding: 4px 2px;
   }
   
   .filters-section {
@@ -749,8 +754,9 @@
   
   .monthly-segmented .ant-segmented-item {
     min-width: 45px;
-    height: 26px;
+    height: 24px;
     font-size: 10px;
+    padding: 2px 1px;
   }
   
 }

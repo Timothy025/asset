@@ -1083,35 +1083,53 @@ const PreventiveMaintenance: React.FC = () => {
                   {
                     title: 'Action',
                     key: 'action',
-                    width: 180,
-                    render: (_, record) => (
+                    width: 120,
+                    ellipsis: true,
+                    render: (record: MaintenanceTask) => (
                       <Space>
-                        <Button
-                          type="primary"
-                          size="small"
-                          onClick={() => handleIssueWork(record.id)}
-                          style={{ 
-                            height: 24, 
-                            fontSize: 12,
-                            padding: '0 8px',
-                            color: '#fff !important'
-                          }}
-                        >
-                          Issue work
-                        </Button>
-                        <Button
-                          type="default"
-                          size="small"
-                          icon={<EyeOutlined />}
-                          onClick={() => handleViewWork(record.id)}
-                          style={{ 
-                            height: 24, 
-                            fontSize: 12,
-                            padding: '0 8px'
-                          }}
-                        >
-                          View
-                        </Button>
+                        {record.status === 'UnAssigned' ? (
+                          <>
+                            <Button 
+                              type="primary" 
+                              danger 
+                              size="small"
+                              style={{ 
+                                backgroundColor: '#E23151', 
+                                borderColor: '#E23151',
+                                fontSize: '12px',
+                                height: '24px',
+                                padding: '0 8px'
+                              }}
+                              onClick={() => handleIssueWork(record.id)}
+                            >
+                              + Issue work
+                            </Button>
+                            <Button 
+                              type="text" 
+                              size="small"
+                              style={{ 
+                                color: '#d9d9d9',
+                                fontSize: '16px'
+                              }}
+                            >
+                              /
+                            </Button>
+                          </>
+                        ) : (
+                          <Button 
+                            type="default" 
+                            size="small"
+                            icon={<EyeOutlined />}
+                            style={{ 
+                              fontSize: '12px',
+                              height: '24px',
+                              padding: '0 8px'
+                            }}
+                            onClick={() => handleViewWork(record.id)}
+                          >
+                            View Work
+                          </Button>
+                        )}
                       </Space>
                     ),
                   },
@@ -1134,28 +1152,135 @@ const PreventiveMaintenance: React.FC = () => {
           <>
             {/* Monthly Overview */}
             <div className="monthly-overview">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <Segmented
-                  value={selectedMonth}
-                  onChange={setSelectedMonth}
-                  options={[
-                    { label: 'All (524)', value: 'all' },
-                    { label: 'Jan (12)', value: 'jan' },
-                    { label: 'Feb (28)', value: 'feb' },
-                    { label: 'Mar (45)', value: 'mar' },
-                    { label: 'Apr (67)', value: 'apr' },
-                    { label: 'May (89)', value: 'may' },
-                    { label: 'Jun (34)', value: 'jun' },
-                    { label: 'Jul (56)', value: 'jul' },
-                    { label: 'Aug (78)', value: 'aug' },
-                    { label: 'Sep (23)', value: 'sep' },
-                    { label: 'Oct (91)', value: 'oct' },
-                    { label: 'Nov (45)', value: 'nov' },
-                    { label: 'Dec (156)', value: 'dec' }
-                  ]}
-                  size="small"
-                  className="monthly-segmented"
-                />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
+                <div style={{ flex: 1 }}>
+                  <Segmented
+                    value={selectedMonth}
+                    onChange={setSelectedMonth}
+                    options={[
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>All</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(524)</span>
+                          </div>
+                        ), 
+                        value: 'all' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Jan</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(12)</span>
+                          </div>
+                        ), 
+                        value: 'jan' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Feb</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(28)</span>
+                          </div>
+                        ), 
+                        value: 'feb' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Mar</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(45)</span>
+                          </div>
+                        ), 
+                        value: 'mar' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Apr</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(67)</span>
+                          </div>
+                        ), 
+                        value: 'apr' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>May</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(89)</span>
+                          </div>
+                        ), 
+                        value: 'may' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Jun</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(34)</span>
+                          </div>
+                        ), 
+                        value: 'jun' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Jul</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(56)</span>
+                          </div>
+                        ), 
+                        value: 'jul' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Aug</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(78)</span>
+                          </div>
+                        ), 
+                        value: 'aug' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Sep</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(23)</span>
+                          </div>
+                        ), 
+                        value: 'sep' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Oct</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(91)</span>
+                          </div>
+                        ), 
+                        value: 'oct' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Nov</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(45)</span>
+                          </div>
+                        ), 
+                        value: 'nov' 
+                      },
+                      { 
+                        label: (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Dec</span>
+                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(156)</span>
+                          </div>
+                        ), 
+                        value: 'dec' 
+                      }
+                    ]}
+                    size="small"
+                    className="monthly-segmented"
+                    style={{ width: '100%' }}
+                  />
+                </div>
                 
                 <DatePicker
                   picker="year"
@@ -1166,7 +1291,8 @@ const PreventiveMaintenance: React.FC = () => {
                     width: 120,
                     height: 32,
                     borderRadius: 6,
-                    border: '1px solid #e1e5e9'
+                    border: '1px solid #e1e5e9',
+                    flexShrink: 0
                   }}
                   suffixIcon={<CalendarOutlined style={{ color: '#8c8c8c' }} />}
                 />
