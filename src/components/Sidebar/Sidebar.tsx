@@ -69,7 +69,7 @@ const Sidebar: React.FC = () => {
                     {
                 key: '7',
                 icon: <FontAwesomeIcon icon={faUsers} />,
-                label: 'Customers',
+                label: 'Clients',
                 path: '/clients',
             },
         {
