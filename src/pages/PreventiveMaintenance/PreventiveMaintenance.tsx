@@ -510,9 +510,6 @@ const PreventiveMaintenance: React.FC = () => {
   };
 
   const getPriorityIcon = (priority: number) => {
-    if (priority === 1) {
-      return <ExclamationCircleOutlined style={{ color: '#ff4d4f' }} />;
-    }
     return null;
   };
 

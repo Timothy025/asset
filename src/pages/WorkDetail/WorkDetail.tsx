@@ -10,25 +10,18 @@ import {
   Select,
   Input,
   Checkbox,
-  List,
   Avatar,
   Divider,
   Upload,
   message,
-  Breadcrumb,
-  Descriptions,
-  Badge
+  Breadcrumb
 } from 'antd';
 import {
   EditOutlined,
   UploadOutlined,
   PlusOutlined,
   DeleteOutlined,
-  HomeOutlined,
-  UserOutlined,
-  CalendarOutlined,
-  PhoneOutlined,
-  EnvironmentOutlined
+  HomeOutlined
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import './WorkDetail.css';
@@ -86,23 +79,23 @@ const WorkDetail: React.FC = () => {
   const navigate = useNavigate();
   const [newComment, setNewComment] = useState('');
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([
-    { id: '1', description: 'Environment', checked: false },
-    { id: '2', description: 'Painting', checked: false },
-    { id: '3', description: 'Fixing nuts and bolts', checked: false },
-    { id: '4', description: 'Filter cleaning', checked: false },
-    { id: '5', description: 'Tightness of the input cable termination', checked: false },
-    { id: '6', description: 'Emergency button functioning', checked: false },
-    { id: '7', description: 'Gun cable termination inside the charger', checked: false },
-    { id: '8', description: 'Gun holder damage', checked: false },
-    { id: '9', description: 'Gun cable check', checked: false },
-    { id: '10', description: 'Input voltages', checked: false },
-    { id: '11', description: 'Input RCBO functioning', checked: false },
-    { id: '12', description: 'Display visibility', checked: false },
-    { id: '13', description: 'Stickers - QR code', checked: false },
-    { id: '14', description: 'DB panel', checked: false },
-    { id: '15', description: 'Met the electrical maintenance staff', checked: false },
-    { id: '16', description: 'CCTV', checked: false },
-    { id: '17', description: 'Canopy', checked: false }
+    { id: '1', description: 'Environment', checked: true },
+    { id: '2', description: 'Painting', checked: true },
+    { id: '3', description: 'Fixing nuts and bolts', checked: true },
+    { id: '4', description: 'Filter cleaning', checked: true },
+    { id: '5', description: 'Tightness of the input cable termination', checked: true },
+    { id: '6', description: 'Emergency button functioning', checked: true },
+    { id: '7', description: 'Gun cable termination inside the charger', checked: true },
+    { id: '8', description: 'Gun holder damage', checked: true },
+    { id: '9', description: 'Gun cable check', checked: true },
+    { id: '10', description: 'Input voltages', checked: true },
+    { id: '11', description: 'Input RCBO functioning', checked: true },
+    { id: '12', description: 'Display visibility', checked: true },
+    { id: '13', description: 'Stickers - QR code', checked: true },
+    { id: '14', description: 'DB panel', checked: true },
+    { id: '15', description: 'Met the electrical maintenance staff', checked: true },
+    { id: '16', description: 'CCTV', checked: true },
+    { id: '17', description: 'Canopy', checked: true }
   ]);
 
   // Mock data for work detail
@@ -151,7 +144,7 @@ const WorkDetail: React.FC = () => {
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'completed': return '#52c41a';
+      case 'completed': return '#ff7875';
       case 'in progress': return '#1890ff';
       case 'assigned': return '#faad14';
       case 'unassigned': return '#ff4d4f';
@@ -188,7 +181,8 @@ const WorkDetail: React.FC = () => {
   };
 
   return (
-    <div className="work-detail">
+    <div className="work-detail-page">
+      {/* Header Section */}
       <div className="work-detail-header">
         <Breadcrumb>
           <Breadcrumb.Item>
@@ -200,10 +194,13 @@ const WorkDetail: React.FC = () => {
         
         <div className="work-title-section">
           <div className="title-row">
-            <Title level={2} className="work-title">
-              {workDetail.title}
-              <EditOutlined className="edit-icon" />
-            </Title>
+            <div className="title-content">
+              <Title level={2} className="work-title">
+                {workDetail.title}
+                <EditOutlined className="edit-icon" />
+              </Title>
+              <Text className="work-id">{workDetail.id}</Text>
+            </div>
             <Button 
               type="primary" 
               className="status-button"
@@ -212,17 +209,17 @@ const WorkDetail: React.FC = () => {
               {workDetail.status}
             </Button>
           </div>
-          <Text className="work-id">{workDetail.id}</Text>
         </div>
       </div>
 
+      {/* Main Content */}
       <div className="work-detail-content">
-        <Row gutter={[24, 24]}>
+        <Row gutter={[16, 16]}>
           {/* Left Column - Main Content */}
           <Col xs={24} lg={16}>
             {/* Work Details Card */}
             <Card className="work-details-card" title="Work Details">
-              <Row gutter={[16, 16]}>
+              <Row gutter={[12, 12]}>
                 <Col xs={24} sm={12}>
                   <div className="detail-item">
                     <Text strong>Status:</Text>
@@ -321,32 +318,35 @@ const WorkDetail: React.FC = () => {
             </Card>
 
             {/* Checklist Section */}
-            <Card className="checklist-card" title="Checklist">
-              <div className="checklist-header">
-                <Text strong>Description</Text>
-              </div>
+            <Card 
+              className="checklist-card" 
+              title="Checklist"
+              extra={<Button type="primary" size="small" icon={<PlusOutlined />}>Add Item</Button>}
+            >
               <div className="checklist-items">
                 {checklistItems.map((item) => (
                   <div key={item.id} className="checklist-item">
-                    <Checkbox
-                      checked={item.checked}
-                      onChange={(e) => handleChecklistChange(item.id, e.target.checked)}
-                    />
                     <Text className="checklist-text">{item.description}</Text>
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<DeleteOutlined />}
-                      onClick={() => handleDeleteChecklistItem(item.id)}
-                      className="delete-button"
-                    />
+                    <div className="checklist-actions">
+                      <Checkbox
+                        checked={item.checked}
+                        onChange={(e) => handleChecklistChange(item.id, e.target.checked)}
+                      />
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<DeleteOutlined />}
+                        onClick={() => handleDeleteChecklistItem(item.id)}
+                        className="delete-button"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
             </Card>
 
             {/* Linked Works & Comments Section */}
-            <Row gutter={[24, 24]}>
+            <Row gutter={[16, 16]}>
               <Col xs={24} lg={12}>
                 <Card 
                   className="linked-works-card" 
