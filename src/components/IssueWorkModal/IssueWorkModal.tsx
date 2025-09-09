@@ -115,7 +115,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
         startDate: null
       });
     }
-  }, [visible, initialData, form]);
+  }, [visible, initialData]);
 
   return (
     <Modal

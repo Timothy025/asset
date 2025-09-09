@@ -1977,12 +1977,15 @@ const Inventory: React.FC = () => {
                 boxShadow: 'none'
               }}
               bodyStyle={{
-                padding: '20px',
-                backgroundColor: '#f6ffed'
+                padding: '8px 20px',
+                backgroundColor: '#f6ffed',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-end'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end' }}>
                   <div style={{
                     fontSize: 16,
                     color: '#52c41a',
@@ -1999,14 +2002,14 @@ const Inventory: React.FC = () => {
                     {networkChargersData.length}
                   </div>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
                     <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>AC</div>
                     <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
                       {networkChargersData.filter(c => c.type === 'AC').length}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
                     <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>DC</div>
                     <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
                       {networkChargersData.filter(c => c.type === 'DC').length}
@@ -2026,39 +2029,64 @@ const Inventory: React.FC = () => {
                 boxShadow: 'none'
               }}
               bodyStyle={{
-                padding: '20px',
-                backgroundColor: '#fff7e6'
+                padding: '8px 20px',
+                backgroundColor: '#fff7e6',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-end'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{
-                    fontSize: 16,
-                    color: '#fa8c16',
-                    fontWeight: 600
-                  }}>
-                    Warehouse Inventory
-                  </div>
-                  <div style={{
-                    fontSize: 36,
-                    color: '#fa8c16',
-                    fontWeight: 'bold',
-                    lineHeight: 1
-                  }}>
-                    {warehouseData.length}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>AC</div>
-                    <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
-                      {warehouseData.filter(c => c.type === 'AC').length}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={{
+                      fontSize: 16,
+                      color: '#fa8c16',
+                      fontWeight: 600
+                    }}>
+                      Warehouse Inventory
+                    </div>
+                    <div style={{
+                      fontSize: 36,
+                      color: '#fa8c16',
+                      fontWeight: 'bold',
+                      lineHeight: 1
+                    }}>
+                      {warehouseData.length}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>DC</div>
-                    <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
-                      {warehouseData.filter(c => c.type === 'DC').length}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                      <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>AC</div>
+                      <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
+                        {warehouseData.filter(c => c.type === 'AC').length}
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                      <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>DC</div>
+                      <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
+                        {warehouseData.filter(c => c.type === 'DC').length}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ fontSize: 12, color: '#52c41a', fontWeight: 500 }}>Operational</div>
+                    <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'bold' }}>
+                      {warehouseData.filter(c => c.status === 'Operational').length}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ fontSize: 12, color: '#ff4d4f', fontWeight: 500 }}>Faulted</div>
+                    <div style={{ fontSize: 14, color: '#ff4d4f', fontWeight: 'bold' }}>
+                      {warehouseData.filter(c => c.status === 'Faulted').length}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ fontSize: 12, color: '#fa8c16', fontWeight: 500 }}>Waiting for Replacement</div>
+                    <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'bold' }}>
+                      {warehouseData.filter(c => c.status === 'Waiting for Replacement').length}
                     </div>
                   </div>
                 </div>
@@ -2075,12 +2103,15 @@ const Inventory: React.FC = () => {
                 boxShadow: 'none'
               }}
               bodyStyle={{
-                padding: '20px',
-                backgroundColor: '#f0f9ff'
+                padding: '8px 20px',
+                backgroundColor: '#f0f9ff',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-end'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end' }}>
                   <div style={{
                     fontSize: 16,
                     color: '#1890ff',
@@ -2097,14 +2128,14 @@ const Inventory: React.FC = () => {
                     {clientChargersData.length}
                   </div>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
                     <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>AC</div>
                     <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
                       {clientChargersData.filter(c => c.type === 'AC').length}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
                     <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>DC</div>
                     <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
                       {clientChargersData.filter(c => c.type === 'DC').length}

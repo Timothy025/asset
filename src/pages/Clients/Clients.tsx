@@ -465,22 +465,24 @@ const Clients: React.FC = () => {
                                             Company Operated Charger Details
                                         </div>
                                         {record.chargers && record.chargers.length > 0 ? (
-                                            record.chargers.map((charger, index) => (
-                                                <div key={index} style={{
-                                                    marginBottom: '4px',
-                                                    padding: '4px',
-                                                    backgroundColor: 'white',
-                                                    borderRadius: '3px',
-                                                    border: '1px solid #e9ecef'
-                                                }}>
-                                                    <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                                        <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
-                                                        <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
-                                                        <div><strong>Type:</strong> {charger.type}</div>
-                                                        <div><strong>Capacity:</strong> {charger.capacity}</div>
-                                                        <div><strong>Count:</strong> {charger.count}</div>
+                                            record.chargers.flatMap((charger) => (
+                                                Array.from({ length: charger.count }).map((_, unitIndex) => (
+                                                    <div key={`${charger.make}-${charger.model}-${charger.type}-${charger.capacity}-${unitIndex}`} style={{
+                                                        marginBottom: '4px',
+                                                        padding: '4px',
+                                                        backgroundColor: 'white',
+                                                        borderRadius: '3px',
+                                                        border: '1px solid #e9ecef'
+                                                    }}>
+                                                        <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                                                            <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
+                                                            <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
+                                                            <div><strong>Type:</strong> {charger.type}</div>
+                                                            <div><strong>Capacity:</strong> {charger.capacity}</div>
+                                                            <div><strong>Sold By:</strong> Company</div>
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                ))
                                             ))
                                         ) : (
                                             <div style={{
@@ -560,22 +562,24 @@ const Clients: React.FC = () => {
                                             Client Operated Charger Details
                                         </div>
                                         {record.chargers && record.chargers.length > 0 ? (
-                                            record.chargers.map((charger, index) => (
-                                                <div key={index} style={{
-                                                    marginBottom: '4px',
-                                                    padding: '4px',
-                                                    backgroundColor: 'white',
-                                                    borderRadius: '3px',
-                                                    border: '1px solid #e9ecef'
-                                                }}>
-                                                    <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                                        <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
-                                                        <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
-                                                        <div><strong>Type:</strong> {charger.type}</div>
-                                                        <div><strong>Capacity:</strong> {charger.capacity}</div>
-                                                        <div><strong>Count:</strong> {charger.count}</div>
+                                            record.chargers.flatMap((charger) => (
+                                                Array.from({ length: charger.count }).map((_, unitIndex) => (
+                                                    <div key={`${charger.make}-${charger.model}-${charger.type}-${charger.capacity}-${unitIndex}`} style={{
+                                                        marginBottom: '4px',
+                                                        padding: '4px',
+                                                        backgroundColor: 'white',
+                                                        borderRadius: '3px',
+                                                        border: '1px solid #e9ecef'
+                                                    }}>
+                                                        <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                                                            <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
+                                                            <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
+                                                            <div><strong>Type:</strong> {charger.type}</div>
+                                                            <div><strong>Capacity:</strong> {charger.capacity}</div>
+                                                            <div><strong>Sold By:</strong> 3rd party</div>
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                ))
                                             ))
                                         ) : (
                                             <div style={{
@@ -645,27 +649,11 @@ const Clients: React.FC = () => {
             key: 'phoneNumber',
         },
         {
-            title: 'Status',
-            dataIndex: 'status',
-            key: 'status',
-            render: (status: string) => (
-                <Tag color={getStatusColor(status)}>
-                    {status.toUpperCase()}
-                </Tag>
-            ),
-            filters: [
-                { text: 'Active', value: 'active' },
-                { text: 'Inactive', value: 'inactive' },
-            ],
-            onFilter: (value: boolean | Key, record: ClientData) => record.status === value,
-        },
-        {
             title: 'Actions',
             key: 'actions',
             render: (_: unknown, record: ClientData) => (
                 <Space size="small">
                     <Button type="text" icon={<EditOutlined />} size="small" />
-                    <Button type="text" icon={<DeleteOutlined />} size="small" danger />
                 </Space>
             ),
         },

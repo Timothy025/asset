@@ -240,6 +240,12 @@
   margin-top: 0;
 }
 
+/* Force single-line headers and cells when using nowrap-table */
+.nowrap-table .ant-table-thead > tr > th,
+.nowrap-table .ant-table-tbody > tr > td {
+  white-space: nowrap;
+}
+
 /* Hide Ant Design measurement row */
 .client-tabs .ant-table-measure-row {
   display: none !important;

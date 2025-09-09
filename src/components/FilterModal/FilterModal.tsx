@@ -37,7 +37,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
   // Sync localFilters when parent filters change
   useEffect(() => {
     setLocalFilters(filters);
-  }, [filters]);
+  }, [filters.keyword, filters.stage, filters.assignee, filters.priority, filters.status]);
 
   // Handle click outside to close dropdown
   useEffect(() => {

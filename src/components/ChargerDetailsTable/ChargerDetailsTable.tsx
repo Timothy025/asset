@@ -30,6 +30,7 @@ export interface ChargerData {
   serialNumber: string;
   numberOfConnectors: number;
   ownedBy?: string;
+  operatedBy?: string;
   isNew?: boolean;
 }
 
@@ -90,6 +91,61 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
 
 
   const columns: ColumnsType<ChargerData> = [
+    {
+      title: 'Operated by',
+      dataIndex: 'operatedBy',
+      key: 'operatedBy',
+      width: 120,
+      render: (text: string, record: ChargerData) => {
+        if (editingOwnedBy === record.key) {
+          return (
+            <Select
+              value={editingData.operatedBy || text || ''}
+              onChange={(value) => setEditingData({ ...editingData, operatedBy: value })}
+              style={{ width: '100%' }}
+              size="small"
+              placeholder="Select operator"
+              onBlur={() => {
+                // Save on blur
+                if (editingData.operatedBy && editingData.operatedBy !== text) {
+                  const newData = data.map(item => {
+                    if (item.key === record.key) {
+                      return { ...item, operatedBy: editingData.operatedBy };
+                    }
+                    return item;
+                  });
+                  onDataChange?.(newData);
+                }
+                setEditingOwnedBy('');
+                setEditingData({});
+              }}
+              autoFocus
+            >
+              <Select.Option value="Company">Company</Select.Option>
+              <Select.Option value="Client">Client</Select.Option>
+            </Select>
+          );
+        }
+        return (
+          <div
+            onClick={() => setEditingOwnedBy(record.key)}
+            style={{ 
+              fontSize: '12px', 
+              color: '#262626',
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: '4px',
+              border: '1px solid transparent',
+              minHeight: '24px',
+              display: 'flex',
+              alignItems: 'center'
+            }}
+          >
+            {text || 'Select operator'}
+          </div>
+        );
+      }
+    },
     {
       title: 'CPID',
       dataIndex: 'cpid',

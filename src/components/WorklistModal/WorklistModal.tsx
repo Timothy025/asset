@@ -108,7 +108,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       });
       form.setFieldsValue(initialValues);
     }
-  }, [visible, checklist, form]);
+  }, [visible, checklist]);
   const [loading, setLoading] = useState(false);
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();

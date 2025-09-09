@@ -206,7 +206,8 @@ const ProjectDetail: React.FC = () => {
       type: 'DC',
       power: 120,
       serialNumber: 'AES-32134',
-      numberOfConnectors: 2
+      numberOfConnectors: 2,
+      operatedBy: 'Company'
     },
     {
       key: '2',
@@ -216,7 +217,8 @@ const ProjectDetail: React.FC = () => {
       type: 'AC',
       power: 30,
       serialNumber: 'BFT-98765',
-      numberOfConnectors: 1
+      numberOfConnectors: 1,
+      operatedBy: 'Client'
     }
   ]);
 

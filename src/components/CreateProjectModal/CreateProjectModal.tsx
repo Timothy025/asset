@@ -31,6 +31,8 @@ interface ChargerData {
   make: string;
   model: string;
   client: string;
+  capacity: string;
+  ownership: string;
 }
 
 const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
@@ -40,7 +42,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   defaultProgram
 }) => {
   const [form] = Form.useForm();
-  const [clientForm] = Form.useForm();
   const [chargers, setChargers] = useState<ChargerData[]>([
     {
       id: '1',
@@ -49,10 +50,11 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       chargerType: '',
       make: '',
       model: '',
-      client: ''
+      client: '',
+      capacity: '',
+      ownership: ''
     }
   ]);
-  const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
   const [customerOptions, setCustomerOptions] = useState([
     'TechCorp Solutions',
     'PowerGrid Distributors', 
@@ -68,7 +70,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       chargerType: '',
       make: '',
       model: '',
-      client: ''
+      client: '',
+      capacity: '',
+      ownership: ''
     };
     setChargers([...chargers, newCharger]);
   };
@@ -78,10 +82,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   };
 
   const handleChargerChange = (id: string, field: keyof ChargerData, value: string) => {
-    if (field === 'client' && value === 'add-client') {
-      setIsAddCustomerModalOpen(true);
-      return;
-    }
     setChargers(chargers.map(charger =>
       charger.id === id ? { ...charger, [field]: value } : charger
     ));
@@ -106,7 +106,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         chargerType: '',
         make: '',
         model: '',
-        client: ''
+        client: '',
+        capacity: '',
+        ownership: ''
       }]);
     } catch (error) {
       message.error('Please fill in all required fields');
@@ -122,31 +124,13 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         chargerType: '',
         make: '',
         model: '',
-        client: ''
+        client: '',
+        capacity: '',
+        ownership: ''
       }]);
     onClose();
   };
 
-  const handleAddCustomer = async () => {
-    try {
-      const values = await clientForm.validateFields();
-      const newCustomerName = values.customerName;
-      
-      // Add new client to the options
-      setCustomerOptions(prev => [...prev, newCustomerName]);
-      
-              // Set the newly created client as selected in the main form
-      form.setFieldsValue({ client: newCustomerName });
-      
-              // Close the client modal and reset the form
-      setIsAddCustomerModalOpen(false);
-      clientForm.resetFields();
-      
-              message.success(`Client "${newCustomerName}" added successfully!`);
-    } catch (error) {
-      message.error('Please fill in all required fields');
-    }
-  };
 
   const stationOptions = [
     { name: 'Downtown Station', address: '123 Main St, Downtown, Springfield' },
@@ -173,29 +157,30 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
   // Combined charger options for multi-select
   const chargerOptions = [
-            // Add Client option - moved to top
-    { label: '+ Add Client', value: 'add-client', category: 'Client' },
-    
             // Complete charger configurations with make, model, serial, client, and type
     { 
       label: 'ABB Terra 44', 
-      value: 'ABB_Terra44_AC', 
+      value: 'ABB_Terra44_DC', 
       category: 'Charger',
       make: 'ABB',
       model: 'Terra 44',
       serial: 'HFHEI124232',
-              client: 'Mike Dauls',
-      type: 'AC'
+      client: 'Mike Dauls',
+      type: 'DC',
+      capacity: '44 kW',
+      ownership: 'Mike Dauls'
     },
     { 
       label: 'ABB Tera 7', 
-      value: 'ABB_Tera7_DC', 
+      value: 'ABB_Tera7_AC', 
       category: 'Charger',
       make: 'ABB',
       model: 'Tera 7',
       serial: 'ASD-0232D',
-              client: 'TechCorp Solutions',
-      type: 'DC'
+      client: 'TechCorp Solutions',
+      type: 'AC',
+      capacity: '7 kW',
+      ownership: 'Company'
     },
     { 
       label: 'Siemens Tera', 
@@ -205,7 +190,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Tera',
       serial: 'ASD-0233D',
       client: 'PowerGrid Distributors',
-      type: 'AC'
+      type: 'AC',
+      capacity: '22 kW',
+      ownership: 'PowerGrid Distributors'
     },
     { 
       label: 'Tesla Terra', 
@@ -215,7 +202,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Terra',
       serial: 'ASD-0234D',
       client: 'Metro Transit Authority',
-      type: 'DC'
+      type: 'DC',
+      capacity: '150 kW',
+      ownership: 'Company'
     },
     { 
       label: 'ABB Tera', 
@@ -225,7 +214,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       model: 'Tera',
       serial: 'ASD-0235D',
       client: 'UrbanCharge Networks',
-      type: 'AC'
+      type: 'AC',
+      capacity: '11 kW',
+      ownership: 'UrbanCharge Networks'
     },
     { 
       label: 'Company Terra 50', 
@@ -234,18 +225,58 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       make: 'Company',
       model: 'Terra 50',
       serial: 'COMP-001',
-      customer: 'Company',
-      type: 'DC'
+      client: 'Company',
+      type: 'DC',
+      capacity: '50 kW',
+      ownership: 'Company'
     },
     { 
       label: 'Company Tera 30', 
-      value: 'Company_Tera30_AC', 
+      value: 'Company_Tera30_DC', 
       category: 'Charger',
       make: 'Company',
       model: 'Tera 30',
       serial: 'COMP-002',
-      customer: 'Company',
-      type: 'AC'
+      client: 'Company',
+      type: 'DC',
+      capacity: '30 kW',
+      ownership: 'Company'
+    },
+    { 
+      label: 'ABB Terra 3', 
+      value: 'ABB_Terra3_AC', 
+      category: 'Charger',
+      make: 'ABB',
+      model: 'Terra 3',
+      serial: 'ABB-003',
+      client: 'Lisa Rodriguez',
+      type: 'AC',
+      capacity: '3 kW',
+      ownership: 'Lisa Rodriguez'
+    },
+    { 
+      label: 'Siemens Tera 15', 
+      value: 'Siemens_Tera15_AC', 
+      category: 'Charger',
+      make: 'Siemens',
+      model: 'Tera 15',
+      serial: 'SIE-015',
+      client: 'Green Energy Corp',
+      type: 'AC',
+      capacity: '15 kW',
+      ownership: 'Green Energy Corp'
+    },
+    { 
+      label: 'Tesla Wall Connector', 
+      value: 'Tesla_WallConnector_AC', 
+      category: 'Charger',
+      make: 'Tesla',
+      model: 'Wall Connector',
+      serial: 'TES-022',
+      client: 'Company',
+      type: 'AC',
+      capacity: '22 kW',
+      ownership: 'Company'
     }
   ];
 
@@ -458,7 +489,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     charger.make,
                     charger.model,
                     charger.serialNumber,
-                    charger.client
+                    charger.client,
+                    charger.capacity,
+                    charger.ownership
                   ].filter(Boolean)}
                   tagRender={(props) => {
                     const { label } = props;
@@ -473,12 +506,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     );
                   }}
                   onChange={(values) => {
-                    // Check if add-client was selected
-                    if (values.includes('add-client')) {
-                      setIsAddCustomerModalOpen(true);
-                      return;
-                    }
-                    
                     // Handle complete charger configurations
                     const chargerValue = values.find(v => v.toString().includes('_')) || '';
                     let chargerType = '';
@@ -486,6 +513,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     let model = '';
                     let serialNumber = '';
                     let customer = '';
+                    let capacity = '';
+                    let ownership = '';
                     
                     if (chargerValue) {
                       const parts = chargerValue.toString().split('_');
@@ -494,11 +523,13 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                         model = parts[1];
                         chargerType = parts[2];
                         
-                        // Find the corresponding charger option to get serial and client
+                        // Find the corresponding charger option to get serial, client, capacity, and ownership
                         const chargerOption = chargerOptions.find(opt => opt.value === chargerValue);
                         if (chargerOption) {
                           serialNumber = chargerOption.serial || '';
                           customer = chargerOption.client || '';
+                          capacity = chargerOption.capacity || '';
+                          ownership = chargerOption.ownership || '';
                         }
                       }
                     }
@@ -511,7 +542,9 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                         make,
                         model,
                         serialNumber,
-                        customer
+                        client: customer,
+                        capacity,
+                        ownership
                       } : c
                     ));
                   }}
@@ -529,19 +562,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   }}
                 >
                   {chargerOptions.map(option => {
-                    // Special handling for add-client option
-                    if (option.value === 'add-client') {
-                      return (
-                        <Option key={option.value} value={option.value} label={option.label}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ color: colors.primary.main, fontWeight: '500' }}>{option.label}</span>
-                            <span style={{ fontSize: '10px', color: '#8c8c8c' }}>{option.category}</span>
-                          </div>
-                        </Option>
-                      );
-                    }
-
-                    // For all other options, create structured layout based on category
+                    // For all options, create structured layout based on category
                     return (
                       <Option key={option.value} value={option.value} label={option.label}>
                         <div style={{ 
@@ -553,36 +574,18 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                         }}>
                           <div style={{ flex: 1 }}>
                             {/* Main display - different for each category */}
-                            {option.category === 'Charger' && (
-                              <div style={{ 
-                                fontSize: '14px', 
-                                fontWeight: '600', 
-                                color: '#262626',
-                                marginBottom: '2px'
-                              }}>
-                                {option.label}
-                              </div>
-                            )}
-                            
-                            {option.category === 'Client' && (
-                              <div style={{ 
-                                fontSize: '14px', 
-                                fontWeight: '600', 
-                                color: '#262626',
-                                marginBottom: '2px'
-                              }}>
-                                {option.label}
-                              </div>
-                            )}
+                            <div style={{ 
+                              fontSize: '14px', 
+                              fontWeight: '600', 
+                              color: '#262626',
+                              marginBottom: '2px'
+                            }}>
+                              {option.label}
+                            </div>
                             
                             {/* Secondary info line */}
                             <div style={{ fontSize: '11px', color: '#666' }}>
-                              {option.category === 'Charger' && (
-                                <div>{option.serial}, {option.customer}</div>
-                              )}
-                              {option.category === 'Client' && (
-                                <div>Client</div>
-                              )}
+                              <div>{option.serial}, {option.capacity}, {option.ownership}</div>
                             </div>
                           </div>
                           
@@ -692,54 +695,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       </Form>
     </Modal>
 
-            {/* Add Client Modal */}
-    <Modal
-              title="Add New Client"
-      open={isAddCustomerModalOpen}
-      onOk={handleAddCustomer}
-      onCancel={() => setIsAddCustomerModalOpen(false)}
-      maskClosable={true}
-      okText="Add"
-      okButtonProps={{ 
-        type: 'primary', 
-        style: { 
-          color: '#fff', 
-          backgroundColor: colors.primary.main, 
-          borderColor: colors.primary.main 
-        } 
-      }}
-    >
-      <Form form={clientForm} layout="vertical">
-        <Form.Item 
-          name="customerName" 
-          label="Client Name" 
-          rules={[{ required: true, message: 'Please enter client name' }]}
-        >
-          <Input placeholder="Enter client name" />
-        </Form.Item>
-        <Form.Item 
-          name="contactPerson" 
-          label="Contact Person" 
-          rules={[{ required: true, message: 'Please enter contact person' }]}
-        >
-          <Input placeholder="Enter contact person" />
-        </Form.Item>
-        <Form.Item 
-          name="mailId" 
-          label="Email ID" 
-          rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}
-        >
-          <Input placeholder="Enter email" />
-        </Form.Item>
-        <Form.Item 
-          name="phoneNumber" 
-          label="Phone Number" 
-          rules={[{ required: true, message: 'Please enter phone number' }]}
-        >
-          <Input placeholder="Enter phone number" />
-        </Form.Item>
-      </Form>
-    </Modal>
     </>
   );
 };

@@ -9,9 +9,10 @@ import {
   Space,
   DatePicker,
   Dropdown,
-  Menu
+  Menu,
+  Upload
 } from 'antd';
-import { CloseOutlined, DownOutlined } from '@ant-design/icons';
+import { CloseOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 
 const { Option } = Select;
 
@@ -162,6 +163,8 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
               model: selectedCharger.model,
               type: selectedCharger.type,
               serialNumber: values.serialNumber,
+              invoiceNumber: values.invoiceNumber,
+              invoiceAttachment: values.invoiceAttachment,
               station: values.station,
               cpId: values.cpId,
               ownership: 'Company',
@@ -233,6 +236,8 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
             model: selectedCharger.model,
             type: selectedCharger.type,
             serialNumber: values.serialNumber,
+            invoiceNumber: values.invoiceNumber,
+            invoiceAttachment: values.invoiceAttachment,
             station: values.station,
             cpId: values.cpId,
             ownership: 'Company',
@@ -354,7 +359,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
             >
               {chargerOptions.map(option => (
                 <Option key={option.value} value={option.value} label={option.label}>
-                  {option.label} - Serial: {option.serial}
+                  {option.label}
                 </Option>
               ))}
             </Select>
@@ -394,9 +399,29 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
             </Form.Item>
 
             <Form.Item
+              name="invoiceNumber"
+              label="Invoice Number"
+              rules={[{ required: true, message: 'Please enter invoice number' }]}
+            >
+              <Input placeholder="Enter invoice number" />
+            </Form.Item>
+
+            <Form.Item
+              name="invoiceAttachment"
+              label="Invoice Attachment (Optional)"
+            >
+              <Upload
+                beforeUpload={() => false}
+                maxCount={1}
+                listType="text"
+              >
+                <Button icon={<UploadOutlined />}>Upload File</Button>
+              </Upload>
+            </Form.Item>
+
+            <Form.Item
               name="cpId"
               label="CPID"
-              rules={[{ required: true, message: 'Please enter CPID' }]}
             >
               <Input placeholder="Enter CPID" />
             </Form.Item>

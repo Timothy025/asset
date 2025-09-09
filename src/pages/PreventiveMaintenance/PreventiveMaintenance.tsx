@@ -55,6 +55,8 @@ interface MaintenanceTask {
   status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
   priority: number;
   location: string;
+  make: string;
+  model: string;
 }
 
 const PreventiveMaintenance: React.FC = () => {
@@ -83,7 +85,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
-      location: 'Erode'
+      location: 'Erode',
+      make: 'ABB',
+      model: 'Terra 44'
     },
     {
       key: '2',
@@ -99,7 +103,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
-      location: 'Vienna'
+      location: 'Vienna',
+      make: 'Delta',
+      model: 'ModelZ'
     },
     {
       key: '3',
@@ -115,7 +121,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
-      location: 'Salzburg'
+      location: 'Salzburg',
+      make: 'Exicom',
+      model: 'ModelY'
     },
     {
       key: '4',
@@ -131,7 +139,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
-      location: 'Graz'
+      location: 'Graz',
+      make: 'Ador',
+      model: 'ModelC'
     },
     {
       key: '5',
@@ -147,7 +157,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
-      location: 'Linz'
+      location: 'Linz',
+      make: 'Siemens',
+      model: 'ModelX'
     },
     {
       key: '6',
@@ -163,7 +175,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
-      location: 'Vienna'
+      location: 'Vienna',
+      make: 'Kempower',
+      model: 'ModelB'
     },
     {
       key: '7',
@@ -179,7 +193,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Assigned',
       priority: 2,
-      location: 'Graz'
+      location: 'Graz',
+      make: 'ABB',
+      model: 'Tera 7'
     },
     {
       key: '8',
@@ -195,7 +211,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
-      location: 'Salzburg'
+      location: 'Salzburg',
+      make: 'Delta',
+      model: 'ModelA'
     },
     {
       key: '9',
@@ -211,7 +229,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
-      location: 'Linz'
+      location: 'Linz',
+      make: 'Exicom',
+      model: 'ModelZ'
     },
     {
       key: '10',
@@ -227,7 +247,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
-      location: 'Vienna'
+      location: 'Vienna',
+      make: 'Ador',
+      model: 'ModelY'
     },
     {
       key: '11',
@@ -243,7 +265,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 2,
-      location: 'Graz'
+      location: 'Graz',
+      make: 'Siemens',
+      model: 'ModelC'
     },
     {
       key: '12',
@@ -259,7 +283,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'In Progress',
       priority: 1,
-      location: 'Salzburg'
+      location: 'Salzburg',
+      make: 'Kempower',
+      model: 'ModelX'
     },
     {
       key: '13',
@@ -275,7 +301,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
-      location: 'Linz'
+      location: 'Linz',
+      make: 'ABB',
+      model: 'ModelA'
     },
     {
       key: '14',
@@ -291,7 +319,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Assigned',
       priority: 2,
-      location: 'Vienna'
+      location: 'Vienna',
+      make: 'Delta',
+      model: 'ModelB'
     },
     {
       key: '15',
@@ -307,7 +337,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
-      location: 'Graz'
+      location: 'Graz',
+      make: 'Exicom',
+      model: 'ModelC'
     },
     {
       key: '16',
@@ -323,7 +355,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
-      location: 'Salzburg'
+      location: 'Salzburg',
+      make: 'Ador',
+      model: 'ModelX'
     },
     {
       key: '17',
@@ -339,7 +373,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
-      location: 'Linz'
+      location: 'Linz',
+      make: 'Siemens',
+      model: 'ModelY'
     },
     {
       key: '18',
@@ -355,7 +391,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
-      location: 'Vienna'
+      location: 'Vienna',
+      make: 'Kempower',
+      model: 'ModelZ'
     },
     {
       key: '19',
@@ -371,7 +409,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Assigned',
       priority: 3,
-      location: 'Graz'
+      location: 'Graz',
+      make: 'ABB',
+      model: 'ModelB'
     },
     {
       key: '20',
@@ -387,7 +427,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Completed',
       priority: 2,
-      location: 'Salzburg'
+      location: 'Salzburg',
+      make: 'Delta',
+      model: 'ModelC'
     },
     {
       key: '21',
@@ -403,7 +445,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 1,
-      location: 'Linz'
+      location: 'Linz',
+      make: 'Exicom',
+      model: 'ModelX'
     },
     {
       key: '22',
@@ -419,7 +463,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
-      location: 'Vienna'
+      location: 'Vienna',
+      make: 'Ador',
+      model: 'ModelY'
     },
     {
       key: '23',
@@ -435,7 +481,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
-      location: 'Graz'
+      location: 'Graz',
+      make: 'Siemens',
+      model: 'ModelZ'
     },
     {
       key: '24',
@@ -451,7 +499,9 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Assigned',
       priority: 1,
-      location: 'Salzburg'
+      location: 'Salzburg',
+      make: 'Kempower',
+      model: 'ModelA'
     },
     {
       key: '25',
@@ -467,9 +517,47 @@ const PreventiveMaintenance: React.FC = () => {
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
-      location: 'Linz'
+      location: 'Linz',
+      make: 'ABB',
+      model: 'ModelB'
     }
   ]);
+
+  // Build tree data for make/model filter
+  const makeModelTreeData = useMemo(() => {
+    const makeMap = new Map()
+
+    maintenanceTasks.forEach(task => {
+      const make = task.make
+      const model = task.model
+      const makeModelKey = `${make}_${model}`
+
+      if (!makeMap.has(make)) {
+        makeMap.set(make, {
+          text: make,
+          value: make,
+          children: new Map()
+        })
+      }
+
+      const makeNode = makeMap.get(make)
+
+      if (!makeNode.children.has(model)) {
+        makeNode.children.set(model, {
+          text: model,
+          value: makeModelKey
+        })
+      }
+    })
+
+    // Convert Map to array format
+    const result = Array.from(makeMap.values()).map(make => ({
+      ...make,
+      children: Array.from(make.children.values())
+    }))
+
+    return result
+  }, [maintenanceTasks])
 
   // Monthly overview data
   const monthlyData = [
@@ -868,11 +956,6 @@ const PreventiveMaintenance: React.FC = () => {
         {/* Tab Content */}
         {activeTab === 'summary' && (
           <div style={{ padding: '16px 8px' }}>
-            <div style={{ marginBottom: 16 }}>
-              <Typography.Title level={4} style={{ margin: 0, color: '#262626' }}>
-                Summary Schedule
-              </Typography.Title>
-            </div>
             
             <Table
               dataSource={maintenanceTasks}
@@ -884,6 +967,36 @@ const PreventiveMaintenance: React.FC = () => {
                   width: 120,
                   sorter: (a, b) => a.cpId.localeCompare(b.cpId),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
+                },
+                {
+                  title: 'Charger',
+                  key: 'charger',
+                  width: 150,
+                  sorter: (a, b) => a.make.localeCompare(b.make),
+                  filters: makeModelTreeData,
+                  filterMode: 'tree' as const,
+                  filterSearch: true,
+                  filterMultiple: true,
+                  onFilter: (value, record) => {
+                    const selectedValues = Array.isArray(value) ? value : [value]
+                    return selectedValues.some(selectedValue => {
+                      if (selectedValue === record.make) {
+                        // Make level - match any model from this make
+                        return true
+                      } else if (selectedValue.includes('_')) {
+                        // Model level - match specific make and model
+                        const [make, model] = selectedValue.split('_')
+                        return record.make === make && record.model === model
+                      }
+                      return false
+                    })
+                  },
+                  render: (_, record) => (
+                    <div>
+                      <div style={{ fontWeight: 600, color: '#333' }}>{record.make}</div>
+                      <div style={{ fontSize: '12px', color: '#666' }}>{record.model}</div>
+                    </div>
+                  ),
                 },
                 {
                   title: 'Station',

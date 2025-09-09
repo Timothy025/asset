@@ -19,7 +19,8 @@ import {
   Table,
   Tabs,
   DatePicker,
-  Slider
+  Slider,
+  Tooltip
 } from 'antd';
 import { 
   CheckCircleOutlined,
@@ -36,14 +37,16 @@ import {
   EyeOutlined,
   DownloadOutlined,
   VideoCameraOutlined,
-  PlusOutlined
+  PlusOutlined,
+  PaperClipOutlined,
+  HistoryOutlined
 } from '@ant-design/icons';
 import AttachmentModal from '../../components/AttachmentModal';
 
 import CompanyOperatedModal from '../../components/CompanyOperatedModal/CompanyOperatedModal';
 import ClientOperatedModal from '../../components/ClientOperatedModal/ClientOperatedModal';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faInfoCircle, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faInfoCircle, faTrash, faHistory } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme';
 import './ClientDetail.css';
 
@@ -133,6 +136,7 @@ interface ChargerInfo {
   key: string;
   serialNumber: string;
   invoiceNumber: string;
+  invoiceAttachment?: string;
   cpId: string;
   station: string;
   make: string;
@@ -186,6 +190,8 @@ interface ClientData {
   industry: string;
   annualRevenue: number;
   employeeCount: number;
+  gst: string;
+  address: string;
   primaryContact: {
     name: string;
     email: string;
@@ -219,16 +225,17 @@ const ClientDetail: React.FC = () => {
   const [isClientOperatedModalOpen, setIsClientOperatedModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('company-operates');
+  const [isActivityModalOpen, setIsActivityModalOpen] = useState(false);
   const [editForm] = Form.useForm();
   
-  // Row selection state
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
   // Build tree data for make/model filter
   const makeModelTreeData = useMemo(() => {
+    if (!client?.chargers) return [];
+    
     const makeMap = new Map();
 
-    client?.chargers.forEach(charger => {
+    client.chargers.forEach(charger => {
       const make = charger.make;
       const model = charger.model;
       const makeModelKey = `${make}_${model}`;
@@ -261,7 +268,7 @@ const ClientDetail: React.FC = () => {
   }, [client?.chargers]);
 
   // Mock data - in real app this would come from API
-  const mockClientData: ClientData[] = [
+  const mockClientData: ClientData[] = useMemo(() => [
     {
       key: '1',
       clientName: 'TechCorp Solutions',
@@ -311,6 +318,7 @@ const ClientDetail: React.FC = () => {
           key: '2',
           serialNumber: 'BB78421C6D4409',
           invoiceNumber: 'BB/25-26/073',
+          invoiceAttachment: 'invoice_073.pdf',
           cpId: 'CP002',
           station: 'Downtown Station',
           make: 'Tesla',
@@ -345,14 +353,15 @@ const ClientDetail: React.FC = () => {
           warrantyExpiration: '2027-01-15',
           warrantyType: 'Warranty',
           status: 'Faulted',
-          installationDate: '2024-01-15',
+          installationDate: 'N/A',
           lastMaintenance: '2024-11-15',
-          nextMaintenance: '2025-02-15'
+          nextMaintenance: 'N/A'
         },
         {
           key: '4',
           serialNumber: 'BB78421C6D4411',
           invoiceNumber: 'BB/25-26/075',
+          invoiceAttachment: 'invoice_075.pdf',
           cpId: 'CP004',
           station: 'Downtown Station',
           make: 'Tesla',
@@ -367,7 +376,7 @@ const ClientDetail: React.FC = () => {
           warrantyType: 'Warranty',
           status: 'Operational',
           installationDate: '2024-01-15',
-          lastMaintenance: '2024-11-15',
+          lastMaintenance: 'N/A',
           nextMaintenance: '2025-02-15'
         },
         {
@@ -387,8 +396,8 @@ const ClientDetail: React.FC = () => {
           warrantyExpiration: '2027-01-15',
           warrantyType: 'Warranty',
           status: 'Operational',
-          installationDate: '2024-01-15',
-          lastMaintenance: '2024-11-15',
+          installationDate: 'N/A',
+          lastMaintenance: 'N/A',
           nextMaintenance: '2025-02-15'
         },
         {
@@ -410,12 +419,13 @@ const ClientDetail: React.FC = () => {
           status: 'Operational',
           installationDate: '2024-01-15',
           lastMaintenance: '2024-11-15',
-          nextMaintenance: '2025-02-15'
+          nextMaintenance: 'N/A'
         },
         {
           key: '7',
           serialNumber: 'BB78421C6D4414',
           invoiceNumber: 'BB/25-26/078',
+          invoiceAttachment: 'invoice_078.pdf',
           cpId: 'CP007',
           station: 'Business Park Station',
           make: 'ABB',
@@ -429,9 +439,9 @@ const ClientDetail: React.FC = () => {
           warrantyExpiration: '2027-01-15',
           warrantyType: 'Warranty',
           status: 'Operational',
-          installationDate: '2024-01-15',
-          lastMaintenance: '2024-11-15',
-          nextMaintenance: '2025-02-15'
+          installationDate: 'N/A',
+          lastMaintenance: 'N/A',
+          nextMaintenance: 'N/A'
         },
         {
           key: '8',
@@ -479,6 +489,7 @@ const ClientDetail: React.FC = () => {
           key: '10',
           serialNumber: 'BB78421C6D4417',
           invoiceNumber: 'BB/25-26/081',
+          invoiceAttachment: 'invoice_081.pdf',
           cpId: 'CP010',
           station: 'Airport Station',
           make: 'Tesla',
@@ -542,6 +553,7 @@ const ClientDetail: React.FC = () => {
           key: '12',
           serialNumber: 'BB78421C6D4419',
           invoiceNumber: 'BB/25-26/082',
+          invoiceAttachment: 'invoice_082.pdf',
           cpId: 'CP012',
           station: 'Business Park Station',
           make: 'ABB',
@@ -563,6 +575,7 @@ const ClientDetail: React.FC = () => {
           key: '13',
           serialNumber: 'BB78421C6D4420',
           invoiceNumber: 'BB/25-26/083',
+          invoiceAttachment: 'invoice_083.pdf',
           cpId: 'CP013',
           station: 'Airport Station',
           make: 'Tesla',
@@ -608,7 +621,67 @@ const ClientDetail: React.FC = () => {
         email: 'sarah.wilson@techcorp.com',
         phone: '+1-555-0125',
         role: 'Finance Manager'
-      }
+      },
+      gst: '29ABCDE1234F1Z5',
+      address: '123 Main Street, Downtown, Springfield, IL 62701'
+    }
+  ], []);
+
+  // Activity data for the modal
+  const activityData = [
+    {
+      key: '1',
+      activityType: 'Maintenance',
+      description: 'Downtown Station maintenance completed successfully',
+      location: 'Downtown Station',
+      status: 'Completed',
+      date: '2 hours ago',
+      priority: 'Medium'
+    },
+    {
+      key: '2',
+      activityType: 'Maintenance',
+      description: 'Next maintenance scheduled for Business Park Station',
+      location: 'Business Park Station',
+      status: 'Scheduled',
+      date: '1 day ago',
+      priority: 'Low'
+    },
+    {
+      key: '3',
+      activityType: 'Installation',
+      description: 'ABB Terra 184 charger installed at Airport Station',
+      location: 'Airport Station',
+      status: 'Completed',
+      date: '3 days ago',
+      priority: 'Medium'
+    },
+    {
+      key: '4',
+      activityType: 'Warranty',
+      description: 'Warranty claim for Downtown Station charger approved',
+      location: 'Downtown Station',
+      status: 'Completed',
+      date: '5 days ago',
+      priority: 'High'
+    },
+    {
+      key: '5',
+      activityType: 'Maintenance',
+      description: 'Preventive maintenance check completed for all stations',
+      location: 'All Stations',
+      status: 'Completed',
+      date: '2 days ago',
+      priority: 'Low'
+    },
+    {
+      key: '6',
+      activityType: 'Installation',
+      description: 'New charging infrastructure setup initiated',
+      location: 'Downtown Station',
+      status: 'Pending',
+      date: '4 days ago',
+      priority: 'Medium'
     }
   ];
 
@@ -638,69 +711,6 @@ const ClientDetail: React.FC = () => {
     }
   };
 
-  // Bulk action functions
-  const handleBulkTakeLive = () => {
-    if (selectedRowKeys.length === 0) {
-      message.warning('Please select at least one charger to take live');
-      return;
-    }
-
-    let selectedDate = '';
-    Modal.confirm({
-      title: 'Take Selected Chargers Live',
-      content: (
-        <div>
-          <p>Select the date to take {selectedRowKeys.length} selected charger(s) live:</p>
-          <DatePicker
-            style={{ width: '100%', marginTop: '10px' }}
-            placeholder="Select live date"
-            format="YYYY-MM-DD"
-            onChange={(date, dateString) => {
-              selectedDate = dateString as string;
-            }}
-          />
-        </div>
-      ),
-      okText: 'Take Live',
-      cancelText: 'Cancel',
-      icon: null,
-      okButtonProps: {
-        style: {
-          backgroundColor: '#E23151',
-          borderColor: '#E23151',
-          color: 'white'
-        }
-      },
-      onOk: () => {
-        if (!selectedDate) {
-          message.error('Please select a date');
-          return Promise.reject(new Error('No date selected'));
-        }
-        message.success(`${selectedRowKeys.length} charger(s) taken live successfully on ${selectedDate}`);
-        setSelectedRowKeys([]);
-      }
-    });
-  };
-
-  const handleBulkDelete = () => {
-    if (selectedRowKeys.length === 0) {
-      message.warning('Please select at least one charger to delete');
-      return;
-    }
-
-    Modal.confirm({
-      title: 'Delete Selected Chargers',
-      content: `Are you sure you want to delete ${selectedRowKeys.length} selected charger(s)?`,
-      okText: 'Delete',
-      cancelText: 'Cancel',
-      okType: 'danger',
-      icon: null,
-      onOk: () => {
-        message.success(`${selectedRowKeys.length} charger(s) deleted successfully`);
-        setSelectedRowKeys([]);
-      }
-    });
-  };
 
   const getOwnershipColor = (ownedBy: string) => {
     switch (ownedBy) {
@@ -944,7 +954,6 @@ const ClientDetail: React.FC = () => {
               type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
-                // Open appropriate modal based on active tab
                 if (activeTab === 'company-operates') {
                   setIsCompanyOperatedModalOpen(true);
                 } else if (activeTab === 'client-operates') {
@@ -964,6 +973,22 @@ const ClientDetail: React.FC = () => {
             >
               Add Charger
             </Button>
+            <Button
+              icon={<FontAwesomeIcon icon={faHistory} style={{ fontSize: '16px' }} />}
+              onClick={() => {
+                setIsActivityModalOpen(true);
+              }}
+              style={{
+                height: '32px',
+                padding: '0 8px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderColor: '#d9d9d9',
+                color: '#666'
+              }}
+              title="View Recent Activity"
+            />
             <Button 
               icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f', fontSize: '16px' }} />} 
               onClick={() => {
@@ -1004,47 +1029,9 @@ const ClientDetail: React.FC = () => {
             onChange={setActiveTab}
             className="client-tabs"
           >
-            {/* Bulk Action Bar - Shows when rows are selected */}
-            {selectedRowKeys.length > 0 && (
-              <div style={{
-                padding: '12px 16px',
-                backgroundColor: '#f0f2f5',
-                border: '1px solid #d9d9d9',
-                borderRadius: '6px 6px 0 0',
-                marginBottom: '0',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <div style={{ fontSize: '14px', color: '#262626', fontWeight: '500' }}>
-                  {selectedRowKeys.length} charger(s) selected
-                </div>
-                <Space size="small">
-                  <Button
-                    type="primary"
-                    size="small"
-                    onClick={handleBulkTakeLive}
-                    style={{
-                      backgroundColor: '#E23151',
-                      borderColor: '#E23151',
-                      color: 'white'
-                    }}
-                  >
-                    Take Live
-                  </Button>
-                  <Button
-                    type="primary"
-                    danger
-                    size="small"
-                    onClick={handleBulkDelete}
-                  >
-                    Delete
-                  </Button>
-                </Space>
-              </div>
-            )}
             <TabPane tab="Company Operated" key="company-operates">
               <Table 
+                className="nowrap-table"
                 columns={[
                   {
                     title: 'Serial Number',
@@ -1059,6 +1046,58 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.serialNumber.includes(String(value)),
                     filterSearch: true,
+                  },
+                  {
+                    title: 'Invoice',
+                    dataIndex: 'invoiceNumber',
+                    key: 'invoiceNumber',
+                    filters: [
+                      { text: 'BB/25-26/072', value: 'BB/25-26/072' },
+                      { text: 'BB/25-26/073', value: 'BB/25-26/073' },
+                      { text: 'BB/25-26/074', value: 'BB/25-26/074' },
+                      { text: 'BB/25-26/075', value: 'BB/25-26/075' },
+                      { text: 'BB/25-26/076', value: 'BB/25-26/076' },
+                    ],
+                    onFilter: (value, record) => record.invoiceNumber.includes(String(value)),
+                    filterSearch: true,
+                    render: (text, record) => (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span>{text}</span>
+                        {record.invoiceAttachment && (
+                          <Tooltip title={`Attachment: ${record.invoiceAttachment}`}>
+                            <PaperClipOutlined 
+                              style={{ 
+                                color: '#666666',
+                                cursor: 'pointer',
+                                fontSize: '14px'
+                              }}
+                              onClick={() => {
+                                Modal.info({
+                                  title: 'Invoice Attachment',
+                                  content: (
+                                    <div>
+                                      <p><strong>Invoice Number:</strong> {text}</p>
+                                      <p><strong>Attachment:</strong> {record.invoiceAttachment}</p>
+                                      <Button 
+                                        type="primary" 
+                                        onClick={() => {
+                                          // In a real app, this would open/download the attachment
+                                          message.success('Opening attachment...');
+                                          Modal.destroyAll();
+                                        }}
+                                      >
+                                        Open Attachment
+                                      </Button>
+                                    </div>
+                                  ),
+                                  width: 400,
+                                });
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                      </div>
+                    ),
                   },
                   {
                     title: 'CP ID',
@@ -1186,6 +1225,22 @@ const ClientDetail: React.FC = () => {
                     ),
                   },
                   {
+                    title: 'Sold by',
+                    dataIndex: 'soldBy',
+                    key: 'soldBy',
+                    filters: [
+                      { text: 'Company', value: 'Company' },
+                      { text: '3rd party', value: '3rd party' },
+                    ],
+                    onFilter: (value, record) => record.soldBy === value,
+                    filterSearch: true,
+                    render: (soldBy: string) => (
+                      <Tag color={soldBy === 'Company' ? 'green' : 'orange'}>
+                        {soldBy}
+                      </Tag>
+                    ),
+                  },
+                  {
                     title: 'Status',
                     dataIndex: 'status',
                     key: 'status',
@@ -1267,56 +1322,9 @@ const ClientDetail: React.FC = () => {
                   {
                     title: 'Action',
                     key: 'action',
-                    width: 150,
+                    width: 80,
                     render: (_, record) => (
                       <Space size="small">
-                        <Button
-                          type="text"
-                          size="small"
-                          disabled={record.status === 'Operational'}
-                          onClick={() => {
-                            let selectedDate = '';
-                            Modal.confirm({
-                              title: 'Take Charger Live',
-                              content: (
-                                <div>
-                                  <p>Select the date to take charger {record.serialNumber} live:</p>
-                                  <DatePicker
-                                    style={{ width: '100%', marginTop: '10px' }}
-                                    placeholder="Select live date"
-                                    format="YYYY-MM-DD"
-                                    onChange={(date, dateString) => {
-                                      selectedDate = dateString as string;
-                                    }}
-                                  />
-                                </div>
-                              ),
-                              okText: 'Take Live',
-                              cancelText: 'Cancel',
-                              icon: null,
-                              okButtonProps: {
-                                style: {
-                                  backgroundColor: '#E23151',
-                                  borderColor: '#E23151',
-                                  color: 'white'
-                                }
-                              },
-                              onOk: () => {
-                                if (!selectedDate) {
-                                  message.error('Please select a date');
-                                  return Promise.reject(new Error('No date selected'));
-                                }
-                                message.success(`Charger taken live successfully on ${selectedDate}`);
-                              }
-                            });
-                          }}
-                          style={{
-                            color: record.status === 'Operational' ? '#d9d9d9' : '#52c41a',
-                            fontWeight: 'normal'
-                          }}
-                        >
-                          Take Live
-                        </Button>
                         <Button
                           type="text"
                           icon={<DeleteOutlined />}
@@ -1343,21 +1351,13 @@ const ClientDetail: React.FC = () => {
                 dataSource={client.chargers.filter(charger => charger.operations === 'Company')} 
                 pagination={{ pageSize: 10 }}
                 rowKey="key"
-                rowSelection={{
-                  selectedRowKeys,
-                  onChange: (selectedKeys) => {
-                    setSelectedRowKeys(selectedKeys);
-                  },
-                  getCheckboxProps: (record) => ({
-                    disabled: record.status === 'Operational',
-                  }),
-                }}
-                scroll={{ x: 1400 }}
+                scroll={{ x: 'max-content' }}
               />
             </TabPane>
             
             <TabPane tab="Client Operated" key="client-operates">
               <Table 
+                className="nowrap-table"
                 columns={[
                   {
                     title: 'Serial Number',
@@ -1372,6 +1372,56 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.serialNumber.includes(String(value)),
                     filterSearch: true,
+                  },
+                  {
+                    title: 'Invoice',
+                    dataIndex: 'invoiceNumber',
+                    key: 'invoiceNumber',
+                    filters: [
+                      { text: 'BB/25-26/081', value: 'BB/25-26/081' },
+                      { text: 'BB/25-26/082', value: 'BB/25-26/082' },
+                      { text: 'BB/25-26/083', value: 'BB/25-26/083' },
+                    ],
+                    onFilter: (value, record) => record.invoiceNumber.includes(String(value)),
+                    filterSearch: true,
+                    render: (text, record) => (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span>{text}</span>
+                        {record.invoiceAttachment && (
+                          <Tooltip title={`Attachment: ${record.invoiceAttachment}`}>
+                            <PaperClipOutlined 
+                              style={{ 
+                                color: '#666666',
+                                cursor: 'pointer',
+                                fontSize: '14px'
+                              }}
+                              onClick={() => {
+                                Modal.info({
+                                  title: 'Invoice Attachment',
+                                  content: (
+                                    <div>
+                                      <p><strong>Invoice Number:</strong> {text}</p>
+                                      <p><strong>Attachment:</strong> {record.invoiceAttachment}</p>
+                                      <Button 
+                                        type="primary" 
+                                        onClick={() => {
+                                          // In a real app, this would open/download the attachment
+                                          message.success('Opening attachment...');
+                                          Modal.destroyAll();
+                                        }}
+                                      >
+                                        Open Attachment
+                                      </Button>
+                                    </div>
+                                  ),
+                                  width: 400,
+                                });
+                              }}
+                            />
+                          </Tooltip>
+                        )}
+                      </div>
+                    ),
                   },
                   {
                     title: 'Charger',
@@ -1473,6 +1523,22 @@ const ClientDetail: React.FC = () => {
                     ),
                   },
                   {
+                    title: 'Sold by',
+                    dataIndex: 'soldBy',
+                    key: 'soldBy',
+                    filters: [
+                      { text: 'Company', value: 'Company' },
+                      { text: '3rd party', value: '3rd party' },
+                    ],
+                    onFilter: (value, record) => record.soldBy === value,
+                    filterSearch: true,
+                    render: (soldBy: string) => (
+                      <Tag color={soldBy === 'Company' ? 'green' : 'orange'}>
+                        {soldBy}
+                      </Tag>
+                    ),
+                  },
+                  {
                     title: 'Status',
                     dataIndex: 'status',
                     key: 'status',
@@ -1554,56 +1620,9 @@ const ClientDetail: React.FC = () => {
                   {
                     title: 'Action',
                     key: 'action',
-                    width: 150,
+                    width: 80,
                     render: (_, record) => (
                       <Space size="small">
-                        <Button
-                          type="text"
-                          size="small"
-                          disabled={record.status === 'Operational'}
-                          onClick={() => {
-                            let selectedDate = '';
-                            Modal.confirm({
-                              title: 'Take Charger Live',
-                              content: (
-                                <div>
-                                  <p>Select the date to take charger {record.serialNumber} live:</p>
-                                  <DatePicker
-                                    style={{ width: '100%', marginTop: '10px' }}
-                                    placeholder="Select live date"
-                                    format="YYYY-MM-DD"
-                                    onChange={(date, dateString) => {
-                                      selectedDate = dateString as string;
-                                    }}
-                                  />
-                                </div>
-                              ),
-                              okText: 'Take Live',
-                              cancelText: 'Cancel',
-                              icon: null,
-                              okButtonProps: {
-                                style: {
-                                  backgroundColor: '#E23151',
-                                  borderColor: '#E23151',
-                                  color: 'white'
-                                }
-                              },
-                              onOk: () => {
-                                if (!selectedDate) {
-                                  message.error('Please select a date');
-                                  return Promise.reject(new Error('No date selected'));
-                                }
-                                message.success(`Charger taken live successfully on ${selectedDate}`);
-                              }
-                            });
-                          }}
-                          style={{
-                            color: record.status === 'Operational' ? '#d9d9d9' : '#52c41a',
-                            fontWeight: 'normal'
-                          }}
-                        >
-                          Take Live
-                        </Button>
                         <Button
                           type="text"
                           icon={<DeleteOutlined />}
@@ -1630,16 +1649,7 @@ const ClientDetail: React.FC = () => {
                 dataSource={client.chargers.filter(charger => charger.operations === 'Client')} 
                 pagination={{ pageSize: 10 }}
                 rowKey="key"
-                rowSelection={{
-                  selectedRowKeys,
-                  onChange: (selectedKeys) => {
-                    setSelectedRowKeys(selectedKeys);
-                  },
-                  getCheckboxProps: (record) => ({
-                    disabled: record.status === 'Operational',
-                  }),
-                }}
-                scroll={{ x: 1400 }}
+                scroll={{ x: 'max-content' }}
               />
             </TabPane>
             
@@ -1647,206 +1657,6 @@ const ClientDetail: React.FC = () => {
             
 
             
-            <TabPane tab="Recent Activity" key="activity">
-              <Table 
-                columns={[
-                  {
-                    title: 'Activity Type',
-                    dataIndex: 'activityType',
-                    key: 'activityType',
-                    filters: [
-                      { text: 'Maintenance', value: 'Maintenance' },
-                      { text: 'Installation', value: 'Installation' },
-                      { text: 'Warranty', value: 'Warranty' },
-                    ],
-                    onFilter: (value, record) => record.activityType === value,
-                    filterSearch: true,
-                    render: (activityType: string) => {
-                      let color = 'default';
-                      let icon = null;
-                      switch (activityType) {
-                        case 'Maintenance':
-                          color = 'green';
-                          icon = <CheckCircleOutlined style={{ color: '#52c41a' }} />;
-                          break;
-                        case 'Installation':
-                          color = 'blue';
-                          icon = <InfoCircleOutlined style={{ color: '#1890ff' }} />;
-                          break;
-                        case 'Warranty':
-                          color = 'orange';
-                          icon = <CheckCircleOutlined style={{ color: '#fa8c16' }} />;
-                          break;
-                      }
-                      return (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          {icon}
-                          <Tag color={color}>{activityType}</Tag>
-                        </div>
-                      );
-                    },
-                  },
-                  {
-                    title: 'Description',
-                    dataIndex: 'description',
-                    key: 'description',
-                    filters: [
-                      { text: 'Completed', value: 'Completed' },
-                      { text: 'Scheduled', value: 'Scheduled' },
-                      { text: 'Installed', value: 'Installed' },
-                      { text: 'Processed', value: 'Processed' },
-                      { text: 'Renewed', value: 'Renewed' },
-                    ],
-                    onFilter: (value, record) => record.description.includes(String(value)),
-                    filterSearch: true,
-                  },
-                  {
-                    title: 'Location',
-                    dataIndex: 'location',
-                    key: 'location',
-                    filters: [
-                      { text: 'Downtown Station', value: 'Downtown Station' },
-                      { text: 'Business Park Station', value: 'Business Park Station' },
-                      { text: 'Airport Station', value: 'Airport Station' },
-                    ],
-                    onFilter: (value, record) => record.location === value,
-                    filterSearch: true,
-                  },
-                  {
-                    title: 'Status',
-                    dataIndex: 'status',
-                    key: 'status',
-                    filters: [
-                      { text: 'Completed', value: 'Completed' },
-                      { text: 'Scheduled', value: 'Scheduled' },
-                      { text: 'In Progress', value: 'In Progress' },
-                      { text: 'Pending', value: 'Pending' },
-                    ],
-                    onFilter: (value, record) => record.status === value,
-                    filterSearch: true,
-                    render: (status: string) => {
-                      let color = 'default';
-                      switch (status) {
-                        case 'Completed':
-                          color = 'success';
-                          break;
-                        case 'Scheduled':
-                          color = 'warning';
-                          break;
-                        case 'In Progress':
-                          color = 'processing';
-                          break;
-                        case 'Pending':
-                          color = 'default';
-                          break;
-                      }
-                      return <Tag color={color}>{status}</Tag>;
-                    },
-                  },
-                  {
-                    title: 'Date',
-                    dataIndex: 'date',
-                    key: 'date',
-                    filters: [
-                      { text: '2 hours ago', value: '2 hours ago' },
-                      { text: '1 day ago', value: '1 day ago' },
-                      { text: '3 days ago', value: '3 days ago' },
-                      { text: '5 days ago', value: '5 days ago' },
-                      { text: '1 week ago', value: '1 week ago' },
-                    ],
-                    onFilter: (value, record) => record.date === value,
-                    filterSearch: true,
-                  },
-                  {
-                    title: 'Priority',
-                    dataIndex: 'priority',
-                    key: 'priority',
-                    filters: [
-                      { text: 'High', value: 'High' },
-                      { text: 'Medium', value: 'Medium' },
-                      { text: 'Low', value: 'Low' },
-                    ],
-                    onFilter: (value, record) => record.priority === value,
-                    filterSearch: true,
-                    render: (priority: string) => {
-                      let color = 'default';
-                      switch (priority) {
-                        case 'High':
-                          color = 'error';
-                          break;
-                        case 'Medium':
-                          color = 'warning';
-                          break;
-                        case 'Low':
-                          color = 'success';
-                          break;
-                      }
-                      return <Tag color={color}>{priority}</Tag>;
-                    },
-                  },
-                ]}
-                dataSource={[
-                  {
-                    key: '1',
-                    activityType: 'Maintenance',
-                    description: 'Downtown Station maintenance completed successfully',
-                    location: 'Downtown Station',
-                    status: 'Completed',
-                    date: '2 hours ago',
-                    priority: 'Medium'
-                  },
-                  {
-                    key: '2',
-                    activityType: 'Maintenance',
-                    description: 'Next maintenance scheduled for Business Park Station',
-                    location: 'Business Park Station',
-                    status: 'Scheduled',
-                    date: '1 day ago',
-                    priority: 'Low'
-                  },
-                  {
-                    key: '3',
-                    activityType: 'Installation',
-                    description: 'ABB Terra 184 charger installed at Airport Station',
-                    location: 'Airport Station',
-                    status: 'Completed',
-                    date: '3 days ago',
-                    priority: 'Medium'
-                  },
-                  {
-                    key: '4',
-                    activityType: 'Warranty',
-                    description: 'Warranty claim for Downtown Station charger approved',
-                    location: 'Downtown Station',
-                    status: 'Completed',
-                    date: '5 days ago',
-                    priority: 'High'
-                  },
-                  {
-                    key: '5',
-                    activityType: 'Maintenance',
-                    description: 'Preventive maintenance check completed for all stations',
-                    location: 'All Stations',
-                    status: 'Completed',
-                    date: '2 days ago',
-                    priority: 'Low'
-                  },
-                  {
-                    key: '6',
-                    activityType: 'Installation',
-                    description: 'New charging infrastructure setup initiated',
-                    location: 'Downtown Station',
-                    status: 'Pending',
-                    date: '4 days ago',
-                    priority: 'Medium'
-                  }
-                ]}
-                pagination={{ pageSize: 10 }}
-                rowKey="key"
-                size="small"
-                scroll={{ x: 1200 }}
-              />
-            </TabPane>
           </Tabs>
         </div>
       </div>
@@ -1872,6 +1682,12 @@ const ClientDetail: React.FC = () => {
           </Form.Item>
           <Form.Item name="phoneNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
             <Input placeholder="Enter phone number" />
+          </Form.Item>
+          <Form.Item name="gst" label="GST Number" rules={[{ required: true, message: 'Please enter GST number' }]}>
+            <Input placeholder="Enter GST number" />
+          </Form.Item>
+          <Form.Item name="address" label="Address" rules={[{ required: true, message: 'Please enter address' }]}>
+            <Input.TextArea placeholder="Enter address" rows={3} />
           </Form.Item>
         </Form>
       </Modal>
@@ -2484,6 +2300,7 @@ const ClientDetail: React.FC = () => {
             key: Date.now().toString(),
             serialNumber: chargerData.serialNumber,
             invoiceNumber: 'INV-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
+            invoiceAttachment: chargerData.invoiceAttachment,
             cpId: chargerData.cpId,
             station: chargerData.station,
             make: chargerData.make,
@@ -2524,7 +2341,8 @@ const ClientDetail: React.FC = () => {
           const newCharger: ChargerInfo = {
             key: Date.now().toString(),
             serialNumber: chargerData.serialNumber,
-            invoiceNumber: 'INV-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
+            invoiceNumber: chargerData.invoiceNumber,
+            invoiceAttachment: chargerData.invoiceAttachment,
             cpId: chargerData.cpId,
             station: chargerData.station,
             make: chargerData.make,
@@ -2534,7 +2352,7 @@ const ClientDetail: React.FC = () => {
             connectors: chargerData.type === 'DC' ? 2 : 1,
             ownership: chargerData.ownership,
             operations: chargerData.operations,
-            soldBy: 'Company',
+            soldBy: '3rd party',
             warrantyExpiration: '2027-12-31',
             warrantyType: 'AMC',
             status: 'Operational',
@@ -2553,9 +2371,163 @@ const ClientDetail: React.FC = () => {
         }}
       />
 
+      {/* Recent Activity Modal */}
+      <Modal
+        title="Recent Activity"
+        open={isActivityModalOpen}
+        onCancel={() => setIsActivityModalOpen(false)}
+        footer={null}
+        width={1200}
+      >
+        <Table 
+          className="nowrap-table"
+          columns={[
+            {
+              title: 'Activity Type',
+              dataIndex: 'activityType',
+              key: 'activityType',
+              filters: [
+                { text: 'Maintenance', value: 'Maintenance' },
+                { text: 'Installation', value: 'Installation' },
+                { text: 'Warranty', value: 'Warranty' },
+              ],
+              onFilter: (value, record) => record.activityType === value,
+              filterSearch: true,
+              render: (activityType: string) => {
+                let color = 'default';
+                let icon = null;
+                switch (activityType) {
+                  case 'Maintenance':
+                    color = 'green';
+                    icon = <CheckCircleOutlined style={{ color: '#52c41a' }} />;
+                    break;
+                  case 'Installation':
+                    color = 'blue';
+                    icon = <InfoCircleOutlined style={{ color: '#1890ff' }} />;
+                    break;
+                  case 'Warranty':
+                    color = 'orange';
+                    icon = <CheckCircleOutlined style={{ color: '#fa8c16' }} />;
+                    break;
+                }
+                return (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {icon}
+                    <Tag color={color}>{activityType}</Tag>
+                  </div>
+                );
+              },
+            },
+            {
+              title: 'Description',
+              dataIndex: 'description',
+              key: 'description',
+              filters: [
+                { text: 'Completed', value: 'Completed' },
+                { text: 'Scheduled', value: 'Scheduled' },
+                { text: 'Installed', value: 'Installed' },
+                { text: 'Processed', value: 'Processed' },
+                { text: 'Renewed', value: 'Renewed' },
+              ],
+              onFilter: (value, record) => record.description.includes(String(value)),
+              filterSearch: true,
+            },
+            {
+              title: 'Location',
+              dataIndex: 'location',
+              key: 'location',
+              filters: [
+                { text: 'Downtown Station', value: 'Downtown Station' },
+                { text: 'Business Park Station', value: 'Business Park Station' },
+                { text: 'Airport Station', value: 'Airport Station' },
+              ],
+              onFilter: (value, record) => record.location === value,
+              filterSearch: true,
+            },
+            {
+              title: 'Status',
+              dataIndex: 'status',
+              key: 'status',
+              filters: [
+                { text: 'Completed', value: 'Completed' },
+                { text: 'Scheduled', value: 'Scheduled' },
+                { text: 'In Progress', value: 'In Progress' },
+                { text: 'Pending', value: 'Pending' },
+              ],
+              onFilter: (value, record) => record.status === value,
+              filterSearch: true,
+              render: (status: string) => {
+                let color = 'default';
+                switch (status) {
+                  case 'Completed':
+                    color = 'success';
+                    break;
+                  case 'Scheduled':
+                    color = 'warning';
+                    break;
+                  case 'In Progress':
+                    color = 'processing';
+                    break;
+                  case 'Pending':
+                    color = 'default';
+                    break;
+                }
+                return <Tag color={color}>{status}</Tag>;
+              },
+            },
+            {
+              title: 'Date',
+              dataIndex: 'date',
+              key: 'date',
+              filters: [
+                { text: '2 hours ago', value: '2 hours ago' },
+                { text: '1 day ago', value: '1 day ago' },
+                { text: '3 days ago', value: '3 days ago' },
+                { text: '5 days ago', value: '5 days ago' },
+                { text: '1 week ago', value: '1 week ago' },
+              ],
+              onFilter: (value, record) => record.date === value,
+              filterSearch: true,
+            },
+            {
+              title: 'Priority',
+              dataIndex: 'priority',
+              key: 'priority',
+              filters: [
+                { text: 'High', value: 'High' },
+                { text: 'Medium', value: 'Medium' },
+                { text: 'Low', value: 'Low' },
+              ],
+              onFilter: (value, record) => record.priority === value,
+              filterSearch: true,
+              render: (priority: string) => {
+                let color = 'default';
+                switch (priority) {
+                  case 'High':
+                    color = 'error';
+                    break;
+                  case 'Medium':
+                    color = 'warning';
+                    break;
+                  case 'Low':
+                    color = 'success';
+                    break;
+                }
+                return <Tag color={color}>{priority}</Tag>;
+              },
+            },
+          ]}
+          dataSource={activityData}
+          pagination={{ pageSize: 10 }}
+          rowKey="key"
+          scroll={{ x: 'max-content' }}
+          size="small"
+        />
+      </Modal>
 
     </div>
   );
 };
 
 export default ClientDetail;
+

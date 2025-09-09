@@ -187,7 +187,7 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
               make: charger?.make || '',
               model: charger?.model || '',
               type: charger?.type || '',
-              serialNumber: values.salesInvoiceNumber,
+              serialNumber: values.serialNumber,
               salesInvoiceNumber: values.salesInvoiceNumber,
               salesInvoiceAttachment: values.salesInvoiceAttachment,
               commissioningDate: values.commissioningDate?.format('YYYY-MM-DD'),
@@ -266,7 +266,7 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
             make: charger?.make || '',
             model: charger?.model || '',
             type: charger?.type || '',
-            serialNumber: values.salesInvoiceNumber,
+            serialNumber: values.serialNumber,
             salesInvoiceNumber: values.salesInvoiceNumber,
             salesInvoiceAttachment: values.salesInvoiceAttachment,
             commissioningDate: values.commissioningDate?.format('YYYY-MM-DD'),
@@ -401,10 +401,21 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
             >
               {chargerOptions.map(option => (
                 <Option key={option.value} value={option.value} label={option.label}>
-                  {option.make} {option.model} ({option.type}) - Serial: {option.serial}
+                  {option.make} {option.model} ({option.type})
                 </Option>
               ))}
             </Select>
+          </Form.Item>
+        </div>
+
+        {/* Serial Number */}
+        <div style={{ marginBottom: '16px' }}>
+          <Form.Item
+            name="serialNumber"
+            label="Serial Number"
+            rules={[{ required: true, message: 'Please enter serial number' }]}
+          >
+            <Input placeholder="Enter serial number" />
           </Form.Item>
         </div>
 
