@@ -60,6 +60,32 @@ const PreventiveMaintenance: React.FC = () => {
   const [currentYear, setCurrentYear] = useState<number>(2025);
   const [maintenanceDueFilter, setMaintenanceDueFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [commissionedOnFilter, setCommissionedOnFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+  const [lastMaintenanceFilter, setLastMaintenanceFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+  const [lastServiceDateFilter, setLastServiceDateFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+  const [tableFilters, setTableFilters] = useState<{
+    station?: string | string[];
+    status?: string | string[];
+    charger?: string | string[];
+  }>({});
+
+  // Handle table filter changes
+  const handleTableFilterChange = (filters: any) => {
+    const newTableFilters: any = {};
+
+    Object.keys(filters).forEach(key => {
+      if (filters[key] && filters[key].length > 0) {
+        if (key === 'station') {
+          newTableFilters.station = filters[key];
+        } else if (key === 'status') {
+          newTableFilters.status = filters[key];
+        } else if (key === 'charger') {
+          newTableFilters.charger = filters[key];
+        }
+      }
+    });
+
+    setTableFilters(newTableFilters);
+  };
 
   // Mock data for maintenance tasks
   const [maintenanceTasks] = useState<MaintenanceTask[]>([
@@ -761,7 +787,53 @@ const PreventiveMaintenance: React.FC = () => {
       ellipsis: true,
       sorter: (a: MaintenanceTask, b: MaintenanceTask) =>
         new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
-      sortDirections: ['ascend', 'descend'] as SortOrder[]
+      sortDirections: ['ascend', 'descend'] as SortOrder[],
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <RangePicker
+            value={lastServiceDateFilter}
+            onChange={(dates) => {
+              setLastServiceDateFilter(dates);
+              setSelectedKeys(dates ? [dates as any] : []);
+            }}
+            style={{ width: '100%', marginBottom: 8 }}
+            placeholder={['Start date', 'End date']}
+            suffixIcon={<CalendarOutlined />}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => {
+                confirm();
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Filter
+            </Button>
+            <Button
+              onClick={() => {
+                setLastServiceDateFilter(null);
+                clearFilters?.();
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      filteredValue: lastServiceDateFilter ? [lastServiceDateFilter as any] : [],
+      onFilter: (value: any, record: MaintenanceTask) => {
+        if (!lastServiceDateFilter || !lastServiceDateFilter[0] || !lastServiceDateFilter[1]) {
+          return true;
+        }
+        const startDate = lastServiceDateFilter[0].format('YYYY-MM-DD');
+        const endDate = lastServiceDateFilter[1].format('YYYY-MM-DD');
+        const taskDate = record.lastService;
+        return taskDate >= startDate && taskDate <= endDate;
+      }
     },
     {
       title: 'Work age',
@@ -937,8 +1009,28 @@ const PreventiveMaintenance: React.FC = () => {
       });
     }
 
+    // Apply last maintenance filter
+    if (lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1]) {
+      const startDate = lastMaintenanceFilter[0].format('YYYY-MM-DD');
+      const endDate = lastMaintenanceFilter[1].format('YYYY-MM-DD');
+      filtered = filtered.filter(task => {
+        const taskDate = task.lastService;
+        return taskDate >= startDate && taskDate <= endDate;
+      });
+    }
+
+    // Apply last service date filter
+    if (lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1]) {
+      const startDate = lastServiceDateFilter[0].format('YYYY-MM-DD');
+      const endDate = lastServiceDateFilter[1].format('YYYY-MM-DD');
+      filtered = filtered.filter(task => {
+        const taskDate = task.lastService;
+        return taskDate >= startDate && taskDate <= endDate;
+      });
+    }
+
     return filtered;
-  }, [maintenanceTasks, globalSearch, maintenanceDueFilter, commissionedOnFilter]);
+  }, [maintenanceTasks, globalSearch, maintenanceDueFilter, commissionedOnFilter, lastMaintenanceFilter, lastServiceDateFilter]);
 
   return (
     <div className="preventive-maintenance">
@@ -1027,14 +1119,15 @@ const PreventiveMaintenance: React.FC = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 12,
+              marginTop: 8,
+              marginBottom: 8,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{ fontSize: 14, color: '#666' }}>
                   {(() => {
                     const totalTasks = maintenanceTasks.length
                     const filteredCount = filteredMaintenanceTasks.length
-                    const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1])
+                    const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || (lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1]) || (lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])
 
                     if (hasFilter && filteredCount !== totalTasks) {
                       return `${filteredCount} out of ${totalTasks} result${totalTasks !== 1 ? 's' : ''}`
@@ -1076,7 +1169,121 @@ const PreventiveMaintenance: React.FC = () => {
                       <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('MMM DD')} - {commissionedOnFilter[1].format('MMM DD')}
                     </Tag>
                   )}
-                  {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1])) && (
+                  {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
+                    <Tag
+                      key="last-maintenance-filter"
+                      closable
+                      onClose={() => setLastMaintenanceFilter(null)}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('MMM DD')} - {lastMaintenanceFilter[1].format('MMM DD')}
+                    </Tag>
+                  )}
+                  {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
+                    <Tag
+                      key="last-service-date-filter"
+                      closable
+                      onClose={() => setLastServiceDateFilter(null)}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('MMM DD')} - {lastServiceDateFilter[1].format('MMM DD')}
+                    </Tag>
+                  )}
+                  {/* Table Column Filters */}
+                  {tableFilters.station && (
+                    <>
+                      {Array.isArray(tableFilters.station) ? tableFilters.station.map((value: string, index: number) => (
+                        <Tag
+                          key={`station-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.station)) {
+                              const newValues = tableFilters.station.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                station: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Station:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`station-filter-${tableFilters.station}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Station:</span> {tableFilters.station}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.status && (
+                    <>
+                      {Array.isArray(tableFilters.status) ? tableFilters.status.map((value: string, index: number) => (
+                        <Tag
+                          key={`status-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.status)) {
+                              const newValues = tableFilters.status.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                status: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Status:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`status-filter-${tableFilters.status}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.charger && (
+                    <>
+                      {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                        <Tag
+                          key={`charger-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.charger)) {
+                              const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                charger: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`charger-filter-${tableFilters.charger}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
                     <Tag
                       key="clear-all-filters"
                       closable
@@ -1084,6 +1291,9 @@ const PreventiveMaintenance: React.FC = () => {
                         setGlobalSearch('');
                         setMaintenanceDueFilter(null);
                         setCommissionedOnFilter(null);
+                        setLastMaintenanceFilter(null);
+                        setLastServiceDateFilter(null);
+                        setTableFilters({});
                       }}
                       className="filter-tag"
                       style={{
@@ -1101,6 +1311,9 @@ const PreventiveMaintenance: React.FC = () => {
 
             <Table
               dataSource={filteredMaintenanceTasks}
+              onChange={(pagination, filters, sorter) => {
+                handleTableFilterChange(filters);
+              }}
               columns={[
                 {
                   title: 'CPID',
@@ -1192,6 +1405,52 @@ const PreventiveMaintenance: React.FC = () => {
                   width: 140,
                   sorter: (a, b) => new Date(a.commissionedOn).getTime() - new Date(b.commissionedOn).getTime(),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                    <div style={{ padding: 8 }}>
+                      <RangePicker
+                        value={commissionedOnFilter}
+                        onChange={(dates) => {
+                          setCommissionedOnFilter(dates);
+                          setSelectedKeys(dates ? [dates as any] : []);
+                        }}
+                        style={{ width: '100%', marginBottom: 8 }}
+                        placeholder={['Start date', 'End date']}
+                        suffixIcon={<CalendarOutlined />}
+                      />
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <Button
+                          type="primary"
+                          onClick={() => {
+                            confirm();
+                          }}
+                          size="small"
+                          style={{ width: 90 }}
+                        >
+                          Filter
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setCommissionedOnFilter(null);
+                            clearFilters?.();
+                          }}
+                          size="small"
+                          style={{ width: 90 }}
+                        >
+                          Reset
+                        </Button>
+                      </div>
+                    </div>
+                  ),
+                  filteredValue: commissionedOnFilter ? [commissionedOnFilter as any] : [],
+                  onFilter: (value: any, record: MaintenanceTask) => {
+                    if (!commissionedOnFilter || !commissionedOnFilter[0] || !commissionedOnFilter[1]) {
+                      return true;
+                    }
+                    const startDate = commissionedOnFilter[0].format('YYYY-MM-DD');
+                    const endDate = commissionedOnFilter[1].format('YYYY-MM-DD');
+                    const taskDate = record.commissionedOn;
+                    return taskDate >= startDate && taskDate <= endDate;
+                  },
                   render: (date: string) => {
                     const d = new Date(date);
                     const day = d.getDate().toString().padStart(2, '0');
@@ -1207,6 +1466,52 @@ const PreventiveMaintenance: React.FC = () => {
                   width: 140,
                   sorter: (a, b) => new Date(a.lastService).getTime() - new Date(b.lastService).getTime(),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                    <div style={{ padding: 8 }}>
+                      <RangePicker
+                        value={lastMaintenanceFilter}
+                        onChange={(dates) => {
+                          setLastMaintenanceFilter(dates);
+                          setSelectedKeys(dates ? [dates as any] : []);
+                        }}
+                        style={{ width: '100%', marginBottom: 8 }}
+                        placeholder={['Start date', 'End date']}
+                        suffixIcon={<CalendarOutlined />}
+                      />
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <Button
+                          type="primary"
+                          onClick={() => {
+                            confirm();
+                          }}
+                          size="small"
+                          style={{ width: 90 }}
+                        >
+                          Filter
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setLastMaintenanceFilter(null);
+                            clearFilters?.();
+                          }}
+                          size="small"
+                          style={{ width: 90 }}
+                        >
+                          Reset
+                        </Button>
+                      </div>
+                    </div>
+                  ),
+                  filteredValue: lastMaintenanceFilter ? [lastMaintenanceFilter as any] : [],
+                  onFilter: (value: any, record: MaintenanceTask) => {
+                    if (!lastMaintenanceFilter || !lastMaintenanceFilter[0] || !lastMaintenanceFilter[1]) {
+                      return true;
+                    }
+                    const startDate = lastMaintenanceFilter[0].format('YYYY-MM-DD');
+                    const endDate = lastMaintenanceFilter[1].format('YYYY-MM-DD');
+                    const taskDate = record.lastService;
+                    return taskDate >= startDate && taskDate <= endDate;
+                  },
                   render: (date: string, record: MaintenanceTask) => {
                     const d = new Date(date);
                     const day = d.getDate().toString().padStart(2, '0');
@@ -1579,14 +1884,15 @@ const PreventiveMaintenance: React.FC = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 12,
+              marginTop: 8,
+              marginBottom: 8,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{ fontSize: 14, color: '#666' }}>
                   {(() => {
                     const totalTasks = maintenanceTasks.length
                     const filteredCount = filteredMaintenanceTasks.length
-                    const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1])
+                    const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || (lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1]) || (lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])
 
                     if (hasFilter && filteredCount !== totalTasks) {
                       return `${filteredCount} out of ${totalTasks} result${totalTasks !== 1 ? 's' : ''}`
@@ -1628,7 +1934,121 @@ const PreventiveMaintenance: React.FC = () => {
                       <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('MMM DD')} - {commissionedOnFilter[1].format('MMM DD')}
                     </Tag>
                   )}
-                  {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1])) && (
+                  {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
+                    <Tag
+                      key="last-maintenance-filter"
+                      closable
+                      onClose={() => setLastMaintenanceFilter(null)}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('MMM DD')} - {lastMaintenanceFilter[1].format('MMM DD')}
+                    </Tag>
+                  )}
+                  {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
+                    <Tag
+                      key="last-service-date-filter"
+                      closable
+                      onClose={() => setLastServiceDateFilter(null)}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('MMM DD')} - {lastServiceDateFilter[1].format('MMM DD')}
+                    </Tag>
+                  )}
+                  {/* Table Column Filters */}
+                  {tableFilters.station && (
+                    <>
+                      {Array.isArray(tableFilters.station) ? tableFilters.station.map((value: string, index: number) => (
+                        <Tag
+                          key={`station-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.station)) {
+                              const newValues = tableFilters.station.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                station: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Station:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`station-filter-${tableFilters.station}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Station:</span> {tableFilters.station}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.status && (
+                    <>
+                      {Array.isArray(tableFilters.status) ? tableFilters.status.map((value: string, index: number) => (
+                        <Tag
+                          key={`status-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.status)) {
+                              const newValues = tableFilters.status.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                status: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Status:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`status-filter-${tableFilters.status}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.charger && (
+                    <>
+                      {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                        <Tag
+                          key={`charger-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.charger)) {
+                              const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                charger: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`charger-filter-${tableFilters.charger}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
                     <Tag
                       key="clear-all-filters"
                       closable
@@ -1636,6 +2056,9 @@ const PreventiveMaintenance: React.FC = () => {
                         setGlobalSearch('');
                         setMaintenanceDueFilter(null);
                         setCommissionedOnFilter(null);
+                        setLastMaintenanceFilter(null);
+                        setLastServiceDateFilter(null);
+                        setTableFilters({});
                       }}
                       className="filter-tag"
                       style={{
@@ -1667,8 +2090,7 @@ const PreventiveMaintenance: React.FC = () => {
                 scroll={{ x: 'max-content' }}
                 style={{ borderRadius: 4, overflow: 'hidden' }}
                 onChange={(pagination, filters, sorter) => {
-                  // Handle table changes if needed
-                  console.log('Table changed:', { pagination, filters, sorter });
+                  handleTableFilterChange(filters);
                 }}
                 locale={{
                   emptyText: (

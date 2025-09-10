@@ -240,10 +240,68 @@
   margin-top: 0;
 }
 
+/* Additional compact table styles */
+.client-tabs .ant-table-container {
+  border-radius: 6px;
+}
+
+.client-tabs .ant-table-thead > tr {
+  height: 40px !important;
+}
+
+.client-tabs .ant-table-tbody > tr:hover > td {
+  background-color: #f8f9fa !important;
+}
+
+/* Compact spacing for table content */
+.client-tabs .ant-table-tbody > tr > td span {
+  line-height: 1.2;
+}
+
+.client-tabs .ant-table-tbody > tr > td div {
+  line-height: 1.2;
+}
+
 /* Force single-line headers and cells when using nowrap-table */
 .nowrap-table .ant-table-thead > tr > th,
 .nowrap-table .ant-table-tbody > tr > td {
   white-space: nowrap;
+}
+
+/* Compact table styles for reduced row heights */
+.nowrap-table .ant-table-thead > tr > th {
+  padding: 8px 12px !important;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.nowrap-table .ant-table-tbody > tr > td {
+  padding: 6px 12px !important;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.nowrap-table .ant-table-tbody > tr {
+  height: 32px !important;
+}
+
+.nowrap-table .ant-table-tbody > tr > td .ant-tag {
+  margin: 0;
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  border-radius: 3px;
+}
+
+.nowrap-table .ant-table-tbody > tr > td .ant-btn {
+  padding: 2px 6px;
+  height: 24px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.nowrap-table .ant-table-tbody > tr > td .ant-btn .anticon {
+  font-size: 12px;
 }
 
 /* Hide Ant Design measurement row */

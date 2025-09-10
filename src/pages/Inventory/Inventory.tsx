@@ -13,19 +13,19 @@ const WarrantyFilterDropdown: React.FC<{
 }> = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
   const [warrantyType, setWarrantyType] = useState<'all' | 'warranty' | 'amc'>('all');
   const [dateRange, setDateRange] = useState<[number, number]>([0, 100]);
-  
+
   const handleFilter = () => {
     setSelectedKeys([{ warrantyType, dateRange } as any]);
     confirm();
   };
-  
+
   const handleReset = () => {
     setWarrantyType('all');
     setDateRange([0, 100]);
     if (clearFilters) clearFilters();
     confirm();
   };
-  
+
   return (
     <div style={{ padding: 16, width: 300 }}>
       <div style={{ marginBottom: 16 }}>
@@ -41,7 +41,7 @@ const WarrantyFilterDropdown: React.FC<{
           ]}
         />
       </div>
-      
+
       <div style={{ marginBottom: 16 }}>
         <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>Date Range:</label>
         <Slider
@@ -59,7 +59,7 @@ const WarrantyFilterDropdown: React.FC<{
           }}
         />
       </div>
-      
+
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <Button
           type="primary"
@@ -144,7 +144,26 @@ const Inventory: React.FC = () => {
     ownership?: string | string[];
     status?: string | string[];
   }>({});
-  
+
+  // Handle table filter changes
+  const handleTableFilterChange = (filters: any) => {
+    const newTableFilters: any = {};
+
+    Object.keys(filters).forEach(key => {
+      if (filters[key] && filters[key].length > 0) {
+        if (key === 'oemModel') {
+          newTableFilters.makeModel = filters[key];
+        } else if (key === 'typePower') {
+          newTableFilters.typePower = filters[key];
+        } else {
+          newTableFilters[key] = filters[key];
+        }
+      }
+    });
+
+    setTableFilters(newTableFilters);
+  };
+
   // Modal states
   const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
@@ -921,7 +940,7 @@ const Inventory: React.FC = () => {
     const stationMap = new Map()
 
     const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
-    
+
     allData.forEach(charger => {
       const station = charger.station
       const cpid = charger.cpId
@@ -958,7 +977,7 @@ const Inventory: React.FC = () => {
     const makeMap = new Map()
 
     const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
-    
+
     allData.forEach(charger => {
       const make = charger.make
       const model = charger.model
@@ -996,7 +1015,7 @@ const Inventory: React.FC = () => {
     const typeMap = new Map()
 
     const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
-    
+
     allData.forEach(charger => {
       const type = charger.type
       const power = charger.power
@@ -1034,7 +1053,7 @@ const Inventory: React.FC = () => {
     const ownershipMap = new Map()
 
     const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
-    
+
     allData.forEach(charger => {
       const ownership = charger.ownership
       const operations = 'operations' in charger ? charger.operations : null
@@ -1049,14 +1068,14 @@ const Inventory: React.FC = () => {
       }
 
       const ownershipNode = ownershipMap.get(ownership)
-      
+
       if (operations && !ownershipNode.children.find((child: any) => child.value === operations)) {
         ownershipNode.children.push({
           text: operations,
           value: `${ownership}_${operations}`
         })
       }
-      
+
       if (soldBy && !ownershipNode.children.find((child: any) => child.value === soldBy)) {
         ownershipNode.children.push({
           text: soldBy,
@@ -1073,7 +1092,7 @@ const Inventory: React.FC = () => {
     const statusMap = new Map()
 
     const allData = [...networkChargersData, ...warehouseData, ...clientChargersData]
-    
+
     allData.forEach(charger => {
       const status = charger.status
 
@@ -1132,7 +1151,7 @@ const Inventory: React.FC = () => {
         warehouseLocation: values.warehouseLocation,
         purchaseDate: values.purchaseDate.format('YYYY-MM-DD')
       };
-      
+
       // In a real app, you would update the state here
       message.success('Charger added to warehouse successfully!');
       warehouseForm.resetFields();
@@ -1167,7 +1186,7 @@ const Inventory: React.FC = () => {
         warrantyType: values.warrantyType,
         status: 'Operational'
       };
-      
+
       // In a real app, you would update the state here
       message.success('Charger added to client inventory successfully!');
       clientForm.resetFields();
@@ -1189,7 +1208,7 @@ const Inventory: React.FC = () => {
   const handleMoveToClient = () => {
     moveToClientForm.validateFields().then((values) => {
       setLoading(true);
-      
+
       // Simulate API call
       setTimeout(() => {
         message.success('Charger moved to client inventory successfully!');
@@ -1209,65 +1228,13 @@ const Inventory: React.FC = () => {
       key: 'serialInvoice',
       width: 150,
       sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <TreeSelect
-            treeData={[
-              {
-                title: 'Serial Numbers',
-                value: 'serial',
-                children: [
-                  { title: 'BB78', value: 'BB78' },
-                  { title: 'BB94', value: 'BB94' }
-                ]
-              },
-              {
-                title: 'Invoice Numbers',
-                value: 'invoice',
-                children: [
-                  { title: 'BB/25-26/072', value: 'BB/25-26/072' },
-                  { title: 'BB/25-26/073', value: 'BB/25-26/073' },
-                  { title: 'BB/25-26/074', value: 'BB/25-26/074' }
-                ]
-              }
-            ]}
-            value={selectedKeys}
-            onChange={(value) => setSelectedKeys(value)}
-            treeCheckable
-            showCheckedStrategy={TreeSelect.SHOW_PARENT}
-            placeholder="Please select"
-            style={{ width: 200 }}
-          />
-          <div style={{ marginTop: 8, textAlign: 'right' }}>
-            <Button
-              type="primary"
-              onClick={() => confirm()}
-              size="small"
-              style={{ marginRight: 8, color: 'white' }}
-            >
-              OK
-            </Button>
-            <Button onClick={() => clearFilters?.()} size="small">
-              Reset
-            </Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value, record) => {
-        if (Array.isArray(value)) {
-          return value.some(v => 
-            record.serialNumber.includes(v) || record.invoiceNumber.includes(v)
-          );
-        }
-        return record.serialNumber.includes(value as string) || record.invoiceNumber.includes(value as string);
-      },
       render: (_, record) => (
         <div>
           <div className="serial-number">
-            <a 
-              href={`/charger/${record.serialNumber}`} 
-              style={{ 
-                color: '#E23151', 
+            <a
+              href={`/charger/${record.serialNumber}`}
+              style={{
+                color: '#E23151',
                 textDecoration: 'none',
                 cursor: 'pointer'
               }}
@@ -1333,7 +1300,7 @@ const Inventory: React.FC = () => {
       ),
       onFilter: (value, record) => {
         if (Array.isArray(value)) {
-          return value.some(v => 
+          return value.some(v =>
             record.cpId === v || record.station === v
           );
         }
@@ -1465,28 +1432,28 @@ const Inventory: React.FC = () => {
         if (!value || typeof value !== 'object') return true;
         const filterValue = value as any;
         if (!filterValue.warrantyType || !filterValue.dateRange) return true;
-        
+
         // Check warranty type - for Network chargers, all are warranty (not AMC)
         if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== 'warranty') {
           return false;
         }
-        
+
         // Check date range
         const recordDate = new Date(record.warrantyExpiration);
         const year = recordDate.getFullYear();
         const yearPercent = ((year - 2025) / 4) * 100; // 2025-2029 range
-        
+
         return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
       },
       render: (_, record) => {
         const today = new Date();
         const warrantyDate = new Date(record.warrantyExpiration);
         const isExpired = warrantyDate < today;
-        
+
         if (isExpired) {
           return <span style={{ color: '#ff4d4f' }}>Out of Warranty</span>;
         }
-        
+
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span>{record.warrantyExpiration}</span>
@@ -1496,7 +1463,7 @@ const Inventory: React.FC = () => {
       },
     },
     {
-            title: 'Status',
+      title: 'Status',
       key: 'status',
       width: 140,
       sorter: (a, b) => a.status.localeCompare(b.status),
@@ -1536,15 +1503,13 @@ const Inventory: React.FC = () => {
       key: 'serialNumber',
       width: 150,
       sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-      filters: [{ text: 'BB78', value: 'BB78' }],
-      onFilter: (value, record) => record.serialNumber.includes(value as string),
       render: (_, record) => (
         <div>
           <div className="serial-number">
-            <a 
-              href={`/charger/${record.serialNumber}`} 
-              style={{ 
-                color: '#E23151', 
+            <a
+              href={`/charger/${record.serialNumber}`}
+              style={{
+                color: '#E23151',
                 textDecoration: 'none',
                 cursor: 'pointer'
               }}
@@ -1674,9 +1639,9 @@ const Inventory: React.FC = () => {
       render: (_, record) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Tag color="blue">{record.status}</Tag>
-          <Button 
-            type="text" 
-            icon={<EditOutlined style={{ color: '#1890ff', fontSize: '12px' }} />} 
+          <Button
+            type="text"
+            icon={<EditOutlined style={{ color: '#1890ff', fontSize: '12px' }} />}
             size="small"
             onClick={() => {
               // Handle status edit - you can implement a modal or dropdown here
@@ -1693,10 +1658,10 @@ const Inventory: React.FC = () => {
       render: () => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
-          <a 
+          <a
             onClick={() => setIsMoveToClientModalOpen(true)}
-            style={{ 
-              color: '#E23151', 
+            style={{
+              color: '#E23151',
               textDecoration: 'none',
               fontSize: '12px',
               cursor: 'pointer'
@@ -1718,15 +1683,13 @@ const Inventory: React.FC = () => {
       key: 'serialInvoice',
       width: 150,
       sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
-      filters: [{ text: 'BB78', value: 'BB78' }, { text: 'BB94', value: 'BB94' }],
-      onFilter: (value, record) => record.serialNumber.includes(value as string),
       render: (_, record) => (
         <div>
           <div className="serial-number">
-            <a 
-              href={`/charger/${record.serialNumber}`} 
-              style={{ 
-                color: '#E23151', 
+            <a
+              href={`/charger/${record.serialNumber}`}
+              style={{
+                color: '#E23151',
                 textDecoration: 'none',
                 cursor: 'pointer'
               }}
@@ -1864,34 +1827,34 @@ const Inventory: React.FC = () => {
         if (!value || typeof value !== 'object') return true;
         const filterValue = value as any;
         if (!filterValue.warrantyType || !filterValue.dateRange) return true;
-        
+
         // Check warranty type - for Client chargers, check if it's AMC or Warranty
         const isClientOwnedAndOperated = record.ownership === "Client Owned" && record.operations === "Client";
         const recordWarrantyType = isClientOwnedAndOperated ? 'amc' : 'warranty';
-        
+
         if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== recordWarrantyType) {
           return false;
         }
-        
+
         // Check date range
         const recordDate = new Date(record.warrantyExpiration);
         const year = recordDate.getFullYear();
         const yearPercent = ((year - 2025) / 4) * 100; // 2025-2029 range
-        
+
         return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
       },
       render: (_, record) => {
         const today = new Date();
         const warrantyDate = new Date(record.warrantyExpiration);
         const isExpired = warrantyDate < today;
-        
+
         if (isExpired) {
           return <span style={{ color: '#ff4d4f' }}>Out of {record.warrantyType}</span>;
         }
-        
+
         const chipText = record.warrantyType === 'Warranty' ? 'W' : 'AMC';
         const chipColor = record.warrantyType === 'Warranty' ? 'blue' : 'green';
-        
+
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span>{record.warrantyExpiration}</span>
@@ -1900,7 +1863,7 @@ const Inventory: React.FC = () => {
         );
       },
     },
-        {
+    {
       title: 'Status',
       key: 'status',
       width: 140,
@@ -1932,6 +1895,19 @@ const Inventory: React.FC = () => {
     },
   ];
 
+  const getDataForTab = (tab: string) => {
+    switch (tab) {
+      case 'network':
+        return networkChargersData;
+      case 'warehouse':
+        return warehouseData;
+      case 'client':
+        return clientChargersData;
+      default:
+        return networkChargersData;
+    }
+  };
+
   const getFilteredData = (tab: string) => {
     let data: any[] = [];
     switch (tab) {
@@ -1949,8 +1925,8 @@ const Inventory: React.FC = () => {
     }
 
     if (searchText) {
-      return data.filter(item => 
-        Object.values(item).some(value => 
+      return data.filter(item =>
+        Object.values(item).some(value =>
           value && value.toString().toLowerCase().includes(searchText.toLowerCase())
         )
       );
@@ -1958,23 +1934,182 @@ const Inventory: React.FC = () => {
     return data;
   };
 
+  const renderResultsAndFilters = (tabKey: string) => (
+    <div style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 8,
+      marginBottom: 8,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ fontSize: 14, color: '#666' }}>
+          {(() => {
+            const totalItems = getFilteredData(tabKey).length
+            const allItems = getDataForTab(tabKey).length
+            const hasFilter = searchText || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])
+
+            if (hasFilter && totalItems !== allItems) {
+              return `${totalItems} out of ${allItems} result${allItems !== 1 ? 's' : ''}`
+            } else {
+              return `${totalItems} result${totalItems !== 1 ? 's' : ''}`
+            }
+          })()}
+        </div>
+
+        {/* Filter Tags */}
+        {(searchText || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {searchText && (
+              <Tag
+                key="search-filter"
+                closable
+                onClose={() => setSearchText('')}
+                className="filter-tag"
+              >
+                <span style={{ fontWeight: 600 }}>Search:</span> {searchText}
+              </Tag>
+            )}
+            {tableFilters.station && (
+              <>
+                {Array.isArray(tableFilters.station) ? tableFilters.station.map((value: string, index: number) => (
+                  <Tag
+                    key={`station-filter-${value}-${index}`}
+                    closable
+                    onClose={() => {
+                      if (Array.isArray(tableFilters.station)) {
+                        const newValues = tableFilters.station.filter((v: string, i: number) => i !== index)
+                        setTableFilters(prev => ({
+                          ...prev,
+                          station: newValues.length > 0 ? newValues : undefined
+                        }))
+                      }
+                    }}
+                    className="filter-tag"
+                  >
+                    <span style={{ fontWeight: 600 }}>Station:</span> {value}
+                  </Tag>
+                )) : (
+                  <Tag
+                    key={`station-filter-${tableFilters.station}`}
+                    closable
+                    onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
+                    className="filter-tag"
+                  >
+                    <span style={{ fontWeight: 600 }}>Station:</span> {tableFilters.station}
+                  </Tag>
+                )}
+              </>
+            )}
+            {tableFilters.makeModel && (
+              <>
+                {Array.isArray(tableFilters.makeModel) ? tableFilters.makeModel.map((value: string, index: number) => (
+                  <Tag
+                    key={`make-model-filter-${value}-${index}`}
+                    closable
+                    onClose={() => {
+                      if (Array.isArray(tableFilters.makeModel)) {
+                        const newValues = tableFilters.makeModel.filter((v: string, i: number) => i !== index)
+                        setTableFilters(prev => ({
+                          ...prev,
+                          makeModel: newValues.length > 0 ? newValues : undefined
+                        }))
+                      }
+                    }}
+                    className="filter-tag"
+                  >
+                    <span style={{ fontWeight: 600 }}>Make/Model:</span> {value}
+                  </Tag>
+                )) : (
+                  <Tag
+                    key={`make-model-filter-${tableFilters.makeModel}`}
+                    closable
+                    onClose={() => setTableFilters(prev => ({ ...prev, makeModel: undefined }))}
+                    className="filter-tag"
+                  >
+                    <span style={{ fontWeight: 600 }}>Make/Model:</span> {tableFilters.makeModel}
+                  </Tag>
+                )}
+              </>
+            )}
+            {tableFilters.status && (
+              <>
+                {Array.isArray(tableFilters.status) ? tableFilters.status.map((value: string, index: number) => (
+                  <Tag
+                    key={`status-filter-${value}-${index}`}
+                    closable
+                    onClose={() => {
+                      if (Array.isArray(tableFilters.status)) {
+                        const newValues = tableFilters.status.filter((v: string, i: number) => i !== index)
+                        setTableFilters(prev => ({
+                          ...prev,
+                          status: newValues.length > 0 ? newValues : undefined
+                        }))
+                      }
+                    }}
+                    className="filter-tag"
+                  >
+                    <span style={{ fontWeight: 600 }}>Status:</span> {value}
+                  </Tag>
+                )) : (
+                  <Tag
+                    key={`status-filter-${tableFilters.status}`}
+                    closable
+                    onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
+                    className="filter-tag"
+                  >
+                    <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
+                  </Tag>
+                )}
+              </>
+            )}
+            {(searchText || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
+              <Tag
+                key="clear-all-filters"
+                closable
+                onClose={() => {
+                  setSearchText('');
+                  setTableFilters({});
+                }}
+                className="filter-tag"
+                style={{
+                  color: '#E23151',
+                  borderColor: '#E23151',
+                  backgroundColor: 'rgba(226, 49, 81, 0.15)'
+                }}
+              >
+                <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
+              </Tag>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   const tabItems = [
     {
       key: 'network',
       label: 'Network Inventory',
       children: (
-        <div style={{ overflowX: 'auto' }}>
-          <Table
-            columns={networkChargersColumns}
-            dataSource={getFilteredData('network')}
-            pagination={{
-              pageSize: 10,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
-            }}
-            rowKey="key"
-          />
+        <div>
+          {renderResultsAndFilters('network')}
+          <div style={{ overflowX: 'auto' }}>
+            <Table
+              columns={networkChargersColumns}
+              dataSource={getFilteredData('network')}
+              onChange={(pagination, filters, sorter) => {
+                handleTableFilterChange(filters);
+              }}
+              pagination={{
+                pageSize: 10,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
+              }}
+              rowKey="key"
+            />
+          </div>
         </div>
       )
     },
@@ -1982,18 +2117,24 @@ const Inventory: React.FC = () => {
       key: 'warehouse',
       label: 'Warehouse Inventory',
       children: (
-        <div style={{ overflowX: 'auto' }}>
-          <Table
-            columns={warehouseColumns}
-            dataSource={getFilteredData('warehouse')}
-            pagination={{
-              pageSize: 10,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
-            }}
-            rowKey="key"
-          />
+        <div>
+          {renderResultsAndFilters('warehouse')}
+          <div style={{ overflowX: 'auto' }}>
+            <Table
+              columns={warehouseColumns}
+              dataSource={getFilteredData('warehouse')}
+              onChange={(pagination, filters, sorter) => {
+                handleTableFilterChange(filters);
+              }}
+              pagination={{
+                pageSize: 10,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
+              }}
+              rowKey="key"
+            />
+          </div>
         </div>
       )
     },
@@ -2001,18 +2142,24 @@ const Inventory: React.FC = () => {
       key: 'client',
       label: 'Client Inventory',
       children: (
-        <div style={{ overflowX: 'auto' }}>
-          <Table
-            columns={clientChargersColumns}
-            dataSource={getFilteredData('client')}
-            pagination={{
-              pageSize: 10,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
-            }}
-            rowKey="key"
-          />
+        <div>
+          {renderResultsAndFilters('client')}
+          <div style={{ overflowX: 'auto' }}>
+            <Table
+              columns={clientChargersColumns}
+              dataSource={getFilteredData('client')}
+              onChange={(pagination, filters, sorter) => {
+                handleTableFilterChange(filters);
+              }}
+              pagination={{
+                pageSize: 10,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} chargers`,
+              }}
+              rowKey="key"
+            />
+          </div>
         </div>
       )
     }
@@ -2045,8 +2192,8 @@ const Inventory: React.FC = () => {
               style={{ width: 300 }}
             />
             {activeTab === 'warehouse' && (
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => setIsWarehouseModalOpen(true)}
               >
@@ -2054,8 +2201,8 @@ const Inventory: React.FC = () => {
               </Button>
             )}
             {activeTab === 'client' && (
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => setIsClientModalOpen(true)}
               >
@@ -2072,263 +2219,188 @@ const Inventory: React.FC = () => {
       {/* Metric Cards */}
       <div style={{ marginTop: 16, marginBottom: 8 }}>
         <div style={{ display: 'flex', gap: 16 }}>
-            {/* Network Inventory Card */}
-            <Card
-              style={{
-                flex: 1,
-                backgroundColor: '#f6ffed',
-                border: '1px solid #d9f7be',
-                borderRadius: 8,
-                boxShadow: 'none'
-              }}
-              bodyStyle={{
-                padding: '8px 20px',
-                backgroundColor: '#f6ffed',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'flex-end'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end' }}>
+          {/* Network Inventory Card */}
+          <Card
+            style={{
+              flex: 1,
+              backgroundColor: '#f6ffed',
+              border: '1px solid #d9f7be',
+              borderRadius: 8,
+              boxShadow: 'none'
+            }}
+            bodyStyle={{
+              padding: '8px 20px',
+              backgroundColor: '#f6ffed',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-end'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end' }}>
+                <div style={{
+                  fontSize: 16,
+                  color: '#52c41a',
+                  fontWeight: 600
+                }}>
+                  Network Inventory
+                </div>
+                <div style={{
+                  fontSize: 36,
+                  color: '#52c41a',
+                  fontWeight: 'bold',
+                  lineHeight: 1
+                }}>
+                  {networkChargersData.length}
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>AC</div>
+                  <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
+                    {networkChargersData.filter(c => c.type === 'AC').length}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>DC</div>
+                  <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
+                    {networkChargersData.filter(c => c.type === 'DC').length}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Warehouse Inventory Card */}
+          <Card
+            style={{
+              flex: 1,
+              backgroundColor: '#fff7e6',
+              border: '1px solid #ffd591',
+              borderRadius: 8,
+              boxShadow: 'none'
+            }}
+            bodyStyle={{
+              padding: '8px 20px',
+              backgroundColor: '#fff7e6',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-end'
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div style={{
                     fontSize: 16,
-                    color: '#52c41a',
+                    color: '#fa8c16',
                     fontWeight: 600
                   }}>
-                    Network Inventory
+                    Warehouse Inventory
                   </div>
                   <div style={{
                     fontSize: 36,
-                    color: '#52c41a',
+                    color: '#fa8c16',
                     fontWeight: 'bold',
                     lineHeight: 1
                   }}>
-                    {networkChargersData.length}
+                    {warehouseData.length}
                   </div>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>AC</div>
-                    <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
-                      {networkChargersData.filter(c => c.type === 'AC').length}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>AC</div>
+                    <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
+                      {warehouseData.filter(c => c.type === 'AC').length}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#52c41a', fontWeight: 500 }}>DC</div>
-                    <div style={{ fontSize: 18, color: '#52c41a', fontWeight: 'bold' }}>
-                      {networkChargersData.filter(c => c.type === 'DC').length}
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>DC</div>
+                    <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
+                      {warehouseData.filter(c => c.type === 'DC').length}
                     </div>
                   </div>
                 </div>
               </div>
-            </Card>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: 12, color: '#52c41a', fontWeight: 500 }}>Operational</div>
+                  <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'bold' }}>
+                    {warehouseData.filter(c => c.status === 'Operational').length}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: 12, color: '#ff4d4f', fontWeight: 500 }}>Faulted</div>
+                  <div style={{ fontSize: 14, color: '#ff4d4f', fontWeight: 'bold' }}>
+                    {warehouseData.filter(c => c.status === 'Faulted').length}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: 12, color: '#fa8c16', fontWeight: 500 }}>Waiting for Replacement</div>
+                  <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'bold' }}>
+                    {warehouseData.filter(c => c.status === 'Waiting for Replacement').length}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Card>
 
-            {/* Warehouse Inventory Card */}
-            <Card
-              style={{
-                flex: 1,
-                backgroundColor: '#fff7e6',
-                border: '1px solid #ffd591',
-                borderRadius: 8,
-                boxShadow: 'none'
-              }}
-              bodyStyle={{
-                padding: '8px 20px',
-                backgroundColor: '#fff7e6',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'flex-end'
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{
-                      fontSize: 16,
-                      color: '#fa8c16',
-                      fontWeight: 600
-                    }}>
-                      Warehouse Inventory
-                    </div>
-                    <div style={{
-                      fontSize: 36,
-                      color: '#fa8c16',
-                      fontWeight: 'bold',
-                      lineHeight: 1
-                    }}>
-                      {warehouseData.length}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-                      <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>AC</div>
-                      <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
-                        {warehouseData.filter(c => c.type === 'AC').length}
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-                      <div style={{ fontSize: 13, color: '#fa8c16', fontWeight: 500 }}>DC</div>
-                      <div style={{ fontSize: 18, color: '#fa8c16', fontWeight: 'bold' }}>
-                        {warehouseData.filter(c => c.type === 'DC').length}
-                      </div>
-                    </div>
+          {/* Client Inventory Card */}
+          <Card
+            style={{
+              flex: 1,
+              backgroundColor: '#f0f9ff',
+              border: '1px solid #bae7ff',
+              borderRadius: 8,
+              boxShadow: 'none'
+            }}
+            bodyStyle={{
+              padding: '8px 20px',
+              backgroundColor: '#f0f9ff',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-end'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end' }}>
+                <div style={{
+                  fontSize: 16,
+                  color: '#1890ff',
+                  fontWeight: 600
+                }}>
+                  Client Inventory
+                </div>
+                <div style={{
+                  fontSize: 36,
+                  color: '#1890ff',
+                  fontWeight: 'bold',
+                  lineHeight: 1
+                }}>
+                  {clientChargersData.length}
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>AC</div>
+                  <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
+                    {clientChargersData.filter(c => c.type === 'AC').length}
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <div style={{ fontSize: 12, color: '#52c41a', fontWeight: 500 }}>Operational</div>
-                    <div style={{ fontSize: 14, color: '#52c41a', fontWeight: 'bold' }}>
-                      {warehouseData.filter(c => c.status === 'Operational').length}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <div style={{ fontSize: 12, color: '#ff4d4f', fontWeight: 500 }}>Faulted</div>
-                    <div style={{ fontSize: 14, color: '#ff4d4f', fontWeight: 'bold' }}>
-                      {warehouseData.filter(c => c.status === 'Faulted').length}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <div style={{ fontSize: 12, color: '#fa8c16', fontWeight: 500 }}>Waiting for Replacement</div>
-                    <div style={{ fontSize: 14, color: '#fa8c16', fontWeight: 'bold' }}>
-                      {warehouseData.filter(c => c.status === 'Waiting for Replacement').length}
-                    </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
+                  <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>DC</div>
+                  <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
+                    {clientChargersData.filter(c => c.type === 'DC').length}
                   </div>
                 </div>
               </div>
-            </Card>
-
-            {/* Client Inventory Card */}
-            <Card
-              style={{
-                flex: 1,
-                backgroundColor: '#f0f9ff',
-                border: '1px solid #bae7ff',
-                borderRadius: 8,
-                boxShadow: 'none'
-              }}
-              bodyStyle={{
-                padding: '8px 20px',
-                backgroundColor: '#f0f9ff',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'flex-end'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end' }}>
-                  <div style={{
-                    fontSize: 16,
-                    color: '#1890ff',
-                    fontWeight: 600
-                  }}>
-                    Client Inventory
-                  </div>
-                  <div style={{
-                    fontSize: 36,
-                    color: '#1890ff',
-                    fontWeight: 'bold',
-                    lineHeight: 1
-                  }}>
-                    {clientChargersData.length}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>AC</div>
-                    <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
-                      {clientChargersData.filter(c => c.type === 'AC').length}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 8 }}>
-                    <div style={{ fontSize: 13, color: '#1890ff', fontWeight: 500 }}>DC</div>
-                    <div style={{ fontSize: 18, color: '#1890ff', fontWeight: 'bold' }}>
-                      {clientChargersData.filter(c => c.type === 'DC').length}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </div>
+            </div>
+          </Card>
+        </div>
       </div>
 
       <div className="page-content">
-        {/* Filter Bar */}
-        {(Object.keys(tableFilters).length > 0 && Object.values(tableFilters).some(v => v && (Array.isArray(v) ? v.length > 0 : true))) && (
-          <div style={{ 
-            marginBottom: 16, 
-            padding: '12px 16px', 
-            backgroundColor: '#f6f8fa', 
-            borderRadius: 8, 
-            border: '1px solid #e1e4e8',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            flexWrap: 'wrap'
-          }}>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#24292e' }}>Active Filters:</span>
-            
-            {tableFilters.station && (
-              <Tag 
-                closable 
-                onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
-                style={{ margin: 0 }}
-              >
-                <span style={{ fontWeight: 600 }}>Station:</span> {Array.isArray(tableFilters.station) ? tableFilters.station.join(', ') : tableFilters.station}
-              </Tag>
-            )}
-            
-            {tableFilters.makeModel && (
-              <Tag 
-                closable 
-                onClose={() => setTableFilters(prev => ({ ...prev, makeModel: undefined }))}
-                style={{ margin: 0 }}
-              >
-                <span style={{ fontWeight: 600 }}>Make/Model:</span> {Array.isArray(tableFilters.makeModel) ? tableFilters.makeModel.join(', ') : tableFilters.makeModel}
-              </Tag>
-            )}
-            
-            {tableFilters.typePower && (
-              <Tag 
-                closable 
-                onClose={() => setTableFilters(prev => ({ ...prev, typePower: undefined }))}
-                style={{ margin: 0 }}
-              >
-                <span style={{ fontWeight: 600 }}>Type/Power:</span> {Array.isArray(tableFilters.typePower) ? tableFilters.typePower.join(', ') : tableFilters.typePower}
-              </Tag>
-            )}
-            
-            {tableFilters.ownership && (
-              <Tag 
-                closable 
-                onClose={() => setTableFilters(prev => ({ ...prev, ownership: undefined }))}
-                style={{ margin: 0 }}
-              >
-                <span style={{ fontWeight: 600 }}>Ownership:</span> {Array.isArray(tableFilters.ownership) ? tableFilters.ownership.join(', ') : tableFilters.ownership}
-              </Tag>
-            )}
-            
-            {tableFilters.status && (
-              <Tag 
-                closable 
-                onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
-                style={{ margin: 0 }}
-              >
-                <span style={{ fontWeight: 600 }}>Status:</span> {Array.isArray(tableFilters.status) ? tableFilters.status.join(', ') : tableFilters.status}
-              </Tag>
-            )}
-            
-            <Button 
-              type="text" 
-              size="small" 
 
-              onClick={clearAllFilters}
-              style={{ marginLeft: 'auto', color: '#586069' }}
-            >
-              Clear All
-            </Button>
-          </div>
-        )}
 
         <Tabs
           activeKey={activeTab}
@@ -2360,7 +2432,7 @@ const Inventory: React.FC = () => {
                 label="Make"
                 rules={[{ required: true, message: 'Please select make' }]}
               >
-                <Select 
+                <Select
                   placeholder="Select make"
                   onChange={(value) => handleMakeChange(value, warehouseForm)}
                 >
@@ -2380,7 +2452,7 @@ const Inventory: React.FC = () => {
                 label="Model"
                 rules={[{ required: true, message: 'Please select model' }]}
               >
-                <Select 
+                <Select
                   placeholder="Select model"
                   disabled={!warehouseForm.getFieldValue('make')}
                 >
@@ -2425,8 +2497,8 @@ const Inventory: React.FC = () => {
           </div>
 
           {/* Action Button */}
-          <div style={{ 
-            display: 'flex', 
+          <div style={{
+            display: 'flex',
             justifyContent: 'flex-end',
             borderTop: '1px solid #f0f0f0',
             paddingTop: '16px'
@@ -2439,8 +2511,8 @@ const Inventory: React.FC = () => {
                 type="primary"
                 onClick={handleWarehouseAdd}
                 loading={loading}
-                style={{ 
-                  backgroundColor: '#E23151', 
+                style={{
+                  backgroundColor: '#E23151',
                   borderColor: '#E23151',
                   color: 'white'
                 }}
@@ -2486,7 +2558,7 @@ const Inventory: React.FC = () => {
                 label="Make"
                 rules={[{ required: true, message: 'Please select make' }]}
               >
-                <Select 
+                <Select
                   placeholder="Select make"
                   onChange={(value) => handleMakeChange(value, clientForm)}
                 >
@@ -2506,7 +2578,7 @@ const Inventory: React.FC = () => {
                 label="Model"
                 rules={[{ required: true, message: 'Please select model' }]}
               >
-                <Select 
+                <Select
                   placeholder="Select model"
                   disabled={!clientForm.getFieldValue('make')}
                 >
@@ -2557,15 +2629,15 @@ const Inventory: React.FC = () => {
 
           {/* Warranty Section */}
           <div style={{ marginBottom: '24px' }}>
-            <div style={{ 
-              fontSize: '16px', 
-              fontWeight: '600', 
+            <div style={{
+              fontSize: '16px',
+              fontWeight: '600',
               marginBottom: '16px',
               color: '#262626'
             }}>
               Warranty Information
             </div>
-            
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <Form.Item
                 name="warrantyType"
@@ -2598,8 +2670,8 @@ const Inventory: React.FC = () => {
           </div>
 
           {/* Action Button */}
-          <div style={{ 
-            display: 'flex', 
+          <div style={{
+            display: 'flex',
             justifyContent: 'flex-end',
             borderTop: '1px solid #f0f0f0',
             paddingTop: '16px'
@@ -2612,8 +2684,8 @@ const Inventory: React.FC = () => {
                 type="primary"
                 onClick={handleClientAdd}
                 loading={loading}
-                style={{ 
-                  backgroundColor: '#E23151', 
+                style={{
+                  backgroundColor: '#E23151',
                   borderColor: '#E23151',
                   color: 'white'
                 }}
@@ -2673,7 +2745,7 @@ const Inventory: React.FC = () => {
                 name="file"
                 multiple={false}
                 beforeUpload={() => false}
-                style={{ 
+                style={{
                   border: '2px dashed #d9d9d9',
                   borderRadius: '6px',
                   backgroundColor: '#fafafa'
@@ -2691,10 +2763,10 @@ const Inventory: React.FC = () => {
               </Upload.Dragger>
             </Form.Item>
 
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'flex-end', 
-              gap: '12px', 
+            <div style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
               marginTop: '24px',
               paddingTop: '16px',
               borderTop: '1px solid #f0f0f0'
@@ -2702,8 +2774,8 @@ const Inventory: React.FC = () => {
               <Button onClick={() => handleModalCancel(moveToClientForm, setIsMoveToClientModalOpen)}>
                 Cancel
               </Button>
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 onClick={handleMoveToClient}
                 loading={loading}
                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}

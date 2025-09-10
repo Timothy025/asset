@@ -20,8 +20,8 @@ interface ChargerInfo {
 }
 
 interface ClientData {
-  key: string;
-  clientName: string;
+    key: string;
+    clientName: string;
     ownedBy: string;
     operateBy: string;
     warrantyAmc: string;
@@ -423,9 +423,9 @@ const Clients: React.FC = () => {
     const handleAddClient = async () => {
         try {
             const values = await form.validateFields();
-                  const newClient: ClientData = {
-        key: String(clientData.length + 1),
-        clientName: values.clientName,
+            const newClient: ClientData = {
+                key: String(clientData.length + 1),
+                clientName: values.clientName,
                 ownedBy: 'Company',
                 operateBy: 'Company',
                 warrantyAmc: '3 Years',
@@ -467,10 +467,10 @@ const Clients: React.FC = () => {
 
     const columns: ColumnsType<ClientData> = [
         {
-                  title: 'Client Name',
-      dataIndex: 'clientName',
-      key: 'clientName',
-      sorter: (a: ClientData, b: ClientData) => a.clientName.localeCompare(b.clientName),
+            title: 'Client Name',
+            dataIndex: 'clientName',
+            key: 'clientName',
+            sorter: (a: ClientData, b: ClientData) => a.clientName.localeCompare(b.clientName),
         },
 
         {
@@ -487,8 +487,8 @@ const Clients: React.FC = () => {
                         <Tooltip
                             title={
                                 <div style={{ maxWidth: '320px' }}>
-                                    <div style={{ 
-                                        color: '#666', 
+                                    <div style={{
+                                        color: '#666',
                                         fontSize: '13px',
                                         padding: '8px',
                                         backgroundColor: '#f8f9fa',
@@ -547,12 +547,12 @@ const Clients: React.FC = () => {
                             placement="right"
                             overlayStyle={{ maxWidth: '320px' }}
                         >
-                            <span 
-                                style={{ 
+                            <span
+                                style={{
                                     display: 'inline-block',
                                     width: '14px',
                                     height: '14px',
-                                    borderRadius: '50%', 
+                                    borderRadius: '50%',
                                     border: '1px solid #d9d9d9',
                                     backgroundColor: '#f5f5f5',
                                     fontSize: '9px',
@@ -584,8 +584,8 @@ const Clients: React.FC = () => {
                         <Tooltip
                             title={
                                 <div style={{ maxWidth: '320px' }}>
-                                    <div style={{ 
-                                        color: '#666', 
+                                    <div style={{
+                                        color: '#666',
                                         fontSize: '13px',
                                         padding: '8px',
                                         backgroundColor: '#f8f9fa',
@@ -644,12 +644,12 @@ const Clients: React.FC = () => {
                             placement="right"
                             overlayStyle={{ maxWidth: '320px' }}
                         >
-                            <span 
-                                style={{ 
+                            <span
+                                style={{
                                     display: 'inline-block',
                                     width: '14px',
                                     height: '14px',
-                                    borderRadius: '50%', 
+                                    borderRadius: '50%',
                                     border: '1px solid #d9d9d9',
                                     backgroundColor: '#f5f5f5',
                                     fontSize: '9px',
@@ -703,17 +703,17 @@ const Clients: React.FC = () => {
         },
     ];
 
-        const filteredData = clientData.filter(client => {
-      const query = searchText.toLowerCase();
-      return (
-        client.clientName.toLowerCase().includes(query) ||
-        client.contactPerson.toLowerCase().includes(query) ||
-        client.stations.some(station => station.toLowerCase().includes(query)) ||
-        client.stationAddresses.some(address => address.toLowerCase().includes(query)) ||
-        client.mailId.toLowerCase().includes(query) ||
-        client.companyOperatedChargers.toString().includes(query) ||
-        client.clientOperatedChargers.toString().includes(query)
-      );
+    const filteredData = clientData.filter(client => {
+        const query = searchText.toLowerCase();
+        return (
+            client.clientName.toLowerCase().includes(query) ||
+            client.contactPerson.toLowerCase().includes(query) ||
+            client.stations.some(station => station.toLowerCase().includes(query)) ||
+            client.stationAddresses.some(address => address.toLowerCase().includes(query)) ||
+            client.mailId.toLowerCase().includes(query) ||
+            client.companyOperatedChargers.toString().includes(query) ||
+            client.clientOperatedChargers.toString().includes(query)
+        );
     });
 
 
@@ -721,12 +721,12 @@ const Clients: React.FC = () => {
     return (
         <div className="customers-page">
             <div className="page-header">
-                <Breadcrumb 
+                <Breadcrumb
                     items={[
-                        { 
-                            title: <Button 
-                                type="text" 
-                                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                        {
+                            title: <Button
+                                type="text"
+                                icon={<HomeOutlined style={{ color: '#666666' }} />}
                                 onClick={() => navigate('/')}
                                 style={{ padding: 0, height: 'auto', color: '#666666' }}
                             />
@@ -739,11 +739,11 @@ const Clients: React.FC = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                         <h1>Client Management</h1>
                     </div>
-                    
+
                     {/* Search Bar - Center aligned */}
-                    <div style={{ 
-                        display: 'flex', 
-                        justifyContent: 'center', 
+                    <div style={{
+                        display: 'flex',
+                        justifyContent: 'center',
                         alignItems: 'center',
                         flex: 1,
                         margin: '0 24px'
@@ -757,7 +757,7 @@ const Clients: React.FC = () => {
                             }}
                         />
                     </div>
-                    
+
                     {/* Action Buttons - Right aligned */}
                     <div style={{ display: 'flex', gap: 12 }}>
                         <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsAddModalOpen(true)}>
@@ -768,25 +768,77 @@ const Clients: React.FC = () => {
             </div>
 
             <div className="page-content">
+                {/* Search Results Indicator */}
+                <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 12,
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ fontSize: 14, color: '#666' }}>
+                            {(() => {
+                                const totalClients = clientData.length
+                                const filteredCount = filteredData.length
+                                const hasFilter = searchText
+
+                                if (hasFilter && filteredCount !== totalClients) {
+                                    return `${filteredCount} out of ${totalClients} result${totalClients !== 1 ? 's' : ''}`
+                                } else {
+                                    return `${filteredCount} result${filteredCount !== 1 ? 's' : ''}`
+                                }
+                            })()}
+                        </div>
+
+                        {/* Filter Tags */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            {searchText && (
+                                <Tag
+                                    key="search-filter"
+                                    closable
+                                    onClose={() => setSearchText('')}
+                                    className="filter-tag"
+                                >
+                                    <span style={{ fontWeight: 600 }}>Search:</span> {searchText}
+                                </Tag>
+                            )}
+                            {searchText && (
+                                <Tag
+                                    key="clear-all-filters"
+                                    closable
+                                    onClose={() => setSearchText('')}
+                                    className="filter-tag"
+                                    style={{
+                                        color: '#E23151',
+                                        borderColor: '#E23151',
+                                        backgroundColor: 'rgba(226, 49, 81, 0.15)'
+                                    }}
+                                >
+                                    <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
+                                </Tag>
+                            )}
+                        </div>
+                    </div>
+                </div>
 
                 {/* Partners Table */}
                 <Row style={{ marginTop: 16 }}>
                     <Col span={24}>
-                            <Table
-                                columns={columns}
-                                dataSource={filteredData}
-                                rowKey="key"
-                                pagination={{
-                                    pageSize: 10,
-                                    showSizeChanger: true,
-                                    showQuickJumper: true,
+                        <Table
+                            columns={columns}
+                            dataSource={filteredData}
+                            rowKey="key"
+                            pagination={{
+                                pageSize: 10,
+                                showSizeChanger: true,
+                                showQuickJumper: true,
                                 showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} clients`,
-                                }}
-                                onRow={(record) => ({
-                                    onClick: () => navigate(`/clients/${record.key}`),
-                                    style: { cursor: 'pointer' }
-                                })}
-                            />
+                            }}
+                            onRow={(record) => ({
+                                onClick: () => navigate(`/clients/${record.key}`),
+                                style: { cursor: 'pointer' }
+                            })}
+                        />
                     </Col>
                 </Row>
                 <Modal

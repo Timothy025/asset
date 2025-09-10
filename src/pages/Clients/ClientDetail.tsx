@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-  Card, 
-  Row, 
-  Col, 
-  Typography, 
-  Button, 
+import {
+  Card,
+  Row,
+  Col,
+  Typography,
+  Button,
   Space,
   Breadcrumb,
   Divider,
@@ -22,7 +22,7 @@ import {
   Slider,
   Tooltip
 } from 'antd';
-import { 
+import {
   CheckCircleOutlined,
   ClockCircleOutlined,
   InfoCircleOutlined,
@@ -46,7 +46,7 @@ import AttachmentModal from '../../components/AttachmentModal';
 import CompanyOperatedModal from '../../components/CompanyOperatedModal/CompanyOperatedModal';
 import ClientOperatedModal from '../../components/ClientOperatedModal/ClientOperatedModal';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faInfoCircle, faTrash, faHistory } from '@fortawesome/free-solid-svg-icons';
+import { faInfoCircle, faHistory } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme';
 import './ClientDetail.css';
 
@@ -64,19 +64,19 @@ const WarrantyFilterDropdown: React.FC<{
 }> = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
   const [warrantyType, setWarrantyType] = useState<'all' | 'warranty' | 'amc'>('all');
   const [dateRange, setDateRange] = useState<[number, number]>([0, 100]);
-  
+
   const handleFilter = () => {
     setSelectedKeys([{ warrantyType, dateRange } as any]);
     confirm();
   };
-  
+
   const handleReset = () => {
     setWarrantyType('all');
     setDateRange([0, 100]);
     if (clearFilters) clearFilters();
     confirm();
   };
-  
+
   return (
     <div style={{ padding: 16, width: 300 }}>
       <div style={{ marginBottom: 16 }}>
@@ -92,7 +92,7 @@ const WarrantyFilterDropdown: React.FC<{
           ]}
         />
       </div>
-      
+
       <div style={{ marginBottom: 16 }}>
         <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>Date Range:</label>
         <Slider
@@ -110,7 +110,7 @@ const WarrantyFilterDropdown: React.FC<{
           }}
         />
       </div>
-      
+
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <Button
           type="primary"
@@ -227,12 +227,46 @@ const ClientDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState('company-operates');
   const [isActivityModalOpen, setIsActivityModalOpen] = useState(false);
   const [editForm] = Form.useForm();
-  
+  const [tableFilters, setTableFilters] = useState<{
+    serialNumber?: string | string[];
+    invoiceNumber?: string | string[];
+    cpId?: string | string[];
+    station?: string | string[];
+    charger?: string | string[];
+    type?: string | string[];
+    power?: string | string[];
+    connectors?: string | string[];
+    soldBy?: string | string[];
+    status?: string | string[];
+    nextMaintenance?: string | string[];
+    activityType?: string | string[];
+    description?: string | string[];
+    location?: string | string[];
+  }>({});
+
+  // Handle table filter changes
+  const handleTableFilterChange = (filters: any) => {
+    const newTableFilters: any = {};
+
+    Object.keys(filters).forEach(key => {
+      if (filters[key] && filters[key].length > 0) {
+        if (key === 'station') {
+          newTableFilters.station = filters[key];
+        } else if (key === 'charger') {
+          newTableFilters.charger = filters[key];
+        } else {
+          newTableFilters[key] = filters[key];
+        }
+      }
+    });
+
+    setTableFilters(newTableFilters);
+  };
 
   // Build tree data for make/model filter
   const makeModelTreeData = useMemo(() => {
     if (!client?.chargers) return [];
-    
+
     const makeMap = new Map();
 
     client.chargers.forEach(charger => {
@@ -777,14 +811,11 @@ const ClientDetail: React.FC = () => {
       key: 'station',
     },
     {
-      title: 'Make',
-      dataIndex: 'make',
-      key: 'make',
-    },
-    {
-      title: 'Model',
-      dataIndex: 'model',
-      key: 'model',
+      title: 'Make/Model',
+      key: 'makeModel',
+      render: (record: ChargerInfo) => (
+        <span>{record.make} {record.model}</span>
+      ),
     },
     {
       title: 'Type',
@@ -906,19 +937,19 @@ const ClientDetail: React.FC = () => {
   return (
     <div className="client-detail">
       <div className="client-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<HomeOutlined style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             },
-            { 
-              title: <Button 
-                type="text" 
+            {
+              title: <Button
+                type="text"
                 onClick={() => navigate('/clients')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
@@ -929,12 +960,12 @@ const ClientDetail: React.FC = () => {
           ]}
           style={{ color: '#666666' }}
         />
-        
+
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <Title level={2} style={{ margin: 0, fontSize: '24px', fontWeight: 600, color: '#262626', fontFamily: "'IBM Plex Mono', monospace" }}>{client.clientName}</Title>
-            <Button 
-              icon={<FontAwesomeIcon icon={faInfoCircle} style={{ color: '#666666', fontSize: '16px' }} />} 
+            <Button
+              icon={<FontAwesomeIcon icon={faInfoCircle} style={{ color: '#666666', fontSize: '16px' }} />}
               onClick={() => setIsDetailsModalOpen(true)}
               style={{
                 height: '32px',
@@ -948,7 +979,7 @@ const ClientDetail: React.FC = () => {
               }}
             />
           </div>
-          
+
           <Space>
             {activeTab === 'client-operates' && (
               <Button
@@ -987,33 +1018,6 @@ const ClientDetail: React.FC = () => {
               }}
               title="View Recent Activity"
             />
-            <Button 
-              icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f', fontSize: '16px' }} />} 
-              onClick={() => {
-                Modal.confirm({
-                  title: 'Delete Client',
-                  content: `Are you sure you want to delete ${client.clientName}?`,
-                  okText: 'Delete',
-                  okType: 'danger',
-                  cancelText: 'Cancel',
-                  icon: null,
-                  onOk: () => {
-                    message.success('Client deleted successfully');
-                    navigate('/clients');
-                  },
-                });
-              }}
-              style={{
-                height: '32px',
-                width: '32px',
-                padding: '0',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '1px solid #d9d9d9',
-                backgroundColor: '#fff'
-              }}
-            />
           </Space>
         </div>
       </div>
@@ -1021,15 +1025,178 @@ const ClientDetail: React.FC = () => {
       <div className="client-content">
         {/* Tabs Section */}
         <div style={{ marginTop: '0px' }}>
-          <Tabs 
-            defaultActiveKey="company-operates" 
+          {/* Filter Chips Section */}
+          {Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 12,
+              padding: '8px 0',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontSize: 14, color: '#666' }}>
+                  {Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) ? 'Filters Applied' : ''}
+                </div>
+
+                {/* Filter Tags */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  {tableFilters.serialNumber && (
+                    <>
+                      {Array.isArray(tableFilters.serialNumber) ? tableFilters.serialNumber.map((value: string, index: number) => (
+                        <Tag
+                          key={`serial-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.serialNumber)) {
+                              const newValues = tableFilters.serialNumber.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                serialNumber: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Serial:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`serial-filter-${tableFilters.serialNumber}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, serialNumber: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Serial:</span> {tableFilters.serialNumber}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.station && (
+                    <>
+                      {Array.isArray(tableFilters.station) ? tableFilters.station.map((value: string, index: number) => (
+                        <Tag
+                          key={`station-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.station)) {
+                              const newValues = tableFilters.station.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                station: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Station:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`station-filter-${tableFilters.station}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, station: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Station:</span> {tableFilters.station}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.charger && (
+                    <>
+                      {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                        <Tag
+                          key={`charger-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.charger)) {
+                              const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                charger: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`charger-filter-${tableFilters.charger}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.status && (
+                    <>
+                      {Array.isArray(tableFilters.status) ? tableFilters.status.map((value: string, index: number) => (
+                        <Tag
+                          key={`status-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.status)) {
+                              const newValues = tableFilters.status.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                status: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Status:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`status-filter-${tableFilters.status}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) && (
+                    <Tag
+                      key="clear-all-filters"
+                      closable
+                      onClose={() => setTableFilters({})}
+                      className="filter-tag"
+                      style={{
+                        color: '#E23151',
+                        borderColor: '#E23151',
+                        backgroundColor: 'rgba(226, 49, 81, 0.15)'
+                      }}
+                    >
+                      <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
+                    </Tag>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <Tabs
+            defaultActiveKey="company-operates"
             activeKey={activeTab}
             onChange={setActiveTab}
             className="client-tabs"
           >
             <TabPane tab="Company Operated" key="company-operates">
-              <Table 
+              <Table
                 className="nowrap-table"
+                onChange={(pagination, filters, sorter) => {
+                  handleTableFilterChange(filters);
+                }}
                 columns={[
                   {
                     title: 'Serial Number',
@@ -1063,8 +1230,8 @@ const ClientDetail: React.FC = () => {
                         <span>{text}</span>
                         {record.invoiceAttachment && (
                           <Tooltip title={`Attachment: ${record.invoiceAttachment}`}>
-                            <PaperClipOutlined 
-                              style={{ 
+                            <PaperClipOutlined
+                              style={{
                                 color: '#666666',
                                 cursor: 'pointer',
                                 fontSize: '14px'
@@ -1076,8 +1243,8 @@ const ClientDetail: React.FC = () => {
                                     <div>
                                       <p><strong>Invoice Number:</strong> {text}</p>
                                       <p><strong>Attachment:</strong> {record.invoiceAttachment}</p>
-                                      <Button 
-                                        type="primary" 
+                                      <Button
+                                        type="primary"
                                         onClick={() => {
                                           // In a real app, this would open/download the attachment
                                           message.success('Opening attachment...');
@@ -1147,10 +1314,7 @@ const ClientDetail: React.FC = () => {
                       });
                     },
                     render: (_, record) => (
-                      <div>
-                        <div style={{ fontWeight: 600, color: '#333' }}>{record.make}</div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>{record.model}</div>
-                      </div>
+                      <span>{record.make} {record.model}</span>
                     ),
                   },
                   {
@@ -1250,20 +1414,20 @@ const ClientDetail: React.FC = () => {
                       if (!value || typeof value !== 'object') return true;
                       const filterValue = value as any;
                       if (!filterValue.warrantyType || !filterValue.dateRange) return true;
-                      
+
                       // Check warranty type
                       const isClientOwnedAndOperated = record.ownership === "Client" && record.operations === "Client";
                       const recordWarrantyType = isClientOwnedAndOperated ? 'amc' : 'warranty';
-                      
+
                       if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== recordWarrantyType) {
                         return false;
                       }
-                      
+
                       // Check date range (simplified for demo)
                       const recordDate = new Date(record.warrantyExpiration);
                       const year = recordDate.getFullYear();
                       const yearPercent = ((year - 2026) / 4) * 100; // 2026-2030 range
-                      
+
                       return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
                     },
                     render: (warrantyExpiration: string, record: any) => (
@@ -1315,16 +1479,19 @@ const ClientDetail: React.FC = () => {
                     ),
                   },
                 ]}
-                dataSource={client.chargers.filter(charger => charger.operations === 'Company')} 
+                dataSource={client.chargers.filter(charger => charger.operations === 'Company')}
                 pagination={{ pageSize: 10 }}
                 rowKey="key"
                 scroll={{ x: 'max-content' }}
               />
             </TabPane>
-            
+
             <TabPane tab="Client Operated" key="client-operates">
-              <Table 
+              <Table
                 className="nowrap-table"
+                onChange={(pagination, filters, sorter) => {
+                  handleTableFilterChange(filters);
+                }}
                 columns={[
                   {
                     title: 'Serial Number',
@@ -1356,8 +1523,8 @@ const ClientDetail: React.FC = () => {
                         <span>{text}</span>
                         {record.invoiceAttachment && (
                           <Tooltip title={`Attachment: ${record.invoiceAttachment}`}>
-                            <PaperClipOutlined 
-                              style={{ 
+                            <PaperClipOutlined
+                              style={{
                                 color: '#666666',
                                 cursor: 'pointer',
                                 fontSize: '14px'
@@ -1369,8 +1536,8 @@ const ClientDetail: React.FC = () => {
                                     <div>
                                       <p><strong>Invoice Number:</strong> {text}</p>
                                       <p><strong>Attachment:</strong> {record.invoiceAttachment}</p>
-                                      <Button 
-                                        type="primary" 
+                                      <Button
+                                        type="primary"
                                         onClick={() => {
                                           // In a real app, this would open/download the attachment
                                           message.success('Opening attachment...');
@@ -1414,10 +1581,7 @@ const ClientDetail: React.FC = () => {
                       });
                     },
                     render: (_, record) => (
-                      <div>
-                        <div style={{ fontWeight: 600, color: '#333' }}>{record.make}</div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>{record.model}</div>
-                      </div>
+                      <span>{record.make} {record.model}</span>
                     ),
                   },
                   {
@@ -1517,20 +1681,20 @@ const ClientDetail: React.FC = () => {
                       if (!value || typeof value !== 'object') return true;
                       const filterValue = value as any;
                       if (!filterValue.warrantyType || !filterValue.dateRange) return true;
-                      
+
                       // Check warranty type
                       const isClientOwnedAndOperated = record.ownership === "Client" && record.operations === "Client";
                       const recordWarrantyType = isClientOwnedAndOperated ? 'amc' : 'warranty';
-                      
+
                       if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== recordWarrantyType) {
                         return false;
                       }
-                      
+
                       // Check date range (simplified for demo)
                       const recordDate = new Date(record.warrantyExpiration);
                       const year = recordDate.getFullYear();
                       const yearPercent = ((year - 2026) / 4) * 100; // 2026-2030 range
-                      
+
                       return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
                     },
                     render: (warrantyExpiration: string, record: any) => (
@@ -1582,17 +1746,17 @@ const ClientDetail: React.FC = () => {
                     ),
                   },
                 ]}
-                dataSource={client.chargers.filter(charger => charger.operations === 'Client')} 
+                dataSource={client.chargers.filter(charger => charger.operations === 'Client')}
                 pagination={{ pageSize: 10 }}
                 rowKey="key"
                 scroll={{ x: 'max-content' }}
               />
             </TabPane>
-            
 
-            
 
-            
+
+
+
           </Tabs>
         </div>
       </div>
@@ -1648,40 +1812,40 @@ const ClientDetail: React.FC = () => {
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <FontAwesomeIcon icon={faInfoCircle} style={{ color: '#E23151', fontSize: '16px' }} />
-                  <span style={{ 
-                    background: '#E23151', 
-                    color: '#fff', 
-                    borderRadius: 4, 
-                    padding: '2px 8px', 
-                    fontWeight: 500, 
-                    fontSize: 11 
+                  <span style={{
+                    background: '#E23151',
+                    color: '#fff',
+                    borderRadius: 4,
+                    padding: '2px 8px',
+                    fontWeight: 500,
+                    fontSize: 11
                   }}>
                     {client.clientName}
                   </span>
                 </div>
               </div>
-                             <Button
-                 type="text"
-                 
-                 icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
-                 style={{ 
-                   height: 'auto',
-                   padding: '4px',
-                   minWidth: 'auto',
-                   border: 'none'
-                 }}
-                 onClick={() => setIsDetailsModalOpen(false)}
-               />
+              <Button
+                type="text"
+
+                icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
+                style={{
+                  height: 'auto',
+                  padding: '4px',
+                  minWidth: 'auto',
+                  border: 'none'
+                }}
+                onClick={() => setIsDetailsModalOpen(false)}
+              />
             </div>
           </div>
 
           {/* Split Content */}
-          <div style={{ 
+          <div style={{
             display: 'flex',
             height: 'auto'
           }}>
             {/* Left Side - Client Details */}
-            <div style={{ 
+            <div style={{
               flex: '1',
               padding: '8px 0',
               borderRight: '1px solid #f0f0f0'
@@ -1709,9 +1873,9 @@ const ClientDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Client Name</span>
                       {isEditing ? (
-                        <Input 
+                        <Input
                           defaultValue={client.clientName}
-                          
+
                           style={{ fontSize: '13px' }}
                         />
                       ) : (
@@ -1721,9 +1885,9 @@ const ClientDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Contact Person</span>
                       {isEditing ? (
-                        <Input 
+                        <Input
                           defaultValue={client.contactPerson}
-                          
+
                           style={{ fontSize: '13px' }}
                         />
                       ) : (
@@ -1733,9 +1897,9 @@ const ClientDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Email</span>
                       {isEditing ? (
-                        <Input 
+                        <Input
                           defaultValue={client.mailId}
-                          
+
                           style={{ fontSize: '13px' }}
                         />
                       ) : (
@@ -1745,9 +1909,9 @@ const ClientDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Phone</span>
                       {isEditing ? (
-                        <Input 
+                        <Input
                           defaultValue={client.phoneNumber}
-                          
+
                           style={{ fontSize: '13px' }}
                         />
                       ) : (
@@ -1757,9 +1921,9 @@ const ClientDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Business Type</span>
                       {isEditing ? (
-                        <Input 
+                        <Input
                           defaultValue={client.businessType}
-                          
+
                           style={{ fontSize: '13px' }}
                         />
                       ) : (
@@ -1769,9 +1933,9 @@ const ClientDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Industry</span>
                       {isEditing ? (
-                        <Input 
+                        <Input
                           defaultValue={client.industry}
-                          
+
                           style={{ fontSize: '13px' }}
                         />
                       ) : (
@@ -1780,7 +1944,7 @@ const ClientDetail: React.FC = () => {
                     </div>
 
 
-                    
+
                   </div>
                 </div>
               </div>
@@ -1829,14 +1993,14 @@ const ClientDetail: React.FC = () => {
             </div>
 
             {/* Right Side - Attachments */}
-            <div style={{ 
+            <div style={{
               flex: '1',
               padding: '8px 0',
               paddingLeft: '12px'
             }}>
               {/* Attachments Section */}
               <div style={{ marginBottom: '12px' }}>
-                                <div style={{ 
+                <div style={{
                   padding: '6px 12px',
                   background: '#f8f9fa',
                   borderRadius: '6px',
@@ -1848,7 +2012,7 @@ const ClientDetail: React.FC = () => {
                   </span>
                 </div>
 
-                <div style={{ 
+                <div style={{
                   padding: '0 12px',
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
@@ -1948,8 +2112,8 @@ const ClientDetail: React.FC = () => {
                       }}
                     >
                       {/* Thumbnail/Preview */}
-                      <div style={{ 
-                        height: '80px', 
+                      <div style={{
+                        height: '80px',
                         backgroundColor: '#fafafa',
                         display: 'flex',
                         alignItems: 'center',
@@ -1962,7 +2126,7 @@ const ClientDetail: React.FC = () => {
                         }}>
                           {attachment.type === 'image' ? <PictureOutlined /> : attachment.type === 'video' ? <VideoCameraOutlined /> : <FileOutlined />}
                         </div>
-                        
+
                         {/* Type badge */}
                         <div style={{
                           position: 'absolute',
@@ -1972,8 +2136,8 @@ const ClientDetail: React.FC = () => {
                           borderRadius: '3px',
                           padding: '1px 4px'
                         }}>
-                          <Text style={{ 
-                            fontSize: '8px', 
+                          <Text style={{
+                            fontSize: '8px',
                             color: attachment.type === 'image' ? '#52c41a' : attachment.type === 'video' ? '#1890ff' : '#faad14',
                             fontWeight: '500'
                           }}>
@@ -1984,8 +2148,8 @@ const ClientDetail: React.FC = () => {
 
                       {/* Content */}
                       <div style={{ padding: '8px' }}>
-                        <Text strong style={{ 
-                          fontSize: '11px', 
+                        <Text strong style={{
+                          fontSize: '11px',
                           color: '#262626',
                           display: 'block',
                           marginBottom: '3px',
@@ -1996,16 +2160,16 @@ const ClientDetail: React.FC = () => {
                         }}>
                           {attachment.name}
                         </Text>
-                        
+
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '3px' }}>
-                          <Text style={{ 
-                            fontSize: '9px', 
+                          <Text style={{
+                            fontSize: '9px',
                             color: '#8c8c8c'
                           }}>
                             {attachment.size}
                           </Text>
-                          <Text style={{ 
-                            fontSize: '9px', 
+                          <Text style={{
+                            fontSize: '9px',
                             color: '#bfbfbf'
                           }}>
                             {new Date(attachment.uploadedAt).toLocaleDateString('en-US', {
@@ -2015,8 +2179,8 @@ const ClientDetail: React.FC = () => {
                           </Text>
                         </div>
 
-                        <Text style={{ 
-                          fontSize: '9px', 
+                        <Text style={{
+                          fontSize: '9px',
                           color: '#8c8c8c',
                           display: 'block',
                           marginBottom: '4px',
@@ -2030,7 +2194,7 @@ const ClientDetail: React.FC = () => {
                         {/* Action buttons */}
                         <div style={{ display: 'flex', gap: '4px' }}>
                           <Button
-                            
+
                             icon={<EyeOutlined />}
                             onClick={() => console.log('Preview:', attachment.name)}
                             style={{
@@ -2047,7 +2211,7 @@ const ClientDetail: React.FC = () => {
                             }}
                           />
                           <Button
-                            
+
                             icon={<DownloadOutlined />}
                             onClick={() => console.log('Download:', attachment.name)}
                             style={{
@@ -2072,75 +2236,75 @@ const ClientDetail: React.FC = () => {
 
 
             </div>
-                     </div>
-         </div>
-         
-         {/* Modal Footer */}
-         <div style={{
-           borderTop: '1px solid #f0f0f0',
-           padding: '12px 16px',
-           background: '#fafafa',
-           borderRadius: '0 0 8px 8px',
-           margin: '0 -4px -4px -4px'
-         }}>
-           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-             {isEditing ? (
-               <>
-                 <Button
-                   onClick={() => setIsEditing(false)}
-                   style={{
-                     border: '1px solid #d9d9d9',
-                     backgroundColor: '#fff',
-                     color: '#666'
-                   }}
-                 >
-                   Cancel
-                 </Button>
-                 <Button
-                   type="primary"
-                   onClick={() => {
-                     // Handle save logic here
-                     message.success('Client updated successfully');
-                     setIsEditing(false);
-                   }}
-                   style={{
-                     backgroundColor: '#E23151',
-                     borderColor: '#E23151',
-                     color: '#fff'
-                   }}
-                 >
-                   Save
-                 </Button>
-               </>
-             ) : (
-               <>
-                 <Button
-                   onClick={() => setIsDetailsModalOpen(false)}
-                   style={{
-                     border: '1px solid #d9d9d9',
-                     backgroundColor: '#fff',
-                     color: '#666'
-                   }}
-                 >
-                   Close
-                 </Button>
-                 <Button
-                   type="primary"
-                   icon={<EditOutlined />}
-                   onClick={() => setIsEditing(true)}
-                   style={{
-                     backgroundColor: '#E23151',
-                     borderColor: '#E23151',
-                     color: '#fff'
-                   }}
-                 >
-                   Edit
-                 </Button>
-               </>
-             )}
-           </div>
-         </div>
-       </Modal>
+          </div>
+        </div>
+
+        {/* Modal Footer */}
+        <div style={{
+          borderTop: '1px solid #f0f0f0',
+          padding: '12px 16px',
+          background: '#fafafa',
+          borderRadius: '0 0 8px 8px',
+          margin: '0 -4px -4px -4px'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            {isEditing ? (
+              <>
+                <Button
+                  onClick={() => setIsEditing(false)}
+                  style={{
+                    border: '1px solid #d9d9d9',
+                    backgroundColor: '#fff',
+                    color: '#666'
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    // Handle save logic here
+                    message.success('Client updated successfully');
+                    setIsEditing(false);
+                  }}
+                  style={{
+                    backgroundColor: '#E23151',
+                    borderColor: '#E23151',
+                    color: '#fff'
+                  }}
+                >
+                  Save
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  onClick={() => setIsDetailsModalOpen(false)}
+                  style={{
+                    border: '1px solid #d9d9d9',
+                    backgroundColor: '#fff',
+                    color: '#666'
+                  }}
+                >
+                  Close
+                </Button>
+                <Button
+                  type="primary"
+                  icon={<EditOutlined />}
+                  onClick={() => setIsEditing(true)}
+                  style={{
+                    backgroundColor: '#E23151',
+                    borderColor: '#E23151',
+                    color: '#fff'
+                  }}
+                >
+                  Edit
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      </Modal>
 
       {/* Attachments Modal */}
       <AttachmentModal
@@ -2230,7 +2394,7 @@ const ClientDetail: React.FC = () => {
         onAdd={(chargerData: any) => {
           message.success('Company operated charger added successfully');
           setIsCompanyOperatedModalOpen(false);
-          
+
           // Create new company operated charger entry
           const newCharger: ChargerInfo = {
             key: Date.now().toString(),
@@ -2254,7 +2418,7 @@ const ClientDetail: React.FC = () => {
             lastMaintenance: new Date().toISOString().split('T')[0],
             nextMaintenance: '2026-06-30'
           };
-          
+
           // Add to client's chargers list
           if (client) {
             setClient({
@@ -2272,7 +2436,7 @@ const ClientDetail: React.FC = () => {
         onAdd={(chargerData: any) => {
           message.success('Client operated charger added successfully');
           setIsClientOperatedModalOpen(false);
-          
+
           // Create new client operated charger entry
           const newCharger: ChargerInfo = {
             key: Date.now().toString(),
@@ -2296,7 +2460,7 @@ const ClientDetail: React.FC = () => {
             lastMaintenance: new Date().toISOString().split('T')[0],
             nextMaintenance: '2026-06-30'
           };
-          
+
           // Add to client's chargers list
           if (client) {
             setClient({
@@ -2315,7 +2479,7 @@ const ClientDetail: React.FC = () => {
         footer={null}
         width={1200}
       >
-        <Table 
+        <Table
           className="nowrap-table"
           columns={[
             {

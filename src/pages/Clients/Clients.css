@@ -263,6 +263,40 @@
     color: #ff4d4f;
 }
 
+/* Filter Tags - Primary color with 25% opacity background and 100% opacity text */
+.customers-page .ant-tag.filter-tag,
+.customers-page .ant-tag.filter-tag[style] {
+  background: rgba(0, 0, 0, 0.10) !important;
+  color: #000000 !important;
+  border: none !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  padding: 1px 12px !important;
+  border-radius: 50px !important;
+  font-weight: 400 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.customers-page .ant-tag.filter-tag .ant-tag-close-icon,
+.customers-page .ant-tag.filter-tag .ant-tag-close-icon[style] {
+  color: #000000 !important;
+}
+
+.customers-page .ant-tag.filter-tag .ant-tag-close-icon:hover {
+  color: #E23151 !important;
+}
+
+/* Reset table tags to original styling */
+.customers-page .ant-table .ant-tag {
+  background: #f5f5f5 !important;
+  color: #666666 !important;
+  border: 1px solid #e0e0e0 !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .customers-page {

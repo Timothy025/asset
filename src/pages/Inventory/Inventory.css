@@ -56,7 +56,7 @@
 }
 
 .inventory-page .ant-tabs .ant-tabs-nav {
-    margin-bottom: 16px;
+    margin-bottom: 0;
 }
 
 .inventory-page .ant-tabs .ant-tabs-tab {
@@ -74,8 +74,10 @@
 
 /* Table Styles - Scoped to inventory page */
 .inventory-page .ant-table {
-    background: transparent;
+    background: white;
     border-radius: 8px;
+    border-spacing: 0 !important;
+    border-collapse: collapse !important;
 }
 
 .inventory-page .ant-table-thead > tr > th {
@@ -96,6 +98,7 @@
     line-height: 24px !important;
     font-weight: 400 !important;
     border-bottom: 1px solid #f0f0f0 !important;
+    background: white !important;
 }
 
 .inventory-page .ant-table-tbody > tr {
@@ -112,9 +115,182 @@
 }
 
 /* Ensure no extra spacing in table container */
-.inventory-page .ant-table {
+.inventory-page .ant-table-container {
     border-spacing: 0 !important;
-    border-collapse: collapse !important;
+    background: white !important;
+}
+
+/* Remove any default margins/padding that might create gaps */
+.inventory-page .ant-table-thead {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.inventory-page .ant-table-tbody {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Ensure proper alignment in compact rows */
+.inventory-page .ant-table-cell {
+    vertical-align: middle !important;
+}
+
+/* Adjust button sizes in table cells */
+.inventory-page .ant-table .ant-btn {
+    height: 24px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+}
+
+/* Ensure tags and other elements in table cells are properly sized */
+.inventory-page .ant-table .ant-tag {
+    font-size: 13px !important;
+    padding: 2px 8px !important;
+    line-height: 18px !important;
+    height: 22px !important;
+}
+
+/* Table Filter Popup Button Styles */
+.inventory-page .ant-table-filter-dropdown .ant-btn-primary {
+    color: #fff !important;
+    background-color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-btn-primary:hover {
+    color: #fff !important;
+    background-color: #F04161 !important;
+    border-color: #F04161 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-btn-primary:active {
+    color: #fff !important;
+    background-color: #D12141 !important;
+    border-color: #D12141 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary) {
+    color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary):hover {
+    color: #F04161 !important;
+    border-color: #F04161 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary):active {
+    color: #D12141 !important;
+    border-color: #D12141 !important;
+}
+
+/* Table Column Filter Dropdown - More specific targeting */
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary {
+    color: #fff !important;
+    background-color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover {
+    color: #fff !important;
+    background-color: #F04161 !important;
+    border-color: #F04161 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active {
+    color: #fff !important;
+    background-color: #D12141 !important;
+    border-color: #D12141 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) {
+    color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover {
+    color: #F04161 !important;
+    border-color: #F04161 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active {
+    color: #D12141 !important;
+    border-color: #D12141 !important;
+}
+
+/* Force white text for OK button in filter dropdown */
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary span,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary .ant-btn-text {
+    color: #fff !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover span,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover .ant-btn-text {
+    color: #fff !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active span,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active .ant-btn-text {
+    color: #fff !important;
+}
+
+/* Reset button in filter dropdown - link style with primary color when enabled */
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) {
+    color: #E23151 !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    height: auto !important;
+    box-shadow: none !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) span,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) .ant-btn-text {
+    color: #E23151 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover {
+    color: #F04161 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover span,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover .ant-btn-text {
+    color: #F04161 !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active {
+    color: #D12141 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active span,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active .ant-btn-text {
+    color: #D12141 !important;
+}
+
+/* Disabled Reset button - should be grayed out when no filters are selected */
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] {
+    color: #d9d9d9 !important;
+    border: none !important;
+    background: transparent !important;
+    cursor: not-allowed !important;
+}
+
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled span,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled .ant-btn-text,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] span,
+.inventory-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] .ant-btn-text {
+    color: #d9d9d9 !important;
 }
 
 
@@ -196,6 +372,39 @@
     padding: 4px 8px;
     height: 28px;
     min-width: 28px;
+}
+
+/* Filter Tags - Primary color with 25% opacity background and 100% opacity text */
+.inventory-page .ant-tag.filter-tag,
+.inventory-page .ant-tag.filter-tag[style] {
+  background: rgba(0, 0, 0, 0.10) !important;
+  color: #000000 !important;
+  border: none !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  padding: 1px 12px !important;
+  border-radius: 50px !important;
+  font-weight: 400 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.inventory-page .ant-tag.filter-tag .ant-tag-close-icon,
+.inventory-page .ant-tag.filter-tag .ant-tag-close-icon[style] {
+  color: #000000 !important;
+}
+
+.inventory-page .ant-tag.filter-tag .ant-tag-close-icon:hover {
+  color: #E23151 !important;
+}
+
+/* Reset table tags to original styling - but preserve Ant Design colors */
+.inventory-page .ant-table .ant-tag {
+  margin: 0 !important;
+  font-size: 12px !important;
+  padding: 2px 8px !important;
+  border-radius: 4px !important;
 }
 
 /* Responsive adjustments */
