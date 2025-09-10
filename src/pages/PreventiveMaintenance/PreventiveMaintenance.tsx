@@ -45,6 +45,7 @@ interface MaintenanceTask {
   location: string;
   make: string;
   model: string;
+  assignee?: string;
 }
 
 const PreventiveMaintenance: React.FC = () => {
@@ -111,6 +112,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Exicom',
+      assignee: 'Tom Anderson',
       model: 'ModelY'
     },
     {
@@ -165,6 +167,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Vienna',
       make: 'Kempower',
+      assignee: 'David Chen',
       model: 'ModelB'
     },
     {
@@ -183,6 +186,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Graz',
       make: 'ABB',
+      assignee: 'John Smith',
       model: 'Tera 7'
     },
     {
@@ -201,6 +205,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Delta',
+      assignee: 'Jennifer Lee',
       model: 'ModelA'
     },
     {
@@ -237,6 +242,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Vienna',
       make: 'Ador',
+      assignee: 'Robert Kim',
       model: 'ModelY'
     },
     {
@@ -273,6 +279,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Kempower',
+      assignee: 'Emma Davis',
       model: 'ModelX'
     },
     {
@@ -309,6 +316,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Vienna',
       make: 'Delta',
+      assignee: 'Sarah Johnson',
       model: 'ModelB'
     },
     {
@@ -363,6 +371,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Linz',
       make: 'Siemens',
+      assignee: 'Alex Rodriguez',
       model: 'ModelY'
     },
     {
@@ -399,6 +408,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Graz',
       make: 'ABB',
+      assignee: 'Mike Wilson',
       model: 'ModelB'
     },
     {
@@ -453,6 +463,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Vienna',
       make: 'Ador',
+      assignee: 'Maria Garcia',
       model: 'ModelY'
     },
     {
@@ -489,6 +500,7 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Kempower',
+      assignee: 'Lisa Brown',
       model: 'ModelA'
     },
     {
@@ -576,6 +588,15 @@ const PreventiveMaintenance: React.FC = () => {
       key: 'serialNumber',
       width: 180,
       ellipsis: true,
+      render: (serialNumber: string) => (
+        <span style={{ 
+          color: '#E23151', 
+          cursor: 'pointer',
+          textDecoration: 'none'
+        }}>
+          {serialNumber}
+        </span>
+      ),
     },
     {
       title: 'Work title',
@@ -600,8 +621,20 @@ const PreventiveMaintenance: React.FC = () => {
         record.stationName === value,
       render: (record: MaintenanceTask) => (
         <div>
-          <div style={{ fontWeight: 500 }}>{record.stationName} | {record.location}</div>
-          <div style={{ fontSize: '12px', color: '#E23151', fontWeight: 500 }}>{record.cpId}</div>
+          <div style={{ 
+            fontWeight: 500
+          }}>
+            {record.stationName} | {record.location}
+          </div>
+          <div style={{ 
+            fontSize: '12px', 
+            color: '#E23151', 
+            fontWeight: 500,
+            cursor: 'pointer',
+            textDecoration: 'none'
+          }}>
+            {record.cpId}
+          </div>
         </div>
       ),
     },
@@ -1008,6 +1041,15 @@ const PreventiveMaintenance: React.FC = () => {
                   width: 120,
                   sorter: (a, b) => a.cpId.localeCompare(b.cpId),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  render: (cpId: string) => (
+                    <span style={{ 
+                      color: '#E23151', 
+                      cursor: 'pointer',
+                      textDecoration: 'none'
+                    }}>
+                      {cpId}
+                    </span>
+                  ),
                 },
                 {
                   title: 'Station',
@@ -1016,6 +1058,15 @@ const PreventiveMaintenance: React.FC = () => {
                   width: 200,
                   sorter: (a, b) => a.stationName.localeCompare(b.stationName),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  render: (stationName: string) => (
+                    <span style={{ 
+                      color: '#E23151', 
+                      cursor: 'pointer',
+                      textDecoration: 'none'
+                    }}>
+                      {stationName}
+                    </span>
+                  ),
                 },
                 {
                   title: 'Charger',
@@ -1042,8 +1093,16 @@ const PreventiveMaintenance: React.FC = () => {
                   },
                   render: (_, record) => (
                     <div>
-                      <div style={{ fontWeight: 600, color: '#333' }}>{record.make}</div>
-                      <div style={{ fontSize: '12px', color: '#666' }}>{record.model}</div>
+                      <div style={{ 
+                        fontWeight: 600
+                      }}>
+                        {record.make}
+                      </div>
+                      <div style={{ 
+                        fontSize: '12px'
+                      }}>
+                        {record.model}
+                      </div>
                     </div>
                   ),
                 },
@@ -1054,6 +1113,15 @@ const PreventiveMaintenance: React.FC = () => {
                   width: 150,
                   sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  render: (serialNumber: string) => (
+                    <span style={{ 
+                      color: '#E23151', 
+                      cursor: 'pointer',
+                      textDecoration: 'none'
+                    }}>
+                      {serialNumber}
+                    </span>
+                  ),
                 },
                 {
                   title: 'Commissioned on',
@@ -1118,9 +1186,7 @@ const PreventiveMaintenance: React.FC = () => {
                                 }}>
                                   <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
                                     <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                                    <div><strong>Location:</strong> {record.location}</div>
-                                    <div><strong>Station:</strong> {record.stationName}</div>
-                                    <div><strong>CPID:</strong> {record.cpId}</div>
+                                    <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
                                   </div>
                                 </div>
                               </div>
@@ -1246,9 +1312,7 @@ const PreventiveMaintenance: React.FC = () => {
                                 }}>
                                   <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
                                     <div><strong>Work Title:</strong> {record.workTitle || 'Preventive Maintenance'}</div>
-                                    <div><strong>Location:</strong> {record.location}</div>
-                                    <div><strong>Station:</strong> {record.stationName}</div>
-                                    <div><strong>CPID:</strong> {record.cpId}</div>
+                                    <div><strong>Assignee:</strong> {record.assignee || 'Unassigned'}</div>
                                   </div>
                                 </div>
                               </div>

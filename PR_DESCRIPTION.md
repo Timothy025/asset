@@ -1,77 +1,74 @@
-# 🎯 **Alerts Module Layout Improvements**
+# Pull Request: Update Preventive Maintenance module styling and functionality
 
-## 📋 **Summary**
-This PR addresses layout improvements and functionality enhancements for the alerts module, focusing on better user experience and cleaner design.
+## Summary
 
-## 🔧 **Changes Made**
+This PR updates the Preventive Maintenance module to match the B2B product design standards and improves the overall user experience.
 
-### **1. Filters Repositioning**
-- **✅ Moved filters back to original position** inside the alerts table card
-- **✅ Improved organization** - filters are now logically grouped with the table they control
-- **✅ Better visual hierarchy** with proper padding and border styling
+## Changes Made
 
-### **2. Download Button Optimization**
-- **✅ Moved Download Alert report button to top of page** for better accessibility
-- **✅ Improved UX** - primary action is now prominently placed
-- **✅ Cleaner filters section** without download button clutter
+### 🎨 **Styling & UI Improvements**
+- Made Preventive Maintenance module style compact like Alerts module
+- Reduced gaps between tabs and table content for better spacing
+- Updated month tab styling to B2B-consistent design (replaced complex Segmented component with simple button group)
+- Left-aligned month tabs to match table padding
+- Reduced left margin for better alignment
 
-### **3. Alert ID Sorting Enhancement**
-- **✅ Added sort functionality for Alert ID column** - users can now sort by alert ID in ascending or descending order
-- **✅ Improved data organization** - easier to find specific alerts by ID
-- **✅ Consistent with existing Received On column sorting**
+### 🔍 **Search & Filter Enhancements**
+- Added search result indicator with filter tags and clear all filters functionality
+- Moved Maintenance Due filter from global header to column-level filters
+- Changed calendar icon to filter icon in Maintenance Due column headers
+- Ensured filter icons match other column filter icons
 
-### **4. Custom Date Range Filter**
-- **✅ Added custom date range picker** - when "Custom Range" is selected, shows a date range picker
-- **✅ Dynamic filter switching** - seamlessly switches between dropdown and range picker
-- **✅ User-friendly navigation** - includes "Back" button to return to dropdown options
-- **✅ Proper date formatting** - uses YYYY-MM-DD format for consistency
+### 📊 **Table Structure Updates**
+- Removed Priority column from Schedule tab
+- Reordered Summary tab columns: CPID → Station → Charger
+- Replaced action column '/' text with StopOutlined icon for skip functionality
 
-### **5. Hyperlink Color Standardization**
-- **✅ Updated all hyperlink text to primary color (#E23151)** - consistent branding across the interface
-- **✅ Typography.Link components** - CPID links in charger details column
-- **✅ Button link components** - Snooze, Configuration, Make Active, and Edit Configuration buttons
-- **✅ Improved visual hierarchy** - clear distinction for interactive elements
+### 🎯 **Color & Theme Consistency**
+- Updated month tab numbers color from blue to primary color (#E23151)
+- Fixed primary button text color to white across the module
+- Maintained consistent styling with B2B product standards
 
-### **6. Layout Structure Improvements**
-```
-Page Header (Alerts title)
-↓
-Download Alert Report Button (Top Right)
-↓
-Priority Cards (High, Medium, Low)
-↓
-Alerts Table Card
-├── Filters Section (Search, Hierarchy, Priority, Type, Date, View OCPP Alerts)
-├── Tabs (Active, Snoozed, Promoted)
-└── Table Content
-```
+### 🧹 **Code Quality**
+- Cleaned up unused imports and variables
+- Removed dead code and unused references
+- Fixed build errors and reduced ESLint warnings
+- Improved code maintainability
 
-## 🎨 **Benefits**
-- **Better Accessibility**: Download button prominently placed at top
-- **Improved Organization**: Filters logically grouped with table content
-- **Enhanced Data Sorting**: Alert ID column now supports sorting for better data organization
-- **Advanced Date Filtering**: Custom date range picker for precise date selection
-- **Consistent Branding**: All hyperlinks use primary color for unified appearance
-- **Cleaner Design**: Reduced clutter and better visual hierarchy
-- **Enhanced UX**: Follows common UI patterns for primary actions
+## Technical Details
 
-## 🚀 **Technical Details**
-- All existing functionality preserved
-- Maintains responsive design principles
-- Follows established coding patterns
-- No breaking changes introduced
+### Files Modified
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.tsx`
+- `src/pages/PreventiveMaintenance/PreventiveMaintenance.css`
 
-## 📝 **Testing**
-- ✅ All filter functionality working correctly
-- ✅ Download modal functionality preserved
+### Key Features
+- **Compact Design**: Matches Alerts module styling for consistency
+- **Professional UI**: B2B-consistent month tabs and button styling
+- **Enhanced Filtering**: Column-level date filters with proper icons
+- **Better UX**: Improved spacing, alignment, and visual hierarchy
+- **Clean Code**: Removed unused imports and variables
+
+## Testing
+- ✅ Build successful with no errors
+- ✅ All functionality working as expected
 - ✅ Responsive design maintained
-- ✅ No console errors or warnings
+- ✅ B2B design consistency achieved
 
-## 🔗 **Related Issues**
-- Addresses layout improvements for better user experience
-- Maintains consistency with design system
+## Screenshots
+The module now has a clean, professional appearance that matches the overall B2B product design standards.
 
-## 📊 **Files Changed**
-- `src/pages/Alerts/AlertsPage.tsx` - Layout improvements, button repositioning, Alert ID sorting functionality, custom date range picker, and hyperlink color standardization
+## Breaking Changes
+None - all changes are backward compatible and improve existing functionality.
 
-## 🚀 **Ready for review and merge** 
+## Related Issues
+Addresses styling consistency requirements and improves user experience in the Preventive Maintenance module.
+
+---
+
+## How to Create the PR
+
+1. Go to: https://github.com/pratheepc/r-one-prototype/compare/main...pre_maintenance_v1
+2. Use the title: "feat: Update Preventive Maintenance module styling and functionality"
+3. Copy the description above into the PR body
+4. Set the base branch to `main` and head branch to `pre_maintenance_v1`
+5. Create the pull request
