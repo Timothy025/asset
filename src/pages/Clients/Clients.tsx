@@ -33,6 +33,8 @@ interface ClientData {
     contactPerson: string;
     mailId: string;
     phoneNumber: string;
+    gst: string;
+    address: string;
     status: 'active' | 'inactive';
     companyOperatedChargers: number;
     clientOperatedChargers: number;
@@ -66,6 +68,8 @@ const Clients: React.FC = () => {
             contactPerson: 'John Smith',
             mailId: 'john.smith@techcorp.com',
             phoneNumber: '+1-555-0123',
+            gst: '29ABCDE1234F1Z5',
+            address: '123 Main Street, Downtown District, Springfield, IL 62701',
             status: 'active',
         },
         {
@@ -87,6 +91,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Sarah Johnson',
             mailId: 'sarah.j@powergrid.com',
             phoneNumber: '+1-555-0456',
+            gst: '07FGHIJ5678K2L9',
+            address: '45 Market Avenue, Central Mall Complex, Springfield, IL 62702',
             status: 'active',
         },
         {
@@ -107,6 +113,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Mike Chen',
             mailId: 'mike.chen@email.com',
             phoneNumber: '+1-555-0789',
+            gst: '12MNOPQ3456R7S8',
+            address: '1 Terminal Road, International Airport, Springfield, IL 62703',
             status: 'active',
         },
         {
@@ -128,6 +136,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Lisa Rodriguez',
             mailId: 'lisa.r@email.com',
             phoneNumber: '+1-555-0321',
+            gst: '34TUVWX7890Y1Z2',
+            address: '500 Campus Drive, University District, Springfield, IL 62704',
             status: 'inactive',
         },
         {
@@ -149,6 +159,8 @@ const Clients: React.FC = () => {
             contactPerson: 'David Wilson',
             mailId: 'david.wilson@greenenergy.com',
             phoneNumber: '+1-555-0987',
+            gst: '56ABCDE1234F5G6',
+            address: '890 Corporate Boulevard, Business District, Springfield, IL 62705',
             status: 'active',
         },
         {
@@ -171,6 +183,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Jennifer Lee',
             mailId: 'j.lee@metrotransit.gov',
             phoneNumber: '+1-555-0234',
+            gst: '78HIJKL5678M9N0',
+            address: '200 Transit Way, Central Hub, Springfield, IL 62706',
             status: 'active',
         },
         {
@@ -191,6 +205,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Robert Martinez',
             mailId: 'robert.martinez@email.com',
             phoneNumber: '+1-555-0567',
+            gst: '90OPQRS9012T3U4',
+            address: '15 Oak Street, Suburban Hills, Springfield, IL 62707',
             status: 'active',
         },
         {
@@ -212,6 +228,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Amanda Thompson',
             mailId: 'amanda.t@fleetcharge.com',
             phoneNumber: '+1-555-0890',
+            gst: '12VWXYZ3456A7B8',
+            address: '500 Warehouse Road, Industrial Zone, Springfield, IL 62708',
             status: 'active',
         },
         {
@@ -233,6 +251,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Emily Davis',
             mailId: 'emily.davis@email.com',
             phoneNumber: '+1-555-0345',
+            gst: '34CDEFG7890H1I2',
+            address: '75 Community Drive, Eastside, Springfield, IL 62709',
             status: 'inactive',
         },
         {
@@ -254,6 +274,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Michael Brown',
             mailId: 'michael.brown@retailmax.com',
             phoneNumber: '+1-555-0678',
+            gst: '56JKLMN1234O5P6',
+            address: '300 Retail Plaza, West End, Springfield, IL 62710',
             status: 'active',
         },
         {
@@ -277,6 +299,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Susan Garcia',
             mailId: 'susan.garcia@urbancharge.com',
             phoneNumber: '+1-555-0123',
+            gst: '78QRSTU5678V9W0',
+            address: '100 Main Plaza, City Center, Springfield, IL 62711',
             status: 'active',
         },
         {
@@ -297,6 +321,8 @@ const Clients: React.FC = () => {
             contactPerson: 'James Wilson',
             mailId: 'james.wilson@email.com',
             phoneNumber: '+1-555-0456',
+            gst: '90XYZAB9012C3D4',
+            address: '25 Pine Avenue, Northside, Springfield, IL 62712',
             status: 'inactive',
         },
         {
@@ -319,6 +345,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Kevin Anderson',
             mailId: 'kevin.anderson@ecofleet.com',
             phoneNumber: '+1-555-0789',
+            gst: '12EFGHI3456J7K8',
+            address: '750 Logistics Drive, South Industrial, Springfield, IL 62713',
             status: 'active',
         },
         {
@@ -339,6 +367,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Maria Gonzalez',
             mailId: 'maria.gonzalez@email.com',
             phoneNumber: '+1-555-0321',
+            gst: '34LMNOP7890Q1R2',
+            address: '42 Maple Street, Westside, Springfield, IL 62714',
             status: 'inactive',
         },
         {
@@ -361,6 +391,8 @@ const Clients: React.FC = () => {
             contactPerson: 'Rachel Taylor',
             mailId: 'rachel.taylor@smartcity.gov',
             phoneNumber: '+1-555-0987',
+            gst: '56STUVW1234X5Y6',
+            address: '400 Government Avenue, Civic Center, Springfield, IL 62715',
             status: 'active',
         },
     ]);
@@ -407,6 +439,8 @@ const Clients: React.FC = () => {
                 contactPerson: values.contactPerson,
                 mailId: values.mailId,
                 phoneNumber: values.phoneNumber,
+                gst: values.gst || 'TEMP1234567890',
+                address: values.address || 'Temporary Address',
                 status: 'active',
             };
             setClientData([newClient, ...clientData]);
@@ -649,6 +683,16 @@ const Clients: React.FC = () => {
             key: 'phoneNumber',
         },
         {
+            title: 'GST',
+            dataIndex: 'gst',
+            key: 'gst',
+        },
+        {
+            title: 'Address',
+            dataIndex: 'address',
+            key: 'address',
+        },
+        {
             title: 'Actions',
             key: 'actions',
             render: (_: unknown, record: ClientData) => (
@@ -768,6 +812,12 @@ const Clients: React.FC = () => {
                         </Form.Item>
                         <Form.Item name="phoneNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
                             <Input placeholder="Enter phone number" />
+                        </Form.Item>
+                        <Form.Item name="gst" label="GST Number" rules={[{ required: true, message: 'Please enter GST number' }]}>
+                            <Input placeholder="Enter GST number" />
+                        </Form.Item>
+                        <Form.Item name="address" label="Address" rules={[{ required: true, message: 'Please enter address' }]}>
+                            <Input.TextArea placeholder="Enter address" rows={3} />
                         </Form.Item>
                     </Form>
                 </Modal>

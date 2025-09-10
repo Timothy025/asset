@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Button, Table, Tag, Input, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider } from 'antd';
-import { SearchOutlined, PlusOutlined, DownloadOutlined, HomeOutlined, EditOutlined, ClearOutlined } from '@ant-design/icons';
+import { Button, Table, Tag, Input, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload } from 'antd';
+import { SearchOutlined, PlusOutlined, DownloadOutlined, HomeOutlined, EditOutlined, ClearOutlined, CloseOutlined, InboxOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import './Inventory.css';
 
@@ -110,8 +110,9 @@ interface WarehouseData {
   connectors: number;
   ownership: 'Company Owned' | 'Client Owned';
   warrantyExpiration: string;
-  status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
+  status: 'Operational' | 'Faulted' | 'Waiting for Replacement' | 'New';
   warehouseLocation: string;
+  purchaseDate: string;
 }
 
 interface ClientChargerData {
@@ -143,6 +144,15 @@ const Inventory: React.FC = () => {
     ownership?: string | string[];
     status?: string | string[];
   }>({});
+  
+  // Modal states
+  const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
+  const [isClientModalOpen, setIsClientModalOpen] = useState(false);
+  const [isMoveToClientModalOpen, setIsMoveToClientModalOpen] = useState(false);
+  const [warehouseForm] = Form.useForm();
+  const [clientForm] = Form.useForm();
+  const [moveToClientForm] = Form.useForm();
+  const [loading, setLoading] = useState(false);
 
   // Mock data for Network Chargers
   const networkChargersData: ChargerData[] = [
@@ -388,8 +398,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
-      status: 'Operational',
-      warehouseLocation: 'Main Warehouse'
+      status: 'New',
+      warehouseLocation: 'Main Warehouse',
+      purchaseDate: '2024-01-15'
     },
     {
       key: '2',
@@ -404,8 +415,9 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-06-30',
-      status: 'Operational',
-      warehouseLocation: 'Regional Hub'
+      status: 'New',
+      warehouseLocation: 'Regional Hub',
+      purchaseDate: '2024-02-20'
     },
     {
       key: '3',
@@ -420,8 +432,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
-      status: 'Waiting for Replacement',
-      warehouseLocation: 'Secondary Storage'
+      status: 'New',
+      warehouseLocation: 'Secondary Storage',
+      purchaseDate: '2024-03-10'
     },
     {
       key: '4',
@@ -436,8 +449,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-07-15',
-      status: 'Operational',
-      warehouseLocation: 'Main Warehouse'
+      status: 'New',
+      warehouseLocation: 'Main Warehouse',
+      purchaseDate: '2024-04-05'
     },
     {
       key: '5',
@@ -452,8 +466,9 @@ const Inventory: React.FC = () => {
       connectors: 3,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-10-20',
-      status: 'Waiting for Replacement',
-      warehouseLocation: 'Regional Hub'
+      status: 'New',
+      warehouseLocation: 'Regional Hub',
+      purchaseDate: '2024-05-12'
     },
     {
       key: '6',
@@ -468,8 +483,9 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-01-10',
-      status: 'Faulted',
-      warehouseLocation: 'Secondary Storage'
+      status: 'New',
+      warehouseLocation: 'Secondary Storage',
+      purchaseDate: '2024-06-18'
     },
     {
       key: '7',
@@ -484,8 +500,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-09-30',
-      status: 'Operational',
-      warehouseLocation: 'Main Warehouse'
+      status: 'New',
+      warehouseLocation: 'Main Warehouse',
+      purchaseDate: '2024-07-25'
     },
     {
       key: '8',
@@ -500,8 +517,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-11-25',
-      status: 'Waiting for Replacement',
-      warehouseLocation: 'Regional Hub'
+      status: 'New',
+      warehouseLocation: 'Regional Hub',
+      purchaseDate: '2024-08-30'
     },
     {
       key: '9',
@@ -516,8 +534,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-05',
-      status: 'Operational',
-      warehouseLocation: 'Main Warehouse'
+      status: 'New',
+      warehouseLocation: 'Main Warehouse',
+      purchaseDate: '2024-09-14'
     },
     {
       key: '10',
@@ -532,8 +551,9 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-04-20',
-      status: 'Faulted',
-      warehouseLocation: 'Secondary Storage'
+      status: 'New',
+      warehouseLocation: 'Secondary Storage',
+      purchaseDate: '2024-10-22'
     },
     {
       key: '11',
@@ -548,8 +568,9 @@ const Inventory: React.FC = () => {
       connectors: 3,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-08-30',
-      status: 'Operational',
-      warehouseLocation: 'Regional Hub'
+      status: 'New',
+      warehouseLocation: 'Regional Hub',
+      purchaseDate: '2024-11-08'
     },
     {
       key: '12',
@@ -564,8 +585,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-10-15',
-      status: 'Waiting for Replacement',
-      warehouseLocation: 'Main Warehouse'
+      status: 'New',
+      warehouseLocation: 'Main Warehouse',
+      purchaseDate: '2024-12-03'
     },
     {
       key: '13',
@@ -580,8 +602,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-09-25',
-      status: 'Waiting for Replacement',
-      warehouseLocation: 'Secondary Storage'
+      status: 'New',
+      warehouseLocation: 'Secondary Storage',
+      purchaseDate: '2025-01-11'
     },
     {
       key: '14',
@@ -596,8 +619,9 @@ const Inventory: React.FC = () => {
       connectors: 1,
       ownership: 'Company Owned',
       warrantyExpiration: '2026-03-10',
-      status: 'Operational',
-      warehouseLocation: 'Regional Hub'
+      status: 'New',
+      warehouseLocation: 'Regional Hub',
+      purchaseDate: '2025-02-28'
     },
     {
       key: '15',
@@ -612,8 +636,9 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-06-15',
-      status: 'Operational',
-      warehouseLocation: 'Main Warehouse'
+      status: 'New',
+      warehouseLocation: 'Main Warehouse',
+      purchaseDate: '2025-03-15'
     }
   ];
 
@@ -1068,6 +1093,115 @@ const Inventory: React.FC = () => {
     setTableFilters({})
   }
 
+  // Make-Model mapping for auto-population
+  const makeModelMapping = {
+    'ABB': ['Terra 75', 'Terra 100', 'Terra 125', 'Terra 175', 'Terra 184', 'Terra 44', 'Terra 60', 'Terra 90', 'Terra 110', 'Terra 180', 'Terra 95', 'Terra 250', 'Terra 120', 'Terra 80', 'Terra 150', 'Terra 130', 'Terra 160', 'Terra 85'],
+    'BrightBlu': ['Jolt 22', 'Jolt 50', 'Jolt 30', 'Jolt 55', 'Jolt 38', 'Jolt 42', 'Jolt 25', 'Jolt 32', 'Jolt 48', 'Jolt 36', 'Jolt 52', 'Jolt 28', 'Jolt 33', 'Jolt 40', 'Jolt 45', 'Jolt 58'],
+    'ChargePoint': ['CT4000', 'CT5000', 'CT6000', 'Express 250'],
+    'EVBox': ['Pulsar Plus', 'BusinessLine', 'Elvi', 'Ionity'],
+    'Siemens': ['VersiCharge', 'Sicharge'],
+    'Tesla': ['Supercharger V3', 'Supercharger V2', 'Wall Connector'],
+    'Wallbox': ['Pulsar Plus', 'Quasar'],
+    'Electrify America': ['Ultra-Fast']
+  };
+
+  // Handle make selection to auto-populate models
+  const handleMakeChange = (make: string, form: any) => {
+    form.setFieldsValue({ model: undefined }); // Reset model when make changes
+  };
+
+  // Handle warehouse charger addition
+  const handleWarehouseAdd = async () => {
+    try {
+      setLoading(true);
+      const values = await warehouseForm.validateFields();
+      const newCharger: WarehouseData = {
+        key: String(warehouseData.length + 1),
+        serialNumber: values.serialNumber,
+        invoiceNumber: `BB/25-26/${String(warehouseData.length + 100).padStart(3, '0')}`,
+        cpId: `CP${String(warehouseData.length + 100).padStart(3, '0')}`,
+        station: 'Warehouse',
+        make: values.make,
+        model: values.model,
+        type: 'AC', // Default value since chargerType field was removed
+        power: '22 kW', // Default value since power field was removed
+        connectors: 2, // Default value since connectors field was removed
+        ownership: 'Company Owned',
+        warrantyExpiration: '2025-12-31', // Default value since warranty section was removed
+        status: 'New',
+        warehouseLocation: values.warehouseLocation,
+        purchaseDate: values.purchaseDate.format('YYYY-MM-DD')
+      };
+      
+      // In a real app, you would update the state here
+      message.success('Charger added to warehouse successfully!');
+      warehouseForm.resetFields();
+      setIsWarehouseModalOpen(false);
+    } catch (error) {
+      console.error('Validation failed:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle client charger addition
+  const handleClientAdd = async () => {
+    try {
+      setLoading(true);
+      const values = await clientForm.validateFields();
+      const newCharger: ClientChargerData = {
+        key: String(clientChargersData.length + 1),
+        serialNumber: values.serialNumber,
+        invoiceNumber: `BB/25-26/${String(clientChargersData.length + 200).padStart(3, '0')}`,
+        cpId: `CP${String(clientChargersData.length + 200).padStart(3, '0')}`,
+        station: values.station || `${values.clientName} Station`, // Use provided station or default to client name + Station
+        make: values.make,
+        model: values.model,
+        type: 'AC', // Default value since chargerType field was removed
+        power: '22 kW', // Default value since power field was removed
+        connectors: 2, // Default value since connectors field was removed
+        ownership: 'Client Owned',
+        operations: values.operatesBy,
+        soldBy: values.soldBy,
+        warrantyExpiration: values.warrantyExpiration.format('YYYY-MM-DD'),
+        warrantyType: values.warrantyType,
+        status: 'Operational'
+      };
+      
+      // In a real app, you would update the state here
+      message.success('Charger added to client inventory successfully!');
+      clientForm.resetFields();
+      setIsClientModalOpen(false);
+    } catch (error) {
+      console.error('Validation failed:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle modal cancel
+  const handleModalCancel = (form: any, setIsOpen: (open: boolean) => void) => {
+    form.resetFields();
+    setIsOpen(false);
+  };
+
+  // Handle move to client
+  const handleMoveToClient = () => {
+    moveToClientForm.validateFields().then((values) => {
+      setLoading(true);
+      
+      // Simulate API call
+      setTimeout(() => {
+        message.success('Charger moved to client inventory successfully!');
+        moveToClientForm.resetFields();
+        setIsMoveToClientModalOpen(false);
+        setLoading(false);
+      }, 1000);
+    }).catch((errorInfo) => {
+      console.log('Validation failed:', errorInfo);
+    });
+  };
+
   // Network Chargers columns
   const networkChargersColumns: ColumnsType<ChargerData> = [
     {
@@ -1424,7 +1558,6 @@ const Inventory: React.FC = () => {
         </div>
       ),
     },
-
     {
       title: 'Chargers',
       key: 'oemModel',
@@ -1498,53 +1631,22 @@ const Inventory: React.FC = () => {
         </div>
       ),
     },
-
     {
-      title: 'Warranty | AMC',
-      key: 'warrantyExpiration',
-      width: 150,
-      sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
-        <WarrantyFilterDropdown
-          setSelectedKeys={setSelectedKeys}
-          selectedKeys={selectedKeys}
-          confirm={confirm}
-          clearFilters={clearFilters}
-        />
+      title: 'Purchase Date',
+      key: 'purchaseDate',
+      width: 120,
+      sorter: (a, b) => a.purchaseDate.localeCompare(b.purchaseDate),
+      render: (_, record) => (
+        <span>{record.purchaseDate}</span>
       ),
-      onFilter: (value, record) => {
-        if (!value || typeof value !== 'object') return true;
-        const filterValue = value as any;
-        if (!filterValue.warrantyType || !filterValue.dateRange) return true;
-        
-        // Check warranty type - for Network chargers, all are warranty (not AMC)
-        if (filterValue.warrantyType !== 'all' && filterValue.warrantyType !== 'warranty') {
-          return false;
-        }
-        
-        // Check date range
-        const recordDate = new Date(record.warrantyExpiration);
-        const year = recordDate.getFullYear();
-        const yearPercent = ((year - 2025) / 4) * 100; // 2025-2029 range
-        
-        return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
-      },
-      render: (_, record) => {
-        const today = new Date();
-        const warrantyDate = new Date(record.warrantyExpiration);
-        const isExpired = warrantyDate < today;
-        
-        if (isExpired) {
-          return <span style={{ color: '#ff4d4f' }}>Out of Warranty</span>;
-        }
-        
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>{record.warrantyExpiration}</span>
-            <Tag color="blue">W</Tag>
-          </div>
-        );
-      },
+    },
+    {
+      title: 'Yet to Commissioned',
+      key: 'yetToCommissioned',
+      width: 150,
+      render: (_, record) => (
+        <Tag color="orange">Yet to Commissioned</Tag>
+      ),
     },
     {
       title: 'Warehouse',
@@ -1557,37 +1659,53 @@ const Inventory: React.FC = () => {
         <Tag color="default">{record.warehouseLocation}</Tag>
       ),
     },
-        {
+    {
       title: 'Status',
       key: 'status',
       width: 140,
       sorter: (a, b) => a.status.localeCompare(b.status),
-      filters: statusTreeData,
-      filterMode: 'tree' as const,
-      filterSearch: true,
-      filterMultiple: true,
-      onFilter: (value, record) => {
-        const selectedValues = Array.isArray(value) ? value : [value]
-        return selectedValues.some(selectedValue => record.status === selectedValue)
-      },
-      render: (_, record) => {
-        const colorMap: Record<string, string> = {
-          'Operational': 'green',
-          'Faulted': 'red',
-          'Waiting for Replacement': 'orange'
-        };
-        return <Tag color={colorMap[record.status]}>{record.status}</Tag>;
-      },
+      filters: [
+        { text: 'New', value: 'New' },
+        { text: 'Operational', value: 'Operational' },
+        { text: 'Faulted', value: 'Faulted' },
+        { text: 'Waiting for Replacement', value: 'Waiting for Replacement' }
+      ],
+      onFilter: (value, record) => record.status === value,
+      render: (_, record) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Tag color="blue">{record.status}</Tag>
+          <Button 
+            type="text" 
+            icon={<EditOutlined style={{ color: '#1890ff', fontSize: '12px' }} />} 
+            size="small"
+            onClick={() => {
+              // Handle status edit - you can implement a modal or dropdown here
+              console.log('Edit status for:', record.serialNumber);
+            }}
+          />
+        </div>
+      ),
     },
     {
       title: 'Actions',
       key: 'actions',
-      width: 100,
+      width: 150,
       render: () => (
-        <div>
-          <div className="action-button">
-            <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
+          <a 
+            onClick={() => setIsMoveToClientModalOpen(true)}
+            style={{ 
+              color: '#E23151', 
+              textDecoration: 'none',
+              fontSize: '12px',
+              cursor: 'pointer'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+            onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+          >
+            move to client inventory
+          </a>
         </div>
       ),
     },
@@ -1619,34 +1737,6 @@ const Inventory: React.FC = () => {
             </a>
           </div>
           <div className="invoice-number">Invoice: {record.invoiceNumber}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'CPID | Station',
-      key: 'cpStation',
-      width: 150,
-      sorter: (a, b) => a.cpId.localeCompare(b.cpId),
-      filters: stationTreeData,
-      filterMode: 'tree' as const,
-      filterSearch: true,
-      filterMultiple: true,
-      onFilter: (value, record) => {
-        const selectedValues = Array.isArray(value) ? value : [value]
-        return selectedValues.some(selectedValue => {
-          if (selectedValue === record.station) {
-            return true
-          } else if (selectedValue.includes('-') && selectedValue.startsWith(record.station)) {
-            const cpid = selectedValue.split('-')[1]
-            return record.cpId === cpid
-          }
-          return false
-        })
-      },
-      render: (_, record) => (
-        <div>
-          <div className="cp-id">{record.cpId}</div>
-          <div className="station-name">{record.station}</div>
         </div>
       ),
     },
@@ -1954,9 +2044,24 @@ const Inventory: React.FC = () => {
               onChange={(e) => setSearchText(e.target.value)}
               style={{ width: 300 }}
             />
-            <Button type="primary" icon={<PlusOutlined />}>
-              Add Charger
-            </Button>
+            {activeTab === 'warehouse' && (
+              <Button 
+                type="primary" 
+                icon={<PlusOutlined />}
+                onClick={() => setIsWarehouseModalOpen(true)}
+              >
+                Add Charger
+              </Button>
+            )}
+            {activeTab === 'client' && (
+              <Button 
+                type="primary" 
+                icon={<PlusOutlined />}
+                onClick={() => setIsClientModalOpen(true)}
+              >
+                Add Charger
+              </Button>
+            )}
             <Button icon={<DownloadOutlined />}>
               Export
             </Button>
@@ -2231,6 +2336,384 @@ const Inventory: React.FC = () => {
           items={tabItems}
         />
       </div>
+
+      {/* Warehouse Add Charger Modal */}
+      <Modal
+        title="Add New Charger to Warehouse"
+        open={isWarehouseModalOpen}
+        onCancel={() => handleModalCancel(warehouseForm, setIsWarehouseModalOpen)}
+        maskClosable={true}
+        footer={null}
+        width={700}
+        destroyOnClose
+        closeIcon={<CloseOutlined />}
+      >
+        <Form
+          form={warehouseForm}
+          layout="vertical"
+        >
+          {/* Basic Information Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <Form.Item
+                name="make"
+                label="Make"
+                rules={[{ required: true, message: 'Please select make' }]}
+              >
+                <Select 
+                  placeholder="Select make"
+                  onChange={(value) => handleMakeChange(value, warehouseForm)}
+                >
+                  <Select.Option value="ABB">ABB</Select.Option>
+                  <Select.Option value="BrightBlu">BrightBlu</Select.Option>
+                  <Select.Option value="ChargePoint">ChargePoint</Select.Option>
+                  <Select.Option value="EVBox">EVBox</Select.Option>
+                  <Select.Option value="Siemens">Siemens</Select.Option>
+                  <Select.Option value="Tesla">Tesla</Select.Option>
+                  <Select.Option value="Wallbox">Wallbox</Select.Option>
+                  <Select.Option value="Electrify America">Electrify America</Select.Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="model"
+                label="Model"
+                rules={[{ required: true, message: 'Please select model' }]}
+              >
+                <Select 
+                  placeholder="Select model"
+                  disabled={!warehouseForm.getFieldValue('make')}
+                >
+                  {warehouseForm.getFieldValue('make') && makeModelMapping[warehouseForm.getFieldValue('make') as keyof typeof makeModelMapping]?.map(model => (
+                    <Select.Option key={model} value={model}>{model}</Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="serialNumber"
+                label="Serial Number"
+                rules={[{ required: true, message: 'Please enter serial number' }]}
+              >
+                <Input placeholder="Enter serial number" />
+              </Form.Item>
+
+              <Form.Item
+                name="purchaseDate"
+                label="Purchase Date"
+                rules={[{ required: true, message: 'Please select purchase date' }]}
+              >
+                <DatePicker
+                  style={{ width: '100%' }}
+                  placeholder="Select purchase date"
+                  format="YYYY-MM-DD"
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="warehouseLocation"
+                label="Warehouse Location"
+                rules={[{ required: true, message: 'Please select warehouse location' }]}
+              >
+                <Select placeholder="Select warehouse location">
+                  <Select.Option value="Main Warehouse">Main Warehouse</Select.Option>
+                  <Select.Option value="Regional Hub">Regional Hub</Select.Option>
+                  <Select.Option value="Secondary Storage">Secondary Storage</Select.Option>
+                </Select>
+              </Form.Item>
+            </div>
+          </div>
+
+          {/* Action Button */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'flex-end',
+            borderTop: '1px solid #f0f0f0',
+            paddingTop: '16px'
+          }}>
+            <Space>
+              <Button onClick={() => handleModalCancel(warehouseForm, setIsWarehouseModalOpen)}>
+                Cancel
+              </Button>
+              <Button
+                type="primary"
+                onClick={handleWarehouseAdd}
+                loading={loading}
+                style={{ 
+                  backgroundColor: '#E23151', 
+                  borderColor: '#E23151',
+                  color: 'white'
+                }}
+              >
+                Add to Warehouse
+              </Button>
+            </Space>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Client Add Charger Modal */}
+      <Modal
+        title="Add New Charger to Client Inventory"
+        open={isClientModalOpen}
+        onCancel={() => handleModalCancel(clientForm, setIsClientModalOpen)}
+        maskClosable={true}
+        footer={null}
+        width={700}
+        destroyOnClose
+        closeIcon={<CloseOutlined />}
+      >
+        <Form
+          form={clientForm}
+          layout="vertical"
+          initialValues={{
+            warrantyType: 'warranty'
+          }}
+        >
+          {/* Basic Information Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <Form.Item
+                name="clientName"
+                label="Client Name"
+                rules={[{ required: true, message: 'Please enter client name' }]}
+              >
+                <Input placeholder="Enter client name" />
+              </Form.Item>
+
+              <Form.Item
+                name="make"
+                label="Make"
+                rules={[{ required: true, message: 'Please select make' }]}
+              >
+                <Select 
+                  placeholder="Select make"
+                  onChange={(value) => handleMakeChange(value, clientForm)}
+                >
+                  <Select.Option value="ABB">ABB</Select.Option>
+                  <Select.Option value="BrightBlu">BrightBlu</Select.Option>
+                  <Select.Option value="ChargePoint">ChargePoint</Select.Option>
+                  <Select.Option value="EVBox">EVBox</Select.Option>
+                  <Select.Option value="Siemens">Siemens</Select.Option>
+                  <Select.Option value="Tesla">Tesla</Select.Option>
+                  <Select.Option value="Wallbox">Wallbox</Select.Option>
+                  <Select.Option value="Electrify America">Electrify America</Select.Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="model"
+                label="Model"
+                rules={[{ required: true, message: 'Please select model' }]}
+              >
+                <Select 
+                  placeholder="Select model"
+                  disabled={!clientForm.getFieldValue('make')}
+                >
+                  {clientForm.getFieldValue('make') && makeModelMapping[clientForm.getFieldValue('make') as keyof typeof makeModelMapping]?.map(model => (
+                    <Select.Option key={model} value={model}>{model}</Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="serialNumber"
+                label="Serial Number"
+                rules={[{ required: true, message: 'Please enter serial number' }]}
+              >
+                <Input placeholder="Enter serial number" />
+              </Form.Item>
+
+              <Form.Item
+                name="station"
+                label="Station"
+              >
+                <Input placeholder="Enter station name (optional)" />
+              </Form.Item>
+
+              <Form.Item
+                name="operatesBy"
+                label="Operates By"
+                rules={[{ required: true, message: 'Please select who operates this charger' }]}
+              >
+                <Select placeholder="Select who operates this charger">
+                  <Select.Option value="Company">Company</Select.Option>
+                  <Select.Option value="Client">Client</Select.Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="soldBy"
+                label="Sold By"
+                rules={[{ required: true, message: 'Please select who sold this charger' }]}
+              >
+                <Select placeholder="Select who sold this charger">
+                  <Select.Option value="Company">Company</Select.Option>
+                  <Select.Option value="3rd party">3rd party</Select.Option>
+                </Select>
+              </Form.Item>
+            </div>
+          </div>
+
+          {/* Warranty Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ 
+              fontSize: '16px', 
+              fontWeight: '600', 
+              marginBottom: '16px',
+              color: '#262626'
+            }}>
+              Warranty Information
+            </div>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <Form.Item
+                name="warrantyType"
+                label="Warranty Type"
+                rules={[{ required: true, message: 'Please select warranty type' }]}
+              >
+                <Select placeholder="Select warranty type">
+                  <Select.Option value="Warranty">Warranty</Select.Option>
+                  <Select.Option value="AMC">AMC</Select.Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="warrantyExpiration"
+                label="Warranty Expiration"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Please select warranty expiration date'
+                  }
+                ]}
+              >
+                <DatePicker
+                  style={{ width: '100%' }}
+                  placeholder="Select expiration date"
+                  format="YYYY-MM-DD"
+                />
+              </Form.Item>
+            </div>
+          </div>
+
+          {/* Action Button */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'flex-end',
+            borderTop: '1px solid #f0f0f0',
+            paddingTop: '16px'
+          }}>
+            <Space>
+              <Button onClick={() => handleModalCancel(clientForm, setIsClientModalOpen)}>
+                Cancel
+              </Button>
+              <Button
+                type="primary"
+                onClick={handleClientAdd}
+                loading={loading}
+                style={{ 
+                  backgroundColor: '#E23151', 
+                  borderColor: '#E23151',
+                  color: 'white'
+                }}
+              >
+                Add to Client Inventory
+              </Button>
+            </Space>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Move to Client Inventory Modal */}
+      <Modal
+        title="Move to Client Inventory"
+        open={isMoveToClientModalOpen}
+        onCancel={() => handleModalCancel(moveToClientForm, setIsMoveToClientModalOpen)}
+        maskClosable={true}
+        footer={null}
+        width={600}
+        destroyOnClose
+        closeIcon={<CloseOutlined />}
+      >
+        <Form
+          form={moveToClientForm}
+          layout="vertical"
+          initialValues={{}}
+        >
+          <div style={{ padding: '20px 0' }}>
+            <Form.Item
+              label={<span style={{ fontWeight: 'bold' }}>Client Name</span>}
+              name="clientName"
+              rules={[{ required: true, message: 'Please enter client name' }]}
+            >
+              <Input placeholder="Enter client name" />
+            </Form.Item>
+
+            <Form.Item
+              label={<span style={{ fontWeight: 'bold' }}>Station</span>}
+              name="station"
+            >
+              <Input placeholder="Enter station (optional)" />
+            </Form.Item>
+
+            <Form.Item
+              label={<span style={{ fontWeight: 'bold' }}>Invoice Number</span>}
+              name="invoiceNumber"
+              rules={[{ required: true, message: 'Please enter invoice number' }]}
+            >
+              <Input placeholder="Enter the Invoice Number" />
+            </Form.Item>
+
+            <Form.Item
+              label={<span style={{ fontWeight: 'bold' }}>Attachments</span>}
+              name="attachments"
+            >
+              <Upload.Dragger
+                name="file"
+                multiple={false}
+                beforeUpload={() => false}
+                style={{ 
+                  border: '2px dashed #d9d9d9',
+                  borderRadius: '6px',
+                  backgroundColor: '#fafafa'
+                }}
+              >
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined style={{ fontSize: '48px', color: '#E23151' }} />
+                </p>
+                <p className="ant-upload-text" style={{ fontSize: '16px', fontWeight: 'bold' }}>
+                  Click or drag file to this area to upload
+                </p>
+                <p className="ant-upload-hint" style={{ fontSize: '12px', color: '#666' }}>
+                  Support for a single upload at a time. Strictly prohibited from uploading company data or other banned files.
+                </p>
+              </Upload.Dragger>
+            </Form.Item>
+
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'flex-end', 
+              gap: '12px', 
+              marginTop: '24px',
+              paddingTop: '16px',
+              borderTop: '1px solid #f0f0f0'
+            }}>
+              <Button onClick={() => handleModalCancel(moveToClientForm, setIsMoveToClientModalOpen)}>
+                Cancel
+              </Button>
+              <Button 
+                type="primary" 
+                onClick={handleMoveToClient}
+                loading={loading}
+                style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+              >
+                Confirm
+              </Button>
+            </div>
+          </div>
+        </Form>
+      </Modal>
     </div>
   );
 };

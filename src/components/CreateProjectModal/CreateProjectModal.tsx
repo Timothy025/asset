@@ -7,7 +7,8 @@ import {
   DatePicker,
   Button,
   Typography,
-  message
+  message,
+  Switch
 } from 'antd';
 import { PlusOutlined, CloseOutlined, DeleteOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -42,6 +43,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   defaultProgram
 }) => {
   const [form] = Form.useForm();
+  const [isClientCharger, setIsClientCharger] = useState(false);
   const [chargers, setChargers] = useState<ChargerData[]>([
     {
       id: '1',
@@ -93,12 +95,15 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       const projectData = {
         ...values,
         chargers,
-        startDate: values.startDate?.format('YYYY-MM-DD')
+        startDate: values.startDate?.format('YYYY-MM-DD'),
+        endDate: values.endDate?.format('YYYY-MM-DD'),
+        isClientCharger
       };
       onSave(projectData);
       message.success('Project created successfully!');
       onClose();
       form.resetFields();
+      setIsClientCharger(false);
       setChargers([{
         id: '1',
         cpid: '',
@@ -117,6 +122,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
   const handleCancel = () => {
     form.resetFields();
+    setIsClientCharger(false);
         setChargers([{
         id: '1',
         cpid: '',
@@ -289,12 +295,23 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '6px',
+          justifyContent: 'space-between',
           fontSize: '16px',
-          fontWeight: '600'
+          fontWeight: '600',
+          paddingRight: '40px'
         }}>
-          <PlusOutlined style={{ color: '#E23151', fontSize: '14px' }} />
-          Create New Project
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <PlusOutlined style={{ color: '#E23151', fontSize: '14px' }} />
+            Create New Project
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '14px', color: '#666' }}>Client Operate</span>
+            <Switch
+              checked={isClientCharger}
+              onChange={setIsClientCharger}
+              size="small"
+            />
+          </div>
         </div>
       }
       open={visible}
@@ -319,27 +336,29 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             border: '1px solid #f0f0f0',
             marginBottom: '8px'
           }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <Form.Item
-                label={<span>Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
-                name="station"
-                rules={[{ required: true, message: 'Please select station' }]}
-                style={{ marginBottom: '8px' }}
-              >
-                <Select
-                  showSearch
-                  placeholder="Select station"
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
+            <div style={{ display: 'grid', gridTemplateColumns: isClientCharger ? '1fr 1fr' : '1fr 1fr 1fr', gap: '8px' }}>
+              {!isClientCharger && (
+                <Form.Item
+                  label={<span>Station <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                  name="station"
+                  rules={[{ required: true, message: 'Please select station' }]}
+                  style={{ marginBottom: '8px' }}
                 >
-                  <Option value="McDonald's Wein">McDonald's Wein</Option>
-                  <Option value="McDonald's Vienna">McDonald's Vienna</Option>
-                  <Option value="McDonald's Salzburg">McDonald's Salzburg</Option>
-                </Select>
-              </Form.Item>
+                  <Select
+                    showSearch
+                    placeholder="Select station"
+                    optionFilterProp="children"
+                    filterOption={(input, option) => {
+                      const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                      return label.toLowerCase().includes(input.toLowerCase());
+                    }}
+                  >
+                    <Option value="McDonald's Wein">McDonald's Wein</Option>
+                    <Option value="McDonald's Vienna">McDonald's Vienna</Option>
+                    <Option value="McDonald's Salzburg">McDonald's Salzburg</Option>
+                  </Select>
+                </Form.Item>
+              )}
 
               <Form.Item
                 label={<span>Project Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
@@ -455,7 +474,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           }}>
             <div style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 300px auto',
+              gridTemplateColumns: isClientCharger ? '1fr auto' : '1fr 300px auto',
               gap: '4px',
               padding: '6px',
               backgroundColor: '#ffffff',
@@ -466,14 +485,14 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               borderRadius: '4px'
             }}>
               <div style={{ textAlign: 'left' }}>Charger</div>
-              <div style={{ textAlign: 'left' }}>CPID</div>
+              {!isClientCharger && <div style={{ textAlign: 'left' }}>CPID</div>}
               <div style={{ textAlign: 'left' }}>Actions</div>
             </div>
 
             {chargers.map((charger, index) => (
               <div key={charger.id} style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 300px auto',
+                gridTemplateColumns: isClientCharger ? '1fr auto' : '1fr 300px auto',
                 gap: '4px',
                 padding: '6px',
                 borderBottom: index < chargers.length - 1 ? '1px solid #f0f0f0' : 'none',
@@ -622,16 +641,18 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
 
 
-                <Input
-                  value={charger.cpid}
-                  onChange={(e) => handleChargerChange(charger.id, 'cpid', e.target.value)}
-                  placeholder="Enter CPID"
-                  size="small"
-                  style={{ 
-                    width: '100%',
-                    textAlign: 'left'
-                  }}
-                />
+                {!isClientCharger && (
+                  <Input
+                    value={charger.cpid}
+                    onChange={(e) => handleChargerChange(charger.id, 'cpid', e.target.value)}
+                    placeholder="Enter CPID"
+                    size="small"
+                    style={{ 
+                      width: '100%',
+                      textAlign: 'left'
+                    }}
+                  />
+                )}
 
                 <Button
                   type="text"
@@ -657,15 +678,26 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             borderRadius: '6px',
             border: '1px solid #f0f0f0'
           }}>
-            <Form.Item
-              label="Start date"
-              name="startDate"
-            >
-              <DatePicker
-                placeholder="Start date"
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <Form.Item
+                label="Start date"
+                name="startDate"
+              >
+                <DatePicker
+                  placeholder="Start date"
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+              <Form.Item
+                label="End date"
+                name="endDate"
+              >
+                <DatePicker
+                  placeholder="End date"
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+            </div>
           </div>
         </div>
 

@@ -96,7 +96,7 @@
 
 .page-content {
   padding: 0;
-  margin-top: 16px;
+  margin-top: 4px;
 }
 
 .work-management-tabs {
@@ -105,7 +105,7 @@
 }
 
 .work-management-tabs .ant-tabs-tab {
-  padding: 16px 0;
+  padding: 8px 0;
   margin-right: 32px;
   font-weight: 500;
 }
@@ -118,105 +118,11 @@
   background: #E23151;
 }
 
+/* Month tabs styling - B2B consistent design */
 .monthly-overview {
-  padding: 4px 8px;
+  padding: 4px 0;
   border-bottom: 1px solid #f0f0f0;
   background: transparent;
-}
-
-.monthly-segmented {
-  width: 100%;
-}
-
-.monthly-segmented .ant-segmented {
-  background-color: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  box-shadow: none;
-  width: 100%;
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-}
-
-.monthly-segmented .ant-segmented-item {
-  flex: 1;
-  min-width: 80px;
-  height: 32px;
-  line-height: 1;
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-  text-align: center;
-  white-space: nowrap;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 4px;
-}
-
-.monthly-segmented .ant-segmented-item:hover {
-  background-color: #f0f2f5;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.monthly-segmented .ant-segmented-item-selected {
-  background: linear-gradient(135deg, #E23151 0%, #F04161 100%) !important;
-  color: white !important;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(226, 49, 81, 0.4);
-  transform: translateY(-2px);
-}
-
-.monthly-segmented .ant-segmented-item-selected span:last-child {
-  color: #ffffff !important;
-}
-
-.monthly-segmented .ant-segmented-item-selected:hover {
-  background: linear-gradient(135deg, #F04161 0%, #E23151 100%) !important;
-  box-shadow: 0 6px 16px rgba(226, 49, 81, 0.5);
-}
-
-/* Special styling for year picker */
-.monthly-segmented .ant-segmented-item[data-value="year"] {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  font-weight: 600;
-  min-width: 100px;
-}
-
-.monthly-segmented .ant-segmented-item[data-value="year"]:hover {
-  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-}
-
-.monthly-segmented .ant-segmented-item[data-value="year"].ant-segmented-item-selected {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-  transform: translateY(-2px);
-}
-
-/* Add subtle animation for better UX */
-.monthly-segmented .ant-segmented-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: 8px;
-  background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.monthly-segmented .ant-segmented-item:hover::before {
-  opacity: 1;
 }
 
 .filters-section {
@@ -232,7 +138,7 @@
   padding: 0;
 }
 
-/* Table Styles - Matching Alerts Page */
+/* Table Styles - Matching Alerts Page Compact Design */
 .preventive-maintenance .ant-table-thead > tr > th {
   padding: 2px 8px !important;
   height: 40px !important;
@@ -291,13 +197,26 @@
   vertical-align: middle !important;
 }
 
+/* Reduce font size for table content to fit better in smaller rows */
+.preventive-maintenance .ant-table-thead > tr > th {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.preventive-maintenance .ant-table-tbody > tr > td {
+  font-size: 13px !important;
+}
+
 /* Hide table measurement row */
 .preventive-maintenance .ant-table-measure-row {
   display: none !important;
 }
 
-/* Summary Table Styles - Matching Main Table */
+/* Summary Table Styles - Matching Main Table Compact Design */
 .summary-table .ant-table-thead > tr > th {
+  padding: 2px 8px !important;
+  height: 40px !important;
+  line-height: 24px !important;
   background-color: #fafafa;
   border-bottom: 1px solid #f0f0f0;
   font-weight: 600;
@@ -352,6 +271,16 @@
   vertical-align: middle !important;
 }
 
+/* Reduce font size for summary table content to fit better in smaller rows */
+.summary-table .ant-table-thead > tr > th {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.summary-table .ant-table-tbody > tr > td {
+  font-size: 13px !important;
+}
+
 /* Hide table measurement row for summary table */
 .summary-table .ant-table-measure-row {
   display: none !important;
@@ -372,6 +301,21 @@
 
 .summary-table .ant-btn-primary span {
   color: #fff !important;
+}
+
+/* Summary table compact button styling */
+.summary-table .ant-table .ant-btn {
+  height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+
+/* Summary table compact tag styling */
+.summary-table .ant-table .ant-tag {
+  font-size: 13px !important;
+  padding: 2px 8px !important;
+  line-height: 18px !important;
+  height: 22px !important;
 }
 
 
@@ -499,22 +443,135 @@
   gap: 4px;
 }
 
-/* Adjust button sizes in table cells */
-.maintenance-table .ant-btn {
+/* Filter Tags - Matching Alerts Module */
+.preventive-maintenance .ant-tag.filter-tag,
+.preventive-maintenance .ant-tag.filter-tag[style] {
+  background: rgba(0, 0, 0, 0.10) !important;
+  color: #000000 !important;
+  border: none !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  padding: 1px 12px !important;
+  border-radius: 50px !important;
+  font-weight: 400 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.preventive-maintenance .ant-tag.filter-tag .ant-tag-close-icon,
+.preventive-maintenance .ant-tag.filter-tag .ant-tag-close-icon[style] {
+  color: #000000 !important;
+}
+
+.preventive-maintenance .ant-tag.filter-tag .ant-tag-close-icon:hover {
+  color: #E23151 !important;
+}
+
+/* Adjust button sizes in table cells - Compact Design */
+.preventive-maintenance .ant-table .ant-btn {
   height: 24px !important;
   padding: 0 8px !important;
   font-size: 12px !important;
+}
+
+/* Primary button text styling within preventive maintenance module */
+.preventive-maintenance .ant-btn-primary {
+  color: #fff !important;
+}
+
+.preventive-maintenance .ant-btn-primary:hover {
+  color: #fff !important;
+}
+
+.preventive-maintenance .ant-btn-primary:focus {
+  color: #fff !important;
+}
+
+.preventive-maintenance .ant-btn-primary:active {
+  color: #fff !important;
+}
+
+.preventive-maintenance .ant-btn-primary span,
+.preventive-maintenance .ant-btn-primary .ant-btn-text,
+.preventive-maintenance .ant-btn-primary .anticon {
+  color: #fff !important;
+}
+
+.preventive-maintenance .ant-btn-primary:hover span,
+.preventive-maintenance .ant-btn-primary:hover .ant-btn-text,
+.preventive-maintenance .ant-btn-primary:hover .anticon {
+  color: #fff !important;
+}
+
+.preventive-maintenance .ant-btn-primary:focus span,
+.preventive-maintenance .ant-btn-primary:focus .ant-btn-text,
+.preventive-maintenance .ant-btn-primary:focus .anticon {
+  color: #fff !important;
+}
+
+.preventive-maintenance .ant-btn-primary:active span,
+.preventive-maintenance .ant-btn-primary:active .ant-btn-text,
+.preventive-maintenance .ant-btn-primary:active .anticon {
+  color: #fff !important;
+}
+
+/* Ensure tags and other elements in table cells are properly sized */
+.preventive-maintenance .ant-table .ant-tag {
+  font-size: 13px !important;
+  padding: 2px 8px !important;
+  line-height: 18px !important;
+  height: 22px !important;
 }
 
 /* Button Styles */
 .ant-btn-primary {
   background-color: #E23151;
   border-color: #E23151;
+  color: #fff !important;
 }
 
 .ant-btn-primary:hover {
   background-color: #d42a47;
   border-color: #d42a47;
+  color: #fff !important;
+}
+
+.ant-btn-primary:focus {
+  background-color: #E23151;
+  border-color: #E23151;
+  color: #fff !important;
+}
+
+.ant-btn-primary:active {
+  background-color: #c0233f;
+  border-color: #c0233f;
+  color: #fff !important;
+}
+
+/* Ensure all primary button text elements are white */
+.ant-btn-primary span,
+.ant-btn-primary .ant-btn-text,
+.ant-btn-primary .anticon {
+  color: #fff !important;
+}
+
+.ant-btn-primary:hover span,
+.ant-btn-primary:hover .ant-btn-text,
+.ant-btn-primary:hover .anticon {
+  color: #fff !important;
+}
+
+.ant-btn-primary:focus span,
+.ant-btn-primary:focus .ant-btn-text,
+.ant-btn-primary:focus .anticon {
+  color: #fff !important;
+}
+
+.ant-btn-primary:active span,
+.ant-btn-primary:active .ant-btn-text,
+.ant-btn-primary:active .anticon {
+  color: #fff !important;
 }
 
 /* Input Styles */
@@ -699,13 +756,13 @@
   }
   
   .preventive-maintenance .ant-table-thead > tr > th {
-    padding: 6px 8px !important;
+    padding: 4px 8px !important;
     height: 36px !important;
     font-size: 12px !important;
   }
   
   .preventive-maintenance .ant-table-tbody > tr > td {
-    padding: 4px 8px !important;
+    padding: 2px 8px !important;
     height: 32px !important;
     font-size: 12px !important;
   }

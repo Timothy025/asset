@@ -950,29 +950,27 @@ const ClientDetail: React.FC = () => {
           </div>
           
           <Space>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => {
-                if (activeTab === 'company-operates') {
-                  setIsCompanyOperatedModalOpen(true);
-                } else if (activeTab === 'client-operates') {
+            {activeTab === 'client-operates' && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => {
                   setIsClientOperatedModalOpen(true);
-                }
-              }}
-              style={{
-                height: '32px',
-                padding: '0 12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                color: '#fff'
-              }}
-            >
-              Add Charger
-            </Button>
+                }}
+                style={{
+                  height: '32px',
+                  padding: '0 12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#E23151',
+                  borderColor: '#E23151',
+                  color: '#fff'
+                }}
+              >
+                Add Charger
+              </Button>
+            )}
             <Button
               icon={<FontAwesomeIcon icon={faHistory} style={{ fontSize: '16px' }} />}
               onClick={() => {
@@ -1192,37 +1190,6 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.connectors === value,
                     filterSearch: true,
-                  },
-                  {
-                    title: 'Ownership',
-                    dataIndex: 'ownership',
-                    key: 'ownership',
-                    filters: [
-                      { text: 'Client', value: 'Client' },
-                    ],
-                    onFilter: (value, record) => record.ownership === value,
-                    filterSearch: true,
-                    render: (ownership: string) => (
-                      <Tag color="purple">
-                        {ownership}
-                      </Tag>
-                    ),
-                  },
-                  {
-                    title: 'Operations',
-                    dataIndex: 'operations',
-                    key: 'operations',
-                    filters: [
-                      { text: 'Company', value: 'Company' },
-                      { text: 'Client', value: 'Client' },
-                    ],
-                    onFilter: (value, record) => record.operations === value,
-                    filterSearch: true,
-                    render: (operations: string) => (
-                      <Tag color={operations === 'Company' ? 'blue' : 'purple'}>
-                        {operations}
-                      </Tag>
-                    ),
                   },
                   {
                     title: 'Sold by',
@@ -1490,37 +1457,6 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.connectors === value,
                     filterSearch: true,
-                  },
-                  {
-                    title: 'Ownership',
-                    dataIndex: 'ownership',
-                    key: 'ownership',
-                    filters: [
-                      { text: 'Client', value: 'Client' },
-                    ],
-                    onFilter: (value, record) => record.ownership === value,
-                    filterSearch: true,
-                    render: (ownership: string) => (
-                      <Tag color="purple">
-                        {ownership}
-                      </Tag>
-                    ),
-                  },
-                  {
-                    title: 'Operations',
-                    dataIndex: 'operations',
-                    key: 'operations',
-                    filters: [
-                      { text: 'Company', value: 'Company' },
-                      { text: 'Client', value: 'Client' },
-                    ],
-                    onFilter: (value, record) => record.operations === value,
-                    filterSearch: true,
-                    render: (operations: string) => (
-                      <Tag color={operations === 'Company' ? 'blue' : 'purple'}>
-                        {operations}
-                      </Tag>
-                    ),
                   },
                   {
                     title: 'Sold by',

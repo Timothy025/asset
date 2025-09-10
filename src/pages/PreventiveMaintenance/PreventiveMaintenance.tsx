@@ -30,7 +30,10 @@ import {
   CaretUpOutlined,
   CaretDownOutlined,
   DownOutlined,
-  HomeOutlined
+  HomeOutlined,
+  ForwardOutlined,
+  FilterOutlined,
+  StopOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import IssueWorkModal from '../../components/IssueWorkModal';
@@ -68,6 +71,7 @@ const PreventiveMaintenance: React.FC = () => {
   const [selectedTask, setSelectedTask] = useState<MaintenanceTask | null>(null);
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [currentYear, setCurrentYear] = useState<number>(2025);
+  const [maintenanceDueFilter, setMaintenanceDueFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
 
   // Mock data for maintenance tasks
   const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>([
@@ -603,37 +607,6 @@ const PreventiveMaintenance: React.FC = () => {
 
   const columns = [
     {
-      title: 'Priority',
-      dataIndex: 'priority',
-      key: 'priority',
-      width: 80,
-      ellipsis: true,
-      sorter: (a: MaintenanceTask, b: MaintenanceTask) => a.priority - b.priority,
-      sortDirections: ['descend', 'ascend'] as SortOrder[],
-      filters: [
-        { text: 'Priority 1', value: 1 },
-        { text: 'Priority 2', value: 2 },
-        { text: 'Priority 3', value: 3 },
-        { text: 'Priority 4', value: 4 }
-      ],
-      render: (priority: number) => (
-        <Space>
-          {getPriorityIcon(priority)}
-          <Badge 
-            count={priority} 
-            style={{ 
-              backgroundColor: getPriorityColor(priority),
-              color: 'white',
-              minWidth: '20px',
-              height: '20px',
-              lineHeight: '20px',
-              borderRadius: '50%'
-            }} 
-          />
-        </Space>
-      ),
-    },
-    {
       title: 'ID',
       dataIndex: 'id',
       key: 'id',
@@ -695,7 +668,53 @@ const PreventiveMaintenance: React.FC = () => {
       ellipsis: true,
       sorter: (a: MaintenanceTask, b: MaintenanceTask) => 
         new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
-      sortDirections: ['ascend', 'descend'] as SortOrder[]
+      sortDirections: ['ascend', 'descend'] as SortOrder[],
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <RangePicker
+            value={maintenanceDueFilter}
+            onChange={(dates) => {
+              setMaintenanceDueFilter(dates);
+              setSelectedKeys(dates ? [dates as any] : []);
+            }}
+            style={{ width: '100%', marginBottom: 8 }}
+            placeholder={['Start date', 'End date']}
+            suffixIcon={<CalendarOutlined />}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => {
+                confirm();
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Filter
+            </Button>
+            <Button
+              onClick={() => {
+                setMaintenanceDueFilter(null);
+                clearFilters?.();
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      filteredValue: maintenanceDueFilter ? [maintenanceDueFilter as any] : [],
+      onFilter: (value: any, record: MaintenanceTask) => {
+        if (!maintenanceDueFilter || !maintenanceDueFilter[0] || !maintenanceDueFilter[1]) {
+          return true;
+        }
+        const startDate = maintenanceDueFilter[0].format('YYYY-MM-DD');
+        const endDate = maintenanceDueFilter[1].format('YYYY-MM-DD');
+        const taskDate = record.maintenanceDue;
+        return taskDate >= startDate && taskDate <= endDate;
+      }
     },
     {
       title: 'Last service',
@@ -780,13 +799,12 @@ const PreventiveMaintenance: React.FC = () => {
               <Button 
                 type="text" 
                 size="small"
+                icon={<StopOutlined />}
                 style={{ 
                   color: '#d9d9d9',
                   fontSize: '16px'
                 }}
-              >
-                /
-              </Button>
+              />
             </>
           ) : (
             <Button 
@@ -839,28 +857,41 @@ const PreventiveMaintenance: React.FC = () => {
     navigate(`/work/${taskId}`);
   };
 
-  // Filter tasks based on global search
+  // Filter tasks based on global search and maintenance due filter
   const filteredMaintenanceTasks = useMemo(() => {
-    if (!globalSearch.trim()) {
-      return maintenanceTasks;
+    let filtered = maintenanceTasks;
+
+    // Apply global search filter
+    if (globalSearch.trim()) {
+      const searchTerm = globalSearch.toLowerCase();
+      filtered = filtered.filter(task => 
+        task.id.toLowerCase().includes(searchTerm) ||
+        task.serialNumber.toLowerCase().includes(searchTerm) ||
+        task.workTitle.toLowerCase().includes(searchTerm) ||
+        task.stationName.toLowerCase().includes(searchTerm) ||
+        task.location.toLowerCase().includes(searchTerm) ||
+        task.cpId.toLowerCase().includes(searchTerm) ||
+        task.status.toLowerCase().includes(searchTerm) ||
+        task.commissionedOn.toLowerCase().includes(searchTerm) ||
+        task.maintenanceDue.toLowerCase().includes(searchTerm) ||
+        task.lastService.toLowerCase().includes(searchTerm) ||
+        task.workAge.toLowerCase().includes(searchTerm) ||
+        task.sla.toLowerCase().includes(searchTerm)
+      );
     }
 
-    const searchTerm = globalSearch.toLowerCase();
-    return maintenanceTasks.filter(task => 
-      task.id.toLowerCase().includes(searchTerm) ||
-      task.serialNumber.toLowerCase().includes(searchTerm) ||
-      task.workTitle.toLowerCase().includes(searchTerm) ||
-      task.stationName.toLowerCase().includes(searchTerm) ||
-      task.location.toLowerCase().includes(searchTerm) ||
-      task.cpId.toLowerCase().includes(searchTerm) ||
-      task.status.toLowerCase().includes(searchTerm) ||
-      task.commissionedOn.toLowerCase().includes(searchTerm) ||
-      task.maintenanceDue.toLowerCase().includes(searchTerm) ||
-      task.lastService.toLowerCase().includes(searchTerm) ||
-      task.workAge.toLowerCase().includes(searchTerm) ||
-      task.sla.toLowerCase().includes(searchTerm)
-    );
-  }, [maintenanceTasks, globalSearch]);
+    // Apply maintenance due filter
+    if (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) {
+      const startDate = maintenanceDueFilter[0].format('YYYY-MM-DD');
+      const endDate = maintenanceDueFilter[1].format('YYYY-MM-DD');
+      filtered = filtered.filter(task => {
+        const taskDate = task.maintenanceDue;
+        return taskDate >= startDate && taskDate <= endDate;
+      });
+    }
+
+    return filtered;
+  }, [maintenanceTasks, globalSearch, maintenanceDueFilter]);
 
   return (
     <div className="preventive-maintenance">
@@ -909,17 +940,6 @@ const PreventiveMaintenance: React.FC = () => {
           </div>
           
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            {/* Maintenance Due Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Text strong style={{ fontSize: '13px', color: '#262626' }}>Maintenance Due</Text>
-              <RangePicker
-                style={{ width: '200px' }}
-                placeholder={['Start date', 'End date']}
-                suffixIcon={<CalendarOutlined />}
-                size="middle"
-              />
-            </div>
-            
             <Button
               type="default"
               icon={<DownloadOutlined />}
@@ -955,10 +975,76 @@ const PreventiveMaintenance: React.FC = () => {
 
         {/* Tab Content */}
         {activeTab === 'summary' && (
-          <div style={{ padding: '16px 8px' }}>
+          <div style={{ padding: '2px 8px' }}>
+            
+            {/* Search Results Indicator */}
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 12,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontSize: 14, color: '#666' }}>
+                  {(() => {
+                    const totalTasks = maintenanceTasks.length
+                    const filteredCount = filteredMaintenanceTasks.length
+                    const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1])
+
+                    if (hasFilter && filteredCount !== totalTasks) {
+                      return `${filteredCount} out of ${totalTasks} result${totalTasks !== 1 ? 's' : ''}`
+                    } else {
+                      return `${filteredCount} result${filteredCount !== 1 ? 's' : ''}`
+                    }
+                  })()}
+                </div>
+
+                {/* Filter Tags */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  {globalSearch && (
+                    <Tag
+                      key="search-filter"
+                      closable
+                      onClose={() => setGlobalSearch('')}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
+                    </Tag>
+                  )}
+                  {maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1] && (
+                    <Tag
+                      key="maintenance-due-filter"
+                      closable
+                      onClose={() => setMaintenanceDueFilter(null)}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('MMM DD')} - {maintenanceDueFilter[1].format('MMM DD')}
+                    </Tag>
+                  )}
+                  {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1])) && (
+                    <Tag
+                      key="clear-all-filters"
+                      closable
+                      onClose={() => {
+                        setGlobalSearch('');
+                        setMaintenanceDueFilter(null);
+                      }}
+                      className="filter-tag"
+                      style={{
+                        color: '#E23151',
+                        borderColor: '#E23151',
+                        backgroundColor: 'rgba(226, 49, 81, 0.15)'
+                      }}
+                    >
+                      <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
+                    </Tag>
+                  )}
+                </div>
+              </div>
+            </div>
             
             <Table
-              dataSource={maintenanceTasks}
+              dataSource={filteredMaintenanceTasks}
               columns={[
                 {
                   title: 'CPID',
@@ -966,6 +1052,14 @@ const PreventiveMaintenance: React.FC = () => {
                   key: 'cpId',
                   width: 120,
                   sorter: (a, b) => a.cpId.localeCompare(b.cpId),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                },
+                {
+                  title: 'Station',
+                  dataIndex: 'stationName',
+                  key: 'stationName',
+                  width: 200,
+                  sorter: (a, b) => a.stationName.localeCompare(b.stationName),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
                 },
                 {
@@ -977,7 +1071,7 @@ const PreventiveMaintenance: React.FC = () => {
                   filterMode: 'tree' as const,
                   filterSearch: true,
                   filterMultiple: true,
-                  onFilter: (value, record) => {
+                  onFilter: (value: any, record: MaintenanceTask) => {
                     const selectedValues = Array.isArray(value) ? value : [value]
                     return selectedValues.some(selectedValue => {
                       if (selectedValue === record.make) {
@@ -997,14 +1091,6 @@ const PreventiveMaintenance: React.FC = () => {
                       <div style={{ fontSize: '12px', color: '#666' }}>{record.model}</div>
                     </div>
                   ),
-                },
-                {
-                  title: 'Station',
-                  dataIndex: 'stationName',
-                  key: 'stationName',
-                  width: 200,
-                  sorter: (a, b) => a.stationName.localeCompare(b.stationName),
-                  sortDirections: ['ascend', 'descend'] as SortOrder[],
                 },
                 {
                   title: 'Serial #',
@@ -1118,6 +1204,52 @@ const PreventiveMaintenance: React.FC = () => {
                   width: 140,
                   sorter: (a, b) => new Date(a.maintenanceDue).getTime() - new Date(b.maintenanceDue).getTime(),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                    <div style={{ padding: 8 }}>
+                      <RangePicker
+                        value={maintenanceDueFilter}
+                        onChange={(dates) => {
+                          setMaintenanceDueFilter(dates);
+                          setSelectedKeys(dates ? [dates as any] : []);
+                        }}
+                        style={{ width: '100%', marginBottom: 8 }}
+                        placeholder={['Start date', 'End date']}
+                        suffixIcon={<CalendarOutlined />}
+                      />
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <Button
+                          type="primary"
+                          onClick={() => {
+                            confirm();
+                          }}
+                          size="small"
+                          style={{ width: 90 }}
+                        >
+                          Filter
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setMaintenanceDueFilter(null);
+                            clearFilters?.();
+                          }}
+                          size="small"
+                          style={{ width: 90 }}
+                        >
+                          Reset
+                        </Button>
+                      </div>
+                    </div>
+                  ),
+                  filteredValue: maintenanceDueFilter ? [maintenanceDueFilter as any] : [],
+                  onFilter: (value: any, record: MaintenanceTask) => {
+                    if (!maintenanceDueFilter || !maintenanceDueFilter[0] || !maintenanceDueFilter[1]) {
+                      return true;
+                    }
+                    const startDate = maintenanceDueFilter[0].format('YYYY-MM-DD');
+                    const endDate = maintenanceDueFilter[1].format('YYYY-MM-DD');
+                    const taskDate = record.maintenanceDue;
+                    return taskDate >= startDate && taskDate <= endDate;
+                  },
                   render: (date: string, record: MaintenanceTask) => {
                     const d = new Date(date);
                     const day = d.getDate().toString().padStart(2, '0');
@@ -1220,13 +1352,12 @@ const PreventiveMaintenance: React.FC = () => {
                             <Button 
                               type="text" 
                               size="small"
+                              icon={<StopOutlined />}
                               style={{ 
                                 color: '#d9d9d9',
                                 fontSize: '16px'
                               }}
-                            >
-                              /
-                            </Button>
+                            />
                           </>
                         ) : (
                           <Button 
@@ -1267,132 +1398,73 @@ const PreventiveMaintenance: React.FC = () => {
             <div className="monthly-overview">
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
                 <div style={{ flex: 1 }}>
-                  <Segmented
-                    value={selectedMonth}
-                    onChange={setSelectedMonth}
-                    options={[
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>All</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(524)</span>
-                          </div>
-                        ), 
-                        value: 'all' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Jan</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(12)</span>
-                          </div>
-                        ), 
-                        value: 'jan' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Feb</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(28)</span>
-                          </div>
-                        ), 
-                        value: 'feb' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Mar</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(45)</span>
-                          </div>
-                        ), 
-                        value: 'mar' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Apr</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(67)</span>
-                          </div>
-                        ), 
-                        value: 'apr' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>May</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(89)</span>
-                          </div>
-                        ), 
-                        value: 'may' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Jun</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(34)</span>
-                          </div>
-                        ), 
-                        value: 'jun' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Jul</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(56)</span>
-                          </div>
-                        ), 
-                        value: 'jul' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Aug</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(78)</span>
-                          </div>
-                        ), 
-                        value: 'aug' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Sep</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(23)</span>
-                          </div>
-                        ), 
-                        value: 'sep' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Oct</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(91)</span>
-                          </div>
-                        ), 
-                        value: 'oct' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Nov</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(45)</span>
-                          </div>
-                        ), 
-                        value: 'nov' 
-                      },
-                      { 
-                        label: (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '500' }}>Dec</span>
-                            <span style={{ fontSize: '16px', fontWeight: '600', color: '#1890ff' }}>(156)</span>
-                          </div>
-                        ), 
-                        value: 'dec' 
-                      }
-                    ]}
-                    size="small"
-                    className="monthly-segmented"
-                    style={{ width: '100%' }}
-                  />
+                  <div style={{ 
+                    display: 'flex', 
+                    gap: '2px', 
+                    padding: '2px 0', 
+                    backgroundColor: 'transparent', 
+                    borderRadius: '6px',
+                    overflowX: 'auto',
+                    justifyContent: 'flex-start'
+                  }}>
+                    {[
+                      { label: 'All', value: 'all', count: 524 },
+                      { label: 'Jan', value: 'jan', count: 12 },
+                      { label: 'Feb', value: 'feb', count: 28 },
+                      { label: 'Mar', value: 'mar', count: 45 },
+                      { label: 'Apr', value: 'apr', count: 67 },
+                      { label: 'May', value: 'may', count: 89 },
+                      { label: 'Jun', value: 'jun', count: 34 },
+                      { label: 'Jul', value: 'jul', count: 56 },
+                      { label: 'Aug', value: 'aug', count: 78 },
+                      { label: 'Sep', value: 'sep', count: 23 },
+                      { label: 'Oct', value: 'oct', count: 91 },
+                      { label: 'Nov', value: 'nov', count: 45 },
+                      { label: 'Dec', value: 'dec', count: 156 }
+                    ].map((month) => (
+                      <button
+                        key={month.value}
+                        onClick={() => setSelectedMonth(month.value)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '8px 12px',
+                          border: 'none',
+                          borderRadius: '4px',
+                          backgroundColor: selectedMonth === month.value ? '#E23151' : '#f5f5f5',
+                          color: selectedMonth === month.value ? '#ffffff' : '#666666',
+                          fontSize: '13px',
+                          fontWeight: selectedMonth === month.value ? '600' : '500',
+                          cursor: 'pointer',
+                          transition: 'all 0.2s ease',
+                          whiteSpace: 'nowrap',
+                          minWidth: 'fit-content'
+                        }}
+                        onMouseEnter={(e) => {
+                          if (selectedMonth !== month.value) {
+                            e.currentTarget.style.backgroundColor = '#f0f0f0';
+                            e.currentTarget.style.color = '#333333';
+                          }
+                        }}
+                        onMouseLeave={(e) => {
+                          if (selectedMonth !== month.value) {
+                            e.currentTarget.style.backgroundColor = 'transparent';
+                            e.currentTarget.style.color = '#666666';
+                          }
+                        }}
+                      >
+                        <span>{month.label}</span>
+                        <span style={{ 
+                          fontSize: '12px', 
+                          fontWeight: '600',
+                          color: selectedMonth === month.value ? '#ffffff' : '#E23151'
+                        }}>
+                          ({month.count})
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 
                 <DatePicker
@@ -1414,42 +1486,70 @@ const PreventiveMaintenance: React.FC = () => {
 
 
             {/* Search Results Indicator */}
-            {globalSearch && (
-              <div style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: 8, 
-                marginBottom: 16,
-                padding: '8px 12px',
-                backgroundColor: '#fafafa',
-                borderRadius: '6px',
-                border: '1px solid #e8e8e8'
-              }}>
-                <Text style={{ fontSize: '13px', color: '#666' }}>
-                  Showing {filteredMaintenanceTasks.length} of {maintenanceTasks.length} maintenance tasks
-                </Text>
-                <Tag
-                  closable
-                  onClose={() => setGlobalSearch('')}
-                  style={{
-                    background: 'rgba(0, 0, 0, 0.10)',
-                    color: '#000000',
-                    border: 'none',
-                    margin: 0,
-                    fontSize: '12px',
-                    padding: '1px 12px',
-                    height: '24px',
-                    lineHeight: '22px',
-                    borderRadius: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px'
-                  }}
-                >
-                  <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
-                </Tag>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 12,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontSize: 14, color: '#666' }}>
+                  {(() => {
+                    const totalTasks = maintenanceTasks.length
+                    const filteredCount = filteredMaintenanceTasks.length
+                    const hasFilter = globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1])
+
+                    if (hasFilter && filteredCount !== totalTasks) {
+                      return `${filteredCount} out of ${totalTasks} result${totalTasks !== 1 ? 's' : ''}`
+                    } else {
+                      return `${filteredCount} result${filteredCount !== 1 ? 's' : ''}`
+                    }
+                  })()}
+                </div>
+
+                {/* Filter Tags */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  {globalSearch && (
+                    <Tag
+                      key="search-filter"
+                      closable
+                      onClose={() => setGlobalSearch('')}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
+                    </Tag>
+                  )}
+                  {maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1] && (
+                    <Tag
+                      key="maintenance-due-filter"
+                      closable
+                      onClose={() => setMaintenanceDueFilter(null)}
+                      className="filter-tag"
+                    >
+                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('MMM DD')} - {maintenanceDueFilter[1].format('MMM DD')}
+                    </Tag>
+                  )}
+                  {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1])) && (
+                    <Tag
+                      key="clear-all-filters"
+                      closable
+                      onClose={() => {
+                        setGlobalSearch('');
+                        setMaintenanceDueFilter(null);
+                      }}
+                      className="filter-tag"
+                      style={{
+                        color: '#E23151',
+                        borderColor: '#E23151',
+                        backgroundColor: 'rgba(226, 49, 81, 0.15)'
+                      }}
+                    >
+                      <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
+                    </Tag>
+                  )}
+                </div>
               </div>
-            )}
+            </div>
 
             {/* Table */}
             <div className="table-section">
