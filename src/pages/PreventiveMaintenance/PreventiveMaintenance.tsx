@@ -1,9 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Card,
-  Row,
-  Col,
-  Typography,
   Button,
   Space,
   Table,
@@ -11,36 +7,25 @@ import {
   Select,
   DatePicker,
   message,
-  Badge,
   Tabs,
   Breadcrumb,
   Tag,
-  Segmented,
   Tooltip
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
 import {
   CalendarOutlined,
-  ExclamationCircleOutlined,
   SearchOutlined,
   DownloadOutlined,
   EyeOutlined,
-  InfoCircleOutlined,
-  CaretUpOutlined,
-  CaretDownOutlined,
-  DownOutlined,
   HomeOutlined,
-  ForwardOutlined,
-  FilterOutlined,
   StopOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import IssueWorkModal from '../../components/IssueWorkModal';
 import './PreventiveMaintenance.css';
 
-const { Title, Text } = Typography;
-const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 interface MaintenanceTask {
@@ -65,7 +50,6 @@ interface MaintenanceTask {
 const PreventiveMaintenance: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('summary');
-  const [tableKey, setTableKey] = useState(0);
   const [globalSearch, setGlobalSearch] = useState('');
   const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<MaintenanceTask | null>(null);
@@ -74,7 +58,7 @@ const PreventiveMaintenance: React.FC = () => {
   const [maintenanceDueFilter, setMaintenanceDueFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
 
   // Mock data for maintenance tasks
-  const [maintenanceTasks, setMaintenanceTasks] = useState<MaintenanceTask[]>([
+  const [maintenanceTasks] = useState<MaintenanceTask[]>([
     {
       key: '1',
       id: 'WID:1647',
@@ -563,22 +547,6 @@ const PreventiveMaintenance: React.FC = () => {
     return result
   }, [maintenanceTasks])
 
-  // Monthly overview data
-  const monthlyData = [
-    { month: 'Jan', count: 3 },
-    { month: 'Feb', count: 8 },
-    { month: 'Mar', count: 12 },
-    { month: 'April', count: 15 },
-    { month: 'May', count: 18 },
-    { month: 'June', count: 22 },
-    { month: 'July', count: 28 },
-    { month: 'Aug', count: 35 },
-    { month: 'Sept', count: 42, active: true },
-    { month: 'Oct', count: 38 },
-    { month: 'Nov', count: 45 },
-    { month: 'Dec', count: 52 },
-    { month: '2025', count: null, isYear: true }
-  ];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -591,19 +559,6 @@ const PreventiveMaintenance: React.FC = () => {
     }
   };
 
-  const getPriorityColor = (priority: number) => {
-    switch (priority) {
-      case 1: return '#ff4d4f';
-      case 2: return '#fa8c16';
-      case 3: return '#faad14';
-      case 4: return '#52c41a';
-      default: return '#d9d9d9';
-    }
-  };
-
-  const getPriorityIcon = (priority: number) => {
-    return null;
-  };
 
   const columns = [
     {
@@ -863,21 +818,21 @@ const PreventiveMaintenance: React.FC = () => {
 
     // Apply global search filter
     if (globalSearch.trim()) {
-      const searchTerm = globalSearch.toLowerCase();
+    const searchTerm = globalSearch.toLowerCase();
       filtered = filtered.filter(task => 
-        task.id.toLowerCase().includes(searchTerm) ||
-        task.serialNumber.toLowerCase().includes(searchTerm) ||
-        task.workTitle.toLowerCase().includes(searchTerm) ||
-        task.stationName.toLowerCase().includes(searchTerm) ||
-        task.location.toLowerCase().includes(searchTerm) ||
-        task.cpId.toLowerCase().includes(searchTerm) ||
-        task.status.toLowerCase().includes(searchTerm) ||
-        task.commissionedOn.toLowerCase().includes(searchTerm) ||
-        task.maintenanceDue.toLowerCase().includes(searchTerm) ||
-        task.lastService.toLowerCase().includes(searchTerm) ||
-        task.workAge.toLowerCase().includes(searchTerm) ||
-        task.sla.toLowerCase().includes(searchTerm)
-      );
+      task.id.toLowerCase().includes(searchTerm) ||
+      task.serialNumber.toLowerCase().includes(searchTerm) ||
+      task.workTitle.toLowerCase().includes(searchTerm) ||
+      task.stationName.toLowerCase().includes(searchTerm) ||
+      task.location.toLowerCase().includes(searchTerm) ||
+      task.cpId.toLowerCase().includes(searchTerm) ||
+      task.status.toLowerCase().includes(searchTerm) ||
+      task.commissionedOn.toLowerCase().includes(searchTerm) ||
+      task.maintenanceDue.toLowerCase().includes(searchTerm) ||
+      task.lastService.toLowerCase().includes(searchTerm) ||
+      task.workAge.toLowerCase().includes(searchTerm) ||
+      task.sla.toLowerCase().includes(searchTerm)
+    );
     }
 
     // Apply maintenance due filter
@@ -1486,10 +1441,10 @@ const PreventiveMaintenance: React.FC = () => {
 
 
             {/* Search Results Indicator */}
-            <div style={{
-              display: 'flex',
+              <div style={{ 
+                display: 'flex', 
               justifyContent: 'space-between',
-              alignItems: 'center',
+                alignItems: 'center', 
               marginBottom: 12,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1512,8 +1467,8 @@ const PreventiveMaintenance: React.FC = () => {
                   {globalSearch && (
                     <Tag
                       key="search-filter"
-                      closable
-                      onClose={() => setGlobalSearch('')}
+                  closable
+                  onClose={() => setGlobalSearch('')}
                       className="filter-tag"
                     >
                       <span style={{ fontWeight: 600 }}>Search:</span> {globalSearch}
@@ -1538,15 +1493,15 @@ const PreventiveMaintenance: React.FC = () => {
                         setMaintenanceDueFilter(null);
                       }}
                       className="filter-tag"
-                      style={{
+                  style={{
                         color: '#E23151',
                         borderColor: '#E23151',
                         backgroundColor: 'rgba(226, 49, 81, 0.15)'
                       }}
                     >
                       <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
-                    </Tag>
-                  )}
+                </Tag>
+            )}
                 </div>
               </div>
             </div>
@@ -1554,7 +1509,6 @@ const PreventiveMaintenance: React.FC = () => {
             {/* Table */}
             <div className="table-section">
               <Table
-                key={tableKey}
                 columns={columns}
                 dataSource={filteredMaintenanceTasks}
                 rowKey="key"
