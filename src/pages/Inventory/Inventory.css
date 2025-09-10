@@ -50,35 +50,35 @@
     color: rgba(0, 0, 0, 0.45);
 }
 
-/* Tabs Styling */
-.ant-tabs {
+/* Tabs Styling - Scoped to inventory page */
+.inventory-page .ant-tabs {
     background: transparent;
 }
 
-.ant-tabs .ant-tabs-nav {
+.inventory-page .ant-tabs .ant-tabs-nav {
     margin-bottom: 16px;
 }
 
-.ant-tabs .ant-tabs-tab {
+.inventory-page .ant-tabs .ant-tabs-tab {
     padding: 8px 16px;
     font-weight: 500;
 }
 
-.ant-tabs .ant-tabs-tab-active {
+.inventory-page .ant-tabs .ant-tabs-tab-active {
     background-color: transparent;
 }
 
-.ant-tabs .ant-tabs-content-holder {
+.inventory-page .ant-tabs .ant-tabs-content-holder {
     background: transparent;
 }
 
-/* Table Styles */
-.ant-table {
+/* Table Styles - Scoped to inventory page */
+.inventory-page .ant-table {
     background: transparent;
     border-radius: 8px;
 }
 
-.ant-table-thead > tr > th {
+.inventory-page .ant-table-thead > tr > th {
     background-color: #fafafa;
     font-weight: 600;
     color: #262626;
@@ -89,7 +89,7 @@
     border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.ant-table-tbody > tr > td {
+.inventory-page .ant-table-tbody > tr > td {
     font-size: 13px !important;
     padding: 2px 8px !important;
     height: 36px !important;
@@ -98,101 +98,101 @@
     border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.ant-table-tbody > tr {
+.inventory-page .ant-table-tbody > tr {
     height: 36px !important;
 }
 
 /* Remove gap between header and data rows */
-.ant-table-thead > tr:last-child > th {
+.inventory-page .ant-table-thead > tr:last-child > th {
     border-bottom: 1px solid #f0f0f0 !important;
 }
 
-.ant-table-tbody > tr:first-child > td {
+.inventory-page .ant-table-tbody > tr:first-child > td {
     border-top: none !important;
 }
 
 /* Ensure no extra spacing in table container */
-.ant-table {
+.inventory-page .ant-table {
     border-spacing: 0 !important;
     border-collapse: collapse !important;
 }
 
 
 
-.ant-tag {
+.inventory-page .ant-tag {
     border-radius: 4px;
     font-weight: 500;
 }
 
-/* Dual-line column styling */
-.ant-table-tbody > tr > td > div > div:first-child {
+/* Dual-line column styling - Scoped to inventory page */
+.inventory-page .ant-table-tbody > tr > td > div > div:first-child {
     font-weight: 500;
     color: #262626;
     line-height: 18px;
 }
 
-.ant-table-tbody > tr > td > div > div:last-child {
+.inventory-page .ant-table-tbody > tr > td > div > div:last-child {
     font-size: 12px;
     color: #8c8c8c;
     line-height: 16px;
     margin-top: 2px;
 }
 
-/* Specific column styling */
-.serial-number, .cp-id, .oem-name, .charger-type, .warehouse-location, .capacity-value, .available-value, .utilization-percentage, .client-name, .location-name, .update-date {
+/* Specific column styling - Scoped to inventory page */
+.inventory-page .serial-number, .inventory-page .cp-id, .inventory-page .oem-name, .inventory-page .charger-type, .inventory-page .warehouse-location, .inventory-page .capacity-value, .inventory-page .available-value, .inventory-page .utilization-percentage, .inventory-page .client-name, .inventory-page .location-name, .inventory-page .update-date {
     font-weight: 500;
     color: #262626;
 }
 
-.invoice-number, .station-name, .model-name, .power-rating, .connector-count, .warehouse-address, .capacity-type, .available-status, .utilization-status, .serial-id, .client-type, .site-type, .update-age {
+.inventory-page .invoice-number, .inventory-page .station-name, .inventory-page .model-name, .inventory-page .power-rating, .inventory-page .connector-count, .inventory-page .warehouse-address, .inventory-page .capacity-type, .inventory-page .available-status, .inventory-page .utilization-status, .inventory-page .serial-id, .inventory-page .client-type, .inventory-page .site-type, .inventory-page .update-age {
     font-size: 12px;
     color: #8c8c8c;
 }
 
-.ownership-status, .warranty-date, .status-main, .action-button {
+.inventory-page .ownership-status, .inventory-page .warranty-date, .inventory-page .status-main, .inventory-page .action-button {
     margin-bottom: 2px;
 }
 
-.ownership-type, .warranty-status, .status-condition, .action-text {
+.inventory-page .ownership-type, .inventory-page .warranty-status, .inventory-page .status-condition, .inventory-page .action-text {
     font-size: 12px;
     color: #8c8c8c;
 }
 
-.connector-icons {
+.inventory-page .connector-icons {
     display: flex;
     gap: 2px;
     margin-bottom: 2px;
 }
 
-.connector-icons > div {
+.inventory-page .connector-icons > div {
     width: 12px;
     height: 12px;
     background-color: #1890ff;
     border-radius: 2px;
 }
 
-.ant-btn-text {
+.inventory-page .ant-btn-text {
     border-radius: 4px;
 }
 
-.ant-btn-text:hover {
+.inventory-page .ant-btn-text:hover {
     background-color: #f5f5f5;
 }
 
-.ant-input-search {
+.inventory-page .ant-input-search {
     border-radius: 6px;
 }
 
-.ant-select {
+.inventory-page .ant-select {
     border-radius: 6px;
 }
 
-.ant-pagination {
+.inventory-page .ant-pagination {
     margin-top: 16px;
 }
 
-/* Table action buttons */
-.ant-table-tbody .ant-btn-text {
+/* Table action buttons - Scoped to inventory page */
+.inventory-page .ant-table-tbody .ant-btn-text {
     padding: 4px 8px;
     height: 28px;
     min-width: 28px;

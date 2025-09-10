@@ -99,9 +99,13 @@
   margin-top: 4px;
 }
 
+/* Dedicated tabs styling for preventive maintenance */
 .work-management-tabs {
   margin: 0 8px;
-  border-bottom: 1px solid #f0f0f0;
+}
+
+.work-management-tabs .ant-tabs-nav {
+  margin-bottom: 0px;
 }
 
 .work-management-tabs .ant-tabs-tab {
