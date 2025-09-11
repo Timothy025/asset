@@ -1574,14 +1574,17 @@ const Inventory: React.FC = () => {
       width: 100,
       render: (_, record) => (
         <div>
-          <div className="action-button">
-            <Button 
-              type="text" 
-              icon={<EditOutlined style={{ color: '#1890ff' }} />} 
-              size="small"
-              onClick={() => handleEditCharger(record)}
-            />
-          </div>
+          <a
+            onClick={() => setIsMoveToClientModalOpen(true)}
+            style={{
+              color: '#E23151',
+              textDecoration: 'none',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            change ownership
+          </a>
         </div>
       ),
     },

@@ -651,6 +651,14 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       dataIndex: 'make',
       key: 'make',
       width: 100,
+      filters: [
+        { text: 'ABB', value: 'ABB' },
+        { text: 'Tesla', value: 'Tesla' },
+        { text: 'ChargePoint', value: 'ChargePoint' },
+        { text: 'EVBox', value: 'EVBox' },
+      ],
+      onFilter: (value: any, record: ChargerData) => record.make === value,
+      filterSearch: true,
       render: (text: string, record: ChargerData) => {
           return <span style={{ fontSize: '12px' }}>{text}</span>;
       }
@@ -660,6 +668,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       dataIndex: 'model',
       key: 'model',
       width: 100,
+      filters: [
+        { text: 'Terra 44', value: 'Terra 44' },
+        { text: 'Terra 54', value: 'Terra 54' },
+        { text: 'Supercharger', value: 'Supercharger' },
+        { text: 'CPE250', value: 'CPE250' },
+        { text: 'Elvi', value: 'Elvi' },
+      ],
+      onFilter: (value: any, record: ChargerData) => record.model === value,
+      filterSearch: true,
       render: (text: string, record: ChargerData) => {
           return <span style={{ fontSize: '12px' }}>{text}</span>;
       }
@@ -669,6 +686,12 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       dataIndex: 'type',
       key: 'type',
       width: 80,
+      filters: [
+        { text: 'AC', value: 'AC' },
+        { text: 'DC', value: 'DC' },
+      ],
+      onFilter: (value: any, record: ChargerData) => record.type === value,
+      filterSearch: true,
       render: (text: string, record: ChargerData) => {
           return <span style={{ fontSize: '12px' }}>{text}</span>;
       }
@@ -678,6 +701,14 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       dataIndex: 'power',
       key: 'power',
       width: 80,
+      filters: [
+        { text: '44 kW', value: 44 },
+        { text: '54 kW', value: 54 },
+        { text: '150 kW', value: 150 },
+        { text: '250 kW', value: 250 },
+      ],
+      onFilter: (value: any, record: ChargerData) => record.power === value,
+      filterSearch: true,
       render: (text: number, record: ChargerData) => {
         return (
           <span style={{ fontSize: '12px' }}>
@@ -691,6 +722,16 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       dataIndex: 'serialNumber',
       key: 'serialNumber',
       width: 150,
+      filters: [
+        { text: 'ABB001', value: 'ABB001' },
+        { text: 'ABB002', value: 'ABB002' },
+        { text: 'TESLA001', value: 'TESLA001' },
+        { text: 'TESLA002', value: 'TESLA002' },
+        { text: 'CP001', value: 'CP001' },
+        { text: 'EVB001', value: 'EVB001' },
+      ],
+      onFilter: (value: any, record: ChargerData) => record.serialNumber.includes(String(value)),
+      filterSearch: true,
       render: (text: string, record: ChargerData) => {
           return <span style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{text}</span>;
       }
@@ -700,6 +741,13 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       dataIndex: 'numberOfConnectors',
       key: 'numberOfConnectors',
       width: 100,
+      filters: [
+        { text: '1', value: 1 },
+        { text: '2', value: 2 },
+        { text: '4', value: 4 },
+      ],
+      onFilter: (value: any, record: ChargerData) => record.numberOfConnectors === value,
+      filterSearch: true,
       render: (text: number, record: ChargerData) => {
           return <span style={{ fontSize: '12px' }}>{text}</span>;
         }
@@ -709,6 +757,12 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         dataIndex: 'customer',
         key: 'customer',
         width: 200,
+        filters: [
+          { text: 'Company', value: 'Company' },
+          { text: 'Client', value: 'Client' },
+        ],
+        onFilter: (value: any, record: ChargerData) => record.customer === value,
+        filterSearch: true,
         render: (text: string, record: ChargerData) => {
           return <span style={{ fontSize: '12px' }}>{text || ''}</span>;
         }
@@ -718,6 +772,16 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         dataIndex: 'cpid',
         key: 'cpid',
         width: 165,
+        filters: [
+          { text: 'ABB_001', value: 'ABB_001' },
+          { text: 'ABB_002', value: 'ABB_002' },
+          { text: 'TESLA_001', value: 'TESLA_001' },
+          { text: 'TESLA_002', value: 'TESLA_002' },
+          { text: 'CP_001', value: 'CP_001' },
+          { text: 'EVB_001', value: 'EVB_001' },
+        ],
+        onFilter: (value: any, record: ChargerData) => record.cpid.includes(String(value)),
+        filterSearch: true,
         render: (text: string, record: ChargerData) => {
         return <span style={{ fontSize: '12px' }}>{text}</span>;
         }
@@ -787,7 +851,10 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const filteredData = displayData.filter(item =>
     item.make.toLowerCase().includes(searchText.toLowerCase()) ||
     item.model.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.type.toLowerCase().includes(searchText.toLowerCase())
+    item.type.toLowerCase().includes(searchText.toLowerCase()) ||
+    item.serialNumber.toLowerCase().includes(searchText.toLowerCase()) ||
+    item.cpid.toLowerCase().includes(searchText.toLowerCase()) ||
+    item.customer?.toLowerCase().includes(searchText.toLowerCase())
   ).sort((a, b) => {
     // Always put new chargers at the end
     if (a.isNew && !b.isNew) return 1;
@@ -801,6 +868,26 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       margin: '0',
       padding: '0'
     }}>
+
+      {/* Search Bar */}
+      <div style={{ 
+        marginBottom: '16px',
+        display: 'flex',
+        justifyContent: 'flex-end'
+      }}>
+        <Input
+          placeholder="Search chargers by make, model, type, serial number, CPID..."
+          prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          style={{
+            width: '400px',
+            height: '32px',
+            fontSize: '14px'
+          }}
+          allowClear
+        />
+      </div>
 
       {/* Add Charger Button */}
       <div style={{ 
