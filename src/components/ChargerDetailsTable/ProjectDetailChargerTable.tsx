@@ -377,7 +377,20 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 editingData.type
               ].filter(Boolean)}
               tagRender={(props) => {
-                const { label } = props;
+                const { label, value } = props;
+                // Find the charger option to get make, model, and type
+                const chargerOption = chargerOptions.find(opt => opt.value === value);
+                if (chargerOption && chargerOption.value !== 'add-charger') {
+                  return (
+                    <span style={{ 
+                      display: 'inline',
+                      marginRight: '8px',
+                      color: '#262626'
+                    }}>
+                      {chargerOption.make} {chargerOption.model} {chargerOption.type}
+                    </span>
+                  );
+                }
                 return (
                   <span style={{ 
                     display: 'inline',
@@ -451,7 +464,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
 
                 // For all other options, create structured layout based on category
                 return (
-                  <Select.Option key={option.value} value={option.value} label={option.label}>
+                  <Select.Option key={option.value} value={option.value} label={option.value === 'add-charger' ? option.label : `${option.make} ${option.model} ${option.type}`}>
                     <div style={{ 
                       display: 'flex', 
                       justifyContent: 'space-between', 

@@ -5,15 +5,9 @@ import {
   Input,
   Select,
   Button,
-  message,
-  Space,
-  DatePicker,
-  Upload,
-  Tooltip,
-  Dropdown,
-  Menu
+  message
 } from 'antd';
-import { CloseOutlined, PlusOutlined, UploadOutlined, DownOutlined } from '@ant-design/icons';
+import { CloseOutlined } from '@ant-design/icons';
 
 const { Option } = Select;
 
@@ -43,7 +37,6 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [selectedCharger, setSelectedCharger] = useState<ChargerOption | null>(null);
-  const [showAMCOption, setShowAMCOption] = useState(false);
 
   // Charger options for client-operated chargers with warranty information
   const chargerOptions: ChargerOption[] = [
@@ -141,19 +134,6 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
     }
   };
 
-  // Handle commissioning date change
-  const handleCommissioningDateChange = (date: any) => {
-    if (selectedCharger && date) {
-      const warrantyExpiration = date.add(selectedCharger.warrantyPeriod, 'month');
-      form.setFieldsValue({ warrantyExpiration });
-    }
-  };
-
-  // Handle AMC option click
-  const handleAddAMC = () => {
-    setShowAMCOption(true);
-    form.setFieldsValue({ warrantyType: 'AMC' });
-  };
 
   const handleAdd = async () => {
     try {
@@ -188,15 +168,6 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
               model: charger?.model || '',
               type: charger?.type || '',
               serialNumber: values.serialNumber,
-              salesInvoiceNumber: values.salesInvoiceNumber,
-              salesInvoiceAttachment: values.salesInvoiceAttachment,
-              commissioningDate: values.commissioningDate?.format('YYYY-MM-DD'),
-              warrantyExpiration: values.warrantyExpiration?.format('YYYY-MM-DD'),
-              warrantyType: values.warrantyType || 'Warranty',
-              // AMC fields (only if AMC option is shown)
-              amcStartDate: values.amcStartDate?.format('YYYY-MM-DD'),
-              amcEndDate: values.amcEndDate?.format('YYYY-MM-DD'),
-              amcDocumentAttachment: values.amcDocumentAttachment,
               ownership: 'Client',
               operations: 'Client'
             };
@@ -205,7 +176,6 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
             message.success('Charger added successfully');
             form.resetFields();
             setSelectedCharger(null);
-            setShowAMCOption(false);
             onClose();
           } catch (error) {
             console.error('Error adding charger:', error);
@@ -219,86 +189,10 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
     }
   };
 
-  const handleTakeLive = async () => {
-    try {
-      const values = await form.validateFields();
-      
-      if (!values.chargerSelection) {
-        message.error('Please select a charger');
-        return;
-      }
-
-      let selectedDate = '';
-      Modal.confirm({
-        title: 'Take Charger Live',
-        content: (
-          <div>
-            <p>Select the date to take the charger live:</p>
-            <DatePicker
-              style={{ width: '100%', marginTop: '10px' }}
-              placeholder="Select live date"
-              format="YYYY-MM-DD"
-              onChange={(date, dateString) => {
-                selectedDate = dateString as string;
-              }}
-            />
-          </div>
-        ),
-        okText: 'Take Live',
-        cancelText: 'Cancel',
-        icon: null,
-        okButtonProps: {
-          style: {
-            backgroundColor: '#E23151',
-            borderColor: '#E23151',
-            color: 'white'
-          }
-        },
-        onOk: () => {
-          if (!selectedDate) {
-            message.error('Please select a date');
-            return Promise.reject(new Error('No date selected'));
-          }
-          
-          // Process the selected charger for take live
-          const charger = chargerOptions.find(opt => opt.value === values.chargerSelection);
-          const chargerData = {
-            make: charger?.make || '',
-            model: charger?.model || '',
-            type: charger?.type || '',
-            serialNumber: values.serialNumber,
-            salesInvoiceNumber: values.salesInvoiceNumber,
-            salesInvoiceAttachment: values.salesInvoiceAttachment,
-            commissioningDate: values.commissioningDate?.format('YYYY-MM-DD'),
-            warrantyExpiration: values.warrantyExpiration?.format('YYYY-MM-DD'),
-            warrantyType: values.warrantyType || 'Warranty',
-            // AMC fields (only if AMC option is shown)
-            amcStartDate: values.amcStartDate?.format('YYYY-MM-DD'),
-            amcEndDate: values.amcEndDate?.format('YYYY-MM-DD'),
-            amcDocumentAttachment: values.amcDocumentAttachment,
-            ownership: 'Client',
-            operations: 'Client',
-            liveDate: selectedDate,
-            status: 'Operational'
-          };
-
-          onAdd(chargerData);
-          message.success(`Charger taken live successfully on ${selectedDate}`);
-          form.resetFields();
-          setSelectedCharger(null);
-          setShowAMCOption(false);
-          onClose();
-        }
-      });
-    } catch (error) {
-      console.error('Validation failed:', error);
-    }
-  };
 
   const handleCancel = () => {
     form.resetFields();
     setSelectedCharger(null);
-    setShowAMCOption(false);
     onClose();
   };
 
@@ -362,36 +256,26 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
       onCancel={handleCancel}
       maskClosable={true}
       footer={null}
-      width={700}
+      width={500}
       destroyOnClose
       closeIcon={<CloseOutlined />}
-      bodyStyle={{ padding: '16px 24px' }}
     >
       <Form
         form={form}
         layout="vertical"
         initialValues={{}}
       >
-        {/* Charger Selection */}
-        <div style={{ marginBottom: '16px' }}>
-          <div style={{
-            fontSize: '16px',
-            fontWeight: '600',
-            marginBottom: '12px',
-            color: '#262626'
-          }}>
-            Charger Selection
-          </div>
-
+        <div style={{ padding: '8px 0' }}>
           <Form.Item
             name="chargerSelection"
-            label="Charger (Make, Model, Type)"
+            label="Charger"
             rules={[{ required: true, message: 'Please select a charger' }]}
+            style={{ marginBottom: '12px' }}
           >
             <Select
-              placeholder="Search and select charger..."
+              placeholder="Select charger"
               showSearch
-              optionFilterProp="label"
+              optionFilterProp="children"
               onChange={handleChargerChange}
               filterOption={(input, option) => {
                 const label = option?.label?.toString() || '';
@@ -400,220 +284,48 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
               style={{ width: '100%' }}
             >
               {chargerOptions.map(option => (
-                <Option key={option.value} value={option.value} label={option.label}>
+                <Option key={option.value} value={option.value} label={`${option.make} ${option.model} ${option.type}`}>
                   {option.make} {option.model} ({option.type})
                 </Option>
               ))}
             </Select>
           </Form.Item>
-        </div>
 
-        {/* Serial Number */}
-        <div style={{ marginBottom: '16px' }}>
           <Form.Item
             name="serialNumber"
             label="Serial Number"
             rules={[{ required: true, message: 'Please enter serial number' }]}
+            style={{ marginBottom: '16px' }}
           >
             <Input placeholder="Enter serial number" />
           </Form.Item>
-        </div>
 
-        {/* Sales Information */}
-        <div style={{ marginBottom: '16px' }}>
+
+          {/* Action Buttons */}
           <div style={{
-            fontSize: '16px',
-            fontWeight: '600',
-            marginBottom: '12px',
-            color: '#262626'
-          }}>
-            Sales Information
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <Form.Item
-              name="salesInvoiceNumber"
-              label="Sales Invoice Number"
-              rules={[{ required: true, message: 'Please enter sales invoice number' }]}
-            >
-              <Input placeholder="Enter sales invoice number" />
-            </Form.Item>
-
-            <Form.Item
-              name="salesInvoiceAttachment"
-              label="Sales Invoice Attachment (Optional)"
-            >
-              <Upload
-                beforeUpload={() => false}
-                maxCount={1}
-                listType="text"
-              >
-                <Button icon={<UploadOutlined />}>Upload File</Button>
-              </Upload>
-            </Form.Item>
-          </div>
-        </div>
-
-        {/* Commissioning & Warranty */}
-        <div style={{ marginBottom: '16px' }}>
-          <div style={{
-            fontSize: '16px',
-            fontWeight: '600',
-            marginBottom: '8px',
-            color: '#262626',
             display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
+            justifyContent: 'flex-end',
+            gap: '8px',
+            borderTop: '1px solid #f0f0f0',
+            paddingTop: '12px',
+            marginTop: '8px'
           }}>
-            Commissioning & Warranty
-            {selectedCharger?.isOutOfWarranty && (
-              <>
-                <span style={{ 
-                  fontSize: '14px', 
-                  color: '#ff4d4f', 
-                  fontWeight: '500',
-                  marginLeft: '8px'
-                }}>
-                  Out of Warranty
-                </span>
-                <Tooltip title="Add AMC">
-                  <Button
-                    type="text"
-                    icon={<PlusOutlined />}
-                    size="small"
-                    onClick={handleAddAMC}
-                    style={{ color: '#E23151' }}
-                  />
-                </Tooltip>
-              </>
-            )}
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: selectedCharger?.isOutOfWarranty ? '1fr' : '1fr 1fr', gap: '12px' }}>
-            <Form.Item
-              name="commissioningDate"
-              label="Date of Commissioning"
-              rules={[{ required: true, message: 'Please select commissioning date' }]}
-            >
-              <DatePicker
-                style={{ width: '100%' }}
-                onChange={handleCommissioningDateChange}
-                placeholder="Select commissioning date"
-              />
-            </Form.Item>
-
-            {!selectedCharger?.isOutOfWarranty && (
-              <Form.Item
-                name="warrantyExpiration"
-                label="Warranty Expiration Date"
-                rules={[{ required: true, message: 'Please select warranty expiration date' }]}
-              >
-                <DatePicker
-                  style={{ width: '100%' }}
-                  placeholder="Select warranty expiration date"
-                />
-              </Form.Item>
-            )}
-          </div>
-
-          {showAMCOption && (
-            <div style={{ 
-              marginTop: '16px', 
-              padding: '16px', 
-              backgroundColor: '#f9f9f9', 
-              borderRadius: '6px',
-              border: '1px solid #e8e8e8'
-            }}>
-              <div style={{
-                fontSize: '14px',
-                fontWeight: '600',
-                marginBottom: '12px',
-                color: '#262626'
-              }}>
-                AMC Details
-              </div>
-              
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <Form.Item
-                  name="amcStartDate"
-                  label="AMC Start Date"
-                  rules={[{ required: true, message: 'Please select AMC start date' }]}
-                >
-                  <DatePicker
-                    style={{ width: '100%' }}
-                    placeholder="Select AMC start date"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  name="amcEndDate"
-                  label="AMC End Date"
-                  rules={[{ required: true, message: 'Please select AMC end date' }]}
-                >
-                  <DatePicker
-                    style={{ width: '100%' }}
-                    placeholder="Select AMC end date"
-                  />
-                </Form.Item>
-              </div>
-
-              <Form.Item
-                name="amcDocumentAttachment"
-                label="AMC Document Attachment (Optional)"
-              >
-                <Upload
-                  beforeUpload={() => false}
-                  maxCount={1}
-                  listType="text"
-                >
-                  <Button icon={<UploadOutlined />}>Upload AMC Document</Button>
-                </Upload>
-              </Form.Item>
-            </div>
-          )}
-        </div>
-
-        {/* Action Buttons */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          borderTop: '1px solid #f0f0f0',
-          paddingTop: '12px'
-        }}>
-          <Space>
             <Button onClick={handleCancel}>
               Cancel
             </Button>
-            <Dropdown
-              overlay={
-                <Menu
-                  onClick={({ key }) => {
-                    if (key === 'add') {
-                      handleAdd();
-                    } else if (key === 'addAndTakeLive') {
-                      handleTakeLive();
-                    }
-                  }}
-                >
-                  <Menu.Item key="add">Add Charger</Menu.Item>
-                  <Menu.Item key="addAndTakeLive">Add Charger and Take Live</Menu.Item>
-                </Menu>
-              }
-              trigger={['click']}
+            <Button
+              type="primary"
+              onClick={handleAdd}
+              loading={loading}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                color: 'white'
+              }}
             >
-              <Button
-                type="primary"
-                loading={loading}
-                style={{
-                  backgroundColor: '#E23151',
-                  borderColor: '#E23151',
-                  color: 'white'
-                }}
-              >
-                Add Charger <DownOutlined />
-              </Button>
-            </Dropdown>
-          </Space>
+              Add Charger
+            </Button>
+          </div>
         </div>
       </Form>
     </Modal>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import dayjs from 'dayjs';
 import {
   Card,
   Row,
@@ -153,6 +154,7 @@ interface ChargerInfo {
   installationDate: string;
   lastMaintenance: string;
   nextMaintenance: string;
+  amcDate?: string;
 }
 
 interface StationInfo {
@@ -368,7 +370,8 @@ const ClientDetail: React.FC = () => {
           status: 'Operational',
           installationDate: '2024-01-15',
           lastMaintenance: '2024-11-15',
-          nextMaintenance: '2025-02-15'
+          nextMaintenance: '2025-02-15',
+          amcDate: '2027-06-15'
         },
         {
           key: '3',
@@ -389,7 +392,8 @@ const ClientDetail: React.FC = () => {
           status: 'Faulted',
           installationDate: 'N/A',
           lastMaintenance: '2024-11-15',
-          nextMaintenance: 'N/A'
+          nextMaintenance: 'N/A',
+          amcDate: '2027-08-20'
         },
         {
           key: '4',
@@ -411,7 +415,8 @@ const ClientDetail: React.FC = () => {
           status: 'Operational',
           installationDate: '2024-01-15',
           lastMaintenance: 'N/A',
-          nextMaintenance: '2025-02-15'
+          nextMaintenance: '2025-02-15',
+          amcDate: '2027-09-10'
         },
         {
           key: '5',
@@ -1211,6 +1216,15 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.serialNumber.includes(String(value)),
                     filterSearch: true,
+                    render: (serialNumber: string) => (
+                      <span style={{
+                        color: '#E23151',
+                        cursor: 'pointer',
+                        textDecoration: 'none'
+                      }}>
+                        {serialNumber}
+                      </span>
+                    ),
                   },
                   {
                     title: 'Invoice',
@@ -1289,6 +1303,15 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.station === value,
                     filterSearch: true,
+                    render: (station: string) => (
+                      <span style={{
+                        color: '#E23151',
+                        cursor: 'pointer',
+                        textDecoration: 'none'
+                      }}>
+                        {station}
+                      </span>
+                    ),
                   },
                   {
                     title: 'Charger',
@@ -1372,33 +1395,6 @@ const ClientDetail: React.FC = () => {
                     ),
                   },
                   {
-                    title: 'Status',
-                    dataIndex: 'status',
-                    key: 'status',
-                    filters: [
-                      { text: 'Operational', value: 'Operational' },
-                      { text: 'Faulted', value: 'Faulted' },
-                      { text: 'Waiting for Replacement', value: 'Waiting for Replacement' },
-                    ],
-                    onFilter: (value, record) => record.status === value,
-                    filterSearch: true,
-                    render: (status: string) => {
-                      let color = 'default';
-                      switch (status) {
-                        case 'Operational':
-                          color = 'green';
-                          break;
-                        case 'Faulted':
-                          color = 'red';
-                          break;
-                        case 'Waiting for Replacement':
-                          color = 'orange';
-                          break;
-                      }
-                      return <Tag color={color}>{status}</Tag>;
-                    },
-                  },
-                  {
                     title: 'Warranty Expiry',
                     dataIndex: 'warrantyExpiration',
                     key: 'warrantyExpiration',
@@ -1449,6 +1445,55 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.nextMaintenance === value,
                     filterSearch: true,
+                  },
+                  {
+                    title: 'AMC',
+                    dataIndex: 'amcDate',
+                    key: 'amcDate',
+                    width: 120,
+                    render: (amcDate: string, record: any) => {
+                      const isEditable = record.soldBy === 'Company';
+                      const currentDate = amcDate ? dayjs(amcDate) : null;
+                      const warrantyExpirationDate = dayjs(record.warrantyExpiration);
+                      
+                      return (
+                        <div style={{ display: 'inline-block' }}>
+                          <DatePicker
+                            value={currentDate}
+                            format="DD MMM YYYY"
+                            size="small"
+                            suffixIcon={null}
+                            allowClear={false}
+                            disabled={!isEditable}
+                            disabledDate={(current) => {
+                              // Disable dates before or on the warranty expiration date
+                              return current && current.isBefore(warrantyExpirationDate.add(1, 'day'));
+                            }}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                padding: '4px 6px',
+                borderRadius: '4px',
+                cursor: isEditable ? 'pointer' : 'not-allowed',
+                fontSize: '12px',
+                width: '110px',
+                flexShrink: 0,
+                opacity: isEditable ? 1 : 0.6
+              }}
+                            onClick={(e) => e.stopPropagation()}
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onFocus={(e) => e.stopPropagation()}
+                            onChange={(date) => {
+                              if (date) {
+                                // Update the record with new AMC date
+                                console.log('AMC date updated:', date.format('YYYY-MM-DD'));
+                                // Here you would typically update the data source
+                              }
+                            }}
+                          />
+                        </div>
+                      );
+                    },
                   },
                   {
                     title: 'Action',
@@ -1639,33 +1684,6 @@ const ClientDetail: React.FC = () => {
                     ),
                   },
                   {
-                    title: 'Status',
-                    dataIndex: 'status',
-                    key: 'status',
-                    filters: [
-                      { text: 'Operational', value: 'Operational' },
-                      { text: 'Faulted', value: 'Faulted' },
-                      { text: 'Waiting for Replacement', value: 'Waiting for Replacement' },
-                    ],
-                    onFilter: (value, record) => record.status === value,
-                    filterSearch: true,
-                    render: (status: string) => {
-                      let color = 'default';
-                      switch (status) {
-                        case 'Operational':
-                          color = 'green';
-                          break;
-                        case 'Faulted':
-                          color = 'red';
-                          break;
-                        case 'Waiting for Replacement':
-                          color = 'orange';
-                          break;
-                      }
-                      return <Tag color={color}>{status}</Tag>;
-                    },
-                  },
-                  {
                     title: 'Warranty Expiry',
                     dataIndex: 'warrantyExpiration',
                     key: 'warrantyExpiration',
@@ -1716,6 +1734,55 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.nextMaintenance === value,
                     filterSearch: true,
+                  },
+                  {
+                    title: 'AMC',
+                    dataIndex: 'amcDate',
+                    key: 'amcDate',
+                    width: 120,
+                    render: (amcDate: string, record: any) => {
+                      const isEditable = record.soldBy === 'Company';
+                      const currentDate = amcDate ? dayjs(amcDate) : null;
+                      const warrantyExpirationDate = dayjs(record.warrantyExpiration);
+                      
+                      return (
+                        <div style={{ display: 'inline-block' }}>
+                          <DatePicker
+                            value={currentDate}
+                            format="DD MMM YYYY"
+                            size="small"
+                            suffixIcon={null}
+                            allowClear={false}
+                            disabled={!isEditable}
+                            disabledDate={(current) => {
+                              // Disable dates before or on the warranty expiration date
+                              return current && current.isBefore(warrantyExpirationDate.add(1, 'day'));
+                            }}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                padding: '4px 6px',
+                borderRadius: '4px',
+                cursor: isEditable ? 'pointer' : 'not-allowed',
+                fontSize: '12px',
+                width: '110px',
+                flexShrink: 0,
+                opacity: isEditable ? 1 : 0.6
+              }}
+                            onClick={(e) => e.stopPropagation()}
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onFocus={(e) => e.stopPropagation()}
+                            onChange={(date) => {
+                              if (date) {
+                                // Update the record with new AMC date
+                                console.log('AMC date updated:', date.format('YYYY-MM-DD'));
+                                // Here you would typically update the data source
+                              }
+                            }}
+                          />
+                        </div>
+                      );
+                    },
                   },
                   {
                     title: 'Action',

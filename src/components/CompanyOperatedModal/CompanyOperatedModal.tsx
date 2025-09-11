@@ -358,7 +358,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
               style={{ width: '100%' }}
             >
               {chargerOptions.map(option => (
-                <Option key={option.value} value={option.value} label={option.label}>
+                <Option key={option.value} value={option.value} label={`${option.make} ${option.model} ${option.type}`}>
                   {option.label}
                 </Option>
               ))}

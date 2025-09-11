@@ -44,8 +44,11 @@ const Clients: React.FC = () => {
     const navigate = useNavigate();
     const [searchText, setSearchText] = useState('');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [editingClient, setEditingClient] = useState<ClientData | null>(null);
 
     const [form] = Form.useForm();
+    const [editForm] = Form.useForm();
 
     // Mock data for customers
     const [clientData, setClientData] = useState<ClientData[]>([
@@ -452,6 +455,46 @@ const Clients: React.FC = () => {
         }
     };
 
+    const handleEditClient = (client: ClientData) => {
+        setEditingClient(client);
+        editForm.setFieldsValue({
+            clientName: client.clientName,
+            contactPerson: client.contactPerson,
+            mailId: client.mailId,
+            phoneNumber: client.phoneNumber,
+            gst: client.gst,
+            address: client.address,
+            status: client.status
+        });
+        setIsEditModalOpen(true);
+    };
+
+    const handleUpdateClient = async () => {
+        try {
+            const values = await editForm.validateFields();
+            if (editingClient) {
+                const updatedClientData = clientData.map(client => 
+                    client.key === editingClient.key 
+                        ? { ...client, ...values }
+                        : client
+                );
+                setClientData(updatedClientData);
+                message.success('Client updated successfully');
+                editForm.resetFields();
+                setIsEditModalOpen(false);
+                setEditingClient(null);
+            }
+        } catch (e) {
+            // validation errors are handled by antd
+        }
+    };
+
+    const handleCancelEdit = () => {
+        editForm.resetFields();
+        setIsEditModalOpen(false);
+        setEditingClient(null);
+    };
+
     const getStatusColor = (status: string) => {
         switch (status) {
             case 'active':
@@ -697,7 +740,15 @@ const Clients: React.FC = () => {
             key: 'actions',
             render: (_: unknown, record: ClientData) => (
                 <Space size="small">
-                    <Button type="text" icon={<EditOutlined />} size="small" />
+                    <Button 
+                        type="text" 
+                        icon={<EditOutlined />} 
+                        size="small"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditClient(record);
+                        }}
+                    />
                 </Space>
             ),
         },
@@ -870,6 +921,44 @@ const Clients: React.FC = () => {
                         </Form.Item>
                         <Form.Item name="address" label="Address" rules={[{ required: true, message: 'Please enter address' }]}>
                             <Input.TextArea placeholder="Enter address" rows={3} />
+                        </Form.Item>
+                    </Form>
+                </Modal>
+
+                {/* Edit Client Modal */}
+                <Modal
+                    title="Edit Client"
+                    open={isEditModalOpen}
+                    onOk={handleUpdateClient}
+                    onCancel={handleCancelEdit}
+                    okText="Update"
+                    width={600}
+                    okButtonProps={{ type: 'primary', style: { color: '#fff', backgroundColor: colors.primary.main, borderColor: colors.primary.main } }}
+                >
+                    <Form form={editForm} layout="vertical">
+                        <Form.Item name="clientName" label="Client Name" rules={[{ required: true, message: 'Please enter client name' }]}>
+                            <Input placeholder="Enter client name" />
+                        </Form.Item>
+                        <Form.Item name="contactPerson" label="Contact Person" rules={[{ required: true, message: 'Please enter contact person' }]}>
+                            <Input placeholder="Enter contact person" />
+                        </Form.Item>
+                        <Form.Item name="mailId" label="Email ID" rules={[{ required: true, type: 'email', message: 'Please enter valid email' }]}>
+                            <Input placeholder="Enter email" />
+                        </Form.Item>
+                        <Form.Item name="phoneNumber" label="Phone Number" rules={[{ required: true, message: 'Please enter phone number' }]}>
+                            <Input placeholder="Enter phone number" />
+                        </Form.Item>
+                        <Form.Item name="gst" label="GST Number" rules={[{ required: true, message: 'Please enter GST number' }]}>
+                            <Input placeholder="Enter GST number" />
+                        </Form.Item>
+                        <Form.Item name="address" label="Address" rules={[{ required: true, message: 'Please enter address' }]}>
+                            <Input.TextArea placeholder="Enter address" rows={3} />
+                        </Form.Item>
+                        <Form.Item name="status" label="Status" rules={[{ required: true, message: 'Please select status' }]}>
+                            <Select placeholder="Select status">
+                                <Option value="active">Active</Option>
+                                <Option value="inactive">Inactive</Option>
+                            </Select>
                         </Form.Item>
                     </Form>
                 </Modal>

@@ -503,26 +503,26 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               }}>
                 <Select
                   mode="multiple"
-                  value={[
-                    charger.chargerType,
-                    charger.make,
-                    charger.model,
-                    charger.serialNumber,
-                    charger.client,
-                    charger.capacity,
-                    charger.ownership
-                  ].filter(Boolean)}
+                  value={charger.chargerType ? [`${charger.make}_${charger.model}_${charger.chargerType}`] : []}
                   tagRender={(props) => {
-                    const { label } = props;
-                    return (
-                      <span style={{ 
-                        display: 'inline',
-                        marginRight: '8px',
-                        color: '#262626'
-                      }}>
-                        {label}
-                      </span>
-                    );
+                    const { label, value } = props;
+                    // Check if this is the main charger value (contains underscore)
+                    if (value && value.toString().includes('_')) {
+                      const chargerOption = chargerOptions.find(opt => opt.value === value);
+                      if (chargerOption) {
+                        return (
+                          <span style={{ 
+                            display: 'inline',
+                            marginRight: '8px',
+                            color: '#262626'
+                          }}>
+                            {chargerOption.make} {chargerOption.model} {chargerOption.type}
+                          </span>
+                        );
+                      }
+                    }
+                    // For individual property values, don't render them as tags
+                    return <span style={{ display: 'none' }}></span>;
                   }}
                   onChange={(values) => {
                     // Handle complete charger configurations
@@ -583,7 +583,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   {chargerOptions.map(option => {
                     // For all options, create structured layout based on category
                     return (
-                      <Option key={option.value} value={option.value} label={option.label}>
+                      <Option key={option.value} value={option.value} label={`${option.make} ${option.model} ${option.type}`}>
                         <div style={{ 
                           display: 'flex', 
                           justifyContent: 'space-between', 
