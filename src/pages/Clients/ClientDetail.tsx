@@ -1000,6 +1000,29 @@ const ClientDetail: React.FC = () => {
             />
           </div>
 
+          {/* Search Bar - Center aligned */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center',
+            flex: 1,
+            margin: '0 24px'
+          }}>
+            <Input
+              placeholder="Search chargers by serial number, station, make, model, type, power, connectors, sold by, warranty, maintenance, or AMC date..."
+              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{
+                width: '100%',
+                maxWidth: '600px',
+                height: '32px',
+                fontSize: '14px'
+              }}
+              allowClear
+            />
+          </div>
+
           <Space>
             {activeTab === 'client-operates' && (
               <Button
@@ -1043,26 +1066,6 @@ const ClientDetail: React.FC = () => {
       </div>
 
       <div className="client-content">
-        {/* Search Bar Section */}
-        <div style={{ 
-          marginBottom: '16px',
-          padding: '16px 0',
-          borderBottom: '1px solid #f0f0f0'
-        }}>
-          <Input
-            placeholder="Search chargers by serial number, station, make, model, type, power, connectors, sold by, warranty, maintenance, or AMC date..."
-            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            style={{
-              width: '100%',
-              maxWidth: '600px',
-              height: '40px',
-              fontSize: '14px'
-            }}
-            allowClear
-          />
-        </div>
 
         {/* Tabs Section */}
         <div style={{ marginTop: '0px' }}>
