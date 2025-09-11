@@ -17,6 +17,7 @@ import {
 } from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
+import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal/ChecklistModal'
 import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail'
 
@@ -1238,11 +1239,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp)
-    return date.toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric'
-    }) + ' at ' + date.toLocaleTimeString('en-US', {
+    return dayjs(timestamp).format('DD MMM YYYY') + ' at ' + date.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true
@@ -1250,21 +1247,17 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   }
 
   const formatDateRange = (startDate: string, endDate?: string) => {
-    const start = new Date(startDate)
-    const startDay = start.getDate()
-    const startMonth = start.toLocaleDateString('en-US', { month: 'short' })
-    const startYear = start.getFullYear().toString().slice(-2)
+    const start = dayjs(startDate)
+    const startFormatted = start.format('DD MMM YYYY')
 
     if (!endDate) {
-      return `${startDay} ${startMonth} '${startYear}`
+      return startFormatted
     }
 
-    const end = new Date(endDate)
-    const endDay = end.getDate()
-    const endMonth = end.toLocaleDateString('en-US', { month: 'short' })
-    const endYear = end.getFullYear().toString().slice(-2)
+    const end = dayjs(endDate)
+    const endFormatted = end.format('DD MMM YYYY')
 
-    return `${startDay} ${startMonth} '${startYear} - ${endDay} ${endMonth} '${endYear}`
+    return `${startFormatted} - ${endFormatted}`
   }
 
   const getInitials = (name: string) => {

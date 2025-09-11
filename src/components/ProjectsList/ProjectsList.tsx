@@ -4,6 +4,7 @@ import { CalendarOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
+import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
@@ -121,7 +122,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
 
     const formatDate = (dateString?: string) => {
         if (!dateString) return '-';
-        return new Date(dateString).toLocaleDateString();
+        return dayjs(dateString).format('DD MMM YYYY');
     };
 
     const columns = [

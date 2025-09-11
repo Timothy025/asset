@@ -1452,11 +1452,7 @@ const PreventiveMaintenance: React.FC = () => {
                     return taskDate >= startDate && taskDate <= endDate;
                   },
                   render: (date: string) => {
-                    const d = new Date(date);
-                    const day = d.getDate().toString().padStart(2, '0');
-                    const month = d.toLocaleDateString('en-GB', { month: 'short' });
-                    const year = d.getFullYear();
-                    return `${day} ${month} ${year}`;
+                    return dayjs(date).format('DD MMM YYYY');
                   }
                 },
                 {
@@ -1513,11 +1509,7 @@ const PreventiveMaintenance: React.FC = () => {
                     return taskDate >= startDate && taskDate <= endDate;
                   },
                   render: (date: string, record: MaintenanceTask) => {
-                    const d = new Date(date);
-                    const day = d.getDate().toString().padStart(2, '0');
-                    const month = d.toLocaleDateString('en-GB', { month: 'short' });
-                    const year = d.getFullYear();
-                    const formattedDate = `${day} ${month} ${year}`;
+                    const formattedDate = dayjs(date).format('DD MMM YYYY');
                     
                     return (
                       <div style={{
@@ -1639,11 +1631,7 @@ const PreventiveMaintenance: React.FC = () => {
                     return taskDate >= startDate && taskDate <= endDate;
                   },
                   render: (date: string, record: MaintenanceTask) => {
-                    const d = new Date(date);
-                    const day = d.getDate().toString().padStart(2, '0');
-                    const month = d.toLocaleDateString('en-GB', { month: 'short' });
-                    const year = d.getFullYear();
-                    const formattedDate = `${day} ${month} ${year}`;
+                    const formattedDate = dayjs(date).format('DD MMM YYYY');
                     
                     return (
                       <div style={{

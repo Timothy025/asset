@@ -178,6 +178,18 @@ const Inventory: React.FC = () => {
   const [editForm] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
+  // Client options for dropdown
+  const clientOptions = [
+    { value: 'client1', label: 'TechCorp Solutions' },
+    { value: 'client2', label: 'Green Energy Ltd' },
+    { value: 'client3', label: 'Urban Mobility Inc' },
+    { value: 'client4', label: 'Smart City Corp' },
+    { value: 'client5', label: 'Future Transport Co' },
+    { value: 'client6', label: 'EcoCharge Systems' },
+    { value: 'client7', label: 'Metro Electric' },
+    { value: 'client8', label: 'City Power Solutions' }
+  ];
+
   // Charger options for edit modal
   const chargerOptions = [
     { 
@@ -2780,16 +2792,16 @@ const Inventory: React.FC = () => {
             <Form.Item
               label={<span style={{ fontWeight: 'bold' }}>Client Name</span>}
               name="clientName"
-              rules={[{ required: true, message: 'Please enter client name' }]}
+              rules={[{ required: true, message: 'Please select client name' }]}
             >
-              <Input placeholder="Enter client name" />
-            </Form.Item>
-
-            <Form.Item
-              label={<span style={{ fontWeight: 'bold' }}>Station</span>}
-              name="station"
-            >
-              <Input placeholder="Enter station (optional)" />
+              <Select
+                placeholder="Select client name"
+                options={clientOptions}
+                showSearch
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+              />
             </Form.Item>
 
             <Form.Item
@@ -2798,6 +2810,17 @@ const Inventory: React.FC = () => {
               rules={[{ required: true, message: 'Please enter invoice number' }]}
             >
               <Input placeholder="Enter the Invoice Number" />
+            </Form.Item>
+
+            <Form.Item
+              label={<span style={{ fontWeight: 'bold' }}>Add AMC</span>}
+              name="amcDate"
+            >
+              <DatePicker
+                style={{ width: '100%' }}
+                placeholder="Select AMC date (optional)"
+                format="DD MMM YYYY"
+              />
             </Form.Item>
 
             <Form.Item

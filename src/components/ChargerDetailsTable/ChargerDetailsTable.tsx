@@ -29,7 +29,6 @@ export interface ChargerData {
   power: number;
   serialNumber: string;
   numberOfConnectors: number;
-  ownedBy?: string;
   operatedBy?: string;
   isNew?: boolean;
 }
@@ -54,7 +53,6 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   const [searchText, setSearchText] = useState('');
   const [editingData, setEditingData] = useState<Partial<ChargerData>>({});
   const [takeLiveDates, setTakeLiveDates] = useState<Record<string, string>>({});
-  const [editingOwnedBy, setEditingOwnedBy] = useState<string>('');
 
   // Mock data for dropdowns
   const makeOptions = [
@@ -214,89 +212,6 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       )
     },
     {
-      title: 'Owned By',
-      dataIndex: 'ownedBy',
-      key: 'ownedBy',
-      width: 120,
-      render: (text: string, record: ChargerData) => {
-        if (editingOwnedBy === record.key) {
-          return (
-            <Select
-              value={editingData.ownedBy || text || ''}
-              onChange={(value) => setEditingData({ ...editingData, ownedBy: value })}
-              style={{ width: '100%' }}
-              size="small"
-              placeholder="Select owner"
-              onBlur={() => {
-                // Save on blur
-                if (editingData.ownedBy && editingData.ownedBy !== text) {
-                  const newData = data.map(item => {
-                    if (item.key === record.key) {
-                      return { ...item, ownedBy: editingData.ownedBy };
-                    }
-                    return item;
-                  });
-                  onDataChange?.(newData);
-                }
-                setEditingOwnedBy('');
-                setEditingData({});
-              }}
-              autoFocus
-            >
-              <Select.Option value="Company">Company</Select.Option>
-              <Select.Option value="Customer">Customer</Select.Option>
-              <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
-              <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
-              <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
-              <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
-              <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
-              <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
-              <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
-              <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
-              <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
-              <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
-              <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
-              <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
-              <Select.Option value="David Chen">David Chen</Select.Option>
-              <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
-              <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
-            </Select>
-          );
-        }
-        return (
-          <Select
-            value="Company"
-            style={{ width: '100%' }}
-            size="small"
-            placeholder="Select owner"
-            onBlur={() => {
-              setEditingOwnedBy('');
-              setEditingData({});
-            }}
-            autoFocus
-          >
-            <Select.Option value="Company">Company</Select.Option>
-            <Select.Option value="Customer">Customer</Select.Option>
-            <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
-            <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
-            <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
-            <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
-            <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
-            <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
-            <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
-            <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
-            <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
-            <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
-            <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
-            <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
-            <Select.Option value="David Chen">David Chen</Select.Option>
-            <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
-            <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
-          </Select>
-        );
-      }
-    },
-    {
       title: 'Live From',
       key: 'takeLiveDate',
       width: 150,
@@ -344,8 +259,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   const filteredData = data.filter(item =>
     item.make.toLowerCase().includes(searchText.toLowerCase()) ||
     item.model.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.type.toLowerCase().includes(searchText.toLowerCase()) ||
-    (item.ownedBy && item.ownedBy.toLowerCase().includes(searchText.toLowerCase()))
+    item.type.toLowerCase().includes(searchText.toLowerCase())
   ).sort((a, b) => {
     // Always put new chargers at the end
     if (a.isNew && !b.isNew) return 1;

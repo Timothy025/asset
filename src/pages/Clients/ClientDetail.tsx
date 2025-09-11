@@ -30,7 +30,6 @@ import {
   ExclamationCircleOutlined,
   EditOutlined,
   HomeOutlined,
-  DeleteOutlined,
   PhoneOutlined,
   MailOutlined,
   PictureOutlined,
@@ -64,7 +63,7 @@ const WarrantyFilterDropdown: React.FC<{
   clearFilters?: () => void;
 }> = ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
   const [warrantyType, setWarrantyType] = useState<'all' | 'warranty' | 'amc'>('all');
-  const [dateRange, setDateRange] = useState<[number, number]>([0, 100]);
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([null, null]);
 
   const handleFilter = () => {
     setSelectedKeys([{ warrantyType, dateRange } as any]);
@@ -73,13 +72,13 @@ const WarrantyFilterDropdown: React.FC<{
 
   const handleReset = () => {
     setWarrantyType('all');
-    setDateRange([0, 100]);
+    setDateRange([null, null]);
     if (clearFilters) clearFilters();
     confirm();
   };
 
   return (
-    <div style={{ padding: 16, width: 300 }}>
+    <div style={{ padding: 16, width: 350 }}>
       <div style={{ marginBottom: 16 }}>
         <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>Warranty Type:</label>
         <Select
@@ -96,19 +95,12 @@ const WarrantyFilterDropdown: React.FC<{
 
       <div style={{ marginBottom: 16 }}>
         <label style={{ display: 'block', marginBottom: 8, fontWeight: 600 }}>Date Range:</label>
-        <Slider
-          range
-          min={0}
-          max={100}
+        <RangePicker
           value={dateRange}
-          onChange={(value) => setDateRange(value as [number, number])}
-          marks={{
-            0: '2026',
-            25: '2027',
-            50: '2028',
-            75: '2029',
-            100: '2030'
-          }}
+          onChange={(dates) => setDateRange(dates as [dayjs.Dayjs | null, dayjs.Dayjs | null])}
+          style={{ width: '100%' }}
+          format="DD MMM YYYY"
+          placeholder={['Start Date', 'End Date']}
         />
       </div>
 
@@ -1419,12 +1411,14 @@ const ClientDetail: React.FC = () => {
                         return false;
                       }
 
-                      // Check date range (simplified for demo)
-                      const recordDate = new Date(record.warrantyExpiration);
-                      const year = recordDate.getFullYear();
-                      const yearPercent = ((year - 2026) / 4) * 100; // 2026-2030 range
+                      // Check date range
+                      if (!filterValue.dateRange[0] || !filterValue.dateRange[1]) return true;
+                      
+                      const recordDate = dayjs(record.warrantyExpiration);
+                      const startDate = filterValue.dateRange[0];
+                      const endDate = filterValue.dateRange[1];
 
-                      return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
+                      return recordDate.isAfter(startDate.subtract(1, 'day')) && recordDate.isBefore(endDate.add(1, 'day'));
                     },
                     render: (warrantyExpiration: string, record: any) => (
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -1501,25 +1495,29 @@ const ClientDetail: React.FC = () => {
                     width: 80,
                     render: (_, record) => (
                       <Space size="small">
-                        <Button
-                          type="text"
-                          icon={<DeleteOutlined />}
-                          size="small"
-                          danger
+                        <a
                           onClick={() => {
                             Modal.confirm({
-                              title: 'Delete Charger',
-                              content: `Are you sure you want to delete charger ${record.serialNumber}?`,
-                              okText: 'Delete',
+                              title: 'Unlink Charger',
+                              content: `Are you sure you want to unlink charger ${record.serialNumber}?`,
+                              okText: 'Unlink',
                               cancelText: 'Cancel',
                               okType: 'danger',
                               icon: null,
                               onOk: () => {
-                                message.success('Charger deleted successfully');
+                                message.success('Charger unlinked successfully');
                               }
                             });
                           }}
-                        />
+                          style={{
+                            color: '#E23151',
+                            textDecoration: 'none',
+                            cursor: 'pointer',
+                            fontSize: '12px'
+                          }}
+                        >
+                          unlink
+                        </a>
                       </Space>
                     ),
                   },
@@ -1708,12 +1706,14 @@ const ClientDetail: React.FC = () => {
                         return false;
                       }
 
-                      // Check date range (simplified for demo)
-                      const recordDate = new Date(record.warrantyExpiration);
-                      const year = recordDate.getFullYear();
-                      const yearPercent = ((year - 2026) / 4) * 100; // 2026-2030 range
+                      // Check date range
+                      if (!filterValue.dateRange[0] || !filterValue.dateRange[1]) return true;
+                      
+                      const recordDate = dayjs(record.warrantyExpiration);
+                      const startDate = filterValue.dateRange[0];
+                      const endDate = filterValue.dateRange[1];
 
-                      return yearPercent >= filterValue.dateRange[0] && yearPercent <= filterValue.dateRange[1];
+                      return recordDate.isAfter(startDate.subtract(1, 'day')) && recordDate.isBefore(endDate.add(1, 'day'));
                     },
                     render: (warrantyExpiration: string, record: any) => (
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -1790,25 +1790,29 @@ const ClientDetail: React.FC = () => {
                     width: 80,
                     render: (_, record) => (
                       <Space size="small">
-                        <Button
-                          type="text"
-                          icon={<DeleteOutlined />}
-                          size="small"
-                          danger
+                        <a
                           onClick={() => {
                             Modal.confirm({
-                              title: 'Delete Charger',
-                              content: `Are you sure you want to delete charger ${record.serialNumber}?`,
-                              okText: 'Delete',
+                              title: 'Unlink Charger',
+                              content: `Are you sure you want to unlink charger ${record.serialNumber}?`,
+                              okText: 'Unlink',
                               cancelText: 'Cancel',
                               okType: 'danger',
                               icon: null,
                               onOk: () => {
-                                message.success('Charger deleted successfully');
+                                message.success('Charger unlinked successfully');
                               }
                             });
                           }}
-                        />
+                          style={{
+                            color: '#E23151',
+                            textDecoration: 'none',
+                            cursor: 'pointer',
+                            fontSize: '12px'
+                          }}
+                        >
+                          unlink
+                        </a>
                       </Space>
                     ),
                   },
@@ -2038,11 +2042,11 @@ const ClientDetail: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Contract Start</span>
-                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{new Date(client.contractStartDate).toLocaleDateString()}</span>
+                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{dayjs(client.contractStartDate).format('DD MMM YYYY')}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: '600', marginBottom: '3px' }}>Contract End</span>
-                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: '500' }}>{new Date(client.contractEndDate).toLocaleDateString()}</span>
+                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: '500' }}>{dayjs(client.contractEndDate).format('DD MMM YYYY')}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: '600', marginBottom: '3px' }}>Payment Terms</span>
@@ -2239,10 +2243,7 @@ const ClientDetail: React.FC = () => {
                             fontSize: '9px',
                             color: '#bfbfbf'
                           }}>
-                            {new Date(attachment.uploadedAt).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric'
-                            })}
+                            {dayjs(attachment.uploadedAt).format('DD MMM YYYY')}
                           </Text>
                         </div>
 

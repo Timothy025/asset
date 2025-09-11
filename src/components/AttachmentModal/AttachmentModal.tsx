@@ -7,6 +7,7 @@ import {
   EyeOutlined,
   DeleteOutlined
 } from '@ant-design/icons';
+import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
@@ -65,12 +66,7 @@ const AttachmentModal: React.FC<AttachmentModalProps> = ({
   };
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
+    return dayjs(dateString).format('DD MMM YYYY');
   };
 
   const handleDownload = (attachment: Attachment) => {

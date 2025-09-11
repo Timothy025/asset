@@ -265,11 +265,7 @@ const ListView: React.FC<ListViewProps> = ({
 
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
+    return dayjs(dateString).format('DD MMM YYYY');
   };
 
 
@@ -489,7 +485,7 @@ const ListView: React.FC<ListViewProps> = ({
                     displayValue = String(item.value);
                     break;
                   case 'date':
-                    displayValue = new Date(item.value as Date).toLocaleDateString();
+                    displayValue = dayjs(item.value as Date).format('DD MMM YYYY');
                     break;
                   case 'select':
                     displayValue = String(item.value);

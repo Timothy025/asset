@@ -305,7 +305,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             Create New Project
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '14px', color: '#666' }}>Client Operate</span>
+            <span style={{ fontSize: '14px', color: '#666' }}>Client Operated</span>
             <Switch
               checked={isClientCharger}
               onChange={setIsClientCharger}

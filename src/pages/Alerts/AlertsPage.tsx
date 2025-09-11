@@ -4,6 +4,7 @@ import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, To
 import type { SortOrder } from 'antd/es/table/interface'
 import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, MoreOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import { DownOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import './AlertsPage.css'
 
 import { primaryButtonStyle } from '../../styles/theme'
@@ -2310,7 +2311,7 @@ function AlertsPage() {
       sorter: (a: any, b: any) => new Date(a.received).getTime() - new Date(b.received).getTime(),
       render: (val: string) => {
         const date = new Date(val)
-        const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+        const dateStr = dayjs(val).format('DD MMM YYYY')
         const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
         return (
           <div>

@@ -171,11 +171,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
+    return dayjs(dateString).format('DD MMM YYYY');
   };
 
   // Group tasks by stage

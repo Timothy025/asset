@@ -717,7 +717,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </div>
                 <div>
                   <Text strong>Due Date: </Text>
-                  <Text>{new Date(task.dueDate).toLocaleDateString()}</Text>
+                  <Text>{dayjs(task.dueDate).format('DD MMM YYYY')}</Text>
                 </div>
               </Space>
             </div>

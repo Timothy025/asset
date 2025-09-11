@@ -10,6 +10,7 @@ import {
   DragOverlay,
   DragStartEvent
 } from '@dnd-kit/core';
+import dayjs from 'dayjs';
 import {
   arrayMove,
   SortableContext,
@@ -69,21 +70,17 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   } = useSortable({ id: task.id });
 
   const formatDateRange = (startDate: string, endDate?: string) => {
-    const start = new Date(startDate);
-    const startDay = start.getDate();
-    const startMonth = start.toLocaleDateString('en-US', { month: 'short' });
-    const startYear = start.getFullYear().toString().slice(-2);
+    const start = dayjs(startDate);
+    const startFormatted = start.format('DD MMM YYYY');
     
     if (!endDate) {
-      return `${startDay} ${startMonth} '${startYear}`;
+      return startFormatted;
     }
     
-    const end = new Date(endDate);
-    const endDay = end.getDate();
-    const endMonth = end.toLocaleDateString('en-US', { month: 'short' });
-    const endYear = end.getFullYear().toString().slice(-2);
+    const end = dayjs(endDate);
+    const endFormatted = end.format('DD MMM YYYY');
     
-    return `${startDay} ${startMonth} '${startYear} - ${endDay} ${endMonth} '${endYear}`;
+    return `${startFormatted} - ${endFormatted}`;
   };
 
   const style = {
