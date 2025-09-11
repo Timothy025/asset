@@ -39,7 +39,8 @@ import {
   VideoCameraOutlined,
   PlusOutlined,
   PaperClipOutlined,
-  HistoryOutlined
+  HistoryOutlined,
+  SearchOutlined
 } from '@ant-design/icons';
 import AttachmentModal from '../../components/AttachmentModal';
 
@@ -220,6 +221,7 @@ const ClientDetail: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('company-operates');
   const [isActivityModalOpen, setIsActivityModalOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
   const [editForm] = Form.useForm();
   const [tableFilters, setTableFilters] = useState<{
     serialNumber?: string | string[];
@@ -255,6 +257,27 @@ const ClientDetail: React.FC = () => {
     });
 
     setTableFilters(newTableFilters);
+  };
+
+  // Filter data based on search text
+  const filterDataBySearch = (data: any[]) => {
+    if (!searchText) return data;
+    
+    return data.filter(item => 
+      item.serialNumber?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.invoiceNumber?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.cpId?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.station?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.make?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.model?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.type?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.power?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.connectors?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.soldBy?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.warrantyExpiration?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.nextMaintenance?.toLowerCase().includes(searchText.toLowerCase()) ||
+      item.amcDate?.toLowerCase().includes(searchText.toLowerCase())
+    );
   };
 
   // Build tree data for make/model filter
@@ -1020,6 +1043,27 @@ const ClientDetail: React.FC = () => {
       </div>
 
       <div className="client-content">
+        {/* Search Bar Section */}
+        <div style={{ 
+          marginBottom: '16px',
+          padding: '16px 0',
+          borderBottom: '1px solid #f0f0f0'
+        }}>
+          <Input
+            placeholder="Search chargers by serial number, station, make, model, type, power, connectors, sold by, warranty, maintenance, or AMC date..."
+            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            style={{
+              width: '100%',
+              maxWidth: '600px',
+              height: '40px',
+              fontSize: '14px'
+            }}
+            allowClear
+          />
+        </div>
+
         {/* Tabs Section */}
         <div style={{ marginTop: '0px' }}>
           {/* Filter Chips Section */}
@@ -1522,7 +1566,7 @@ const ClientDetail: React.FC = () => {
                     ),
                   },
                 ]}
-                dataSource={client.chargers.filter(charger => charger.operations === 'Company')}
+                dataSource={filterDataBySearch(client.chargers.filter(charger => charger.operations === 'Company'))}
                 pagination={{ pageSize: 10 }}
                 rowKey="key"
                 scroll={{ x: 'max-content' }}
@@ -1817,7 +1861,7 @@ const ClientDetail: React.FC = () => {
                     ),
                   },
                 ]}
-                dataSource={client.chargers.filter(charger => charger.operations === 'Client')}
+                dataSource={filterDataBySearch(client.chargers.filter(charger => charger.operations === 'Client'))}
                 pagination={{ pageSize: 10 }}
                 rowKey="key"
                 scroll={{ x: 'max-content' }}
