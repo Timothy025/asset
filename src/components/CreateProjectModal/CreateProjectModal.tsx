@@ -360,6 +360,29 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 </Form.Item>
               )}
 
+              {isClientCharger && (
+                <Form.Item
+                  label={<span>Client Name <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                  name="clientName"
+                  rules={[{ required: true, message: 'Please select client name' }]}
+                  style={{ marginBottom: '8px' }}
+                >
+                  <Select
+                    showSearch
+                    placeholder="Select client name"
+                    optionFilterProp="children"
+                    filterOption={(input, option) => {
+                      const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                      return label.toLowerCase().includes(input.toLowerCase());
+                    }}
+                  >
+                    {customerOptions.map(customer => (
+                      <Option key={customer} value={customer}>{customer}</Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              )}
+
               <Form.Item
                 label={<span>Project Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
                 name="projectTemplate"
