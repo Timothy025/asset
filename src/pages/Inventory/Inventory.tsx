@@ -96,6 +96,7 @@ interface ChargerData {
   ownership: 'Company Owned' | 'Client Owned';
   warrantyExpiration: string;
   status: 'Operational' | 'Faulted' | 'Waiting for Replacement';
+  amcDate?: string;
 }
 
 interface WarehouseData {
@@ -264,7 +265,8 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
-      status: 'Operational'
+      status: 'Operational',
+      amcDate: '2026-03-15'
     },
     {
       key: '2',
@@ -294,7 +296,8 @@ const Inventory: React.FC = () => {
       connectors: 2,
       ownership: 'Company Owned',
       warrantyExpiration: '2025-12-31',
-      status: 'Waiting for Replacement'
+      status: 'Waiting for Replacement',
+      amcDate: '2026-02-20'
     },
     {
       key: '4',
@@ -1213,17 +1216,26 @@ const Inventory: React.FC = () => {
     try {
       setLoading(true);
       const values = await warehouseForm.validateFields();
+      
+      // Extract charger details from selection
+      const selectedCharger = chargerOptions.find(opt => opt.value === values.chargerSelection);
+      
+      if (!selectedCharger) {
+        message.error('Please select a valid charger');
+        return;
+      }
+      
       const newCharger: WarehouseData = {
         key: String(warehouseData.length + 1),
         serialNumber: values.serialNumber,
-        invoiceNumber: `BB/25-26/${String(warehouseData.length + 100).padStart(3, '0')}`,
+        invoiceNumber: values.invoiceNumber,
         cpId: `CP${String(warehouseData.length + 100).padStart(3, '0')}`,
         station: 'Warehouse',
-        make: values.make,
-        model: values.model,
-        type: 'AC', // Default value since chargerType field was removed
-        power: '22 kW', // Default value since power field was removed
-        connectors: 2, // Default value since connectors field was removed
+        make: selectedCharger.make,
+        model: selectedCharger.model,
+        type: selectedCharger.type as 'AC' | 'DC',
+        power: selectedCharger.model.includes('44') ? '44 kW' : '22 kW', // Extract power from model
+        connectors: selectedCharger.type === 'DC' ? 1 : 2, // DC typically has 1 connector, AC has 2
         ownership: 'Company Owned',
         warrantyExpiration: '2025-12-31', // Default value since warranty section was removed
         status: 'New',
@@ -1502,9 +1514,9 @@ const Inventory: React.FC = () => {
       ),
     },
     {
-      title: 'Warranty | AMC',
+      title: 'Warranty',
       key: 'warrantyExpiration',
-      width: 150,
+      width: 120,
       sorter: (a, b) => a.warrantyExpiration.localeCompare(b.warrantyExpiration),
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
         <WarrantyFilterDropdown
@@ -1544,6 +1556,52 @@ const Inventory: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span>{record.warrantyExpiration}</span>
             <Tag color="blue">W</Tag>
+          </div>
+        );
+      },
+    },
+    {
+      title: 'AMC',
+      dataIndex: 'amcDate',
+      key: 'amcDate',
+      width: 120,
+      render: (amcDate: string, record: any) => {
+        const isEditable = record.soldBy === 'Company';
+        const currentDate = amcDate ? dayjs(amcDate) : null;
+        const warrantyExpirationDate = dayjs(record.warrantyExpiration);
+        
+        return (
+          <div style={{ display: 'inline-block' }}>
+            <DatePicker
+              value={currentDate}
+              format="DD MMM YYYY"
+              size="small"
+              suffixIcon={null}
+              allowClear={false}
+              disabled={!isEditable}
+              disabledDate={(current) => {
+                // Disable dates before or on the warranty expiration date
+                return current && current.isBefore(warrantyExpirationDate.add(1, 'day'));
+              }}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                fontSize: '12px',
+                width: '100%',
+                padding: '0'
+              }}
+              onChange={(date) => {
+                if (date) {
+                  // Update the record with new AMC date
+                  const updatedData = networkChargersData.map(item => 
+                    item.key === record.key 
+                      ? { ...item, amcDate: date.format('YYYY-MM-DD') }
+                      : item
+                  );
+                  // You can add a callback here to update the parent state if needed
+                }
+              }}
+            />
           </div>
         );
       },
@@ -2565,36 +2623,38 @@ const Inventory: React.FC = () => {
           <div style={{ marginBottom: '24px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <Form.Item
-                name="make"
-                label="Make"
-                rules={[{ required: true, message: 'Please select make' }]}
+                name="chargerSelection"
+                label="Charger"
+                rules={[{ required: true, message: 'Please select a charger' }]}
               >
                 <Select
-                  placeholder="Select make"
-                  onChange={(value) => handleMakeChange(value, warehouseForm)}
+                  placeholder="Select charger"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                  tagRender={(props) => {
+                    const { label, value, closable, onClose } = props;
+                    const option = chargerOptions.find(opt => opt.value === value);
+                    return (
+                      <Tag
+                        color="blue"
+                        closable={closable}
+                        onClose={onClose}
+                        style={{ marginRight: 3 }}
+                      >
+                        {option ? `${option.make} ${option.model}` : label}
+                      </Tag>
+                    );
+                  }}
+                  style={{ width: '100%' }}
                 >
-                  <Select.Option value="ABB">ABB</Select.Option>
-                  <Select.Option value="BrightBlu">BrightBlu</Select.Option>
-                  <Select.Option value="ChargePoint">ChargePoint</Select.Option>
-                  <Select.Option value="EVBox">EVBox</Select.Option>
-                  <Select.Option value="Siemens">Siemens</Select.Option>
-                  <Select.Option value="Tesla">Tesla</Select.Option>
-                  <Select.Option value="Wallbox">Wallbox</Select.Option>
-                  <Select.Option value="Electrify America">Electrify America</Select.Option>
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="model"
-                label="Model"
-                rules={[{ required: true, message: 'Please select model' }]}
-              >
-                <Select
-                  placeholder="Select model"
-                  disabled={!warehouseForm.getFieldValue('make')}
-                >
-                  {warehouseForm.getFieldValue('make') && makeModelMapping[warehouseForm.getFieldValue('make') as keyof typeof makeModelMapping]?.map(model => (
-                    <Select.Option key={model} value={model}>{model}</Select.Option>
+                  {chargerOptions.map(option => (
+                    <Select.Option key={option.value} value={option.value} label={`${option.make} ${option.model} ${option.type}`}>
+                      {option.make} {option.model} ({option.type})
+                    </Select.Option>
                   ))}
                 </Select>
               </Form.Item>
@@ -2605,6 +2665,14 @@ const Inventory: React.FC = () => {
                 rules={[{ required: true, message: 'Please enter serial number' }]}
               >
                 <Input placeholder="Enter serial number" />
+              </Form.Item>
+
+              <Form.Item
+                name="invoiceNumber"
+                label="Invoice Number"
+                rules={[{ required: true, message: 'Please enter invoice number' }]}
+              >
+                <Input placeholder="Enter invoice number" />
               </Form.Item>
 
               <Form.Item
