@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { 
-  Typography, 
-  Button, 
-  Space, 
-  Tabs, 
+import {
+  Typography,
+  Button,
+  Space,
+  Tabs,
   Breadcrumb,
   Tag,
   Tooltip,
@@ -17,16 +17,16 @@ import {
   Col,
   Badge
 } from 'antd';
-import { 
-  DownOutlined, 
-  SettingOutlined, 
-  CalendarOutlined, 
-  UserOutlined, 
-  TeamOutlined, 
-  DollarOutlined, 
-  BarChartOutlined, 
-  CheckCircleOutlined, 
-  ClockCircleOutlined, 
+import {
+  DownOutlined,
+  SettingOutlined,
+  CalendarOutlined,
+  UserOutlined,
+  TeamOutlined,
+  DollarOutlined,
+  BarChartOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
   ExclamationCircleOutlined,
   InfoCircleOutlined,
   FileTextOutlined,
@@ -56,6 +56,7 @@ import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage, faRepe
 import { colors, spacing, typography } from '../../styles/theme';
 import DraftListView from './views/DraftListView';
 import GanttView from './views/GanttView';
+import FinanceView, { BudgetData } from './views/FinanceView';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
 import { mockProjectData, mockTasksData } from './data/mockData';
@@ -70,15 +71,15 @@ const DraftProjectDetail: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  
+
   // Parse URL parameters for view and expanded stage
   const urlParams = new URLSearchParams(location.search);
   const initialView = urlParams.get('view') || 'list';
   const expandAll = urlParams.get('expandAll') === 'true';
-  
+
   console.log('URL params:', location.search);
   console.log('expandAll from URL:', expandAll);
-  
+
   const [activeTab, setActiveTab] = useState(initialView);
   const [tasks, setTasks] = useState<Task[]>(mockTasksData);
   const [project] = useState<ProjectDetailData>({
@@ -114,6 +115,10 @@ const DraftProjectDetail: React.FC = () => {
     status: [],
     priority: []
   });
+  const [budgetData, setBudgetData] = useState<BudgetData>({
+    capitalCosts: [],
+    operatingCosts: []
+  });
 
   // Stage configuration
   const stageOrder: ProjectStage[] = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational'];
@@ -147,13 +152,13 @@ const DraftProjectDetail: React.FC = () => {
   };
 
   const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
-    setTasks(prev => prev.map(task => 
+    setTasks(prev => prev.map(task =>
       task.id === taskId ? { ...task, ...updates } : task
     ));
   };
 
   const handleTaskMove = (taskId: string, newStage: ProjectStage) => {
-    setTasks(prev => prev.map(task => 
+    setTasks(prev => prev.map(task =>
       task.id === taskId ? { ...task, stage: newStage } : task
     ));
   };
@@ -229,16 +234,16 @@ const DraftProjectDetail: React.FC = () => {
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
-              <Button 
-                type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+              <Button
+                type="text"
+                icon={<HomeOutlined style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             </Breadcrumb.Item>
             <Breadcrumb.Item>
-              <Button 
-                type="text" 
+              <Button
+                type="text"
                 onClick={() => navigate('/installation')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
@@ -247,7 +252,7 @@ const DraftProjectDetail: React.FC = () => {
             </Breadcrumb.Item>
             <Breadcrumb.Item>{project.name}</Breadcrumb.Item>
           </Breadcrumb>
-          
+
           <Row justify="space-between" align="middle">
             <Col>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
@@ -259,12 +264,12 @@ const DraftProjectDetail: React.FC = () => {
                 </Tag>
               </div>
             </Col>
-            
+
             <Col>
               <Space size="middle">
                 <Button
                   type="text"
-                  style={{ 
+                  style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
@@ -286,7 +291,7 @@ const DraftProjectDetail: React.FC = () => {
                     type="text"
                     icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsInfoModalVisible(true)}
-                    style={{ 
+                    style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
@@ -315,7 +320,7 @@ const DraftProjectDetail: React.FC = () => {
                     type="text"
                     icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsMapModalVisible(true)}
-                    style={{ 
+                    style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
@@ -341,11 +346,11 @@ const DraftProjectDetail: React.FC = () => {
                 </Tooltip>
 
                 <div style={{ position: 'relative', zIndex: 10000 }}>
-                  <Button 
+                  <Button
                     type="primary"
                     icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsFilterModalVisible(!isFilterModalVisible)}
-                    style={{ 
+                    style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
@@ -397,17 +402,17 @@ const DraftProjectDetail: React.FC = () => {
       </div>
 
       {/* Tabs with Search */}
-      <div style={{ 
+      <div style={{
         marginTop: '0px',
         marginBottom: activeTab === 'list' ? '0px' : '0px',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center'
       }}>
-        <Tabs 
-          activeKey={activeTab} 
+        <Tabs
+          activeKey={activeTab}
           onChange={setActiveTab}
-          style={{ 
+          style={{
             margin: 0,
             flex: 1
           }}
@@ -418,7 +423,7 @@ const DraftProjectDetail: React.FC = () => {
           }}
         >
           <TabPane tab="List" key="list">
-            <DraftListView 
+            <DraftListView
               tasks={filteredTasks}
               stageLabels={stageLabels}
               getStageColor={getStageColor}
@@ -427,11 +432,17 @@ const DraftProjectDetail: React.FC = () => {
             />
           </TabPane>
           <TabPane tab="Gantt" key="gantt">
-            <GanttView 
+            <GanttView
               tasks={filteredTasks}
               project={project}
               stageLabels={stageLabels}
               getStageColor={getStageColor}
+            />
+          </TabPane>
+          <TabPane tab="Finance" key="finance">
+            <FinanceView
+              budgetData={budgetData}
+              onBudgetUpdate={setBudgetData}
             />
           </TabPane>
         </Tabs>
@@ -439,10 +450,10 @@ const DraftProjectDetail: React.FC = () => {
 
       {/* Filter Tags Display */}
       {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          gap: 6, 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
           flexWrap: 'wrap',
           marginTop: '12px',
           padding: '8px 12px',
@@ -475,9 +486,9 @@ const DraftProjectDetail: React.FC = () => {
             <Tag
               key={`stage-${stage}`}
               closable
-              onClose={() => setFilters(prev => ({ 
-                ...prev, 
-                stage: prev.stage.filter((_, i) => i !== index) 
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                stage: prev.stage.filter((_, i) => i !== index)
               }))}
               style={{
                 background: 'rgba(0, 0, 0, 0.10)',
@@ -500,9 +511,9 @@ const DraftProjectDetail: React.FC = () => {
             <Tag
               key={`assignee-${assignee}`}
               closable
-              onClose={() => setFilters(prev => ({ 
-                ...prev, 
-                assignee: prev.assignee.filter((_, i) => i !== index) 
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                assignee: prev.assignee.filter((_, i) => i !== index)
               }))}
               style={{
                 background: 'rgba(0, 0, 0, 0.10)',
@@ -525,9 +536,9 @@ const DraftProjectDetail: React.FC = () => {
             <Tag
               key={`priority-${priority}`}
               closable
-              onClose={() => setFilters(prev => ({ 
-                ...prev, 
-                priority: prev.priority.filter((_, i) => i !== index) 
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                priority: prev.priority.filter((_, i) => i !== index)
               }))}
               style={{
                 background: 'rgba(0, 0, 0, 0.10)',
@@ -550,9 +561,9 @@ const DraftProjectDetail: React.FC = () => {
             <Tag
               key={`status-${status}`}
               closable
-              onClose={() => setFilters(prev => ({ 
-                ...prev, 
-                status: prev.status.filter((_, i) => i !== index) 
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                status: prev.status.filter((_, i) => i !== index)
               }))}
               style={{
                 background: 'rgba(0, 0, 0, 0.10)',
@@ -569,8 +580,8 @@ const DraftProjectDetail: React.FC = () => {
               }}
             >
               <span style={{ fontWeight: 600 }}>Status:</span> {status === 'not-started' ? 'Not Started' :
-                 status === 'in-progress' ? 'In Progress' :
-                 status.charAt(0).toUpperCase() + status.slice(1)}
+                status === 'in-progress' ? 'In Progress' :
+                  status.charAt(0).toUpperCase() + status.slice(1)}
             </Tag>
           ))}
         </div>
@@ -610,13 +621,13 @@ const DraftProjectDetail: React.FC = () => {
         centered={true}
         destroyOnClose={true}
         style={{ top: 20 }}
-        bodyStyle={{ 
-          maxHeight: '70vh', 
+        bodyStyle={{
+          maxHeight: '70vh',
           overflowY: 'auto',
           padding: '16px 24px'
         }}
       >
-        
+
         <DraftListView
           tasks={filteredTasks}
           stageLabels={stageLabels}
@@ -624,10 +635,10 @@ const DraftProjectDetail: React.FC = () => {
           getPriorityColor={getPriorityColor}
           onTaskUpdate={handleTaskUpdate}
         />
-        
-        <div style={{ 
-          display: 'flex', 
-          gap: '8px', 
+
+        <div style={{
+          display: 'flex',
+          gap: '8px',
           justifyContent: 'flex-end',
           paddingTop: '16px',
           borderTop: '1px solid #f0f0f0',
@@ -692,10 +703,10 @@ const DraftProjectDetail: React.FC = () => {
             />
           </div>
         </div>
-        
-        <div style={{ 
-          display: 'flex', 
-          gap: '8px', 
+
+        <div style={{
+          display: 'flex',
+          gap: '8px',
           justifyContent: 'flex-end',
           paddingTop: '16px',
           borderTop: '1px solid #f0f0f0',
@@ -732,31 +743,31 @@ const DraftProjectDetail: React.FC = () => {
           >
             Create
           </Button>
-                 </div>
-       </Modal>
+        </div>
+      </Modal>
 
-       {/* Filter Modal */}
-       <FilterModal
-         visible={isFilterModalVisible}
-         onClose={() => setIsFilterModalVisible(false)}
-         filters={filters}
-         onFiltersChange={(newFilters: FilterState) => setFilters(newFilters)}
-         assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
-         stages={stageOrder}
-         statuses={['not-started', 'in-progress', 'completed', 'delayed']}
-       />
+      {/* Filter Modal */}
+      <FilterModal
+        visible={isFilterModalVisible}
+        onClose={() => setIsFilterModalVisible(false)}
+        filters={filters}
+        onFiltersChange={(newFilters: FilterState) => setFilters(newFilters)}
+        assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
+        stages={stageOrder}
+        statuses={['not-started', 'in-progress', 'completed', 'delayed']}
+      />
 
 
 
-       {/* Attachment Modal */}
-       <AttachmentModal
-         visible={isAttachmentModalVisible}
-         onClose={() => setIsAttachmentModalVisible(false)}
-         attachments={[]}
-       />
+      {/* Attachment Modal */}
+      <AttachmentModal
+        visible={isAttachmentModalVisible}
+        onClose={() => setIsAttachmentModalVisible(false)}
+        attachments={[]}
+      />
 
-     </div>
-   );
- };
+    </div>
+  );
+};
 
 export default DraftProjectDetail;

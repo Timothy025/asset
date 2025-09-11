@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { 
-  Tabs, 
-  Card, 
-  Row, 
-  Col, 
-  Typography, 
-  Button, 
+import {
+  Tabs,
+  Card,
+  Row,
+  Col,
+  Typography,
+  Button,
   Space,
   Breadcrumb,
   Divider,
@@ -28,9 +28,9 @@ import {
   Form,
   Radio
 } from 'antd';
-import { 
-  ArrowLeftOutlined, 
-  SettingOutlined, 
+import {
+  ArrowLeftOutlined,
+  SettingOutlined,
   UserOutlined,
   CalendarOutlined,
   CheckCircleOutlined,
@@ -59,6 +59,7 @@ import KanbanView from './views/KanbanView';
 import ListView from './views/ListView';
 import GanttView from './views/GanttView';
 import CalendarView from './views/CalendarView';
+import BlankFinanceView from './views/BlankFinanceView';
 import ActivityModal from '../../components/ActivityModal';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
@@ -134,15 +135,15 @@ const ProjectDetail: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const calendarModalRef = useRef<HTMLDivElement>(null);
-  
+
   // Parse URL parameters for view and expanded stage
   const urlParams = new URLSearchParams(location.search);
   const initialView = urlParams.get('view') || 'board';
   const expandAll = urlParams.get('expandAll') === 'true';
-  
+
   console.log('URL params:', location.search);
   console.log('expandAll from URL:', expandAll);
-  
+
   const [activeTab, setActiveTab] = useState(initialView);
   const [tasks, setTasks] = useState<Task[]>(mockTasksData);
   const [project] = useState<ProjectDetailData>({
@@ -258,7 +259,7 @@ const ProjectDetail: React.FC = () => {
       size: '1.8 MB',
       uploadedBy: 'Sarah Johnson',
       uploadedAt: '2024-01-20T14:15:00Z',
-                thumbnail: '/images/image_1.jpg'
+      thumbnail: '/images/image_1.jpg'
     },
     {
       id: '3',
@@ -277,7 +278,7 @@ const ProjectDetail: React.FC = () => {
       size: '3.2 MB',
       uploadedBy: 'Lisa Chen',
       uploadedAt: '2024-01-16T16:20:00Z',
-                thumbnail: '/images/image_2.jpg'
+      thumbnail: '/images/image_2.jpg'
     },
     {
       id: '5',
@@ -305,7 +306,7 @@ const ProjectDetail: React.FC = () => {
       size: '2.1 MB',
       uploadedBy: 'Alex Thompson',
       uploadedAt: '2024-01-19T15:10:00Z',
-                thumbnail: '/images/image_3.webp'
+      thumbnail: '/images/image_3.webp'
     },
     {
       id: '8',
@@ -328,7 +329,7 @@ const ProjectDetail: React.FC = () => {
 
   const stageOrder: ProjectStage[] = [
     'executive-project',
-    'permitting', 
+    'permitting',
     'installation-planning',
     'in-installation',
     'operational'
@@ -365,13 +366,13 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
-    setTasks(prev => prev.map(task => 
+    setTasks(prev => prev.map(task =>
       task.id === taskId ? { ...task, ...updates } : task
     ));
   };
 
   const handleTaskMove = (taskId: string, newStage: ProjectStage) => {
-    setTasks(prev => prev.map(task => 
+    setTasks(prev => prev.map(task =>
       task.id === taskId ? { ...task, stage: newStage } : task
     ));
   };
@@ -558,22 +559,22 @@ const ProjectDetail: React.FC = () => {
       if (filters.keyword && !task.title.toLowerCase().includes(filters.keyword.toLowerCase())) {
         return false;
       }
-      
+
       // Stage filter
       if (filters.stage.length > 0 && !filters.stage.includes(task.stage)) {
         return false;
       }
-      
+
       // Assignee filter
       if (filters.assignee.length > 0 && (!task.assignee || !filters.assignee.includes(task.assignee))) {
         return false;
       }
-      
+
       // Priority filter
       if (filters.priority.length > 0 && !filters.priority.includes(task.priority)) {
         return false;
       }
-      
+
       // Status filter (completed vs not completed)
       if (filters.status.length > 0) {
         const taskStatus = task.completed ? 'completed' : 'not-started';
@@ -581,7 +582,7 @@ const ProjectDetail: React.FC = () => {
           return false;
         }
       }
-      
+
       return true;
     });
   }, [tasks, filters]);
@@ -642,7 +643,7 @@ const ProjectDetail: React.FC = () => {
 
     setTasks(prev => [...prev, newTaskItem]);
     message.success(`New task "${newTask.title}" added to ${stageLabels[stage]}!`);
-    
+
     setShowAddTaskForm(prev => ({ ...prev, [stage]: false }));
     setNewTask({
       title: '',
@@ -680,7 +681,7 @@ const ProjectDetail: React.FC = () => {
               style={{ fontSize: '12px' }}
             />
           </Col>
-          
+
           <Col style={{ width: '180px' }}>
             <Select
               placeholder="Select Data Type"
@@ -696,13 +697,13 @@ const ProjectDetail: React.FC = () => {
               <Option value="textarea">Long Text</Option>
             </Select>
           </Col>
-          
+
           <Col>
             <Button
               type="text"
               icon={<DeleteOutlined />}
               onClick={() => message.info('Delete functionality would be implemented here')}
-              style={{ 
+              style={{
                 color: '#E23151',
                 border: 'none',
                 boxShadow: 'none'
@@ -710,7 +711,7 @@ const ProjectDetail: React.FC = () => {
             />
           </Col>
         </Row>
-        
+
         {task.title && task.title.toLowerCase().includes('choice') && (
           <div style={{ marginTop: '12px', paddingLeft: '16px' }}>
             <Text strong style={{ display: 'block', marginBottom: '8px' }}>
@@ -727,9 +728,9 @@ const ProjectDetail: React.FC = () => {
               </div>
               <Button
                 type="text"
-                style={{ 
-                  color: '#E23151', 
-                  padding: '0', 
+                style={{
+                  color: '#E23151',
+                  padding: '0',
                   fontSize: '12px',
                   border: 'none',
                   boxShadow: 'none'
@@ -755,16 +756,16 @@ const ProjectDetail: React.FC = () => {
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
-              <Button 
-                type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+              <Button
+                type="text"
+                icon={<HomeOutlined style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             </Breadcrumb.Item>
             <Breadcrumb.Item>
-              <Button 
-                type="text" 
+              <Button
+                type="text"
                 onClick={() => navigate('/installation')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
@@ -773,7 +774,7 @@ const ProjectDetail: React.FC = () => {
             </Breadcrumb.Item>
             <Breadcrumb.Item>{project.name}</Breadcrumb.Item>
           </Breadcrumb>
-          
+
           <Row justify="space-between" align="middle">
             <Col>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
@@ -781,7 +782,7 @@ const ProjectDetail: React.FC = () => {
                   {project.name}
                 </Title>
                 {project.isLive && (
-                  <Tooltip 
+                  <Tooltip
                     title={
                       <div>
                         <div>Live from: {project.liveFromDate}</div>
@@ -792,7 +793,7 @@ const ProjectDetail: React.FC = () => {
                     <Tag
                       icon={<FontAwesomeIcon icon={faBolt} style={{ fontSize: '16px' }} />}
                       color="success"
-                      style={{ 
+                      style={{
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -840,12 +841,12 @@ const ProjectDetail: React.FC = () => {
                   </Text>
                 </div>
               </div>
-              
 
-              
+
+
 
             </Col>
-            
+
             <Col>
               <Space size="middle">
                 <Tooltip title="Project Details">
@@ -853,7 +854,7 @@ const ProjectDetail: React.FC = () => {
                     type="text"
                     icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsInfoModalVisible(true)}
-                    style={{ 
+                    style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
@@ -882,7 +883,7 @@ const ProjectDetail: React.FC = () => {
                     type="text"
                     icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsMapModalVisible(true)}
-                    style={{ 
+                    style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
@@ -911,7 +912,7 @@ const ProjectDetail: React.FC = () => {
                     type="text"
                     icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsAttachmentModalVisible(true)}
-                    style={{ 
+                    style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
@@ -936,9 +937,9 @@ const ProjectDetail: React.FC = () => {
                   />
                 </Tooltip>
                 <Badge count={3} size="small" offset={[-4, 4]}>
-                  <Button 
-                    icon={<FontAwesomeIcon icon={faBell} style={{ fontSize: '16px' }} />} 
-                    style={{ 
+                  <Button
+                    icon={<FontAwesomeIcon icon={faBell} style={{ fontSize: '16px' }} />}
+                    style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
@@ -965,11 +966,11 @@ const ProjectDetail: React.FC = () => {
                   />
                 </Badge>
                 <div style={{ position: 'relative', zIndex: 10000 }}>
-                  <Button 
+                  <Button
                     type="primary"
                     icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '16px' }} />}
                     onClick={() => setIsFilterModalVisible(!isFilterModalVisible)}
-                    style={{ 
+                    style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
@@ -1002,11 +1003,11 @@ const ProjectDetail: React.FC = () => {
                     statuses={['not-started', 'in-progress', 'completed', 'delayed']}
                   />
                 </div>
-                <Button 
+                <Button
                   onClick={handleLBEClick}
-                  style={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
                     gap: '8px',
                     paddingRight: '32px',
                     position: 'relative',
@@ -1016,8 +1017,8 @@ const ProjectDetail: React.FC = () => {
                   }}
                 >
                   <span style={{ fontWeight: '600', color: '#172b4d' }}>LBE</span>
-                  <span style={{ 
-                    color: '#1890ff', 
+                  <span style={{
+                    color: '#1890ff',
                     fontWeight: '700',
                     fontSize: '13px'
                   }}>
@@ -1026,21 +1027,21 @@ const ProjectDetail: React.FC = () => {
                   <span style={{ color: '#6b778c', fontSize: '12px' }}>
                     {dayjs(project.lbeDate).format('DD MMM YYYY')}
                   </span>
-                  <Tooltip 
+                  <Tooltip
                     title="Last Best Estimate (LBE) represents the most current and accurate completion date for this project based on all available information and current progress."
                     placement="top"
                   >
-                    <InfoCircleOutlined 
-                      style={{ 
-                        position: 'absolute', 
-                        top: '50%', 
-                        right: '8px', 
+                    <InfoCircleOutlined
+                      style={{
+                        position: 'absolute',
+                        top: '50%',
+                        right: '8px',
                         transform: 'translateY(-50%)',
                         fontSize: '12px',
                         color: '#8c8c8c',
                         cursor: 'help',
                         flexShrink: 0
-                      }} 
+                      }}
                     />
                   </Tooltip>
                 </Button>
@@ -1082,17 +1083,17 @@ const ProjectDetail: React.FC = () => {
       </div>
 
       {/* Tabs with Search */}
-      <div style={{ 
+      <div style={{
         marginTop: '0px',
         marginBottom: activeTab === 'kanban' ? '0px' : '0px',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center'
       }}>
-        <Tabs 
-          activeKey={activeTab} 
+        <Tabs
+          activeKey={activeTab}
           onChange={setActiveTab}
-          style={{ 
+          style={{
             margin: 0,
             flex: 1
           }}
@@ -1102,40 +1103,43 @@ const ProjectDetail: React.FC = () => {
             padding: '0 0 0 0'
           }}
         >
-        <TabPane tab="Kanban" key="kanban">
-          <KanbanView 
-            tasks={filteredTasks}
-            tasksByStage={filteredTasksByStage}
-            stageOrder={stageOrder}
-            stageLabels={stageLabels}
-            getStageColor={getStageColor}
-            getPriorityColor={getPriorityColor}
-            onTaskUpdate={handleTaskUpdate}
-            onTaskMove={handleTaskMove}
-            expandAll={expandAll}
-          />
-        </TabPane>
-        <TabPane tab="Board" key="board">
-          <BoardView 
-            tasks={filteredTasks}
-            tasksByStage={filteredTasksByStage}
-            stageOrder={stageOrder}
-            stageLabels={stageLabels}
-            getStageColor={getStageColor}
-            getPriorityColor={getPriorityColor}
-            onTaskUpdate={handleTaskUpdate}
-            onTaskMove={handleTaskMove}
-          />
-        </TabPane>
-        <TabPane tab="Gantt" key="gantt">
-          <GanttView 
-            tasks={filteredTasks}
-            project={project}
-            stageLabels={stageLabels}
-            getStageColor={getStageColor}
-          />
-        </TabPane>
-        {/* <TabPane tab="List" key="list">
+          <TabPane tab="Kanban" key="kanban">
+            <KanbanView
+              tasks={filteredTasks}
+              tasksByStage={filteredTasksByStage}
+              stageOrder={stageOrder}
+              stageLabels={stageLabels}
+              getStageColor={getStageColor}
+              getPriorityColor={getPriorityColor}
+              onTaskUpdate={handleTaskUpdate}
+              onTaskMove={handleTaskMove}
+              expandAll={expandAll}
+            />
+          </TabPane>
+          <TabPane tab="Board" key="board">
+            <BoardView
+              tasks={filteredTasks}
+              tasksByStage={filteredTasksByStage}
+              stageOrder={stageOrder}
+              stageLabels={stageLabels}
+              getStageColor={getStageColor}
+              getPriorityColor={getPriorityColor}
+              onTaskUpdate={handleTaskUpdate}
+              onTaskMove={handleTaskMove}
+            />
+          </TabPane>
+          <TabPane tab="Gantt" key="gantt">
+            <GanttView
+              tasks={filteredTasks}
+              project={project}
+              stageLabels={stageLabels}
+              getStageColor={getStageColor}
+            />
+          </TabPane>
+          <TabPane tab="Finance" key="finance">
+            <BlankFinanceView />
+          </TabPane>
+          {/* <TabPane tab="List" key="list">
           <ListView 
             tasks={filteredTasks}
             stageLabels={stageLabels}
@@ -1158,10 +1162,10 @@ const ProjectDetail: React.FC = () => {
 
       {/* Filter Tags Display */}
       {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          gap: 6, 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
           flexWrap: 'wrap',
           marginTop: '12px',
           padding: '8px 12px',
@@ -1194,9 +1198,9 @@ const ProjectDetail: React.FC = () => {
             <Tag
               key={`stage-${stage}`}
               closable
-              onClose={() => setFilters(prev => ({ 
-                ...prev, 
-                stage: prev.stage.filter((_, i) => i !== index) 
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                stage: prev.stage.filter((_, i) => i !== index)
               }))}
               style={{
                 background: 'rgba(0, 0, 0, 0.10)',
@@ -1219,9 +1223,9 @@ const ProjectDetail: React.FC = () => {
             <Tag
               key={`assignee-${assignee}`}
               closable
-              onClose={() => setFilters(prev => ({ 
-                ...prev, 
-                assignee: prev.assignee.filter((_, i) => i !== index) 
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                assignee: prev.assignee.filter((_, i) => i !== index)
               }))}
               style={{
                 background: 'rgba(0, 0, 0, 0.10)',
@@ -1244,9 +1248,9 @@ const ProjectDetail: React.FC = () => {
             <Tag
               key={`priority-${priority}`}
               closable
-              onClose={() => setFilters(prev => ({ 
-                ...prev, 
-                priority: prev.priority.filter((_, i) => i !== index) 
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                priority: prev.priority.filter((_, i) => i !== index)
               }))}
               style={{
                 background: 'rgba(0, 0, 0, 0.10)',
@@ -1269,9 +1273,9 @@ const ProjectDetail: React.FC = () => {
             <Tag
               key={`status-${status}`}
               closable
-              onClose={() => setFilters(prev => ({ 
-                ...prev, 
-                status: prev.status.filter((_, i) => i !== index) 
+              onClose={() => setFilters(prev => ({
+                ...prev,
+                status: prev.status.filter((_, i) => i !== index)
               }))}
               style={{
                 background: 'rgba(0, 0, 0, 0.10)',
@@ -1288,8 +1292,8 @@ const ProjectDetail: React.FC = () => {
               }}
             >
               <span style={{ fontWeight: 600 }}>Status:</span> {status === 'not-started' ? 'Not Started' :
-                 status === 'in-progress' ? 'In Progress' :
-                 status.charAt(0).toUpperCase() + status.slice(1)}
+                status === 'in-progress' ? 'In Progress' :
+                  status.charAt(0).toUpperCase() + status.slice(1)}
             </Tag>
           ))}
         </div>
@@ -1317,13 +1321,13 @@ const ProjectDetail: React.FC = () => {
                   <div style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
                     Project Details
                   </div>
-                  <span style={{ 
-                    background: '#E23151', 
-                    color: '#fff', 
-                    borderRadius: 4, 
-                    padding: '2px 8px', 
-                    fontWeight: 500, 
-                    fontSize: 11 
+                  <span style={{
+                    background: '#E23151',
+                    color: '#fff',
+                    borderRadius: 4,
+                    padding: '2px 8px',
+                    fontWeight: 500,
+                    fontSize: 11
                   }}>
                     {project.name}
                   </span>
@@ -1334,7 +1338,7 @@ const ProjectDetail: React.FC = () => {
                 type="text"
                 size="small"
                 icon={<span style={{ color: '#666', fontSize: 16, fontWeight: 700 }}>&times;</span>}
-                style={{ 
+                style={{
                   height: 'auto',
                   padding: '4px',
                   minWidth: 'auto',
@@ -1346,545 +1350,545 @@ const ProjectDetail: React.FC = () => {
           </div>
 
           {/* Split Content */}
-          <div style={{ 
+          <div style={{
             display: 'flex',
             height: 'auto'
           }}>
             {/* Left Side - Project Details */}
-            <div style={{ 
+            <div style={{
               flex: '1.0',
               padding: '8px 0',
               borderRight: '1px solid #f0f0f0'
             }}>
-                        {/* Station Details Section */}
-            <div style={{ marginBottom: '12px' }}>
-                             <div style={{
-                 display: 'flex',
-                 justifyContent: 'space-between',
-                 alignItems: 'center',
-                 padding: '6px 12px',
-                 background: '#f8f9fa',
-                 borderRadius: '6px',
-                 marginBottom: '8px',
-                 marginRight: '12px',
-                 border: '1px solid #e9ecef'
-               }}>
-                 <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                   Station Details
-                 </span>
-                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Status</span>
-                   <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: '500' }}>
-                     Active
-                   </span>
-                 </div>
-               </div>
-
-              <div style={{ padding: '0 12px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.stationName}
-                        onChange={(e) => handleFieldChange('stationName', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.scheduledDate}
-                        onChange={(e) => handleFieldChange('scheduledDate', e.target.value)}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.scheduledDate}</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Charger Details Section */}
-            <div style={{ marginBottom: '12px' }}>
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '6px 12px',
-                background: '#f8f9fa',
-                borderRadius: '6px',
-                marginBottom: '8px',
-                marginRight: '12px',
-                border: '1px solid #e9ecef'
-              }}>
-                <span style={{ fontSize: '14px', color: '#333', fontWeight: '500' }}>
-                  Charger Details
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '11px', color: '#666', fontWeight: '600' }}>Chargers</span>
-                  <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                    {chargerData.length} assigned
+              {/* Station Details Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                    Station Details
                   </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Status</span>
+                    <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: '500' }}>
+                      Active
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.stationName}
+                          onChange={(e) => handleFieldChange('stationName', e.target.value)}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.scheduledDate}
+                          onChange={(e) => handleFieldChange('scheduledDate', e.target.value)}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.scheduledDate}</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div style={{ padding: '0 12px' }}>
-                <ProjectDetailChargerTable
-                  data={chargerData}
-                  onDataChange={setChargerData}
-                />
+              {/* Charger Details Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: '500' }}>
+                    Charger Details
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: '600' }}>Chargers</span>
+                    <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                      {chargerData.length} assigned
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <ProjectDetailChargerTable
+                    data={chargerData}
+                    onDataChange={setChargerData}
+                  />
+                </div>
               </div>
-            </div>
 
-                        {/* Team Details Section */}
-            <div style={{ marginBottom: '12px' }}>
-               <div style={{
-                 display: 'flex',
-                 justifyContent: 'space-between',
-                 alignItems: 'center',
-                 padding: '6px 12px',
-                 background: '#f8f9fa',
-                 borderRadius: '6px',
-                 marginBottom: '8px',
-                 marginRight: '12px',
-                 border: '1px solid #e9ecef'
-               }}>
-                 <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                   Team Details
-                 </span>
-                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                   <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Members</span>
-                   <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                     4 assigned
-                   </span>
-                 </div>
-               </div>
+              {/* Team Details Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                    Team Details
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Members</span>
+                    <span style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                      4 assigned
+                    </span>
+                  </div>
+                </div>
 
-              <div style={{ padding: '0 12px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Created By</span>
-                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Rohit on 12 Oct 2024</span>
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Created By</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Rohit on 12 Oct 2024</span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Assigned By</span>
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Tamizh vanan on 14 Oct 2024</span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '8px' }}>Assigned To</span>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                        <Tag style={{
+                          fontSize: '11px',
+                          padding: '4px 8px',
+                          backgroundColor: '#1890ff',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontWeight: 500
+                        }}>
+                          Liam
+                        </Tag>
+                        <Tag style={{
+                          fontSize: '11px',
+                          padding: '4px 8px',
+                          backgroundColor: '#f5f5f5',
+                          color: '#666',
+                          border: '1px solid #f0f0f0',
+                          borderRadius: '4px',
+                          fontWeight: 500
+                        }}>
+                          Sofia
+                        </Tag>
+                        <Tag style={{
+                          fontSize: '11px',
+                          padding: '4px 8px',
+                          backgroundColor: '#f5f5f5',
+                          color: '#666',
+                          border: '1px solid #f0f0f0',
+                          borderRadius: '4px',
+                          fontWeight: 500
+                        }}>
+                          Zara
+                        </Tag>
+                        <Tag style={{
+                          fontSize: '11px',
+                          padding: '4px 8px',
+                          backgroundColor: '#f5f5f5',
+                          color: '#666',
+                          border: '1px solid #f0f0f0',
+                          borderRadius: '4px',
+                          fontWeight: 500
+                        }}>
+                          Ethan
+                        </Tag>
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Assigned By</span>
-                    <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>Tamizh vanan on 14 Oct 2024</span>
+                </div>
+              </div>
+
+              {/* DSO Details Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                    DSO Details
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Progress</span>
+                    <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: 500 }}>
+                      180/200 days
+                    </span>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '8px' }}>Assigned To</span>
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      <Tag style={{ 
-                        fontSize: '11px', 
-                        padding: '4px 8px', 
-                        backgroundColor: '#1890ff', 
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '4px',
-                        fontWeight: 500
-                      }}>
-                        Liam
-                      </Tag>
-                      <Tag style={{ 
-                        fontSize: '11px', 
-                        padding: '4px 8px', 
-                        backgroundColor: '#f5f5f5', 
-                        color: '#666',
-                        border: '1px solid #f0f0f0',
-                        borderRadius: '4px',
-                        fontWeight: 500
-                      }}>
-                        Sofia
-                      </Tag>
-                      <Tag style={{ 
-                        fontSize: '11px', 
-                        padding: '4px 8px', 
-                        backgroundColor: '#f5f5f5', 
-                        color: '#666',
-                        border: '1px solid #f0f0f0',
-                        borderRadius: '4px',
-                        fontWeight: 500
-                      }}>
-                        Zara
-                      </Tag>
-                      <Tag style={{ 
-                        fontSize: '11px', 
-                        padding: '4px 8px', 
-                        backgroundColor: '#f5f5f5', 
-                        color: '#666',
-                        border: '1px solid #f0f0f0',
-                        borderRadius: '4px',
-                        fontWeight: 500
-                      }}>
-                        Ethan
-                      </Tag>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.dsoApplicationNumber}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, dsoApplicationNumber: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.dsoName}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.country}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, country: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.country}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.processStartDate}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, processStartDate: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.processStartDate}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.contactPerson}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, contactPerson: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactPerson}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
+                      {isEditing ? (
+                        <Input
+                          value={editableData.contactNumber}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, contactNumber: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactNumber}</span>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-                        {/* DSO Details Section */}
-            <div style={{ marginBottom: '12px' }}>
-                             <div style={{
-                 display: 'flex',
-                 justifyContent: 'space-between',
-                 alignItems: 'center',
-                 padding: '6px 12px',
-                 background: '#f8f9fa',
-                 borderRadius: '6px',
-                 marginBottom: '8px',
-                 marginRight: '12px',
-                 border: '1px solid #e9ecef'
-               }}>
-                 <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                   DSO Details
-                 </span>
-                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                   <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Progress</span>
-                   <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: 500 }}>
-                     180/200 days
-                   </span>
-                 </div>
-               </div>
-
+            {/* Right Side - Attachments */}
+            <div style={{
+              flex: '0.6',
+              padding: '8px 0'
+            }}>
               <div style={{ padding: '0 12px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.dsoApplicationNumber}
-                        onChange={(e) => setEditableData(prev => ({ ...prev, dsoApplicationNumber: e.target.value }))}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber}</span>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.dsoName}
-                        onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName}</span>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.country}
-                        onChange={(e) => setEditableData(prev => ({ ...prev, country: e.target.value }))}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.country}</span>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.processStartDate}
-                        onChange={(e) => setEditableData(prev => ({ ...prev, processStartDate: e.target.value }))}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.processStartDate}</span>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.contactPerson}
-                        onChange={(e) => setEditableData(prev => ({ ...prev, contactPerson: e.target.value }))}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactPerson}</span>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
-                    {isEditing ? (
-                      <Input
-                        value={editableData.contactNumber}
-                        onChange={(e) => setEditableData(prev => ({ ...prev, contactNumber: e.target.value }))}
-                        style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        size="small"
-                      />
-                    ) : (
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactNumber}</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Side - Attachments */}
-          <div style={{ 
-            flex: '0.6',
-            padding: '8px 0'
-          }}>
-            <div style={{ padding: '0 12px' }}>
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '6px 12px',
-                background: '#f8f9fa',
-                borderRadius: '6px',
-                marginBottom: '12px',
-                border: '1px solid #e9ecef'
-              }}>
-                <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
-                  Attachments
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
-                  <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 500 }}>
-                    {projectAttachments.length} total
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
+                    Attachments
                   </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#666', fontWeight: 600 }}>Files</span>
+                    <span style={{ fontSize: '11px', color: '#faad14', fontWeight: 500 }}>
+                      {projectAttachments.length} total
+                    </span>
+                  </div>
                 </div>
-              </div>
 
-              <div style={{ 
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(3, 1fr)', 
-                gap: '8px'
-              }}>
-                {projectAttachments.map((attachment) => (
-                  <div 
-                    key={attachment.id} 
-                    style={{
-                      border: '1px solid #e9ecef',
-                      borderRadius: '8px',
-                      overflow: 'hidden',
-                      backgroundColor: '#fff',
-                      position: 'relative',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease'
-                    }}
-                    onMouseEnter={() => setHoveredAttachment(attachment.id)}
-                    onMouseLeave={() => setHoveredAttachment(null)}
-                  >
-                    {/* Hover Overlay */}
-                    {hoveredAttachment === attachment.id && (
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gap: '8px'
+                }}>
+                  {projectAttachments.map((attachment) => (
+                    <div
+                      key={attachment.id}
+                      style={{
+                        border: '1px solid #e9ecef',
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        backgroundColor: '#fff',
+                        position: 'relative',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={() => setHoveredAttachment(attachment.id)}
+                      onMouseLeave={() => setHoveredAttachment(null)}
+                    >
+                      {/* Hover Overlay */}
+                      {hoveredAttachment === attachment.id && (
+                        <div style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          zIndex: 10
+                        }}>
+                          <Button
+                            size="small"
+                            icon={<EyeOutlined />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              message.info('Preview functionality would open here');
+                            }}
+                            style={{
+                              fontSize: '10px',
+                              height: '24px',
+                              width: '24px',
+                              padding: '0',
+                              backgroundColor: '#f5f5f5',
+                              border: '1px solid #f0f0f0',
+                              color: '#666',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                          />
+                          <Button
+                            size="small"
+                            icon={<DeleteOutlined />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              message.success('Attachment deleted successfully');
+                            }}
+                            style={{
+                              fontSize: '10px',
+                              height: '24px',
+                              width: '24px',
+                              padding: '0',
+                              backgroundColor: '#f5f5f5',
+                              border: '1px solid #f0f0f0',
+                              color: '#666',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                          />
+                        </div>
+                      )}
+
+                      {/* Thumbnail/Preview */}
                       <div style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                        height: '80px',
+                        backgroundColor: '#fafafa',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: '8px',
-                        zIndex: 10
+                        position: 'relative'
                       }}>
-                        <Button
-                          size="small"
-                          icon={<EyeOutlined />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            message.info('Preview functionality would open here');
-                          }}
-                          style={{
-                            fontSize: '10px',
-                            height: '24px',
-                            width: '24px',
-                            padding: '0',
-                            backgroundColor: '#f5f5f5',
-                            border: '1px solid #f0f0f0',
-                            color: '#666',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}
-                        />
-                        <Button
-                          size="small"
-                          icon={<DeleteOutlined />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            message.success('Attachment deleted successfully');
-                          }}
-                          style={{
-                            fontSize: '10px',
-                            height: '24px',
-                            width: '24px',
-                            padding: '0',
-                            backgroundColor: '#f5f5f5',
-                            border: '1px solid #f0f0f0',
-                            color: '#666',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}
-                        />
-                      </div>
-                    )}
+                        {attachment.type === 'image' && attachment.thumbnail ? (
+                          <img
+                            src={attachment.thumbnail}
+                            alt={attachment.name}
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover'
+                            }}
+                          />
+                        ) : (
+                          <div style={{
+                            fontSize: '24px',
+                            color: attachment.type === 'image' ? '#52c41a' :
+                              attachment.type === 'video' ? '#1890ff' : '#faad14'
+                          }}>
+                            {attachment.type === 'image' ? '🖼️' :
+                              attachment.type === 'video' ? '🎥' : '📄'}
+                          </div>
+                        )}
 
-                    {/* Thumbnail/Preview */}
-                    <div style={{ 
-                      height: '80px', 
+                        {/* Type badge */}
+                        <div style={{
+                          position: 'absolute',
+                          top: '4px',
+                          right: '4px',
+                          backgroundColor: attachment.type === 'image' ? '#52c41a20' :
+                            attachment.type === 'video' ? '#1890ff20' : '#faad1420',
+                          borderRadius: '3px',
+                          padding: '1px 4px'
+                        }}>
+                          <Text style={{
+                            fontSize: '8px',
+                            color: attachment.type === 'image' ? '#52c41a' :
+                              attachment.type === 'video' ? '#1890ff' : '#faad14',
+                            fontWeight: '500'
+                          }}>
+                            {attachment.type.toUpperCase()}
+                          </Text>
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div style={{ padding: '8px' }}>
+                        <Text style={{
+                          fontSize: '10px',
+                          fontWeight: '500',
+                          color: '#262626',
+                          display: 'block',
+                          marginBottom: '2px',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}>
+                          {attachment.name}
+                        </Text>
+                        <Text style={{
+                          fontSize: '9px',
+                          color: '#8c8c8c',
+                          display: 'block',
+                          marginBottom: '1px'
+                        }}>
+                          {attachment.size}
+                        </Text>
+                        <Text style={{
+                          fontSize: '9px',
+                          color: '#8c8c8c'
+                        }}>
+                          by {attachment.uploadedBy}
+                        </Text>
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Add Attachment Button */}
+                  <div
+                    style={{
+                      border: '2px dashed #d9d9d9',
+                      borderRadius: '8px',
                       backgroundColor: '#fafafa',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      position: 'relative'
-                    }}>
-                      {attachment.type === 'image' && attachment.thumbnail ? (
-                        <img
-                          src={attachment.thumbnail}
-                          alt={attachment.name}
-                          style={{ 
-                            width: '100%', 
-                            height: '100%', 
-                            objectFit: 'cover' 
-                          }}
-                        />
-                      ) : (
-                        <div style={{
-                          fontSize: '24px',
-                          color: attachment.type === 'image' ? '#52c41a' : 
-                                 attachment.type === 'video' ? '#1890ff' : '#faad14'
-                        }}>
-                          {attachment.type === 'image' ? '🖼️' : 
-                           attachment.type === 'video' ? '🎥' : '📄'}
-                        </div>
-                      )}
-                      
-                      {/* Type badge */}
-                      <div style={{
-                        position: 'absolute',
-                        top: '4px',
-                        right: '4px',
-                        backgroundColor: attachment.type === 'image' ? '#52c41a20' : 
-                                         attachment.type === 'video' ? '#1890ff20' : '#faad1420',
-                        borderRadius: '3px',
-                        padding: '1px 4px'
-                      }}>
-                        <Text style={{ 
-                          fontSize: '8px', 
-                          color: attachment.type === 'image' ? '#52c41a' : 
-                                 attachment.type === 'video' ? '#1890ff' : '#faad14',
-                          fontWeight: '500'
-                        }}>
-                          {attachment.type.toUpperCase()}
-                        </Text>
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div style={{ padding: '8px' }}>
-                      <Text style={{ 
-                        fontSize: '10px', 
-                        fontWeight: '500',
-                        color: '#262626',
-                        display: 'block',
-                        marginBottom: '2px',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {attachment.name}
-                      </Text>
-                      <Text style={{ 
-                        fontSize: '9px', 
-                        color: '#8c8c8c',
-                        display: 'block',
-                        marginBottom: '1px'
-                      }}>
-                        {attachment.size}
-                      </Text>
-                      <Text style={{ 
-                        fontSize: '9px', 
-                        color: '#8c8c8c'
-                      }}>
-                        by {attachment.uploadedBy}
-                      </Text>
-                    </div>
-                  </div>
-                ))}
-                
-                {/* Add Attachment Button */}
-                <div 
-                  style={{
-                    border: '2px dashed #d9d9d9',
-                    borderRadius: '8px',
-                    backgroundColor: '#fafafa',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                    height: '140px'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.border = '2px dashed #E23151';
-                    e.currentTarget.style.backgroundColor = '#fff2f0';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.border = '2px dashed #d9d9d9';
-                    e.currentTarget.style.backgroundColor = '#fafafa';
-                  }}
-                  onClick={() => document.getElementById('attachment-input')?.click()}
-                >
-                  <input
-                    type="file"
-                    multiple
-                    style={{ display: 'none' }}
-                    id="attachment-input"
-                    onChange={(e) => {
-                      const files = e.target.files;
-                      if (files && files.length > 0) {
-                        // Handle file upload logic here
-                        message.success(`${files.length} file(s) selected for upload`);
-                        // You can add your file upload logic here
-                        console.log('Selected files:', files);
-                      }
-                      // Reset the input
-                      e.target.value = '';
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                      height: '140px'
                     }}
-                  />
-                  <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '24px', color: '#E23151', marginBottom: '4px' }}>
-                      📎
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '2px dashed #E23151';
+                      e.currentTarget.style.backgroundColor = '#fff2f0';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '2px dashed #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#fafafa';
+                    }}
+                    onClick={() => document.getElementById('attachment-input')?.click()}
+                  >
+                    <input
+                      type="file"
+                      multiple
+                      style={{ display: 'none' }}
+                      id="attachment-input"
+                      onChange={(e) => {
+                        const files = e.target.files;
+                        if (files && files.length > 0) {
+                          // Handle file upload logic here
+                          message.success(`${files.length} file(s) selected for upload`);
+                          // You can add your file upload logic here
+                          console.log('Selected files:', files);
+                        }
+                        // Reset the input
+                        e.target.value = '';
+                      }}
+                    />
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '24px', color: '#E23151', marginBottom: '4px' }}>
+                        📎
+                      </div>
+                      <Text style={{
+                        fontSize: '10px',
+                        color: '#666',
+                        display: 'block'
+                      }}>
+                        Add File
+                      </Text>
                     </div>
-                    <Text style={{ 
-                      fontSize: '10px', 
-                      color: '#666',
-                      display: 'block'
-                    }}>
-                      Add File
-                    </Text>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
           {/* Compact Action Buttons */}
           <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0', borderTop: '1px solid #f0f0f0' }}>
@@ -1900,8 +1904,8 @@ const ProjectDetail: React.FC = () => {
                 <Button
                   type="primary"
                   size="small"
-                  style={{ 
-                    height: 32, 
+                  style={{
+                    height: 32,
                     fontSize: '12px',
                     background: '#E23151',
                     borderColor: '#E23151',
@@ -1924,8 +1928,8 @@ const ProjectDetail: React.FC = () => {
                 <Button
                   type="primary"
                   size="small"
-                  style={{ 
-                    height: 32, 
+                  style={{
+                    height: 32,
                     fontSize: '12px',
                     background: '#52c41a',
                     borderColor: '#52c41a',
@@ -2073,9 +2077,9 @@ const ProjectDetail: React.FC = () => {
                                         overflow: 'hidden'
                                       }}>
                                         {panelNode}
-                                        <div style={{ 
-                                          display: 'flex', 
-                                          gap: '8px', 
+                                        <div style={{
+                                          display: 'flex',
+                                          gap: '8px',
                                           justifyContent: 'flex-end',
                                           padding: '12px',
                                           borderTop: '1px solid #f0f0f0',
@@ -2157,13 +2161,13 @@ const ProjectDetail: React.FC = () => {
         style={{ top: 20 }}
         zIndex={10000}
       >
-        <div style={{ 
-          maxHeight: '60vh', 
+        <div style={{
+          maxHeight: '60vh',
           overflowY: 'auto',
           padding: '0 4px'
         }}>
-          <div style={{ 
-            textAlign: 'left', 
+          <div style={{
+            textAlign: 'left',
             margin: '8px 0 16px 0'
           }}>
             <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>
@@ -2174,9 +2178,9 @@ const ProjectDetail: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ 
-            display: 'flex', 
-            gap: '8px', 
+          <div style={{
+            display: 'flex',
+            gap: '8px',
             justifyContent: 'flex-end',
             paddingTop: '8px',
             borderTop: '1px solid #f0f0f0'
@@ -2228,13 +2232,13 @@ const ProjectDetail: React.FC = () => {
         destroyOnClose
         style={{ top: 20 }}
       >
-        <div style={{ 
-          maxHeight: '60vh', 
+        <div style={{
+          maxHeight: '60vh',
           overflowY: 'auto',
           padding: '0 4px'
         }}>
-          <div style={{ 
-            textAlign: 'left', 
+          <div style={{
+            textAlign: 'left',
             margin: '8px 0 16px 0'
           }}>
             <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>Are you sure you want to archive this project?</div>
@@ -2253,7 +2257,7 @@ const ProjectDetail: React.FC = () => {
             <Select
               value={archiveStatus}
               onChange={setArchiveStatus}
-              style={{ 
+              style={{
                 width: '100%',
                 backgroundColor: 'white',
                 borderRadius: '6px',
@@ -2266,7 +2270,7 @@ const ProjectDetail: React.FC = () => {
               <Select.Option value="deactivate">Deactivate</Select.Option>
             </Select>
           </div>
-          
+
           <div style={{ marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
               <Text strong style={{ fontSize: '12px', color: '#262626' }}>
@@ -2279,7 +2283,7 @@ const ProjectDetail: React.FC = () => {
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setArchiveReason(e.target.value)}
               placeholder="Enter reason for archiving..."
               rows={2}
-              style={{ 
+              style={{
                 resize: 'vertical',
                 backgroundColor: 'white',
                 borderRadius: '6px',
@@ -2290,9 +2294,9 @@ const ProjectDetail: React.FC = () => {
             />
           </div>
 
-          <div style={{ 
-            display: 'flex', 
-            gap: '8px', 
+          <div style={{
+            display: 'flex',
+            gap: '8px',
             justifyContent: 'flex-end',
             paddingTop: '8px',
             borderTop: '1px solid #f0f0f0'
@@ -2344,23 +2348,23 @@ const ProjectDetail: React.FC = () => {
         destroyOnClose
         style={{ top: 20 }}
       >
-        <div style={{ 
-          maxHeight: '70vh', 
+        <div style={{
+          maxHeight: '70vh',
           overflowY: 'auto',
           padding: '0'
         }}>
           {/* Instructions */}
-          <div style={{ 
+          <div style={{
             marginBottom: '16px',
             padding: '0'
           }}>
             <div style={{ fontSize: '13px', color: '#262626', fontWeight: '500', marginBottom: '12px' }}>
               Select the chargers to be take live
             </div>
-            
+
             {/* Bulk Date Picker - Shows when multiple chargers are selected */}
             {selectedRowKeys && selectedRowKeys.length > 1 && (
-              <div style={{ 
+              <div style={{
                 marginBottom: '12px',
                 display: 'flex',
                 justifyContent: 'flex-end'
@@ -2368,7 +2372,7 @@ const ProjectDetail: React.FC = () => {
                 <DatePicker
                   value={bulkTakeLiveDate ? dayjs(bulkTakeLiveDate) : null}
                   onChange={(date, dateString) => setBulkTakeLiveDate(dateString as string)}
-                  style={{ 
+                  style={{
                     width: '200px',
                     fontSize: '12px'
                   }}
@@ -2392,9 +2396,9 @@ const ProjectDetail: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ 
-            display: 'flex', 
-            gap: '8px', 
+          <div style={{
+            display: 'flex',
+            gap: '8px',
             justifyContent: 'flex-end',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -2446,13 +2450,13 @@ const ProjectDetail: React.FC = () => {
         destroyOnClose
         style={{ top: 20 }}
       >
-        <div style={{ 
-          maxHeight: '70vh', 
+        <div style={{
+          maxHeight: '70vh',
           overflowY: 'auto',
           padding: '0'
         }}>
           {/* Instructions */}
-          <div style={{ 
+          <div style={{
             marginBottom: '16px',
             padding: '0'
           }}>
@@ -2472,9 +2476,9 @@ const ProjectDetail: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ 
-            display: 'flex', 
-            gap: '8px', 
+          <div style={{
+            display: 'flex',
+            gap: '8px',
             justifyContent: 'flex-end',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -2569,270 +2573,270 @@ const ProjectDetail: React.FC = () => {
         centered={true}
         destroyOnClose={true}
         style={{ top: 20 }}
-        bodyStyle={{ 
-          maxHeight: '70vh', 
+        bodyStyle={{
+          maxHeight: '70vh',
           overflowY: 'auto',
           padding: '16px 24px'
         }}
-              >
-          
-          {/* Stages Accordion */}
-          <Collapse 
-            defaultActiveKey={Object.keys(tasksByStage)}
-            ghost
-            expandIcon={({ isActive }) => (
-              <DownOutlined rotate={isActive ? 180 : 0} />
-            )}
-          >
-            {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
-              const completedTasks = stageTasks.filter(task => task.completed).length;
-              const totalTasks = stageTasks.length;
-              const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-              const [startDate, endDate] = getStageDateRange(stage as ProjectStage);
+      >
 
-              return (
-                <Panel
-                  key={stage}
-                  header={
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                      <Space>
-                        <Title level={5} style={{ margin: 0, color: '#000000' }}>
-                          {stageLabels[stage as ProjectStage]}
-                        </Title>
-                      </Space>
-                      <Space>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
-                          <Text style={{ fontSize: '11px' }}>
-                            {startDate.format('MMM DD')} - {endDate.format('MMM DD')}
-                          </Text>
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<PlusOutlined />}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAddNewChecklistItem();
-                            }}
-                            style={{
-                              color: '#E23151',
-                              fontSize: '11px',
-                              height: '24px',
-                              padding: '0 8px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              border: 'none',
-                              boxShadow: 'none'
-                            }}
-                          >
-                            Add Checklist
-                          </Button>
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<DeleteOutlined />}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              message.info('Delete checklist functionality would be implemented here');
-                            }}
-                            style={{
-                              color: '#E23151',
-                              fontSize: '11px',
-                              height: '24px',
-                              padding: '0 4px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              border: 'none',
-                              boxShadow: 'none'
-                            }}
-                          />
-                        </div>
-                      </Space>
-                    </div>
-                  }
-                >
-                  {/* Stage Content Card */}
-                  <Card
-                    style={{
-                      borderRadius: '6px',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                      marginTop: '2px'
-                    }}
-                    bodyStyle={{ padding: '12px' }}
-                  >
-                    {/* Stage Header */}
-                    <div style={{ 
-                      display: 'flex', 
-                      justifyContent: 'space-between', 
-                      alignItems: 'center',
-                      marginBottom: '12px',
-                      paddingBottom: '6px',
-                      borderBottom: '1px solid #f0f0f0'
-                    }}>
-                      <Title level={5} style={{ margin: 0, color: '#000000', fontSize: '14px' }}>Project Charter Development</Title>
-                      
-                      <Space size="large">
-                        <Select
-                          mode="multiple"
-                          placeholder="Select assignees"
-                          size="small"
-                          style={{ width: '180px', fontSize: '12px' }}
-                          tagRender={(props) => {
-                            const { label } = props;
-                            return (
-                              <span style={{ 
-                                display: 'inline',
-                                marginRight: '6px',
-                                color: '#262626',
-                                fontSize: '10px'
-                              }}>
-                                {label}
-                              </span>
-                            );
-                          }}
-                          options={[
-                            { label: 'Sarah Johnson', value: 'Sarah Johnson' },
-                            { label: 'Mike Chen', value: 'Mike Chen' },
-                            { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
-                            { label: 'Emily Davis', value: 'Emily Davis' },
-                            { label: 'David Kim', value: 'David Kim' },
-                            { label: 'Contractor Team A', value: 'Contractor Team A' },
-                            { label: 'Contractor Team B', value: 'Contractor Team B' },
-                            { label: 'Project Manager', value: 'Project Manager' },
-                            { label: 'Site Engineer', value: 'Site Engineer' },
-                            { label: 'Quality Inspector', value: 'Quality Inspector' }
-                          ]}
-                        />
-                        
-                        <DatePicker.RangePicker
-                          value={[startDate, endDate]}
-                          size="small"
-                          style={{ width: '220px', fontSize: '12px' }}
-                          suffixIcon={<CalendarOutlined />}
-                        />
-                        
+        {/* Stages Accordion */}
+        <Collapse
+          defaultActiveKey={Object.keys(tasksByStage)}
+          ghost
+          expandIcon={({ isActive }) => (
+            <DownOutlined rotate={isActive ? 180 : 0} />
+          )}
+        >
+          {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
+            const completedTasks = stageTasks.filter(task => task.completed).length;
+            const totalTasks = stageTasks.length;
+            const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            const [startDate, endDate] = getStageDateRange(stage as ProjectStage);
+
+            return (
+              <Panel
+                key={stage}
+                header={
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <Space>
+                      <Title level={5} style={{ margin: 0, color: '#000000' }}>
+                        {stageLabels[stage as ProjectStage]}
+                      </Title>
+                    </Space>
+                    <Space>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
+                        <Text style={{ fontSize: '11px' }}>
+                          {startDate.format('MMM DD')} - {endDate.format('MMM DD')}
+                        </Text>
                         <Button
                           type="text"
                           size="small"
-                          onClick={() => handleAddTask(stage as ProjectStage)}
-                          style={{ 
+                          icon={<PlusOutlined />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddNewChecklistItem();
+                          }}
+                          style={{
                             color: '#E23151',
-                            border: 'none',
-                            boxShadow: 'none',
                             fontSize: '11px',
                             height: '24px',
-                            padding: '0 8px'
+                            padding: '0 8px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            border: 'none',
+                            boxShadow: 'none'
                           }}
                         >
-                          + Add Checklist item
+                          Add Checklist
                         </Button>
-                        
                         <Button
                           type="text"
+                          size="small"
                           icon={<DeleteOutlined />}
-                          style={{ 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            message.info('Delete checklist functionality would be implemented here');
+                          }}
+                          style={{
                             color: '#E23151',
+                            fontSize: '11px',
+                            height: '24px',
+                            padding: '0 4px',
+                            display: 'flex',
+                            alignItems: 'center',
                             border: 'none',
                             boxShadow: 'none'
                           }}
                         />
-                      </Space>
-                    </div>
+                      </div>
+                    </Space>
+                  </div>
+                }
+              >
+                {/* Stage Content Card */}
+                <Card
+                  style={{
+                    borderRadius: '6px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                    marginTop: '2px'
+                  }}
+                  bodyStyle={{ padding: '12px' }}
+                >
+                  {/* Stage Header */}
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: '12px',
+                    paddingBottom: '6px',
+                    borderBottom: '1px solid #f0f0f0'
+                  }}>
+                    <Title level={5} style={{ margin: 0, color: '#000000', fontSize: '14px' }}>Project Charter Development</Title>
 
-                    {/* Add Task Form */}
-                    {showAddTaskForm[stage as ProjectStage] && (
-                      <div style={{ 
-                        padding: '12px', 
-                        backgroundColor: '#fafafa',
-                        border: '1px dashed #d9d9d9',
-                        borderRadius: '4px',
-                        marginBottom: '12px'
-                      }}>
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-                          <div style={{ flex: 1, minWidth: '200px' }}>
-                            <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Task Title *</Text>
-                            <Input
-                              placeholder="Enter task title"
-                              value={newTask.title}
-                              onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
-                              size="small"
-                            />
-                          </div>
-                          
-                          <div style={{ flex: 1, minWidth: '150px' }}>
-                            <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Assignee</Text>
-                            <Input
-                              placeholder="Enter assignee"
-                              value={newTask.assignee}
-                              onChange={(e) => setNewTask(prev => ({ ...prev, assignee: e.target.value }))}
-                              size="small"
-                            />
-                          </div>
-                          
-                          <div style={{ flex: 1, minWidth: '120px' }}>
-                            <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Data Type</Text>
-                            <Select
-                              value={newTask.dataType}
-                              onChange={(value) => setNewTask(prev => ({ ...prev, dataType: value }))}
-                              size="small"
-                              style={{ width: '100%' }}
-                            >
-                              <Option value="string">Text</Option>
-                              <Option value="number">Number</Option>
-                              <Option value="textarea">Long Text</Option>
-                              <Option value="date">Date</Option>
-                              <Option value="select">Dropdown</Option>
-                              <Option value="image">Image</Option>
-                              <Option value="video">Video</Option>
-                              <Option value="document">Document</Option>
-                            </Select>
-                          </div>
-                          
-                          <div style={{ flex: 2, minWidth: '200px' }}>
-                            <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Description</Text>
-                            <Input
-                              placeholder="Enter task description"
-                              value={newTask.description}
-                              onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
-                              size="small"
-                            />
-                          </div>
-                          
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <Button 
-                              type="primary" 
-                              size="small"
-                              onClick={() => handleSaveNewTask(stage as ProjectStage)}
-                              style={{ color: 'white' }}
-                            >
-                              Save
-                            </Button>
-                            <Button 
-                              size="small"
-                              onClick={() => handleCancelAddTask(stage as ProjectStage)}
-                            >
-                              Cancel
-                            </Button>
-                          </div>
+                    <Space size="large">
+                      <Select
+                        mode="multiple"
+                        placeholder="Select assignees"
+                        size="small"
+                        style={{ width: '180px', fontSize: '12px' }}
+                        tagRender={(props) => {
+                          const { label } = props;
+                          return (
+                            <span style={{
+                              display: 'inline',
+                              marginRight: '6px',
+                              color: '#262626',
+                              fontSize: '10px'
+                            }}>
+                              {label}
+                            </span>
+                          );
+                        }}
+                        options={[
+                          { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+                          { label: 'Mike Chen', value: 'Mike Chen' },
+                          { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
+                          { label: 'Emily Davis', value: 'Emily Davis' },
+                          { label: 'David Kim', value: 'David Kim' },
+                          { label: 'Contractor Team A', value: 'Contractor Team A' },
+                          { label: 'Contractor Team B', value: 'Contractor Team B' },
+                          { label: 'Project Manager', value: 'Project Manager' },
+                          { label: 'Site Engineer', value: 'Site Engineer' },
+                          { label: 'Quality Inspector', value: 'Quality Inspector' }
+                        ]}
+                      />
+
+                      <DatePicker.RangePicker
+                        value={[startDate, endDate]}
+                        size="small"
+                        style={{ width: '220px', fontSize: '12px' }}
+                        suffixIcon={<CalendarOutlined />}
+                      />
+
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => handleAddTask(stage as ProjectStage)}
+                        style={{
+                          color: '#E23151',
+                          border: 'none',
+                          boxShadow: 'none',
+                          fontSize: '11px',
+                          height: '24px',
+                          padding: '0 8px'
+                        }}
+                      >
+                        + Add Checklist item
+                      </Button>
+
+                      <Button
+                        type="text"
+                        icon={<DeleteOutlined />}
+                        style={{
+                          color: '#E23151',
+                          border: 'none',
+                          boxShadow: 'none'
+                        }}
+                      />
+                    </Space>
+                  </div>
+
+                  {/* Add Task Form */}
+                  {showAddTaskForm[stage as ProjectStage] && (
+                    <div style={{
+                      padding: '12px',
+                      backgroundColor: '#fafafa',
+                      border: '1px dashed #d9d9d9',
+                      borderRadius: '4px',
+                      marginBottom: '12px'
+                    }}>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                        <div style={{ flex: 1, minWidth: '200px' }}>
+                          <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Task Title *</Text>
+                          <Input
+                            placeholder="Enter task title"
+                            value={newTask.title}
+                            onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
+                            size="small"
+                          />
+                        </div>
+
+                        <div style={{ flex: 1, minWidth: '150px' }}>
+                          <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Assignee</Text>
+                          <Input
+                            placeholder="Enter assignee"
+                            value={newTask.assignee}
+                            onChange={(e) => setNewTask(prev => ({ ...prev, assignee: e.target.value }))}
+                            size="small"
+                          />
+                        </div>
+
+                        <div style={{ flex: 1, minWidth: '120px' }}>
+                          <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Data Type</Text>
+                          <Select
+                            value={newTask.dataType}
+                            onChange={(value) => setNewTask(prev => ({ ...prev, dataType: value }))}
+                            size="small"
+                            style={{ width: '100%' }}
+                          >
+                            <Option value="string">Text</Option>
+                            <Option value="number">Number</Option>
+                            <Option value="textarea">Long Text</Option>
+                            <Option value="date">Date</Option>
+                            <Option value="select">Dropdown</Option>
+                            <Option value="image">Image</Option>
+                            <Option value="video">Video</Option>
+                            <Option value="document">Document</Option>
+                          </Select>
+                        </div>
+
+                        <div style={{ flex: 2, minWidth: '200px' }}>
+                          <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Description</Text>
+                          <Input
+                            placeholder="Enter task description"
+                            value={newTask.description}
+                            onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
+                            size="small"
+                          />
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => handleSaveNewTask(stage as ProjectStage)}
+                            style={{ color: 'white' }}
+                          >
+                            Save
+                          </Button>
+                          <Button
+                            size="small"
+                            onClick={() => handleCancelAddTask(stage as ProjectStage)}
+                          >
+                            Cancel
+                          </Button>
                         </div>
                       </div>
-                    )}
-
-                    {/* Checklist Items */}
-                    <div style={{ marginTop: '8px' }}>
-                      {stageTasks.map(renderChecklistItem)}
                     </div>
+                  )}
 
-                  </Card>
-                </Panel>
-              );
-            })}
-          </Collapse>
-        
-        <div style={{ 
-          display: 'flex', 
-          gap: '8px', 
+                  {/* Checklist Items */}
+                  <div style={{ marginTop: '8px' }}>
+                    {stageTasks.map(renderChecklistItem)}
+                  </div>
+
+                </Card>
+              </Panel>
+            );
+          })}
+        </Collapse>
+
+        <div style={{
+          display: 'flex',
+          gap: '8px',
           justifyContent: 'flex-end',
           paddingTop: '16px',
           borderTop: '1px solid #f0f0f0',
@@ -2897,10 +2901,10 @@ const ProjectDetail: React.FC = () => {
             />
           </div>
         </div>
-        
-        <div style={{ 
-          display: 'flex', 
-          gap: '8px', 
+
+        <div style={{
+          display: 'flex',
+          gap: '8px',
           justifyContent: 'flex-end',
           paddingTop: '16px',
           borderTop: '1px solid #f0f0f0',
