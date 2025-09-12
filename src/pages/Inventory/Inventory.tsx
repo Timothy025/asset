@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Button, Table, Tag, Input, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload } from 'antd';
+import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload } from 'antd';
 import dayjs from 'dayjs';
 import { SearchOutlined, PlusOutlined, DownloadOutlined, HomeOutlined, EditOutlined, ClearOutlined, CloseOutlined, InboxOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
@@ -1225,26 +1225,33 @@ const Inventory: React.FC = () => {
         return;
       }
       
-      const newCharger: WarehouseData = {
-        key: String(warehouseData.length + 1),
-        serialNumber: values.serialNumber,
-        invoiceNumber: values.invoiceNumber,
-        cpId: `CP${String(warehouseData.length + 100).padStart(3, '0')}`,
-        station: 'Warehouse',
-        make: selectedCharger.make,
-        model: selectedCharger.model,
-        type: selectedCharger.type as 'AC' | 'DC',
-        power: selectedCharger.model.includes('44') ? '44 kW' : '22 kW', // Extract power from model
-        connectors: selectedCharger.type === 'DC' ? 1 : 2, // DC typically has 1 connector, AC has 2
-        ownership: 'Company Owned',
-        warrantyExpiration: '2025-12-31', // Default value since warranty section was removed
-        status: 'New',
-        warehouseLocation: values.warehouseLocation,
-        purchaseDate: values.purchaseDate.format('YYYY-MM-DD')
-      };
+      // Create multiple charger entries based on quantity
+      const quantity = values.quantity || 1;
+      const newChargers: WarehouseData[] = [];
+      
+      for (let i = 0; i < quantity; i++) {
+        const newCharger: WarehouseData = {
+          key: String(warehouseData.length + i + 1),
+          serialNumber: `${values.serialNumber}${quantity > 1 ? `-${String(i + 1).padStart(2, '0')}` : ''}`,
+          invoiceNumber: values.invoiceNumber,
+          cpId: `CP${String(warehouseData.length + i + 100).padStart(3, '0')}`,
+          station: 'Warehouse',
+          make: selectedCharger.make,
+          model: selectedCharger.model,
+          type: selectedCharger.type as 'AC' | 'DC',
+          power: selectedCharger.model.includes('44') ? '44 kW' : '22 kW', // Extract power from model
+          connectors: selectedCharger.type === 'DC' ? 1 : 2, // DC typically has 1 connector, AC has 2
+          ownership: 'Company Owned',
+          warrantyExpiration: '2025-12-31', // Default value since warranty section was removed
+          status: 'New',
+          warehouseLocation: values.warehouseLocation,
+          purchaseDate: values.purchaseDate.format('YYYY-MM-DD')
+        };
+        newChargers.push(newCharger);
+      }
 
       // In a real app, you would update the state here
-      message.success('Charger added to warehouse successfully!');
+      message.success(`${quantity} charger${quantity > 1 ? 's' : ''} added to warehouse successfully!`);
       warehouseForm.resetFields();
       setIsWarehouseModalOpen(false);
     } catch (error) {
@@ -1308,6 +1315,15 @@ const Inventory: React.FC = () => {
   const handleMoveToClient = () => {
     moveToClientForm.validateFields().then((values) => {
       setLoading(true);
+
+      // Log the form values including the new sales date
+      console.log('Move to Client form values:', {
+        clientName: values.clientName,
+        invoiceNumber: values.invoiceNumber,
+        salesDate: values.salesDate?.format('YYYY-MM-DD'),
+        amcDate: values.amcDate?.format('YYYY-MM-DD'),
+        attachments: values.attachments
+      });
 
       // Simulate API call
       setTimeout(() => {
@@ -2668,6 +2684,18 @@ const Inventory: React.FC = () => {
               </Form.Item>
 
               <Form.Item
+                name="quantity"
+                label="Quantity"
+                rules={[{ required: true, message: 'Please enter quantity' }]}
+              >
+                <InputNumber
+                  placeholder="Enter quantity"
+                  min={1}
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+
+              <Form.Item
                 name="invoiceNumber"
                 label="Invoice Number"
                 rules={[{ required: true, message: 'Please enter invoice number' }]}
@@ -2881,6 +2909,18 @@ const Inventory: React.FC = () => {
               rules={[{ required: true, message: 'Please enter invoice number' }]}
             >
               <Input placeholder="Enter the Invoice Number" />
+            </Form.Item>
+
+            <Form.Item
+              label={<span style={{ fontWeight: 'bold' }}>Sales/Invoice Date</span>}
+              name="salesDate"
+              rules={[{ required: true, message: 'Please select sales/invoice date' }]}
+            >
+              <DatePicker
+                style={{ width: '100%' }}
+                placeholder="Select sales/invoice date"
+                format="DD MMM YYYY"
+              />
             </Form.Item>
 
             <Form.Item

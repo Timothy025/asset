@@ -2660,37 +2660,6 @@ const ClientDetail: React.FC = () => {
               filterSearch: true,
             },
             {
-              title: 'Status',
-              dataIndex: 'status',
-              key: 'status',
-              filters: [
-                { text: 'Completed', value: 'Completed' },
-                { text: 'Scheduled', value: 'Scheduled' },
-                { text: 'In Progress', value: 'In Progress' },
-                { text: 'Pending', value: 'Pending' },
-              ],
-              onFilter: (value, record) => record.status === value,
-              filterSearch: true,
-              render: (status: string) => {
-                let color = 'default';
-                switch (status) {
-                  case 'Completed':
-                    color = 'success';
-                    break;
-                  case 'Scheduled':
-                    color = 'warning';
-                    break;
-                  case 'In Progress':
-                    color = 'processing';
-                    break;
-                  case 'Pending':
-                    color = 'default';
-                    break;
-                }
-                return <Tag color={color}>{status}</Tag>;
-              },
-            },
-            {
               title: 'Date',
               dataIndex: 'date',
               key: 'date',
@@ -2703,33 +2672,6 @@ const ClientDetail: React.FC = () => {
               ],
               onFilter: (value, record) => record.date === value,
               filterSearch: true,
-            },
-            {
-              title: 'Priority',
-              dataIndex: 'priority',
-              key: 'priority',
-              filters: [
-                { text: 'High', value: 'High' },
-                { text: 'Medium', value: 'Medium' },
-                { text: 'Low', value: 'Low' },
-              ],
-              onFilter: (value, record) => record.priority === value,
-              filterSearch: true,
-              render: (priority: string) => {
-                let color = 'default';
-                switch (priority) {
-                  case 'High':
-                    color = 'error';
-                    break;
-                  case 'Medium':
-                    color = 'warning';
-                    break;
-                  case 'Low':
-                    color = 'success';
-                    break;
-                }
-                return <Tag color={color}>{priority}</Tag>;
-              },
             },
           ]}
           dataSource={activityData}
