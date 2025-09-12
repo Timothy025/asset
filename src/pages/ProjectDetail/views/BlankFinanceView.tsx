@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useContext, useEffect, useRef } from 'react';
-import { Card, Typography, Tabs, Table, Button, Popconfirm, Select, message, Input, InputNumber, DatePicker, Row, Col, Statistic } from 'antd';
+import { Card, Typography, Tabs, Table, Button, Popconfirm, Select, message, Input, InputNumber, DatePicker, Row, Col, Statistic, Radio } from 'antd';
 import type { GetRef, InputRef } from 'antd';
 import { PlusOutlined, DeleteOutlined, CheckOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -46,6 +46,12 @@ interface CumulativeDataItem {
     amount: number;
     cumulative: number;
     category: string;
+}
+
+interface CostAreaBreakdownItem {
+    costArea: string;
+    budgeted: number;
+    actual: number;
 }
 
 // Currency configuration - easily configurable from code
@@ -209,6 +215,7 @@ const BlankFinanceView: React.FC = () => {
         amount: 0,
         expenseDate: dayjs().format('YYYY-MM-DD')
     });
+    const [chartViewMode, setChartViewMode] = useState<'absolute' | 'percentage'>('absolute');
 
     // Calculate totals
     const totals = useMemo(() => {
@@ -300,10 +307,37 @@ const BlankFinanceView: React.FC = () => {
             });
         });
 
+        // Calculate cost area breakdown for the new chart
+        const costAreaBreakdown: CostAreaBreakdownItem[] = [];
+        const uniqueCostAreas = Array.from(new Set(expenseData.map(item => item.costArea)));
+
+        uniqueCostAreas.forEach(costArea => {
+            // Get budgeted amount for this cost area
+            let budgeted = 0;
+            if (budgetData.capital.categories[costArea as keyof typeof budgetData.capital.categories]) {
+                budgeted += budgetData.capital.categories[costArea as keyof typeof budgetData.capital.categories];
+            }
+            if (budgetData.operating.categories[costArea as keyof typeof budgetData.operating.categories]) {
+                budgeted += budgetData.operating.categories[costArea as keyof typeof budgetData.operating.categories];
+            }
+
+            // Get actual amount for this cost area
+            const actual = expenseData
+                .filter(item => item.costArea === costArea)
+                .reduce((sum, item) => sum + item.amount, 0);
+
+            costAreaBreakdown.push({
+                costArea,
+                budgeted,
+                actual
+            });
+        });
+
         return {
             categoryBreakdown,
             cumulativeData,
-            actualByCategory
+            actualByCategory,
+            costAreaBreakdown
         };
     }, [expenseData]);
 
@@ -771,8 +805,115 @@ const BlankFinanceView: React.FC = () => {
                     <div style={{ marginTop: '0px' }}>
                         <Row gutter={[16, 16]}>
                             {/* Budget vs Actual Summary */}
-                            <Col xs={24} sm={24} md={12} lg={12} xl={12}>
-                                <Card title="Budget vs Actual Summary" size="small">
+                            <Col xs={24} sm={24} md={8} lg={8} xl={8}>
+                                <Card
+                                    title={
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <span>Budget vs Actual Summary</span>
+                                            <Radio.Group
+                                                value={chartViewMode}
+                                                onChange={(e) => setChartViewMode(e.target.value)}
+                                                size="small"
+                                                style={{ marginLeft: '16px' }}
+                                            >
+                                                <Radio.Button value="absolute">Absolute</Radio.Button>
+                                                <Radio.Button value="percentage">Percentage</Radio.Button>
+                                            </Radio.Group>
+                                        </div>
+                                    }
+                                    size="small"
+                                >
+                                    <div style={{ height: '350px', width: '100%', minWidth: '300px' }}>
+                                        <ReactECharts
+                                            option={{
+                                                tooltip: {
+                                                    trigger: 'axis',
+                                                    axisPointer: {
+                                                        type: 'shadow'
+                                                    },
+                                                    formatter: function (params: any) {
+                                                        let result = params[0].axisValue + '<br/>';
+                                                        params.forEach((param: any) => {
+                                                            if (chartViewMode === 'percentage') {
+                                                                result += param.marker + param.seriesName + ': ' + param.value.toFixed(1) + '%<br/>';
+                                                            } else {
+                                                                result += param.marker + param.seriesName + ': ' + formatCurrency(param.value) + '<br/>';
+                                                            }
+                                                        });
+                                                        return result;
+                                                    }
+                                                },
+                                                legend: {
+                                                    data: ['Budgeted', 'Actual Spent'],
+                                                    bottom: 0,
+                                                    left: 'center',
+                                                    orient: 'horizontal'
+                                                },
+                                                grid: {
+                                                    left: '3%',
+                                                    right: '4%',
+                                                    bottom: '15%',
+                                                    top: '10%',
+                                                    containLabel: true
+                                                },
+                                                xAxis: {
+                                                    type: 'category',
+                                                    data: ['Capital', 'Operating'],
+                                                    axisLabel: {
+                                                        interval: 0,
+                                                        rotate: 0
+                                                    }
+                                                },
+                                                yAxis: {
+                                                    type: 'value',
+                                                    axisLabel: {
+                                                        formatter: chartViewMode === 'percentage'
+                                                            ? (value: number) => value.toFixed(0) + '%'
+                                                            : (value: number) => formatCurrency(value),
+                                                        interval: 'auto'
+                                                    }
+                                                },
+                                                series: [
+                                                    {
+                                                        name: 'Budgeted',
+                                                        type: 'bar',
+                                                        data: chartViewMode === 'percentage'
+                                                            ? [100, 100] // 100% for budgeted
+                                                            : [
+                                                                budgetData.capital.budgeted,
+                                                                budgetData.operating.budgeted
+                                                            ],
+                                                        itemStyle: {
+                                                            color: '#d9d9d9'
+                                                        }
+                                                    },
+                                                    {
+                                                        name: 'Actual Spent',
+                                                        type: 'bar',
+                                                        data: chartViewMode === 'percentage'
+                                                            ? [
+                                                                (totals.capital / budgetData.capital.budgeted) * 100,
+                                                                (totals.operating / budgetData.operating.budgeted) * 100
+                                                            ]
+                                                            : [
+                                                                totals.capital,
+                                                                totals.operating
+                                                            ],
+                                                        itemStyle: {
+                                                            color: '#1890ff'
+                                                        }
+                                                    }
+                                                ]
+                                            }}
+                                            style={{ height: '100%', width: '100%' }}
+                                        />
+                                    </div>
+                                </Card>
+                            </Col>
+
+                            {/* Budget vs Actual by Cost Area */}
+                            <Col xs={24} sm={24} md={8} lg={8} xl={8}>
+                                <Card title="Budget vs Actual by Cost Area" size="small">
                                     <div style={{ height: '350px', width: '100%', minWidth: '300px' }}>
                                         <ReactECharts
                                             option={{
@@ -804,27 +945,26 @@ const BlankFinanceView: React.FC = () => {
                                                 },
                                                 xAxis: {
                                                     type: 'category',
-                                                    data: ['Capital', 'Operating'],
+                                                    data: reportsData.costAreaBreakdown.map(item => item.costArea),
                                                     axisLabel: {
                                                         interval: 0,
-                                                        rotate: 0
+                                                        rotate: 45,
+                                                        fontSize: 10
                                                     }
                                                 },
                                                 yAxis: {
                                                     type: 'value',
                                                     axisLabel: {
                                                         formatter: (value: number) => formatCurrency(value),
-                                                        interval: 'auto'
+                                                        interval: 'auto',
+                                                        fontSize: 10
                                                     }
                                                 },
                                                 series: [
                                                     {
                                                         name: 'Budgeted',
                                                         type: 'bar',
-                                                        data: [
-                                                            budgetData.capital.budgeted,
-                                                            budgetData.operating.budgeted
-                                                        ],
+                                                        data: reportsData.costAreaBreakdown.map(item => item.budgeted),
                                                         itemStyle: {
                                                             color: '#d9d9d9'
                                                         }
@@ -832,10 +972,7 @@ const BlankFinanceView: React.FC = () => {
                                                     {
                                                         name: 'Actual Spent',
                                                         type: 'bar',
-                                                        data: [
-                                                            totals.capital,
-                                                            totals.operating
-                                                        ],
+                                                        data: reportsData.costAreaBreakdown.map(item => item.actual),
                                                         itemStyle: {
                                                             color: '#1890ff'
                                                         }
@@ -849,7 +986,7 @@ const BlankFinanceView: React.FC = () => {
                             </Col>
 
                             {/* Budget Burndown */}
-                            <Col xs={24} sm={24} md={12} lg={12} xl={12}>
+                            <Col xs={24} sm={24} md={8} lg={8} xl={8}>
                                 <Card title="Budget Burndown" size="small">
                                     <div style={{ height: '350px', width: '100%', minWidth: '300px' }}>
                                         <ReactECharts
@@ -964,8 +1101,10 @@ const BlankFinanceView: React.FC = () => {
                                     </div>
                                 </Card>
                             </Col>
+                        </Row>
 
-                            {/* Expense Category Breakdown */}
+                        {/* Expense Category Breakdown Table */}
+                        <Row gutter={[16, 16]} style={{ marginTop: '16px' }}>
                             <Col span={24}>
                                 <Card
                                     title={
