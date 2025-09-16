@@ -426,7 +426,18 @@ const BlankFinanceView: React.FC = () => {
         link.style.visibility = 'hidden';
         document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
+        
+        // Clean up the link element safely
+        if (link && link.parentNode) {
+            try {
+                link.parentNode.removeChild(link);
+            } catch (error) {
+                console.warn('Error removing download link:', error);
+            }
+        }
+        
+        // Clean up the object URL
+        URL.revokeObjectURL(url);
 
         message.success('Table exported successfully');
     };

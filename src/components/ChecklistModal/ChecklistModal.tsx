@@ -92,7 +92,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     `;
     document.head.appendChild(style);
     return () => {
-      document.head.removeChild(style);
+      if (style && style.parentNode) {
+        try {
+          style.parentNode.removeChild(style);
+        } catch (error) {
+          console.warn('Error removing style element:', error);
+        }
+      }
     };
   }, []);
 

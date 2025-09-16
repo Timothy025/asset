@@ -7,6 +7,9 @@ import Installation from './pages/Installation/Installation';
 import AlertsPage from './pages/Alerts/AlertsPage';
 import OcppAlertsPage from './pages/Alerts/OcppAlertsPage';
 import ChargingSessionsPage from './pages/ChargingSessions';
+import ChargingStationsPage from './pages/ChargingStations';
+import AddChargingStationPage from './pages/ChargingStations/AddChargingStationPage';
+import ChargingStationDetail from './pages/ChargingStations/ChargingStationDetail';
 import Clients, { ClientDetail } from './pages/Clients';
 import Inventory from './pages/Inventory';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
@@ -74,6 +77,9 @@ const App = () => {
                 <Route path="/alerts" element={<AlertsPage />} />
                 <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
                 <Route path="/charging-sessions" element={<ChargingSessionsPage />} />
+                <Route path="/charging-stations" element={<ChargingStationsPage />} />
+                <Route path="/charging-stations/add" element={<AddChargingStationPage />} />
+                <Route path="/charging-stations/:stationId" element={<ChargingStationDetail />} />
                 <Route path="/activity-demo" element={<ActivityModalDemo />} />
               </Routes>
             </Content>

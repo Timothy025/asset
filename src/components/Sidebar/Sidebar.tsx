@@ -60,6 +60,7 @@ const Sidebar: React.FC = () => {
             key: '5',
             icon: <FontAwesomeIcon icon={faMapPin} />,
             label: 'Charging Station',
+            path: '/charging-stations',
         },
         {
             key: '6',
@@ -111,8 +112,9 @@ const Sidebar: React.FC = () => {
                             location.pathname === '/installation' ? '1' :
                                 location.pathname === '/charging-sessions' ? '3' :
                                     location.pathname === '/preventive-maintenance' ? '4.1' :
-                                        location.pathname === '/clients' ? '7' :
-                                            location.pathname === '/inventory' ? '8' : ''
+                                        location.pathname === '/charging-stations' ? '5' :
+                                            location.pathname === '/clients' ? '7' :
+                                                location.pathname === '/inventory' ? '8' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

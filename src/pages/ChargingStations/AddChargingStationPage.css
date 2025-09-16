@@ -1,0 +1,264 @@
+.add-charging-station-page {
+  padding: 0;
+}
+
+.page-header {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.page-header > div:last-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.page-breadcrumb {
+  padding: 0 24px;
+}
+
+.page-breadcrumb .ant-breadcrumb {
+  font-size: 14px;
+}
+
+.page-breadcrumb .ant-breadcrumb-link {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.page-content {
+  padding: 0;
+  margin-top: 24px;
+}
+
+.content-layout {
+  display: flex;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  align-items: stretch; /* Make both containers same height */
+}
+
+.form-container {
+  background: #fff;
+  padding: 32px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  flex: 1;
+  min-width: 0; /* Allow flex item to shrink */
+  border: 1px solid #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  overflow: visible; /* No scrolling */
+}
+
+.map-container {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  flex: 1;
+  min-width: 0; /* Allow flex item to shrink */
+  position: sticky;
+  top: 24px;
+  border: 1px solid #f0f0f0;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-header {
+  padding: 16px 20px 12px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.map {
+  width: 100%;
+  flex: 1;
+  min-height: 400px;
+  height: 100%; /* Ensure full height */
+  border-radius: 0;
+  position: relative; /* Important for Leaflet */
+}
+
+/* Leaflet map specific styles */
+.map .leaflet-container {
+  height: 100% !important;
+  width: 100% !important;
+  border-radius: 0;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* Ensure Leaflet tiles load properly */
+.leaflet-tile {
+  border: none !important;
+}
+
+/* Fix for Leaflet map visibility */
+.leaflet-map-pane {
+  z-index: 1 !important;
+}
+
+.leaflet-tile-pane {
+  z-index: 1 !important;
+}
+
+.map-instructions {
+  padding: 12px 20px 16px 20px;
+  border-top: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+/* Form styling */
+.add-charging-station-page .ant-form-item-label > label {
+  font-weight: 500;
+  color: #262626;
+}
+
+.add-charging-station-page .ant-input,
+.add-charging-station-page .ant-select-selector,
+.add-charging-station-page .ant-picker {
+  border-radius: 4px;
+  border-color: #d9d9d9;
+}
+
+.add-charging-station-page .ant-input:focus,
+.add-charging-station-page .ant-select-focused .ant-select-selector,
+.add-charging-station-page .ant-picker-focused {
+  border-color: #E23151;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
+}
+
+.add-charging-station-page .ant-btn-primary {
+  background: #E23151;
+  border-color: #E23151;
+}
+
+.add-charging-station-page .ant-btn-primary:hover {
+  background: #F04161;
+  border-color: #F04161;
+}
+
+.add-charging-station-page .ant-btn-primary:focus {
+  background: #E23151;
+  border-color: #E23151;
+}
+
+/* Address section styling */
+.add-charging-station-page h4 {
+  color: #262626;
+  font-size: 16px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+  .page-breadcrumb {
+    padding: 0 16px;
+  }
+  
+  .page-header > div:last-child {
+    padding: 0;
+  }
+  
+  .content-layout {
+    flex-direction: column;
+    max-width: 800px;
+    padding: 0 16px;
+    align-items: stretch; /* Make both containers same height */
+  }
+  
+  .map-container {
+    flex: none;
+    width: 100%;
+    position: static;
+  }
+  
+  .form-container {
+    flex: none;
+    width: 100%;
+    overflow: visible; /* No scrolling */
+  }
+}
+
+@media (max-width: 768px) {
+  .page-breadcrumb {
+    padding: 0 16px;
+  }
+  
+  .page-header > div:last-child {
+    padding: 0;
+  }
+  
+  .content-layout {
+    padding: 0 16px;
+    align-items: stretch; /* Make both containers same height */
+  }
+  
+  .form-container {
+    padding: 20px;
+    overflow: visible; /* No scrolling */
+  }
+  
+  .map-container {
+    /* Height will match form container automatically */
+  }
+  
+  .map {
+    min-height: 300px;
+  }
+  
+  .page-header h1 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-breadcrumb {
+    padding: 0 12px;
+  }
+  
+  .page-header > div:last-child {
+    padding: 0;
+  }
+  
+  .content-layout {
+    padding: 0 12px;
+    align-items: stretch; /* Make both containers same height */
+  }
+  
+  .form-container {
+    padding: 16px;
+    overflow: visible; /* No scrolling */
+  }
+  
+  .map-container {
+    /* Height will match form container automatically */
+  }
+  
+  .map {
+    min-height: 250px;
+  }
+  
+  .page-header h1 {
+    font-size: 18px;
+  }
+}
