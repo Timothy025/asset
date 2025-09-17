@@ -421,6 +421,70 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-01-18',
     updatedAt: '2024-02-28'
   },
+  {
+    id: 'task-043',
+    title: 'Executive Dashboard Setup',
+    description: 'Set up executive dashboard for project monitoring',
+    stage: 'executive-project',
+    completed: false,
+    dueDate: '2024-03-15',
+    assignee: undefined, // Unassigned status
+    priority: 'medium',
+    tags: ['dashboard', 'monitoring'],
+    estimatedHours: 16,
+    actualHours: 0,
+    workgroup: 'IT',
+    createdAt: '2024-02-01',
+    updatedAt: '2024-02-01'
+  },
+  {
+    id: 'task-044',
+    title: 'Communication Plan Development',
+    description: 'Develop comprehensive communication plan for stakeholders',
+    stage: 'executive-project',
+    completed: false,
+    dueDate: '2024-03-20',
+    assignee: 'Sarah Johnson', // Accepted status (assigned but not started)
+    priority: 'high',
+    tags: ['communication', 'stakeholders'],
+    estimatedHours: 20,
+    actualHours: 0,
+    workgroup: 'Project Management',
+    createdAt: '2024-02-05',
+    updatedAt: '2024-02-05'
+  },
+  {
+    id: 'task-045',
+    title: 'Resource Allocation Planning',
+    description: 'Plan resource allocation across all project phases',
+    stage: 'executive-project',
+    completed: false,
+    dueDate: '2024-03-25',
+    assignee: 'Mike Chen', // Working status (in progress)
+    priority: 'high',
+    tags: ['resources', 'planning'],
+    estimatedHours: 28,
+    actualHours: 12,
+    workgroup: 'Resource Management',
+    createdAt: '2024-02-10',
+    updatedAt: '2024-02-20'
+  },
+  {
+    id: 'task-046',
+    title: 'Quality Standards Definition',
+    description: 'Define quality standards and acceptance criteria',
+    stage: 'executive-project',
+    completed: false,
+    dueDate: '2024-03-30',
+    assignee: 'Alex Rodriguez', // Under review status
+    priority: 'medium',
+    tags: ['quality', 'standards'],
+    estimatedHours: 24,
+    actualHours: 24,
+    workgroup: 'Quality Management',
+    createdAt: '2024-02-15',
+    updatedAt: '2024-03-01'
+  },
 
   // Additional Permitting Stage Tasks
   {
@@ -470,6 +534,86 @@ export const mockTasksData: Task[] = [
     workgroup: 'Safety',
     createdAt: '2024-04-01',
     updatedAt: '2024-05-05'
+  },
+  {
+    id: 'task-047',
+    title: 'ADA Compliance Review',
+    description: 'Review ADA compliance requirements for charging stations',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-05-20',
+    assignee: undefined, // Unassigned status
+    priority: 'medium',
+    tags: ['ada', 'compliance'],
+    estimatedHours: 12,
+    actualHours: 0,
+    workgroup: 'Compliance',
+    createdAt: '2024-04-10',
+    updatedAt: '2024-04-10'
+  },
+  {
+    id: 'task-048',
+    title: 'Noise Impact Assessment',
+    description: 'Conduct noise impact assessment for residential areas',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-05-25',
+    assignee: 'David Kim', // Accepted status (assigned but not started)
+    priority: 'low',
+    tags: ['noise', 'assessment'],
+    estimatedHours: 20,
+    actualHours: 0,
+    workgroup: 'Environmental',
+    createdAt: '2024-04-15',
+    updatedAt: '2024-04-15'
+  },
+  {
+    id: 'task-049',
+    title: 'Historic Preservation Review',
+    description: 'Review historic preservation requirements for downtown sites',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-05-30',
+    assignee: 'Emily Davis', // Working status (in progress)
+    priority: 'medium',
+    tags: ['historic', 'preservation'],
+    estimatedHours: 16,
+    actualHours: 8,
+    workgroup: 'Cultural Resources',
+    createdAt: '2024-04-20',
+    updatedAt: '2024-05-01'
+  },
+  {
+    id: 'task-050',
+    title: 'Public Utility Coordination',
+    description: 'Coordinate with public utilities for infrastructure access',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-06-05',
+    assignee: 'Mike Chen', // Under review status
+    priority: 'high',
+    tags: ['utilities', 'coordination'],
+    estimatedHours: 24,
+    actualHours: 24,
+    workgroup: 'Utilities',
+    createdAt: '2024-04-25',
+    updatedAt: '2024-05-10'
+  },
+  {
+    id: 'task-051',
+    title: 'Emergency Response Planning',
+    description: 'Develop emergency response plans for charging stations',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-06-10',
+    assignee: 'Alex Rodriguez', // Under review status
+    priority: 'high',
+    tags: ['emergency', 'response'],
+    estimatedHours: 18,
+    actualHours: 18,
+    workgroup: 'Emergency Services',
+    createdAt: '2024-05-01',
+    updatedAt: '2024-05-15'
   },
 
   // Additional Installation Planning Stage Tasks
