@@ -46,6 +46,9 @@ interface Role {
       delete: boolean;
     };
   };
+  actions?: {
+    [key: string]: boolean;
+  };
   userCount: number;
   status: 'active' | 'inactive';
   createdAt: string;
@@ -78,6 +81,25 @@ const RoleDetail: React.FC = () => {
       'Kollam | Pooyappally Service Co-Operative Bank Ltd'
     ],
     chargePoints: ['CP001', 'CP002', 'CP003', 'CP007', 'CP008', 'CS001', 'CS002']
+  };
+
+  // Helper function to handle hierarchy checkbox changes
+  const handleHierarchyChange = (level: string, item: string, checked: boolean) => {
+    const currentItems = form.getFieldValue(['hierarchy', level]) || [];
+    const newItems = checked 
+      ? [...currentItems, item]
+      : currentItems.filter((i: string) => i !== item);
+    
+    form.setFieldValue(['hierarchy', level], newItems);
+    
+    // Update role state
+    setRole(prev => prev ? {
+      ...prev,
+      hierarchy: {
+        ...prev.hierarchy,
+        [level]: newItems
+      }
+    } : null);
   };
 
   // Define types for permission items
@@ -370,7 +392,7 @@ const RoleDetail: React.FC = () => {
             { title: `Edit Role: ${role.name}` }
           ]}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
           <Title level={2} style={{ margin: 0 }}>Edit Role: {role.name}</Title>
         </div>
       </div>
@@ -384,7 +406,7 @@ const RoleDetail: React.FC = () => {
         >
           {/* Role Name Section */}
           <div className="role-name-section">
-            <Title level={4} style={{ marginBottom: 16 }}>Role Name</Title>
+            <Title level={4} style={{ marginBottom: 8 }}>Role Name</Title>
             <Form.Item
               name="name"
               rules={[{ required: true, message: 'Please enter role name' }]}
@@ -396,7 +418,7 @@ const RoleDetail: React.FC = () => {
           {/* Access Level Section */}
           <div className="access-level-content">
             <div className="access-level-section">
-              <Title level={4} style={{ marginBottom: 16 }}>Access Level Hierarchy</Title>
+              <Title level={4} style={{ marginBottom: 4, marginTop: 0 }}>Access Level Hierarchy</Title>
               <div className="hierarchy-selector">
                 <div className="hierarchy-search">
                   <Input
@@ -404,7 +426,7 @@ const RoleDetail: React.FC = () => {
                     prefix={<SearchOutlined />}
                     value={hierarchySearch}
                     onChange={(e) => setHierarchySearch(e.target.value)}
-                    style={{ marginBottom: 16 }}
+                    style={{ marginBottom: 4 }}
                   />
                 </div>
                 <div className="hierarchy-levels">
@@ -413,20 +435,11 @@ const RoleDetail: React.FC = () => {
                     <div className="hierarchy-items">
                       {hierarchyData.countries.map((country) => (
                         <div key={country} className="hierarchy-item">
-                          <div
-                            className={`hierarchy-checkbox ${
-                              role.hierarchy.countries.includes(country) ? 'checked' : ''
-                            }`}
-                            onClick={() => {
-                              const currentCountries = form.getFieldValue(['hierarchy', 'countries']) || [];
-                              const newCountries = currentCountries.includes(country)
-                                ? currentCountries.filter((c: string) => c !== country)
-                                : [...currentCountries, country];
-                              form.setFieldValue(['hierarchy', 'countries'], newCountries);
-                            }}
-                          >
-                            {role.hierarchy.countries.includes(country) ? '✓' : ''}
-                          </div>
+                          <Checkbox
+                            checked={role.hierarchy.countries.includes(country)}
+                            onChange={(e) => handleHierarchyChange('countries', country, e.target.checked)}
+                            style={{ marginRight: 8 }}
+                          />
                           <span className="hierarchy-label">{country}</span>
                         </div>
                       ))}
@@ -438,20 +451,11 @@ const RoleDetail: React.FC = () => {
                     <div className="hierarchy-items">
                       {hierarchyData.regions.map((region) => (
                         <div key={region} className="hierarchy-item">
-                          <div
-                            className={`hierarchy-checkbox ${
-                              role.hierarchy.regions.includes(region) ? 'checked' : ''
-                            }`}
-                            onClick={() => {
-                              const currentRegions = form.getFieldValue(['hierarchy', 'regions']) || [];
-                              const newRegions = currentRegions.includes(region)
-                                ? currentRegions.filter((r: string) => r !== region)
-                                : [...currentRegions, region];
-                              form.setFieldValue(['hierarchy', 'regions'], newRegions);
-                            }}
-                          >
-                            {role.hierarchy.regions.includes(region) ? '✓' : ''}
-                          </div>
+                          <Checkbox
+                            checked={role.hierarchy.regions.includes(region)}
+                            onChange={(e) => handleHierarchyChange('regions', region, e.target.checked)}
+                            style={{ marginRight: 8 }}
+                          />
                           <span className="hierarchy-label">{region}</span>
                         </div>
                       ))}
@@ -463,20 +467,11 @@ const RoleDetail: React.FC = () => {
                     <div className="hierarchy-items">
                       {hierarchyData.states.map((state) => (
                         <div key={state} className="hierarchy-item">
-                          <div
-                            className={`hierarchy-checkbox ${
-                              role.hierarchy.states.includes(state) ? 'checked' : ''
-                            }`}
-                            onClick={() => {
-                              const currentStates = form.getFieldValue(['hierarchy', 'states']) || [];
-                              const newStates = currentStates.includes(state)
-                                ? currentStates.filter((s: string) => s !== state)
-                                : [...currentStates, state];
-                              form.setFieldValue(['hierarchy', 'states'], newStates);
-                            }}
-                          >
-                            {role.hierarchy.states.includes(state) ? '✓' : ''}
-                          </div>
+                          <Checkbox
+                            checked={role.hierarchy.states.includes(state)}
+                            onChange={(e) => handleHierarchyChange('states', state, e.target.checked)}
+                            style={{ marginRight: 8 }}
+                          />
                           <span className="hierarchy-label">{state}</span>
                         </div>
                       ))}
@@ -488,20 +483,11 @@ const RoleDetail: React.FC = () => {
                     <div className="hierarchy-items">
                       {hierarchyData.stations.map((station) => (
                         <div key={station} className="hierarchy-item">
-                          <div
-                            className={`hierarchy-checkbox ${
-                              role.hierarchy.stations.includes(station) ? 'checked' : ''
-                            }`}
-                            onClick={() => {
-                              const currentStations = form.getFieldValue(['hierarchy', 'stations']) || [];
-                              const newStations = currentStations.includes(station)
-                                ? currentStations.filter((s: string) => s !== station)
-                                : [...currentStations, station];
-                              form.setFieldValue(['hierarchy', 'stations'], newStations);
-                            }}
-                          >
-                            {role.hierarchy.stations.includes(station) ? '✓' : ''}
-                          </div>
+                          <Checkbox
+                            checked={role.hierarchy.stations.includes(station)}
+                            onChange={(e) => handleHierarchyChange('stations', station, e.target.checked)}
+                            style={{ marginRight: 8 }}
+                          />
                           <span className="hierarchy-label">{station}</span>
                         </div>
                       ))}
@@ -513,20 +499,11 @@ const RoleDetail: React.FC = () => {
                     <div className="hierarchy-items">
                       {hierarchyData.chargePoints.map((chargePoint) => (
                         <div key={chargePoint} className="hierarchy-item">
-                          <div
-                            className={`hierarchy-checkbox ${
-                              role.hierarchy.chargePoints.includes(chargePoint) ? 'checked' : ''
-                            }`}
-                            onClick={() => {
-                              const currentChargePoints = form.getFieldValue(['hierarchy', 'chargePoints']) || [];
-                              const newChargePoints = currentChargePoints.includes(chargePoint)
-                                ? currentChargePoints.filter((cp: string) => cp !== chargePoint)
-                                : [...currentChargePoints, chargePoint];
-                              form.setFieldValue(['hierarchy', 'chargePoints'], newChargePoints);
-                            }}
-                          >
-                            {role.hierarchy.chargePoints.includes(chargePoint) ? '✓' : ''}
-                          </div>
+                          <Checkbox
+                            checked={role.hierarchy.chargePoints.includes(chargePoint)}
+                            onChange={(e) => handleHierarchyChange('chargePoints', chargePoint, e.target.checked)}
+                            style={{ marginRight: 8 }}
+                          />
                           <span className="hierarchy-label">{chargePoint}</span>
                         </div>
                       ))}
@@ -539,8 +516,8 @@ const RoleDetail: React.FC = () => {
 
           {/* Module Selection Section */}
           <div className="module-selection-content">
-            <Title level={4} style={{ marginBottom: 16 }}>Module Selection</Title>
-            <Row gutter={24}>
+            <Title level={4} style={{ marginBottom: 12 }}>Module Selection</Title>
+            <Row gutter={16}>
               {/* Left Sidebar - Available Modules */}
               <Col span={6}>
                 <div className="module-categories">
@@ -560,6 +537,21 @@ const RoleDetail: React.FC = () => {
                             form.setFieldValue(['accessControl', category.key, 'modify'], false);
                             form.setFieldValue(['accessControl', category.key, 'delete'], false);
                           }
+                          
+                          // Update role state
+                          setRole(prev => prev ? {
+                            ...prev,
+                            accessControl: {
+                              ...prev.accessControl,
+                              [category.key]: {
+                                ...prev.accessControl[category.key],
+                                view: checked,
+                                create: checked ? prev.accessControl[category.key]?.create : false,
+                                modify: checked ? prev.accessControl[category.key]?.modify : false,
+                                delete: checked ? prev.accessControl[category.key]?.delete : false
+                              }
+                            }
+                          } : null);
                         }}
                         style={{ marginRight: 8 }}
                       />
@@ -571,7 +563,8 @@ const RoleDetail: React.FC = () => {
 
               {/* Right Panel - Permission Table */}
               <Col span={18}>
-                <div className="permission-table-container">
+                <div className="right-panel-container">
+                  <div className="permission-table-container">
                   {(() => {
                     const category = permissionCategories.find(cat => cat.key === selectedCategory);
                     if (!category) return null;
@@ -606,6 +599,21 @@ const RoleDetail: React.FC = () => {
                                     const fieldName = permission.toLowerCase().replace(' ', '_');
                                     form.setFieldValue(['accessControl', record.key, fieldName], checked);
                                   });
+                                  
+                                  // Update role state
+                                  setRole(prev => prev ? {
+                                    ...prev,
+                                    accessControl: {
+                                      ...prev.accessControl,
+                                      [record.key]: {
+                                        ...prev.accessControl[record.key],
+                                        view: checked,
+                                        create: checked,
+                                        modify: checked,
+                                        delete: checked
+                                      }
+                                    }
+                                  } : null);
                                 }
                               }}
                             />
@@ -620,7 +628,18 @@ const RoleDetail: React.FC = () => {
                           <Checkbox
                             checked={role.accessControl[record.key]?.view || false}
                             onChange={(e) => {
-                              form.setFieldValue(['accessControl', record.key, 'view'], e.target.checked);
+                              const newValue = e.target.checked;
+                              form.setFieldValue(['accessControl', record.key, 'view'], newValue);
+                              setRole(prev => prev ? {
+                                ...prev,
+                                accessControl: {
+                                  ...prev.accessControl,
+                                  [record.key]: {
+                                    ...prev.accessControl[record.key],
+                                    view: newValue
+                                  }
+                                }
+                              } : null);
                             }}
                           />
                         ),
@@ -636,7 +655,18 @@ const RoleDetail: React.FC = () => {
                               checked={role.accessControl[record.key]?.create || false}
                               disabled={isDisabled}
                               onChange={(e) => {
-                                form.setFieldValue(['accessControl', record.key, 'create'], e.target.checked);
+                                const newValue = e.target.checked;
+                                form.setFieldValue(['accessControl', record.key, 'create'], newValue);
+                                setRole(prev => prev ? {
+                                  ...prev,
+                                  accessControl: {
+                                    ...prev.accessControl,
+                                    [record.key]: {
+                                      ...prev.accessControl[record.key],
+                                      create: newValue
+                                    }
+                                  }
+                                } : null);
                               }}
                             />
                           );
@@ -653,7 +683,18 @@ const RoleDetail: React.FC = () => {
                               checked={role.accessControl[record.key]?.modify || false}
                               disabled={isDisabled}
                               onChange={(e) => {
-                                form.setFieldValue(['accessControl', record.key, 'modify'], e.target.checked);
+                                const newValue = e.target.checked;
+                                form.setFieldValue(['accessControl', record.key, 'modify'], newValue);
+                                setRole(prev => prev ? {
+                                  ...prev,
+                                  accessControl: {
+                                    ...prev.accessControl,
+                                    [record.key]: {
+                                      ...prev.accessControl[record.key],
+                                      modify: newValue
+                                    }
+                                  }
+                                } : null);
                               }}
                             />
                           );
@@ -670,7 +711,18 @@ const RoleDetail: React.FC = () => {
                               checked={role.accessControl[record.key]?.delete || false}
                               disabled={isDisabled}
                               onChange={(e) => {
-                                form.setFieldValue(['accessControl', record.key, 'delete'], e.target.checked);
+                                const newValue = e.target.checked;
+                                form.setFieldValue(['accessControl', record.key, 'delete'], newValue);
+                                setRole(prev => prev ? {
+                                  ...prev,
+                                  accessControl: {
+                                    ...prev.accessControl,
+                                    [record.key]: {
+                                      ...prev.accessControl[record.key],
+                                      delete: newValue
+                                    }
+                                  }
+                                } : null);
                               }}
                             />
                           );
@@ -701,38 +753,73 @@ const RoleDetail: React.FC = () => {
 
                         {/* Actions Section */}
                         <div className="actions-section">
-                          <Title level={4} style={{ marginBottom: 16, marginTop: 16 }}>Actions</Title>
-                          <Form.Item
-                            name="requiredActions"
-                            style={{ marginBottom: 0 }}
-                          >
-                            <Select
-                              mode="multiple"
-                              placeholder="Select required actions"
-                              style={{ width: '100%' }}
-                              options={[
-                                { label: 'Approve Project', value: 'approve_project' },
-                                { label: 'Reject Project', value: 'reject_project' },
-                                { label: 'Assign Team Members', value: 'assign_team' },
-                                { label: 'Update Project Status', value: 'update_status' },
-                                { label: 'Generate Reports', value: 'generate_reports' },
-                                { label: 'Manage Budget', value: 'manage_budget' },
-                                { label: 'Schedule Maintenance', value: 'schedule_maintenance' },
-                                { label: 'Handle Alerts', value: 'handle_alerts' },
-                                { label: 'Configure Stations', value: 'configure_stations' },
-                                { label: 'Monitor Sessions', value: 'monitor_sessions' },
-                                { label: 'Manage Inventory', value: 'manage_inventory' },
-                                { label: 'Process Payments', value: 'process_payments' },
-                                { label: 'Export Data', value: 'export_data' },
-                                { label: 'Backup System', value: 'backup_system' },
-                                { label: 'System Configuration', value: 'system_config' },
-                              ]}
-                            />
-                          </Form.Item>
+                          <Title level={4} style={{ marginBottom: 12, marginTop: 12 }}>Actions</Title>
+                          <Table
+                            columns={[
+                              {
+                                title: 'Actions',
+                                dataIndex: 'action',
+                                key: 'action',
+                                width: '80%',
+                                render: (text: string) => (
+                                  <span style={{ fontWeight: 500 }}>{text}</span>
+                                ),
+                              },
+                              {
+                                title: 'Allow',
+                                key: 'allow',
+                                width: '20%',
+                                render: (_: any, record: any) => (
+                                  <Checkbox
+                                    checked={role.actions?.[record.key] || false}
+                                    onChange={(e) => {
+                                      const newValue = e.target.checked;
+                                      const currentActions = form.getFieldValue('actions') || {};
+                                      form.setFieldValue('actions', {
+                                        ...currentActions,
+                                        [record.key]: newValue
+                                      });
+                                      
+                                      // Update role state
+                                      setRole(prev => prev ? {
+                                        ...prev,
+                                        actions: {
+                                          ...prev.actions,
+                                          [record.key]: newValue
+                                        }
+                                      } : null);
+                                    }}
+                                  />
+                                ),
+                              },
+                            ]}
+                            dataSource={[
+                              { key: 'approve_project', action: 'Approve Project' },
+                              { key: 'reject_project', action: 'Reject Project' },
+                              { key: 'assign_team', action: 'Assign Team Members' },
+                              { key: 'update_status', action: 'Update Project Status' },
+                              { key: 'generate_reports', action: 'Generate Reports' },
+                              { key: 'manage_budget', action: 'Manage Budget' },
+                              { key: 'schedule_maintenance', action: 'Schedule Maintenance' },
+                              { key: 'handle_alerts', action: 'Handle Alerts' },
+                              { key: 'configure_stations', action: 'Configure Stations' },
+                              { key: 'monitor_sessions', action: 'Monitor Sessions' },
+                              { key: 'manage_inventory', action: 'Manage Inventory' },
+                              { key: 'process_payments', action: 'Process Payments' },
+                              { key: 'export_data', action: 'Export Data' },
+                              { key: 'backup_system', action: 'Backup System' },
+                              { key: 'system_config', action: 'System Configuration' },
+                            ]}
+                            pagination={false}
+                            rowKey="key"
+                            className="actions-table"
+                            size="small"
+                          />
                         </div>
                       </div>
                     );
                   })()}
+                  </div>
                 </div>
               </Col>
             </Row>

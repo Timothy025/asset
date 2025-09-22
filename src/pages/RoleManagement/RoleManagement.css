@@ -19,7 +19,7 @@
 }
 
 .page-content {
-    margin-top: 16px;
+    margin-top: 8px;
 }
 
 .page-header .ant-btn {
@@ -454,11 +454,11 @@
     border: 1px solid #f0f0f0;
     border-radius: 8px;
     background: white;
-    padding: 16px;
+    padding: 12px;
 }
 
 .role-management-page .hierarchy-search {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
 }
 
 .role-management-page .hierarchy-search .ant-input {
@@ -467,15 +467,15 @@
 
 .role-management-page .hierarchy-levels {
     display: flex;
-    gap: 16px;
+    gap: 12px;
     overflow-x: auto;
-    padding-bottom: 8px;
+    padding-bottom: 6px;
 }
 
 .role-management-page .hierarchy-column {
     min-width: 200px;
     border-right: 1px solid #f0f0f0;
-    padding-right: 16px;
+    padding-right: 12px;
 }
 
 .role-management-page .hierarchy-column:last-child {
@@ -495,14 +495,14 @@
 .role-management-page .hierarchy-items {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
 }
 
 .role-management-page .hierarchy-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px;
+    gap: 6px;
+    padding: 6px;
     border-radius: 4px;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -512,23 +512,14 @@
     background-color: #f5f5f5;
 }
 
-.role-management-page .hierarchy-checkbox {
-    width: 16px;
-    height: 16px;
-    border: 2px solid #d9d9d9;
-    border-radius: 2px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    color: white;
-    transition: all 0.2s ease;
-    flex-shrink: 0;
+/* Hierarchy Checkbox Styling - Ant Design */
+.role-management-page .hierarchy-item .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #E23151;
+    border-color: #E23151;
 }
 
-.role-management-page .hierarchy-checkbox.checked {
-    background-color: #52c41a;
-    border-color: #52c41a;
+.role-management-page .hierarchy-item .ant-checkbox:hover .ant-checkbox-inner {
+    border-color: #E23151;
 }
 
 .role-management-page .hierarchy-label {
@@ -843,21 +834,32 @@
 /* Module Selection Styling */
 .role-management-page .module-selection-content {
     background: white;
-    padding: 24px;
-    min-height: 400px;
+    padding: 16px;
+    min-height: 300px;
+}
+
+/* Right Panel Container - Scrollable */
+.role-management-page .right-panel-container {
+    max-height: 80vh;
+    overflow-y: auto;
+    padding-right: 8px;
 }
 
 .role-management-page .module-categories {
     background: #fafafa;
     border-radius: 8px;
-    padding: 16px;
+    padding: 12px;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
 }
 
 .role-management-page .module-category {
-    padding: 12px 16px;
+    padding: 8px 12px;
     cursor: pointer;
     border-radius: 6px;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
     color: #666;
     font-weight: 500;
     transition: all 0.2s ease;
@@ -905,7 +907,7 @@
 
 /* Permission Table Styling */
 .role-management-page .permission-table-container {
-    padding-left: 24px;
+    padding-left: 16px;
 }
 
 .role-management-page .permission-table .ant-table-thead > tr > th {
@@ -917,7 +919,7 @@
 
 .role-management-page .permission-table .ant-table-tbody > tr > td {
     border-bottom: 1px solid #f0f0f0;
-    padding: 12px 16px;
+    padding: 8px 12px;
 }
 
 .role-management-page .permission-table .ant-table-tbody > tr:hover > td {
@@ -950,8 +952,8 @@
 
 /* Actions Section Styling */
 .role-management-page .actions-section {
-    padding: 24px 0;
-    margin-top: 24px;
+    padding: 16px 0;
+    margin-top: 16px;
 }
 
 .role-management-page .actions-section .ant-form-item-label > label {
@@ -973,16 +975,65 @@
     border-color: #E23151;
 }
 
+/* Actions Table Styling */
+.role-management-page .actions-table .ant-table-thead > tr > th {
+    background-color: #fafafa;
+    font-weight: 600;
+    color: #262626;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.role-management-page .actions-table .ant-table-tbody > tr > td {
+    border-bottom: 1px solid #f0f0f0;
+    padding: 8px 12px;
+}
+
+.role-management-page .actions-table .ant-table-tbody > tr:hover > td {
+    background-color: #f5f5f5;
+}
+
+.role-management-page .actions-table .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #E23151;
+    border-color: #E23151;
+}
+
+.role-management-page .actions-table .ant-checkbox:hover .ant-checkbox-inner {
+    border-color: #E23151;
+}
+
+/* Custom Scrollbar Styling */
+.role-management-page .module-categories::-webkit-scrollbar,
+.role-management-page .right-panel-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.role-management-page .module-categories::-webkit-scrollbar-track,
+.role-management-page .right-panel-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.role-management-page .module-categories::-webkit-scrollbar-thumb,
+.role-management-page .right-panel-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.role-management-page .module-categories::-webkit-scrollbar-thumb:hover,
+.role-management-page .right-panel-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
 /* Tab Content Styling */
 .role-management-page .tab-content {
-    background: white;
+    background: transparent;
     min-height: 600px;
 }
 
 .role-management-page .access-level-content,
 .role-management-page .nav-bar-content,
 .role-management-page .users-content {
-    padding: 24px;
+    padding: 0px 0 24px 0;
 }
 
 /* Access Level Hierarchy Styling */
@@ -990,20 +1041,24 @@
     max-width: 100%;
 }
 
+.role-management-page .role-name-section {
+    margin-bottom: 4px;
+}
+
 .role-management-page .hierarchy-selector {
     background: #fafafa;
     border-radius: 8px;
-    padding: 20px;
+    padding: 12px;
 }
 
 .role-management-page .hierarchy-search {
-    margin-bottom: 20px;
+    margin-bottom: 12px;
 }
 
 .role-management-page .hierarchy-levels {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 20px;
+    gap: 12px;
     overflow-x: auto;
 }
 
@@ -1011,7 +1066,7 @@
     min-width: 200px;
     background: white;
     border-radius: 8px;
-    padding: 16px;
+    padding: 12px;
     border: 1px solid #e8e8e8;
 }
 
@@ -1027,14 +1082,14 @@
 .role-management-page .hierarchy-items {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
 }
 
 .role-management-page .hierarchy-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px;
+    gap: 6px;
+    padding: 6px;
     border-radius: 4px;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -1044,40 +1099,6 @@
     background-color: #f5f5f5;
 }
 
-.role-management-page .hierarchy-checkbox {
-    width: 18px;
-    height: 18px;
-    border: 2px solid #d9d9d9;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    background: white;
-    font-size: 12px;
-    color: white;
-}
-
-.role-management-page .hierarchy-checkbox:hover {
-    border-color: #52c41a;
-}
-
-.role-management-page .hierarchy-checkbox.checked {
-    background-color: #52c41a;
-    border-color: #52c41a;
-}
-
-.role-management-page .hierarchy-label {
-    font-size: 13px;
-    color: #262626;
-    cursor: pointer;
-    flex: 1;
-}
-
-.role-management-page .hierarchy-label:hover {
-    color: #52c41a;
-}
 
 /* Roles Table Styling */
 .role-management-page .roles-table {
