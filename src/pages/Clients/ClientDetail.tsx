@@ -688,6 +688,7 @@ const ClientDetail: React.FC = () => {
       activityType: 'Maintenance',
       description: 'Downtown Station maintenance completed successfully',
       location: 'Downtown Station',
+      charger: 'CP001 - ABB Terra AC',
       status: 'Completed',
       date: '2 hours ago',
       priority: 'Medium'
@@ -697,6 +698,7 @@ const ClientDetail: React.FC = () => {
       activityType: 'Maintenance',
       description: 'Next maintenance scheduled for Business Park Station',
       location: 'Business Park Station',
+      charger: 'CP002 - Tesla Supercharger',
       status: 'Scheduled',
       date: '1 day ago',
       priority: 'Low'
@@ -706,6 +708,7 @@ const ClientDetail: React.FC = () => {
       activityType: 'Installation',
       description: 'ABB Terra 184 charger installed at Airport Station',
       location: 'Airport Station',
+      charger: 'CP003 - ABB Terra 184',
       status: 'Completed',
       date: '3 days ago',
       priority: 'Medium'
@@ -715,6 +718,7 @@ const ClientDetail: React.FC = () => {
       activityType: 'Warranty',
       description: 'Warranty claim for Downtown Station charger approved',
       location: 'Downtown Station',
+      charger: 'CP004 - ChargePoint Express',
       status: 'Completed',
       date: '5 days ago',
       priority: 'High'
@@ -724,6 +728,7 @@ const ClientDetail: React.FC = () => {
       activityType: 'Maintenance',
       description: 'Preventive maintenance check completed for all stations',
       location: 'All Stations',
+      charger: 'Multiple Chargers',
       status: 'Completed',
       date: '2 days ago',
       priority: 'Low'
@@ -733,6 +738,7 @@ const ClientDetail: React.FC = () => {
       activityType: 'Installation',
       description: 'New charging infrastructure setup initiated',
       location: 'Downtown Station',
+      charger: 'CP005 - EVBox Fast',
       status: 'Pending',
       date: '4 days ago',
       priority: 'Medium'
@@ -2655,22 +2661,87 @@ const ClientDetail: React.FC = () => {
                 { text: 'Downtown Station', value: 'Downtown Station' },
                 { text: 'Business Park Station', value: 'Business Park Station' },
                 { text: 'Airport Station', value: 'Airport Station' },
+                { text: 'All Stations', value: 'All Stations' },
               ],
               onFilter: (value, record) => record.location === value,
               filterSearch: true,
             },
             {
+              title: 'Charger',
+              dataIndex: 'charger',
+              key: 'charger',
+              filters: [
+                { text: 'CP001 - ABB Terra AC', value: 'CP001 - ABB Terra AC' },
+                { text: 'CP002 - Tesla Supercharger', value: 'CP002 - Tesla Supercharger' },
+                { text: 'CP003 - ABB Terra 184', value: 'CP003 - ABB Terra 184' },
+                { text: 'CP004 - ChargePoint Express', value: 'CP004 - ChargePoint Express' },
+                { text: 'CP005 - EVBox Fast', value: 'CP005 - EVBox Fast' },
+                { text: 'Multiple Chargers', value: 'Multiple Chargers' },
+              ],
+              onFilter: (value, record) => record.charger === value,
+              filterSearch: true,
+              render: (charger: string) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Tag color="blue" style={{ fontSize: '12px' }}>
+                    {charger}
+                  </Tag>
+                </div>
+              ),
+            },
+            {
               title: 'Date',
               dataIndex: 'date',
               key: 'date',
-              filters: [
-                { text: '2 hours ago', value: '2 hours ago' },
-                { text: '1 day ago', value: '1 day ago' },
-                { text: '3 days ago', value: '3 days ago' },
-                { text: '5 days ago', value: '5 days ago' },
-                { text: '1 week ago', value: '1 week ago' },
-              ],
-              onFilter: (value, record) => record.date === value,
+              filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+                <div style={{ padding: 8 }}>
+                  <DatePicker
+                    style={{ width: 200, marginBottom: 8, display: 'block' }}
+                    placeholder="Select date"
+                    value={selectedKeys[0] ? dayjs(selectedKeys[0] as string) : null}
+                    onChange={(date) => {
+                      setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : []);
+                    }}
+                  />
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={() => confirm()}
+                      style={{ width: 90 }}
+                    >
+                      Filter
+                    </Button>
+                    <Button
+                      size="small"
+                      onClick={() => {
+                        clearFilters?.();
+                        confirm();
+                      }}
+                      style={{ width: 90 }}
+                    >
+                      Reset
+                    </Button>
+                  </div>
+                </div>
+              ),
+              onFilter: (value, record) => {
+                // Convert relative dates to actual dates for filtering
+                const now = dayjs();
+                let recordDate = now;
+                
+                if (record.date.includes('hours ago')) {
+                  const hours = parseInt(record.date.match(/\d+/)?.[0] || '0');
+                  recordDate = now.subtract(hours, 'hour');
+                } else if (record.date.includes('day ago')) {
+                  const days = parseInt(record.date.match(/\d+/)?.[0] || '0');
+                  recordDate = now.subtract(days, 'day');
+                } else if (record.date.includes('week ago')) {
+                  const weeks = parseInt(record.date.match(/\d+/)?.[0] || '0');
+                  recordDate = now.subtract(weeks, 'week');
+                }
+                
+                return recordDate.format('YYYY-MM-DD') === value;
+              },
               filterSearch: true,
             },
           ]}
