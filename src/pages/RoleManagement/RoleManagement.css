@@ -1,0 +1,1128 @@
+.role-management-page {
+    padding: 0;
+}
+
+.page-header {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+
+.page-header h1,
+.page-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #262626;
+}
+
+.page-content {
+    margin-top: 16px;
+}
+
+.page-header .ant-btn {
+    color: white;
+}
+
+.page-header .ant-btn:hover {
+    color: white;
+}
+
+.page-header .ant-btn-primary {
+    color: white;
+}
+
+.page-header .ant-btn-primary:hover,
+.page-header .ant-btn-primary:focus {
+    color: white !important;
+}
+
+.page-breadcrumb {
+    padding: 0;
+}
+
+.page-breadcrumb .ant-breadcrumb {
+    font-size: 14px;
+}
+
+.page-breadcrumb .ant-breadcrumb-link {
+    color: rgba(0, 0, 0, 0.45);
+}
+
+/* Table Styles - Scoped to role management page */
+.role-management-page .ant-table {
+    background: white;
+    border-radius: 8px;
+    border-spacing: 0 !important;
+    border-collapse: collapse !important;
+}
+
+.role-management-page .ant-table-thead > tr > th {
+    background-color: #fafafa;
+    font-weight: 600;
+    color: #262626;
+    font-size: 13px !important;
+    padding: 2px 8px !important;
+    height: 40px !important;
+    line-height: 24px !important;
+    border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.role-management-page .ant-table-tbody > tr > td {
+    font-size: 13px !important;
+    padding: 2px 8px !important;
+    height: 36px !important;
+    line-height: 24px !important;
+    font-weight: 400 !important;
+    border-bottom: 1px solid #f0f0f0 !important;
+    background: white !important;
+}
+
+.role-management-page .ant-table-tbody > tr {
+    height: 36px !important;
+}
+
+/* Remove gap between header and data rows */
+.role-management-page .ant-table-thead > tr:last-child > th {
+    border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.role-management-page .ant-table-tbody > tr:first-child > td {
+    border-top: none !important;
+}
+
+/* Ensure no extra spacing in table container */
+.role-management-page .ant-table-container {
+    border-spacing: 0 !important;
+    background: white !important;
+}
+
+/* Remove any default margins/padding that might create gaps */
+.role-management-page .ant-table-thead {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.role-management-page .ant-table-tbody {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Ensure proper alignment in compact rows */
+.role-management-page .ant-table-cell {
+    vertical-align: middle !important;
+}
+
+/* Adjust button sizes in table cells */
+.role-management-page .ant-table .ant-btn {
+    height: 24px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+}
+
+/* Ensure tags and other elements in table cells are properly sized */
+.role-management-page .ant-table .ant-tag {
+    font-size: 13px !important;
+    padding: 2px 8px !important;
+    line-height: 18px !important;
+    height: 22px !important;
+}
+
+/* Table Filter Popup Button Styles */
+.role-management-page .ant-table-filter-dropdown .ant-btn-primary {
+    color: #fff !important;
+    background-color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-btn-primary:hover {
+    color: #fff !important;
+    background-color: #F04161 !important;
+    border-color: #F04161 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-btn-primary:active {
+    color: #fff !important;
+    background-color: #D12141 !important;
+    border-color: #D12141 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary) {
+    color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary):hover {
+    color: #F04161 !important;
+    border-color: #F04161 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-btn:not(.ant-btn-primary):active {
+    color: #D12141 !important;
+    border-color: #D12141 !important;
+}
+
+/* Table Column Filter Dropdown - More specific targeting */
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary {
+    color: #fff !important;
+    background-color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover {
+    color: #fff !important;
+    background-color: #F04161 !important;
+    border-color: #F04161 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active {
+    color: #fff !important;
+    background-color: #D12141 !important;
+    border-color: #D12141 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) {
+    color: #E23151 !important;
+    border-color: #E23151 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover {
+    color: #F04161 !important;
+    border-color: #F04161 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active {
+    color: #D12141 !important;
+    border-color: #D12141 !important;
+}
+
+/* Force white text for OK button in filter dropdown */
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary span,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary .ant-btn-text {
+    color: #fff !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover span,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover .ant-btn-text {
+    color: #fff !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active span,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:active .ant-btn-text {
+    color: #fff !important;
+}
+
+/* Reset button in filter dropdown - link style with primary color when enabled */
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) {
+    color: #E23151 !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    height: auto !important;
+    box-shadow: none !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) span,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary) .ant-btn-text {
+    color: #E23151 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover {
+    color: #F04161 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover span,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):hover .ant-btn-text {
+    color: #F04161 !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active {
+    color: #D12141 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active span,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):active .ant-btn-text {
+    color: #D12141 !important;
+}
+
+/* Disabled Reset button - should be grayed out when no filters are selected */
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] {
+    color: #d9d9d9 !important;
+    border: none !important;
+    background: transparent !important;
+    cursor: not-allowed !important;
+}
+
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled span,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary):disabled .ant-btn-text,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] span,
+.role-management-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn:not(.ant-btn-primary)[disabled] .ant-btn-text {
+    color: #d9d9d9 !important;
+}
+
+.role-management-page .ant-tag {
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+/* Dual-line column styling - Scoped to role management page */
+.role-management-page .ant-table-tbody > tr > td > div > div:first-child {
+    font-weight: 500;
+    color: #262626;
+    line-height: 18px;
+}
+
+.role-management-page .ant-table-tbody > tr > td > div > div:last-child {
+    font-size: 12px;
+    color: #8c8c8c;
+    line-height: 16px;
+    margin-top: 2px;
+}
+
+/* Table action buttons - Scoped to role management page */
+.role-management-page .ant-table-tbody .ant-btn-text {
+    padding: 4px 8px;
+    height: 28px;
+    min-width: 28px;
+}
+
+.role-management-page .ant-input-search {
+    border-radius: 6px;
+}
+
+.role-management-page .ant-select {
+    border-radius: 6px;
+}
+
+.role-management-page .ant-pagination {
+    margin-top: 16px;
+}
+
+/* Card styling */
+.role-management-page .ant-card {
+    border-radius: 8px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+}
+
+/* Tabs Styling - Scoped to role management page */
+.role-management-page .ant-tabs {
+    background: transparent;
+}
+
+.role-management-page .ant-tabs .ant-tabs-nav {
+    margin-bottom: 0;
+}
+
+.role-management-page .ant-tabs .ant-tabs-tab {
+    padding: 8px 16px;
+    font-weight: 500;
+}
+
+.role-management-page .ant-tabs .ant-tabs-tab-active {
+    background-color: transparent;
+}
+
+.role-management-page .ant-tabs .ant-tabs-content-holder {
+    background: transparent;
+}
+
+/* Tab button styling */
+.role-management-page .ant-btn-default {
+    border-color: #d9d9d9;
+    color: #262626;
+}
+
+.role-management-page .ant-btn-default:hover {
+    border-color: #E23151;
+    color: #E23151;
+}
+
+/* Modal styling */
+.role-management-page .ant-modal-header {
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.role-management-page .ant-modal-title {
+    font-weight: 600;
+    color: #262626;
+}
+
+/* Form styling */
+.role-management-page .ant-form-item-label > label {
+    font-weight: 500;
+    color: #262626;
+}
+
+/* Badge styling */
+.role-management-page .ant-badge-count {
+    font-size: 12px;
+    min-width: 20px;
+    height: 20px;
+    line-height: 20px;
+}
+
+/* Avatar styling */
+.role-management-page .ant-avatar {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Role Accordion Styling */
+.role-management-page .roles-accordion {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.role-management-page .role-card {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+}
+
+.role-management-page .role-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.role-management-page .role-card.selected {
+    box-shadow: 0 4px 12px rgba(226, 49, 81, 0.2);
+    background-color: #fff5f5;
+}
+
+.role-management-page .role-edit-panel {
+    height: 600px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.role-management-page .role-edit-panel .ant-card-head {
+    border-bottom: 1px solid #f0f0f0;
+    background-color: #fafafa;
+}
+
+.role-management-page .role-edit-panel .ant-card-body {
+    height: calc(100% - 57px);
+    overflow-y: auto;
+}
+
+/* Role card content styling */
+.role-management-page .role-card .ant-card-body {
+    padding: 16px;
+}
+
+.role-management-page .role-card .ant-btn {
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.role-management-page .role-card:hover .ant-btn {
+    opacity: 1;
+}
+
+.role-management-page .role-card.selected .ant-btn {
+    opacity: 1;
+}
+
+/* Form styling in edit panel */
+.role-management-page .role-edit-panel .ant-form-item {
+    margin-bottom: 16px;
+}
+
+.role-management-page .role-edit-panel .ant-form-item-label > label {
+    font-weight: 500;
+    color: #262626;
+}
+
+/* Empty state styling */
+.role-management-page .role-edit-panel .ant-empty {
+    margin: 0;
+}
+
+/* Hierarchy Selector Styling */
+.role-management-page .hierarchy-selector {
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    background: white;
+    padding: 16px;
+}
+
+.role-management-page .hierarchy-search {
+    margin-bottom: 16px;
+}
+
+.role-management-page .hierarchy-search .ant-input {
+    border-radius: 6px;
+}
+
+.role-management-page .hierarchy-levels {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+
+.role-management-page .hierarchy-column {
+    min-width: 200px;
+    border-right: 1px solid #f0f0f0;
+    padding-right: 16px;
+}
+
+.role-management-page .hierarchy-column:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+.role-management-page .hierarchy-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #262626;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.role-management-page .hierarchy-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.role-management-page .hierarchy-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.role-management-page .hierarchy-item:hover {
+    background-color: #f5f5f5;
+}
+
+.role-management-page .hierarchy-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #d9d9d9;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: white;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.role-management-page .hierarchy-checkbox.checked {
+    background-color: #52c41a;
+    border-color: #52c41a;
+}
+
+.role-management-page .hierarchy-label {
+    font-size: 14px;
+    color: #262626;
+    flex: 1;
+}
+
+/* Scrollbar styling for hierarchy levels */
+.role-management-page .hierarchy-levels::-webkit-scrollbar {
+    height: 6px;
+}
+
+.role-management-page .hierarchy-levels::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.role-management-page .hierarchy-levels::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.role-management-page .hierarchy-levels::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Role Section Styling */
+.role-management-page .role-section {
+    margin-bottom: 32px;
+}
+
+.role-management-page .role-section:last-child {
+    margin-bottom: 0;
+}
+
+/* Dropdown-based Access Control */
+.role-management-page .access-control-dropdowns {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.role-management-page .access-control-module {
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 16px;
+    background: #ffffff;
+    transition: all 0.3s ease;
+}
+
+.role-management-page .access-control-module:hover {
+    border-color: #52c41a;
+    box-shadow: 0 2px 8px rgba(82, 196, 26, 0.1);
+}
+
+.role-management-page .module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.role-management-page .module-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.role-management-page .module-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: #52c41a;
+}
+
+.role-management-page .module-label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #262626;
+    cursor: pointer;
+}
+
+.role-management-page .module-dropdown {
+    display: flex;
+    align-items: center;
+}
+
+
+.role-management-page .module-dropdown .ant-select {
+    font-size: 13px;
+}
+
+.role-management-page .module-dropdown .ant-select .ant-select-selector {
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    min-height: 32px;
+}
+
+.role-management-page .module-dropdown .ant-select .ant-select-selection-item {
+    font-size: 12px;
+    padding: 2px 6px;
+    margin: 2px;
+    background-color: #f0f0f0;
+    border-radius: 3px;
+    color: #595959;
+}
+
+/* Checkbox styling */
+.role-management-page .access-control-checkbox:checked {
+    background-color: #52c41a;
+    border-color: #52c41a;
+}
+
+.role-management-page .permission-checkbox:checked {
+    background-color: #52c41a;
+    border-color: #52c41a;
+}
+
+/* Role Detail Page Styling */
+.role-management-page .role-header {
+    background: white;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 24px;
+    margin-bottom: 0;
+}
+
+.role-management-page .role-title-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.role-management-page .role-title {
+    display: flex;
+    align-items: center;
+}
+
+.role-management-page .role-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.role-management-page .role-tabs {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 0 24px;
+}
+
+.role-management-page .tab {
+    padding: 16px 24px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: #666;
+    font-weight: 500;
+}
+
+.role-management-page .tab.active {
+    color: #1890ff;
+    border-bottom-color: #1890ff;
+}
+
+.role-management-page .tab:hover {
+    color: #1890ff;
+}
+
+.role-management-page .permissions-content {
+    background: white;
+    padding: 24px;
+    min-height: 600px;
+}
+
+.role-management-page .permission-categories {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.role-management-page .permission-category {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    color: #666;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.role-management-page .permission-category:hover {
+    background: #e6f7ff;
+    color: #1890ff;
+}
+
+.role-management-page .permission-category.active {
+    background: #1890ff;
+    color: white;
+}
+
+.role-management-page .permission-details {
+    padding-left: 24px;
+}
+
+.role-management-page .permission-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.role-management-page .global-access-link {
+    color: #1890ff;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.role-management-page .global-access-link:hover {
+    text-decoration: underline;
+}
+
+.role-management-page .permission-description {
+    background: #f6f8fa;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.role-management-page .permission-items {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.role-management-page .permission-item {
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    padding: 20px;
+    background: #fafafa;
+}
+
+.role-management-page .permission-item-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.role-management-page .permission-item-label {
+    font-weight: 600;
+    font-size: 16px;
+    color: #262626;
+}
+
+.role-management-page .permission-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.role-management-page .permission-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.role-management-page .permission-option-label {
+    font-size: 14px;
+    color: #262626;
+}
+
+.role-management-page .permission-scope {
+    font-size: 12px;
+    color: #8c8c8c;
+    margin-left: 4px;
+}
+
+.role-management-page .permission-applies-to {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e8e8e8;
+}
+
+.role-management-page .applies-to-label {
+    font-size: 12px;
+    color: #8c8c8c;
+    margin-right: 8px;
+}
+
+.role-management-page .applies-to-modules {
+    font-size: 12px;
+    color: #262626;
+}
+
+.role-management-page .permission-footer {
+    background: white;
+    border-top: 1px solid #f0f0f0;
+    padding: 16px 24px;
+    position: sticky;
+    bottom: 0;
+}
+
+.role-management-page .footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* Module Selection Styling */
+.role-management-page .module-selection-content {
+    background: white;
+    padding: 24px;
+    min-height: 400px;
+}
+
+.role-management-page .module-categories {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.role-management-page .module-category {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    color: #666;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+}
+
+.role-management-page .module-category:hover {
+    background: #e6f7ff;
+    color: #E23151;
+}
+
+.role-management-page .module-category.active {
+    background: #E23151;
+    color: white;
+}
+
+.role-management-page .module-category .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #E23151;
+    border-color: #E23151;
+}
+
+.role-management-page .module-category .ant-checkbox:hover .ant-checkbox-inner {
+    border-color: #E23151;
+}
+
+.role-management-page .module-category.active .ant-checkbox .ant-checkbox-inner {
+    background-color: white;
+    border-color: white;
+}
+
+.role-management-page .module-category.active .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: white;
+    border-color: white;
+}
+
+.role-management-page .module-category.active .ant-checkbox-checked .ant-checkbox-inner::after {
+    border-color: #E23151;
+}
+
+.role-management-page .module-category.active .ant-checkbox:hover .ant-checkbox-inner {
+    border-color: white;
+    background-color: white;
+}
+
+/* Permission Table Styling */
+.role-management-page .permission-table-container {
+    padding-left: 24px;
+}
+
+.role-management-page .permission-table .ant-table-thead > tr > th {
+    background-color: #fafafa;
+    font-weight: 600;
+    color: #262626;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.role-management-page .permission-table .ant-table-tbody > tr > td {
+    border-bottom: 1px solid #f0f0f0;
+    padding: 12px 16px;
+}
+
+.role-management-page .permission-table .ant-table-tbody > tr:hover > td {
+    background-color: #f5f5f5;
+}
+
+.role-management-page .permission-table .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #E23151;
+    border-color: #E23151;
+}
+
+.role-management-page .permission-table .ant-checkbox:hover .ant-checkbox-inner {
+    border-color: #E23151;
+}
+
+.role-management-page .permission-table .ant-checkbox-disabled .ant-checkbox-inner {
+    background-color: #f5f5f5;
+    border-color: #d9d9d9;
+    cursor: not-allowed;
+}
+
+.role-management-page .permission-table .ant-checkbox-disabled .ant-checkbox-inner::after {
+    border-color: #bfbfbf;
+}
+
+.role-management-page .permission-table .ant-checkbox-disabled + span {
+    color: #bfbfbf;
+    cursor: not-allowed;
+}
+
+/* Actions Section Styling */
+.role-management-page .actions-section {
+    padding: 24px 0;
+    margin-top: 24px;
+}
+
+.role-management-page .actions-section .ant-form-item-label > label {
+    font-weight: 600;
+    color: #262626;
+}
+
+.role-management-page .actions-section .ant-select {
+    border-radius: 6px;
+}
+
+.role-management-page .actions-section .ant-select:focus,
+.role-management-page .actions-section .ant-select-focused {
+    border-color: #E23151;
+    box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
+}
+
+.role-management-page .actions-section .ant-select:hover {
+    border-color: #E23151;
+}
+
+/* Tab Content Styling */
+.role-management-page .tab-content {
+    background: white;
+    min-height: 600px;
+}
+
+.role-management-page .access-level-content,
+.role-management-page .nav-bar-content,
+.role-management-page .users-content {
+    padding: 24px;
+}
+
+/* Access Level Hierarchy Styling */
+.role-management-page .access-level-section {
+    max-width: 100%;
+}
+
+.role-management-page .hierarchy-selector {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.role-management-page .hierarchy-search {
+    margin-bottom: 20px;
+}
+
+.role-management-page .hierarchy-levels {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+    overflow-x: auto;
+}
+
+.role-management-page .hierarchy-column {
+    min-width: 200px;
+    background: white;
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid #e8e8e8;
+}
+
+.role-management-page .hierarchy-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #262626;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.role-management-page .hierarchy-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.role-management-page .hierarchy-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.role-management-page .hierarchy-item:hover {
+    background-color: #f5f5f5;
+}
+
+.role-management-page .hierarchy-checkbox {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #d9d9d9;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+    font-size: 12px;
+    color: white;
+}
+
+.role-management-page .hierarchy-checkbox:hover {
+    border-color: #52c41a;
+}
+
+.role-management-page .hierarchy-checkbox.checked {
+    background-color: #52c41a;
+    border-color: #52c41a;
+}
+
+.role-management-page .hierarchy-label {
+    font-size: 13px;
+    color: #262626;
+    cursor: pointer;
+    flex: 1;
+}
+
+.role-management-page .hierarchy-label:hover {
+    color: #52c41a;
+}
+
+/* Roles Table Styling */
+.role-management-page .roles-table {
+    margin-top: 16px;
+}
+
+.role-management-page .roles-table .ant-table-tbody > tr:hover > td {
+    background-color: #f5f5f5;
+}
+
+.role-management-page .roles-table .ant-table-tbody > tr {
+    cursor: pointer;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .role-management-page {
+        padding: 16px;
+    }
+    
+    .role-management-page .ant-table {
+        font-size: 12px;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+    }
+    
+    .page-header > div:last-child {
+        justify-content: center;
+    }
+    
+    .role-management-page .ant-row {
+        flex-direction: column;
+    }
+    
+    .role-management-page .ant-col {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    
+    .role-management-page .role-edit-panel {
+        height: auto;
+        margin-top: 16px;
+    }
+}

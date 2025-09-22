@@ -12,6 +12,8 @@ import AddChargingStationPage from './pages/ChargingStations/AddChargingStationP
 import ChargingStationDetail from './pages/ChargingStations/ChargingStationDetail';
 import Clients, { ClientDetail } from './pages/Clients';
 import Inventory from './pages/Inventory';
+import RoleManagement from './pages/RoleManagement';
+import RoleDetail from './pages/RoleManagement/RoleDetail';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
 import WorkDetail from './pages/WorkDetail';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
@@ -72,6 +74,8 @@ const App = () => {
                 <Route path="/clients" element={<Clients />} />
                 <Route path="/clients/:clientId" element={<ClientDetail />} />
                 <Route path="/inventory" element={<Inventory />} />
+                <Route path="/role-management" element={<RoleManagement />} />
+            <Route path="/role-management/:id" element={<RoleDetail />} />
                 <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
                 <Route path="/work/:workId" element={<WorkDetail />} />
                 <Route path="/alerts" element={<AlertsPage />} />
