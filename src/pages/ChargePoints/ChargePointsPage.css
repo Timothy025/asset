@@ -1,0 +1,299 @@
+.charge-points-page {
+  padding: 24px;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-content {
+  background: white;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.view-toggle {
+  display: flex;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.view-toggle .ant-btn {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.view-toggle .ant-btn:first-child {
+  border-right: 1px solid #d9d9d9;
+}
+
+.view-toggle .ant-btn-primary {
+  background-color: #E23151;
+  border-color: #E23151;
+}
+
+.filters-section {
+  margin-bottom: 24px;
+  padding: 16px;
+  background-color: #fafafa;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+}
+
+.table-section {
+  background: white;
+}
+
+/* Risk Matrix Styles */
+.risk-matrix-popover .ant-popover-content {
+  padding: 0;
+}
+
+.risk-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.risk-matrix-cell {
+  padding: 12px;
+  border-radius: 4px;
+  text-align: center;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.risk-matrix-cell:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.risk-matrix-cell.selected {
+  border: 2px solid #E23151;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
+}
+
+/* Table Styles */
+.ant-table-thead > tr > th {
+  background-color: #fafafa;
+  font-weight: 600;
+  color: #262626;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background-color: #f5f5f5;
+}
+
+/* Serial Number and CPID Links */
+.serial-number-link,
+.cpid-link {
+  color: #E23151;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.serial-number-link:hover,
+.cpid-link:hover {
+  color: #c41d3a;
+}
+
+/* Failure Probability Icons */
+.failure-probability-high {
+  color: #ff4d4f;
+}
+
+.failure-probability-medium {
+  color: #faad14;
+}
+
+.failure-probability-low {
+  color: #52c41a;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .charge-points-page {
+    padding: 16px;
+  }
+  
+  .content-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .header-right .ant-input {
+    width: 200px;
+  }
+}
+
+@media (max-width: 576px) {
+  .header-right {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .header-right .ant-input {
+    width: 100%;
+  }
+  
+  .view-toggle {
+    align-self: flex-start;
+  }
+}
+
+/* Custom scrollbar for table */
+.ant-table-body::-webkit-scrollbar {
+  height: 8px;
+}
+
+.ant-table-body::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.ant-table-body::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.ant-table-body::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Pagination styles */
+.ant-pagination .ant-pagination-item-active {
+  border-color: #E23151;
+}
+
+.ant-pagination .ant-pagination-item-active a {
+  color: #E23151;
+}
+
+.ant-pagination .ant-pagination-item:hover {
+  border-color: #E23151;
+}
+
+.ant-pagination .ant-pagination-item:hover a {
+  color: #E23151;
+}
+
+/* Filter tags */
+.ant-tag {
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* Date picker styles */
+.ant-picker {
+  border-radius: 6px;
+}
+
+.ant-picker:hover {
+  border-color: #E23151;
+}
+
+.ant-picker-focused {
+  border-color: #E23151;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
+}
+
+/* Select dropdown styles */
+.ant-select:hover .ant-select-selector {
+  border-color: #E23151;
+}
+
+.ant-select-focused .ant-select-selector {
+  border-color: #E23151;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
+}
+
+/* Search input styles */
+.ant-input:hover {
+  border-color: #E23151;
+}
+
+.ant-input:focus {
+  border-color: #E23151;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
+}
+
+/* Risk Matrix Button */
+.risk-matrix-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 6px;
+}
+
+.risk-matrix-button .ant-btn {
+  border-radius: 6px;
+}
+
+.risk-matrix-button .ant-btn:hover {
+  border-color: #E23151;
+  color: #E23151;
+}
+
+/* Matrix color indicators */
+.matrix-indicator {
+  display: flex;
+  gap: 2px;
+}
+
+.matrix-indicator-high {
+  width: 8px;
+  height: 8px;
+  background-color: #ff4d4f;
+  border-radius: 2px;
+}
+
+.matrix-indicator-medium {
+  width: 8px;
+  height: 8px;
+  background-color: #faad14;
+  border-radius: 2px;
+}
+
+.matrix-indicator-low {
+  width: 8px;
+  height: 8px;
+  background-color: #52c41a;
+  border-radius: 2px;
+}

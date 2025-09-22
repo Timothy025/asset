@@ -17,6 +17,7 @@ import RoleDetail from './pages/RoleManagement/RoleDetail';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
 import WorkDetail from './pages/WorkDetail';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
+import { ChargePointsPage } from './pages/ChargePoints';
 import { colors } from './styles/theme';
 import './App.css';
 
@@ -84,6 +85,7 @@ const App = () => {
                 <Route path="/charging-stations" element={<ChargingStationsPage />} />
                 <Route path="/charging-stations/add" element={<AddChargingStationPage />} />
                 <Route path="/charging-stations/:stationId" element={<ChargingStationDetail />} />
+                <Route path="/charge-points" element={<ChargePointsPage />} />
                 <Route path="/activity-demo" element={<ActivityModalDemo />} />
               </Routes>
             </Content>

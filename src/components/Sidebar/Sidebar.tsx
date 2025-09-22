@@ -67,6 +67,7 @@ const Sidebar: React.FC = () => {
             key: '6',
             icon: <FontAwesomeIcon icon={faChargingStation} />,
             label: 'Charge Points',
+            path: '/charge-points',
         },
                     {
                 key: '7',
