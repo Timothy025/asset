@@ -64,7 +64,6 @@ function ChargePointsPage() {
   const [selectedDate, setSelectedDate] = useState(dayjs('2024-08-16'))
   const [searchValue, setSearchValue] = useState('')
   const [matrixFilter, setMatrixFilter] = useState<{ energyLevel: string, criticality: string }[]>([])
-  const [chargerTypeFilter, setChargerTypeFilter] = useState<'AC' | 'DC' | null>('AC')
   const [showRiskMatrixPopover, setShowRiskMatrixPopover] = useState(false)
   const [highlightedMatrixCell, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
   const [tableFilters, setTableFilters] = useState<{
@@ -160,19 +159,6 @@ function ChargePointsPage() {
     }
   ]
 
-  // Filter risk matrix data based on charger type
-  const filteredRiskMatrixData = riskMatrixData.map(cell => {
-    if (chargerTypeFilter === null) {
-      return cell // Show all chargers when no filter is selected
-    }
-    
-    const filteredChargers = cell.chargers.filter(charger => charger.chargerType === chargerTypeFilter)
-    return {
-      ...cell,
-      chargers: filteredChargers,
-      chargerCount: filteredChargers.length
-    }
-  })
 
 
   // Mock data for charge points
@@ -504,14 +490,6 @@ function ChargePointsPage() {
     return riskMatrixData.find(cell => cell.energyLevel === energyLevel && cell.criticality === criticality)
   }
 
-  // Handle charger type filter toggle
-  function handleChargerTypeFilterClick(type: 'AC' | 'DC') {
-    if (chargerTypeFilter === type) {
-      setChargerTypeFilter(null) // Deselect if already selected
-    } else {
-      setChargerTypeFilter(type) // Select if not selected
-    }
-  }
 
   function handleMatrixCellClick(energyLevel: string, criticality: string) {
     const cellData = getMatrixCellData(energyLevel, criticality)
@@ -1023,41 +1001,6 @@ function ChargePointsPage() {
       }}>
         <div style={{ fontSize: 14, fontWeight: 600, color: '#333' }}>
           Risk Matrix Filter
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          {(['AC', 'DC'] as const).map(type => (
-            <button
-              key={type}
-              onClick={() => handleChargerTypeFilterClick(type)}
-              style={{
-                padding: '4px 8px',
-                border: chargerTypeFilter === type ? '1px solid #1890ff' : '1px solid #d9d9d9',
-                backgroundColor: chargerTypeFilter === type ? '#e6f7ff' : '#ffffff',
-                color: chargerTypeFilter === type ? '#1890ff' : '#666',
-                borderRadius: '4px',
-                fontSize: '11px',
-                fontWeight: 500,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                minWidth: '32px',
-                textAlign: 'center'
-              }}
-              onMouseEnter={(e) => {
-                if (chargerTypeFilter !== type) {
-                  e.currentTarget.style.borderColor = '#40a9ff'
-                  e.currentTarget.style.color = '#40a9ff'
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (chargerTypeFilter !== type) {
-                  e.currentTarget.style.borderColor = '#d9d9d9'
-                  e.currentTarget.style.color = '#666'
-                }
-              }}
-            >
-              {type}
-            </button>
-          ))}
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
