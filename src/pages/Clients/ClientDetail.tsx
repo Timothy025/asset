@@ -2640,6 +2640,21 @@ const ClientDetail: React.FC = () => {
               },
             },
             {
+              title: 'Charger',
+              dataIndex: 'charger',
+              key: 'charger',
+              filters: [
+                { text: 'CP001 - ABB Terra AC', value: 'CP001 - ABB Terra AC' },
+                { text: 'CP002 - Tesla Supercharger', value: 'CP002 - Tesla Supercharger' },
+                { text: 'CP003 - ABB Terra 184', value: 'CP003 - ABB Terra 184' },
+                { text: 'CP004 - ChargePoint Express', value: 'CP004 - ChargePoint Express' },
+                { text: 'CP005 - EVBox Fast', value: 'CP005 - EVBox Fast' },
+                { text: 'Multiple Chargers', value: 'Multiple Chargers' },
+              ],
+              onFilter: (value, record) => record.charger === value,
+              filterSearch: true,
+            },
+            {
               title: 'Description',
               dataIndex: 'description',
               key: 'description',
@@ -2665,28 +2680,6 @@ const ClientDetail: React.FC = () => {
               ],
               onFilter: (value, record) => record.location === value,
               filterSearch: true,
-            },
-            {
-              title: 'Charger',
-              dataIndex: 'charger',
-              key: 'charger',
-              filters: [
-                { text: 'CP001 - ABB Terra AC', value: 'CP001 - ABB Terra AC' },
-                { text: 'CP002 - Tesla Supercharger', value: 'CP002 - Tesla Supercharger' },
-                { text: 'CP003 - ABB Terra 184', value: 'CP003 - ABB Terra 184' },
-                { text: 'CP004 - ChargePoint Express', value: 'CP004 - ChargePoint Express' },
-                { text: 'CP005 - EVBox Fast', value: 'CP005 - EVBox Fast' },
-                { text: 'Multiple Chargers', value: 'Multiple Chargers' },
-              ],
-              onFilter: (value, record) => record.charger === value,
-              filterSearch: true,
-              render: (charger: string) => (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Tag color="blue" style={{ fontSize: '12px' }}>
-                    {charger}
-                  </Tag>
-                </div>
-              ),
             },
             {
               title: 'Date',
