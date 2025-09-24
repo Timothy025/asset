@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
-import { Breadcrumb, Button, Typography, Table, Tag, Tooltip } from 'antd'
+import { Button, Typography, Table, Tag, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { HomeOutlined, DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
+import { DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
+import PageHeader from '../../components/PageHeader/PageHeader'
 import { primaryButtonStyle } from '../../styles/theme'
 import './ChargingSessionsPage.css'
 
@@ -1117,21 +1118,16 @@ function ChargingSessionsPage() {
 
     return (
         <div className="charging-sessions-page">
-            {/* Page Header */}
-            <div className="page-header">
-                <Breadcrumb items={[
-                    { title: <HomeOutlined /> },
+            <PageHeader
+                title="Charging Sessions"
+                breadcrumbs={[
                     { title: 'Charging Sessions' }
-                ]} />
-                <div className="header-content">
-                    <Typography.Title level={1}>Charging Sessions</Typography.Title>
-                    <div className="header-actions">
-                        <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />}>
-                            Download Report
-                        </Button>
-                    </div>
-                </div>
-            </div>
+                ]}
+            >
+                <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />}>
+                    Download Report
+                </Button>
+            </PageHeader>
 
             {/* Table */}
             <div className="page-content">

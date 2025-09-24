@@ -35,9 +35,9 @@ export const mockProjectData: ProjectDetailData = {
   isLive: true,
   liveFromDate: '2024-01-15',
   avgEnergySold: 245.6,
-  lbeVersion: 2,
-  lbeDate: '2024-12-31',
-  lbeHistory: [
+  fcVersion: 2,
+  fcDate: '2024-12-31',
+  fcHistory: [
     {
       version: 0,
       date: '2024-01-15',

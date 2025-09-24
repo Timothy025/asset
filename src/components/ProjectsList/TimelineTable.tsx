@@ -23,6 +23,8 @@ export interface ProjectData {
     actualEnd?: string;
     lifecycleStatus: 'draft' | 'in-progress' | 'completed' | 'archived';
     archivedType?: 'on-hold' | 'deactivated';
+    fcDate?: string;
+    fcVersion?: number;
 }
 
 interface TimelineTableProps {

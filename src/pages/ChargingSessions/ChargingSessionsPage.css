@@ -2,52 +2,6 @@
   padding: 0;
 }
 
-.page-header {
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-}
-
-.page-header h1 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-}
-
-.page-header .ant-btn {
-  color: white;
-}
-
-.page-header .ant-btn:hover {
-  color: white;
-}
-
-.page-header .ant-btn-primary {
-  color: white;
-}
-
-.page-header .ant-btn-primary:hover,
-.page-header .ant-btn-primary:focus {
-  color: white !important;
-}
-
-.page-header .ant-breadcrumb {
-  font-size: 14px;
-}
-
-.page-header .ant-breadcrumb-link {
-  color: rgba(0, 0, 0, 0.45);
-}
-
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0px;
-}
-
 .header-actions {
   display: flex;
   gap: 8px;

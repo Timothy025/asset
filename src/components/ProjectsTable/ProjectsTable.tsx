@@ -788,21 +788,21 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
     }
   };
 
-  // LBE column
-  const lbeColumn: any = {
-    title: 'LBE',
-    dataIndex: 'lbeDate',
-    key: 'lbeDate',
+  // FC column
+  const fcColumn: any = {
+    title: 'FC',
+    dataIndex: 'fcDate',
+    key: 'fcDate',
     width: 100,
     ellipsis: true,
     render: (_: any, record: TableProjectData) => (
       <div>
         <Text style={{ fontSize: '12px', fontWeight: '500' }}>
-          {formatDate(record.lbeDate || '')}
+          {formatDate(record.fcDate || '')}
         </Text>
         <div style={{ marginTop: '2px' }}>
           <Tag color="blue" style={{ fontSize: '10px', padding: '1px 6px' }}>
-            LBE {record.lbeVersion || 1}
+            FC {record.fcVersion || 1}
           </Tag>
         </div>
       </div>
@@ -823,13 +823,13 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
       cols.push(timelineColumn);
     }
 
-    // Only add LBE column if not in drafts-only mode
+    // Only add FC column if not in drafts-only mode
     if (!isDraftsOnly) {
-      cols.push(lbeColumn);
+      cols.push(fcColumn);
     }
 
     return cols;
-  }, [baseColumns, hasNonDraftProjects, isDraftsOnly, timelineViewMode, stagesColumn, timelineColumn, lbeColumn]);
+  }, [baseColumns, hasNonDraftProjects, isDraftsOnly, timelineViewMode, stagesColumn, timelineColumn, fcColumn]);
 
   return (
     <div style={{ position: 'relative' }}>

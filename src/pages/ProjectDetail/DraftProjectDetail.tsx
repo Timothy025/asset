@@ -88,9 +88,9 @@ const DraftProjectDetail: React.FC = () => {
     isLive: false
   });
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
-  const [isLBEModalVisible, setIsLBEModalVisible] = useState(false);
+  const [isFCModalVisible, setIsFCModalVisible] = useState(false);
   const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
-  const [selectedLBEDate, setSelectedLBEDate] = useState<string>('');
+  const [selectedFCDate, setSelectedFCDate] = useState<string>('');
   const [archiveReason, setArchiveReason] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
   const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
@@ -100,7 +100,7 @@ const DraftProjectDetail: React.FC = () => {
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
-  const [isLBEConfirmModalVisible, setIsLBEConfirmModalVisible] = useState(false);
+  const [isFCConfirmModalVisible, setIsFCConfirmModalVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editableData, setEditableData] = useState({
     name: project.name,

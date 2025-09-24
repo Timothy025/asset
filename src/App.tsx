@@ -3,6 +3,7 @@ import { ConfigProvider, Layout } from 'antd';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header/Header';
 import Sidebar from './components/Sidebar/Sidebar';
+import Dashboard from './pages/Dashboard';
 import Installation from './pages/Installation/Installation';
 import AlertsPage from './pages/Alerts/AlertsPage';
 import OcppAlertsPage from './pages/Alerts/OcppAlertsPage';
@@ -69,14 +70,15 @@ const App = () => {
             <Header />
             <Content className="app-content">
               <Routes>
-                <Route path="/" element={<Navigate to="/installation" replace />} />
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/installation" element={<Installation />} />
                 <Route path="/installation/project/:projectId" element={<Installation />} />
                 <Route path="/clients" element={<Clients />} />
                 <Route path="/clients/:clientId" element={<ClientDetail />} />
                 <Route path="/inventory" element={<Inventory />} />
                 <Route path="/role-management" element={<RoleManagement />} />
-            <Route path="/role-management/:id" element={<RoleDetail />} />
+                <Route path="/role-management/:id" element={<RoleDetail />} />
                 <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
                 <Route path="/work/:workId" element={<WorkDetail />} />
                 <Route path="/alerts" element={<AlertsPage />} />

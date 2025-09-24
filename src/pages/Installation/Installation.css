@@ -63,14 +63,27 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 0;
+  gap: 12px;
+  margin: 0 0 16px 0;
+  width: 100%;
+}
+
+.page-header > div:last-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .page-header h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 600;
+  text-align: left;
+  flex-shrink: 0;
 }
 
 .page-content {
@@ -92,6 +105,41 @@
 .page-header .ant-btn-primary:hover,
 .page-header .ant-btn-primary:focus {
   color: white !important;
+}
+
+/* Responsive Design for Installation Page Header */
+@media (max-width: 1024px) {
+  .page-header > div:last-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .page-header h1 {
+    font-size: 20px;
+    text-align: left;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    gap: 8px;
+    margin: 0 0 12px 0;
+  }
+  
+  .page-header h1 {
+    font-size: 18px;
+  }
+  
+  .page-header > div:last-child {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header h1 {
+    font-size: 16px;
+  }
 }
 
 
@@ -1127,8 +1175,8 @@
   align-items: center !important;
 }
 
-/* LBE column specific styling to ensure horizontal layout */
-.installation-page .ant-table-tbody > tr > td .lbe-column-content {
+/* FC column specific styling to ensure horizontal layout */
+.installation-page .ant-table-tbody > tr > td .fc-column-content {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
@@ -1137,8 +1185,8 @@
   overflow: hidden !important;
 }
 
-/* Override any conflicting CSS for LBE column */
-.installation-page .ant-table-tbody > tr > td .lbe-column-content[style*="flex-direction: column"] {
+/* Override any conflicting CSS for FC column */
+.installation-page .ant-table-tbody > tr > td .fc-column-content[style*="flex-direction: column"] {
   flex-direction: row !important;
 }
 
@@ -1152,11 +1200,11 @@
 }
 
 /* Ensure DatePicker interactions don't bubble up to table row */
-.installation-page .ant-table-tbody > tr > td .lbe-column-content .ant-picker {
+.installation-page .ant-table-tbody > tr > td .fc-column-content .ant-picker {
   pointer-events: auto !important;
 }
 
-.installation-page .ant-table-tbody > tr > td .lbe-column-content .ant-picker * {
+.installation-page .ant-table-tbody > tr > td .fc-column-content .ant-picker * {
   pointer-events: auto !important;
 }
 

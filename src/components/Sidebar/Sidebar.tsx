@@ -16,6 +16,7 @@ import {
     faUsers,
     faToolbox,
     faUserShield,
+    faChartLine,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -28,6 +29,12 @@ const Sidebar: React.FC = () => {
     const navigate = useNavigate()
 
     const menuItems = [
+        {
+            key: '0',
+            icon: <FontAwesomeIcon icon={faChartLine} />,
+            label: 'Dashboard',
+            path: '/dashboard',
+        },
         {
             key: '1',
             icon: <FontAwesomeIcon icon={faGlobe} />,
@@ -69,12 +76,12 @@ const Sidebar: React.FC = () => {
             label: 'Charge Points',
             path: '/charge-points',
         },
-                    {
-                key: '7',
-                icon: <FontAwesomeIcon icon={faUsers} />,
-                label: 'Clients',
-                path: '/clients',
-            },
+        {
+            key: '7',
+            icon: <FontAwesomeIcon icon={faUsers} />,
+            label: 'Clients',
+            path: '/clients',
+        },
         {
             key: '8',
             icon: <FontAwesomeIcon icon={faBox} />,
@@ -116,14 +123,15 @@ const Sidebar: React.FC = () => {
                 <Menu
                     mode="inline"
                     selectedKeys={[
-                        location.pathname === '/alerts' ? '2' :
-                            location.pathname === '/installation' ? '1' :
-                                location.pathname === '/charging-sessions' ? '3' :
-                                    location.pathname === '/preventive-maintenance' ? '4.1' :
-                                        location.pathname === '/charging-stations' ? '5' :
-                                            location.pathname === '/clients' ? '7' :
-                                                location.pathname === '/inventory' ? '8' :
-                                                    location.pathname === '/role-management' ? '9' : ''
+                        location.pathname === '/dashboard' ? '0' :
+                            location.pathname === '/alerts' ? '2' :
+                                location.pathname === '/installation' ? '1' :
+                                    location.pathname === '/charging-sessions' ? '3' :
+                                        location.pathname === '/preventive-maintenance' ? '4.1' :
+                                            location.pathname === '/charging-stations' ? '5' :
+                                                location.pathname === '/clients' ? '7' :
+                                                    location.pathname === '/inventory' ? '8' :
+                                                        location.pathname === '/role-management' ? '9' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

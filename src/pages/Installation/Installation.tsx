@@ -284,9 +284,9 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
 const Installation: React.FC = () => {
     const navigate = useNavigate();
     const { projectId } = useParams<{ projectId: string }>();
-    
 
-    
+
+
     // Load prototype data from JSON
     const { projects } = prototypeData;
 
@@ -312,9 +312,9 @@ const Installation: React.FC = () => {
             if (Array.isArray(project.chargers)) {
                 project.chargers.forEach(charger => {
                     if (charger.type === 'ac' || charger.type === 'dc') {
-                    stats.total += charger.count;
-                    if (charger.type === 'ac') stats.ac += charger.count;
-                    if (charger.type === 'dc') stats.dc += charger.count;
+                        stats.total += charger.count;
+                        if (charger.type === 'ac') stats.ac += charger.count;
+                        if (charger.type === 'dc') stats.dc += charger.count;
                     }
                 });
             }
@@ -375,96 +375,96 @@ const Installation: React.FC = () => {
     const [programFilter, setProgramFilter] = useState('all');
     const [assigneeFilter, setAssigneeFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
-    
+
     // Enhanced filter state for table filters
     const [tableFilters, setTableFilters] = useState<TableFilters>({});
     const [liveChargerSortType, setLiveChargerSortType] = useState<'ratio' | 'liveDate' | 'totalChargers' | 'liveChargers'>('ratio');
 
-    // LBE editing state
-    const [isLBEEditModalVisible, setIsLBEEditModalVisible] = useState(false);
+    // FC editing state
+    const [isFCEditModalVisible, setIsFCEditModalVisible] = useState(false);
     const [editingProject, setEditingProject] = useState<ProjectData | null>(null);
-    const [newLBEDate, setNewLBEDate] = useState<string>('');
+    const [newFCDate, setNewFCDate] = useState<string>('');
     const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
-    const [tempSelectedLBEDate, setTempSelectedLBEDate] = useState<string>('');
-    
-    // Inline LBE editing state
+    const [tempSelectedFCDate, setTempSelectedFCDate] = useState<string>('');
+
+    // Inline FC editing state
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
     const stageNames = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
 
-    // LBE editing handlers
-    const handleLBEEdit = (project: ProjectData) => {
+    // FC editing handlers
+    const handleFCEdit = (project: ProjectData) => {
         setEditingProject(project);
-        setNewLBEDate(project.lbeDate || '');
-        setIsLBEEditModalVisible(true);
+        setNewFCDate(project.fcDate || '');
+        setIsFCEditModalVisible(true);
     };
 
-    const handleLBESave = () => {
-        if (editingProject && newLBEDate) {
+    const handleFCSave = () => {
+        if (editingProject && newFCDate) {
             const updatedProjects = projectsData.map(project => {
                 if (project.key === editingProject.key) {
                     return {
                         ...project,
-                        lbeDate: newLBEDate,
-                        lbeVersion: (project.lbeVersion || 1) + 1
+                        fcDate: newFCDate,
+                        fcVersion: (project.fcVersion || 1) + 1
                     };
                 }
                 return project;
             });
             setProjectsData(updatedProjects);
-            setIsLBEEditModalVisible(false);
+            setIsFCEditModalVisible(false);
             setEditingProject(null);
-            setNewLBEDate('');
-            setTempSelectedLBEDate('');
+            setNewFCDate('');
+            setTempSelectedFCDate('');
         }
     };
 
-    const handleLBECancel = () => {
-        setIsLBEEditModalVisible(false);
+    const handleFCCancel = () => {
+        setIsFCEditModalVisible(false);
         setEditingProject(null);
-        setNewLBEDate('');
-        setTempSelectedLBEDate('');
+        setNewFCDate('');
+        setTempSelectedFCDate('');
     };
 
-    const handleLBEConfirm = () => {
-        if (editingProject && tempSelectedLBEDate) {
+    const handleFCConfirm = () => {
+        if (editingProject && tempSelectedFCDate) {
             const updatedProjects = projectsData.map(project => {
                 if (project.key === editingProject.key) {
                     return {
                         ...project,
-                        lbeDate: tempSelectedLBEDate,
-                        lbeVersion: (project.lbeVersion || 1) + 1
+                        fcDate: tempSelectedFCDate,
+                        fcVersion: (project.fcVersion || 1) + 1
                     };
                 }
                 return project;
             });
             setProjectsData(updatedProjects);
-            setIsLBEEditModalVisible(false);
+            setIsFCEditModalVisible(false);
             setEditingProject(null);
-            setNewLBEDate('');
-            setTempSelectedLBEDate('');
+            setNewFCDate('');
+            setTempSelectedFCDate('');
         }
     };
 
-    const handleLBEConfirmCancel = () => {
-        setIsLBEEditModalVisible(false);
+    const handleFCConfirmCancel = () => {
+        setIsFCEditModalVisible(false);
         setEditingProject(null);
-        setNewLBEDate('');
-        setTempSelectedLBEDate('');
+        setNewFCDate('');
+        setTempSelectedFCDate('');
     };
 
-    // Inline LBE editing handlers
-    const handleInlineLBEEdit = (projectKey: string) => {
+    // Inline FC editing handlers
+    const handleInlineFCEdit = (projectKey: string) => {
         setInlineEditingProject(projectKey);
     };
 
-    const handleInlineLBESave = (projectKey: string, newDate: string) => {
+    const handleInlineFCSave = (projectKey: string, newDate: string) => {
         if (newDate) {
             const updatedProjects = projectsData.map(project => {
                 if (project.key === projectKey) {
                     return {
                         ...project,
-                        lbeDate: newDate,
-                        lbeVersion: (project.lbeVersion || 1) + 1
+                        fcDate: newDate,
+                        fcVersion: (project.fcVersion || 1) + 1
                     };
                 }
                 return project;
@@ -474,7 +474,7 @@ const Installation: React.FC = () => {
         setInlineEditingProject(null);
     };
 
-    const handleInlineLBECancel = () => {
+    const handleInlineFCCancel = () => {
         setInlineEditingProject(null);
     };
     const processStatuses = [
@@ -516,7 +516,7 @@ const Installation: React.FC = () => {
             const programMatch = programFilter === 'all' || programsData.find(p => p.name === programFilter)?.projects.some(proj => proj.key === project.key);
             const searchMatch = !searchTerm || project.stationName.toLowerCase().includes(searchTerm.toLowerCase());
             const stageProcessMatch = !selectedStageProcess || true; // Simplified for now
-            
+
             // Table filters
             const projectNameMatch = !tableFilters.projectName || project.stationName === tableFilters.projectName;
             const assigneeMatch = !tableFilters.assignee || (project.assignees && project.assignees.includes(tableFilters.assignee));
@@ -534,8 +534,8 @@ const Installation: React.FC = () => {
             const priorityMatch = true;
 
             return statusMatch && stageMatch && programMatch && searchMatch && stageProcessMatch &&
-                   projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch && 
-                   stageFilterMatch && chargerTypeMatch && priorityMatch;
+                projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch &&
+                stageFilterMatch && chargerTypeMatch && priorityMatch;
         });
     }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters]);
 
@@ -769,47 +769,47 @@ const Installation: React.FC = () => {
         return result;
     };
 
-    // Main timeline LBE positions calculation (relative to actual bar)
-    const getMainTimelineLBEPositions = (project: any, barStyle: any) => {
-        // Use the actual LBE date from the project data
-        if (!project.lbeDate) return [];
+    // Main timeline FC positions calculation (relative to actual bar)
+    const getMainTimelineFCPositions = (project: any, barStyle: any) => {
+        // Use the actual FC date from the project data
+        if (!project.fcDate) return [];
 
-        const lbeDate = new Date(project.lbeDate);
+        const fcDate = new Date(project.fcDate);
         const today = new Date();
-        const lbeVersion = project.lbeVersion || 1;
+        const fcVersion = project.fcVersion || 1;
 
         const timelineStart = timelineRangeStart;
         const timelineEnd = timelineRangeEnd;
         const totalDays = Math.max(1, (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
 
-        // Check if LBE date is within the visible timeline
-        if (lbeDate < timelineStart || lbeDate > timelineEnd) return [];
+        // Check if FC date is within the visible timeline
+        if (fcDate < timelineStart || fcDate > timelineEnd) return [];
 
         // Get actual bar start position (parse percentage)
         const actualBarLeft = parseFloat(barStyle.actualLeft);
         const actualBarWidth = parseFloat(barStyle.actualWidth);
 
-        // Calculate LBE position on timeline
-        const leftDays = Math.max(0, (lbeDate.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
-        const lbeTimelinePercent = (leftDays / totalDays) * 100;
+        // Calculate FC position on timeline
+        const leftDays = Math.max(0, (fcDate.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+        const fcTimelinePercent = (leftDays / totalDays) * 100;
 
         // Calculate position relative to timeline (not constrained to actual bar)
-        const lbeAbsolutePercent = lbeTimelinePercent;
+        const fcAbsolutePercent = fcTimelinePercent;
 
-        // Determine if LBE is crossed (past) or future
-        const isCrossed = lbeDate <= today;
-        const lbeColor = isCrossed ? '#ff4d4f' : '#1890ff'; // Red for crossed, blue for future
+        // Determine if FC is crossed (past) or future
+        const isCrossed = fcDate <= today;
+        const fcColor = isCrossed ? '#ff4d4f' : '#1890ff'; // Red for crossed, blue for future
 
-        // Show LBE marker at its actual timeline position
+        // Show FC marker at its actual timeline position
         return [{
-            left: `${lbeAbsolutePercent}%`,
-            lbeNumber: lbeVersion,
-            lbeDate: lbeDate.toLocaleDateString('en-GB', {
+            left: `${fcAbsolutePercent}%`,
+            fcNumber: fcVersion,
+            fcDate: fcDate.toLocaleDateString('en-GB', {
                 day: '2-digit',
                 month: 'short',
                 year: 'numeric'
             }),
-            color: lbeColor,
+            color: fcColor,
             isCrossed: isCrossed
         }];
     };
@@ -890,11 +890,11 @@ const Installation: React.FC = () => {
     // Toggle program expansion
     const toggleProgramExpansion = useCallback((programName: string) => {
         const newSet = new Set(expandedProgramsSet);
-            if (newSet.has(programName)) {
-                newSet.delete(programName);
-            } else {
-                newSet.add(programName);
-            }
+        if (newSet.has(programName)) {
+            newSet.delete(programName);
+        } else {
+            newSet.add(programName);
+        }
         setExpandedProgramsSet(newSet);
     }, [expandedProgramsSet, setExpandedProgramsSet]);
 
@@ -933,7 +933,7 @@ const Installation: React.FC = () => {
         const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
 
         return [minDate, maxDate];
-}, [tabFilteredProjects]);
+    }, [tabFilteredProjects]);
 
     const tabTimelineRange = useMemo(() => getTabTimelineRange(), [getTabTimelineRange]);
 
@@ -948,7 +948,7 @@ const Installation: React.FC = () => {
             const date = new Date(dateString + 'T00:00:00'); // Add time to avoid timezone issues
             return !isNaN(date.getTime()) ? date : null;
         };
-        
+
         tabFilteredProjects.forEach(project => {
             if (project.plannedStart) {
                 const d = parseProjectDate(project.plannedStart);
@@ -967,7 +967,7 @@ const Installation: React.FC = () => {
                 if (d) endDates.push(d);
             }
         });
-        
+
         if (startDates.length === 0 || endDates.length === 0) {
             // If no project dates, use a reasonable default range
             const today = new Date();
@@ -976,10 +976,10 @@ const Installation: React.FC = () => {
             const defaultEnd = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
             return [defaultStart, defaultEnd];
         }
-        
+
         const minDate = new Date(Math.min(...startDates.map(d => d.getTime())));
         const maxDate = new Date(Math.max(...endDates.map(d => d.getTime())));
-        
+
         // Always include today in the timeline range for better context
         const today = new Date();
         today.setHours(0, 0, 0, 0);
@@ -1009,13 +1009,13 @@ const Installation: React.FC = () => {
         // Generate dates for the timeline using the final range that includes today
         const dates = [];
         const totalDays = Math.ceil((finalMaxDate.getTime() - finalMinDate.getTime()) / (1000 * 60 * 60 * 24));
-        
+
         for (let i = 0; i <= totalDays; i++) {
             const date = new Date(finalMinDate);
             date.setDate(finalMinDate.getDate() + i);
             dates.push(date);
         }
-        
+
         return dates;
     }, [tabFilteredProjects]);
 
@@ -1225,9 +1225,9 @@ const Installation: React.FC = () => {
 
         if (todayWeekIndex === -1) {
             // If today's week is not found in timeline, calculate position based on dates
-        const timelineStart = timelineDates[0];
-        const timelineEnd = timelineDates[timelineDates.length - 1];
-        
+            const timelineStart = timelineDates[0];
+            const timelineEnd = timelineDates[timelineDates.length - 1];
+
             if (timelineStart && timelineEnd) {
                 const normalizedStart = new Date(timelineStart);
                 normalizedStart.setHours(0, 0, 0, 0);
@@ -1324,12 +1324,12 @@ const Installation: React.FC = () => {
             // Completed projects are blue
             if (project.lifecycleStatus === 'completed') return '#1890ff';
 
-            // Check if progress extends over LBE dot
-            if (project.lbeDate) {
-                const lbeDate = new Date(project.lbeDate);
+            // Check if progress extends over FC dot
+            if (project.fcDate) {
+                const fcDate = new Date(project.fcDate);
                 const today = new Date();
-                if (today > lbeDate) {
-                    return '#ff4d4f'; // Red if progress extends over LBE dot
+                if (today > fcDate) {
+                    return '#ff4d4f'; // Red if progress extends over FC dot
                 }
             }
 
@@ -1340,36 +1340,36 @@ const Installation: React.FC = () => {
             return '#52c41a';
         };
 
-        const getLBEPositions = (project: any, actualStart: number, actualWidth: number) => {
-            // Use the actual LBE date from the project data
-            if (!project.lbeDate) return [];
+        const getFCPositions = (project: any, actualStart: number, actualWidth: number) => {
+            // Use the actual FC date from the project data
+            if (!project.fcDate) return [];
 
-            const lbeDate = new Date(project.lbeDate);
+            const fcDate = new Date(project.fcDate);
             const today = new Date();
-            const lbeVersion = project.lbeVersion || 1;
+            const fcVersion = project.fcVersion || 1;
 
-            // Check if LBE date is within the visible timeline
-            if (lbeDate < timelineRangeStart || lbeDate > timelineRangeEnd) return [];
+            // Check if FC date is within the visible timeline
+            if (fcDate < timelineRangeStart || fcDate > timelineRangeEnd) return [];
 
-            // Calculate LBE position on timeline
+            // Calculate FC position on timeline
             const total = Math.max(1, (timelineRangeEnd.getTime() - timelineRangeStart.getTime()) / 86400000);
-            const leftDays = Math.max(0, (lbeDate.getTime() - timelineRangeStart.getTime()) / 86400000);
-            const lbeTimelinePercent = (leftDays / total) * 100;
+            const leftDays = Math.max(0, (fcDate.getTime() - timelineRangeStart.getTime()) / 86400000);
+            const fcTimelinePercent = (leftDays / total) * 100;
 
-            // Determine if LBE is crossed (past) or future
-            const isCrossed = lbeDate <= today;
-            const lbeColor = isCrossed ? '#ff4d4f' : '#1890ff'; // Red for crossed, blue for future
+            // Determine if FC is crossed (past) or future
+            const isCrossed = fcDate <= today;
+            const fcColor = isCrossed ? '#ff4d4f' : '#1890ff'; // Red for crossed, blue for future
 
-            // Show LBE marker at its actual timeline position
+            // Show FC marker at its actual timeline position
             return [{
-                left: `${lbeTimelinePercent}%`,
-                lbeNumber: lbeVersion,
-                lbeDate: lbeDate.toLocaleDateString('en-GB', {
+                left: `${fcTimelinePercent}%`,
+                fcNumber: fcVersion,
+                fcDate: fcDate.toLocaleDateString('en-GB', {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric'
                 }),
-                color: lbeColor,
+                color: fcColor,
                 isCrossed: isCrossed
             }];
         };
@@ -1383,8 +1383,8 @@ const Installation: React.FC = () => {
                     {/* Timeline Panel */}
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: timelineWidthCss }}>
                         {/* Timeline Header */}
-                        <div style={{ 
-                                        display: 'flex',
+                        <div style={{
+                            display: 'flex',
                             borderBottom: '1px solid #f0f0f0',
                             backgroundColor: 'white',
                             height: '80px'
@@ -1442,18 +1442,18 @@ const Installation: React.FC = () => {
                                 </div>
                                 {/* Timeline weeks row */}
                                 <div style={{ height: '40px', display: 'flex', width: timelineWidthCss, overflow: 'hidden', ['--weekWidth' as any]: weekWidthCssVar } as React.CSSProperties}>
-                                {timelineWeeks.map((weekData, index) => (
+                                    {timelineWeeks.map((weekData, index) => (
                                         <div key={index} className={`timeline-week-header ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`} style={{
-                                        textAlign: 'center',
-                                        position: 'relative'
-                                    }}>
-                                        <div style={{ position: 'relative', zIndex: 1 }}>
+                                            textAlign: 'center',
+                                            position: 'relative'
+                                        }}>
+                                            <div style={{ position: 'relative', zIndex: 1 }}>
                                                 <Typography.Text style={{ fontSize: '10px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                                {weekData.week}
-                                            </Typography.Text>
+                                                    {weekData.week}
+                                                </Typography.Text>
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    ))}
                                 </div>
                             </div>
                         </div>
@@ -1494,37 +1494,37 @@ const Installation: React.FC = () => {
                                 </div>
                                 {/* Timeline Grid */}
                                 <div style={{ flex: 1, position: 'relative' }}>
-                                {/* Grid lines */}
-                                        <div style={{ 
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    bottom: 0,
+                                    {/* Grid lines */}
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
                                         display: 'flex',
                                         width: timelineWidthCss,
                                         ['--weekWidth' as any]: weekWidthCssVar
                                     } as React.CSSProperties}>
-                                    {timelineWeeks.map((weekData, index) => (
+                                        {timelineWeeks.map((weekData, index) => (
                                             <div key={index} className={`timeline-week-content ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`} />
-                                    ))}
-                                </div>
+                                        ))}
+                                    </div>
 
-                                {/* Project bars */}
-                                {tabFilteredProjects.map((project, index) => {
-                                    const actualBarStyle = getActualProjectBarStyle(project);
-                                    const baselineBarStyle = getBaselineProjectBarStyle(project);
-                                    
-                                    // Generate deterministic mock data based on project key
-                                    const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
-                                    const mockStart = (projectKeyHash % 20); // Start from first week (0-20% of timeline)
-                                    const baseWidth = 15 + (projectKeyHash % 25); // Base width between 15-40%
-                                    
-                                    // Make some projects have actual timeline longer than baseline (for LBE demonstration)
-                                    // Projects with even hash will have extended actual timeline
-                                    const isExtendedProject = (projectKeyHash % 2) === 0;
+                                    {/* Project bars */}
+                                    {tabFilteredProjects.map((project, index) => {
+                                        const actualBarStyle = getActualProjectBarStyle(project);
+                                        const baselineBarStyle = getBaselineProjectBarStyle(project);
+
+                                        // Generate deterministic mock data based on project key
+                                        const projectKeyHash = project.key ? project.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
+                                        const mockStart = (projectKeyHash % 20); // Start from first week (0-20% of timeline)
+                                        const baseWidth = 15 + (projectKeyHash % 25); // Base width between 15-40%
+
+                                        // Make some projects have actual timeline longer than baseline (for FC demonstration)
+                                        // Projects with even hash will have extended actual timeline
+                                        const isExtendedProject = (projectKeyHash % 2) === 0;
                                         let actualWidth = isExtendedProject ? baseWidth + 10 : baseWidth; // Extended projects are 10% wider
-                                    const baselineWidth = baseWidth;
+                                        const baselineWidth = baseWidth;
 
                                         // Constrain actual timeline to not exceed today's position
                                         const actualEnd = mockStart + actualWidth;
@@ -1536,55 +1536,55 @@ const Installation: React.FC = () => {
                                         if (mockStart > todayPosition) {
                                             actualWidth = 0; // No actual timeline to show
                                         }
-                                    
-                                    // Use mock data for consistent timeline display
-                                    const actualStart = mockStart;
-                                    const baselineStart = mockStart;
-                                    
-                                        const lbeMarkerStyle = getLBEPositions(project, actualStart, actualWidth);
-                                    
-                                    return (
-                                        <div key={project.key} style={{ 
-                                            position: 'absolute',
-                                            top: index * 32,
-                                            left: 0,
-                                            right: 0,
-                                            height: 32,
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            justifyContent: 'center',
-                                            gap: 2,
-                                            margin: 0,
-                                            padding: 0
-                                        }}>
-                                            {/* Top bar - Actual progress bar */}
+
+                                        // Use mock data for consistent timeline display
+                                        const actualStart = mockStart;
+                                        const baselineStart = mockStart;
+
+                                        const fcMarkerStyle = getFCPositions(project, actualStart, actualWidth);
+
+                                        return (
+                                            <div key={project.key} style={{
+                                                position: 'absolute',
+                                                top: index * 32,
+                                                left: 0,
+                                                right: 0,
+                                                height: 32,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                justifyContent: 'center',
+                                                gap: 2,
+                                                margin: 0,
+                                                padding: 0
+                                            }}>
+                                                {/* Top bar - Actual progress bar */}
                                                 {actualWidth > 1 && (
                                                     <Tooltip
                                                         title={getTimelineTooltipContent(project, 'actual')}
                                                         placement="top"
                                                     >
-                                            <div
-                                                style={{
-                                                    position: 'absolute',
-                                                    left: `${actualStart}%`,
-                                                    width: `${actualWidth}%`,
-                                                    height: 12,
-                                                    backgroundColor: getStatusColor(project),
-                                                    borderRadius: 3,
-                                                    cursor: 'pointer',
-                                                    top: 2
-                                                }}
-                                                onClick={() => handleProjectClick(project)}
-                                            >
+                                                        <div
+                                                            style={{
+                                                                position: 'absolute',
+                                                                left: `${actualStart}%`,
+                                                                width: `${actualWidth}%`,
+                                                                height: 12,
+                                                                backgroundColor: getStatusColor(project),
+                                                                borderRadius: 3,
+                                                                cursor: 'pointer',
+                                                                top: 2
+                                                            }}
+                                                            onClick={() => handleProjectClick(project)}
+                                                        >
                                                         </div>
                                                     </Tooltip>
                                                 )}
 
-                                                {/* LBE Markers - Diamond symbols inline with actual timeline bar */}
-                                                {lbeMarkerStyle.map((pos, idx) => (
-                                                    <Tooltip 
+                                                {/* FC Markers - Diamond symbols inline with actual timeline bar */}
+                                                {fcMarkerStyle.map((pos, idx) => (
+                                                    <Tooltip
                                                         key={idx}
-                                                        title={`LBE ${pos.lbeNumber} - ${pos.lbeDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
+                                                        title={`FC ${pos.fcNumber} - ${pos.fcDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
                                                         placement="top"
                                                     >
                                                         <div
@@ -1603,145 +1603,145 @@ const Installation: React.FC = () => {
                                                         />
                                                     </Tooltip>
                                                 ))}
-                                            
-                                            {/* Bottom bar - Baseline/planned bar */}
+
+                                                {/* Bottom bar - Baseline/planned bar */}
                                                 <Tooltip
                                                     title={getTimelineTooltipContent(project, 'baseline')}
                                                     placement="bottom"
                                                 >
-                                            <div
-                                                style={{
-                                                    position: 'absolute',
-                                                    left: `${baselineStart}%`,
-                                                    width: `${baselineWidth}%`,
-                                                    height: 12,
-                                                    backgroundColor: '#d0d0d0',
-                                                    borderRadius: 3,
-                                                    cursor: 'pointer',
-                                                    bottom: 2,
-                                                    opacity: 0.9
-                                                }}
-                                                onClick={() => handleProjectClick(project)}
-                                            />
+                                                    <div
+                                                        style={{
+                                                            position: 'absolute',
+                                                            left: `${baselineStart}%`,
+                                                            width: `${baselineWidth}%`,
+                                                            height: 12,
+                                                            backgroundColor: '#d0d0d0',
+                                                            borderRadius: 3,
+                                                            cursor: 'pointer',
+                                                            bottom: 2,
+                                                            opacity: 0.9
+                                                        }}
+                                                        onClick={() => handleProjectClick(project)}
+                                                    />
                                                 </Tooltip>
-                                    </div>
-                                );
-                            })}
+                                            </div>
+                                        );
+                                    })}
 
-                                                                {/* Today indicator line */}
-                                <div style={{
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: `${todayPosition}%`,
-                                    width: '1px',
-                                    height: '100%',
+                                    {/* Today indicator line */}
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: `${todayPosition}%`,
+                                        width: '1px',
+                                        height: '100%',
                                         zIndex: 5, // keep below sticky left projects column (zIndex: 10)
                                         pointerEvents: 'none',
-                                    backgroundColor: '#666666',
-                                    opacity: 0.6,
-                                    borderLeft: '1px dotted #666666'
-                                }}>
-                                    {/* Today label */}
-                                    <div style={{ 
-                                        position: 'absolute',
-                                        top: '-20px',
-                                        left: '50%',
-                                        transform: 'translateX(-50%)',
-                                        color: '#000000',
-                                        fontSize: '10px',
-                                        fontWeight: 'bold',
-                                        whiteSpace: 'nowrap',
-                                        zIndex: 101,
-                                        backgroundColor: 'white',
-                                        padding: '2px 4px',
-                                        borderRadius: '2px',
-                                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                                        backgroundColor: '#666666',
+                                        opacity: 0.6,
+                                        borderLeft: '1px dotted #666666'
                                     }}>
-                                        Today
+                                        {/* Today label */}
+                                        <div style={{
+                                            position: 'absolute',
+                                            top: '-20px',
+                                            left: '50%',
+                                            transform: 'translateX(-50%)',
+                                            color: '#000000',
+                                            fontSize: '10px',
+                                            fontWeight: 'bold',
+                                            whiteSpace: 'nowrap',
+                                            zIndex: 101,
+                                            backgroundColor: 'white',
+                                            padding: '2px 4px',
+                                            borderRadius: '2px',
+                                            boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                                        }}>
+                                            Today
+                                        </div>
                                     </div>
+
+                                    {/* Horizontal grid lines */}
+                                    {tabFilteredProjects.map((_, index) => (
+                                        <div key={index} style={{
+                                            position: 'absolute',
+                                            top: (index + 1) * 32,
+                                            left: 0,
+                                            right: 0,
+                                            height: 1,
+                                            backgroundColor: '#f0f0f0'
+                                        }} />
+                                    ))}
                                 </div>
+                            </div>
+                        </div>
+                    </div>
 
-                                {/* Horizontal grid lines */}
-                                {tabFilteredProjects.map((_, index) => (
-                                    <div key={index} style={{ 
-                                        position: 'absolute',
-                                        top: (index + 1) * 32,
-                                        left: 0,
-                                        right: 0,
-                                        height: 1,
-                                        backgroundColor: '#f0f0f0'
-                                    }} />
-                        ))}
-                    </div>
-                </div>
-                    </div>
-                </div>
-
-                {/* Legend */}
-                <div style={{ 
-                    display: 'flex', 
-                    justifyContent: 'center', 
-                    alignItems: 'center', 
-                    gap: '24px', 
-                    padding: '12px 16px',
-                    borderTop: '1px solid #f0f0f0',
-                    backgroundColor: '#fafafa'
-                }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '16px', 
-                            height: '12px', 
-                            backgroundColor: '#52c41a', 
-                            borderRadius: '3px' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Actual</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '16px', 
-                            height: '12px', 
-                            backgroundColor: '#d0d0d0', 
-                            borderRadius: '3px' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Baseline</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '16px', 
-                            height: '12px', 
-                            backgroundColor: '#1890ff', 
-                            borderRadius: '3px' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Completed</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '16px', 
-                            height: '12px', 
-                            backgroundColor: '#ff4d4f', 
-                            borderRadius: '3px' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Delayed</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
+                    {/* Legend */}
+                    <div style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        gap: '24px',
+                        padding: '12px 16px',
+                        borderTop: '1px solid #f0f0f0',
+                        backgroundColor: '#fafafa'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '16px',
+                                height: '12px',
+                                backgroundColor: '#52c41a',
+                                borderRadius: '3px'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Actual</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '16px',
+                                height: '12px',
+                                backgroundColor: '#d0d0d0',
+                                borderRadius: '3px'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Baseline</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '16px',
+                                height: '12px',
+                                backgroundColor: '#1890ff',
+                                borderRadius: '3px'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Completed</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '16px',
+                                height: '12px',
+                                backgroundColor: '#ff4d4f',
+                                borderRadius: '3px'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Delayed</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
                                 width: '1px',
-                            height: '12px', 
+                                height: '12px',
                                 backgroundColor: '#000000'
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>LBE Marker</span>
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>FC Marker</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{
+                                width: '1px',
+                                height: '12px',
+                                backgroundColor: '#000000'
+                            }} />
+                            <span style={{ fontSize: '12px', color: '#666' }}>Today</span>
+                        </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ 
-                            width: '1px', 
-                            height: '12px', 
-                            backgroundColor: '#000000' 
-                        }} />
-                        <span style={{ fontSize: '12px', color: '#666' }}>Today</span>
-                    </div>
-                </div>
 
-            </div>
+                </div>
 
             </div >
         );
@@ -1759,51 +1759,51 @@ const Installation: React.FC = () => {
 
     return (
         <React.Fragment>
-            <ApprovalModal 
+            <ApprovalModal
                 visible={approvalModalVisible}
                 onClose={() => setApprovalModalVisible(false)}
             />
             <div className="installation-page">
-            <div className="page-header">
-                <Breadcrumb style={{ color: '#666666' }}>
-                    <Breadcrumb.Item>
-                        <Button 
-                            type="text" 
-                            icon={<HomeOutlined style={{ color: '#666666' }} />} 
-                            onClick={() => navigate('/')}
-                            style={{ padding: 0, height: 'auto', color: '#666666' }}
-                        />
-                    </Breadcrumb.Item>
-                    <Breadcrumb.Item>Projects</Breadcrumb.Item>
-                </Breadcrumb>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <h1>Projects</h1>
-                    </div>
-                    
-                    {/* Search Bar - Center aligned */}
-                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
-                        <Input
-                            placeholder="Search for projects, chargers, assignees etc."
-                            value={searchValue}
-                            onChange={(e) => handleSearch(e.target.value)}
-                                style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
-                            size="middle"
-                            allowClear
-                        />
-                    </div>
-                    
-                        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
-                        <Space size="small">
-                            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-                                Group by program
-                            </Typography.Text>
-                            <Switch 
-                                checked={groupByProgram} 
-                                onChange={setGroupByProgram}
-                                size="small"
+                <div className="page-header">
+                    <Breadcrumb style={{ color: '#666666' }}>
+                        <Breadcrumb.Item>
+                            <Button
+                                type="text"
+                                icon={<HomeOutlined style={{ color: '#666666' }} />}
+                                onClick={() => navigate('/')}
+                                style={{ padding: 0, height: 'auto', color: '#666666' }}
                             />
-                        </Space>
+                        </Breadcrumb.Item>
+                        <Breadcrumb.Item>Projects</Breadcrumb.Item>
+                    </Breadcrumb>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <h1>Projects</h1>
+                        </div>
+
+                        {/* Search Bar - Center aligned */}
+                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
+                            <Input
+                                placeholder="Search for projects, chargers, assignees etc."
+                                value={searchValue}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
+                                size="middle"
+                                allowClear
+                            />
+                        </div>
+
+                        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
+                            <Space size="small">
+                                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                                    Group by program
+                                </Typography.Text>
+                                <Switch
+                                    checked={groupByProgram}
+                                    onChange={setGroupByProgram}
+                                    size="small"
+                                />
+                            </Space>
                             <Space size="small">
                                 <Typography.Text type="secondary" style={{ fontSize: 13 }}>
                                     Timeline
@@ -1815,68 +1815,67 @@ const Installation: React.FC = () => {
                                 />
                             </Space>
 
-                        <Badge count={checkCount} size="small" offset={[-4, 4]}>
-                            <Button
-                                size="large"
+                            <Badge count={checkCount} size="small" offset={[-4, 4]}>
+                                <Button
+                                    size="large"
                                     icon={<CheckOutlined style={{ color: '#E23151' }} />}
-                                style={{
+                                    style={{
                                         background: 'transparent',
                                         border: '1.5px solid #E23151',
                                         color: '#E23151',
-                                    height: 40,
-                                    borderRadius: 6,
-                                    fontWeight: 600,
-                                    fontSize: 14,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
+                                        height: 40,
+                                        borderRadius: 6,
+                                        fontWeight: 600,
+                                        fontSize: 14,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
                                         padding: '0 12px'
+                                    }}
+                                    onClick={() => {
+                                        setApprovalModalVisible(true);
+                                    }}
+                                />
+                            </Badge>
+                            <Button
+                                size="large"
+                                icon={<FolderAddOutlined />}
+                                style={{
+                                    borderColor: '#E23151',
+                                    color: '#E23151',
+                                    height: 40,
+                                    borderRadius: 4,
+                                    fontWeight: 600,
+                                    borderWidth: '1.5px',
+                                    fontSize: 14
                                 }}
                                 onClick={() => {
-                                    setApprovalModalVisible(true);
+                                    setIsCreateProgramModalVisible(true);
                                 }}
                             />
-                        </Badge>
-                        <Button
-                            size="large"
-                                icon={<FolderAddOutlined />}
-                            style={{
-                                borderColor: '#E23151',
-                                color: '#E23151',
-                                height: 40,
-                                borderRadius: 4,
-                                fontWeight: 600,
-                                borderWidth: '1.5px',
-                                fontSize: 14
-                            }}
-                            onClick={() => {
-                                    setIsCreateProgramModalVisible(true);
-                            }}
-                        />
-                        <Button 
-                            type="primary" 
-                            size="large" 
-                            icon={<PlusOutlined />}
-                            style={{
-                                borderRadius: 4,
-                                fontSize: 14,
-                                color: '#fff',
-                                fontWeight: 500,
-                                height: 40
-                            }}
-                            onClick={() => {
-                                setCreateProjectModalVisible(true);
-                            }}
-                        >
-                            Create Project
-                        </Button>
+                            <Button
+                                type="primary"
+                                size="large"
+                                icon={<PlusOutlined />}
+                                style={{
+                                    borderRadius: 4,
+                                    fontSize: 14,
+                                    color: '#fff',
+                                    fontWeight: 500,
+                                    height: 40
+                                }}
+                                onClick={() => {
+                                    setCreateProjectModalVisible(true);
+                                }}
+                            >
+                                Create Project
+                            </Button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-
-            <div className="page-content">
-                {/* Commented out metric cards
+                <div className="page-content">
+                    {/* Commented out metric cards
                 <Row gutter={[12, 12]}>
                     <Col xs={24} md={24} lg={10}>
                         <Card size="small" className="stats-card">
@@ -1959,24 +1958,24 @@ const Installation: React.FC = () => {
                 </Row>
                 */}
 
-                <Row style={{ marginTop: 16 }}>
-                    <Col span={24}>
-                        <div style={{ width: '100%' }}>
+                    <Row style={{ marginTop: 16 }}>
+                        <Col span={24}>
+                            <div style={{ width: '100%' }}>
 
-                            <Tabs
-                                activeKey={selectedTab}
-                                onChange={setSelectedTab}
-                                size="small"
-                                items={[
-                                    { key: 'draft', label: 'Draft' },
-                                    { key: 'in-progress', label: 'In Progress' },
-                                    { key: 'completed', label: 'Completed' },
-                                    { key: 'archived', label: 'Archived' },
-                                ]}
-                            />
-                        </div>
+                                <Tabs
+                                    activeKey={selectedTab}
+                                    onChange={setSelectedTab}
+                                    size="small"
+                                    items={[
+                                        { key: 'draft', label: 'Draft' },
+                                        { key: 'in-progress', label: 'In Progress' },
+                                        { key: 'completed', label: 'Completed' },
+                                        { key: 'archived', label: 'Archived' },
+                                    ]}
+                                />
+                            </div>
 
-                        {/* Commented out original table
+                            {/* Commented out original table
                         {tabFilteredProjects.length === 0 ? (
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 0', background: 'white', borderRadius: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: 24 }}>
                                 {lottieData && (
@@ -2017,8 +2016,8 @@ const Installation: React.FC = () => {
                         }
                         */}
 
-                        {/* Commented out current table implementation */}
-                        {/*
+                            {/* Commented out current table implementation */}
+                            {/*
                         {tabFilteredProjects.length === 0 ? (
                             <Card size="small">
                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px 0' }}>
@@ -2150,84 +2149,84 @@ const Installation: React.FC = () => {
                         )}
                         */}
 
-                        {/* Projects Table and Timeline Layout */}
-                        <div style={{ position: 'relative' }}>
-                            {/* Table Header with Toggle Button */}
-                            <div style={{ 
-                                display: 'flex', 
-                                justifyContent: 'space-between', 
-                                alignItems: 'center',
-                                marginBottom: '8px',
-                                marginTop: '-16px',
-                                padding: '0px'
-                            }}>
-                                {/* Left side - Date Filter Dropdown (only for completed tab) or empty space */}
-                                <div style={{ flex: 1 }}>
-                                    {selectedTab === 'completed' && (
-                                        <div style={{ position: 'relative' }}>
-                                            <Select
-                                                placeholder="Select date range"
-                                                size="small"
-                                                style={{
-                                                    height: 28,
-                                                    borderRadius: 4,
-                                                    borderColor: '#d9d9d9',
-                                                    fontWeight: 500,
-                                                    width: 120,
-                                                    fontSize: '12px'
-                                                }}
-                                                value={headerDateFilter}
-                                                onChange={(value) => {
-                                                    if (value === 'custom') {
-                                                        setShowCustomDatePicker(true)
-                                                    } else {
-                                                        setHeaderDateFilter(value)
-                                                        setShowCustomDatePicker(false)
-                                                    }
-                                                    console.log('Selected date range:', value)
-                                                }}
-                                                options={[
-                                                    { value: 'today', label: 'Today' },
-                                                    { value: 'last7days', label: 'Last 7 days' },
-                                                    { value: 'last15days', label: 'Last 15 days' },
-                                                    { value: 'last30days', label: 'Last 30 Days' },
-                                                    { value: 'custom', label: 'Custom' }
-                                                ]}
-                                            />
-                                            {showCustomDatePicker && (
-                                                <div style={{
-                                                    position: 'absolute',
-                                                    top: '100%',
-                                                    left: 0,
-                                                    zIndex: 1000,
-                                                    background: '#fff',
-                                                    border: '1px solid #d9d9d9',
-                                                    borderRadius: 4,
-                                                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                                                    padding: 8,
-                                                    marginTop: 4
-                                                }}>
-                                                    <DatePicker
-                                                        placeholder="Select custom date"
-                                                        format="YYYY-MM-DD"
-                                                        open={true}
-                                                        onChange={(date, dateString) => {
-                                                            setHeaderDateFilter(`custom:${dateString}`)
+                            {/* Projects Table and Timeline Layout */}
+                            <div style={{ position: 'relative' }}>
+                                {/* Table Header with Toggle Button */}
+                                <div style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    marginBottom: '8px',
+                                    marginTop: '-16px',
+                                    padding: '0px'
+                                }}>
+                                    {/* Left side - Date Filter Dropdown (only for completed tab) or empty space */}
+                                    <div style={{ flex: 1 }}>
+                                        {selectedTab === 'completed' && (
+                                            <div style={{ position: 'relative' }}>
+                                                <Select
+                                                    placeholder="Select date range"
+                                                    size="small"
+                                                    style={{
+                                                        height: 28,
+                                                        borderRadius: 4,
+                                                        borderColor: '#d9d9d9',
+                                                        fontWeight: 500,
+                                                        width: 120,
+                                                        fontSize: '12px'
+                                                    }}
+                                                    value={headerDateFilter}
+                                                    onChange={(value) => {
+                                                        if (value === 'custom') {
+                                                            setShowCustomDatePicker(true)
+                                                        } else {
+                                                            setHeaderDateFilter(value)
                                                             setShowCustomDatePicker(false)
-                                                        }}
-                                                        onOpenChange={(open) => {
-                                                            if (!open) {
+                                                        }
+                                                        console.log('Selected date range:', value)
+                                                    }}
+                                                    options={[
+                                                        { value: 'today', label: 'Today' },
+                                                        { value: 'last7days', label: 'Last 7 days' },
+                                                        { value: 'last15days', label: 'Last 15 days' },
+                                                        { value: 'last30days', label: 'Last 30 Days' },
+                                                        { value: 'custom', label: 'Custom' }
+                                                    ]}
+                                                />
+                                                {showCustomDatePicker && (
+                                                    <div style={{
+                                                        position: 'absolute',
+                                                        top: '100%',
+                                                        left: 0,
+                                                        zIndex: 1000,
+                                                        background: '#fff',
+                                                        border: '1px solid #d9d9d9',
+                                                        borderRadius: 4,
+                                                        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                                                        padding: 8,
+                                                        marginTop: 4
+                                                    }}>
+                                                        <DatePicker
+                                                            placeholder="Select custom date"
+                                                            format="YYYY-MM-DD"
+                                                            open={true}
+                                                            onChange={(date, dateString) => {
+                                                                setHeaderDateFilter(`custom:${dateString}`)
                                                                 setShowCustomDatePicker(false)
-                                                            }
-                                                        }}
-                                                    />
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
+                                                            }}
+                                                            onOpenChange={(open) => {
+                                                                if (!open) {
+                                                                    setShowCustomDatePicker(false)
+                                                                }
+                                                            }}
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            
+
                                 {/* Split Layout: Table and Gantt Chart */}
                                 {!showTimeline ? (
                                     <div className="table-panel">
@@ -2350,8 +2349,8 @@ const Installation: React.FC = () => {
                                                         // Create detailed tooltip content
                                                         const tooltipContent = (
                                                             <div style={{ maxWidth: '320px' }}>
-                                                                <div style={{ 
-                                                                    color: '#666', 
+                                                                <div style={{
+                                                                    color: '#666',
                                                                     fontSize: '13px',
                                                                     padding: '8px',
                                                                     backgroundColor: '#f8f9fa',
@@ -2390,7 +2389,7 @@ const Installation: React.FC = () => {
                                                                 </div>
                                                             </div>
                                                         );
-                                                        
+
                                                         return (
                                                             <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
                                                                 <span style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
@@ -2413,17 +2412,17 @@ const Installation: React.FC = () => {
                                                                         </Tag>
                                                                     ))}
                                                                 </span>
-                                                                <Tooltip 
+                                                                <Tooltip
                                                                     title={tooltipContent}
                                                                     placement="right"
                                                                     overlayStyle={{ maxWidth: '320px' }}
                                                                 >
-                                                                    <span 
-                                                                        style={{ 
+                                                                    <span
+                                                                        style={{
                                                                             display: 'inline-block',
                                                                             width: '14px',
                                                                             height: '14px',
-                                                                            borderRadius: '50%', 
+                                                                            borderRadius: '50%',
                                                                             border: '1px solid #d9d9d9',
                                                                             backgroundColor: '#f5f5f5',
                                                                             fontSize: '9px',
@@ -2514,18 +2513,18 @@ const Installation: React.FC = () => {
                                                                     </Tag>
                                                                 ))}
                                                                 {remainingCount > 0 && (
-                                                                <Tooltip 
-                                                                    title={
-                                                                        <div>
+                                                                    <Tooltip
+                                                                        title={
+                                                                            <div>
                                                                                 {assignees.slice(3).map((assignee, index) => (
-                                                                                <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
-                                                                                    {assignee}
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
-                                                                    }
-                                                                    placement="top"
-                                                                >
+                                                                                    <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                                                                                        {assignee}
+                                                                                    </div>
+                                                                                ))}
+                                                                            </div>
+                                                                        }
+                                                                        placement="top"
+                                                                    >
                                                                         <Tag
                                                                             style={{
                                                                                 margin: 0,
@@ -2542,10 +2541,10 @@ const Installation: React.FC = () => {
                                                                             }}
                                                                         >
                                                                             +{remainingCount}
-                                                                    </Tag>
-                                                                </Tooltip>
-                                                            )}
-                                                        </span>
+                                                                        </Tag>
+                                                                    </Tooltip>
+                                                                )}
+                                                            </span>
                                                         );
                                                     }
                                                 },
@@ -2561,7 +2560,7 @@ const Installation: React.FC = () => {
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (archivedType: string) => {
                                                         if (!archivedType) return <span style={{ textAlign: 'left', display: 'block' }}>-</span>;
-                                                        
+
                                                         const isOnHold = archivedType === 'on-hold';
                                                         return (
                                                             <Tag
@@ -2597,17 +2596,17 @@ const Installation: React.FC = () => {
                                                         if (!archiveReason) {
                                                             // Generate default reasons based on archivedType
                                                             const isOnHold = record.archivedType === 'on-hold';
-                                                            const defaultReasons = isOnHold 
+                                                            const defaultReasons = isOnHold
                                                                 ? ['Pending approval', 'Budget review', 'Technical issues', 'Resource constraints']
                                                                 : ['Project completed', 'Scope change', 'Budget cuts', 'Strategic realignment'];
-                                                            
+
                                                             // Use project key to generate consistent mock reason
                                                             const projectKeyHash = record.key ? record.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : 0;
                                                             const mockReason = defaultReasons[projectKeyHash % defaultReasons.length];
-                                                            
+
                                                             return (
-                                                                <span style={{ 
-                                                                    fontSize: '12px', 
+                                                                <span style={{
+                                                                    fontSize: '12px',
                                                                     color: '#666666',
                                                                     fontStyle: 'italic',
                                                                     textAlign: 'left',
@@ -2617,10 +2616,10 @@ const Installation: React.FC = () => {
                                                                 </span>
                                                             );
                                                         }
-                                                        
+
                                                         return (
-                                                            <span style={{ 
-                                                                fontSize: '12px', 
+                                                            <span style={{
+                                                                fontSize: '12px',
                                                                 color: '#262626',
                                                                 textAlign: 'left',
                                                                 display: 'block'
@@ -2753,7 +2752,7 @@ const Installation: React.FC = () => {
                                                             placement="bottomRight"
                                                             overlayStyle={{ zIndex: 1000 }}
                                                         >
-                                                            <div 
+                                                            <div
                                                                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', width: '100%' }}
                                                                 onClick={(e) => e.stopPropagation()}
                                                             >
@@ -2769,7 +2768,7 @@ const Installation: React.FC = () => {
                                                     key: 'liveCharger',
                                                     width: 120,
                                                     align: 'center' as const,
-                                                                                                        ellipsis: { showTitle: false },
+                                                    ellipsis: { showTitle: false },
 
                                                     render: (chargers: any[], record: any) => {
                                                         if (!chargers || chargers.length === 0) {
@@ -2793,7 +2792,7 @@ const Installation: React.FC = () => {
                                                         // Mock live chargers data (100% for completed tab, 70% for others)
                                                         const liveChargers = selectedTab === 'completed' ? totalChargers : Math.floor(totalChargers * 0.7);
                                                         const percentage = Math.round((liveChargers / totalChargers) * 100);
-                                                        
+
                                                         // Generate mock live charger details
                                                         const liveChargerDetails = chargers.slice(0, liveChargers).map((charger, index) => ({
                                                             cpid: `CPID${String(record.key || index).padStart(3, '0')}`,
@@ -2805,7 +2804,7 @@ const Installation: React.FC = () => {
                                                                 year: 'numeric'
                                                             })
                                                         }));
-                                                        
+
                                                         return (
                                                             <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
                                                                 <span style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
@@ -2825,11 +2824,11 @@ const Installation: React.FC = () => {
                                                                         {liveChargers}/{totalChargers}
                                                                     </Tag>
                                                                 </span>
-                                                                <Tooltip 
+                                                                <Tooltip
                                                                     title={
                                                                         <div style={{ maxWidth: '320px' }}>
-                                                                            <div style={{ 
-                                                                                color: '#666', 
+                                                                            <div style={{
+                                                                                color: '#666',
                                                                                 fontSize: '13px',
                                                                                 padding: '8px',
                                                                                 backgroundColor: '#f8f9fa',
@@ -2871,12 +2870,12 @@ const Installation: React.FC = () => {
                                                                     placement="right"
                                                                     overlayStyle={{ maxWidth: '320px' }}
                                                                 >
-                                                                    <span 
-                                                                        style={{ 
+                                                                    <span
+                                                                        style={{
                                                                             display: 'inline-block',
                                                                             width: '14px',
                                                                             height: '14px',
-                                                                            borderRadius: '50%', 
+                                                                            borderRadius: '50%',
                                                                             border: '1px solid #d9d9d9',
                                                                             backgroundColor: '#f5f5f5',
                                                                             fontSize: '9px',
@@ -2923,40 +2922,40 @@ const Installation: React.FC = () => {
                                                 {
                                                     title: (
                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                                            <span>LBE</span>
+                                                            <span>FC</span>
                                                             <Tooltip
-                                                                title="Last Best Estimate - The most recent estimated completion date for this project"
+                                                                title="Forecast - The most recent estimated completion date for this project"
                                                                 placement="top"
                                                             >
-                                                                <InfoCircleOutlined 
-                                                                    style={{ 
-                                                                        fontSize: '12px', 
+                                                                <InfoCircleOutlined
+                                                                    style={{
+                                                                        fontSize: '12px',
                                                                         color: '#8c8c8c',
                                                                         cursor: 'pointer'
-                                                                    }} 
+                                                                    }}
                                                                 />
                                                             </Tooltip>
                                                         </div>
                                                     ),
-                                                    dataIndex: 'lbe',
-                                                    key: 'lbe',
+                                                    dataIndex: 'fc',
+                                                    key: 'fc',
                                                     width: 180,
                                                     ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => new Date(a.lbeDate || 0).getTime() - new Date(b.lbeDate || 0).getTime(),
+                                                    sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (_: any, record: any) => {
-                                                        const lbeDate = record.lbeDate || '2020-11-08';
-                                                        const lbeVersion = record.lbeVersion || 1;
-                                                        
-                                                        const date = new Date(lbeDate);
+                                                        const fcDate = record.fcDate || '2020-11-08';
+                                                        const fcVersion = record.fcVersion || 1;
+
+                                                        const date = new Date(fcDate);
                                                         const formattedDate = date.toLocaleDateString('en-GB', {
                                                             day: '2-digit',
                                                             month: 'short',
                                                             year: 'numeric'
                                                         });
-                                                        
+
                                                         return (
-                                                            <span className="lbe-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                            <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
                                                                 <div
                                                                     onClick={(e) => e.stopPropagation()}
                                                                     onMouseDown={(e) => e.stopPropagation()}
@@ -2964,7 +2963,7 @@ const Installation: React.FC = () => {
                                                                     style={{ display: 'inline-block' }}
                                                                 >
                                                                     <DatePicker
-                                                                        value={dayjs(lbeDate)}
+                                                                        value={dayjs(fcDate)}
                                                                         format="DD MMM YYYY"
                                                                         size="small"
                                                                         suffixIcon={null}
@@ -2996,31 +2995,31 @@ const Installation: React.FC = () => {
                                                                         onChange={(date) => {
                                                                             if (date) {
                                                                                 const newDate = date.format('YYYY-MM-DD');
-                                                                                // Update the project's LBE date
+                                                                                // Update the project's FC date
                                                                                 const updatedProjects = projectsData.map(p =>
                                                                                     p.key === record.key
-                                                                                        ? { ...p, lbeDate: newDate }
+                                                                                        ? { ...p, fcDate: newDate }
                                                                                         : p
                                                                                 );
                                                                                 // Here you would typically save to backend
-                                                                                console.log(`Updated LBE date for ${record.stationName} to ${newDate}`);
+                                                                                console.log(`Updated FC date for ${record.stationName} to ${newDate}`);
                                                                             }
                                                                         }}
                                                                     />
                                                                 </div>
-                                                                <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>LBE {lbeVersion}</Tag>
+                                                                <Tag color="blue" style={{ fontSize: '13px', margin: 0, flexShrink: 0, whiteSpace: 'nowrap' }}>FC {fcVersion}</Tag>
                                                             </span>
                                                         );
                                                     }
                                                 }
                                             ];
 
-                                            // Filter columns based on selected tab - hide Stage, Progress, and LBE columns for draft tab
+                                            // Filter columns based on selected tab - hide Stage, Progress, and FC columns for draft tab
                                             const visibleColumns = selectedTab === 'draft'
                                                 ? allColumns.filter(column =>
                                                     column.title !== 'Stage' &&
                                                     column.title !== 'Progress' &&
-                                                    column.title !== 'LBE'
+                                                    column.title !== 'FC'
                                                 )
                                                 : allColumns;
 
@@ -3053,13 +3052,13 @@ const Installation: React.FC = () => {
                                                                                 />
                                                                             </div>
                                                                             <div>
-                                                                            <Button
+                                                                                <Button
                                                                                     type="link"
-                                                                                size="small"
+                                                                                    size="small"
                                                                                     icon={<PlusOutlined />}
                                                                                     style={{ color: colors.primary.main }}
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation();
+                                                                                    onClick={(e) => {
+                                                                                        e.stopPropagation();
                                                                                         setCreateProjectModalVisible(true);
                                                                                         // Prefill program in modal via defaultProgram prop
                                                                                         setPrefillProgram(program.name);
@@ -3115,38 +3114,38 @@ const Installation: React.FC = () => {
                                                     <Table
                                                         className="projects-table"
                                                         columns={visibleColumns}
-                            dataSource={tabFilteredProjects}
-                            rowKey="key"
-                            pagination={{
-                                pageSize: 20,
-                                showSizeChanger: true,
-                                showQuickJumper: true,
-                                style: { 
-                                    padding: '16px 16px 16px 16px',
-                                    borderTop: '1px solid #f0f0f0',
-                                    backgroundColor: '#fafafa',
-                                    margin: 0
-                                },
-                                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                            }}
-                            scroll={{ x: 'max-content' }}
+                                                        dataSource={tabFilteredProjects}
+                                                        rowKey="key"
+                                                        pagination={{
+                                                            pageSize: 20,
+                                                            showSizeChanger: true,
+                                                            showQuickJumper: true,
+                                                            style: {
+                                                                padding: '16px 16px 16px 16px',
+                                                                borderTop: '1px solid #f0f0f0',
+                                                                backgroundColor: '#fafafa',
+                                                                margin: 0
+                                                            },
+                                                            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                                                        }}
+                                                        scroll={{ x: 'max-content' }}
                                                         style={{ borderRadius: 4 }}
-                            size="small"
-                            sortDirections={['ascend', 'descend']}
-                            components={{
-                                body: {
-                                    row: (props: any) => (
-                                        <tr {...props} style={{ height: '32px' }} />
-                                    )
-                                }
-                            }}
-                            locale={{
-                                emptyText: (
-                                    <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                                        No projects found
-                                    </div>
-                                )
-                            }}
+                                                        size="small"
+                                                        sortDirections={['ascend', 'descend']}
+                                                        components={{
+                                                            body: {
+                                                                row: (props: any) => (
+                                                                    <tr {...props} style={{ height: '32px' }} />
+                                                                )
+                                                            }
+                                                        }}
+                                                        locale={{
+                                                            emptyText: (
+                                                                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                                                                    No projects found
+                                                                </div>
+                                                            )
+                                                        }}
                                                         onRow={(record) => ({
                                                             onClick: () => handleProjectClick(record),
                                                             style: { cursor: 'pointer' },
@@ -3183,8 +3182,8 @@ const Installation: React.FC = () => {
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                     <div style={{ width: 16, height: 8, backgroundColor: '#ff4d4f', borderRadius: 2 }} />
                                                     <Text style={{ fontSize: '12px' }}>Delayed</Text>
-                                    </div>
-                                
+                                                </div>
+
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                     <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
                                                     <Text style={{ fontSize: '12px' }}>Completed</Text>
@@ -3197,7 +3196,7 @@ const Installation: React.FC = () => {
                                         </div>
 
                                         {/* Gantt Chart Container */}
-                                <div style={{ 
+                                        <div style={{
                                             flex: 1,
                                             display: 'flex',
                                             overflowX: 'auto',
@@ -3207,7 +3206,7 @@ const Installation: React.FC = () => {
                                             <div style={{
                                                 width: 300,
                                                 borderRight: '1px solid #f0f0f0',
-                                    backgroundColor: 'white', 
+                                                backgroundColor: 'white',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 position: 'sticky',
@@ -3226,8 +3225,8 @@ const Installation: React.FC = () => {
                                                     <div style={{ flex: 1, textAlign: 'left', paddingLeft: '16px' }}>
                                                         <Text strong style={{ fontSize: '14px' }}>Station Name</Text>
                                                     </div>
-                                </div>
-                                
+                                                </div>
+
                                                 {/* Projects List */}
                                                 <div style={{ flex: 1, overflow: 'hidden' }}>
                                                     {tabFilteredProjects.map((project, index) => (
@@ -3242,7 +3241,7 @@ const Installation: React.FC = () => {
                                                             <div style={{ width: 60, textAlign: 'center', fontSize: '12px', color: '#666' }}>{project.key}</div>
                                                             {/* Project name and status */}
                                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, padding: '0 16px' }}>
-                                    <div style={{ 
+                                                                <div style={{
                                                                     width: 8,
                                                                     height: 8,
                                                                     borderRadius: '50%',
@@ -3309,11 +3308,11 @@ const Installation: React.FC = () => {
                                                     style={{
                                                         display: 'flex',
                                                         borderBottom: '1px solid #f0f0f0',
-                                        backgroundColor: 'white', 
+                                                        backgroundColor: 'white',
                                                         height: '40px',
                                                         boxSizing: 'border-box',
                                                         width: `calc(${timelineWidthCss} + 60px)`,
-                                        overflow: 'hidden',
+                                                        overflow: 'hidden',
                                                         ['--weekWidth' as any]: weekWidthCssVar
                                                     } as React.CSSProperties}
                                                 >
@@ -3377,7 +3376,7 @@ const Installation: React.FC = () => {
                                                         {/* Project bars */}
                                                         {paginatedTimelineProjects.map((project, index) => {
                                                             const barStyle = getProjectBarStyle(project);
-                                                            const mainLBEPositions = getMainTimelineLBEPositions(project, barStyle);
+                                                            const mainFCPositions = getMainTimelineFCPositions(project, barStyle);
 
                                                             return (
                                                                 <div key={project.key} style={{
@@ -3407,15 +3406,15 @@ const Installation: React.FC = () => {
                                                                                 cursor: 'pointer',
                                                                                 top: 6
                                                                             }}>
-                                    </div>
+                                                                            </div>
                                                                         </Tooltip>
                                                                     )}
 
-                                                                    {/* LBE Markers - Diamond symbols inline with actual timeline bar */}
-                                                                    {mainLBEPositions.map((pos, idx) => (
+                                                                    {/* FC Markers - Diamond symbols inline with actual timeline bar */}
+                                                                    {mainFCPositions.map((pos, idx) => (
                                                                         <Tooltip
                                                                             key={idx}
-                                                                            title={`LBE ${pos.lbeNumber} - ${pos.lbeDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
+                                                                            title={`FC ${pos.fcNumber} - ${pos.fcDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
                                                                             placement="top"
                                                                         >
                                                                             <div
@@ -3451,7 +3450,7 @@ const Installation: React.FC = () => {
                                                                             bottom: 6
                                                                         }} />
                                                                     </Tooltip>
-                            </div>
+                                                                </div>
                                                             );
                                                         })}
 
@@ -3536,22 +3535,22 @@ const Installation: React.FC = () => {
                                         </div>
                                     </div>
                                 )}
-                        </div>
-                    </Col>
-                </Row>
+                            </div>
+                        </Col>
+                    </Row>
+                </div>
             </div>
-        </div>
 
-        {/* Create Project Modal */}
-        <CreateProjectModal
-            visible={createProjectModalVisible}
+            {/* Create Project Modal */}
+            <CreateProjectModal
+                visible={createProjectModalVisible}
                 onClose={() => { setCreateProjectModalVisible(false); setPrefillProgram(undefined); }}
                 defaultProgram={undefined}
-            onSave={(projectData) => {
-                console.log('New project data:', projectData);
-                // Here you would typically save the project to your backend
-                // For now, we'll just close the modal
-                setCreateProjectModalVisible(false);
+                onSave={(projectData) => {
+                    console.log('New project data:', projectData);
+                    // Here you would typically save the project to your backend
+                    // For now, we'll just close the modal
+                    setCreateProjectModalVisible(false);
                     setPrefillProgram(undefined);
                 }}
             />
@@ -3589,193 +3588,193 @@ const Installation: React.FC = () => {
                 </div>
             </Modal>
 
-        {/* LBE Edit Modal */}
-        <Modal
-            title={
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <ClockCircleOutlined style={{ color: '#1890ff' }} />
-                    <span>Last Best Estimate (LBE) - {editingProject?.stationName}</span>
-                </div>
-            }
-            open={isLBEEditModalVisible}
-            onCancel={() => {
-                setIsLBEEditModalVisible(false);
-                setIsCalendarModalVisible(false);
-                setEditingProject(null);
-                setNewLBEDate('');
-                setTempSelectedLBEDate('');
-            }}
-            footer={null}
-            width={500}
-            style={{ top: 20 }}
-        >
-            <div style={{ padding: '4px' }}>
-                {/* LBE History */}
-                <div style={{ marginBottom: '8px', marginTop: '8px' }}>
-                    <div style={{ maxHeight: '180px', overflowY: 'auto', marginTop: '2px' }}>
-                        <Timeline
-                            style={{ margin: 0 }}
-                            items={[
-                                {
-                                    color: '#1890ff',
-                                    children: (
-                                        <div style={{ padding: '2px 0px', marginTop: '8px' }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1px' }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                    <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
-                                                        LBE {editingProject?.lbeVersion || 1}
-                                                    </Text>
-                                                    <Tag
-                                                        style={{
-                                                            fontSize: '10px',
-                                                            padding: '2px 8px',
-                                                            height: '20px',
-                                                            lineHeight: '16px',
-                                                            backgroundColor: '#E23151',
-                                                            color: 'white',
-                                                            border: 'none',
-                                                            borderRadius: '12px',
-                                                            fontWeight: '600',
-                                                            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
-                                                        }}
-                                                    >
-                                                        CURRENT
-                                                    </Tag>
-                                                    <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                                                        {editingProject?.lbeDate ? dayjs(editingProject.lbeDate).format('DD MMM YYYY') : 'Not set'}
-                                                    </Text>
-                                                </div>
-                                                <div style={{ position: 'relative' }}>
-                                                    <Button
-                                                        type="text"
-                                                        icon={<PlusOutlined />}
-                                                        onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
-                                                        style={{
-                                                            width: '24px',
-                                                            height: '24px',
-                                                            padding: '0',
-                                                            border: '1px solid #E23151',
-                                                            borderRadius: '6px',
-                                                            backgroundColor: '#fff2f0',
-                                                            color: '#E23151',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center'
-                                                        }}
-                                                        onMouseEnter={(e) => {
-                                                            e.currentTarget.style.backgroundColor = '#ffe7e6';
-                                                        }}
-                                                        onMouseLeave={(e) => {
-                                                            e.currentTarget.style.backgroundColor = '#fff2f0';
-                                                        }}
-                                                    />
-                                                    {isCalendarModalVisible && (
-                                                        <div
+            {/* FC Edit Modal */}
+            <Modal
+                title={
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <ClockCircleOutlined style={{ color: '#1890ff' }} />
+                        <span>Forecast (FC) - {editingProject?.stationName}</span>
+                    </div>
+                }
+                open={isFCEditModalVisible}
+                onCancel={() => {
+                    setIsFCEditModalVisible(false);
+                    setIsCalendarModalVisible(false);
+                    setEditingProject(null);
+                    setNewFCDate('');
+                    setTempSelectedFCDate('');
+                }}
+                footer={null}
+                width={500}
+                style={{ top: 20 }}
+            >
+                <div style={{ padding: '4px' }}>
+                    {/* FC History */}
+                    <div style={{ marginBottom: '8px', marginTop: '8px' }}>
+                        <div style={{ maxHeight: '180px', overflowY: 'auto', marginTop: '2px' }}>
+                            <Timeline
+                                style={{ margin: 0 }}
+                                items={[
+                                    {
+                                        color: '#1890ff',
+                                        children: (
+                                            <div style={{ padding: '2px 0px', marginTop: '8px' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1px' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                                                            FC {editingProject?.fcVersion || 1}
+                                                        </Text>
+                                                        <Tag
                                                             style={{
-                                                                position: 'absolute',
-                                                                top: '100%',
-                                                                right: 0,
-                                                                zIndex: 9998,
-                                                                marginTop: '4px',
-                                                                padding: '0',
-                                                                minWidth: '280px',
-                                                                backgroundColor: 'white',
-                                                                borderRadius: '8px',
-                                                                border: '1px solid #e8e8e8',
-                                                                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                                                                overflow: 'hidden'
+                                                                fontSize: '10px',
+                                                                padding: '2px 8px',
+                                                                height: '20px',
+                                                                lineHeight: '16px',
+                                                                backgroundColor: '#E23151',
+                                                                color: 'white',
+                                                                border: 'none',
+                                                                borderRadius: '12px',
+                                                                fontWeight: '600',
+                                                                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
                                                             }}
-                                                            onClick={(e) => e.stopPropagation()}
                                                         >
-                                                            <div style={{ padding: '0' }}>
-                                                                <DatePicker
-                                                                    open={true}
-                                                                    showTime={false}
-                                                                    format="YYYY-MM-DD"
-                                                                    inputReadOnly={false}
-                                                                    allowClear={false}
-                                                                    suffixIcon={null}
-                                                                    showToday={true}
-                                                                    style={{
-                                                                        border: 'none',
-                                                                        backgroundColor: 'transparent',
-                                                                        width: '100%'
-                                                                    }}
-                                                                    popupStyle={{
-                                                                        border: 'none',
-                                                                        boxShadow: 'none',
-                                                                        backgroundColor: 'transparent',
-                                                                        zIndex: 9999,
-                                                                        padding: '0'
-                                                                    }}
-                                                                    panelRender={(panelNode) => (
-                                                                        <div style={{
-                                                                            backgroundColor: 'white',
-                                                                            borderRadius: '8px',
-                                                                            border: '1px solid #e8e8e8',
-                                                                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                                                                            overflow: 'hidden'
-                                                                        }}>
-                                                                            {panelNode}
-                                                                            <div style={{ 
-                                                                                display: 'flex', 
-                                                                                gap: '8px', 
-                                                                                justifyContent: 'flex-end',
-                                                                                padding: '8px',
-                                                                                borderTop: '1px solid #f0f0f0',
-                                                                                backgroundColor: '#fafafa'
+                                                            CURRENT
+                                                        </Tag>
+                                                        <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
+                                                            {editingProject?.fcDate ? dayjs(editingProject.fcDate).format('DD MMM YYYY') : 'Not set'}
+                                                        </Text>
+                                                    </div>
+                                                    <div style={{ position: 'relative' }}>
+                                                        <Button
+                                                            type="text"
+                                                            icon={<PlusOutlined />}
+                                                            onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
+                                                            style={{
+                                                                width: '24px',
+                                                                height: '24px',
+                                                                padding: '0',
+                                                                border: '1px solid #E23151',
+                                                                borderRadius: '6px',
+                                                                backgroundColor: '#fff2f0',
+                                                                color: '#E23151',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center'
+                                                            }}
+                                                            onMouseEnter={(e) => {
+                                                                e.currentTarget.style.backgroundColor = '#ffe7e6';
+                                                            }}
+                                                            onMouseLeave={(e) => {
+                                                                e.currentTarget.style.backgroundColor = '#fff2f0';
+                                                            }}
+                                                        />
+                                                        {isCalendarModalVisible && (
+                                                            <div
+                                                                style={{
+                                                                    position: 'absolute',
+                                                                    top: '100%',
+                                                                    right: 0,
+                                                                    zIndex: 9998,
+                                                                    marginTop: '4px',
+                                                                    padding: '0',
+                                                                    minWidth: '280px',
+                                                                    backgroundColor: 'white',
+                                                                    borderRadius: '8px',
+                                                                    border: '1px solid #e8e8e8',
+                                                                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                                                    overflow: 'hidden'
+                                                                }}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                <div style={{ padding: '0' }}>
+                                                                    <DatePicker
+                                                                        open={true}
+                                                                        showTime={false}
+                                                                        format="YYYY-MM-DD"
+                                                                        inputReadOnly={false}
+                                                                        allowClear={false}
+                                                                        suffixIcon={null}
+                                                                        showToday={true}
+                                                                        style={{
+                                                                            border: 'none',
+                                                                            backgroundColor: 'transparent',
+                                                                            width: '100%'
+                                                                        }}
+                                                                        popupStyle={{
+                                                                            border: 'none',
+                                                                            boxShadow: 'none',
+                                                                            backgroundColor: 'transparent',
+                                                                            zIndex: 9999,
+                                                                            padding: '0'
+                                                                        }}
+                                                                        panelRender={(panelNode) => (
+                                                                            <div style={{
+                                                                                backgroundColor: 'white',
+                                                                                borderRadius: '8px',
+                                                                                border: '1px solid #e8e8e8',
+                                                                                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                                                                overflow: 'hidden'
                                                                             }}>
-                                                                                <Button
-                                                                                    size="small"
-                                                                                    type="primary"
-                                                                                    disabled={!tempSelectedLBEDate}
-                                                                                    onClick={() => {
-                                                                                        if (tempSelectedLBEDate) {
-                                                                                            setNewLBEDate(tempSelectedLBEDate);
-                                                                                            setIsCalendarModalVisible(false);
-                                                                                            setIsLBEEditModalVisible(false);
-                                                                                            handleLBEConfirm();
-                                                                                        }
-                                                                                    }}
-                                                                                    style={{
-                                                                                        fontSize: '12px',
-                                                                                        padding: '4px 12px',
-                                                                                        height: '28px',
-                                                                                        borderRadius: '4px',
-                                                                                        backgroundColor: '#E23151',
-                                                                                        borderColor: '#E23151',
-                                                                                        color: 'white'
-                                                                                    }}
-                                                                                >
-                                                                                    OK
-                                                                                </Button>
+                                                                                {panelNode}
+                                                                                <div style={{
+                                                                                    display: 'flex',
+                                                                                    gap: '8px',
+                                                                                    justifyContent: 'flex-end',
+                                                                                    padding: '8px',
+                                                                                    borderTop: '1px solid #f0f0f0',
+                                                                                    backgroundColor: '#fafafa'
+                                                                                }}>
+                                                                                    <Button
+                                                                                        size="small"
+                                                                                        type="primary"
+                                                                                        disabled={!tempSelectedFCDate}
+                                                                                        onClick={() => {
+                                                                                            if (tempSelectedFCDate) {
+                                                                                                setNewFCDate(tempSelectedFCDate);
+                                                                                                setIsCalendarModalVisible(false);
+                                                                                                setIsFCEditModalVisible(false);
+                                                                                                handleFCConfirm();
+                                                                                            }
+                                                                                        }}
+                                                                                        style={{
+                                                                                            fontSize: '12px',
+                                                                                            padding: '4px 12px',
+                                                                                            height: '28px',
+                                                                                            borderRadius: '4px',
+                                                                                            backgroundColor: '#E23151',
+                                                                                            borderColor: '#E23151',
+                                                                                            color: 'white'
+                                                                                        }}
+                                                                                    >
+                                                                                        OK
+                                                                                    </Button>
+                                                                                </div>
                                                                             </div>
-                                                                        </div>
-                                                                    )}
-                                                                    onChange={(date) => {
-                                                                        if (date) {
-                                                                            const dateString = date.format('YYYY-MM-DD');
-                                                                            setTempSelectedLBEDate(dateString);
-                                                                        }
-                                                                    }}
-                                                                />
+                                                                        )}
+                                                                        onChange={(date) => {
+                                                                            if (date) {
+                                                                                const dateString = date.format('YYYY-MM-DD');
+                                                                                setTempSelectedFCDate(dateString);
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    )}
+                                                        )}
+                                                    </div>
                                                 </div>
+                                                <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
+                                                    Current FC for {editingProject?.stationName}
+                                                </Text>
                                             </div>
-                                            <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
-                                                Current LBE for {editingProject?.stationName}
-                                            </Text>
-                                        </div>
-                                    )
-                                }
-                            ]}
-                        />
+                                        )
+                                    }
+                                ]}
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
-        </Modal>
+            </Modal>
         </React.Fragment>
     );
 };

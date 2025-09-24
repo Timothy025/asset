@@ -112,9 +112,9 @@ export interface ProjectDetailData {
   isLive: boolean;
   liveFromDate?: string;
   avgEnergySold?: number;
-  lbeVersion: number;
-  lbeDate: string;
-  lbeHistory: Array<{
+  fcVersion: number;
+  fcDate: string;
+  fcHistory: Array<{
     version: number;
     date: string;
     changedAt: string;
@@ -153,10 +153,10 @@ const ProjectDetail: React.FC = () => {
     avgEnergySold: 245.6
   });
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
-  const [isLBEModalVisible, setIsLBEModalVisible] = useState(false);
+  const [isFCModalVisible, setIsFCModalVisible] = useState(false);
   const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
   const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
-  const [selectedLBEDate, setSelectedLBEDate] = useState<string>('');
+  const [selectedFCDate, setSelectedFCDate] = useState<string>('');
   const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate'>('on-hold');
   const [archiveReason, setArchiveReason] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
@@ -171,8 +171,8 @@ const ProjectDetail: React.FC = () => {
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
-  const [isLBEConfirmModalVisible, setIsLBEConfirmModalVisible] = useState(false);
-  const [tempSelectedLBEDate, setTempSelectedLBEDate] = useState<string>('');
+  const [isFCConfirmModalVisible, setIsFCConfirmModalVisible] = useState(false);
+  const [tempSelectedFCDate, setTempSelectedFCDate] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
@@ -381,54 +381,54 @@ const ProjectDetail: React.FC = () => {
     setIsLiveEditModalVisible(true);
   };
 
-  const handleLBEClick = () => {
-    setSelectedLBEDate(project.lbeDate);
-    setIsLBEModalVisible(true);
+  const handleFCClick = () => {
+    setSelectedFCDate(project.fcDate);
+    setIsFCModalVisible(true);
   };
 
-  const handleLBEChange = (date: any) => {
+  const handleFCChange = (date: any) => {
     if (date) {
       const newDate = date.format('YYYY-MM-DD');
-      setSelectedLBEDate(newDate);
+      setSelectedFCDate(newDate);
     }
   };
 
-  const handleLBESave = () => {
-    if (selectedLBEDate && selectedLBEDate !== project.lbeDate) {
-      setIsLBEConfirmModalVisible(true);
+  const handleFCSave = () => {
+    if (selectedFCDate && selectedFCDate !== project.fcDate) {
+      setIsFCConfirmModalVisible(true);
     } else {
       message.warning('Please select a different date');
     }
   };
 
-  const handleLBEConfirm = () => {
-    if (selectedLBEDate && selectedLBEDate !== project.lbeDate) {
-      message.success(`LBE updated to ${selectedLBEDate}`);
-      setIsLBEConfirmModalVisible(false);
-      setIsLBEModalVisible(false);
-      setSelectedLBEDate('');
+  const handleFCConfirm = () => {
+    if (selectedFCDate && selectedFCDate !== project.fcDate) {
+      message.success(`FC updated to ${selectedFCDate}`);
+      setIsFCConfirmModalVisible(false);
+      setIsFCModalVisible(false);
+      setSelectedFCDate('');
     } else {
       message.warning('Please select a different date');
     }
   };
 
-  const handleLBEConfirmCancel = () => {
-    setIsLBEConfirmModalVisible(false);
-    setSelectedLBEDate('');
-    setTempSelectedLBEDate('');
+  const handleFCConfirmCancel = () => {
+    setIsFCConfirmModalVisible(false);
+    setSelectedFCDate('');
+    setTempSelectedFCDate('');
   };
 
-  // Debug effect for LBE modal
+  // Debug effect for FC modal
   useEffect(() => {
-    console.log('LBE Confirm Modal state changed:', isLBEConfirmModalVisible);
-  }, [isLBEConfirmModalVisible]);
+    console.log('FC Confirm Modal state changed:', isFCConfirmModalVisible);
+  }, [isFCConfirmModalVisible]);
 
-  // Ensure calendar modal closes when LBE modal closes
+  // Ensure calendar modal closes when FC modal closes
   useEffect(() => {
-    if (!isLBEModalVisible) {
+    if (!isFCModalVisible) {
       setIsCalendarModalVisible(false);
     }
-  }, [isLBEModalVisible]);
+  }, [isFCModalVisible]);
 
   // Handle click outside calendar modal
   useEffect(() => {
@@ -1004,7 +1004,7 @@ const ProjectDetail: React.FC = () => {
                   />
                 </div>
                 <Button
-                  onClick={handleLBEClick}
+                  onClick={handleFCClick}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -1016,19 +1016,19 @@ const ProjectDetail: React.FC = () => {
                     color: '#172b4d'
                   }}
                 >
-                  <span style={{ fontWeight: '600', color: '#172b4d' }}>LBE</span>
+                  <span style={{ fontWeight: '600', color: '#172b4d' }}>FC</span>
                   <span style={{
                     color: '#1890ff',
                     fontWeight: '700',
                     fontSize: '13px'
                   }}>
-                    {project.lbeVersion}
+                    {project.fcVersion}
                   </span>
                   <span style={{ color: '#6b778c', fontSize: '12px' }}>
-                    {dayjs(project.lbeDate).format('DD MMM YYYY')}
+                    {dayjs(project.fcDate).format('DD MMM YYYY')}
                   </span>
                   <Tooltip
-                    title="Last Best Estimate (LBE) represents the most current and accurate completion date for this project based on all available information and current progress."
+                    title="Forecast (FC) represents the most current and accurate completion date for this project based on all available information and current progress."
                     placement="top"
                   >
                     <InfoCircleOutlined
@@ -1945,39 +1945,39 @@ const ProjectDetail: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Compact LBE Modal */}
+      {/* Compact FC Modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <ClockCircleOutlined style={{ color: '#1890ff' }} />
-            <span>Last Best Estimate (LBE)</span>
+            <span>Forecast (FC)</span>
           </div>
         }
-        open={isLBEModalVisible}
+        open={isFCModalVisible}
         onCancel={() => {
-          console.log('LBE Modal cancelled');
-          setIsLBEModalVisible(false);
+          console.log('FC Modal cancelled');
+          setIsFCModalVisible(false);
           setIsCalendarModalVisible(false);
-          setSelectedLBEDate('');
-          setTempSelectedLBEDate('');
+          setSelectedFCDate('');
+          setTempSelectedFCDate('');
         }}
         footer={null}
         width={500}
       >
         <div style={{ padding: '8px' }}>
-          {/* LBE History */}
+          {/* FC History */}
           <div style={{ marginBottom: '12px', marginTop: '16px' }}>
             <div style={{ maxHeight: '200px', overflowY: 'auto', marginTop: '4px' }}>
               <Timeline
                 style={{ margin: 0 }}
-                items={project.lbeHistory.sort((a, b) => b.version - a.version).map((history, index) => ({
+                items={project.fcHistory.sort((a, b) => b.version - a.version).map((history, index) => ({
                   color: index === 0 ? '#1890ff' : '#d9d9d9',
                   children: (
                     <div style={{ padding: '4px 0px', marginTop: index === 0 ? '12px' : '0px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
-                            LBE {history.version}
+                            FC {history.version}
                           </Text>
                           {index === 0 && (
                             <Tag
@@ -2088,15 +2088,15 @@ const ProjectDetail: React.FC = () => {
                                           <Button
                                             size="small"
                                             type="primary"
-                                            disabled={!tempSelectedLBEDate}
+                                            disabled={!tempSelectedFCDate}
                                             onClick={() => {
-                                              console.log('OK button clicked, tempSelectedLBEDate:', tempSelectedLBEDate);
-                                              if (tempSelectedLBEDate) {
-                                                console.log('Setting LBE confirm modal visible');
-                                                setSelectedLBEDate(tempSelectedLBEDate);
+                                              console.log('OK button clicked, tempSelectedFCDate:', tempSelectedFCDate);
+                                              if (tempSelectedFCDate) {
+                                                console.log('Setting FC confirm modal visible');
+                                                setSelectedFCDate(tempSelectedFCDate);
                                                 setIsCalendarModalVisible(false);
-                                                setIsLBEConfirmModalVisible(true);
-                                                setTempSelectedLBEDate('');
+                                                setIsFCConfirmModalVisible(true);
+                                                setTempSelectedFCDate('');
                                               } else {
                                                 console.log('No date selected');
                                               }
@@ -2120,7 +2120,7 @@ const ProjectDetail: React.FC = () => {
                                       if (date) {
                                         const dateString = date.format('YYYY-MM-DD');
                                         console.log('Date selected:', dateString);
-                                        setTempSelectedLBEDate(dateString);
+                                        setTempSelectedFCDate(dateString);
                                       }
                                     }}
 
@@ -2145,16 +2145,16 @@ const ProjectDetail: React.FC = () => {
         </div>
       </Modal>
 
-      {/* LBE Confirmation Modal */}
+      {/* FC Confirmation Modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <ClockCircleOutlined style={{ color: '#1890ff' }} />
-            <span>Update LBE</span>
+            <span>Update FC</span>
           </div>
         }
-        open={isLBEConfirmModalVisible}
-        onCancel={handleLBEConfirmCancel}
+        open={isFCConfirmModalVisible}
+        onCancel={handleFCConfirmCancel}
         footer={null}
         width={400}
         destroyOnClose
@@ -2171,10 +2171,10 @@ const ProjectDetail: React.FC = () => {
             margin: '8px 0 16px 0'
           }}>
             <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>
-              Are you sure you want to update the LBE?
+              Are you sure you want to update the FC?
             </div>
             <div style={{ fontSize: '11px', color: '#595959' }}>
-              This will change the Last Best Estimate date to {selectedLBEDate ? dayjs(selectedLBEDate).format('DD MMM YYYY') : ''}
+              This will change the Forecast date to {selectedFCDate ? dayjs(selectedFCDate).format('DD MMM YYYY') : ''}
             </div>
           </div>
 
@@ -2186,7 +2186,7 @@ const ProjectDetail: React.FC = () => {
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button
-              onClick={handleLBEConfirmCancel}
+              onClick={handleFCConfirmCancel}
               style={{
                 backgroundColor: '#f5f5f5',
                 border: '1px solid #f0f0f0',
@@ -2200,7 +2200,7 @@ const ProjectDetail: React.FC = () => {
               Cancel
             </Button>
             <Button
-              onClick={handleLBEConfirm}
+              onClick={handleFCConfirm}
               style={{
                 backgroundColor: '#E23151',
                 borderColor: '#E23151',
@@ -2211,7 +2211,7 @@ const ProjectDetail: React.FC = () => {
                 height: '28px'
               }}
             >
-              Update LBE
+              Update FC
             </Button>
           </div>
         </div>

@@ -22,8 +22,8 @@ export interface ProjectData {
     assignees: string[];
     charger: string;
     progress: number;
-    lbeDate: string;
-    lbeVersion: number;
+    fcDate?: string;
+    fcVersion?: number;
     stages: {
         'executive-project': StageStatusType;
         'permitting': StageStatusType;
@@ -56,14 +56,14 @@ interface ProjectsListProps {
 
 type AllowedStageStatus = 'on-track' | 'delayed' | 'completed';
 
-const ProjectsList: React.FC<ProjectsListProps> = ({ 
-    projects, 
-    onStatusChange, 
-    programsData, 
-    groupByProgram, 
-    hideStatusColumn, 
-    statusOptions, 
-    onProjectClick 
+const ProjectsList: React.FC<ProjectsListProps> = ({
+    projects,
+    onStatusChange,
+    programsData,
+    groupByProgram,
+    hideStatusColumn,
+    statusOptions,
+    onProjectClick
 }) => {
     const navigate = useNavigate();
 
@@ -101,7 +101,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
             'in-installation': 'In Installation',
             'operational': 'Operational'
         };
-        
+
         const statusLabels: Record<string, string> = {
             'completed': 'Completed',
             'on-track': 'On Track',
@@ -110,7 +110,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
             'not-started': 'Not Started',
             'at-risk': 'At Risk'
         };
-        
+
         return `${stageLabels[stageName] || stageName}: ${statusLabels[stage] || stage}`;
     };
 
@@ -133,8 +133,8 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
             width: 200,
             fixed: 'left' as const,
             render: (text: string, record: ProjectData) => (
-                <Button 
-                    type="link" 
+                <Button
+                    type="link"
                     style={{ padding: 0, height: 'auto', color: '#1890ff' }}
                     onClick={() => onProjectClick?.(record)}
                 >
@@ -160,8 +160,8 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
             title: (
                 <div style={{ textAlign: 'center', width: '100%' }}>
                     <div style={{ marginBottom: '4px', fontSize: '12px', fontWeight: 600 }}>Stage</div>
-                    <div style={{ 
-                        display: 'grid', 
+                    <div style={{
+                        display: 'grid',
                         gridTemplateColumns: 'repeat(5, 1fr)',
                         gap: '0px',
                         fontSize: '9px',
@@ -178,8 +178,8 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
             key: 'stage',
             width: 300,
             render: (record: ProjectData) => (
-                <div style={{ 
-                    display: 'grid', 
+                <div style={{
+                    display: 'grid',
                     gridTemplateColumns: 'repeat(5, 1fr)',
                     gap: '0px',
                     width: '100%'
@@ -188,19 +188,19 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
                         let stageStatus = (record.stages[stageName as keyof typeof record.stages] as StageStatusType) || 'on-track';
                         if (!ALLOWED_STAGE_STATUSES.includes(stageStatus)) stageStatus = 'on-track';
                         return (
-                            <div key={stageName} style={{ 
-                                display: 'flex', 
+                            <div key={stageName} style={{
+                                display: 'flex',
                                 justifyContent: 'center',
                                 alignItems: 'center',
                                 borderRight: index < 4 ? '1px solid #f0f0f0' : 'none',
                                 padding: '4px'
                             }}>
-                                <Tooltip 
+                                <Tooltip
                                     title={getStageStatusLabel(stageStatus as AllowedStageStatus, stageName)}
                                     placement="top"
                                 >
                                     <div
-                                        style={{ 
+                                        style={{
                                             backgroundColor: getStageColor(stageStatus as AllowedStageStatus),
                                             width: '16px',
                                             height: '16px',
@@ -226,9 +226,9 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
             width: 120,
             render: (progress: number) => (
                 <Space>
-                    <Progress 
-                        percent={progress || 40} 
-                        size="small" 
+                    <Progress
+                        percent={progress || 40}
+                        size="small"
                         showInfo={false}
                         strokeColor="#1890ff"
                         style={{ width: '60px' }}
@@ -263,20 +263,20 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
             dataIndex: 'actualEnd',
             key: 'actualEnd',
             width: 120,
-            render: (date: string, record: ProjectData) => 
+            render: (date: string, record: ProjectData) =>
                 record.lifecycleStatus === 'completed' ? formatDate(date) : '-',
         },
         {
-            title: 'LBE',
-            key: 'lbe',
+            title: 'FC',
+            key: 'fc',
             width: 140,
             fixed: 'right' as const,
             render: (record: ProjectData) => (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Button 
+                    <Button
                         size="small"
-                        style={{ 
-                            backgroundColor: 'white', 
+                        style={{
+                            backgroundColor: 'white',
                             border: '1px solid #d9d9d9',
                             borderRadius: '4px',
                             fontSize: '10px',
@@ -285,12 +285,12 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
                             flex: 1
                         }}
                     >
-                        {record.lbeDate || '2020-11-08'}
+                        {record.fcDate || '2020-11-08'}
                     </Button>
-                    <Tag 
-                        color="blue" 
-                        style={{ 
-                            backgroundColor: '#e6f7ff', 
+                    <Tag
+                        color="blue"
+                        style={{
+                            backgroundColor: '#e6f7ff',
                             color: '#1890ff',
                             fontSize: '9px',
                             fontWeight: 500,
@@ -299,7 +299,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
                             flexShrink: 0
                         }}
                     >
-                        LBE {record.lbeVersion || 1}
+                        FC {record.fcVersion || 1}
                     </Tag>
                 </div>
             ),
