@@ -13,12 +13,16 @@ import AddChargingStationPage from './pages/ChargingStations/AddChargingStationP
 import ChargingStationDetail from './pages/ChargingStations/ChargingStationDetail';
 import Clients, { ClientDetail } from './pages/Clients';
 import Inventory from './pages/Inventory';
+import SpareManagementPage from './pages/SpareManagement/SpareManagementPage';
+import { MasterDataPage } from './pages/MasterData';
 import RoleManagement from './pages/RoleManagement';
 import RoleDetail from './pages/RoleManagement/RoleDetail';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
 import WorkDetail from './pages/WorkDetail';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { ChargePointsPage } from './pages/ChargePoints';
+import ChargePointDetail from './pages/ChargePoints/ChargePointDetail';
+import ChargePointDetailNew from './pages/ChargePoints/ChargePointDetailNew';
 import { colors } from './styles/theme';
 import './App.css';
 
@@ -77,6 +81,8 @@ const App = () => {
                 <Route path="/clients" element={<Clients />} />
                 <Route path="/clients/:clientId" element={<ClientDetail />} />
                 <Route path="/inventory" element={<Inventory />} />
+                <Route path="/spare-management" element={<SpareManagementPage />} />
+                <Route path="/master-data" element={<MasterDataPage />} />
                 <Route path="/role-management" element={<RoleManagement />} />
                 <Route path="/role-management/:id" element={<RoleDetail />} />
                 <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
@@ -88,6 +94,8 @@ const App = () => {
                 <Route path="/charging-stations/add" element={<AddChargingStationPage />} />
                 <Route path="/charging-stations/:stationId" element={<ChargingStationDetail />} />
                 <Route path="/charge-points" element={<ChargePointsPage />} />
+                <Route path="/charge-points/:cpid" element={<ChargePointDetailNew />} />
+                <Route path="/serial-numbers/:serialNumber" element={<ChargePointDetailNew />} />
                 <Route path="/activity-demo" element={<ActivityModalDemo />} />
               </Routes>
             </Content>

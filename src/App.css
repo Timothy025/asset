@@ -139,3 +139,19 @@ h1, h2, h3, h4, h5, h6 {
 .ant-switch.ant-switch-checked .ant-switch-handle {
   left: calc(100% - 14px) !important;
 }
+
+/* Global search bar height reduction */
+.ant-input {
+  height: 32px !important;
+  line-height: 32px !important;
+}
+
+.ant-input.ant-input-sm {
+  height: 28px !important;
+  line-height: 28px !important;
+}
+
+.ant-input.ant-input-lg {
+  height: 36px !important;
+  line-height: 36px !important;
+}

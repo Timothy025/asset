@@ -1268,13 +1268,18 @@ const ClientDetail: React.FC = () => {
                     onFilter: (value, record) => record.serialNumber.includes(String(value)),
                     filterSearch: true,
                     render: (serialNumber: string) => (
-                      <span style={{
-                        color: '#E23151',
-                        cursor: 'pointer',
-                        textDecoration: 'none'
-                      }}>
+                      <a
+                        href={`/serial-numbers/${serialNumber}`}
+                        style={{
+                          color: '#E23151',
+                          cursor: 'pointer',
+                          textDecoration: 'none'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+                        onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+                      >
                         {serialNumber}
-                      </span>
+                      </a>
                     ),
                   },
                   {

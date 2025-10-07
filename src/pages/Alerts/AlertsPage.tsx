@@ -1749,10 +1749,7 @@ function AlertsPage() {
   }
 
   function handleSerialNumberClick(serialId: string) {
-    // Show serial number details in a toast
-    message.info(`Serial Number Details: ${serialId}`)
-    // You can implement navigation to a serial number details page here
-    // navigate(`/serial/${serialId}`)
+    navigate(`/serial-numbers/${serialId}`)
   }
 
   function renderRiskMatrixContent() {
@@ -2616,44 +2613,7 @@ function AlertsPage() {
         )
       },
     },
-    {
-      title: 'Alert Scope',
-      dataIndex: 'alertScope',
-      key: 'alertScope',
-      width: 120,
-      ellipsis: true,
-      filters: [
-        { text: 'Session Alert', value: 'session' },
-        { text: 'Non-session Alert', value: 'non-session' }
-      ],
-      render: (_: any, record: any) => {
-        // Determine if it's a session alert based on transaction presence
-        const transactions = Array.isArray(record.transaction) ? record.transaction : [record.transaction]
-        const hasValidTransactions = transactions.length > 0 && transactions[0] !== '-' && transactions[0] !== null && transactions[0] !== undefined
-
-        const isSessionAlert = hasValidTransactions
-        const scope = isSessionAlert ? 'Session Alert' : 'Non-session Alert'
-        const color = isSessionAlert ? '#52c41a' : '#faad14'
-        const background = isSessionAlert ? '#f6ffed' : '#fffbe6'
-        const border = isSessionAlert ? '#b7eb8f' : '#ffe58f'
-
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
-            <span style={{
-              fontSize: '12px',
-              fontWeight: 500,
-              color: color,
-              background: background,
-              padding: '2px 8px',
-              borderRadius: '12px',
-              border: `1px solid ${border}`
-            }}>
-              {scope}
-            </span>
-          </div>
-        )
-      },
-    },
+    
 
     {
       title: '# Transactions',

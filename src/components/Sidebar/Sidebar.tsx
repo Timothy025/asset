@@ -17,6 +17,8 @@ import {
     faToolbox,
     faUserShield,
     faChartLine,
+    faCog,
+    faGears,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -89,6 +91,12 @@ const Sidebar: React.FC = () => {
             path: '/inventory',
         },
         {
+            key: '8.1',
+            icon: <FontAwesomeIcon icon={faGears} />,
+            label: 'Spare Management',
+            path: '/spare-management',
+        },
+        {
             key: '9',
             icon: <FontAwesomeIcon icon={faUserShield} />,
             label: 'Role Management',
@@ -98,6 +106,7 @@ const Sidebar: React.FC = () => {
             key: '10',
             icon: <FontAwesomeIcon icon={faDatabase} />,
             label: 'Master Data',
+            path: '/master-data',
         },
     ];
 
@@ -131,7 +140,9 @@ const Sidebar: React.FC = () => {
                                             location.pathname === '/charging-stations' ? '5' :
                                                 location.pathname === '/clients' ? '7' :
                                                     location.pathname === '/inventory' ? '8' :
-                                                        location.pathname === '/role-management' ? '9' : ''
+                                                        location.pathname === '/spare-management' ? '8.1' :
+                                                            location.pathname === '/role-management' ? '9' :
+                                                                location.pathname === '/master-data' ? '10' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

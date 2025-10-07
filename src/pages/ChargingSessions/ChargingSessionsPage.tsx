@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button, Typography, Table, Tag, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
@@ -31,6 +32,7 @@ interface ChargingSession {
 }
 
 function ChargingSessionsPage() {
+    const navigate = useNavigate()
     const [activeFilters, setActiveFilters] = useState<Record<string, any>>({})
 
     // Mock data for charging sessions
@@ -821,7 +823,15 @@ function ChargingSessionsPage() {
             key: 'charger',
             render: (_, record) => (
                 <div>
-                    <div className="serial-number">{record.chargerSerialNumber}</div>
+                    <div>
+                        <Typography.Link
+                            className="serial-number"
+                            style={{ padding: 0, height: 'auto', color: '#E23151' }}
+                            onClick={() => navigate(`/serial-numbers/${record.chargerSerialNumber}`)}
+                        >
+                            {record.chargerSerialNumber}
+                        </Typography.Link>
+                    </div>
                     <div className="make-model">{record.chargerMake} {record.chargerModel}</div>
                 </div>
             ),

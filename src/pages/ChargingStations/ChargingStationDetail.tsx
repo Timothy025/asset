@@ -196,7 +196,7 @@ function ChargingStationDetail() {
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            message.info(`Viewing details for serial number: ${text}`);
+            navigate(`/serial-numbers/${text}`);
           }}
           style={{
             color: '#E23151',
