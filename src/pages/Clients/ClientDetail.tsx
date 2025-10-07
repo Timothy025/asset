@@ -1267,9 +1267,9 @@ const ClientDetail: React.FC = () => {
                     ],
                     onFilter: (value, record) => record.serialNumber.includes(String(value)),
                     filterSearch: true,
-                    render: (serialNumber: string) => (
+                    render: (serialNumber: string, record: any) => (
                       <a
-                        href={`/serial-numbers/${serialNumber}`}
+                        href={`/client-operated/${serialNumber}`}
                         style={{
                           color: '#E23151',
                           cursor: 'pointer',

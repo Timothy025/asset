@@ -1378,7 +1378,7 @@ const Inventory: React.FC = () => {
         <div>
           <div className="serial-number">
             <a
-              href={`/serial-numbers/${record.serialNumber}`}
+              href={`/client-operated/${record.serialNumber}`}
               style={{
                 color: '#E23151',
                 textDecoration: 'none',
