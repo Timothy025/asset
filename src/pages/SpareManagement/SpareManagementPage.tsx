@@ -139,6 +139,17 @@ function SpareManagementPage() {
     { value: 'safety_systems', label: 'Safety Systems' }
   ]
 
+  // Product options mapped to categories to pre-populate category on selection
+  const productOptions = [
+    { value: 'DC Connector Type 2', label: 'DC Connector Type 2', category: 'connectors' },
+    { value: 'AC Wallbox Controller', label: 'AC Wallbox Controller', category: 'controllers' },
+    { value: 'Power Module 50kW', label: 'Power Module 50kW', category: 'power_modules' },
+    { value: 'Cooling Fan 120mm', label: 'Cooling Fan 120mm', category: 'cooling_systems' },
+    { value: 'Communication Board', label: 'Communication Board', category: 'communication' },
+    { value: 'Cable Assembly 3m', label: 'Cable Assembly 3m', category: 'cables' },
+    { value: 'Display Panel', label: 'Display Panel', category: 'displays' },
+  ]
+
   // Size unit options based on category
   const getSizeUnitOptions = (category: string) => {
     switch (category) {
@@ -755,7 +766,24 @@ function SpareManagementPage() {
                   </div>
                 }
               >
-                <InfoCircleOutlined style={{ color: '#999' }} />
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 16,
+                    height: 16,
+                    borderRadius: '50%',
+                    background: '#f0f0f0',
+                    color: '#8c8c8c',
+                    fontSize: 11,
+                    lineHeight: '16px',
+                    cursor: 'pointer',
+                    border: '1px solid #d9d9d9'
+                  }}
+                >
+                  i
+                </span>
               </Tooltip>
             )}
           </div>
@@ -1124,6 +1152,7 @@ function SpareManagementPage() {
               name="supplier"
               label="Supplier"
               rules={[{ required: true, message: 'Please select supplier' }]}
+              style={{ gridColumn: '1 / -1' }}
             >
               <Select
                 placeholder="Select supplier"
@@ -1152,32 +1181,33 @@ function SpareManagementPage() {
 
             <Form.Item
               name="product"
-              label="Product"
-              rules={[{ required: true, message: 'Please enter product name' }]}
-            >
-              <Input placeholder="Enter product name" />
-            </Form.Item>
-
-            <Form.Item
-              name="prefix"
-              label="Prefix"
-              rules={[{ required: false }]}
-            >
-              <Input placeholder="Enter part number prefix (optional)" />
-            </Form.Item>
-
-            <Form.Item
-              name="partNumber"
-              label="Part Number"
-              rules={[{ required: true, message: 'Please enter part number' }]}
+              label="Part Name"
+              rules={[{ required: true, message: 'Please select part name' }]}
             >
               <Select
-                placeholder="Select part number"
+                placeholder="Select part name"
                 showSearch
                 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-                options={partNumberOptions}
-                allowClear
+                options={productOptions}
+                onChange={(val) => {
+                  const found = productOptions.find(p => p.value === val)
+                  if (found) {
+                    setSelectedCategory(found.category)
+                    addSpareForm.setFieldsValue({ category: found.category, sizeUnit: undefined, sizeValue: undefined })
+                  }
+                }}
               />
+            </Form.Item>
+
+            <Form.Item label="Part Number" required style={{ gridColumn: '1 / -1' }}>
+              <Input.Group compact>
+                <Form.Item name="prefix" noStyle rules={[{ required: true, message: 'Prefix is required' }]}>
+                  <Input style={{ width: '25%' }} placeholder="Prefix" />
+                </Form.Item>
+                <Form.Item name="partNumber" noStyle rules={[{ required: true, message: 'Enter numeric part number' }, { pattern: /^\d+$/, message: 'Only digits allowed' }]}>
+                  <Input style={{ width: '75%' }} placeholder="Numeric part number" inputMode="numeric" pattern="[0-9]*" />
+                </Form.Item>
+              </Input.Group>
             </Form.Item>
 
             <Form.Item
@@ -1466,8 +1496,8 @@ function SpareManagementPage() {
 
           <Form.Item
             name="reason"
-            label="Assignment Reason"
-            rules={[{ required: true, message: 'Please select assignment reason' }]}
+            label="Assignment Reason (optional)"
+            rules={[]}
           >
             <Select 
               placeholder="Select assignment reason"
@@ -1773,17 +1803,7 @@ function SpareManagementPage() {
               </Select>
             </Form.Item>
 
-            <Form.Item
-              name="currentStock"
-              label="Current Stock"
-              rules={[{ required: true, message: 'Please enter current stock' }]}
-            >
-              <InputNumber
-                placeholder="Enter current stock"
-                min={0}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
+            {/* Current Stock removed as requested */}
 
             <Form.Item
               name="location"
@@ -1878,27 +1898,8 @@ function SpareManagementPage() {
                     />
                   </Form.Item>
 
-                  <Form.Item
-                    name="damagedQuantity"
-                    label="Damaged Quantity"
-                    rules={[{ required: true, message: 'Please enter damaged quantity' }]}
-                    initialValue={1}
-                  >
-                    <InputNumber
-                      placeholder="Enter quantity"
-                      min={1}
-                      max={selectedPart?.currentStock || 1}
-                      style={{ width: '100%' }}
-                    />
-                  </Form.Item>
-
-                  <Form.Item
-                    name="reportedBy"
-                    label="Reported By"
-                    rules={[{ required: true, message: 'Please enter reporter name' }]}
-                  >
-                    <Input placeholder="Enter reporter name" />
-                  </Form.Item>
+                  {/* Damaged Quantity removed as requested */}
+                  {/* Reported By removed as requested */}
 
                   
                 </div>
