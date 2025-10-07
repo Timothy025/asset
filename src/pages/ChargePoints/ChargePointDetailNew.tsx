@@ -1,0 +1,2595 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  Typography,
+  Button,
+  Breadcrumb,
+  Table,
+  Tag,
+  Space,
+  Card,
+  Row,
+  Col,
+  Descriptions,
+  Tabs,
+  Progress,
+  Timeline,
+  Statistic,
+  Badge,
+  Tooltip,
+  Modal,
+  Dropdown,
+  Form,
+  Input,
+  Select,
+  DatePicker,
+  message,
+  Divider,
+  Collapse,
+  Radio,
+  Checkbox,
+  Drawer,
+  Popconfirm,
+  Segmented,
+  Avatar,
+  Spin
+} from 'antd';
+import {
+  HomeOutlined,
+  EnvironmentOutlined,
+  PhoneOutlined,
+  MailOutlined,
+  SettingOutlined,
+  WarningOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  ClockCircleOutlined,
+  InfoCircleOutlined,
+  EditOutlined,
+  ReloadOutlined,
+  DownloadOutlined,
+  DownOutlined,
+  BellOutlined,
+  ArrowLeftOutlined,
+  ThunderboltOutlined,
+  WifiOutlined,
+  SafetyOutlined,
+  ToolOutlined,
+  UserOutlined,
+  CalendarOutlined,
+  AlertOutlined,
+  BarChartOutlined,
+  LineChartOutlined,
+  PieChartOutlined,
+  FileTextOutlined,
+  PrinterOutlined,
+  ShareAltOutlined,
+  StarOutlined,
+  HeartOutlined,
+  EyeOutlined,
+  SearchOutlined,
+  SortAscendingOutlined,
+  PlusOutlined,
+  MinusOutlined,
+  CloseOutlined,
+  CheckOutlined,
+  DeleteOutlined,
+  SaveOutlined,
+  SendOutlined,
+  UploadOutlined,
+  FolderOutlined,
+  FileOutlined,
+  FolderOpenOutlined,
+  FileImageOutlined,
+  FilePdfOutlined,
+  FileExcelOutlined,
+  FileWordOutlined,
+  FilePptOutlined,
+  FileZipOutlined,
+  PlayCircleOutlined,
+  PauseCircleOutlined,
+  StopOutlined,
+  PoweroffOutlined,
+  SyncOutlined,
+  BugOutlined,
+  ExclamationCircleOutlined
+} from '@ant-design/icons';
+import './ChargePointDetailNew.css';
+import '../ChargingSessions/ChargingSessionsPage.css';
+import ReactECharts from 'echarts-for-react';
+import dayjs from 'dayjs';
+
+const { Title, Text } = Typography;
+const { Panel } = Collapse;
+
+// Google Maps API configuration
+const GOOGLE_MAPS_API_KEY = 'AIzaSyAOcbvs0MtHhAiHevyu63o1kkp7OXHfVRY';
+
+// Function to get address from coordinates using Google Maps Geocoding API
+const getAddressFromCoordinates = async (latitude: number, longitude: number): Promise<string> => {
+  try {
+    const response = await fetch(
+      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAPS_API_KEY}`
+    );
+    const data = await response.json();
+    
+    if (data.status === 'OK' && data.results.length > 0) {
+      return data.results[0].formatted_address;
+    }
+    return 'Address not found';
+  } catch (error) {
+    console.error('Error fetching address:', error);
+    return 'Address not available';
+  }
+};
+
+interface ChargePointDetailData {
+  // Basic Information
+  cpid: string;
+  serialNumber: string;
+  chargeStation: string;
+  oem: string;
+  model: string;
+  type: string;
+  power: number;
+  status: string;
+  connectorStatus: string;
+  
+  // Performance Metrics
+  performanceScore: number; // R-score
+  utilization: number; // Average utilization percentage
+  energyDelivered: number;
+  sessions: number;
+  
+  // Technical Specifications
+  technicalSpecs: {
+    voltage: string;
+    current: string;
+    connectorType: string;
+    communicationProtocol: string;
+    ipRating: string;
+    operatingTemperature: string;
+    firmwareVersion: string;
+    maxPowerOutput: number;
+    connectorCount: number;
+  };
+  
+  // Location & Warranty
+  location: {
+    address: string;
+    coordinates: [number, number];
+  };
+  warrantyExpiry: string;
+  warrantyStart: string;
+  ownership: 'Company' | 'Client';
+  manufacturingDate: string;
+  commissionedDate: string;
+  
+  // Live Session Data (if active)
+  liveSession?: {
+    vehicleId: string;
+    userId: string;
+    startTime: string;
+    duration: number;
+    energyDelivered: number;
+    currentPower: number;
+    voltage: number;
+    current: number;
+  };
+  
+  // Connector Details
+  connectors: Array<{
+    id: string;
+    type: string;
+    power: number;
+    status: string;
+    voltage: number;
+    current: number;
+  }>;
+  
+  // Historical Data
+  sessionsHistory: Array<{
+    id: string;
+    sessionId: string;
+    date: string;
+    transactionId: string;
+    idTag: string;
+    transactionMode: 'auto_charge' | 'rfid' | 'mobile' | 'cms';
+    chargingStation: string;
+    cpid: string;
+    chargerSerialNumber: string;
+    chargerMake: string;
+    chargerModel: string;
+    chargerType: 'AC' | 'DC';
+    capacity: number;
+    sessionDuration: number;
+    startSoC: number;
+    endSoC: number;
+    unitsConsumed: number;
+    stopReason: 'user_stop' | 'emergency_stop' | 'ev_disconnected' | 'power_loss' | 'reboot' | 'remote' | 'unlock_command' | 'de_authorized' | 'energy_limit_reached' | 'time_limit_reached' | 'error';
+    errors: string[];
+    vehicleMake: string;
+    vehicleModel: string;
+  }>;
+  
+  // Maintenance & Service
+  maintenanceHistory: Array<{
+    id: string;
+    workOrderId: string;
+    type: 'Maintenance' | 'Replacement';
+    date: string;
+    technician: string;
+    description: string;
+    status: 'Completed' | 'In Progress' | 'Scheduled' | 'Cancelled';
+    cpid?: string;
+  }>;
+  
+  // Spare Parts
+  assignedSpares: Array<{
+    partId: string;
+    name: string;
+    quantity: number;
+    assignmentDate: string;
+    status: string;
+    // Extended fields to match Spare Management table style
+    category?: string;
+    supplier?: string;
+    location?: string;
+    batch?: string;
+    currentStock?: number;
+  }>;
+  
+  // Alerts & Issues
+  alerts: Array<{
+    id: string;
+    type: string;
+    message: string;
+    timestamp: string;
+    resolved: boolean;
+  }>;
+  
+  // Alerts table data
+  alertsTable: Array<{
+    id: string;
+    receivedOn: string;
+    reportedBy: string;
+    alert: string;
+    type: string;
+    priority: string;
+    status: string;
+    suggestion: string;
+    actions: string;
+  }>;
+  
+  // Lifecycle timeline data
+  lifecycleEvents: Array<{
+    id: string;
+    date: string;
+    type: string;
+    description: string;
+    technician: string;
+    status: string;
+  }>;
+}
+
+function ChargePointDetailNew() {
+  const { cpid, serialNumber: serialParam } = useParams<{ cpid?: string; serialNumber?: string }>();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('general');
+  const [alertCategory, setAlertCategory] = useState('Active');
+  const [searchText, setSearchText] = useState('');
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
+  const [editForm] = Form.useForm();
+  const [assignSpareForm] = Form.useForm();
+  const [dynamicAddress, setDynamicAddress] = useState<string>('');
+  const [selectedCpid, setSelectedCpid] = useState<string>('CPID001'); // Default to first CPID
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isDecommissioned, setIsDecommissioned] = useState(false);
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
+
+  // CPID-based metadata for commissioned date and warranty expiry
+  const cpidMeta: Record<string, { commissionedDate: string; warrantyExpiry: string }> = {
+    CPID001: { commissionedDate: '2023-06-12', warrantyExpiry: '2028-06-12' },
+    CPID0101: { commissionedDate: '2022-11-01', warrantyExpiry: '2027-11-01' },
+    CPID0102: { commissionedDate: '2024-01-20', warrantyExpiry: '2029-01-20' },
+  };
+  const effectiveMeta = cpidMeta[selectedCpid] || cpidMeta['CPID001'];
+
+  // (cpidDetails/effectiveDetails and filtered data declared after base data)
+
+  // Mock data for the charge point
+  const chargePointData: ChargePointDetailData = {
+    cpid: cpid || 'CPID001',
+    serialNumber: serialParam || 'FHVM982389',
+    chargeStation: 'Kolhapur Railway Station',
+    oem: 'ABB',
+    model: 'Terra 54',
+    type: 'DC',
+    power: 50,
+    status: 'Active',
+    connectorStatus: 'Available',
+    energyDelivered: 1250,
+    sessions: 45,
+    performanceScore: 0.87,
+    utilization: 9,
+    technicalSpecs: {
+      voltage: '110-240V',
+      current: '150A',
+      connectorType: 'CCS',
+      communicationProtocol: 'OCPP 1.6',
+      ipRating: 'IP54',
+      operatingTemperature: '-25°C to +50°C',
+      firmwareVersion: 'V12.3u90',
+      maxPowerOutput: 50,
+      connectorCount: 3
+    },
+    location: {
+      address: 'Kolhapur Railway Station, Maharashtra, India',
+      coordinates: [16.7047, 74.2433]
+    },
+    warrantyExpiry: '2028-06-12',
+    warrantyStart: '2023-06-12',
+    ownership: 'Company',
+    manufacturingDate: '2023-05-15',
+    commissionedDate: '2023-06-12',
+    liveSession: {
+      vehicleId: 'VEH001',
+      userId: 'USER123',
+      startTime: '2024-01-15T10:30:00',
+      duration: 45,
+      energyDelivered: 18.5,
+      currentPower: 18,
+      voltage: 220,
+      current: 100
+    },
+    connectors: [
+      { id: 'CONN001', type: 'CCS', power: 50, status: 'Charging', voltage: 220, current: 100 },
+      { id: 'CONN002', type: 'CCS', power: 43, status: 'Available', voltage: 0, current: 0 }
+    ],
+    sessionsHistory: [
+      {
+        id: '1',
+        sessionId: 'CS001',
+        date: '2024-01-15T10:30:00Z',
+        transactionId: 'TXN001',
+        idTag: 'CARD001',
+        transactionMode: 'auto_charge',
+        chargingStation: 'Ornate Restaurant Station',
+        cpid: 'CPID001_1',
+        chargerSerialNumber: 'FHVM982389',
+        chargerMake: 'ABB',
+        chargerModel: 'Terra 54',
+        chargerType: 'DC',
+        capacity: 50,
+        sessionDuration: 75,
+        startSoC: 20,
+        endSoC: 85,
+        unitsConsumed: 45.5,
+        stopReason: 'user_stop',
+        errors: [],
+        vehicleMake: 'Tesla',
+        vehicleModel: 'Model 3'
+      },
+      {
+        id: '2',
+        sessionId: 'CS002',
+        date: '2024-01-14T12:00:00Z',
+        transactionId: 'TXN002',
+        idTag: 'CARD002',
+        transactionMode: 'rfid',
+        chargingStation: 'The Gateway Station',
+        cpid: 'CPID002_2',
+        chargerSerialNumber: 'FHVM982389',
+        chargerMake: 'ABB',
+        chargerModel: 'Terra 54',
+        chargerType: 'DC',
+        capacity: 50,
+        sessionDuration: 45,
+        startSoC: 15,
+        endSoC: 65,
+        unitsConsumed: 28.3,
+        stopReason: 'energy_limit_reached',
+        errors: [],
+        vehicleMake: 'Nissan',
+        vehicleModel: 'Leaf'
+      },
+      {
+        id: '3',
+        sessionId: 'CS003',
+        date: '2024-01-13T16:45:00Z',
+        transactionId: 'TXN003',
+        idTag: 'CARD003',
+        transactionMode: 'mobile',
+        chargingStation: 'E Square Mall Station',
+        cpid: 'CPID003_1',
+        chargerSerialNumber: 'FHVM982389',
+        chargerMake: 'ABB',
+        chargerModel: 'Terra 54',
+        chargerType: 'DC',
+        capacity: 50,
+        sessionDuration: 38,
+        startSoC: 25,
+        endSoC: 70,
+        unitsConsumed: 15.8,
+        stopReason: 'user_stop',
+        errors: ['Communication timeout'],
+        vehicleMake: 'BMW',
+        vehicleModel: 'i3'
+      },
+      {
+        id: '4',
+        sessionId: 'CS004',
+        date: '2024-01-12T09:15:00Z',
+        transactionId: 'TXN004',
+        idTag: 'CARD004',
+        transactionMode: 'cms',
+        chargingStation: 'M.M Cooks Restaurant',
+        cpid: 'CPID004_3',
+        chargerSerialNumber: 'FHVM982389',
+        chargerMake: 'ABB',
+        chargerModel: 'Terra 54',
+        chargerType: 'DC',
+        capacity: 50,
+        sessionDuration: 65,
+        startSoC: 10,
+        endSoC: 80,
+        unitsConsumed: 28.7,
+        stopReason: 'user_stop',
+        errors: [],
+        vehicleMake: 'Chevrolet',
+        vehicleModel: 'Bolt'
+      },
+      {
+        id: '5',
+        sessionId: 'CS005',
+        date: '2024-01-11T14:20:00Z',
+        transactionId: 'TXN005',
+        idTag: 'CARD005',
+        transactionMode: 'auto_charge',
+        chargingStation: 'Airport Station',
+        cpid: 'CPID005_1',
+        chargerSerialNumber: 'FHVM982389',
+        chargerMake: 'ABB',
+        chargerModel: 'Terra 54',
+        chargerType: 'DC',
+        capacity: 50,
+        sessionDuration: 44,
+        startSoC: 30,
+        endSoC: 75,
+        unitsConsumed: 19.2,
+        stopReason: 'user_stop',
+        errors: [],
+        vehicleMake: 'Audi',
+        vehicleModel: 'e-tron'
+      }
+    ],
+    maintenanceHistory: [
+      { 
+        id: 'MAINT001', 
+        workOrderId: 'WO-2024-001',
+        type: 'Maintenance', 
+        date: '2024-01-10', 
+        technician: 'Tech A', 
+        description: 'Routine inspection', 
+        status: 'Completed',
+        cpid: 'CPID001'
+      },
+      { 
+        id: 'MAINT002', 
+        workOrderId: 'WO-2024-002',
+        type: 'Replacement', 
+        date: '2024-01-05', 
+        technician: 'Tech B', 
+        description: 'Connector replacement', 
+        status: 'Completed',
+        cpid: 'CPID001'
+      },
+      { 
+        id: 'MAINT003', 
+        workOrderId: 'WO-2023-045',
+        type: 'Maintenance', 
+        date: '2023-12-20', 
+        technician: 'Tech C', 
+        description: 'Safety check', 
+        status: 'Completed',
+        cpid: 'CPID001'
+      }
+    ],
+    assignedSpares: [
+      { partId: 'PART001', name: 'CCS Connector', quantity: 2, assignmentDate: '2024-01-10', status: 'Installed', category: 'Connectors', supplier: 'ABB Ltd', location: 'Zone A - S1 - B3', batch: 'B-2024-01', currentStock: 12 },
+      { partId: 'PART002', name: 'Communication Board', quantity: 1, assignmentDate: '2024-01-05', status: 'Installed', category: 'Communication', supplier: 'Phoenix Contact', location: 'Zone B - S2 - B1', batch: 'B-2023-12', currentStock: 5 },
+      { partId: 'PART003', name: 'Power Module', quantity: 1, assignmentDate: '2024-01-01', status: 'In Stock', category: 'Power Modules', supplier: 'Delta Electronics', location: 'Zone C - S4 - B7', batch: 'B-2023-11', currentStock: 3 }
+    ],
+    alerts: [
+      { id: 'ALERT001', type: 'Warning', message: 'High temperature detected', timestamp: '2024-01-15T14:30:00', resolved: false },
+      { id: 'ALERT002', type: 'Info', message: 'Maintenance due in 7 days', timestamp: '2024-01-14T09:00:00', resolved: false },
+      { id: 'ALERT003', type: 'Error', message: 'Communication timeout', timestamp: '2024-01-13T16:45:00', resolved: true }
+    ],
+    // Alerts table data
+    alertsTable: [
+      {
+        id: 'ALERT001',
+        receivedOn: '2024-01-15T14:30:00',
+        reportedBy: 'System',
+        alert: 'High temperature detected',
+        type: 'Warning',
+        priority: 'Medium',
+        status: 'Active',
+        suggestion: 'Check cooling system',
+        actions: 'Create Work'
+      },
+      {
+        id: 'ALERT002',
+        receivedOn: '2024-01-14T09:00:00',
+        reportedBy: 'Maintenance Scheduler',
+        alert: 'Maintenance due in 7 days',
+        type: 'Info',
+        priority: 'Low',
+        status: 'Acknowledged',
+        suggestion: 'Schedule maintenance',
+        actions: 'Create Work'
+      },
+      {
+        id: 'ALERT003',
+        receivedOn: '2024-01-13T16:45:00',
+        reportedBy: 'System',
+        alert: 'Communication timeout',
+        type: 'Error',
+        priority: 'High',
+        status: 'Resolved',
+        suggestion: 'Check network connection',
+        actions: 'View Details'
+      }
+    ],
+    // Lifecycle timeline data
+    lifecycleEvents: [
+      {
+        id: 'LIFE001',
+        date: '2023-06-12',
+        type: 'Commenced',
+        description: 'Charger commissioned and activated',
+        technician: 'Installation Team',
+        status: 'Completed'
+      },
+      {
+        id: 'LIFE002',
+        date: '2023-08-15',
+        type: 'Maintenance',
+        description: 'Routine preventive maintenance',
+        technician: 'Tech A',
+        status: 'Completed'
+      },
+      {
+        id: 'LIFE003',
+        date: '2023-12-20',
+        type: 'Repair',
+        description: 'Connector replacement due to wear',
+        technician: 'Tech B',
+        status: 'Completed'
+      },
+      {
+        id: 'LIFE004',
+        date: '2024-01-05',
+        type: 'Swap',
+        description: 'Power module swapped for upgrade',
+        technician: 'Tech C',
+        status: 'Completed'
+      }
+    ]
+  };
+
+  // CPID specific overrides to reflect station/charger variations per CPID
+  const cpidDetails: Record<string, Partial<ChargePointDetailData>> = {
+    CPID001: {
+      chargeStation: 'Ornate Restaurant Station',
+      type: 'DC',
+      location: {
+        address: '123 Main Street, Downtown Area, City, State 12345',
+        coordinates: [40.7128, -74.0060]
+      },
+      technicalSpecs: {
+        ...chargePointData.technicalSpecs,
+        voltage: '400V DC',
+        current: '625A',
+        maxPowerOutput: 250,
+      } as any,
+    },
+    CPID0101: {
+      chargeStation: 'Phoenix Mall Station',
+      type: 'DC',
+      location: {
+        address: 'Phoenix Marketcity, Viman Nagar, Pune, India',
+        coordinates: [18.5616, 73.9170]
+      },
+      technicalSpecs: {
+        ...chargePointData.technicalSpecs,
+        voltage: '500V DC',
+        current: '300A',
+        maxPowerOutput: 150,
+      } as any,
+    },
+    CPID0102: {
+      chargeStation: 'Airport Parking Station',
+      type: 'DC',
+      location: {
+        address: 'Terminal 2 Parking, International Airport, City',
+        coordinates: [19.0968, 72.8747]
+      },
+      technicalSpecs: {
+        ...chargePointData.technicalSpecs,
+        voltage: '800V DC',
+        current: '200A',
+        maxPowerOutput: 150,
+      } as any,
+    },
+  };
+
+  const effectiveDetails: ChargePointDetailData = {
+    ...chargePointData,
+    ...(cpidDetails[selectedCpid] || {}),
+    // Ensure Make & Model remain tied to the serial number, not CPID
+    oem: chargePointData.oem,
+    model: chargePointData.model,
+  } as ChargePointDetailData;
+
+  // Filtered data by CPID
+  const filteredAlerts = useMemo(() => {
+    return (chargePointData.alertsTable || []).filter((a: any) => !a.cpid || a.cpid === selectedCpid);
+  }, [chargePointData.alertsTable, selectedCpid]);
+
+  const filteredSessions = useMemo(() => {
+    return (chargePointData.sessionsHistory || []).filter((s: any) => !s.cpid || s.cpid === selectedCpid);
+  }, [chargePointData.sessionsHistory, selectedCpid]);
+
+  const filteredWorkOrders = useMemo(() => {
+    return (chargePointData.maintenanceHistory || []).filter((w: any) => !w.cpid || w.cpid === selectedCpid);
+  }, [chargePointData.maintenanceHistory, selectedCpid]);
+
+  // Fetch address from Google Maps API when component mounts
+  useEffect(() => {
+    const fetchAddress = async () => {
+      const address = await getAddressFromCoordinates(
+        chargePointData.location.coordinates[0],
+        chargePointData.location.coordinates[1]
+      );
+      setDynamicAddress(address);
+    };
+    
+    fetchAddress();
+  }, []);
+
+  // Connector status colors (matching alerts modal)
+  const CONNECTOR_STATUS_COLORS: Record<string, string> = {
+    Available: '#22c55e',
+    Charging: '#f87171',
+    Faulted: '#b91c1c',
+    Maintenance: '#f59e42',
+    Offline: '#888',
+    Preparing: '#facc15',
+    Finishing: '#60a5fa',
+  };
+
+  // Mock uptime data for different CPIDs over time
+  const cpidUptimeData = {
+    'CPID001': {
+      periods: ['2024-Jan', '2024-Feb', '2024-Mar', '2024-Apr', '2024-May', '2024-Jun', '2024-Jul', '2024-Aug', '2024-Sep', '2024-Oct', '2024-Nov', '2024-Dec'],
+      data: [96, 98, 94, 97, 95, 99, 96, 98, 97, 99, 98, 96],
+      isCurrent: true
+    },
+    'CPID0101': {
+      periods: ['2022-Jul', '2022-Aug', '2022-Sep', '2022-Oct', '2022-Nov', '2022-Dec', '2023-Jan', '2023-Feb', '2023-Mar', '2023-Apr', '2023-May', '2023-Jun'],
+      data: [94, 97, 93, 95, 98, 96, 99, 97, 95, 98, 97, 96],
+      isCurrent: false
+    },
+    'CPID0102': {
+      periods: ['2023-Jul', '2023-Aug', '2023-Sep', '2023-Oct', '2023-Nov', '2023-Dec'],
+      data: [96, 98, 94, 97, 95, 99],
+      isCurrent: false
+    }
+  };
+
+  // Uptime history (improved ECharts line with SLA line and area shading)
+  const uptimeVerticalOptions = useMemo(() => {
+    const selectedData = cpidUptimeData[selectedCpid as keyof typeof cpidUptimeData] || cpidUptimeData['CPID001'];
+    const slaTarget = 97; // SLA threshold line
+    return {
+      tooltip: { 
+        trigger: 'axis',
+        formatter: (params: any) => {
+          const data = params[0];
+          return (
+            `${data.name}<br/>` +
+            `${effectiveDetails.chargeStation} · ${selectedCpid}<br/>` +
+            `Uptime: <b>${data.value}%</b>`
+          );
+        }
+      },
+      grid: { left: 48, right: 20, top: 16, bottom: 36, containLabel: true },
+      xAxis: { 
+        type: 'category', 
+        data: selectedData.periods,
+        axisLabel: { 
+          rotate: 45,
+          fontSize: 10,
+          interval: 0,
+          margin: 6
+        }
+      },
+      yAxis: { 
+        type: 'value', 
+        name: 'Uptime %', 
+        min: 80, 
+        max: 100,
+        axisLabel: { formatter: '{value}%' }
+      },
+      legend: { show: false },
+      dataZoom: [
+        { 
+          type: 'slider', 
+          start: selectedData.isCurrent ? 50 : 0, 
+          end: 100, 
+          bottom: 2, 
+          height: 12 
+        },
+        { type: 'inside' }
+      ],
+      series: [
+        {
+          name: 'Uptime %',
+          type: 'line',
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 6,
+          lineStyle: { width: 2, color: '#52c41a' },
+          itemStyle: { color: '#52c41a' },
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(82,196,26,0.25)' },
+                { offset: 1, color: 'rgba(82,196,26,0.02)' }
+              ]
+            }
+          },
+          data: selectedData.data,
+          markLine: {
+            silent: true,
+            symbol: 'none',
+            lineStyle: { type: 'dash', color: '#faad14' },
+            label: { formatter: `SLA ${slaTarget}%`, position: 'end', color: '#faad14' },
+            data: [{ yAxis: slaTarget }]
+          },
+          markPoint: {
+            data: [
+              { type: 'max', name: 'Max' },
+              { type: 'min', name: 'Min' }
+            ],
+            itemStyle: { color: '#1890ff' }
+          }
+        }
+      ]
+    };
+  }, [selectedCpid, effectiveDetails.chargeStation]);
+
+  // Mock data for 7 days - each day has different status patterns
+  const mockDailyStatus = [
+    { day: 'Mon', date: '2024-01-15', intervals: [
+      { start: 0, end: 480, status: 'Available' },     // 00:00-08:00
+      { start: 480, end: 720, status: 'Charging' },   // 08:00-12:00
+      { start: 720, end: 900, status: 'Available' },   // 12:00-15:00
+      { start: 900, end: 1080, status: 'Charging' }, // 15:00-18:00
+      { start: 1080, end: 1440, status: 'Available' } // 18:00-24:00
+    ]},
+    { day: 'Tue', date: '2024-01-16', intervals: [
+      { start: 0, end: 120, status: 'Available' },    // 00:00-02:00
+      { start: 120, end: 180, status: 'Faulted' },    // 02:00-03:00
+      { start: 180, end: 600, status: 'Available' },  // 03:00-10:00
+      { start: 600, end: 840, status: 'Charging' },   // 10:00-14:00
+      { start: 840, end: 1440, status: 'Available' }  // 14:00-24:00
+    ]},
+    { day: 'Wed', date: '2024-01-17', intervals: [
+      { start: 0, end: 360, status: 'Available' },     // 00:00-06:00
+      { start: 360, end: 480, status: 'Maintenance' }, // 06:00-08:00
+      { start: 480, end: 1200, status: 'Available' },  // 08:00-20:00
+      { start: 1200, end: 1440, status: 'Charging' }   // 20:00-24:00
+    ]},
+    { day: 'Thu', date: '2024-01-18', intervals: [
+      { start: 0, end: 1440, status: 'Available' }     // 24h Available
+    ]},
+    { day: 'Fri', date: '2024-01-19', intervals: [
+      { start: 0, end: 300, status: 'Available' },     // 00:00-05:00
+      { start: 300, end: 600, status: 'Charging' },   // 05:00-10:00
+      { start: 600, end: 900, status: 'Available' },   // 10:00-15:00
+      { start: 900, end: 1200, status: 'Charging' },  // 15:00-20:00
+      { start: 1200, end: 1440, status: 'Available' } // 20:00-24:00
+    ]},
+    { day: 'Sat', date: '2024-01-20', intervals: [
+      { start: 0, end: 720, status: 'Available' },     // 00:00-12:00
+      { start: 720, end: 960, status: 'Charging' },   // 12:00-16:00
+      { start: 960, end: 1440, status: 'Available' }  // 16:00-24:00
+    ]},
+    { day: 'Sun', date: '2024-01-21', intervals: [
+      { start: 0, end: 480, status: 'Available' },     // 00:00-08:00
+      { start: 480, end: 720, status: 'Charging' },   // 08:00-12:00
+      { start: 720, end: 1080, status: 'Available' }, // 12:00-18:00
+      { start: 1080, end: 1320, status: 'Charging' },  // 18:00-22:00
+      { start: 1320, end: 1440, status: 'Available' } // 22:00-24:00
+    ]}
+  ];
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'Active':
+      case 'Available':
+      case 'Charging':
+        return 'green';
+      case 'Inactive':
+      case 'Faulted':
+      case 'Offline':
+        return 'red';
+      case 'Maintenance':
+        return 'orange';
+      default:
+        return 'default';
+    }
+  };
+
+  const getAlertTypeColor = (type: string) => {
+    switch (type) {
+      case 'Warning':
+        return 'orange';
+      case 'Error':
+        return 'red';
+      case 'Info':
+        return 'blue';
+      default:
+        return 'default';
+    }
+  };
+
+  const getAlertTypeIcon = (type: string) => {
+    switch (type) {
+      case 'Warning':
+        return <WarningOutlined />;
+      case 'Error':
+        return <ExclamationCircleOutlined />;
+      case 'Info':
+        return <InfoCircleOutlined />;
+      default:
+        return <BellOutlined />;
+    }
+  };
+
+  const handleEdit = () => {
+    setIsEditModalOpen(true);
+    editForm.setFieldsValue({
+      cpid: chargePointData.cpid,
+      serialNumber: chargePointData.serialNumber,
+      chargeStation: chargePointData.chargeStation,
+      oem: chargePointData.oem,
+      model: chargePointData.model,
+      power: chargePointData.power,
+      status: chargePointData.status
+    });
+  };
+
+  const handleEditSubmit = (values: any) => {
+    console.log('Edit values:', values);
+    message.success('Charge point updated successfully!');
+    setIsEditModalOpen(false);
+    editForm.resetFields();
+  };
+
+  const handleChargerAction = ({ key }: { key: string }) => {
+    switch (key) {
+      case 'view-config':
+        message.info('Opening charger configuration...');
+        break;
+      case 'hard-reset':
+        message.warning('Initiating hard reset...');
+        break;
+      case 'soft-reset':
+        message.info('Initiating soft reset...');
+        break;
+      case 'firmware-upgrade':
+        message.info('Starting firmware upgrade...');
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleUnassignCharger = () => {
+    Modal.confirm({
+      title: 'Unassign Charger',
+      content: 'Are you sure you want to unassign this charger from the current CPID? This action will remove the charger from the current charge point.',
+      okText: 'Yes, Unassign',
+      cancelText: 'Cancel',
+      okType: 'danger',
+      onOk() {
+        message.success('Charger unassigned successfully!');
+        // Here you would typically make an API call to unassign the charger
+        console.log('Unassigning charger:', chargePointData.serialNumber);
+      },
+    });
+  };
+
+  // Export functionality
+  const exportToCSV = (data: any[], filename: string) => {
+    if (data.length === 0) {
+      message.warning('No data to export');
+      return;
+    }
+
+    const headers = Object.keys(data[0]);
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => headers.map(header => `"${row[header] || ''}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    message.success('Data exported to CSV successfully!');
+  };
+
+  const exportToPDF = () => {
+    message.info('PDF export functionality would be implemented here');
+    // In a real implementation, you would use a library like jsPDF or react-pdf
+  };
+
+  const handleExportSessions = () => {
+    exportToCSV(chargePointData.sessionsHistory, `sessions_${chargePointData.serialNumber}`);
+  };
+
+  const handleExportWorkOrders = () => {
+    exportToCSV(chargePointData.maintenanceHistory, `work_orders_${chargePointData.serialNumber}`);
+  };
+
+  const handleExportAlerts = () => {
+    exportToCSV(chargePointData.alertsTable, `alerts_${chargePointData.serialNumber}`);
+  };
+
+  // Date filtering functionality for connector status history (7-day limit)
+  const handleDateRangeChange = (dates: any, dateStrings: [string, string]) => {
+    if (dates && dates[0] && dates[1]) {
+      const diffDays = dates[1].diff(dates[0], 'day');
+      if (diffDays > 7) {
+        message.warning('Please select a maximum of 7 days for connector status history');
+        return;
+      }
+    }
+    setDateRange(dates);
+  };
+
+  const handleAssignSpare = () => {
+    setIsAssignSpareModalOpen(true);
+  };
+
+  const handleAssignSpareSubmit = (values: any) => {
+    console.log('Assign spare values:', values);
+    message.success('Spare part assigned successfully!');
+    setIsAssignSpareModalOpen(false);
+    assignSpareForm.resetFields();
+  };
+
+  const handleUnassignSpare = (partId: string) => {
+    console.log('Unassign spare:', partId);
+    message.success('Spare part unassigned successfully!');
+  };
+
+  // Edge case handling
+  const validateSerialNumber = (serialNumber: string) => {
+    if (!serialNumber) {
+      setError('Invalid Serial Number. Please verify and try again.');
+      return false;
+    }
+    // Add more validation logic here if needed
+    return true;
+  };
+
+  const checkIfDecommissioned = () => {
+    // Mock logic to check if charger is decommissioned
+    // In real implementation, this would be an API call
+    return false; // For now, assume not decommissioned
+  };
+
+  const checkIfUnassigned = () => {
+    // Mock logic to check if serial number is unassigned
+    // In real implementation, this would be an API call
+    return false; // For now, assume assigned
+  };
+
+  // Load data with error handling
+  useEffect(() => {
+    const loadSerialNumberData = async () => {
+      setIsLoading(true);
+      setError(null);
+      
+      try {
+        // Validate serial number
+        if (!validateSerialNumber(serialParam || '')) {
+          return;
+        }
+
+        // Check if decommissioned
+        const decommissioned = checkIfDecommissioned();
+        setIsDecommissioned(decommissioned);
+
+        // Check if unassigned
+        const unassigned = checkIfUnassigned();
+        
+        // Simulate API call delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Load address
+        if (chargePointData.location.coordinates) {
+          const address = await getAddressFromCoordinates(
+            chargePointData.location.coordinates[0],
+            chargePointData.location.coordinates[1]
+          );
+          setDynamicAddress(address);
+        }
+        
+      } catch (err) {
+        setError('Failed to load serial number data. Please try again later or contact support.');
+        console.error('Error loading serial number data:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadSerialNumberData();
+  }, [serialParam]);
+
+  // Show error state
+  if (error) {
+    return (
+      <div style={{ padding: '40px', textAlign: 'center' }}>
+        <div style={{ fontSize: '48px', color: '#ff4d4f', marginBottom: '16px' }}>
+          <ExclamationCircleOutlined />
+        </div>
+        <Title level={2} style={{ color: '#ff4d4f', marginBottom: '16px' }}>
+          {error}
+        </Title>
+        <Button type="primary" onClick={() => window.location.reload()}>
+          Try Again
+        </Button>
+      </div>
+    );
+  }
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '50vh' }}>
+        <Spin tip="Loading serial number..." size="large" />
+      </div>
+    );
+  }
+
+  // Table columns for sessions history
+  const sessionsColumns = [
+    {
+      title: 'Date',
+      dataIndex: 'date',
+      key: 'date',
+      sorter: (a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+    },
+    {
+      title: 'User',
+      dataIndex: 'user',
+      key: 'user',
+    },
+    {
+      title: 'Energy (kWh)',
+      dataIndex: 'energy',
+      key: 'energy',
+      sorter: (a: any, b: any) => a.energy - b.energy,
+    },
+    {
+      title: 'Duration (min)',
+      dataIndex: 'duration',
+      key: 'duration',
+      sorter: (a: any, b: any) => a.duration - b.duration,
+    },
+    {
+      title: 'Cost (₹)',
+      dataIndex: 'cost',
+      key: 'cost',
+      sorter: (a: any, b: any) => a.cost - b.cost,
+    },
+  ];
+
+  // Table columns for alerts - mirror Alerts module
+  const alertsColumns = [
+    {
+      title: 'Alert ID',
+      dataIndex: 'id',
+      key: 'alertId',
+      width: 90,
+      ellipsis: true,
+      sorter: (a: any, b: any) => (a.id || '').localeCompare(b.id || ''),
+      render: (text: string) => (
+        <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</span>
+      )
+    },
+    {
+      title: 'Received On',
+      dataIndex: 'receivedOn',
+      key: 'received',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: any, b: any) => dayjs(a.receivedOn).valueOf() - dayjs(b.receivedOn).valueOf(),
+      render: (val: string) => {
+        const dateStr = dayjs(val).format('DD MMM YYYY')
+        const timeStr = dayjs(val).format('hh:mm A')
+        return (
+          <div>
+            <div>{dateStr}</div>
+            <div style={{ fontSize: '12px', color: '#666' }}>{timeStr}</div>
+          </div>
+        )
+      }
+    },
+    {
+      title: 'Charging Station',
+      dataIndex: 'charger',
+      key: 'station',
+      width: 150,
+      ellipsis: true,
+      render: () => (
+        <div>
+          <div>{effectiveDetails.chargeStation}</div>
+          <div>
+            <Typography.Link
+              style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+              onClick={() => navigate(`/charge-points/${selectedCpid}`)}
+            >
+              {selectedCpid}
+            </Typography.Link>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: 'Charger Details',
+      key: 'charger',
+      width: 170,
+      ellipsis: true,
+      render: () => (
+        <div>
+          <div style={{ fontSize: '13px', color: '#E23151', fontWeight: 400 }}>
+            {effectiveDetails.serialNumber}
+          </div>
+          <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
+            {effectiveDetails.oem} {effectiveDetails.model}
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: 'CP Type',
+      key: 'chargerType',
+      width: 90,
+      ellipsis: true,
+      render: () => (
+        <div>
+          <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>{effectiveDetails.type}</div>
+          <div style={{ fontSize: '12px', color: '#666' }}>{effectiveDetails.technicalSpecs.maxPowerOutput}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Alert',
+      dataIndex: 'alert',
+      key: 'alert',
+      width: 160,
+      ellipsis: true,
+      render: (text: string) => (
+        <span style={{ fontSize: '13px', color: '#262626' }}>{text}</span>
+      )
+    },
+    {
+      title: 'Occurrences',
+      dataIndex: 'occurrences',
+      key: 'occurrences',
+      width: 90,
+      ellipsis: true,
+      render: () => <span>1x</span>,
+    },
+    {
+      title: 'Priority',
+      dataIndex: 'priority',
+      key: 'priority',
+      width: 90,
+      ellipsis: true,
+      filters: [
+        { text: 'High', value: 'High' },
+        { text: 'Medium', value: 'Medium' },
+        { text: 'Low', value: 'Low' },
+      ],
+      onFilter: (value: any, record: any) => record.priority === value,
+      render: (priority: string) => (
+        <Tag
+          style={{ fontWeight: 400, fontSize: '12px', padding: '2px 8px', borderRadius: '4px' }}
+          color={priority === 'High' ? 'red' : priority === 'Medium' ? 'orange' : 'green'}
+        >
+          {priority}
+        </Tag>
+      ),
+    },
+    
+    {
+      title: '# Transactions',
+      key: 'transaction',
+      width: 120,
+      ellipsis: true,
+      render: () => (
+        <span style={{
+          fontSize: '13px', fontWeight: 500, color: '#999', background: '#f5f5f5',
+          padding: '2px 8px', borderRadius: '12px', border: '1px solid #d9d9d9'
+        }}>
+          0
+        </span>
+      ),
+    },
+    {
+      title: 'Stop Reason',
+      key: 'stopReason',
+      width: 110,
+      ellipsis: true,
+      render: () => (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 6, padding: '4px 8px', borderRadius: '6px',
+          backgroundColor: '#f0f8ff', border: '1px solid #91d5ff', fontSize: 12
+        }}>
+          <span style={{ color: '#1890ff' }}><InfoCircleOutlined /></span>
+          <span style={{ color: '#262626', fontSize: 12, fontWeight: 500 }}>None</span>
+        </div>
+      ),
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 110,
+      render: (status: string) => (
+        <Tag color={status === 'Active' ? 'red' : status === 'Acknowledged' ? 'orange' : 'green'}>
+          {status}
+        </Tag>
+      ),
+      filters: [
+        { text: 'Active', value: 'Active' },
+        { text: 'Acknowledged', value: 'Acknowledged' },
+        { text: 'Resolved', value: 'Resolved' },
+      ],
+      onFilter: (value: any, record: any) => record.status === value,
+    },
+    {
+      title: <span>Actions</span>,
+      key: 'actions',
+      width: 60,
+      fixed: 'right' as const,
+      render: (_: any, record: any) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Tooltip title="Create Work">
+            <Button
+              type="default"
+              icon={<PlusOutlined />}
+              style={{
+                color: '#E23151',
+                borderColor: '#E23151',
+                padding: '4px 8px',
+                minWidth: 'auto',
+                height: 'auto'
+              }}
+              onClick={e => { e.stopPropagation(); /* hook to create work */ }}
+            />
+          </Tooltip>
+        </div>
+      ),
+    },
+  ];
+
+  // Table columns for spare parts
+  const sparePartsColumns = [
+    {
+      title: 'Part ID',
+      dataIndex: 'partId',
+      key: 'partId',
+    },
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: 'Quantity',
+      dataIndex: 'quantity',
+      key: 'quantity',
+    },
+    {
+      title: 'Assignment Date',
+      dataIndex: 'assignmentDate',
+      key: 'assignmentDate',
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status: string) => (
+        <Tag color={status === 'Installed' ? 'green' : 'blue'}>
+          {status}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (record: any) => (
+        <Space>
+          <Popconfirm
+            title="Are you sure you want to unassign this spare part?"
+            onConfirm={() => handleUnassignSpare(record.partId)}
+            okText="Yes"
+            cancelText="No"
+          >
+            <Button type="link" size="small" danger>
+              Unassign
+            </Button>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ];
+
+  return (
+    <div className="charge-point-detail-page">
+      {/* Page Header */}
+      <div className="page-header">
+        <Breadcrumb 
+          items={[
+            { 
+              title: <Button 
+                type="text" 
+                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                onClick={() => navigate('/')}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
+              />
+            },
+            { title: 'Charge Points', href: '/charge-points' },
+            { title: chargePointData.serialNumber }
+          ]}
+          style={{ color: '#666666' }}
+        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h1>Serial Number {chargePointData.serialNumber}</h1>
+          </div>
+          
+          {/* Search Bar - Center aligned */}
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center',
+            flex: 1,
+            margin: '0 24px'
+          }}>
+            <Input
+              placeholder="Search for alerts, sessions, maintenance etc."
+              style={{
+                width: 400
+              }}
+              size="middle"
+              allowClear
+            />
+          </div>
+          
+          <div style={{ display: 'flex', gap: 12 }}>
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: 'view-config',
+                    label: 'View Charger Config',
+                    icon: <SettingOutlined />
+                  },
+                  {
+                    key: 'hard-reset',
+                    label: 'Hard Reset',
+                    icon: <ReloadOutlined />
+                  },
+                  {
+                    key: 'soft-reset',
+                    label: 'Soft Reset',
+                    icon: <ReloadOutlined />
+                  },
+                  {
+                    key: 'firmware-upgrade',
+                    label: 'Firmware Upgrade',
+                    icon: <DownloadOutlined />
+                  }
+                ],
+                onClick: handleChargerAction
+              }}
+              trigger={['click']}
+            >
+              <Button
+                size="large"
+                style={{
+                  background: '#f5f5f5',
+                  border: '1px solid #d9d9d9',
+                  color: '#333',
+                  height: 40,
+                  borderRadius: 6,
+                  fontWeight: 600,
+                  fontSize: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '0 16px',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                }}
+              >
+                <SettingOutlined />
+                Charger Config
+                <DownOutlined />
+              </Button>
+            </Dropdown>
+            <Button
+              size="large"
+              style={{
+                background: '#f5f5f5',
+                borderColor: '#d9d9d9',
+                color: '#333',
+                height: 40,
+                borderRadius: 6,
+                fontWeight: 600,
+                fontSize: 14,
+                padding: '0 16px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+              }}
+              onClick={handleUnassignCharger}
+            >
+              <MinusOutlined />
+              Unassign Charger
+            </Button>
+          </div>
+        </div>
+      </div>
+
+
+      {/* Uptime History & CPIDs (Top Context) */}
+      <Card style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <Text strong style={{ fontSize: 14 }}>Uptime History</Text>
+        </div>
+        <div style={{ height: 220 }}>
+          <ReactECharts option={uptimeVerticalOptions} style={{ height: '100%', width: '100%' }} />
+        </div>
+                {/* CPID history chips */}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                  {['CPID001', 'CPID0101', 'CPID0102'].map((id) => {
+                    const isSelected = id === selectedCpid;
+                    
+                    return (
+                      <Tag 
+                        key={id} 
+                        color={isSelected ? 'processing' : 'default'} 
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => setSelectedCpid(id)}
+                      >
+                        {id}
+                      </Tag>
+                    );
+                  })}
+                </div>
+      </Card>
+
+      {/* Decommissioned Banner */}
+      {isDecommissioned && (
+        <div style={{
+          background: '#ff4d4f',
+          color: 'white',
+          padding: '12px 24px',
+          textAlign: 'center',
+          fontWeight: 'bold',
+          fontSize: '16px'
+        }}>
+          ⚠️ Decommissioned on {dayjs().format('DD MMM YYYY')} - Actions disabled
+        </div>
+      )}
+
+      {/* Removed Common Header overview card (Make & Model, Warranty) as requested */}
+
+      {/* Main Content Tabs */}
+      <Tabs 
+        defaultActiveKey={activeTab}
+        activeKey={activeTab} 
+        onChange={setActiveTab}
+        style={{ marginLeft: 8, marginRight: 8 }}
+        items={[
+          {
+            key: 'general',
+            label: 'General Information',
+            children: (
+              <>
+                <Row gutter={[16, 16]} align="stretch">
+            <Col xs={24} lg={12}>
+              <Card title="Charger Details" size="small" style={{ height: '100%' }}>
+                <Descriptions 
+                  column={2} 
+                  size="small"
+                  labelStyle={{ fontSize: 12 }}
+                  contentStyle={{ fontSize: 12 }}
+                >
+                  <Descriptions.Item label="Serial Number">
+                    <Text code>{effectiveDetails.serialNumber}</Text>
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Make & Model">
+                    {effectiveDetails.oem} {effectiveDetails.model}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Charging Station">
+                    {chargePointData.chargeStation}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Peak Power">
+                    {effectiveDetails.technicalSpecs.maxPowerOutput} kW
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Voltage Rating">
+                    {effectiveDetails.technicalSpecs.voltage}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Current Rating">
+                    {effectiveDetails.technicalSpecs.current}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Connector Count">
+                    {effectiveDetails.technicalSpecs.connectorCount}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Commissioned On">
+                    {dayjs(effectiveMeta.commissionedDate).format('DD MMM YYYY')}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Warranty Expiry">
+                    {dayjs(effectiveMeta.warrantyExpiry).format('DD MMM YYYY')}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Ownership">
+                    <Tag color={chargePointData.ownership === 'Company' ? 'green' : 'blue'}>
+                      {chargePointData.ownership}
+                    </Tag>
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Charger Type">
+                    {effectiveDetails.type}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Status">
+                    <Tag color="red">Unassigned charger</Tag>
+                  </Descriptions.Item>
+                </Descriptions>
+              </Card>
+            </Col>
+            <Col xs={24} lg={12}>
+              <Card title="Location" size="small" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ flex: 1, width: '100%', marginBottom: 8 }}>
+                  <iframe
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0, borderRadius: '4px' }}
+                    src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${effectiveDetails.location.coordinates[0]},${effectiveDetails.location.coordinates[1]}&zoom=15`}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+                <Space>
+                  <EnvironmentOutlined />
+                  <Text>{dynamicAddress || effectiveDetails.location.address}</Text>
+                </Space>
+              </Card>
+            </Col>
+          </Row>
+
+          <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+            <Col xs={24}>
+              <Card title="Connector Status" size="small">
+                <Row gutter={[16, 16]}>
+                  {chargePointData.connectors.map((connector) => {
+                    const bg = connector.status === 'Available' ? '#f6ffed' :
+                               connector.status === 'Charging' ? '#e6f7ff' : '#fff2f0'
+                    const border = connector.status === 'Available' ? '#b7eb8f' :
+                                   connector.status === 'Charging' ? '#91d5ff' : '#ffccc7'
+                    const color = connector.status === 'Available' ? '#52c41a' :
+                                  connector.status === 'Charging' ? '#1890ff' : '#ff4d4f'
+                    return (
+                      <Col xs={24} sm={12} key={connector.id}>
+                        <Card 
+                          size="small" 
+                          style={{ 
+                            textAlign: 'center', 
+                            background: bg,
+                            borderColor: border
+                          }}
+                          bodyStyle={{ padding: 12 }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
+                            <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, display: 'inline-block' }} />
+                            <Text strong style={{ color }}>{connector.status}</Text>
+                          </div>
+                          <div style={{ marginTop: 8 }}>
+                            <Text strong style={{ color: '#262626' }}>{connector.power} kW {connector.type}</Text>
+                          </div>
+                        </Card>
+                      </Col>
+                    )
+                  })}
+                </Row>
+              </Card>
+            </Col>
+          </Row>
+
+
+          <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+            <Col xs={24}>
+              <Card title="Connector Status History (Last 7 Days)" size="small">
+                <div style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                    <div style={{ fontWeight: 600, fontSize: 14, color: '#262626' }}>Availability Timeline (Last 7 Days)</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <WarningOutlined style={{ fontSize: 14, color: '#faad14' }} />
+                        <span style={{ fontSize: 12, color: '#666' }}>12 alerts</span>
+                      </div>
+                      <DatePicker.RangePicker
+                        value={dateRange}
+                        onChange={handleDateRangeChange}
+                        style={{ width: 250 }}
+                        placeholder={['Start Date', 'End Date']}
+                        disabledDate={(current) => {
+                          // Only allow 7-day ranges
+                          if (!dateRange) return false;
+                          const start = dateRange[0];
+                          const end = dateRange[1];
+                          if (start && end) {
+                            const diffDays = end.diff(start, 'day');
+                            return diffDays > 7 || diffDays < 0;
+                          }
+                          return false;
+                        }}
+                        onCalendarChange={(dates) => {
+                          if (dates && dates[0] && dates[1]) {
+                            const diffDays = dates[1].diff(dates[0], 'day');
+                            if (diffDays > 7) {
+                              message.warning('Please select a maximum of 7 days');
+                              return;
+                            }
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                  
+                  {/* Compact Legend */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+                    {Object.entries(CONNECTOR_STATUS_COLORS).map(([label, color]) => (
+                      <span key={label} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: '#666' }}>
+                        <span style={{ width: 10, height: 6, borderRadius: 1, background: color, display: 'inline-block' }} /> {label}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* 7 Daily Horizontal Timeline Bars */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
+                    {mockDailyStatus.map((dayData, dayIndex) => (
+                      <div key={dayIndex} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        {/* Date Label */}
+                        <div style={{ 
+                          minWidth: 60, 
+                          fontSize: 11, 
+                          color: '#666', 
+                          fontWeight: 500,
+                          textAlign: 'right'
+                        }}>
+                          {dayData.date.split('-')[2]} {dayData.day}
+                        </div>
+                        
+                        {/* Timeline Bar */}
+                        <div style={{ 
+                          position: 'relative', 
+                          background: '#eee', 
+                          borderRadius: 3, 
+                          height: 20, 
+                          flex: 1,
+                          overflow: 'hidden', 
+                          display: 'flex',
+                          border: '1px solid #d9d9d9'
+                        }}>
+                          {dayData.intervals.map((seg, i) => {
+                            const widthPct = ((seg.end - seg.start) / 1440) * 100
+                            return (
+                              <div key={i} style={{
+                                width: `${widthPct}%`,
+                                height: '100%',
+                                background: CONNECTOR_STATUS_COLORS[seg.status],
+                                borderTopLeftRadius: i === 0 ? 2 : 0,
+                                borderBottomLeftRadius: i === 0 ? 2 : 0,
+                                borderTopRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
+                                borderBottomRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
+                              }} />
+                            )
+                          })}
+                          
+                          {/* Alert markers for this day */}
+                          {dayIndex === 1 && [2, 8].map((hour, alertIndex) => {
+                            const leftPct = (hour * 60 / 1440) * 100
+                            return (
+                              <div key={alertIndex} style={{
+                                position: 'absolute',
+                                left: `calc(${leftPct}% - 1px)`,
+                                top: 0,
+                                width: 2,
+                                height: '100%',
+                                background: '#ff4d4f',
+                                zIndex: 3,
+                                cursor: 'pointer',
+                                boxShadow: '0 0 4px #ff4d4f',
+                                borderRadius: '1px'
+                              }}>
+                                <div style={{
+                                  position: 'absolute',
+                                  top: '50%',
+                                  left: '50%',
+                                  transform: 'translate(-50%, -50%)',
+                                  width: '10px',
+                                  height: '10px',
+                                  background: '#ff4d4f',
+                                  borderRadius: '50%',
+                                  border: '1px solid #fff',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: '7px',
+                                  fontWeight: 'bold',
+                                  color: '#fff',
+                                  boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+                                  zIndex: 4
+                                }}>
+                                  {alertIndex + 1}
+                                </div>
+                              </div>
+                            )
+                          })}
+                          {dayIndex === 4 && [6, 18].map((hour, alertIndex) => {
+                            const leftPct = (hour * 60 / 1440) * 100
+                            return (
+                              <div key={alertIndex} style={{
+                                position: 'absolute',
+                                left: `calc(${leftPct}% - 1px)`,
+                                top: 0,
+                                width: 2,
+                                height: '100%',
+                                background: '#ff4d4f',
+                                zIndex: 3,
+                                cursor: 'pointer',
+                                boxShadow: '0 0 4px #ff4d4f',
+                                borderRadius: '1px'
+                              }}>
+                                <div style={{
+                                  position: 'absolute',
+                                  top: '50%',
+                                  left: '50%',
+                                  transform: 'translate(-50%, -50%)',
+                                  width: '10px',
+                                  height: '10px',
+                                  background: '#ff4d4f',
+                                  borderRadius: '50%',
+                                  border: '1px solid #fff',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: '7px',
+                                  fontWeight: 'bold',
+                                  color: '#fff',
+                                  boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+                                  zIndex: 4
+                                }}>
+                                  {alertIndex + 3}
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Time Labels - Horizontal */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#888', marginTop: 4, marginLeft: 72 }}>
+                    <span>00:00</span>
+                    <span>06:00</span>
+                    <span>12:00</span>
+                    <span>18:00</span>
+                    <span>23:59</span>
+                  </div>
+                </div>
+              </Card>
+            </Col>
+          </Row>
+
+          {/* Note: Service & Maintenance and Spare Parts moved to Sessions tab per spec */}
+              </>
+            )
+          },
+          {
+            key: 'alerts',
+            label: 'Alerts',
+            children: (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                  <div style={{ fontSize: 14, color: '#666' }}>
+                    {chargePointData.alertsTable.length} alert{chargePointData.alertsTable.length !== 1 ? 's' : ''} for this serial number
+                    {chargePointData.alertsTable.length === 0 && (
+                      <span style={{ color: '#999', fontStyle: 'italic' }}> - No alerts recorded</span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <Button 
+                      size="small" 
+                      icon={<DownloadOutlined />}
+                      onClick={handleExportAlerts}
+                      disabled={chargePointData.alertsTable.length === 0}
+                    >
+                      Export CSV
+                    </Button>
+                    <Button 
+                      size="small" 
+                      icon={<FilePdfOutlined />}
+                      onClick={exportToPDF}
+                      disabled={chargePointData.alertsTable.length === 0}
+                    >
+                      Export PDF
+                    </Button>
+                  </div>
+                </div>
+                <Table
+                  columns={alertsColumns}
+                  dataSource={filteredAlerts}
+                  pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+                  size="small"
+                  scroll={{ x: 1000 }}
+                />
+              </>
+            )
+          },
+          {
+            key: 'sessions',
+            label: 'Sessions',
+            children: (
+              <>
+                {/* Sessions Table - Matching ChargingSessionsPage design */}
+                <div style={{ marginBottom: 16 }}>
+                  {/* Results counter */}
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 12,
+                  }}>
+                    <div style={{ fontSize: 14, color: '#666' }}>
+                      {chargePointData.sessionsHistory.length} session{chargePointData.sessionsHistory.length !== 1 ? 's' : ''} for this serial number
+                      {chargePointData.sessionsHistory.length === 0 && (
+                        <span style={{ color: '#999', fontStyle: 'italic' }}> - No sessions recorded</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <Button 
+                        size="small" 
+                        icon={<DownloadOutlined />}
+                        onClick={handleExportSessions}
+                        disabled={chargePointData.sessionsHistory.length === 0}
+                      >
+                        Export CSV
+                      </Button>
+                      <Button 
+                        size="small" 
+                        icon={<FilePdfOutlined />}
+                        onClick={exportToPDF}
+                        disabled={chargePointData.sessionsHistory.length === 0}
+                      >
+                        Export PDF
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Table
+                    columns={[
+                      {
+                        title: 'Session',
+                        dataIndex: 'sessionId',
+                        key: 'sessionId',
+                        sorter: (a, b) => a.sessionId.localeCompare(b.sessionId),
+                        render: (text) => <span className="session-id">{text}</span>,
+                      },
+                      {
+                        title: 'Date',
+                        dataIndex: 'date',
+                        key: 'date',
+                        sorter: (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+                        render: (text) => new Date(text).toLocaleDateString(),
+                      },
+                      {
+                        title: 'Txn ID',
+                        dataIndex: 'transactionId',
+                        key: 'transactionId',
+                        sorter: (a, b) => a.transactionId.localeCompare(b.transactionId),
+                        render: (text) => <span className="transaction-id">{text}</span>
+                      },
+                      {
+                        title: 'ID Tag',
+                        dataIndex: 'idTag',
+                        key: 'idTag',
+                        sorter: (a, b) => a.idTag.localeCompare(b.idTag),
+                        render: (text) => <span className="id-tag">{text}</span>
+                      },
+                      {
+                        title: 'Mode',
+                        dataIndex: 'transactionMode',
+                        key: 'transactionMode',
+                        sorter: (a, b) => a.transactionMode.localeCompare(b.transactionMode),
+                        render: (text) => {
+                          const modeConfig = {
+                            auto_charge: { color: 'blue', text: 'Auto Charge' },
+                            rfid: { color: 'green', text: 'RFID' },
+                            mobile: { color: 'orange', text: 'Mobile' },
+                            cms: { color: 'purple', text: 'CMS' }
+                          }
+                          const config = modeConfig[text as keyof typeof modeConfig]
+                          return <Tag color={config.color}>{config.text}</Tag>
+                        }
+                      },
+                      {
+                        title: 'Station / CPID',
+                        key: 'station',
+                        render: (_, record) => (
+                          <div>
+                            <div className="station-name">{record.chargingStation}</div>
+                            <div className="cpid">{record.cpid}</div>
+                          </div>
+                        )
+                      },
+                      {
+                        title: 'Charger',
+                        key: 'charger',
+                        render: (_, record) => (
+                          <div>
+                            <div className="serial-number">{record.chargerSerialNumber}</div>
+                            <div className="make-model">{record.chargerMake} {record.chargerModel}</div>
+                          </div>
+                        )
+                      },
+                      {
+                        title: 'Type / kW',
+                        key: 'typeCapacity',
+                        render: (_, record) => (
+                          <div>
+                            <div className="charger-type">{record.chargerType}</div>
+                            <div className="capacity">{record.capacity} kW</div>
+                          </div>
+                        )
+                      },
+                      {
+                        title: 'Duration',
+                        dataIndex: 'sessionDuration',
+                        key: 'sessionDuration',
+                        sorter: (a, b) => a.sessionDuration - b.sessionDuration,
+                        render: (duration, record) => {
+                          const startTime = new Date(record.date)
+                          const endTime = new Date(startTime.getTime() + (record.sessionDuration * 60 * 1000))
+
+                          const tooltipContent = (
+                            <div style={{ textAlign: 'left' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '4px' }}>
+                                <div style={{
+                                  width: '8px',
+                                  height: '8px',
+                                  borderRadius: '50%',
+                                  backgroundColor: '#52c41a',
+                                  marginRight: '8px'
+                                }}></div>
+                                <span>Start: {startTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}</span>
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center' }}>
+                                <div style={{
+                                  width: '8px',
+                                  height: '8px',
+                                  borderRadius: '50%',
+                                  backgroundColor: '#ff4d4f',
+                                  marginRight: '8px'
+                                }}></div>
+                                <span>End: {endTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}</span>
+                              </div>
+                            </div>
+                          )
+
+                          return (
+                            <Tooltip title={tooltipContent} placement="top">
+                              <span style={{ cursor: 'pointer' }}>{duration} min</span>
+                            </Tooltip>
+                          )
+                        }
+                      },
+                      {
+                        title: 'SoC',
+                        key: 'soc',
+                        render: (_, record) => (
+                          <div>
+                            <div className="soc-range">{record.startSoC}% → {record.endSoC}%</div>
+                            <div className="soc-gain">+{record.endSoC - record.startSoC}%</div>
+                          </div>
+                        )
+                      },
+                      {
+                        title: 'kWh',
+                        dataIndex: 'unitsConsumed',
+                        key: 'unitsConsumed',
+                        sorter: (a, b) => a.unitsConsumed - b.unitsConsumed,
+                        render: (units) => `${units.toFixed(1)} kWh`
+                      },
+                      {
+                        title: 'Reason',
+                        dataIndex: 'stopReason',
+                        key: 'stopReason',
+                        render: (reason) => {
+                          const reasonConfig = {
+                            user_stop: { color: 'success', icon: <CheckCircleOutlined />, text: 'User Stop' },
+                            emergency_stop: { color: 'error', icon: <CloseCircleOutlined />, text: 'Emergency Stop' },
+                            ev_disconnected: { color: 'error', icon: <CloseCircleOutlined />, text: 'EV Disconnected' },
+                            power_loss: { color: 'error', icon: <CloseCircleOutlined />, text: 'Power Loss' },
+                            reboot: { color: 'error', icon: <CloseCircleOutlined />, text: 'Reboot' },
+                            remote: { color: 'success', icon: <CheckCircleOutlined />, text: 'Remote' },
+                            unlock_command: { color: 'success', icon: <CheckCircleOutlined />, text: 'Unlock Command' },
+                            de_authorized: { color: 'error', icon: <CloseCircleOutlined />, text: 'De-authorized' },
+                            energy_limit_reached: { color: 'success', icon: <CheckCircleOutlined />, text: 'Energy Limit' },
+                            time_limit_reached: { color: 'error', icon: <CloseCircleOutlined />, text: 'Time Limit' },
+                            error: { color: 'error', icon: <CloseCircleOutlined />, text: 'Error' }
+                          }
+                          const config = reasonConfig[reason as keyof typeof reasonConfig]
+                          return (
+                            <Tag color={config.color} icon={config.icon}>
+                              {config.text}
+                            </Tag>
+                          )
+                        }
+                      },
+                      {
+                        title: 'Errors',
+                        dataIndex: 'errors',
+                        key: 'errors',
+                        render: (errors) => {
+                          if (errors.length === 0) {
+                            return <span className="no-errors">No errors</span>
+                          }
+
+                          const tooltipContent = (
+                            <div style={{ textAlign: 'left' }}>
+                              <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>
+                                Error Details:
+                              </div>
+                              {errors.map((error: string, index: number) => (
+                                <div key={index} style={{
+                                  display: 'flex',
+                                  alignItems: 'flex-start',
+                                  marginBottom: '4px',
+                                  fontSize: '12px'
+                                }}>
+                                  <span style={{
+                                    color: '#ff4d4f',
+                                    marginRight: '6px',
+                                    fontSize: '10px',
+                                    lineHeight: '1.2'
+                                  }}>•</span>
+                                  <span>{error}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )
+
+                          return (
+                            <Tooltip title={tooltipContent} placement="top">
+                              <Tag color="error" icon={<CloseCircleOutlined />} style={{ cursor: 'pointer' }}>
+                                {errors.length} error{errors.length > 1 ? 's' : ''}
+                              </Tag>
+                            </Tooltip>
+                          )
+                        }
+                      },
+                      {
+                        title: 'Vehicle',
+                        key: 'vehicle',
+                        render: (_, record) => (
+                          <div>
+                            <div className="vehicle-make">{record.vehicleMake}</div>
+                            <div className="vehicle-model">{record.vehicleModel}</div>
+                          </div>
+                        )
+                      }
+                    ]}
+                    dataSource={filteredSessions}
+                    rowKey="id"
+                    pagination={{
+                      total: chargePointData.sessionsHistory.length,
+                      pageSize: 20,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} sessions`
+                    }}
+                    className="sessions-table"
+                    scroll={{ x: 1500 }}
+                  />
+                </div>
+
+                {/* Work Orders Section moved to Work and Services tab */}
+              </>
+            )
+          },
+          {
+            key: 'work',
+            label: 'Work and Services',
+            children: (
+              <>
+                <div style={{ marginTop: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                    <Title level={4} style={{ margin: 0, color: '#333' }}>
+                      Work Orders
+                    </Title>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <Button 
+                        size="small" 
+                        icon={<DownloadOutlined />}
+                        onClick={handleExportWorkOrders}
+                        disabled={chargePointData.maintenanceHistory.length === 0}
+                      >
+                        Export CSV
+                      </Button>
+                      <Button 
+                        size="small" 
+                        icon={<FilePdfOutlined />}
+                        onClick={exportToPDF}
+                        disabled={chargePointData.maintenanceHistory.length === 0}
+                      >
+                        Export PDF
+                      </Button>
+                    </div>
+                  </div>
+                  <Table
+                    columns={[
+                      {
+                        title: 'Work Order ID',
+                        dataIndex: 'workOrderId',
+                        key: 'workOrderId',
+                        width: 140,
+                        sorter: (a: any, b: any) => a.workOrderId.localeCompare(b.workOrderId),
+                        render: (text: string) => (
+                          <span style={{ fontWeight: 500, color: '#E23151' }}>{text}</span>
+                        ),
+                      },
+                      {
+                        title: 'Type',
+                        dataIndex: 'type',
+                        key: 'type',
+                        width: 120,
+                        sorter: (a: any, b: any) => a.type.localeCompare(b.type),
+                        render: (type: string) => (
+                          <Tag color={type === 'Maintenance' ? 'blue' : 'orange'}>
+                            {type}
+                          </Tag>
+                        ),
+                        filters: [
+                          { text: 'Maintenance', value: 'Maintenance' },
+                          { text: 'Preventive', value: 'Preventive' },
+                          { text: 'Replacement', value: 'Replacement' },
+                        ],
+                        onFilter: (value: any, record: any) => record.type === value,
+                      },
+                      {
+                        title: 'Date',
+                        dataIndex: 'date',
+                        key: 'date',
+                        width: 120,
+                        sorter: (a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+                        render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+                      },
+                      {
+                        title: 'Technician',
+                        dataIndex: 'technician',
+                        key: 'technician',
+                        width: 150,
+                        sorter: (a: any, b: any) => a.technician.localeCompare(b.technician),
+                      },
+                      {
+                        title: 'Description',
+                        dataIndex: 'description',
+                        key: 'description',
+                        ellipsis: true,
+                        render: (text: string) => (
+                          <Tooltip title={text} placement="top">
+                            <span>{text}</span>
+                          </Tooltip>
+                        ),
+                      },
+                      {
+                        title: 'Status',
+                        dataIndex: 'status',
+                        key: 'status',
+                        width: 120,
+                        render: (status: string) => {
+                          const statusConfig = {
+                            'Completed': { color: 'green' },
+                            'In Progress': { color: 'blue' },
+                            'Scheduled': { color: 'orange' },
+                            'Cancelled': { color: 'red' }
+                          };
+                          const config = statusConfig[status as keyof typeof statusConfig] || { color: 'default' };
+                          return <Tag color={config.color}>{status}</Tag>;
+                        },
+                        filters: [
+                          { text: 'Completed', value: 'Completed' },
+                          { text: 'In Progress', value: 'In Progress' },
+                          { text: 'Scheduled', value: 'Scheduled' },
+                          { text: 'Cancelled', value: 'Cancelled' },
+                        ],
+                        onFilter: (value: any, record: any) => record.status === value,
+                      },
+                      {
+                        title: 'CPID',
+                        dataIndex: 'cpid',
+                        key: 'cpid',
+                        width: 100,
+                        render: (cpid: string) => (
+                          <Tag color="purple">{cpid}</Tag>
+                        ),
+                      }
+                    ]}
+                    dataSource={filteredWorkOrders}
+                    rowKey="id"
+                    pagination={{
+                      total: chargePointData.maintenanceHistory.length,
+                      pageSize: 10,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} work orders`
+                    }}
+                    size="small"
+                    scroll={{ x: 1200 }}
+                  />
+                </div>
+              </>
+            )
+          },
+          {
+            key: 'spares',
+            label: 'Spare Parts',
+            children: (
+              <>
+                <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ fontSize: 14, color: '#666' }}>
+                    {chargePointData.assignedSpares.length} spare part{chargePointData.assignedSpares.length !== 1 ? 's' : ''} assigned to this serial number
+                    {chargePointData.assignedSpares.length === 0 && (
+                      <span style={{ color: '#999', fontStyle: 'italic' }}> - No spare parts assigned</span>
+                    )}
+                  </div>
+                  <Button 
+                    type="primary" 
+                    icon={<PlusOutlined />}
+                    onClick={handleAssignSpare}
+                    style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                  >
+                    Assign Spare Part
+                  </Button>
+                </div>
+                <Table
+                  columns={[
+                    {
+                      title: 'Part Number',
+                      dataIndex: 'partId',
+                      key: 'partId',
+                      width: 140,
+                      ellipsis: true,
+                      sorter: (a: any, b: any) => a.partId.localeCompare(b.partId),
+                      render: (text: string, record: any) => (
+                        <div>
+                          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
+                          <div style={{ fontSize: '12px', color: '#666' }}>{record.name}</div>
+                        </div>
+                      ),
+                    },
+                    {
+                      title: 'Category',
+                      dataIndex: 'category',
+                      key: 'category',
+                      width: 140,
+                      ellipsis: true,
+                      sorter: (a: any, b: any) => (a.category || '').localeCompare(b.category || ''),
+                      filters: [
+                        { text: 'Connectors', value: 'Connectors' },
+                        { text: 'Controllers', value: 'Controllers' },
+                        { text: 'Power Modules', value: 'Power Modules' },
+                        { text: 'Communication', value: 'Communication' },
+                      ],
+                      onFilter: (value: any, record: any) => record.category === value,
+                    },
+                    {
+                      title: 'Supplier',
+                      dataIndex: 'supplier',
+                      key: 'supplier',
+                      width: 160,
+                      ellipsis: true,
+                      sorter: (a: any, b: any) => (a.supplier || '').localeCompare(b.supplier || ''),
+                    },
+                    {
+                      title: 'Location',
+                      dataIndex: 'location',
+                      key: 'location',
+                      width: 180,
+                      ellipsis: true,
+                      sorter: (a: any, b: any) => (a.location || '').localeCompare(b.location || ''),
+                    },
+                    {
+                      title: 'Batch',
+                      dataIndex: 'batch',
+                      key: 'batch',
+                      width: 120,
+                      ellipsis: true,
+                      sorter: (a: any, b: any) => (a.batch || '').localeCompare(b.batch || ''),
+                    },
+                    {
+                      title: 'Assigned Qty',
+                      dataIndex: 'quantity',
+                      key: 'quantity',
+                      width: 120,
+                      sorter: (a: any, b: any) => a.quantity - b.quantity,
+                    },
+                    {
+                      title: 'Assignment Date',
+                      dataIndex: 'assignmentDate',
+                      key: 'assignmentDate',
+                      width: 160,
+                      sorter: (a: any, b: any) => new Date(a.assignmentDate).getTime() - new Date(b.assignmentDate).getTime(),
+                    },
+                    {
+                      title: 'Status',
+                      dataIndex: 'status',
+                      key: 'status',
+                      width: 120,
+                      render: (status: string) => (
+                        <Tag color={status === 'Installed' ? 'green' : 'blue'}>{status}</Tag>
+                      ),
+                      filters: [
+                        { text: 'Installed', value: 'Installed' },
+                        { text: 'In Stock', value: 'In Stock' },
+                      ],
+                      onFilter: (value: any, record: any) => record.status === value,
+                    },
+                    {
+                      title: 'Actions',
+                      key: 'actions',
+                      width: 120,
+                      render: (_: any, record: any) => (
+                        <Popconfirm
+                          title="Unassign this spare?"
+                          okText="Yes"
+                          cancelText="No"
+                          onConfirm={() => handleUnassignSpare(record.partId)}
+                        >
+                          <Button type="link" danger size="small">Unassign</Button>
+                        </Popconfirm>
+                      )
+                    }
+                  ]}
+                  dataSource={chargePointData.assignedSpares}
+                  rowKey="partId"
+                  pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+                  className="sessions-table"
+                  scroll={{ x: 1200 }}
+                />
+              </>
+            )
+          }
+        ]}
+      />
+
+      {/* Edit Modal */}
+      <Modal
+        title="Edit Serial Number"
+        open={isEditModalOpen}
+        onCancel={() => {
+          setIsEditModalOpen(false);
+          editForm.resetFields();
+        }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={editForm}
+          layout="vertical"
+          onFinish={handleEditSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="cpid"
+            label="Charge Point ID"
+            rules={[{ required: true, message: 'Please enter CPID' }]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item
+            name="serialNumber"
+            label="Serial Number"
+            rules={[{ required: true, message: 'Please enter serial number' }]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item
+            name="chargeStation"
+            label="Charge Station"
+            rules={[{ required: true, message: 'Please enter station name' }]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item
+            name="oem"
+            label="OEM"
+            rules={[{ required: true, message: 'Please enter OEM' }]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item
+            name="model"
+            label="Model"
+            rules={[{ required: true, message: 'Please enter model' }]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item
+            name="power"
+            label="Power (kW)"
+            rules={[{ required: true, message: 'Please enter power rating' }]}
+          >
+            <Input type="number" />
+          </Form.Item>
+
+          <Form.Item
+            name="status"
+            label="Status"
+            rules={[{ required: true, message: 'Please select status' }]}
+          >
+            <Select>
+              <Select.Option value="Active">Active</Select.Option>
+              <Select.Option value="Inactive">Inactive</Select.Option>
+              <Select.Option value="Maintenance">Maintenance</Select.Option>
+              <Select.Option value="Fault">Fault</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => setIsEditModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="primary" htmlType="submit">
+              Save Changes
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Assign Spare Modal */}
+      <Modal
+        title="Assign Spare Part"
+        open={isAssignSpareModalOpen}
+        onCancel={() => {
+          setIsAssignSpareModalOpen(false);
+          assignSpareForm.resetFields();
+        }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={assignSpareForm}
+          layout="vertical"
+          onFinish={handleAssignSpareSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="partId"
+            label="Select Spare Part"
+            rules={[{ required: true, message: 'Please select a spare part' }]}
+          >
+            <Select
+              placeholder="Select spare part"
+              showSearch
+              filterOption={(input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              options={[
+                { value: 'PART004', label: 'PART004 - Display Panel' },
+                { value: 'PART005', label: 'PART005 - Safety Relay' },
+                { value: 'PART006', label: 'PART006 - Cable Assembly' },
+                { value: 'PART007', label: 'PART007 - Communication Board' },
+                { value: 'PART008', label: 'PART008 - Power Module' }
+              ]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="quantity"
+            label="Quantity"
+            rules={[{ required: true, message: 'Please enter quantity' }]}
+          >
+            <Input type="number" min={1} />
+          </Form.Item>
+
+          <Form.Item
+            name="assignmentDate"
+            label="Assignment Date"
+            rules={[{ required: true, message: 'Please select assignment date' }]}
+          >
+            <DatePicker
+              style={{ width: '100%' }}
+              placeholder="Select assignment date"
+              format="YYYY-MM-DD"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="status"
+            label="Status"
+            rules={[{ required: true, message: 'Please select status' }]}
+          >
+            <Select>
+              <Select.Option value="In Stock">In Stock</Select.Option>
+              <Select.Option value="Installed">Installed</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => setIsAssignSpareModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="primary" htmlType="submit">
+              Assign Spare
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+    </div>
+  );
+}
+
+export default ChargePointDetailNew;

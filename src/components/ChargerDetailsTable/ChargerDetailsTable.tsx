@@ -184,14 +184,21 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       },
       sortDirections: ['ascend', 'descend'] as any[],
       render: (text: string, record: ChargerData) => (
-        <span style={{ 
-          fontSize: '12px', 
-          color: '#262626',
-          whiteSpace: 'nowrap',
-          overflow: 'visible'
-        }}>
+        <a
+          href={`/serial-numbers/${text}`}
+          style={{ 
+            fontSize: '12px', 
+            color: '#E23151',
+            whiteSpace: 'nowrap',
+            overflow: 'visible',
+            textDecoration: 'none',
+            cursor: 'pointer'
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+          onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+        >
           {text}
-        </span>
+        </a>
       )
     },
     {

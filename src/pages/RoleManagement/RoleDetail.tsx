@@ -24,6 +24,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { primaryButtonStyle } from '../../styles/theme';
+import HierarchicalCheckbox, { HierarchyNode } from '../../components/HierarchicalCheckbox';
 import './RoleManagement.css';
 
 const { Title, Text } = Typography;
@@ -31,13 +32,7 @@ const { Title, Text } = Typography;
 interface Role {
   id: string;
   name: string;
-  hierarchy: {
-    countries: string[];
-    regions: string[];
-    states: string[];
-    stations: string[];
-    chargePoints: string[];
-  };
+  hierarchy: string[]; // Array of selected hierarchy node IDs
   accessControl: {
     [key: string]: {
       view: boolean;
@@ -60,45 +55,168 @@ const RoleDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [form] = Form.useForm();
-  const [hierarchySearch, setHierarchySearch] = useState('');
   const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('installation');
 
   // Mock hierarchy data matching actual product structure
-  const hierarchyData = {
-    countries: ['India'],
-    regions: ['South India', 'North India', 'East India', 'West India'],
-    states: ['Tamil Nadu', 'Kerala', 'Karnataka', 'Telangana', 'Andhra Pradesh', 'Maharashtra', 'Delhi', 'Gujarat'],
-    stations: [
-      'PSG College of Technology',
-      'Coimbatore Airport', 
-      'KMCH',
-      'Goa | Azora by Ayatana',
-      'Ayyappaa Weigh Bridge | Pollachi',
-      'Arunachalam Mahal | Pollachi',
-      'Pantaloons | Tirupur',
-      'Kollam | Pooyappally Service Co-Operative Bank Ltd'
-    ],
-    chargePoints: ['CP001', 'CP002', 'CP003', 'CP007', 'CP008', 'CS001', 'CS002']
-  };
+  const hierarchyData: HierarchyNode[] = [
+    {
+      id: 'india',
+      label: 'India',
+      children: [
+        {
+          id: 'south-india',
+          label: 'South India',
+          children: [
+            {
+              id: 'tamil-nadu',
+              label: 'Tamil Nadu',
+              children: [
+                {
+                  id: 'coimbatore-stations',
+                  label: 'Coimbatore Stations',
+                  children: [
+                    {
+                      id: 'psg-college',
+                      label: 'PSG College of Technology',
+                      children: [
+                        { id: 'cp001', label: 'CP001' },
+                        { id: 'cp002', label: 'CP002' }
+                      ]
+                    },
+                    {
+                      id: 'coimbatore-airport',
+                      label: 'Coimbatore Airport',
+                      children: [
+                        { id: 'cp003', label: 'CP003' },
+                        { id: 'cp007', label: 'CP007' }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  id: 'kmch-station',
+                  label: 'KMCH',
+                  children: [
+                    { id: 'cp008', label: 'CP008' }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'kerala',
+              label: 'Kerala',
+              children: [
+                {
+                  id: 'kollam-station',
+                  label: 'Kollam | Pooyappally Service Co-Operative Bank Ltd',
+                  children: [
+                    { id: 'cs001', label: 'CS001' },
+                    { id: 'cs002', label: 'CS002' }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'karnataka',
+              label: 'Karnataka',
+              children: [
+                {
+                  id: 'bangalore-stations',
+                  label: 'Bangalore Stations',
+                  children: [
+                    { id: 'station-b1', label: 'Bangalore Station 1' },
+                    { id: 'station-b2', label: 'Bangalore Station 2' }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'north-india',
+          label: 'North India',
+          children: [
+            {
+              id: 'delhi',
+              label: 'Delhi',
+              children: [
+                {
+                  id: 'delhi-stations',
+                  label: 'Delhi Stations',
+                  children: [
+                    { id: 'station-d1', label: 'Delhi Station 1' },
+                    { id: 'station-d2', label: 'Delhi Station 2' }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'west-india',
+          label: 'West India',
+          children: [
+            {
+              id: 'maharashtra',
+              label: 'Maharashtra',
+              children: [
+                {
+                  id: 'mumbai-stations',
+                  label: 'Mumbai Stations',
+                  children: [
+                    { id: 'station-m1', label: 'Mumbai Station 1' }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'gujarat',
+              label: 'Gujarat',
+              children: [
+                {
+                  id: 'ahmedabad-stations',
+                  label: 'Ahmedabad Stations',
+                  children: [
+                    { id: 'station-g1', label: 'Ahmedabad Station 1' }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'east-india',
+          label: 'East India',
+          children: [
+            {
+              id: 'west-bengal',
+              label: 'West Bengal',
+              children: [
+                {
+                  id: 'kolkata-stations',
+                  label: 'Kolkata Stations',
+                  children: [
+                    { id: 'station-k1', label: 'Kolkata Station 1' }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ];
 
-  // Helper function to handle hierarchy checkbox changes
-  const handleHierarchyChange = (level: string, item: string, checked: boolean) => {
-    const currentItems = form.getFieldValue(['hierarchy', level]) || [];
-    const newItems = checked 
-      ? [...currentItems, item]
-      : currentItems.filter((i: string) => i !== item);
-    
-    form.setFieldValue(['hierarchy', level], newItems);
+  // Helper function to handle hierarchy selection changes
+  const handleHierarchyChange = (selectedItems: string[]) => {
+    form.setFieldValue('hierarchy', selectedItems);
     
     // Update role state
     setRole(prev => prev ? {
       ...prev,
-      hierarchy: {
-        ...prev.hierarchy,
-        [level]: newItems
-      }
+      hierarchy: selectedItems
     } : null);
   };
 
@@ -264,13 +382,7 @@ const RoleDetail: React.FC = () => {
     {
       id: '1',
       name: 'Business Admin',
-      hierarchy: {
-        countries: ['India'],
-        regions: ['South'],
-        states: ['Tamil Nadu', 'Kerala', 'Karnataka', 'Telangana', 'Andhra Pradesh'],
-        stations: ['PSG College of Technology', 'Coimbatore Airport', 'KMCH'],
-        chargePoints: ['CS001', 'CS002']
-      },
+      hierarchy: ['india', 'south-india', 'tamil-nadu', 'kerala', 'karnataka', 'coimbatore-stations', 'psg-college', 'coimbatore-airport', 'kmch-station', 'cs001', 'cs002'],
       accessControl: {
         installation: { view: true, create: false, modify: false, delete: false },
         alerts: { view: true, create: false, modify: false, delete: false },
@@ -297,13 +409,7 @@ const RoleDetail: React.FC = () => {
     {
       id: '2',
       name: 'Station Manager',
-      hierarchy: {
-        countries: ['India'],
-        regions: ['South'],
-        states: ['Tamil Nadu', 'Kerala'],
-        stations: ['PSG College of Technology', 'Coimbatore Airport'],
-        chargePoints: ['CS001']
-      },
+      hierarchy: ['india', 'south-india', 'tamil-nadu', 'coimbatore-stations', 'psg-college', 'cp001', 'cp002'],
       accessControl: {
         installation: { view: true, create: true, modify: true, delete: false },
         alerts: { view: true, create: false, modify: true, delete: false },
@@ -419,97 +525,18 @@ const RoleDetail: React.FC = () => {
           <div className="access-level-content">
             <div className="access-level-section">
               <Title level={4} style={{ marginBottom: 4, marginTop: 0 }}>Access Level Hierarchy</Title>
-              <div className="hierarchy-selector">
-                <div className="hierarchy-search">
-                  <Input
-                    placeholder="Search locations"
-                    prefix={<SearchOutlined />}
-                    value={hierarchySearch}
-                    onChange={(e) => setHierarchySearch(e.target.value)}
-                    style={{ marginBottom: 4 }}
-                  />
-                </div>
-                <div className="hierarchy-levels">
-                  <div className="hierarchy-column">
-                    <div className="hierarchy-title">Level 1: Country</div>
-                    <div className="hierarchy-items">
-                      {hierarchyData.countries.map((country) => (
-                        <div key={country} className="hierarchy-item">
-                          <Checkbox
-                            checked={role.hierarchy.countries.includes(country)}
-                            onChange={(e) => handleHierarchyChange('countries', country, e.target.checked)}
-                            style={{ marginRight: 8 }}
-                          />
-                          <span className="hierarchy-label">{country}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="hierarchy-column">
-                    <div className="hierarchy-title">Level 2: Region</div>
-                    <div className="hierarchy-items">
-                      {hierarchyData.regions.map((region) => (
-                        <div key={region} className="hierarchy-item">
-                          <Checkbox
-                            checked={role.hierarchy.regions.includes(region)}
-                            onChange={(e) => handleHierarchyChange('regions', region, e.target.checked)}
-                            style={{ marginRight: 8 }}
-                          />
-                          <span className="hierarchy-label">{region}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="hierarchy-column">
-                    <div className="hierarchy-title">Level 3: State</div>
-                    <div className="hierarchy-items">
-                      {hierarchyData.states.map((state) => (
-                        <div key={state} className="hierarchy-item">
-                          <Checkbox
-                            checked={role.hierarchy.states.includes(state)}
-                            onChange={(e) => handleHierarchyChange('states', state, e.target.checked)}
-                            style={{ marginRight: 8 }}
-                          />
-                          <span className="hierarchy-label">{state}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="hierarchy-column">
-                    <div className="hierarchy-title">Level 4: Charging Station</div>
-                    <div className="hierarchy-items">
-                      {hierarchyData.stations.map((station) => (
-                        <div key={station} className="hierarchy-item">
-                          <Checkbox
-                            checked={role.hierarchy.stations.includes(station)}
-                            onChange={(e) => handleHierarchyChange('stations', station, e.target.checked)}
-                            style={{ marginRight: 8 }}
-                          />
-                          <span className="hierarchy-label">{station}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="hierarchy-column">
-                    <div className="hierarchy-title">Level 5: Charge Point</div>
-                    <div className="hierarchy-items">
-                      {hierarchyData.chargePoints.map((chargePoint) => (
-                        <div key={chargePoint} className="hierarchy-item">
-                          <Checkbox
-                            checked={role.hierarchy.chargePoints.includes(chargePoint)}
-                            onChange={(e) => handleHierarchyChange('chargePoints', chargePoint, e.target.checked)}
-                            style={{ marginRight: 8 }}
-                          />
-                          <span className="hierarchy-label">{chargePoint}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+              <div 
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
+                <HierarchicalCheckbox
+                  data={hierarchyData}
+                  selectedItems={role.hierarchy}
+                  onSelectionChange={handleHierarchyChange}
+                  searchable={true}
+                  placeholder="Search locations..."
+                  className="hierarchy-selector"
+                />
               </div>
             </div>
           </div>

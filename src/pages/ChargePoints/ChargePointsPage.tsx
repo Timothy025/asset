@@ -678,7 +678,7 @@ function ChargePointsPage() {
               textDecoration: 'underline',
               marginBottom: '4px'
             }}
-            onClick={() => console.log('Serial number clicked:', text)}
+            onClick={(e) => { e.stopPropagation(); navigate(`/serial-numbers/${text}`); }}
           >
             {text}
           </div>
@@ -1595,6 +1595,10 @@ function ChargePointsPage() {
             bordered={false}
             showHeader={true}
             tableLayout="fixed"
+            onRow={(record) => ({
+              onClick: () => navigate(`/charge-points/${record.cpid}`),
+              style: { cursor: 'pointer' }
+            })}
           />
         </div>
       </div>

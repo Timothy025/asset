@@ -1,0 +1,184 @@
+.hierarchical-checkbox {
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  background: white;
+  padding: 12px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.hierarchical-checkbox .hierarchy-search {
+  margin-bottom: 12px;
+}
+
+.hierarchical-checkbox .hierarchy-search .ant-input {
+  border-radius: 6px;
+}
+
+.hierarchical-checkbox .hierarchy-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hierarchical-checkbox .hierarchy-node {
+  display: flex;
+  flex-direction: column;
+}
+
+.hierarchical-checkbox .hierarchy-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.hierarchical-checkbox .hierarchy-item:hover {
+  background-color: #f5f5f5;
+}
+
+.hierarchical-checkbox .hierarchy-item-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.hierarchical-checkbox .expand-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 10px;
+  color: #666;
+  border-radius: 2px;
+  transition: background-color 0.2s ease;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hierarchical-checkbox .expand-button:hover {
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+.hierarchical-checkbox .hierarchy-checkbox {
+  margin: 0;
+}
+
+.hierarchical-checkbox .hierarchy-checkbox .ant-checkbox-inner {
+  border-color: #d9d9d9;
+  border-radius: 4px;
+}
+
+.hierarchical-checkbox .hierarchy-checkbox.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #E23151;
+  border-color: #E23151;
+}
+
+.hierarchical-checkbox .hierarchy-checkbox.ant-checkbox-indeterminate .ant-checkbox-inner {
+  background-color: #E23151;
+  border-color: #E23151;
+}
+
+.hierarchical-checkbox .hierarchy-checkbox.ant-checkbox-indeterminate .ant-checkbox-inner::after {
+  background-color: white;
+  border: none;
+  transform: scale(1);
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.hierarchical-checkbox .hierarchy-checkbox:hover .ant-checkbox-inner {
+  border-color: #E23151;
+}
+
+.hierarchical-checkbox .hierarchy-label {
+  font-size: 14px;
+  color: #262626;
+  flex: 1;
+  user-select: none;
+}
+
+.hierarchical-checkbox .hierarchy-children {
+  margin-left: 20px;
+  border-left: 1px solid #f0f0f0;
+  padding-left: 8px;
+}
+
+.hierarchical-checkbox .selection-summary {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0f0;
+  text-align: center;
+}
+
+/* Custom scrollbar */
+.hierarchical-checkbox::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hierarchical-checkbox::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.hierarchical-checkbox::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.hierarchical-checkbox::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Animation for expand/collapse */
+.hierarchical-checkbox .hierarchy-children {
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 1000px;
+  }
+}
+
+/* Focus states for accessibility */
+.hierarchical-checkbox .hierarchy-item:focus-within {
+  background-color: #e6f7ff;
+  outline: 2px solid #1890ff;
+  outline-offset: -2px;
+}
+
+.hierarchical-checkbox .expand-button:focus {
+  outline: 2px solid #1890ff;
+  outline-offset: 1px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .hierarchical-checkbox {
+    padding: 8px;
+  }
+  
+  .hierarchical-checkbox .hierarchy-item {
+    padding: 4px 0;
+  }
+  
+  .hierarchical-checkbox .hierarchy-label {
+    font-size: 13px;
+  }
+}
+
+

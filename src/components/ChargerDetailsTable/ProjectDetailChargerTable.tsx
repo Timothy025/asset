@@ -733,7 +733,22 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       onFilter: (value: any, record: ChargerData) => record.serialNumber.includes(String(value)),
       filterSearch: true,
       render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{text}</span>;
+          return (
+            <a
+              href={`/serial-numbers/${text}`}
+              style={{ 
+                fontSize: '12px', 
+                color: '#E23151',
+                whiteSpace: 'nowrap',
+                textDecoration: 'none',
+                cursor: 'pointer'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+              onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+            >
+              {text}
+            </a>
+          );
       }
     },
     {

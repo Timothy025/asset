@@ -1,0 +1,251 @@
+.charge-point-detail-page {
+  padding: 0;
+}
+
+.page-header {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.page-header > div:last-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.page-content {
+  padding: 0;
+}
+
+/* Card styling */
+.charge-point-detail-page .ant-card {
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.charge-point-detail-page .ant-card-head {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 8px 12px;
+  min-height: 40px;
+}
+
+.charge-point-detail-page .ant-card-head-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  line-height: 24px;
+}
+
+.charge-point-detail-page .ant-card-body {
+  padding: 12px;
+}
+
+/* Statistics cards */
+.charge-point-detail-page .ant-statistic {
+  text-align: center;
+}
+
+.charge-point-detail-page .ant-statistic-title {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.charge-point-detail-page .ant-statistic-content {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Descriptions styling */
+.charge-point-detail-page .ant-descriptions-item-label {
+  font-size: 11px;
+  color: #666;
+  font-weight: 500;
+}
+
+.charge-point-detail-page .ant-descriptions-item-content {
+  font-size: 12px;
+  color: #333;
+}
+
+/* Progress bars */
+.charge-point-detail-page .ant-progress {
+  margin: 4px 0;
+}
+
+.charge-point-detail-page .ant-progress-text {
+  font-size: 11px;
+}
+
+/* Table styling */
+.charge-point-detail-page .ant-table {
+  font-size: 12px;
+}
+
+.charge-point-detail-page .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-size: 11px;
+  font-weight: 600;
+  color: #333;
+  padding: 6px 8px;
+  height: 32px;
+}
+
+.charge-point-detail-page .ant-table-tbody > tr > td {
+  padding: 6px 8px;
+  font-size: 12px;
+  height: 28px;
+}
+
+/* Tabs styling */
+.charge-point-detail-page .ant-tabs-tab {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 12px;
+}
+
+.charge-point-detail-page .ant-tabs-tab-active {
+  color: #E23151;
+}
+
+.charge-point-detail-page .ant-tabs-ink-bar {
+  background-color: #E23151;
+}
+
+.charge-point-detail-page .ant-tabs-tab:hover {
+  color: #F04161;
+}
+
+/* Tag styling */
+.charge-point-detail-page .ant-tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+/* Button styling */
+.charge-point-detail-page .ant-btn {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.charge-point-detail-page .ant-btn-primary {
+  background-color: #E23151;
+  border-color: #E23151;
+}
+
+.charge-point-detail-page .ant-btn-primary:hover {
+  background-color: #F04161;
+  border-color: #F04161;
+}
+
+/* Modal styling */
+.charge-point-detail-page .ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.charge-point-detail-page .ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.charge-point-detail-page .ant-modal-body {
+  padding: 24px;
+}
+
+/* Form styling */
+.charge-point-detail-page .ant-form-item-label > label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+}
+
+.charge-point-detail-page .ant-input,
+.charge-point-detail-page .ant-select-selector {
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+}
+
+.charge-point-detail-page .ant-input:focus,
+.charge-point-detail-page .ant-select-focused .ant-select-selector {
+  border-color: #E23151;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2);
+}
+
+/* Map container */
+.charge-point-detail-page .leaflet-container {
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+  .page-header > div:last-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .page-header h1 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    padding: 12px 0 0 0;
+  }
+  
+  .page-header h1 {
+    font-size: 18px;
+  }
+  
+  .charge-point-detail-page .ant-card-body {
+    padding: 12px;
+  }
+  
+  .charge-point-detail-page .ant-descriptions-item-label,
+  .charge-point-detail-page .ant-descriptions-item-content {
+    font-size: 12px;
+  }
+  
+  .charge-point-detail-page .ant-table-thead > tr > th,
+  .charge-point-detail-page .ant-table-tbody > tr > td {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header h1 {
+    font-size: 16px;
+  }
+  
+  .charge-point-detail-page .ant-card {
+    margin-bottom: 12px;
+  }
+  
+  .charge-point-detail-page .ant-statistic-content {
+    font-size: 18px;
+  }
+}

@@ -1378,7 +1378,7 @@ const Inventory: React.FC = () => {
         <div>
           <div className="serial-number">
             <a
-              href={`/charger/${record.serialNumber}`}
+              href={`/serial-numbers/${record.serialNumber}`}
               style={{
                 color: '#E23151',
                 textDecoration: 'none',
@@ -1675,7 +1675,7 @@ const Inventory: React.FC = () => {
         <div>
           <div className="serial-number">
             <a
-              href={`/charger/${record.serialNumber}`}
+              href={`/serial-numbers/${record.serialNumber}`}
               style={{
                 color: '#E23151',
                 textDecoration: 'none',
@@ -1806,7 +1806,7 @@ const Inventory: React.FC = () => {
           <Tag color="blue">{record.status}</Tag>
           <Button
             type="text"
-            icon={<EditOutlined style={{ color: '#1890ff', fontSize: '12px' }} />}
+            icon={<EditOutlined style={{ color: '#E23151', fontSize: '12px' }} />}
             size="small"
             onClick={() => {
               // Handle status edit - you can implement a modal or dropdown here
@@ -1822,7 +1822,7 @@ const Inventory: React.FC = () => {
       width: 150,
       render: () => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
+          <Button type="text" icon={<EditOutlined style={{ color: '#E23151' }} />} size="small" />
           <a
             onClick={() => setIsMoveToClientModalOpen(true)}
             style={{
@@ -1852,7 +1852,7 @@ const Inventory: React.FC = () => {
         <div>
           <div className="serial-number">
             <a
-              href={`/charger/${record.serialNumber}`}
+              href={`/serial-numbers/${record.serialNumber}`}
               style={{
                 color: '#E23151',
                 textDecoration: 'none',
@@ -2935,6 +2935,22 @@ const Inventory: React.FC = () => {
             </Form.Item>
 
             <Form.Item
+              label={<span style={{ fontWeight: 'bold' }}>Add Spare Parts</span>}
+              name="spareParts"
+            >
+              <Button
+                type="dashed"
+                style={{ width: '100%', height: '40px' }}
+                onClick={() => {
+                  // This will show spare parts details
+                  console.log('Add Spare Parts clicked - showing spare parts details');
+                }}
+              >
+                + Add Spare Parts
+              </Button>
+            </Form.Item>
+
+            <Form.Item
               label={<span style={{ fontWeight: 'bold' }}>Attachments</span>}
               name="attachments"
             >
@@ -3111,6 +3127,25 @@ const Inventory: React.FC = () => {
                   <Select.Option value="Client Site N">Client Site N</Select.Option>
                   <Select.Option value="Client Site O">Client Site O</Select.Option>
                 </Select>
+              </Form.Item>
+            </div>
+
+            {/* Add Spare Parts Field */}
+            <div style={{ marginBottom: '16px' }}>
+              <Form.Item
+                label={<span style={{ fontWeight: 'bold' }}>Add Spare Parts</span>}
+                name="spareParts"
+              >
+                <Button
+                  type="dashed"
+                  style={{ width: '100%', height: '40px' }}
+                  onClick={() => {
+                    // This will show spare parts details
+                    console.log('Add Spare Parts clicked - showing spare parts details');
+                  }}
+                >
+                  + Add Spare Parts
+                </Button>
               </Form.Item>
             </div>
 

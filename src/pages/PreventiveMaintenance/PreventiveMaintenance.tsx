@@ -618,13 +618,18 @@ const PreventiveMaintenance: React.FC = () => {
       width: 180,
       ellipsis: true,
       render: (serialNumber: string) => (
-        <span style={{
-          color: '#E23151',
-          cursor: 'pointer',
-          textDecoration: 'none'
-        }}>
+        <a
+          href={`/serial-numbers/${serialNumber}`}
+          style={{
+            color: '#E23151',
+            cursor: 'pointer',
+            textDecoration: 'none'
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+          onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+        >
           {serialNumber}
-        </span>
+        </a>
       ),
     },
     {
@@ -1389,13 +1394,18 @@ const PreventiveMaintenance: React.FC = () => {
                   sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
                   render: (serialNumber: string) => (
-                    <span style={{
-                      color: '#E23151',
-                      cursor: 'pointer',
-                      textDecoration: 'none'
-                    }}>
+                    <a
+                      href={`/serial-numbers/${serialNumber}`}
+                      style={{
+                        color: '#E23151',
+                        cursor: 'pointer',
+                        textDecoration: 'none'
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+                      onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
+                    >
                       {serialNumber}
-                    </span>
+                    </a>
                   ),
                 },
                 {
