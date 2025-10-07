@@ -23,6 +23,7 @@ import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { ChargePointsPage } from './pages/ChargePoints';
 import ChargePointDetail from './pages/ChargePoints/ChargePointDetail';
 import ChargePointDetailNew from './pages/ChargePoints/ChargePointDetailNew';
+import ClientOperatedSerial from './pages/ClientSerial/ClientOperatedSerial';
 import { colors } from './styles/theme';
 import './App.css';
 
@@ -96,6 +97,7 @@ const App = () => {
                 <Route path="/charge-points" element={<ChargePointsPage />} />
                 <Route path="/charge-points/:cpid" element={<ChargePointDetailNew />} />
                 <Route path="/serial-numbers/:serialNumber" element={<ChargePointDetailNew />} />
+                <Route path="/client-operated/:serialNumber" element={<ClientOperatedSerial />} />
                 <Route path="/activity-demo" element={<ActivityModalDemo />} />
               </Routes>
             </Content>
