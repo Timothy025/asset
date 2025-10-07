@@ -2430,15 +2430,21 @@ function ChargePointDetailNew() {
                       title: 'Status',
                       dataIndex: 'status',
                       key: 'status',
-                      width: 120,
-                      render: (status: string) => (
-                        <Tag color={status === 'Installed' ? 'green' : 'blue'}>{status}</Tag>
-                      ),
+                      width: 160,
+                      render: (status: string) => {
+                        const normalized = status === 'Damaged' ? 'Damage Replacement' : 'Installed'
+                        return (
+                          <Tag color={normalized === 'Installed' ? 'green' : 'red'}>{normalized}</Tag>
+                        )
+                      },
                       filters: [
                         { text: 'Installed', value: 'Installed' },
-                        { text: 'In Stock', value: 'In Stock' },
+                        { text: 'Damage Replacement', value: 'Damage Replacement' },
                       ],
-                      onFilter: (value: any, record: any) => record.status === value,
+                      onFilter: (value: any, record: any) => {
+                        const normalized = record.status === 'Damaged' ? 'Damage Replacement' : 'Installed'
+                        return normalized === value
+                      },
                     },
                     {
                       title: 'Actions',
@@ -2684,13 +2690,7 @@ function ChargePointDetailNew() {
             />
           </Form.Item>
 
-          <Form.Item
-            name="quantity"
-            label="Quantity"
-            rules={[{ required: true, message: 'Please enter quantity' }]}
-          >
-            <Input type="number" min={1} />
-          </Form.Item>
+          {/* Quantity removed per requirement */}
 
           <Form.Item
             name="assignmentDate"
@@ -2704,15 +2704,12 @@ function ChargePointDetailNew() {
             />
           </Form.Item>
 
+          {/* Status removed; collect optional assignment reason instead */}
           <Form.Item
-            name="status"
-            label="Status"
-            rules={[{ required: true, message: 'Please select status' }]}
+            name="assignmentReason"
+            label="Assignment Reason (optional)"
           >
-            <Select>
-              <Select.Option value="In Stock">In Stock</Select.Option>
-              <Select.Option value="Installed">Installed</Select.Option>
-            </Select>
+            <Input.TextArea rows={3} placeholder="Enter reason (optional)" />
           </Form.Item>
 
           <div style={{
