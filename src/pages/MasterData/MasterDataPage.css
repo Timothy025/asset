@@ -80,6 +80,29 @@
 .page-content {
   padding: 0;
 }
+.master-data-page .align-left,
+.master-data-page td.align-left,
+.master-data-page th.align-left {
+  text-align: left !important;
+}
+
+/* Ensure AntD header sorters are left-justified for left-aligned columns */
+.master-data-page th.align-left .ant-table-column-sorters {
+  justify-content: flex-start !important;
+}
+
+.master-data-page th.align-left .ant-table-column-title {
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+
+/* Remove outer white frame/padding around the table section to match other pages */
+.master-data-page .table-section {
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+}
 
 /* Table Filter Popup Button Styles */
 .master-data-page .ant-table-filter-dropdown .ant-btn-primary {

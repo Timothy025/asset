@@ -15,7 +15,8 @@ import {
   Badge,
   Form,
   Checkbox,
-  Tabs
+  Tabs,
+  Popconfirm
 } from 'antd'
 import type { SortOrder, Key } from 'antd/es/table/interface'
 import {
@@ -31,6 +32,7 @@ import {
   SearchOutlined,
   MoreOutlined,
   EditOutlined,
+  DeleteOutlined,
   DatabaseOutlined,
   ToolOutlined,
   UserOutlined,
@@ -543,37 +545,12 @@ function MasterDataPage() {
         </div>
       ),
     },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 100,
-      render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{status}</Tag>
-      ),
-    },
-    {
-      title: 'Rating',
-      dataIndex: 'rating',
-      key: 'rating',
-      width: 100,
-      sorter: (a: Supplier, b: Supplier) => a.rating - b.rating,
-      render: (rating: number) => (
-        <div style={{ fontWeight: 500 }}>{rating}/5.0</div>
-      ),
-    },
-    {
-      title: 'Last Order',
-      dataIndex: 'lastOrderDate',
-      key: 'lastOrderDate',
-      width: 120,
-      sorter: (a: Supplier, b: Supplier) => dayjs(a.lastOrderDate).unix() - dayjs(b.lastOrderDate).unix(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
-    },
+    // Status, Rating, Last Order columns removed per requirement
     {
       title: 'Actions',
       key: 'actions',
       width: 100,
+      align: 'left' as const,
       render: (text: string, record: Supplier) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <Button 
@@ -583,6 +560,14 @@ function MasterDataPage() {
             onClick={() => openEditModal(record, 'supplier')}
             title="Edit Supplier"
           />
+          <Popconfirm title="Delete this supplier?" okText="Yes" cancelText="No">
+            <Button 
+              type="text" 
+              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+              size="small"
+              title="Delete Supplier"
+            />
+          </Popconfirm>
         </div>
       ),
     },
@@ -664,6 +649,14 @@ function MasterDataPage() {
             onClick={() => openEditModal(record, 'category')}
             title="Edit Category"
           />
+          <Popconfirm title="Delete this category?" okText="Yes" cancelText="No">
+            <Button 
+              type="text" 
+              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+              size="small"
+              title="Delete Category"
+            />
+          </Popconfirm>
         </div>
       ),
     },
@@ -743,34 +736,50 @@ function MasterDataPage() {
             onClick={() => openEditModal(record, 'specification')}
             title="Edit Specification"
           />
+          <Popconfirm title="Delete this specification?" okText="Yes" cancelText="No">
+            <Button 
+              type="text" 
+              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+              size="small"
+              title="Delete Specification"
+            />
+          </Popconfirm>
         </div>
       ),
     },
   ]
 
   // SparePart columns
+  // Spares table columns (standard Ant Design usage)
   const sparePartColumns = [
     {
       title: 'Part Name',
       dataIndex: 'partName',
       key: 'partName',
-      width: 200,
+      width: 420,
+      onCell: () => ({ style: { minWidth: 420 } }),
       sorter: (a: SparePart, b: SparePart) => a.partName.localeCompare(b.partName),
+      ellipsis: true,
       render: (text: string) => (
-        <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
-      ),
+        <Text style={{ fontWeight: 500, color: '#E23151' }} ellipsis>{text}</Text>
+      )
     },
     {
       title: 'Category',
       dataIndex: 'category',
       key: 'category',
-      width: 160,
+      width: 220,
+      align: 'left' as const,
+      className: 'align-left',
       sorter: (a: SparePart, b: SparePart) => a.category.localeCompare(b.category),
+      ellipsis: true,
     },
     {
       title: 'Actions',
       key: 'actions',
-      width: 100,
+      width: 120,
+      align: 'left' as const,
+      className: 'align-left',
       render: (text: string, record: SparePart) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <Button 
@@ -780,6 +789,14 @@ function MasterDataPage() {
             onClick={() => openEditModal(record, 'sparepart')}
             title="Edit Spare Part"
           />
+          <Popconfirm title="Delete this spare?" okText="Yes" cancelText="No">
+            <Button 
+              type="text" 
+              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+              size="small"
+              title="Delete Spare"
+            />
+          </Popconfirm>
         </div>
       ),
     },
@@ -787,8 +804,9 @@ function MasterDataPage() {
 
   const getCurrentData = () => {
     switch (activeTab) {
+      case 'suppliers':
+        return filteredSuppliers
       case 'spares':
-        return filteredSpareParts
       default:
         return filteredSpareParts
     }
@@ -796,8 +814,9 @@ function MasterDataPage() {
 
   const getCurrentColumns = () => {
     switch (activeTab) {
+      case 'suppliers':
+        return supplierColumns
       case 'spares':
-        return sparePartColumns
       default:
         return sparePartColumns
     }
@@ -805,8 +824,9 @@ function MasterDataPage() {
 
   const getAddButtonText = () => {
     switch (activeTab) {
+      case 'suppliers':
+        return 'Add Supplier'
       case 'spares':
-        return 'Add Spare Part'
       default:
         return 'Add Spare Part'
     }
@@ -814,8 +834,9 @@ function MasterDataPage() {
 
   const getAddModalTitle = () => {
     switch (activeTab) {
+      case 'suppliers':
+        return 'Add Supplier'
       case 'spares':
-        return 'Add Spare Part'
       default:
         return 'Add Spare Part'
     }
@@ -823,11 +844,13 @@ function MasterDataPage() {
 
   const handleAddClick = () => {
     switch (activeTab) {
+      case 'suppliers':
+        setIsAddSupplierModalOpen(true)
+        break
       case 'spares':
-        // No modal implemented for adding spare parts in this page
-        return
       default:
-        return
+        // No modal implemented for adding spare parts in this page
+        break
     }
   }
 
@@ -906,20 +929,17 @@ function MasterDataPage() {
           <Tabs 
             activeKey={activeTab} 
             onChange={setActiveTab}
+            size="small"
+            style={{ marginLeft: 8, marginRight: 8 }}
             items={[
               {
                 key: 'spares',
-                label: (
-                  <span>
-                    <ToolOutlined />
-                    Spares
-                  </span>
-                ),
+                label: 'Spares',
                 children: (
                   <Table
                     columns={sparePartColumns}
                     dataSource={filteredSpareParts}
-                    rowSelection={rowSelection}
+                    rowKey="key"
                     pagination={{
                       total: filteredSpareParts.length,
                       pageSize: 15,
@@ -932,8 +952,35 @@ function MasterDataPage() {
                     scroll={{ x: 'max-content' }}
                     size="small"
                     bordered={false}
+                    sticky
+                    tableLayout="fixed"
+                    className="sessions-table"
+                  />
+                )
+              },
+              {
+                key: 'suppliers',
+                label: 'Suppliers',
+                children: (
+                  <Table
+                    columns={supplierColumns}
+                    dataSource={filteredSuppliers}
+                    rowKey="key"
+                    pagination={{
+                      total: filteredSuppliers.length,
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
+                      showLessItems: true,
+                    }}
+                    scroll={{ x: 1200 }}
+                    size="small"
+                    bordered={false}
                     showHeader={true}
                     tableLayout="fixed"
+                    className="sessions-table"
                   />
                 )
               }
