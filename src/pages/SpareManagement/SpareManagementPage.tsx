@@ -14,7 +14,9 @@ import {
   Typography,
   Badge,
   Form,
-  Checkbox
+  Checkbox,
+  Tooltip,
+  Radio
 } from 'antd'
 import type { SortOrder, Key } from 'antd/es/table/interface'
 import {
@@ -109,6 +111,9 @@ function SpareManagementPage() {
   const [selectedPart, setSelectedPart] = useState<SparePart | null>(null)
   const [moveReason, setMoveReason] = useState<string>('')
   const [showDamageWarning, setShowDamageWarning] = useState(false)
+
+  // Watch charger type in Assign Part modal to toggle fields
+  const chargerType = Form.useWatch('chargerType', moveForm)
 
   // Supplier options for dropdown
   const supplierOptions = [
@@ -609,6 +614,22 @@ function SpareManagementPage() {
     return filtered
   }, [sparePartsData, searchValue])
 
+  // Options derived from existing data
+  const partNumberOptions = useMemo(() => {
+    const set = new Set(sparePartsData.map(s => s.partNumber))
+    return Array.from(set).map(v => ({ value: v, label: v }))
+  }, [sparePartsData])
+
+  const locationOptions = useMemo(() => {
+    const set = new Set(sparePartsData.map(s => s.location))
+    return Array.from(set).map(v => ({ value: v, label: v }))
+  }, [sparePartsData])
+
+  const batchOptions = useMemo(() => {
+    const set = new Set(sparePartsData.map(s => s.batch))
+    return Array.from(set).map(v => ({ value: v, label: v }))
+  }, [sparePartsData])
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -664,10 +685,21 @@ function SpareManagementPage() {
 
   const columns = [
     {
+      title: 'Product',
+      dataIndex: 'partName',
+      key: 'product',
+      width: 180,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => a.partName.localeCompare(b.partName),
+      render: (text: string) => (
+        <div style={{ fontWeight: 500 }}>{text}</div>
+      ),
+    },
+    {
       title: 'Part Number',
       dataIndex: 'partNumber',
       key: 'partNumber',
-      width: 120,
+      width: 160,
       ellipsis: true,
       sorter: (a: SparePart, b: SparePart) => a.partNumber.localeCompare(b.partNumber),
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
@@ -704,12 +736,31 @@ function SpareManagementPage() {
       ),
       onFilter: (value: boolean | Key, record: SparePart) =>
         record.partNumber.toLowerCase().includes(String(value).toLowerCase()),
-      render: (text: string, record: SparePart) => (
-        <div>
-          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.partName}</div>
-        </div>
-      ),
+      render: (text: string, record: SparePart) => {
+        const totalQty = Math.max(1, record.currentStock || 1)
+        const partNumbers = Array.from({ length: totalQty }, (_, i) => totalQty > 1 ? `${record.partNumber}-${String(i + 1).padStart(2, '0')}` : record.partNumber)
+        const firstNumber = partNumbers[0]
+        const remaining = partNumbers.slice(1)
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ fontWeight: 500, color: '#E23151' }}>{firstNumber}</div>
+            {remaining.length > 0 && (
+              <Tooltip
+                title={
+                  <div>
+                    <div style={{ marginBottom: 4 }}>{`+${remaining.length} more`}</div>
+                    <div style={{ maxWidth: 280, whiteSpace: 'normal' }}>
+                      {remaining.join(', ')}
+                    </div>
+                  </div>
+                }
+              >
+                <InfoCircleOutlined style={{ color: '#999' }} />
+              </Tooltip>
+            )}
+          </div>
+        )
+      },
     },
     {
       title: 'Category',
@@ -1108,11 +1159,25 @@ function SpareManagementPage() {
             </Form.Item>
 
             <Form.Item
+              name="prefix"
+              label="Prefix"
+              rules={[{ required: false }]}
+            >
+              <Input placeholder="Enter part number prefix (optional)" />
+            </Form.Item>
+
+            <Form.Item
               name="partNumber"
               label="Part Number"
               rules={[{ required: true, message: 'Please enter part number' }]}
             >
-              <Input placeholder="Enter part number" />
+              <Select
+                placeholder="Select part number"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={partNumberOptions}
+                allowClear
+              />
             </Form.Item>
 
             <Form.Item
@@ -1188,7 +1253,13 @@ function SpareManagementPage() {
               label="Batch Number"
               rules={[{ required: true, message: 'Please enter batch number' }]}
             >
-              <Input placeholder="Enter batch number" />
+              <Select
+                placeholder="Select batch number"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={batchOptions}
+                allowClear
+              />
             </Form.Item>
 
             <Form.Item
@@ -1196,7 +1267,13 @@ function SpareManagementPage() {
               label="Location"
               rules={[{ required: true, message: 'Please enter location' }]}
             >
-              <Input placeholder="Enter storage location" />
+              <Select
+                placeholder="Select storage location"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={locationOptions}
+                allowClear
+              />
             </Form.Item>
           </div>
 
@@ -1252,6 +1329,27 @@ function SpareManagementPage() {
           style={{ marginTop: 16 }}
         >
           <Form.Item
+            name="chargerType"
+            label="Charger Type"
+            initialValue="network"
+            rules={[{ required: true, message: 'Please select a charger type' }]}
+          >
+            <Radio.Group
+              onChange={(e) => {
+                const value = e.target.value
+                if (value === 'network') {
+                  moveForm.setFieldsValue({ customer: undefined })
+                } else {
+                  moveForm.setFieldsValue({ station: undefined, cpid: undefined })
+                }
+              }}
+            >
+              <Radio.Button value="network">Network Charger</Radio.Button>
+              <Radio.Button value="client">Client Charger</Radio.Button>
+            </Radio.Group>
+          </Form.Item>
+
+          <Form.Item
             name="fromLocation"
             label="Current Location"
             initialValue={selectedPart?.currentLocation ? `${selectedPart.currentLocation.zone}-${selectedPart.currentLocation.shelf}-${selectedPart.currentLocation.bin}` : selectedPart?.location}
@@ -1260,68 +1358,111 @@ function SpareManagementPage() {
           </Form.Item>
 
           <Form.Item
-            name="station"
-            label="Select Station"
-            rules={[{ required: true, message: 'Please select a station' }]}
+            name="selectedPartNumbers"
+            label="Part Number(s)"
+            rules={[{ required: true, message: 'Please select at least one part number' }]}
+            initialValue={(selectedPart ? [ (Math.max(1, selectedPart.currentStock || 1) > 1 ? `${selectedPart.partNumber}-01` : selectedPart.partNumber) ] : undefined)}
           >
             <Select
-              placeholder="Select charging station"
+              mode="multiple"
+              placeholder="Select part numbers"
               showSearch
-              filterOption={(input, option) =>
-                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-              }
-              onChange={(value) => {
-                // Reset CPID when station changes
-                moveForm.setFieldsValue({ cpid: undefined })
-              }}
-              options={[
-                { value: 'ST001', label: 'Station A - Downtown Mall' },
-                { value: 'ST002', label: 'Station B - City Center' },
-                { value: 'ST003', label: 'Station C - Airport Terminal' },
-                { value: 'ST004', label: 'Station D - Shopping Plaza' },
-                { value: 'ST005', label: 'Station E - Business District' },
-                { value: 'ST006', label: 'Station F - Residential Area' },
-                { value: 'ST007', label: 'Station G - Highway Rest Stop' },
-                { value: 'ST008', label: 'Station H - University Campus' }
-              ]}
+              optionFilterProp="label"
+              maxTagCount="responsive"
+              options={(selectedPart ? Array.from({ length: Math.max(1, selectedPart.currentStock || 1) }, (_, i) => {
+                const val = (Math.max(1, selectedPart.currentStock || 1) > 1) ? `${selectedPart.partNumber}-${String(i + 1).padStart(2, '0')}` : selectedPart.partNumber
+                return { value: val, label: val }
+              }) : [])}
             />
           </Form.Item>
 
-          <Form.Item
-            name="cpid"
-            label="Select Charge Point"
-            rules={[{ required: true, message: 'Please select a charge point' }]}
-          >
-            <Select
-              placeholder="Select charge point ID"
-              showSearch
-              filterOption={(input, option) =>
-                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-              }
-              options={[
-                { value: 'CPID001', label: 'CPID001 - Connector Type 2' },
-                { value: 'CPID002', label: 'CPID002 - Connector Type 2' },
-                { value: 'CPID003', label: 'CPID003 - Connector Type 2' },
-                { value: 'CPID004', label: 'CPID004 - AC Wallbox' },
-                { value: 'CPID005', label: 'CPID005 - AC Wallbox' },
-                { value: 'CPID006', label: 'CPID006 - DC Fast Charger' },
-                { value: 'CPID007', label: 'CPID007 - DC Fast Charger' },
-                { value: 'CPID008', label: 'CPID008 - DC Fast Charger' },
-                { value: 'CPID009', label: 'CPID009 - Cooling System' },
-                { value: 'CPID010', label: 'CPID010 - Cooling System' },
-                { value: 'CPID011', label: 'CPID011 - Communication Board' },
-                { value: 'CPID012', label: 'CPID012 - Communication Board' },
-                { value: 'CPID013', label: 'CPID013 - Cable Assembly' },
-                { value: 'CPID014', label: 'CPID014 - Cable Assembly' },
-                { value: 'CPID015', label: 'CPID015 - Cable Assembly' },
-                { value: 'CPID016', label: 'CPID016 - Display Panel' },
-                { value: 'CPID017', label: 'CPID017 - Display Panel' },
-                { value: 'CPID018', label: 'CPID018 - Safety Relay' },
-                { value: 'CPID019', label: 'CPID019 - Safety Relay' },
-                { value: 'CPID020', label: 'CPID020 - Safety Relay' }
-              ]}
-            />
-          </Form.Item>
+          {chargerType !== 'client' ? (
+            <>
+              <Form.Item
+                name="station"
+                label="Select Station"
+                rules={[{ required: true, message: 'Please select a station' }]}
+              >
+                <Select
+                  placeholder="Select charging station"
+                  showSearch
+                  filterOption={(input, option) =>
+                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  onChange={(value) => {
+                    // Reset CPID when station changes
+                    moveForm.setFieldsValue({ cpid: undefined })
+                  }}
+                  options={[
+                    { value: 'ST001', label: 'Station A - Downtown Mall' },
+                    { value: 'ST002', label: 'Station B - City Center' },
+                    { value: 'ST003', label: 'Station C - Airport Terminal' },
+                    { value: 'ST004', label: 'Station D - Shopping Plaza' },
+                    { value: 'ST005', label: 'Station E - Business District' },
+                    { value: 'ST006', label: 'Station F - Residential Area' },
+                    { value: 'ST007', label: 'Station G - Highway Rest Stop' },
+                    { value: 'ST008', label: 'Station H - University Campus' }
+                  ]}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="cpid"
+                label="Select Charge Point"
+                rules={[{ required: true, message: 'Please select a charge point' }]}
+              >
+                <Select
+                  placeholder="Select charge point ID"
+                  showSearch
+                  filterOption={(input, option) =>
+                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  options={[
+                    { value: 'CPID001', label: 'CPID001 - Connector Type 2' },
+                    { value: 'CPID002', label: 'CPID002 - Connector Type 2' },
+                    { value: 'CPID003', label: 'CPID003 - Connector Type 2' },
+                    { value: 'CPID004', label: 'CPID004 - AC Wallbox' },
+                    { value: 'CPID005', label: 'CPID005 - AC Wallbox' },
+                    { value: 'CPID006', label: 'CPID006 - DC Fast Charger' },
+                    { value: 'CPID007', label: 'CPID007 - DC Fast Charger' },
+                    { value: 'CPID008', label: 'CPID008 - DC Fast Charger' },
+                    { value: 'CPID009', label: 'CPID009 - Cooling System' },
+                    { value: 'CPID010', label: 'CPID010 - Cooling System' },
+                    { value: 'CPID011', label: 'CPID011 - Communication Board' },
+                    { value: 'CPID012', label: 'CPID012 - Communication Board' },
+                    { value: 'CPID013', label: 'CPID013 - Cable Assembly' },
+                    { value: 'CPID014', label: 'CPID014 - Cable Assembly' },
+                    { value: 'CPID015', label: 'CPID015 - Cable Assembly' },
+                    { value: 'CPID016', label: 'CPID016 - Display Panel' },
+                    { value: 'CPID017', label: 'CPID017 - Display Panel' },
+                    { value: 'CPID018', label: 'CPID018 - Safety Relay' },
+                    { value: 'CPID019', label: 'CPID019 - Safety Relay' },
+                    { value: 'CPID020', label: 'CPID020 - Safety Relay' }
+                  ]}
+                />
+              </Form.Item>
+            </>
+          ) : (
+            <Form.Item
+              name="customer"
+              label="Select Customer"
+              rules={[{ required: true, message: 'Please select a customer' }]}
+            >
+              <Select
+                placeholder="Select customer"
+                showSearch
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                options={[
+                  { value: 'CUST001', label: 'Customer A - Acme Corp' },
+                  { value: 'CUST002', label: 'Customer B - Globex' },
+                  { value: 'CUST003', label: 'Customer C - Initech' },
+                  { value: 'CUST004', label: 'Customer D - Umbrella' },
+                ]}
+              />
+            </Form.Item>
+          )}
 
           <Form.Item
             name="reason"
@@ -1511,7 +1652,7 @@ function SpareManagementPage() {
 
       {/* Movement History Modal */}
       <Modal
-        title={`Movement History - ${selectedPart?.partNumber}`}
+        title={`Movement History`}
         open={isHistoryModalOpen}
         onCancel={() => setIsHistoryModalOpen(false)}
         footer={null}
@@ -1551,18 +1692,6 @@ function SpareManagementPage() {
                 dataIndex: 'quantity',
                 key: 'quantity',
                 width: 80
-              },
-              {
-                title: 'Operator',
-                dataIndex: 'operator',
-                key: 'operator',
-                width: 100
-              },
-              {
-                title: 'Notes',
-                dataIndex: 'notes',
-                key: 'notes',
-                ellipsis: true
               }
             ]}
             dataSource={selectedPart?.movementHistory || []}
@@ -1576,7 +1705,7 @@ function SpareManagementPage() {
 
       {/* Edit Part Modal */}
       <Modal
-        title={`Edit Part - ${selectedPart?.partNumber}`}
+        title={`Edit Spare`}
         open={isEditModalOpen}
         onCancel={() => {
           setIsEditModalOpen(false)
@@ -1599,7 +1728,13 @@ function SpareManagementPage() {
               label="Part Number"
               rules={[{ required: true, message: 'Please enter part number' }]}
             >
-              <Input placeholder="Enter part number" />
+              <Select
+                placeholder="Select part number"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={partNumberOptions}
+                allowClear
+              />
             </Form.Item>
 
             <Form.Item
@@ -1655,7 +1790,13 @@ function SpareManagementPage() {
               label="Location"
               rules={[{ required: true, message: 'Please enter location' }]}
             >
-              <Input placeholder="Enter location" />
+              <Select
+                placeholder="Select location"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={locationOptions}
+                allowClear
+              />
             </Form.Item>
 
 
@@ -1664,7 +1805,13 @@ function SpareManagementPage() {
               label="Batch Number"
               rules={[{ required: true, message: 'Please enter batch number' }]}
             >
-              <Input placeholder="Enter batch number" />
+              <Select
+                placeholder="Select batch number"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={batchOptions}
+                allowClear
+              />
             </Form.Item>
           </div>
 
@@ -1753,25 +1900,13 @@ function SpareManagementPage() {
                     <Input placeholder="Enter reporter name" />
                   </Form.Item>
 
-                  <Form.Item
-                    name="disposalMethod"
-                    label="Disposal Method"
-                    rules={[{ required: true, message: 'Please select disposal method' }]}
-                  >
-                    <Select placeholder="Select disposal method">
-                      <Select.Option value="Return to Supplier">Return to Supplier</Select.Option>
-                      <Select.Option value="Recycle">Recycle</Select.Option>
-                      <Select.Option value="Dispose">Dispose</Select.Option>
-                      <Select.Option value="Repair">Send for Repair</Select.Option>
-                      <Select.Option value="Investigation">Under Investigation</Select.Option>
-                    </Select>
-                  </Form.Item>
+                  
                 </div>
 
                 <Form.Item
                   name="damageDescription"
                   label="Damage Description"
-                  rules={[{ required: true, message: 'Please describe the damage' }]}
+                  rules={[]}
                   style={{ marginTop: '12px' }}
                 >
                   <Input.TextArea

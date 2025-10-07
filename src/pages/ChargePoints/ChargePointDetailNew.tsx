@@ -2273,6 +2273,67 @@ function ChargePointDetailNew() {
             )
           },
           {
+            key: 'lifecycle',
+            label: 'Charger Lifecycle',
+            children: (
+              <>
+                <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ fontSize: 14, color: '#666' }}>
+                    {chargePointData.lifecycleEvents.length} lifecycle event{chargePointData.lifecycleEvents.length !== 1 ? 's' : ''}
+                    {chargePointData.lifecycleEvents.length === 0 && (
+                      <span style={{ color: '#999', fontStyle: 'italic' }}> - No lifecycle events</span>
+                    )}
+                  </div>
+                </div>
+                <Table
+                  columns={[
+                    {
+                      title: 'Date',
+                      dataIndex: 'timestamp',
+                      key: 'timestamp',
+                      width: 160,
+                      sorter: (a: any, b: any) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+                      render: (date: string) => dayjs(date).format('DD MMM YYYY HH:mm')
+                    },
+                    {
+                      title: 'Event',
+                      dataIndex: 'event',
+                      key: 'event',
+                      width: 180,
+                      sorter: (a: any, b: any) => (a.event || '').localeCompare(b.event || ''),
+                      render: (ev: string) => <Tag color="blue">{ev}</Tag>
+                    },
+                    {
+                      title: 'Description',
+                      dataIndex: 'description',
+                      key: 'description',
+                      ellipsis: true,
+                    },
+                    {
+                      title: 'Operator',
+                      dataIndex: 'operator',
+                      key: 'operator',
+                      width: 160,
+                      sorter: (a: any, b: any) => (a.operator || '').localeCompare(b.operator || ''),
+                    },
+                    {
+                      title: 'Notes',
+                      dataIndex: 'notes',
+                      key: 'notes',
+                      ellipsis: true,
+                      render: (text: string) => text || '-'
+                    }
+                  ]}
+                  dataSource={chargePointData.lifecycleEvents}
+                  rowKey={(row: any) => row.id || `${row.timestamp}-${row.event}`}
+                  pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+                  scroll={{ x: 900 }}
+                  size="small"
+                />
+              </>
+            )
+          },
+          {
             key: 'spares',
             label: 'Spare Parts',
             children: (

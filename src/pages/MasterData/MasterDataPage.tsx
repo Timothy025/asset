@@ -113,8 +113,9 @@ interface SparePart {
 function MasterDataPage() {
   const navigate = useNavigate()
   const [searchValue, setSearchValue] = useState('')
-  const [activeTab, setActiveTab] = useState('suppliers')
+  const [activeTab, setActiveTab] = useState('spares')
   const [loading, setLoading] = useState(false)
+  const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([])
 
   // Modal states
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
@@ -750,102 +751,21 @@ function MasterDataPage() {
   // SparePart columns
   const sparePartColumns = [
     {
-      title: 'Part Number',
-      dataIndex: 'partNumber',
-      key: 'partNumber',
-      width: 120,
-      sorter: (a: SparePart, b: SparePart) => a.partNumber.localeCompare(b.partNumber),
-    },
-    {
       title: 'Part Name',
       dataIndex: 'partName',
       key: 'partName',
       width: 200,
       sorter: (a: SparePart, b: SparePart) => a.partName.localeCompare(b.partName),
-      render: (text: string, record: SparePart) => (
-        <div>
-          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.category}</div>
-        </div>
+      render: (text: string) => (
+        <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
       ),
     },
     {
-      title: 'Supplier',
-      dataIndex: 'supplier',
-      key: 'supplier',
-      width: 150,
-      sorter: (a: SparePart, b: SparePart) => a.supplier.localeCompare(b.supplier),
-    },
-    {
-      title: 'Stock',
-      dataIndex: 'currentStock',
-      key: 'currentStock',
-      width: 100,
-      sorter: (a: SparePart, b: SparePart) => a.currentStock - b.currentStock,
-      render: (stock: number, record: SparePart) => (
-        <div>
-          <div style={{ fontWeight: 500 }}>{stock}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>
-            Min: {record.minStock} | Max: {record.maxStock}
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Unit Cost',
-      dataIndex: 'unitCost',
-      key: 'unitCost',
-      width: 100,
-      sorter: (a: SparePart, b: SparePart) => a.unitCost - b.unitCost,
-      render: (cost: number) => (
-        <div style={{ fontWeight: 500 }}>${cost.toFixed(2)}</div>
-      ),
-    },
-    {
-      title: 'Total Value',
-      dataIndex: 'totalValue',
-      key: 'totalValue',
-      width: 120,
-      sorter: (a: SparePart, b: SparePart) => a.totalValue - b.totalValue,
-      render: (value: number) => (
-        <div style={{ fontWeight: 500 }}>${value.toFixed(2)}</div>
-      ),
-    },
-    {
-      title: 'Location',
-      dataIndex: 'location',
-      key: 'location',
-      width: 150,
-      render: (location: string) => (
-        <div style={{ fontSize: '13px' }}>{location}</div>
-      ),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 120,
-      render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{status}</Tag>
-      ),
-    },
-    {
-      title: 'Criticality',
-      dataIndex: 'criticality',
-      key: 'criticality',
-      width: 100,
-      render: (criticality: string) => {
-        const color = criticality === 'High' ? 'red' : criticality === 'Medium' ? 'orange' : 'green'
-        return <Tag color={color}>{criticality}</Tag>
-      },
-    },
-    {
-      title: 'Last Updated',
-      dataIndex: 'lastUpdated',
-      key: 'lastUpdated',
-      width: 120,
-      sorter: (a: SparePart, b: SparePart) => dayjs(a.lastUpdated).unix() - dayjs(b.lastUpdated).unix(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+      width: 160,
+      sorter: (a: SparePart, b: SparePart) => a.category.localeCompare(b.category),
     },
     {
       title: 'Actions',
@@ -867,79 +787,53 @@ function MasterDataPage() {
 
   const getCurrentData = () => {
     switch (activeTab) {
-      case 'suppliers':
-        return filteredSuppliers
-      case 'categories':
-        return filteredCategories
-      case 'specifications':
-        return filteredSpecifications
-      case 'spareparts':
+      case 'spares':
         return filteredSpareParts
       default:
-        return []
+        return filteredSpareParts
     }
   }
 
   const getCurrentColumns = () => {
     switch (activeTab) {
-      case 'suppliers':
-        return supplierColumns
-      case 'categories':
-        return categoryColumns
-      case 'specifications':
-        return specColumns
-      case 'spareparts':
+      case 'spares':
         return sparePartColumns
       default:
-        return []
+        return sparePartColumns
     }
   }
 
   const getAddButtonText = () => {
     switch (activeTab) {
-      case 'suppliers':
-        return 'Add Supplier'
-      case 'categories':
-        return 'Add Category'
-      case 'specifications':
-        return 'Add Specification'
-      case 'spareparts':
+      case 'spares':
         return 'Add Spare Part'
       default:
-        return 'Add Item'
+        return 'Add Spare Part'
     }
   }
 
   const getAddModalTitle = () => {
     switch (activeTab) {
-      case 'suppliers':
-        return 'Add Supplier'
-      case 'categories':
-        return 'Add Category'
-      case 'specifications':
-        return 'Add Specification'
-      case 'spareparts':
+      case 'spares':
         return 'Add Spare Part'
       default:
-        return 'Add Item'
+        return 'Add Spare Part'
     }
   }
 
   const handleAddClick = () => {
     switch (activeTab) {
-      case 'suppliers':
-        setIsAddSupplierModalOpen(true)
-        break
-      case 'categories':
-        setIsAddCategoryModalOpen(true)
-        break
-      case 'specifications':
-        setIsAddSpecModalOpen(true)
-        break
-      case 'spareparts':
-        setIsAddSupplierModalOpen(true) // Using supplier modal for now, can be customized later
-        break
+      case 'spares':
+        // No modal implemented for adding spare parts in this page
+        return
+      default:
+        return
     }
+  }
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: Key[]) => setSelectedRowKeys(newSelectedRowKeys),
   }
 
   return (
@@ -1014,104 +908,18 @@ function MasterDataPage() {
             onChange={setActiveTab}
             items={[
               {
-                key: 'suppliers',
-                label: (
-                  <span>
-                    <ShopOutlined />
-                    Suppliers
-                  </span>
-                ),
-                children: (
-                  <Table
-                    columns={supplierColumns}
-                    dataSource={filteredSuppliers}
-                    pagination={{
-                      total: filteredSuppliers.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
-                      showLessItems: true,
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                    tableLayout="fixed"
-                  />
-                )
-              },
-              {
-                key: 'categories',
+                key: 'spares',
                 label: (
                   <span>
                     <ToolOutlined />
-                    Categories
-                  </span>
-                ),
-                children: (
-                  <Table
-                    columns={categoryColumns}
-                    dataSource={filteredCategories}
-                    pagination={{
-                      total: filteredCategories.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
-                      showLessItems: true,
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                    tableLayout="fixed"
-                  />
-                )
-              },
-              {
-                key: 'specifications',
-                label: (
-                  <span>
-                    <DatabaseOutlined />
-                    Specifications
-                  </span>
-                ),
-                children: (
-                  <Table
-                    columns={specColumns}
-                    dataSource={filteredSpecifications}
-                    pagination={{
-                      total: filteredSpecifications.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
-                      showLessItems: true,
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                    tableLayout="fixed"
-                  />
-                )
-              },
-              {
-                key: 'spareparts',
-                label: (
-                  <span>
-                    <ToolOutlined />
-                    Spare Parts
+                    Spares
                   </span>
                 ),
                 children: (
                   <Table
                     columns={sparePartColumns}
                     dataSource={filteredSpareParts}
+                    rowSelection={rowSelection}
                     pagination={{
                       total: filteredSpareParts.length,
                       pageSize: 15,
