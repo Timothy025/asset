@@ -1,0 +1,154 @@
+import React, { useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Breadcrumb, Button, Card, Descriptions, DatePicker, Select, Table, Tag, Typography } from 'antd';
+import dayjs from 'dayjs';
+
+const { Title, Text } = Typography;
+
+interface WorkOrder {
+  id: string;
+  workOrderId: string;
+  type: 'Maintenance' | 'Preventive' | 'Replacement';
+  date: string;
+  technician: string;
+  description: string;
+  status: 'Completed' | 'In Progress' | 'Scheduled' | 'Cancelled';
+  cpid?: string;
+}
+
+interface LifecycleEvent {
+  type: 'Installed' | 'Uninstalled' | 'Serviced' | 'Moved to Inventory';
+  timestamp: string;
+  cpid?: string;
+  title?: string;
+  description?: string;
+}
+
+const ClientOperatedSerial: React.FC = () => {
+  const { serialNumber } = useParams<{ serialNumber: string }>();
+
+  // Minimal mock data (replace when API is wired)
+  const clientName = 'Acme Logistics Pvt Ltd';
+  const operatedBy = 'Client';
+  const amcDate = '2026-01-15';
+  const chargerCondition = 'Good';
+  const soldBy = 'R-One Energy Systems';
+  const cpid = 'CPID001';
+
+  const [lifecycleRange, setLifecycleRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
+  const [lifecycleType, setLifecycleType] = useState<string>('All Activities');
+
+  const workOrders: WorkOrder[] = [
+    { id: 'w1', workOrderId: 'WO-10231', type: 'Preventive', date: '2024-07-10', technician: 'Anand M', description: 'Quarterly PM', status: 'Completed', cpid },
+    { id: 'w2', workOrderId: 'WO-10295', type: 'Maintenance', date: '2024-09-02', technician: 'Priya K', description: 'Replaced connector lock', status: 'Completed', cpid }
+  ];
+
+  const lifecycleEvents: LifecycleEvent[] = [
+    { type: 'Installed', timestamp: '2023-06-12', cpid, title: 'Charger installed' },
+    { type: 'Serviced', timestamp: '2024-07-10', cpid, title: 'Quarterly service completed' },
+    { type: 'Uninstalled', timestamp: '2025-01-05', cpid, title: 'Moved to new site', description: 'Relocated as per client request' }
+  ];
+
+  const filteredLifecycle = useMemo(() => {
+    return lifecycleEvents
+      .filter(e => lifecycleType === 'All Activities' || e.type === (lifecycleType as any))
+      .filter(e => {
+        if (!lifecycleRange) return true;
+        const d = dayjs(e.timestamp);
+        return (!lifecycleRange[0] || d.isAfter(lifecycleRange[0].startOf('day') as any)) &&
+               (!lifecycleRange[1] || d.isBefore(lifecycleRange[1].endOf('day') as any));
+      })
+      .sort((a, b) => dayjs(b.timestamp).valueOf() - dayjs(a.timestamp).valueOf());
+  }, [lifecycleEvents, lifecycleRange, lifecycleType]);
+
+  const colorFor = (type: string) => {
+    if (type === 'Installed') return '#52c41a';
+    if (type === 'Serviced') return '#1890ff';
+    if (type === 'Uninstalled' || type === 'Moved to Inventory') return '#f5222d';
+    return '#999';
+  };
+
+  return (
+    <div style={{ padding: 16 }}>
+      <div className="page-header" style={{ marginBottom: 16 }}>
+        <Breadcrumb items={[{ title: 'Clients' }, { title: clientName }, { title: `Serial ${serialNumber}` }]} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+          <Title level={2} style={{ margin: 0 }}>Serial Number {serialNumber}</Title>
+        </div>
+      </div>
+
+      <Card title="General Information" size="small" style={{ marginBottom: 16 }}>
+        <Descriptions column={2} size="small" labelStyle={{ fontSize: 12 }} contentStyle={{ fontSize: 12 }}>
+          <Descriptions.Item label="Client Name">{clientName}</Descriptions.Item>
+          <Descriptions.Item label="Operated By">{operatedBy}</Descriptions.Item>
+          <Descriptions.Item label="AMC Date">{dayjs(amcDate).format('DD MMM YYYY')}</Descriptions.Item>
+          <Descriptions.Item label="Charger Condition">{chargerCondition}</Descriptions.Item>
+          <Descriptions.Item label="Sold By">{soldBy}</Descriptions.Item>
+          <Descriptions.Item label="Voltage Rating">500V DC</Descriptions.Item>
+          <Descriptions.Item label="Current Rating">300A</Descriptions.Item>
+          <Descriptions.Item label="CPID">{cpid}</Descriptions.Item>
+        </Descriptions>
+      </Card>
+
+      <Card title="Work and Services" size="small" style={{ marginBottom: 16 }}>
+        <Table
+          columns={[
+            { title: 'Work Order ID', dataIndex: 'workOrderId', key: 'workOrderId', width: 140,
+              render: (text: string) => <span style={{ fontWeight: 500, color: '#E23151' }}>{text}</span> },
+            { title: 'Type', dataIndex: 'type', key: 'type', width: 120,
+              filters: [ { text: 'Maintenance', value: 'Maintenance' }, { text: 'Preventive', value: 'Preventive' }, { text: 'Replacement', value: 'Replacement' } ],
+              onFilter: (v: any, r: WorkOrder) => r.type === v,
+              render: (t: WorkOrder['type']) => <Tag color={t === 'Maintenance' ? 'blue' : t === 'Preventive' ? 'purple' : 'orange'}>{t}</Tag> },
+            { title: 'Date', dataIndex: 'date', key: 'date', width: 120, render: (d: string) => dayjs(d).format('DD MMM YYYY') },
+            { title: 'Technician', dataIndex: 'technician', key: 'technician', width: 150 },
+            { title: 'Description', dataIndex: 'description', key: 'description', ellipsis: true },
+            { title: 'Status', dataIndex: 'status', key: 'status', width: 120,
+              filters: [ { text: 'Completed', value: 'Completed' }, { text: 'In Progress', value: 'In Progress' }, { text: 'Scheduled', value: 'Scheduled' }, { text: 'Cancelled', value: 'Cancelled' } ],
+              onFilter: (v: any, r: WorkOrder) => r.status === v,
+              render: (s: WorkOrder['status']) => <Tag color={s === 'Completed' ? 'green' : s === 'In Progress' ? 'blue' : s === 'Scheduled' ? 'orange' : 'red'}>{s}</Tag> }
+          ]}
+          dataSource={workOrders}
+          rowKey="id"
+          size="small"
+          pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+        />
+      </Card>
+
+      <Card title="Charger Lifecycle" size="small">
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+          <DatePicker.RangePicker value={lifecycleRange as any} onChange={(v) => setLifecycleRange(v as any)} allowEmpty={[true, true]} />
+          <Select
+            value={lifecycleType}
+            style={{ width: 180 }}
+            onChange={setLifecycleType}
+            options={[
+              { value: 'All Activities', label: 'All Activities' },
+              { value: 'Installed', label: 'Installed' },
+              { value: 'Uninstalled', label: 'Uninstalled' },
+              { value: 'Serviced', label: 'Serviced' },
+              { value: 'Moved to Inventory', label: 'Moved to Inventory' }
+            ]}
+          />
+        </div>
+
+        <div>
+          {filteredLifecycle.map((e, idx) => (
+            <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '8px 0', borderBottom: '1px solid #f0f0f0' }}>
+              <span style={{ width: 10, height: 10, borderRadius: '50%', background: colorFor(e.type), display: 'inline-block', marginTop: 6 }} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 700 }}>{e.title || e.type}</div>
+                {e.description && <div style={{ color: '#555', marginTop: 4 }}>{e.description}</div>}
+                <div style={{ color: '#777', marginTop: 6, fontSize: 12 }}>Serial {serialNumber}{e.cpid ? ` (CPID: ${e.cpid})` : ''}</div>
+              </div>
+              <div style={{ color: '#999', fontSize: 12, whiteSpace: 'nowrap' }}>{dayjs(e.timestamp).format('MMM D, YYYY')}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export default ClientOperatedSerial;
+
+
