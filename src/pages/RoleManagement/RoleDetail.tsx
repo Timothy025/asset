@@ -24,7 +24,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { primaryButtonStyle } from '../../styles/theme';
-import HierarchicalCheckbox, { HierarchyNode } from '../../components/HierarchicalCheckbox';
+import HierarchicalCheckbox, { HierarchyNode } from '../../components/HierarchicalCheckbox/HierarchicalCheckbox';
 import './RoleManagement.css';
 
 const { Title, Text } = Typography;

@@ -14,7 +14,7 @@ import ChargingStationDetail from './pages/ChargingStations/ChargingStationDetai
 import Clients, { ClientDetail } from './pages/Clients';
 import Inventory from './pages/Inventory';
 import SpareManagementPage from './pages/SpareManagement/SpareManagementPage';
-import { MasterDataPage } from './pages/MasterData';
+import MasterDataPage from './pages/MasterData/MasterDataPage';
 import RoleManagement from './pages/RoleManagement';
 import RoleDetail from './pages/RoleManagement/RoleDetail';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
