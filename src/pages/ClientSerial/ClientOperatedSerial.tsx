@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Breadcrumb, Button, Card, Descriptions, DatePicker, Select, Table, Tag, Typography } from 'antd';
+import { Breadcrumb, Card, Descriptions, DatePicker, Select, Table, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
 interface WorkOrder {
   id: string;
@@ -93,6 +93,16 @@ const ClientOperatedSerial: React.FC = () => {
       <Card title="Work and Services" size="small" style={{ marginBottom: 16 }}>
         <Table
           columns={[
+            { title: 'Serial Number', key: 'serialNumber', width: 160,
+              render: () => (
+                <Typography.Link
+                  href={`/client-operated/${serialNumber}`}
+                  style={{ padding: 0, height: 'auto', color: '#E23151' }}
+                >
+                  {serialNumber}
+                </Typography.Link>
+              )
+            },
             { title: 'Work Order ID', dataIndex: 'workOrderId', key: 'workOrderId', width: 140,
               render: (text: string) => <span style={{ fontWeight: 500, color: '#E23151' }}>{text}</span> },
             { title: 'Type', dataIndex: 'type', key: 'type', width: 120,
