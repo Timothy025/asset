@@ -546,7 +546,7 @@ function ChargePointDetailNew() {
         alert: 'Communication timeout',
         type: 'Error',
         priority: 'High',
-        status: 'Resolved',
+        status: 'Active',
         suggestion: 'Check network connection',
         actions: 'View Details'
       }
