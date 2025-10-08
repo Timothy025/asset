@@ -1568,10 +1568,10 @@ function ChargePointDetailNew() {
                   <Descriptions.Item label="Peak Power">
                     {effectiveDetails.technicalSpecs.maxPowerOutput} kW
                   </Descriptions.Item>
-                  <Descriptions.Item label="Voltage Rating">
+                  <Descriptions.Item label="Voltage (V)">
                     {effectiveDetails.technicalSpecs.voltage}
                   </Descriptions.Item>
-                  <Descriptions.Item label="Current Rating">
+                  <Descriptions.Item label="Current (A)">
                     {effectiveDetails.technicalSpecs.current}
                   </Descriptions.Item>
                   <Descriptions.Item label="Connector Count">
