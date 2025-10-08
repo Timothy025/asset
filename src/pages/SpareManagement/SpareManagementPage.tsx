@@ -1760,7 +1760,8 @@ function SpareManagementPage() {
                     title: 'Part Number',
                     dataIndex: 'partNumber',
                     key: 'partNumber',
-                    width: 140,
+                    width: 150,
+                    fixed: 'left',
                     render: (text: string) => (
                       <span style={{ color: '#E23151', fontWeight: 500 }}>{text}</span>
                     )
@@ -1769,7 +1770,7 @@ function SpareManagementPage() {
                     title: 'Assignment/Unassignment Date',
                     dataIndex: 'date',
                     key: 'date',
-                    width: 200,
+                    width: 220,
                     sorter: (a: any, b: any) => dayjs(a.date).unix() - dayjs(b.date).unix(),
                     render: (date: string) => dayjs(date).format('DD MMM YYYY HH:mm')
                   },
@@ -1777,7 +1778,7 @@ function SpareManagementPage() {
                     title: 'Station',
                     dataIndex: 'station',
                     key: 'station',
-                    width: 220,
+                    width: 250,
                   },
                   {
                     title: 'CPID',
@@ -1789,7 +1790,7 @@ function SpareManagementPage() {
                     title: 'Status',
                     dataIndex: 'status',
                     key: 'status',
-                    width: 160,
+                    width: 150,
                     filters: [
                       { text: 'Assigned', value: 'Assigned' },
                       { text: 'Unassigned', value: 'Unassigned' },
@@ -1810,22 +1811,22 @@ function SpareManagementPage() {
                     title: 'Damage Reason',
                     dataIndex: 'damageReason',
                     key: 'damageReason',
-                    width: 200,
+                    width: 180,
                     render: (text: string) => text && text !== '-' ? text : '-'
                   },
                   {
                     title: 'Assignment/Damage Reason',
                     dataIndex: 'reason',
                     key: 'reason',
-                    width: 260,
+                    width: 200,
                     ellipsis: true
                   }
                 ]}
                 dataSource={historyData}
                 pagination={false}
                 size="small"
-                // Sum of column widths: 140 + 200 + 220 + 120 + 160 + 200 + 260 = 1300
-                scroll={{ y: 500, x: 1300 }}
+                // Sum of column widths: 150 + 220 + 250 + 120 + 150 + 180 + 200 = 1270
+                scroll={{ y: 500, x: 1270 }}
                 tableLayout="fixed"
                 style={{ width: '100%' }}
               />
