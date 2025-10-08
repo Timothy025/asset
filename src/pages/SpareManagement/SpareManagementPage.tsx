@@ -1698,7 +1698,7 @@ function SpareManagementPage() {
         open={isHistoryModalOpen}
         onCancel={() => setIsHistoryModalOpen(false)}
         footer={null}
-        width={800}
+        width={1100}
         destroyOnClose
       >
         {/* Spare assignment/unassignment history */}
@@ -1823,7 +1823,8 @@ function SpareManagementPage() {
                 dataSource={historyData}
                 pagination={false}
                 size="small"
-                scroll={{ y: 400, x: 'max-content' }}
+                scroll={{ y: 500, x: 'max-content' }}
+                style={{ width: '100%' }}
               />
             );
           })()}
