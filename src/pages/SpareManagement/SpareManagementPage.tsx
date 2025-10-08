@@ -1495,6 +1495,18 @@ function SpareManagementPage() {
           )}
 
           <Form.Item
+            name="dateOfAssigning"
+            label="Date of Assigning"
+            rules={[{ required: true, message: 'Please select date of assigning' }]}
+          >
+            <DatePicker
+              style={{ width: '100%' }}
+              placeholder="Select date of assigning"
+              format="YYYY-MM-DD"
+            />
+          </Form.Item>
+
+          <Form.Item
             name="reason"
             label="Assignment Reason (optional)"
             rules={[]}

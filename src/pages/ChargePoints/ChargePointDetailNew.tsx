@@ -283,6 +283,8 @@ function ChargePointDetailNew() {
   const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
   const [isUnassignSpareModalOpen, setIsUnassignSpareModalOpen] = useState(false);
   const [selectedSpareForUnassign, setSelectedSpareForUnassign] = useState<any>(null);
+  const [chargerType, setChargerType] = useState<string>('network');
+  const [assignmentReason, setAssignmentReason] = useState<string>('');
   const [editForm] = Form.useForm();
   const [assignSpareForm] = Form.useForm();
   const [unassignSpareForm] = Form.useForm();
@@ -2597,6 +2599,8 @@ function ChargePointDetailNew() {
         onCancel={() => {
           setIsAssignSpareModalOpen(false);
           assignSpareForm.resetFields();
+          setChargerType('network');
+          setAssignmentReason('');
         }}
         footer={null}
         width={600}
@@ -2608,102 +2612,103 @@ function ChargePointDetailNew() {
           onFinish={handleAssignSpareSubmit}
           style={{ marginTop: 16 }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="partNumber"
-              label="Part Number"
-              rules={[{ required: true, message: 'Please enter part number' }]}
-            >
-              <Input placeholder="Enter part number" />
-            </Form.Item>
+          <Form.Item
+            name="selectedPartNumbers"
+            label="Part Number(s)"
+            rules={[{ required: true, message: 'Please select at least one part number' }]}
+          >
+            <Select
+              mode="multiple"
+              placeholder="Select part numbers"
+              showSearch
+              optionFilterProp="label"
+              maxTagCount="responsive"
+              options={[
+                { value: 'SP001-01', label: 'SP001-01' },
+                { value: 'SP001-02', label: 'SP001-02' },
+                { value: 'SP002-01', label: 'SP002-01' },
+                { value: 'SP003-01', label: 'SP003-01' }
+              ]}
+            />
+          </Form.Item>
 
-            <Form.Item
-              name="partName"
-              label="Part Name"
-              rules={[{ required: true, message: 'Please enter part name' }]}
-            >
-              <Input placeholder="Enter part name" />
-            </Form.Item>
+          <Form.Item
+            name="category"
+            label="Category"
+            rules={[{ required: true, message: 'Please select category' }]}
+          >
+            <Select
+              placeholder="Select category"
+              options={[
+                { value: 'Connectors', label: 'Connectors' },
+                { value: 'Controllers', label: 'Controllers' },
+                { value: 'Power Modules', label: 'Power Modules' },
+                { value: 'Communication', label: 'Communication' },
+                { value: 'Display Components', label: 'Display Components' }
+              ]}
+            />
+          </Form.Item>
 
-            <Form.Item
-              name="category"
-              label="Category"
-              rules={[{ required: true, message: 'Please select category' }]}
-            >
-              <Select
-                placeholder="Select category"
-                options={[
-                  { value: 'Connectors', label: 'Connectors' },
-                  { value: 'Controllers', label: 'Controllers' },
-                  { value: 'Power Modules', label: 'Power Modules' },
-                  { value: 'Communication', label: 'Communication' }
-                ]}
-              />
-            </Form.Item>
+          <Form.Item
+            name="partName"
+            label="Part Name"
+            rules={[{ required: true, message: 'Please enter part name' }]}
+          >
+            <Input placeholder="Enter part name" />
+          </Form.Item>
 
-            <Form.Item
-              name="supplier"
-              label="Supplier"
-              rules={[{ required: true, message: 'Please enter supplier' }]}
-            >
-              <Input placeholder="Enter supplier" />
-            </Form.Item>
+          <Form.Item
+            name="dateOfAssigning"
+            label="Date of Assigning"
+            rules={[{ required: true, message: 'Please select date of assigning' }]}
+          >
+            <DatePicker
+              style={{ width: '100%' }}
+              placeholder="Select date of assigning"
+              format="YYYY-MM-DD"
+            />
+          </Form.Item>
 
-            <Form.Item
-              name="location"
-              label="Location"
-              rules={[{ required: true, message: 'Please enter location' }]}
+          <Form.Item
+            name="reason"
+            label="Assignment Reason (optional)"
+            rules={[]}
+          >
+            <Select 
+              placeholder="Select assignment reason"
+              onChange={(value) => setAssignmentReason(value)}
             >
-              <Input placeholder="Enter location" />
-            </Form.Item>
+              <Select.Option value="Installation">Installation</Select.Option>
+              <Select.Option value="Replacement">Replacement</Select.Option>
+              <Select.Option value="Maintenance">Maintenance</Select.Option>
+              <Select.Option value="Upgrade">Upgrade</Select.Option>
+              <Select.Option value="Preventive">Preventive Maintenance</Select.Option>
+            </Select>
+          </Form.Item>
 
-            <Form.Item
-              name="batch"
-              label="Batch"
-              rules={[{ required: true, message: 'Please enter batch' }]}
-            >
-              <Input placeholder="Enter batch" />
-            </Form.Item>
+          {(assignmentReason === 'Replacement' || assignmentReason === 'Installation' || assignmentReason === 'Maintenance' || assignmentReason === 'Upgrade' || assignmentReason === 'Preventive') && (
+            <>
+              <Form.Item
+                name="technician"
+                label="Assigned To"
+                rules={[{ required: true, message: 'Please enter technician name' }]}
+              >
+                <Input placeholder="Enter technician name" />
+              </Form.Item>
 
-            <Form.Item
-              name="quantity"
-              label="Assigned Qty"
-              rules={[{ required: true, message: 'Please enter quantity' }]}
-            >
-              <InputNumber
-                placeholder="Enter quantity"
-                min={1}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="assignmentDate"
-              label="Assignment Date"
-              rules={[{ required: true, message: 'Please select assignment date' }]}
-            >
-              <DatePicker
-                style={{ width: '100%' }}
-                placeholder="Select assignment date"
-                format="YYYY-MM-DD"
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="status"
-              label="Status"
-              rules={[{ required: true, message: 'Please select status' }]}
-              style={{ gridColumn: '1 / -1' }}
-            >
-              <Select
-                placeholder="Select status"
-                options={[
-                  { value: 'Installed', label: 'Installed' },
-                  { value: 'Damage Replacement', label: 'Damage Replacement' }
-                ]}
-              />
-            </Form.Item>
-          </div>
+              <Form.Item
+                name="assignmentDate"
+                label="Assignment Date"
+                rules={[{ required: true, message: 'Please select assignment date' }]}
+              >
+                <DatePicker
+                  style={{ width: '100%' }}
+                  placeholder="Select assignment date"
+                  format="YYYY-MM-DD"
+                />
+              </Form.Item>
+            </>
+          )}
 
           <div style={{
             display: 'flex',
@@ -2713,7 +2718,12 @@ function ChargePointDetailNew() {
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
           }}>
-            <Button onClick={() => setIsAssignSpareModalOpen(false)}>
+            <Button onClick={() => {
+              setIsAssignSpareModalOpen(false);
+              assignSpareForm.resetFields();
+              setChargerType('network');
+              setAssignmentReason('');
+            }}>
               Cancel
             </Button>
             <Button 
@@ -2724,7 +2734,7 @@ function ChargePointDetailNew() {
                 borderColor: '#E23151'
               }}
             >
-              Assign Spare
+              Assign Part
             </Button>
           </div>
         </Form>
