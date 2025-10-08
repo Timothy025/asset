@@ -96,6 +96,63 @@
   justify-content: flex-start !important;
 }
 
+/* Force left alignment for all table columns */
+.master-data-page .ant-table-thead > tr > th {
+  text-align: left !important;
+  padding-left: 16px !important;
+}
+
+.master-data-page .ant-table-tbody > tr > td {
+  text-align: left !important;
+  padding-left: 16px !important;
+}
+
+.master-data-page .ant-table-column-sorters {
+  justify-content: flex-start !important;
+  padding-left: 0 !important;
+}
+
+.master-data-page .ant-table-column-title {
+  text-align: left !important;
+}
+
+/* Fix first column specifically */
+.master-data-page .ant-table-thead > tr > th:first-child,
+.master-data-page .ant-table-tbody > tr > td:first-child {
+  padding-left: 16px !important;
+}
+
+/* Ensure proper width for columns */
+.master-data-page .ant-table {
+  table-layout: auto !important;
+}
+
+.master-data-page .ant-table-content {
+  overflow-x: auto;
+}
+
+/* Fix table cell sizing issues */
+.master-data-page .ant-table-cell {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+/* Remove any fixed dimensions from table rows */
+.master-data-page .ant-table-tbody > tr > td {
+  width: auto !important;
+  height: auto !important;
+}
+
+/* Disable row selection styling that causes blue background */
+.master-data-page .ant-table-row-selected > td {
+  background: transparent !important;
+}
+
+.master-data-page .ant-table-tbody > tr:hover > td {
+  background: #fafafa !important;
+}
+
 /* Remove outer white frame/padding around the table section to match other pages */
 .master-data-page .table-section {
   background: transparent !important;

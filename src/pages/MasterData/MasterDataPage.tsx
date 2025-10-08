@@ -1,51 +1,32 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { 
   Breadcrumb, 
   Button, 
   Input, 
-  InputNumber,
   Table, 
   Tag, 
   message, 
   Select, 
   Modal, 
-  DatePicker, 
-  Typography,
-  Badge,
   Form,
-  Checkbox,
   Tabs,
-  Popconfirm
+  Popconfirm,
+  Space,
+  Tooltip,
+  Typography
 } from 'antd'
-import type { SortOrder, Key } from 'antd/es/table/interface'
+import type { ColumnsType } from 'antd/es/table'
 import {
   HomeOutlined,
-  DownloadOutlined,
-  SettingOutlined,
-  WarningOutlined,
   PlusOutlined,
-  EyeOutlined,
-  InfoCircleOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
   SearchOutlined,
-  MoreOutlined,
   EditOutlined,
-  DeleteOutlined,
-  DatabaseOutlined,
-  ToolOutlined,
-  UserOutlined,
-  ShopOutlined
+  DeleteOutlined
 } from '@ant-design/icons'
-import dayjs from 'dayjs'
 import './MasterDataPage.css'
 
-import { primaryButtonStyle } from '../../styles/theme'
-
-const { Title, Text } = Typography
-const { RangePicker } = DatePicker
-const { TabPane } = Tabs
+const { Text } = Typography
 
 // Master Data Interfaces
 interface Supplier {
@@ -66,801 +47,341 @@ interface Supplier {
   notes?: string
 }
 
-interface Category {
-  key: string
-  categoryId: string
-  categoryName: string
-  description: string
-  parentCategory?: string
-  status: 'Active' | 'Inactive'
-  createdDate: string
-  lastModified: string
-  itemCount: number
-  specifications: string[]
-}
-
-interface PartSpecification {
-  key: string
-  specId: string
-  specName: string
-  specType: 'Text' | 'Number' | 'Boolean' | 'Select' | 'Date'
-  required: boolean
-  options?: string[]
-  defaultValue?: string
-  description: string
-  categoryId: string
-  status: 'Active' | 'Inactive'
-}
-
 interface SparePart {
   key: string
   partNumber: string
   partName: string
   category: string
   supplier: string
-  currentStock: number
-  minStock: number
-  maxStock: number
+  stock: number
+  location: string
+  status: 'Available' | 'Low Stock' | 'Out of Stock' | 'Discontinued'
+  criticality: 'Low' | 'Medium' | 'High' | 'Critical'
+  lastUpdated: string
   unitCost: number
   totalValue: number
-  location: string
-  status: 'In Stock' | 'Low Stock' | 'Out of Stock' | 'Maintenance Required' | 'In Transit' | 'Allocated' | 'Installed' | 'Damaged'
-  lastUpdated: string
-  nextDelivery?: string
-  criticality: 'High' | 'Medium' | 'Low'
-  compatibleChargers: string[]
   batch: string
+  compatibleChargers: string[]
+  nextDelivery: string
 }
 
-function MasterDataPage() {
+const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
-  const [searchValue, setSearchValue] = useState('')
-  const [activeTab, setActiveTab] = useState('spares')
-  const [loading, setLoading] = useState(false)
-  const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([])
-
-  // Modal states
+  const [activeTab, setActiveTab] = useState<string>('spares')
+  const [searchValue, setSearchValue] = useState<string>('')
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
-  const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = useState(false)
-  const [isAddSpecModalOpen, setIsAddSpecModalOpen] = useState(false)
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-  
-  // Forms
   const [addSupplierForm] = Form.useForm()
-  const [addCategoryForm] = Form.useForm()
-  const [addSpecForm] = Form.useForm()
-  const [editForm] = Form.useForm()
-  
-  const [selectedItem, setSelectedItem] = useState<any>(null)
 
-  // Mock data for suppliers
+  // Mock data
   const suppliersData: Supplier[] = [
     {
       key: '1',
       supplierId: 'SUP001',
-      supplierName: 'ABB Ltd',
+      supplierName: 'TechCorp Solutions',
       contactPerson: 'John Smith',
-      email: 'john.smith@abb.com',
+      email: 'john@techcorp.com',
       phone: '+1-555-0123',
-      address: '123 Industrial Ave',
-      city: 'Zurich',
-      country: 'Switzerland',
+      address: '123 Tech Street',
+      city: 'San Francisco',
+      country: 'USA',
       status: 'Active',
-      rating: 4.8,
-      lastOrderDate: '2024-08-15',
-      totalOrders: 45,
+      rating: 4.5,
+      lastOrderDate: '2024-01-15',
+      totalOrders: 25,
       paymentTerms: 'Net 30',
-      notes: 'Primary supplier for connectors'
+      notes: 'Reliable supplier for electronic components'
     },
     {
       key: '2',
       supplierId: 'SUP002',
-      supplierName: 'Siemens AG',
-      contactPerson: 'Maria Garcia',
-      email: 'maria.garcia@siemens.com',
-      phone: '+49-89-636-00',
-      address: 'Werner-von-Siemens-Straße 1',
-      city: 'Munich',
-      country: 'Germany',
+      supplierName: 'Global Parts Ltd',
+      contactPerson: 'Sarah Johnson',
+      email: 'sarah@globalparts.com',
+      phone: '+1-555-0456',
+      address: '456 Industrial Ave',
+      city: 'Chicago',
+      country: 'USA',
       status: 'Active',
-      rating: 4.6,
-      lastOrderDate: '2024-08-10',
-      totalOrders: 32,
-      paymentTerms: 'Net 45',
-      notes: 'Reliable for controllers'
+      rating: 4.2,
+      lastOrderDate: '2024-01-10',
+      totalOrders: 18,
+      paymentTerms: 'Net 15',
+      notes: 'Specializes in mechanical components'
     },
     {
       key: '3',
       supplierId: 'SUP003',
-      supplierName: 'Delta Electronics',
-      contactPerson: 'David Chen',
-      email: 'david.chen@delta.com.tw',
-      phone: '+886-2-8797-2088',
-      address: 'No. 186, Ruey Kuang Road',
-      city: 'Taipei',
-      country: 'Taiwan',
-      status: 'Active',
-      rating: 4.4,
-      lastOrderDate: '2024-08-08',
-      totalOrders: 28,
-      paymentTerms: 'Net 30',
-      notes: 'Power modules specialist'
+      supplierName: 'ElectroMax Inc',
+      contactPerson: 'Mike Chen',
+      email: 'mike@electromax.com',
+      phone: '+1-555-0789',
+      address: '789 Electric Blvd',
+      city: 'Austin',
+      country: 'USA',
+      status: 'Inactive',
+      rating: 3.8,
+      lastOrderDate: '2023-12-20',
+      totalOrders: 12,
+      paymentTerms: 'COD',
+      notes: 'Temporarily suspended due to quality issues'
     }
   ]
 
-  // Mock data for categories
-  const categoriesData: Category[] = [
-    {
-      key: '1',
-      categoryId: 'CAT001',
-      categoryName: 'Connectors',
-      description: 'DC and AC connectors for charging stations',
-      status: 'Active',
-      createdDate: '2024-01-15',
-      lastModified: '2024-08-15',
-      itemCount: 25,
-      specifications: ['Voltage Rating', 'Current Rating', 'IP Rating', 'Material']
-    },
-    {
-      key: '2',
-      categoryId: 'CAT002',
-      categoryName: 'Controllers',
-      description: 'Control units and management systems',
-      status: 'Active',
-      createdDate: '2024-01-15',
-      lastModified: '2024-08-10',
-      itemCount: 18,
-      specifications: ['Processor Type', 'Memory', 'Communication Protocol', 'Operating Temperature']
-    },
-    {
-      key: '3',
-      categoryId: 'CAT003',
-      categoryName: 'Power Modules',
-      description: 'Power conversion and distribution modules',
-      status: 'Active',
-      createdDate: '2024-01-15',
-      lastModified: '2024-08-12',
-      itemCount: 12,
-      specifications: ['Power Rating', 'Efficiency', 'Input Voltage', 'Output Voltage']
-    }
-  ]
-
-  // Mock data for specifications
-  const specificationsData: PartSpecification[] = [
-    {
-      key: '1',
-      specId: 'SPEC001',
-      specName: 'Voltage Rating',
-      specType: 'Number',
-      required: true,
-      description: 'Maximum operating voltage in volts',
-      categoryId: 'CAT001',
-      status: 'Active'
-    },
-    {
-      key: '2',
-      specId: 'SPEC002',
-      specName: 'Current Rating',
-      specType: 'Number',
-      required: true,
-      description: 'Maximum operating current in amperes',
-      categoryId: 'CAT001',
-      status: 'Active'
-    },
-    {
-      key: '3',
-      specId: 'SPEC003',
-      specName: 'IP Rating',
-      specType: 'Select',
-      required: true,
-      options: ['IP54', 'IP65', 'IP67', 'IP68'],
-      description: 'Ingress protection rating',
-      categoryId: 'CAT001',
-      status: 'Active'
-    }
-  ]
-
-  // Mock data for spare parts
   const sparePartsData: SparePart[] = [
     {
       key: '1',
       partNumber: 'SP001',
-      partName: 'DC Connector Type 2',
-      category: 'Connectors',
-      supplier: 'ABB Ltd',
-      currentStock: 15,
-      minStock: 10,
-      maxStock: 50,
-      unitCost: 250.00,
-      totalValue: 3750.00,
-      location: 'Warehouse A - Shelf 12',
-      status: 'In Stock',
-      lastUpdated: '2024-08-15',
-      nextDelivery: '2024-08-25',
+      partName: 'Charging Cable Type 2',
+      category: 'Cables',
+      supplier: 'TechCorp Solutions',
+      stock: 45,
+      location: 'Warehouse A',
+      status: 'Available',
       criticality: 'High',
-      compatibleChargers: ['CPID001', 'CPID002', 'CPID003'],
-      batch: 'BATCH-001-2024'
+      lastUpdated: '2024-01-15',
+      unitCost: 25.50,
+      totalValue: 1147.50,
+      batch: 'B001',
+      compatibleChargers: ['CP001', 'CP002', 'CP003'],
+      nextDelivery: '2024-02-01'
     },
     {
       key: '2',
       partNumber: 'SP002',
-      partName: 'AC Wallbox Controller',
-      category: 'Controllers',
-      supplier: 'Siemens AG',
-      currentStock: 3,
-      minStock: 5,
-      maxStock: 20,
-      unitCost: 450.00,
-      totalValue: 1350.00,
-      location: 'Warehouse B - Shelf 5',
+      partName: 'Power Module 22kW',
+      category: 'Power Components',
+      supplier: 'Global Parts Ltd',
+      stock: 12,
+      location: 'Warehouse B',
       status: 'Low Stock',
-      lastUpdated: '2024-08-14',
-      nextDelivery: '2024-08-20',
-      criticality: 'High',
-      compatibleChargers: ['CPID004', 'CPID005'],
-      batch: 'BATCH-002-2024'
+      criticality: 'Critical',
+      lastUpdated: '2024-01-14',
+      unitCost: 450.00,
+      totalValue: 5400.00,
+      batch: 'B002',
+      compatibleChargers: ['CP004', 'CP005'],
+      nextDelivery: '2024-01-25'
     },
     {
       key: '3',
       partNumber: 'SP003',
-      partName: 'Power Module 50kW',
-      category: 'Power Modules',
-      supplier: 'Delta Electronics',
-      currentStock: 0,
-      minStock: 2,
-      maxStock: 10,
-      unitCost: 1200.00,
-      totalValue: 0.00,
-      location: 'Warehouse A - Shelf 8',
+      partName: 'Display Screen 7"',
+      category: 'Display Components',
+      supplier: 'TechCorp Solutions',
+      stock: 0,
+      location: 'Warehouse A',
       status: 'Out of Stock',
-      lastUpdated: '2024-08-10',
-      nextDelivery: '2024-08-30',
-      criticality: 'High',
-      compatibleChargers: ['CPID006', 'CPID007', 'CPID008'],
-      batch: 'BATCH-003-2024'
+      criticality: 'Medium',
+      lastUpdated: '2024-01-10',
+      unitCost: 85.00,
+      totalValue: 0.00,
+      batch: 'B003',
+      compatibleChargers: ['CP001', 'CP003', 'CP006'],
+      nextDelivery: '2024-02-15'
     },
     {
       key: '4',
       partNumber: 'SP004',
-      partName: 'Cooling Fan 120mm',
-      category: 'Cooling Systems',
-      supplier: 'Noctua',
-      currentStock: 25,
-      minStock: 15,
-      maxStock: 40,
-      unitCost: 35.00,
-      totalValue: 875.00,
-      location: 'Warehouse C - Shelf 3',
-      status: 'In Stock',
-      lastUpdated: '2024-08-16',
-      criticality: 'Medium',
-      compatibleChargers: ['CPID009', 'CPID010'],
-      batch: 'BATCH-004-2024'
+      partName: 'Connector Type 2 Male',
+      category: 'Connectors',
+      supplier: 'Global Parts Ltd',
+      stock: 78,
+      location: 'Warehouse C',
+      status: 'Available',
+      criticality: 'High',
+      lastUpdated: '2024-01-16',
+      unitCost: 15.75,
+      totalValue: 1228.50,
+      batch: 'B004',
+      compatibleChargers: ['CP001', 'CP002', 'CP003', 'CP004'],
+      nextDelivery: '2024-02-10'
     },
     {
       key: '5',
       partNumber: 'SP005',
-      partName: 'Communication Board',
-      category: 'Communication',
-      supplier: 'Tesla Inc',
-      currentStock: 8,
-      minStock: 5,
-      maxStock: 15,
-      unitCost: 180.00,
-      totalValue: 1440.00,
-      location: 'Warehouse A - Shelf 15',
-      status: 'In Stock',
-      lastUpdated: '2024-08-15',
-      criticality: 'Medium',
-      compatibleChargers: ['CPID011', 'CPID012'],
-      batch: 'BATCH-005-2024'
-    },
-    {
-      key: '6',
-      partNumber: 'SP006',
-      partName: 'Cable Assembly 3m',
-      category: 'Cables',
-      supplier: 'Phoenix Contact',
-      currentStock: 12,
-      minStock: 8,
-      maxStock: 25,
-      unitCost: 75.00,
-      totalValue: 900.00,
-      location: 'Warehouse B - Shelf 7',
-      status: 'In Stock',
-      lastUpdated: '2024-08-14',
-      criticality: 'Low',
-      compatibleChargers: ['CPID013', 'CPID014', 'CPID015'],
-      batch: 'BATCH-006-2024'
+      partName: 'Control Board Main',
+      category: 'Control Components',
+      supplier: 'ElectroMax Inc',
+      stock: 8,
+      location: 'Warehouse B',
+      status: 'Low Stock',
+      criticality: 'Critical',
+      lastUpdated: '2024-01-12',
+      unitCost: 125.00,
+      totalValue: 1000.00,
+      batch: 'B005',
+      compatibleChargers: ['CP005', 'CP006'],
+      nextDelivery: '2024-01-30'
     }
   ]
 
-  // Handle form submissions
-  const handleAddSupplier = async (values: any) => {
-    setLoading(true)
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      message.success('Supplier added successfully!')
-      setIsAddSupplierModalOpen(false)
-      addSupplierForm.resetFields()
-    } catch (error) {
-      message.error('Failed to add supplier')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleAddCategory = async (values: any) => {
-    setLoading(true)
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      message.success('Category added successfully!')
-      setIsAddCategoryModalOpen(false)
-      addCategoryForm.resetFields()
-    } catch (error) {
-      message.error('Failed to add category')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleAddSpec = async (values: any) => {
-    setLoading(true)
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      message.success('Specification added successfully!')
-      setIsAddSpecModalOpen(false)
-      addSpecForm.resetFields()
-    } catch (error) {
-      message.error('Failed to add specification')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleEdit = async (values: any) => {
-    setLoading(true)
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      message.success('Item updated successfully!')
-      setIsEditModalOpen(false)
-      editForm.resetFields()
-    } catch (error) {
-      message.error('Failed to update item')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const openEditModal = (item: any, type: string) => {
-    setSelectedItem({ ...item, type })
-    setIsEditModalOpen(true)
-    editForm.setFieldsValue(item)
-  }
-
-  // Filter data based on search
+  // Filtered data
   const filteredSuppliers = useMemo(() => {
     if (!searchValue) return suppliersData
-    return suppliersData.filter(item =>
-      item.supplierName.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.contactPerson.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.email.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.city.toLowerCase().includes(searchValue.toLowerCase())
+    return suppliersData.filter(supplier =>
+      supplier.supplierName.toLowerCase().includes(searchValue.toLowerCase()) ||
+      supplier.contactPerson.toLowerCase().includes(searchValue.toLowerCase()) ||
+      supplier.email.toLowerCase().includes(searchValue.toLowerCase()) ||
+      supplier.city.toLowerCase().includes(searchValue.toLowerCase())
     )
-  }, [suppliersData, searchValue])
-
-  const filteredCategories = useMemo(() => {
-    if (!searchValue) return categoriesData
-    return categoriesData.filter(item =>
-      item.categoryName.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchValue.toLowerCase())
-    )
-  }, [categoriesData, searchValue])
-
-  const filteredSpecifications = useMemo(() => {
-    if (!searchValue) return specificationsData
-    return specificationsData.filter(item =>
-      item.specName.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchValue.toLowerCase())
-    )
-  }, [specificationsData, searchValue])
+  }, [searchValue])
 
   const filteredSpareParts = useMemo(() => {
     if (!searchValue) return sparePartsData
-    return sparePartsData.filter(item =>
-      item.partNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
-      item.location.toLowerCase().includes(searchValue.toLowerCase())
+    return sparePartsData.filter(part =>
+      part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
+      part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
+      part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+      part.partNumber.toLowerCase().includes(searchValue.toLowerCase())
     )
-  }, [sparePartsData, searchValue])
+  }, [searchValue])
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Active':
-      case 'In Stock':
-        return 'green'
-      case 'Inactive':
-      case 'Out of Stock':
-      case 'Damaged':
-        return 'red'
-      case 'Suspended':
-      case 'Low Stock':
-      case 'Maintenance Required':
-        return 'orange'
-      case 'In Transit':
-        return 'blue'
-      case 'Allocated':
-      case 'Installed':
-        return 'purple'
-      default:
-        return 'default'
-    }
-  }
-
-  // Supplier columns
-  const supplierColumns = [
-    {
-      title: 'Supplier ID',
-      dataIndex: 'supplierId',
-      key: 'supplierId',
-      width: 100,
-      sorter: (a: Supplier, b: Supplier) => a.supplierId.localeCompare(b.supplierId),
-    },
-    {
-      title: 'Supplier Name',
-      dataIndex: 'supplierName',
-      key: 'supplierName',
-      width: 200,
-      sorter: (a: Supplier, b: Supplier) => a.supplierName.localeCompare(b.supplierName),
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.contactPerson}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'Contact',
-      dataIndex: 'email',
-      key: 'email',
-      width: 200,
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.phone}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'Location',
-      dataIndex: 'city',
-      key: 'city',
-      width: 150,
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.country}</div>
-        </div>
-      ),
-    },
-    // Status, Rating, Last Order columns removed per requirement
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
-      align: 'left' as const,
-      render: (text: string, record: Supplier) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Button 
-            type="text" 
-            icon={<EditOutlined style={{ color: '#E23151' }} />} 
-            size="small"
-            onClick={() => openEditModal(record, 'supplier')}
-            title="Edit Supplier"
-          />
-          <Popconfirm title="Delete this supplier?" okText="Yes" cancelText="No">
-            <Button 
-              type="text" 
-              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
-              size="small"
-              title="Delete Supplier"
-            />
-          </Popconfirm>
-        </div>
-      ),
-    },
-  ]
-
-  // Category columns
-  const categoryColumns = [
-    {
-      title: 'Category ID',
-      dataIndex: 'categoryId',
-      key: 'categoryId',
-      width: 100,
-      sorter: (a: Category, b: Category) => a.categoryId.localeCompare(b.categoryId),
-    },
-    {
-      title: 'Category Name',
-      dataIndex: 'categoryName',
-      key: 'categoryName',
-      width: 200,
-      sorter: (a: Category, b: Category) => a.categoryName.localeCompare(b.categoryName),
-      render: (text: string, record: Category) => (
-        <div>
-          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.description}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 100,
-      render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{status}</Tag>
-      ),
-    },
-    {
-      title: 'Items',
-      dataIndex: 'itemCount',
-      key: 'itemCount',
-      width: 80,
-      sorter: (a: Category, b: Category) => a.itemCount - b.itemCount,
-      render: (count: number) => (
-        <div style={{ fontWeight: 500 }}>{count}</div>
-      ),
-    },
-    {
-      title: 'Specifications',
-      dataIndex: 'specifications',
-      key: 'specifications',
-      width: 200,
-      render: (specs: string[]) => (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-          {specs.slice(0, 3).map((spec, index) => (
-            <Tag key={index}>{spec}</Tag>
-          ))}
-          {specs.length > 3 && <Tag>+{specs.length - 3}</Tag>}
-        </div>
-      ),
-    },
-    {
-      title: 'Last Modified',
-      dataIndex: 'lastModified',
-      key: 'lastModified',
-      width: 120,
-      sorter: (a: Category, b: Category) => dayjs(a.lastModified).unix() - dayjs(b.lastModified).unix(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
-      render: (text: string, record: Category) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Button 
-            type="text" 
-            icon={<EditOutlined style={{ color: '#E23151' }} />} 
-            size="small"
-            onClick={() => openEditModal(record, 'category')}
-            title="Edit Category"
-          />
-          <Popconfirm title="Delete this category?" okText="Yes" cancelText="No">
-            <Button 
-              type="text" 
-              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
-              size="small"
-              title="Delete Category"
-            />
-          </Popconfirm>
-        </div>
-      ),
-    },
-  ]
-
-  // Specification columns
-  const specColumns = [
-    {
-      title: 'Spec ID',
-      dataIndex: 'specId',
-      key: 'specId',
-      width: 100,
-      sorter: (a: PartSpecification, b: PartSpecification) => a.specId.localeCompare(b.specId),
-    },
-    {
-      title: 'Specification Name',
-      dataIndex: 'specName',
-      key: 'specName',
-      width: 200,
-      sorter: (a: PartSpecification, b: PartSpecification) => a.specName.localeCompare(b.specName),
-      render: (text: string, record: PartSpecification) => (
-        <div>
-          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.description}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'Type',
-      dataIndex: 'specType',
-      key: 'specType',
-      width: 100,
-      render: (type: string) => (
-        <Tag color="blue">{type}</Tag>
-      ),
-    },
-    {
-      title: 'Required',
-      dataIndex: 'required',
-      key: 'required',
-      width: 80,
-      render: (required: boolean) => (
-        <Tag color={required ? 'red' : 'green'}>
-          {required ? 'Yes' : 'No'}
-        </Tag>
-      ),
-    },
-    {
-      title: 'Category',
-      dataIndex: 'categoryId',
-      key: 'categoryId',
-      width: 120,
-      render: (categoryId: string) => {
-        const category = categoriesData.find(cat => cat.categoryId === categoryId)
-        return <span>{category?.categoryName || categoryId}</span>
-      },
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 100,
-      render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{status}</Tag>
-      ),
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
-      render: (text: string, record: PartSpecification) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Button 
-            type="text" 
-            icon={<EditOutlined style={{ color: '#E23151' }} />} 
-            size="small"
-            onClick={() => openEditModal(record, 'specification')}
-            title="Edit Specification"
-          />
-          <Popconfirm title="Delete this specification?" okText="Yes" cancelText="No">
-            <Button 
-              type="text" 
-              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
-              size="small"
-              title="Delete Specification"
-            />
-          </Popconfirm>
-        </div>
-      ),
-    },
-  ]
-
-  // SparePart columns
-  // Spares table columns (standard Ant Design usage)
-  const sparePartColumns = [
+  // Spare Parts columns
+  const sparePartColumns: ColumnsType<SparePart> = [
     {
       title: 'Part Name',
       dataIndex: 'partName',
       key: 'partName',
-      width: 420,
-      onCell: () => ({ style: { minWidth: 420 } }),
-      sorter: (a: SparePart, b: SparePart) => a.partName.localeCompare(b.partName),
-      ellipsis: true,
+      sorter: (a, b) => a.partName.localeCompare(b.partName),
       render: (text: string) => (
-        <Text style={{ fontWeight: 500, color: '#E23151' }} ellipsis>{text}</Text>
+        <Text style={{ fontWeight: 500, color: '#E23151' }}>
+          {text}
+        </Text>
       )
     },
     {
       title: 'Category',
       dataIndex: 'category',
       key: 'category',
-      width: 220,
-      align: 'left' as const,
-      className: 'align-left',
-      sorter: (a: SparePart, b: SparePart) => a.category.localeCompare(b.category),
-      ellipsis: true,
+      sorter: (a, b) => a.category.localeCompare(b.category)
     },
     {
       title: 'Actions',
       key: 'actions',
-      width: 120,
-      align: 'left' as const,
-      className: 'align-left',
-      render: (text: string, record: SparePart) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Button 
-            type="text" 
-            icon={<EditOutlined style={{ color: '#E23151' }} />} 
-            size="small"
-            onClick={() => openEditModal(record, 'sparepart')}
-            title="Edit Spare Part"
-          />
-          <Popconfirm title="Delete this spare?" okText="Yes" cancelText="No">
-            <Button 
-              type="text" 
-              icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+      width: 100,
+      render: (_, record) => (
+        <Space size="small">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined style={{ color: '#E23151' }} />}
               size="small"
-              title="Delete Spare"
             />
+          </Tooltip>
+          <Popconfirm
+            title="Delete this spare part?"
+            okText="Yes"
+            cancelText="No"
+          >
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
+                size="small"
+              />
+            </Tooltip>
           </Popconfirm>
-        </div>
-      ),
-    },
+        </Space>
+      )
+    }
   ]
 
-  const getCurrentData = () => {
-    switch (activeTab) {
-      case 'suppliers':
-        return filteredSuppliers
-      case 'spares':
-      default:
-        return filteredSpareParts
+  // Supplier columns
+  const supplierColumns: ColumnsType<Supplier> = [
+    {
+      title: 'Supplier ID',
+      dataIndex: 'supplierId',
+      key: 'supplierId',
+      width: 100,
+      sorter: (a, b) => a.supplierId.localeCompare(b.supplierId)
+    },
+    {
+      title: 'Supplier Name',
+      dataIndex: 'supplierName',
+      key: 'supplierName',
+      sorter: (a, b) => a.supplierName.localeCompare(b.supplierName),
+      render: (text: string, record: Supplier) => (
+        <div>
+          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
+          <div style={{ fontSize: '12px', color: '#666' }}>{record.contactPerson}</div>
+        </div>
+      )
+    },
+    {
+      title: 'Contact',
+      dataIndex: 'email',
+      key: 'email',
+      render: (text: string, record: Supplier) => (
+        <div>
+          <div style={{ fontSize: '13px' }}>{text}</div>
+          <div style={{ fontSize: '12px', color: '#666' }}>{record.phone}</div>
+        </div>
+      )
+    },
+    {
+      title: 'Location',
+      dataIndex: 'city',
+      key: 'city',
+      render: (text: string, record: Supplier) => (
+        <div>
+          <div style={{ fontSize: '13px' }}>{text}</div>
+          <div style={{ fontSize: '12px', color: '#666' }}>{record.country}</div>
+        </div>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_, record) => (
+        <Space size="small">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<EditOutlined style={{ color: '#E23151' }} />}
+              size="small"
+            />
+          </Tooltip>
+          <Popconfirm
+            title="Delete this supplier?"
+            okText="Yes"
+            cancelText="No"
+          >
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
+                size="small"
+              />
+            </Tooltip>
+          </Popconfirm>
+        </Space>
+      )
     }
-  }
+  ]
 
-  const getCurrentColumns = () => {
-    switch (activeTab) {
-      case 'suppliers':
-        return supplierColumns
-      case 'spares':
-      default:
-        return sparePartColumns
-    }
+  const handleAddSupplier = (values: any) => {
+    console.log('Add supplier:', values)
+    message.success('Supplier added successfully')
+    setIsAddSupplierModalOpen(false)
+    addSupplierForm.resetFields()
   }
 
   const getAddButtonText = () => {
-    switch (activeTab) {
-      case 'suppliers':
-        return 'Add Supplier'
-      case 'spares':
-      default:
-        return 'Add Spare Part'
-    }
-  }
-
-  const getAddModalTitle = () => {
-    switch (activeTab) {
-      case 'suppliers':
-        return 'Add Supplier'
-      case 'spares':
-      default:
-        return 'Add Spare Part'
-    }
+    return activeTab === 'suppliers' ? 'Add Supplier' : 'Add Spare Part'
   }
 
   const handleAddClick = () => {
-    switch (activeTab) {
-      case 'suppliers':
-        setIsAddSupplierModalOpen(true)
-        break
-      case 'spares':
-      default:
-        // No modal implemented for adding spare parts in this page
-        break
+    if (activeTab === 'suppliers') {
+      setIsAddSupplierModalOpen(true)
+    } else {
+      console.log('Add spare part')
     }
-  }
-
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: (newSelectedRowKeys: Key[]) => setSelectedRowKeys(newSelectedRowKeys),
   }
 
   return (
     <div className="master-data-page">
+      {/* Page Header */}
       <div className="page-header">
         <Breadcrumb 
           items={[
@@ -877,116 +398,95 @@ function MasterDataPage() {
           style={{ color: '#666666' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h1>Master Data</h1>
-          </div>
+          <h1>Master Data</h1>
           
-          {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center',
-            flex: 1,
-            margin: '0 24px'
-          }}>
+          {/* Search Bar */}
+          <div style={{ flex: 1, display: 'flex', justifyContent: 'center', margin: '0 24px' }}>
             <Input
               placeholder="Search master data..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              style={{
-                width: 300
-              }}
+              style={{ width: 300 }}
               size="small"
+              prefix={<SearchOutlined style={{ color: '#999' }} />}
               allowClear
             />
           </div>
           
-          <div style={{ display: 'flex', gap: 12 }}>
-            <Button
-              type="primary"
-              size="large"
-              icon={<PlusOutlined />}
-              onClick={handleAddClick}
-              style={{
-                height: 40,
-                borderRadius: 6,
-                fontWeight: 600,
-                fontSize: 14,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '0 16px'
-              }}
-            >
-              {getAddButtonText()}
-            </Button>
-          </div>
+          <Button
+            type="primary"
+            size="large"
+            icon={<PlusOutlined />}
+            onClick={handleAddClick}
+            style={{
+              height: 40,
+              borderRadius: 6,
+              fontWeight: 600,
+              fontSize: 14
+            }}
+          >
+            {getAddButtonText()}
+          </Button>
         </div>
       </div>
 
+      {/* Page Content with Tabs */}
       <div className="page-content">
-        <div className="table-section">
-          <Tabs 
-            activeKey={activeTab} 
-            onChange={setActiveTab}
-            size="small"
-            style={{ marginLeft: 8, marginRight: 8 }}
-            items={[
-              {
-                key: 'spares',
-                label: 'Spares',
-                children: (
-                  <Table
-                    columns={sparePartColumns}
-                    dataSource={filteredSpareParts}
-                    rowKey="key"
-                    pagination={{
-                      total: filteredSpareParts.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
-                      showLessItems: true,
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    sticky
-                    tableLayout="fixed"
-                    className="sessions-table"
-                  />
-                )
-              },
-              {
-                key: 'suppliers',
-                label: 'Suppliers',
-                children: (
-                  <Table
-                    columns={supplierColumns}
-                    dataSource={filteredSuppliers}
-                    rowKey="key"
-                    pagination={{
-                      total: filteredSuppliers.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
-                      showLessItems: true,
-                    }}
-                    scroll={{ x: 1200 }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                    tableLayout="fixed"
-                    className="sessions-table"
-                  />
-                )
-              }
-            ]}
-          />
-        </div>
+        <Tabs 
+          activeKey={activeTab} 
+          onChange={setActiveTab}
+          size="small"
+          items={[
+            {
+              key: 'spares',
+              label: 'Spares',
+              children: (
+                <Table
+                  columns={sparePartColumns}
+                  dataSource={filteredSpareParts}
+                  rowKey="key"
+                  pagination={{
+                    total: filteredSpareParts.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                />
+              )
+            },
+            {
+              key: 'suppliers',
+              label: 'Suppliers',
+              children: (
+                <Table
+                  columns={supplierColumns}
+                  dataSource={filteredSuppliers}
+                  rowKey="key"
+                  pagination={{
+                    total: filteredSuppliers.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                />
+              )
+            }
+          ]}
+        />
       </div>
 
       {/* Add Supplier Modal */}
@@ -1084,6 +584,7 @@ function MasterDataPage() {
             <Form.Item
               name="notes"
               label="Notes"
+              style={{ gridColumn: '1 / -1' }}
             >
               <Input.TextArea placeholder="Additional notes (optional)" rows={3} />
             </Form.Item>
@@ -1097,394 +598,14 @@ function MasterDataPage() {
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
           }}>
-            <Button 
-              onClick={() => {
-                setIsAddSupplierModalOpen(false)
-                addSupplierForm.resetFields()
-              }}
-            >
+            <Button onClick={() => {
+              setIsAddSupplierModalOpen(false)
+              addSupplierForm.resetFields()
+            }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
-              htmlType="submit"
-              loading={loading}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151'
-              }}
-            >
+            <Button type="primary" htmlType="submit">
               Add Supplier
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-
-      {/* Add Category Modal */}
-      <Modal
-        title="Add Category"
-        open={isAddCategoryModalOpen}
-        onCancel={() => {
-          setIsAddCategoryModalOpen(false)
-          addCategoryForm.resetFields()
-        }}
-        footer={null}
-        width={600}
-        destroyOnClose
-      >
-        <Form
-          form={addCategoryForm}
-          layout="vertical"
-          onFinish={handleAddCategory}
-          style={{ marginTop: 16 }}
-        >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="categoryName"
-              label="Category Name"
-              rules={[{ required: true, message: 'Please enter category name' }]}
-            >
-              <Input placeholder="Enter category name" />
-            </Form.Item>
-
-            <Form.Item
-              name="parentCategory"
-              label="Parent Category"
-            >
-              <Select placeholder="Select parent category (optional)">
-                <Select.Option value="electronics">Electronics</Select.Option>
-                <Select.Option value="mechanical">Mechanical</Select.Option>
-                <Select.Option value="electrical">Electrical</Select.Option>
-              </Select>
-            </Form.Item>
-
-            <Form.Item
-              name="description"
-              label="Description"
-              rules={[{ required: true, message: 'Please enter description' }]}
-              style={{ gridColumn: '1 / -1' }}
-            >
-              <Input.TextArea placeholder="Enter category description" rows={3} />
-            </Form.Item>
-          </div>
-
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button 
-              onClick={() => {
-                setIsAddCategoryModalOpen(false)
-                addCategoryForm.resetFields()
-              }}
-            >
-              Cancel
-            </Button>
-            <Button 
-              type="primary" 
-              htmlType="submit"
-              loading={loading}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151'
-              }}
-            >
-              Add Category
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-
-      {/* Add Specification Modal */}
-      <Modal
-        title="Add Specification"
-        open={isAddSpecModalOpen}
-        onCancel={() => {
-          setIsAddSpecModalOpen(false)
-          addSpecForm.resetFields()
-        }}
-        footer={null}
-        width={600}
-        destroyOnClose
-      >
-        <Form
-          form={addSpecForm}
-          layout="vertical"
-          onFinish={handleAddSpec}
-          style={{ marginTop: 16 }}
-        >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="specName"
-              label="Specification Name"
-              rules={[{ required: true, message: 'Please enter specification name' }]}
-            >
-              <Input placeholder="Enter specification name" />
-            </Form.Item>
-
-            <Form.Item
-              name="specType"
-              label="Type"
-              rules={[{ required: true, message: 'Please select type' }]}
-            >
-              <Select placeholder="Select type">
-                <Select.Option value="Text">Text</Select.Option>
-                <Select.Option value="Number">Number</Select.Option>
-                <Select.Option value="Boolean">Boolean</Select.Option>
-                <Select.Option value="Select">Select</Select.Option>
-                <Select.Option value="Date">Date</Select.Option>
-              </Select>
-            </Form.Item>
-
-            <Form.Item
-              name="categoryId"
-              label="Category"
-              rules={[{ required: true, message: 'Please select category' }]}
-            >
-              <Select placeholder="Select category">
-                {categoriesData.map(category => (
-                  <Select.Option key={category.categoryId} value={category.categoryId}>
-                    {category.categoryName}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-
-            <Form.Item
-              name="required"
-              label="Required"
-              valuePropName="checked"
-            >
-              <Checkbox>This specification is required</Checkbox>
-            </Form.Item>
-
-            <Form.Item
-              name="description"
-              label="Description"
-              rules={[{ required: true, message: 'Please enter description' }]}
-              style={{ gridColumn: '1 / -1' }}
-            >
-              <Input.TextArea placeholder="Enter specification description" rows={3} />
-            </Form.Item>
-          </div>
-
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button 
-              onClick={() => {
-                setIsAddSpecModalOpen(false)
-                addSpecForm.resetFields()
-              }}
-            >
-              Cancel
-            </Button>
-            <Button 
-              type="primary" 
-              htmlType="submit"
-              loading={loading}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151'
-              }}
-            >
-              Add Specification
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-
-      {/* Edit Modal */}
-      <Modal
-        title={`Edit ${selectedItem?.type || 'Item'}`}
-        open={isEditModalOpen}
-        onCancel={() => {
-          setIsEditModalOpen(false)
-          editForm.resetFields()
-        }}
-        footer={null}
-        width={800}
-        destroyOnClose
-      >
-        <Form
-          form={editForm}
-          layout="vertical"
-          onFinish={handleEdit}
-          style={{ marginTop: 16 }}
-        >
-          {/* Dynamic form fields based on selected item type */}
-          {selectedItem?.type === 'supplier' && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item
-                name="supplierName"
-                label="Supplier Name"
-                rules={[{ required: true, message: 'Please enter supplier name' }]}
-              >
-                <Input placeholder="Enter supplier name" />
-              </Form.Item>
-
-              <Form.Item
-                name="contactPerson"
-                label="Contact Person"
-                rules={[{ required: true, message: 'Please enter contact person' }]}
-              >
-                <Input placeholder="Enter contact person name" />
-              </Form.Item>
-
-              <Form.Item
-                name="email"
-                label="Email"
-                rules={[
-                  { required: true, message: 'Please enter email' },
-                  { type: 'email', message: 'Please enter valid email' }
-                ]}
-              >
-                <Input placeholder="Enter email address" />
-              </Form.Item>
-
-              <Form.Item
-                name="phone"
-                label="Phone"
-                rules={[{ required: true, message: 'Please enter phone number' }]}
-              >
-                <Input placeholder="Enter phone number" />
-              </Form.Item>
-
-              <Form.Item
-                name="status"
-                label="Status"
-                rules={[{ required: true, message: 'Please select status' }]}
-              >
-                <Select placeholder="Select status">
-                  <Select.Option value="Active">Active</Select.Option>
-                  <Select.Option value="Inactive">Inactive</Select.Option>
-                  <Select.Option value="Suspended">Suspended</Select.Option>
-                </Select>
-              </Form.Item>
-            </div>
-          )}
-
-          {selectedItem?.type === 'category' && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item
-                name="categoryName"
-                label="Category Name"
-                rules={[{ required: true, message: 'Please enter category name' }]}
-              >
-                <Input placeholder="Enter category name" />
-              </Form.Item>
-
-              <Form.Item
-                name="status"
-                label="Status"
-                rules={[{ required: true, message: 'Please select status' }]}
-              >
-                <Select placeholder="Select status">
-                  <Select.Option value="Active">Active</Select.Option>
-                  <Select.Option value="Inactive">Inactive</Select.Option>
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="description"
-                label="Description"
-                rules={[{ required: true, message: 'Please enter description' }]}
-                style={{ gridColumn: '1 / -1' }}
-              >
-                <Input.TextArea placeholder="Enter category description" rows={3} />
-              </Form.Item>
-            </div>
-          )}
-
-          {selectedItem?.type === 'specification' && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item
-                name="specName"
-                label="Specification Name"
-                rules={[{ required: true, message: 'Please enter specification name' }]}
-              >
-                <Input placeholder="Enter specification name" />
-              </Form.Item>
-
-              <Form.Item
-                name="specType"
-                label="Type"
-                rules={[{ required: true, message: 'Please select type' }]}
-              >
-                <Select placeholder="Select type">
-                  <Select.Option value="Text">Text</Select.Option>
-                  <Select.Option value="Number">Number</Select.Option>
-                  <Select.Option value="Boolean">Boolean</Select.Option>
-                  <Select.Option value="Select">Select</Select.Option>
-                  <Select.Option value="Date">Date</Select.Option>
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="status"
-                label="Status"
-                rules={[{ required: true, message: 'Please select status' }]}
-              >
-                <Select placeholder="Select status">
-                  <Select.Option value="Active">Active</Select.Option>
-                  <Select.Option value="Inactive">Inactive</Select.Option>
-                </Select>
-              </Form.Item>
-
-              <Form.Item
-                name="required"
-                label="Required"
-                valuePropName="checked"
-              >
-                <Checkbox>This specification is required</Checkbox>
-              </Form.Item>
-
-              <Form.Item
-                name="description"
-                label="Description"
-                rules={[{ required: true, message: 'Please enter description' }]}
-                style={{ gridColumn: '1 / -1' }}
-              >
-                <Input.TextArea placeholder="Enter specification description" rows={3} />
-              </Form.Item>
-            </div>
-          )}
-
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button 
-              onClick={() => {
-                setIsEditModalOpen(false)
-                editForm.resetFields()
-              }}
-            >
-              Cancel
-            </Button>
-            <Button 
-              type="primary" 
-              htmlType="submit"
-              loading={loading}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151'
-              }}
-            >
-              Update {selectedItem?.type || 'Item'}
             </Button>
           </div>
         </Form>
