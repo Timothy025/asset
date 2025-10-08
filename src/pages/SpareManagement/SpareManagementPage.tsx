@@ -16,7 +16,8 @@ import {
   Form,
   Checkbox,
   Tooltip,
-  Radio
+  Radio,
+  Tabs
 } from 'antd'
 import type { SortOrder, Key } from 'antd/es/table/interface'
 import {
@@ -65,6 +66,7 @@ interface SparePart {
   installationDate?: string
   replacementDate?: string
   replacedBy?: string
+  reason?: string
 }
 
 interface MovementRecord {
@@ -122,6 +124,9 @@ function SpareManagementPage() {
   const [isEditItemModalOpen, setIsEditItemModalOpen] = useState(false)
   const [selectedItemForEdit, setSelectedItemForEdit] = useState<any>(null)
   const [editItemForm] = Form.useForm()
+
+  // Tab state
+  const [activeTab, setActiveTab] = useState('active')
 
   // Watch charger type in Assign Part modal to toggle fields
   const chargerType = Form.useWatch('chargerType', moveForm)
@@ -235,8 +240,8 @@ function SpareManagementPage() {
     { value: 'safety_systems', label: 'Safety Systems' }
   ]
 
-  // Product options mapped to categories to pre-populate category on selection
-  const productOptions = [
+  // Item options mapped to categories to pre-populate category on selection
+  const itemOptions = [
     { value: 'DC Connector Type 2', label: 'DC Connector Type 2', category: 'connectors' },
     { value: 'AC Wallbox Controller', label: 'AC Wallbox Controller', category: 'controllers' },
     { value: 'Power Module 50kW', label: 'Power Module 50kW', category: 'power_modules' },
@@ -394,7 +399,7 @@ function SpareManagementPage() {
     })
   }
 
-  // Mock data for spare parts
+  // Mock data for spare items
   const sparePartsData: SparePart[] = [
     {
       key: '1',
@@ -698,9 +703,127 @@ function SpareManagementPage() {
     }
   ]
 
+  // Mock archived data
+  const archivedSpareItemsData: SparePart[] = [
+    {
+      key: 'archived-1',
+      partNumber: 'SP-ARCH-001',
+      partName: 'Legacy AC Connector',
+      category: 'Connectors',
+      supplier: 'Legacy Electronics',
+      currentStock: 0,
+      minStock: 0,
+      maxStock: 0,
+      unitCost: 150.00,
+      totalValue: 0,
+      location: 'Archived Storage',
+      status: 'Damaged',
+      lastUpdated: '2024-01-15T10:30:00',
+      criticality: 'Low',
+      compatibleChargers: ['LEGACY-001', 'LEGACY-002'],
+      batch: 'BATCH-ARCH-001',
+      movementHistory: [
+        {
+          id: '1',
+          timestamp: '2024-01-15T10:30:00',
+          fromLocation: 'Warehouse A',
+          toLocation: 'Archived Storage',
+          reason: 'Replaced',
+          quantity: 1,
+          operator: 'System Admin',
+          notes: 'Obsolete - Replaced by newer model'
+        }
+      ],
+      currentLocation: {
+        zone: 'ARCH',
+        shelf: 'A1',
+        bin: '001',
+        status: 'Occupied',
+        lastScanned: '2024-01-15T10:30:00'
+      },
+      reason: 'Obsolete - Replaced by newer model'
+    },
+    {
+      key: 'archived-2',
+      partNumber: 'SP-ARCH-002',
+      partName: 'Old DC Cable',
+      category: 'Cables',
+      supplier: 'Old Tech Corp',
+      currentStock: 0,
+      minStock: 0,
+      maxStock: 0,
+      unitCost: 200.00,
+      totalValue: 0,
+      location: 'Archived Storage',
+      status: 'Damaged',
+      lastUpdated: '2024-02-20T14:45:00',
+      criticality: 'Low',
+      compatibleChargers: ['OLD-001'],
+      batch: 'BATCH-ARCH-002',
+      movementHistory: [
+        {
+          id: '2',
+          timestamp: '2024-02-20T14:45:00',
+          fromLocation: 'Warehouse B',
+          toLocation: 'Archived Storage',
+          reason: 'Replaced',
+          quantity: 1,
+          operator: 'Inventory Manager',
+          notes: 'End of life - No longer supported'
+        }
+      ],
+      currentLocation: {
+        zone: 'ARCH',
+        shelf: 'A2',
+        bin: '002',
+        status: 'Occupied',
+        lastScanned: '2024-02-20T14:45:00'
+      },
+      reason: 'End of life - No longer supported'
+    },
+    {
+      key: 'archived-3',
+      partNumber: 'SP-ARCH-003',
+      partName: 'Vintage Charging Module',
+      category: 'Modules',
+      supplier: 'Vintage Electronics',
+      currentStock: 0,
+      minStock: 0,
+      maxStock: 0,
+      unitCost: 500.00,
+      totalValue: 0,
+      location: 'Archived Storage',
+      status: 'Damaged',
+      lastUpdated: '2024-03-10T09:15:00',
+      criticality: 'Medium',
+      compatibleChargers: ['VINTAGE-001', 'VINTAGE-002'],
+      batch: 'BATCH-ARCH-003',
+      movementHistory: [
+        {
+          id: '3',
+          timestamp: '2024-03-10T09:15:00',
+          fromLocation: 'Warehouse C',
+          toLocation: 'Archived Storage',
+          reason: 'Replaced',
+          quantity: 1,
+          operator: 'Technical Lead',
+          notes: 'Discontinued product line'
+        }
+      ],
+      currentLocation: {
+        zone: 'ARCH',
+        shelf: 'B1',
+        bin: '003',
+        status: 'Occupied',
+        lastScanned: '2024-03-10T09:15:00'
+      },
+      reason: 'Discontinued product line'
+    }
+  ]
+
   // Filter data based on search and filters
   const filteredData = useMemo(() => {
-    let filtered = sparePartsData
+    let filtered = activeTab === 'active' ? sparePartsData : archivedSpareItemsData
 
     // Search filter
     if (searchValue) {
@@ -714,7 +837,7 @@ function SpareManagementPage() {
     }
 
     return filtered
-  }, [sparePartsData, searchValue])
+  }, [activeTab, sparePartsData, archivedSpareItemsData, searchValue])
 
   // Options derived from existing data
   const partNumberOptions = useMemo(() => {
@@ -787,9 +910,9 @@ function SpareManagementPage() {
 
   const columns = [
     {
-      title: 'Product',
+      title: 'Item',
       dataIndex: 'partName',
-      key: 'product',
+      key: 'item',
       width: 180,
       ellipsis: true,
       sorter: (a: SparePart, b: SparePart) => a.partName.localeCompare(b.partName),
@@ -982,9 +1105,9 @@ function SpareManagementPage() {
       onFilter: (value: boolean | Key, record: SparePart) => record.supplier === value,
     },
     {
-      title: 'Location',
+      title: 'Warehouse',
       dataIndex: 'location',
-      key: 'location',
+      key: 'warehouse',
       width: 150,
       ellipsis: true,
       sorter: (a: SparePart, b: SparePart) => a.location.localeCompare(b.location),
@@ -1140,6 +1263,223 @@ function SpareManagementPage() {
     },
   ]
 
+  // Archive columns - without Stock and Min Quantity, with Reason column
+  const archiveColumns = [
+    {
+      title: 'Item',
+      dataIndex: 'partName',
+      key: 'item',
+      width: 180,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => a.partName.localeCompare(b.partName),
+      render: (text: string) => (
+        <div style={{ fontWeight: 500 }}>{text}</div>
+      ),
+    },
+    {
+      title: 'Part Number',
+      dataIndex: 'partNumber',
+      key: 'partNumber',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => a.partNumber.localeCompare(b.partNumber),
+      render: (text: string) => (
+        <span style={{ color: '#E23151', fontWeight: 500 }}>{text}</span>
+      ),
+    },
+    {
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => a.category.localeCompare(b.category),
+      filters: [
+        { text: 'Connectors', value: 'Connectors' },
+        { text: 'Controllers', value: 'Controllers' },
+        { text: 'Power Modules', value: 'Power Modules' },
+        { text: 'Cooling Systems', value: 'Cooling Systems' },
+        { text: 'Communication', value: 'Communication' },
+        { text: 'Cables', value: 'Cables' },
+        { text: 'Displays', value: 'Displays' },
+        { text: 'Safety Systems', value: 'Safety Systems' }
+      ],
+      onFilter: (value: boolean | Key, record: SparePart) => record.category === value,
+    },
+    {
+      title: 'Supplier',
+      dataIndex: 'supplier',
+      key: 'supplier',
+      width: 150,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => a.supplier.localeCompare(b.supplier),
+      filters: [
+        { text: 'ABB Ltd', value: 'ABB Ltd' },
+        { text: 'Delta Electronics', value: 'Delta Electronics' },
+        { text: 'Phoenix Contact', value: 'Phoenix Contact' },
+        { text: 'Siemens', value: 'Siemens' },
+        { text: 'Schneider Electric', value: 'Schneider Electric' },
+        { text: 'Tesla', value: 'Tesla' },
+        { text: 'Legacy Electronics', value: 'Legacy Electronics' },
+        { text: 'Old Tech Corp', value: 'Old Tech Corp' },
+        { text: 'Vintage Electronics', value: 'Vintage Electronics' }
+      ],
+      onFilter: (value: boolean | Key, record: SparePart) => record.supplier === value,
+    },
+    {
+      title: 'Warehouse',
+      dataIndex: 'location',
+      key: 'warehouse',
+      width: 150,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => a.location.localeCompare(b.location),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search warehouse"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Filter
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: SparePart) => 
+        record.location.toLowerCase().includes(String(value).toLowerCase()),
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      ellipsis: true,
+      filters: [
+        { text: 'In Stock', value: 'In Stock' },
+        { text: 'Low Stock', value: 'Low Stock' },
+        { text: 'Out of Stock', value: 'Out of Stock' },
+        { text: 'Maintenance Required', value: 'Maintenance Required' },
+        { text: 'In Transit', value: 'In Transit' },
+        { text: 'Allocated', value: 'Allocated' },
+        { text: 'Installed', value: 'Installed' },
+        { text: 'Damaged', value: 'Damaged' }
+      ],
+      onFilter: (value: boolean | Key, record: SparePart) => record.status === value,
+      render: (status: string) => {
+        const getStatusColor = (status: string) => {
+          switch (status) {
+            case 'In Stock':
+              return 'green'
+            case 'Low Stock':
+              return 'orange'
+            case 'Out of Stock':
+              return 'red'
+            case 'Maintenance Required':
+              return 'purple'
+            case 'In Transit':
+              return 'blue'
+            case 'Allocated':
+              return 'cyan'
+            case 'Installed':
+              return 'green'
+            case 'Damaged':
+              return 'red'
+            default:
+              return 'default'
+          }
+        }
+        return <Tag color={getStatusColor(status)}>{status}</Tag>
+      },
+    },
+    {
+      title: 'Reason',
+      dataIndex: 'reason',
+      key: 'reason',
+      width: 200,
+      ellipsis: true,
+      render: (text: string) => (
+        <div style={{ fontWeight: 500, color: '#666' }}>{text}</div>
+      ),
+    },
+    {
+      title: 'Last Updated',
+      dataIndex: 'lastUpdated',
+      key: 'lastUpdated',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => dayjs(a.lastUpdated).unix() - dayjs(b.lastUpdated).unix(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            placeholder="Filter by date"
+            value={selectedKeys[0] ? dayjs(selectedKeys[0]) : null}
+            onChange={(date) => setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Filter
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: SparePart) => 
+        dayjs(record.lastUpdated).format('YYYY-MM-DD') === String(value),
+      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+    },
+    {
+      title: 'Activity',
+      key: 'activity',
+      width: 120,
+      render: (text: string, record: SparePart) => (
+        <Button 
+          type="link" 
+          size="small"
+          onClick={() => openHistoryModal(record)}
+          style={{ color: '#E23151', padding: 0 }}
+        >
+          View History
+        </Button>
+      ),
+    }
+  ]
+
   return (
     <div className="spare-management-page">
       <div className="page-header">
@@ -1171,7 +1511,7 @@ function SpareManagementPage() {
             margin: '0 24px'
           }}>
             <Input
-              placeholder="Search for parts, suppliers, locations..."
+              placeholder="Search for items, suppliers, locations..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               style={{
@@ -1231,23 +1571,59 @@ function SpareManagementPage() {
 
       <div className="page-content">
         <div className="table-section">
-          <Table
-            columns={columns}
-            dataSource={filteredData}
-            pagination={{
-              total: filteredData.length,
-              pageSize: 15,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-              size: 'small',
-              showLessItems: true,
-            }}
-            scroll={{ x: 'max-content' }}
-            size="small"
-            bordered={false}
-            showHeader={true}
-            tableLayout="fixed"
+          <Tabs
+            activeKey={activeTab}
+            onChange={setActiveTab}
+            items={[
+              {
+                key: 'active',
+                label: 'Active Spare Items',
+                children: (
+                  <Table
+                    columns={columns}
+                    dataSource={filteredData}
+                    pagination={{
+                      total: filteredData.length,
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
+                      showLessItems: true,
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                    tableLayout="fixed"
+                  />
+                )
+              },
+              {
+                key: 'archive',
+                label: 'Archived Spare Items',
+                children: (
+                  <Table
+                    columns={archiveColumns}
+                    dataSource={filteredData}
+                    pagination={{
+                      total: filteredData.length,
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
+                      showLessItems: true,
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                    tableLayout="fixed"
+                  />
+                )
+              }
+            ]}
           />
         </div>
       </div>
@@ -1280,11 +1656,10 @@ function SpareManagementPage() {
           style={{ marginTop: 16 }}
         >
           {/* Header Fields - Invoice, Purchase Date, Batch, Warehouse */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '24px' }}>
             <Form.Item
               name="invoiceNumber"
               label="Invoice Number"
-              rules={[{ required: true, message: 'Please enter invoice number' }]}
             >
               <Input placeholder="Enter invoice number" />
             </Form.Item>
@@ -1292,7 +1667,6 @@ function SpareManagementPage() {
             <Form.Item
               name="purchaseDate"
               label="Purchase Date"
-              rules={[{ required: true, message: 'Please select purchase date' }]}
             >
               <DatePicker
                 style={{ width: '100%' }}
@@ -1304,15 +1678,34 @@ function SpareManagementPage() {
             <Form.Item
               name="batchNumber"
               label="Batch Number"
-              rules={[{ required: true, message: 'Please enter batch number' }]}
             >
               <Input placeholder="Enter batch number" />
             </Form.Item>
 
             <Form.Item
+              name="supplier"
+              label="Supplier"
+              rules={[{ required: true, message: 'Please select supplier' }]}
+            >
+              <Select
+                placeholder="Select supplier"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={[
+                  { value: 'ABB Ltd', label: 'ABB Ltd' },
+                  { value: 'Delta Electronics', label: 'Delta Electronics' },
+                  { value: 'Phoenix Contact', label: 'Phoenix Contact' },
+                  { value: 'Siemens', label: 'Siemens' },
+                  { value: 'Schneider Electric', label: 'Schneider Electric' },
+                  { value: 'Tesla', label: 'Tesla' },
+                  { value: 'Other', label: 'Other' }
+                ]}
+              />
+            </Form.Item>
+
+            <Form.Item
               name="warehouse"
               label="Warehouse"
-              rules={[{ required: true, message: 'Please select warehouse' }]}
             >
               <Select
                 placeholder="Select warehouse"
@@ -1433,7 +1826,7 @@ function SpareManagementPage() {
                           filterOption={(input, option) =>
                             (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                           }
-                          options={productOptions}
+                          options={itemOptions}
                         />
                       )
                     }
@@ -1688,7 +2081,7 @@ function SpareManagementPage() {
 
           <Form.Item
             name="fromLocation"
-            label="Location"
+            label="Warehouse"
             initialValue={selectedPart?.currentLocation ? `${selectedPart.currentLocation.zone}-${selectedPart.currentLocation.shelf}-${selectedPart.currentLocation.bin}` : selectedPart?.location}
           >
             <Input disabled />
@@ -2024,7 +2417,9 @@ function SpareManagementPage() {
                 cpid: 'CPID001',
                 status: 'Assigned',
                 damageReason: '-',
-                reason: 'Installation'
+                reason: 'Installation',
+                activity: 'Installation',
+                warehouse: 'Main Warehouse'
               },
               {
                 key: 'hist-2',
@@ -2034,7 +2429,9 @@ function SpareManagementPage() {
                 cpid: 'CPID001',
                 status: 'Damage Removal',
                 damageReason: 'Electrical Fault',
-                reason: 'Replacement'
+                reason: 'Replacement',
+                activity: 'Maintenance',
+                warehouse: 'Service Center'
               },
               {
                 key: 'hist-3',
@@ -2044,7 +2441,9 @@ function SpareManagementPage() {
                 cpid: '-',
                 status: 'Unassigned',
                 damageReason: '-',
-                reason: 'Returned to stock'
+                reason: 'Returned to stock',
+                activity: 'Return',
+                warehouse: 'Main Warehouse'
               }
             ] : []) as Array<{
               key: string
@@ -2055,6 +2454,8 @@ function SpareManagementPage() {
               status: 'Assigned' | 'Damage Removal' | 'Unassigned'
               damageReason: string
               reason: string
+              activity: string
+              warehouse: string
             }>;
 
             const statusColor: Record<string, string> = {
@@ -2073,28 +2474,74 @@ function SpareManagementPage() {
                     width: 150,
                     fixed: 'left',
                     render: (text: string) => (
-                      <span style={{ color: '#E23151', fontWeight: 500 }}>{text}</span>
+                      <div style={{ 
+                        color: '#E23151', 
+                        fontWeight: 500,
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {text}
+                      </div>
                     )
                   },
                   {
-                    title: 'Assignment/Unassignment Date',
+                    title: 'Date',
                     dataIndex: 'date',
                     key: 'date',
                     width: 220,
                     sorter: (a: any, b: any) => dayjs(a.date).unix() - dayjs(b.date).unix(),
-                    render: (date: string) => dayjs(date).format('DD MMM YYYY HH:mm')
+                    render: (date: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {dayjs(date).format('DD MMM YYYY HH:mm')}
+                      </div>
+                    )
                   },
                   {
                     title: 'Station',
                     dataIndex: 'station',
                     key: 'station',
                     width: 250,
+                    render: (text: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {text}
+                      </div>
+                    )
                   },
                   {
                     title: 'CPID',
                     dataIndex: 'cpid',
                     key: 'cpid',
                     width: 120,
+                    render: (text: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {text}
+                      </div>
+                    )
                   },
                   {
                     title: 'Status',
@@ -2108,13 +2555,20 @@ function SpareManagementPage() {
                     ],
                     onFilter: (value: any, record: any) => record.status === value,
                     render: (status: string) => (
-                      <Tag style={{
-                        color: statusColor[status] || '#8c8c8c',
-                        borderColor: statusColor[status] || '#d9d9d9',
-                        background: status === 'Assigned' ? '#f6ffed' : status === 'Damage Removal' ? '#fff7e6' : '#f5f5f5'
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center'
                       }}>
-                        {status}
-                      </Tag>
+                        <Tag style={{
+                          color: statusColor[status] || '#8c8c8c',
+                          borderColor: statusColor[status] || '#d9d9d9',
+                          background: status === 'Assigned' ? '#f6ffed' : status === 'Damage Removal' ? '#fff7e6' : '#f5f5f5',
+                          margin: 0
+                        }}>
+                          {status}
+                        </Tag>
+                      </div>
                     )
                   },
                   {
@@ -2122,23 +2576,125 @@ function SpareManagementPage() {
                     dataIndex: 'damageReason',
                     key: 'damageReason',
                     width: 180,
-                    render: (text: string) => text && text !== '-' ? text : '-'
+                    render: (text: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {text && text !== '-' ? text : '-'}
+                      </div>
+                    )
                   },
                   {
-                    title: 'Assignment/Damage Reason',
+                    title: 'Activity',
+                    dataIndex: 'activity',
+                    key: 'activity',
+                    width: 150,
+                    filters: [
+                      { text: 'Installation', value: 'Installation' },
+                      { text: 'Maintenance', value: 'Maintenance' },
+                      { text: 'Return', value: 'Return' },
+                    ],
+                    onFilter: (value: any, record: any) => record.activity === value,
+                    render: (activity: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center'
+                      }}>
+                        <Tag color="blue" style={{ margin: 0 }}>{activity}</Tag>
+                      </div>
+                    )
+                  },
+                  {
+                    title: 'Warehouse',
+                    dataIndex: 'warehouse',
+                    key: 'warehouse',
+                    width: 150,
+                    filters: [
+                      { text: 'Main Warehouse', value: 'Main Warehouse' },
+                      { text: 'Service Center', value: 'Service Center' },
+                    ],
+                    onFilter: (value: any, record: any) => record.warehouse === value,
+                    render: (text: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {text}
+                      </div>
+                    )
+                  },
+                  {
+                    title: 'Reason',
                     dataIndex: 'reason',
                     key: 'reason',
                     width: 200,
-                    ellipsis: true
+                    render: (text: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {text}
+                      </div>
+                    )
                   }
                 ]}
                 dataSource={historyData}
                 pagination={false}
                 size="small"
-                // Sum of column widths: 150 + 220 + 250 + 120 + 150 + 180 + 200 = 1270
-                scroll={{ y: 500, x: 1270 }}
+                // Sum of column widths: 150 + 220 + 250 + 120 + 150 + 180 + 150 + 150 + 200 = 1570
+                scroll={{ y: 500, x: 1570 }}
                 tableLayout="fixed"
-                style={{ width: '100%' }}
+                style={{ 
+                  width: '100%',
+                  tableLayout: 'fixed'
+                }}
+                className="movement-history-table"
+                components={{
+                  header: {
+                    cell: (props: any) => (
+                      <th 
+                        {...props} 
+                        style={{ 
+                          ...props.style, 
+                          height: '32px',
+                          padding: '8px 16px',
+                          verticalAlign: 'middle',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          backgroundColor: '#fafafa',
+                          borderBottom: '1px solid #f0f0f0'
+                        }}
+                      />
+                    )
+                  },
+                  body: {
+                    cell: (props: any) => (
+                      <td 
+                        {...props} 
+                        style={{ 
+                          ...props.style, 
+                          height: '32px',
+                          padding: '8px 16px',
+                          verticalAlign: 'middle'
+                        }}
+                      />
+                    )
+                  }
+                }}
               />
             );
           })()}
@@ -2220,11 +2776,11 @@ function SpareManagementPage() {
 
             <Form.Item
               name="location"
-              label="Location"
-              rules={[{ required: true, message: 'Please enter location' }]}
+              label="Warehouse"
+              rules={[{ required: true, message: 'Please enter warehouse' }]}
             >
               <Select
-                placeholder="Select location"
+                placeholder="Select warehouse"
                 showSearch
                 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
                 options={locationOptions}
@@ -2409,7 +2965,7 @@ function SpareManagementPage() {
                 filterOption={(input, option) =>
                   (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                 }
-                options={productOptions}
+                options={itemOptions}
               />
             </Form.Item>
 

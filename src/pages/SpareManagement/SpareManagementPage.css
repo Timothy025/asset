@@ -81,6 +81,14 @@
   padding: 0;
 }
 
+/* Remove outer white frame/padding around the table section to match other pages */
+.spare-management-page .table-section {
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
 
 /* Table Filter Popup Button Styles */
 .spare-management-page .ant-table-filter-dropdown .ant-btn-primary {
@@ -706,5 +714,126 @@
 /* Nuclear option - hide the first row entirely if it seems problematic */
 .spare-management-page .ant-table-tbody > tr:first-child:not(:has(td:has(*))) {
   display: none !important;
+}
+
+/* Tabs styling to match other pages */
+.spare-management-page .ant-tabs {
+  margin-top: 16px;
+}
+
+.spare-management-page .ant-tabs-tab {
+  padding: 12px 16px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+.spare-management-page .ant-tabs-tab-active {
+  color: #E23151 !important;
+}
+
+.spare-management-page .ant-tabs-ink-bar {
+  background-color: #E23151 !important;
+}
+
+.spare-management-page .ant-tabs-tab:hover {
+  color: #F04161 !important;
+}
+
+/* Movement History Table - Fixed Column Widths */
+.movement-history-table .ant-table-thead > tr > th {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 8px 16px !important;
+  height: 32px !important;
+  vertical-align: middle !important;
+  text-align: left !important;
+  font-weight: 600 !important;
+  background-color: #fafafa !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.movement-history-table .ant-table-tbody > tr > td {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 8px 16px !important;
+  height: 32px !important;
+  vertical-align: middle !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+/* Ensure table layout is fixed and columns maintain their widths */
+.movement-history-table .ant-table {
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+
+.movement-history-table .ant-table-container {
+  table-layout: fixed !important;
+}
+
+/* Specific column width enforcement */
+.movement-history-table .ant-table-thead > tr > th:nth-child(1),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(1) {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(2),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(2) {
+  width: 220px !important;
+  min-width: 220px !important;
+  max-width: 220px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(3),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(3) {
+  width: 250px !important;
+  min-width: 250px !important;
+  max-width: 250px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(4),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(4) {
+  width: 120px !important;
+  min-width: 120px !important;
+  max-width: 120px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(5),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(5) {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(6),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(6) {
+  width: 180px !important;
+  min-width: 180px !important;
+  max-width: 180px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(7),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(7) {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(8),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(8) {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(9),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(9) {
+  width: 200px !important;
+  min-width: 200px !important;
+  max-width: 200px !important;
 }
 

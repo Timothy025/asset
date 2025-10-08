@@ -124,7 +124,7 @@
 
 /* Ensure proper width for columns */
 .master-data-page .ant-table {
-  table-layout: auto !important;
+  table-layout: fixed !important;
 }
 
 .master-data-page .ant-table-content {
@@ -133,14 +133,12 @@
 
 /* Fix table cell sizing issues */
 .master-data-page .ant-table-cell {
-  width: auto !important;
   min-width: 0 !important;
   max-width: none !important;
 }
 
 /* Remove any fixed dimensions from table rows */
 .master-data-page .ant-table-tbody > tr > td {
-  width: auto !important;
   height: auto !important;
 }
 

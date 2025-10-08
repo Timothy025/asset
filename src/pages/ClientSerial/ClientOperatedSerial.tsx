@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Breadcrumb, Card, Descriptions, DatePicker, Select, Table, Tag, Typography } from 'antd';
-import { Column } from '@ant-design/charts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import dayjs from 'dayjs';
 
 const { Title } = Typography;
@@ -77,45 +77,8 @@ const ClientOperatedSerial: React.FC = () => {
 
   const chartConfig = {
     data: filteredChartData,
-    xField: 'month',
-    yField: 'uptime',
-    color: '#1890ff',
-    columnStyle: {
-      radius: [4, 4, 0, 0],
-    },
-    xAxis: {
-      label: {
-        style: {
-          fontSize: 12,
-          fill: '#666',
-        },
-      },
-    },
-    yAxis: {
-      label: {
-        style: {
-          fontSize: 12,
-          fill: '#666',
-        },
-        formatter: (value: number) => `${value}%`,
-      },
-      title: {
-        text: 'Uptime %',
-        style: {
-          fontSize: 14,
-          fontWeight: 600,
-        },
-      },
-    },
-    tooltip: {
-      formatter: (datum: any) => {
-        return {
-          name: 'Uptime',
-          value: `${datum.uptime}%`,
-        };
-      },
-    },
-    height: 300,
+    margin: { top: 20, right: 30, left: 20, bottom: 5 },
+    layout: 'horizontal' as const,
   };
 
   const filteredLifecycle = useMemo(() => {
@@ -157,7 +120,34 @@ const ClientOperatedSerial: React.FC = () => {
             style={{ width: 300 }}
           />
         </div>
-        <Column {...chartConfig} />
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart
+            data={filteredChartData}
+            layout="horizontal"
+            margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis 
+              type="number" 
+              domain={[0, 100]}
+              tickFormatter={(value) => `${value}%`}
+            />
+            <YAxis 
+              type="category" 
+              dataKey="month" 
+              width={60}
+            />
+            <Tooltip 
+              formatter={(value: number) => [`${value}%`, 'Uptime']}
+              labelFormatter={(label) => `Month: ${label}`}
+            />
+            <Bar 
+              dataKey="uptime" 
+              fill="#1890ff" 
+              radius={[0, 4, 4, 0]}
+            />
+          </BarChart>
+        </ResponsiveContainer>
       </Card>
 
       <Card title="General Information" size="small" style={{ marginBottom: 16 }}>

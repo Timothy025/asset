@@ -39,9 +39,12 @@ interface Supplier {
   contactPerson: string
   email: string
   phone: string
-  address: string
+  mainAddress: string
+  area: string
   city: string
+  state: string
   country: string
+  gstNumber: string
   status: 'Active' | 'Inactive' | 'Suspended'
   rating: number
   lastOrderDate: string
@@ -96,9 +99,12 @@ const MasterDataPage: React.FC = () => {
       contactPerson: 'John Smith',
       email: 'john@techcorp.com',
       phone: '+1-555-0123',
-      address: '123 Tech Street',
+      mainAddress: '123 Tech Street',
+      area: 'Downtown',
       city: 'San Francisco',
+      state: 'California',
       country: 'USA',
+      gstNumber: '22ABCDE1234F1Z5',
       status: 'Active',
       rating: 4.5,
       lastOrderDate: '2024-01-15',
@@ -113,9 +119,12 @@ const MasterDataPage: React.FC = () => {
       contactPerson: 'Sarah Johnson',
       email: 'sarah@globalparts.com',
       phone: '+1-555-0456',
-      address: '456 Industrial Ave',
+      mainAddress: '456 Industrial Ave',
+      area: 'Industrial District',
       city: 'Chicago',
+      state: 'Illinois',
       country: 'USA',
+      gstNumber: '22FGHIJ5678K2L6',
       status: 'Active',
       rating: 4.2,
       lastOrderDate: '2024-01-10',
@@ -130,9 +139,12 @@ const MasterDataPage: React.FC = () => {
       contactPerson: 'Mike Chen',
       email: 'mike@electromax.com',
       phone: '+1-555-0789',
-      address: '789 Electric Blvd',
+      mainAddress: '789 Electric Blvd',
+      area: 'Tech Hub',
       city: 'Austin',
+      state: 'Texas',
       country: 'USA',
+      gstNumber: '22MNOPQ9012R3S7',
       status: 'Inactive',
       rating: 3.8,
       lastOrderDate: '2023-12-20',
@@ -487,13 +499,13 @@ const MasterDataPage: React.FC = () => {
     return filtered
   }, [searchValue, categoryFilter, skuFilter])
 
-  // Spare Parts columns
+  // Spare Items columns
   const sparePartColumns: ColumnsType<SparePart> = [
     {
       title: 'Item',
       dataIndex: 'partName',
       key: 'partName',
-      width: 200,
+      width: 400,
       ellipsis: true,
       render: (text: string) => (
         <Text style={{ fontWeight: 500, color: '#E23151', whiteSpace: 'nowrap' }}>
@@ -626,7 +638,7 @@ const MasterDataPage: React.FC = () => {
             />
           </Tooltip>
           <Popconfirm
-            title="Delete this spare part?"
+            title="Delete this spare item?"
             okText="Yes"
             cancelText="No"
           >
@@ -645,13 +657,6 @@ const MasterDataPage: React.FC = () => {
 
   // Supplier columns
   const supplierColumns: ColumnsType<Supplier> = [
-    {
-      title: 'Supplier ID',
-      dataIndex: 'supplierId',
-      key: 'supplierId',
-      width: 100,
-      sorter: (a, b) => a.supplierId.localeCompare(b.supplierId)
-    },
     {
       title: 'Supplier Name',
       dataIndex: 'supplierName',
@@ -725,8 +730,8 @@ const MasterDataPage: React.FC = () => {
   }
 
   const handleAddSparePart = (values: any) => {
-    console.log('Add spare part:', values)
-    message.success('Spare part added successfully')
+    console.log('Add spare item:', values)
+    message.success('Spare item added successfully')
     setIsAddSpareModalOpen(false)
     addSpareForm.resetFields()
   }
@@ -799,7 +804,7 @@ const MasterDataPage: React.FC = () => {
   }
 
   const getAddButtonText = () => {
-    return activeTab === 'suppliers' ? 'Add Supplier' : 'Add Spare Part'
+    return activeTab === 'suppliers' ? 'Add Supplier' : 'Add Spare Item'
   }
 
   const handleAddClick = () => {
@@ -1007,9 +1012,11 @@ const MasterDataPage: React.FC = () => {
             >
               <Input placeholder="Enter phone number" />
             </Form.Item>
+          </div>
 
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <Form.Item
-              name="address"
+              name="mainAddress"
               label="Address"
               rules={[{ required: true, message: 'Please enter address' }]}
             >
@@ -1017,19 +1024,53 @@ const MasterDataPage: React.FC = () => {
             </Form.Item>
 
             <Form.Item
+              name="area"
+              label="Area"
+              rules={[{ required: true, message: 'Please enter area' }]}
+            >
+              <Input placeholder="Area" />
+            </Form.Item>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <Form.Item
               name="city"
               label="City"
               rules={[{ required: true, message: 'Please enter city' }]}
             >
-              <Input placeholder="Enter city" />
+              <Input placeholder="City" />
             </Form.Item>
 
+            <Form.Item
+              name="state"
+              label="State"
+              rules={[{ required: true, message: 'Please enter state' }]}
+            >
+              <Input placeholder="State" />
+            </Form.Item>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <Form.Item
               name="country"
               label="Country"
               rules={[{ required: true, message: 'Please enter country' }]}
             >
-              <Input placeholder="Enter country" />
+              <Input placeholder="Country" />
+            </Form.Item>
+
+            <Form.Item
+              name="gstNumber"
+              label="GST Number"
+              rules={[
+                { required: true, message: 'Please enter GST number' },
+                { 
+                  pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, 
+                  message: 'Please enter valid GST number format (e.g., 22ABCDE1234F1Z5)' 
+                }
+              ]}
+            >
+              <Input placeholder="Enter GST number (e.g., 22ABCDE1234F1Z5)" />
             </Form.Item>
           </div>
 
@@ -1056,7 +1097,7 @@ const MasterDataPage: React.FC = () => {
 
       {/* Add Spare Part Modal */}
       <Modal
-        title="Add Spare Part"
+        title="Add Spare Item"
         open={isAddSpareModalOpen}
         onCancel={() => {
           setIsAddSpareModalOpen(false)
@@ -1177,7 +1218,7 @@ const MasterDataPage: React.FC = () => {
               Cancel
             </Button>
             <Button type="primary" htmlType="submit">
-              Add Spare Part
+              Add Spare Item
             </Button>
           </div>
         </Form>

@@ -2935,18 +2935,18 @@ const Inventory: React.FC = () => {
             </Form.Item>
 
             <Form.Item
-              label={<span style={{ fontWeight: 'bold' }}>Add Spare Parts</span>}
+              label={<span style={{ fontWeight: 'bold' }}>Add Spare Items</span>}
               name="spareParts"
             >
               <Button
                 type="dashed"
                 style={{ width: '100%', height: '40px' }}
                 onClick={() => {
-                  // This will show spare parts details
-                  console.log('Add Spare Parts clicked - showing spare parts details');
+                  // This will show spare items details
+                  console.log('Add Spare Items clicked - showing spare items details');
                 }}
               >
-                + Add Spare Parts
+                + Add Spare Items
               </Button>
             </Form.Item>
 
@@ -3133,7 +3133,7 @@ const Inventory: React.FC = () => {
             {/* Add Spare Parts Field */}
             <div style={{ marginBottom: '16px' }}>
               <Form.Item
-                label={<span style={{ fontWeight: 'bold' }}>Add Spare Parts</span>}
+                label={<span style={{ fontWeight: 'bold' }}>Add Spare Items</span>}
                 name="spareParts"
               >
                 <Button
@@ -3144,7 +3144,7 @@ const Inventory: React.FC = () => {
                     console.log('Add Spare Parts clicked - showing spare parts details');
                   }}
                 >
-                  + Add Spare Parts
+                  + Add Spare Items
                 </Button>
               </Form.Item>
             </div>

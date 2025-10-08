@@ -40,7 +40,6 @@ import {
   EnvironmentOutlined,
   PhoneOutlined,
   MailOutlined,
-  SettingOutlined,
   WarningOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
@@ -49,7 +48,6 @@ import {
   EditOutlined,
   ReloadOutlined,
   DownloadOutlined,
-  DownOutlined,
   BellOutlined,
   ArrowLeftOutlined,
   ThunderboltOutlined,
@@ -81,6 +79,8 @@ import {
   FolderOutlined,
   FileOutlined,
   FolderOpenOutlined,
+  SettingOutlined,
+  DownOutlined,
   FileImageOutlined,
   FilePdfOutlined,
   FileExcelOutlined,
@@ -291,11 +291,14 @@ function ChargePointDetailNew() {
   const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
   const [isUnassignSpareModalOpen, setIsUnassignSpareModalOpen] = useState(false);
   const [selectedSpareForUnassign, setSelectedSpareForUnassign] = useState<any>(null);
+  const [selectedSparesForUnassign, setSelectedSparesForUnassign] = useState<any[]>([]);
   const [chargerType, setChargerType] = useState<string>('network');
   const [assignmentReason, setAssignmentReason] = useState<string>('');
+  const [isGlobalUnassignModalOpen, setIsGlobalUnassignModalOpen] = useState(false);
   const [editForm] = Form.useForm();
   const [assignSpareForm] = Form.useForm();
   const [unassignSpareForm] = Form.useForm();
+  const [globalUnassignForm] = Form.useForm();
   const [dynamicAddress, setDynamicAddress] = useState<string>('');
   const [selectedCpid, setSelectedCpid] = useState<string>('CPID001'); // Default to first CPID
   const [isLoading, setIsLoading] = useState(false);
@@ -808,7 +811,18 @@ function ChargePointDetailNew() {
 
   // Uptime history (improved ECharts line with SLA line and area shading)
   const uptimeVerticalOptions = useMemo(() => {
-    const selectedData = cpidUptimeData[selectedCpid as keyof typeof cpidUptimeData] || cpidUptimeData['CPID001'];
+    // When 'ALL' is selected, average uptime across all CPIDs for each period
+    const selectedData = selectedCpid === 'ALL'
+      ? (() => {
+          const keys = Object.keys(cpidUptimeData) as (keyof typeof cpidUptimeData)[];
+          const base = cpidUptimeData[keys[0]];
+          const averagedData = base.data.map((_, idx) => {
+            const sum = keys.reduce((acc, k) => acc + cpidUptimeData[k].data[idx], 0);
+            return Math.round(sum / keys.length);
+          });
+          return { ...base, data: averagedData, isCurrent: false };
+        })()
+      : (cpidUptimeData[selectedCpid as keyof typeof cpidUptimeData] || cpidUptimeData['CPID001']);
     const slaTarget = 97; // SLA threshold line
     return {
       tooltip: { 
@@ -854,22 +868,9 @@ function ChargePointDetailNew() {
       series: [
         {
           name: 'Uptime %',
-          type: 'line',
-          smooth: true,
-          symbol: 'circle',
-          symbolSize: 6,
-          lineStyle: { width: 2, color: '#52c41a' },
+          type: 'bar',
           itemStyle: { color: '#52c41a' },
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(82,196,26,0.25)' },
-                { offset: 1, color: 'rgba(82,196,26,0.02)' }
-              ]
-            }
-          },
+          barWidth: '60%',
           data: selectedData.data,
           markLine: {
             silent: true,
@@ -999,24 +1000,6 @@ function ChargePointDetailNew() {
     editForm.resetFields();
   };
 
-  const handleChargerAction = ({ key }: { key: string }) => {
-    switch (key) {
-      case 'view-config':
-        message.info('Opening charger configuration...');
-        break;
-      case 'hard-reset':
-        message.warning('Initiating hard reset...');
-        break;
-      case 'soft-reset':
-        message.info('Initiating soft reset...');
-        break;
-      case 'firmware-upgrade':
-        message.info('Starting firmware upgrade...');
-        break;
-      default:
-        break;
-    }
-  };
 
   const handleUnassignCharger = () => {
     Modal.confirm({
@@ -1057,6 +1040,26 @@ function ChargePointDetailNew() {
     document.body.removeChild(link);
     
     message.success('Data exported to CSV successfully!');
+  };
+
+  // Charger config dropdown actions
+  const handleChargerAction = ({ key }: { key: string }) => {
+    switch (key) {
+      case 'view-config':
+        message.info('Opening charger configuration...');
+        break;
+      case 'hard-reset':
+        message.warning('Initiating hard reset...');
+        break;
+      case 'soft-reset':
+        message.info('Initiating soft reset...');
+        break;
+      case 'firmware-upgrade':
+        message.info('Starting firmware upgrade...');
+        break;
+      default:
+        break;
+    }
   };
 
   const exportToPDF = () => {
@@ -1116,6 +1119,25 @@ function ChargePointDetailNew() {
     setIsUnassignSpareModalOpen(false);
     unassignSpareForm.resetFields();
     setSelectedSpareForUnassign(null);
+  };
+
+  const handleGlobalUnassignSubmit = (values: any) => {
+    console.log('Global unassign spares:', values);
+    message.success(`${selectedSparesForUnassign.length} spare parts unassigned successfully!`);
+    setIsGlobalUnassignModalOpen(false);
+    globalUnassignForm.resetFields();
+    setSelectedSparesForUnassign([]);
+  };
+
+  const handleGlobalUnassign = () => {
+    if (selectedSparesForUnassign.length === 0) {
+      message.warning('Please select spare parts to unassign');
+      return;
+    }
+    setIsGlobalUnassignModalOpen(true);
+    globalUnassignForm.setFieldsValue({
+      partNumbers: selectedSparesForUnassign.map(spare => spare.partId).join(', ')
+    });
   };
 
   // Edge case handling
@@ -1215,29 +1237,110 @@ function ChargePointDetailNew() {
       dataIndex: 'date',
       key: 'date',
       sorter: (a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+      filters: [
+        { text: 'Today', value: 'today' },
+        { text: 'This Week', value: 'week' },
+        { text: 'This Month', value: 'month' },
+        { text: 'Last 3 Months', value: 'quarter' },
+      ],
+      onFilter: (value: any, record: any) => {
+        const recordDate = dayjs(record.date);
+        const now = dayjs();
+        switch (value) {
+          case 'today':
+            return recordDate.isSame(now, 'day');
+          case 'week':
+            return recordDate.isAfter(now.subtract(1, 'week'));
+          case 'month':
+            return recordDate.isAfter(now.subtract(1, 'month'));
+          case 'quarter':
+            return recordDate.isAfter(now.subtract(3, 'month'));
+          default:
+            return true;
+        }
+      },
     },
     {
       title: 'User',
       dataIndex: 'user',
       key: 'user',
+      filters: [
+        { text: 'John Doe', value: 'John Doe' },
+        { text: 'Jane Smith', value: 'Jane Smith' },
+        { text: 'Mike Johnson', value: 'Mike Johnson' },
+        { text: 'Sarah Wilson', value: 'Sarah Wilson' },
+      ],
+      onFilter: (value: any, record: any) => record.user === value,
+      filterSearch: true,
     },
     {
       title: 'Energy (kWh)',
       dataIndex: 'energy',
       key: 'energy',
       sorter: (a: any, b: any) => a.energy - b.energy,
+      filters: [
+        { text: '0-10 kWh', value: 'low' },
+        { text: '10-30 kWh', value: 'medium' },
+        { text: '30+ kWh', value: 'high' },
+      ],
+      onFilter: (value: any, record: any) => {
+        switch (value) {
+          case 'low':
+            return record.energy >= 0 && record.energy < 10;
+          case 'medium':
+            return record.energy >= 10 && record.energy < 30;
+          case 'high':
+            return record.energy >= 30;
+          default:
+            return true;
+        }
+      },
     },
     {
       title: 'Duration (min)',
       dataIndex: 'duration',
       key: 'duration',
       sorter: (a: any, b: any) => a.duration - b.duration,
+      filters: [
+        { text: '0-30 min', value: 'short' },
+        { text: '30-60 min', value: 'medium' },
+        { text: '60+ min', value: 'long' },
+      ],
+      onFilter: (value: any, record: any) => {
+        switch (value) {
+          case 'short':
+            return record.duration >= 0 && record.duration < 30;
+          case 'medium':
+            return record.duration >= 30 && record.duration < 60;
+          case 'long':
+            return record.duration >= 60;
+          default:
+            return true;
+        }
+      },
     },
     {
       title: 'Cost (₹)',
       dataIndex: 'cost',
       key: 'cost',
       sorter: (a: any, b: any) => a.cost - b.cost,
+      filters: [
+        { text: '0-100 ₹', value: 'low' },
+        { text: '100-500 ₹', value: 'medium' },
+        { text: '500+ ₹', value: 'high' },
+      ],
+      onFilter: (value: any, record: any) => {
+        switch (value) {
+          case 'low':
+            return record.cost >= 0 && record.cost < 100;
+          case 'medium':
+            return record.cost >= 100 && record.cost < 500;
+          case 'high':
+            return record.cost >= 500;
+          default:
+            return true;
+        }
+      },
     },
   ];
 
@@ -1261,6 +1364,28 @@ function ChargePointDetailNew() {
       width: 120,
       ellipsis: true,
       sorter: (a: any, b: any) => dayjs(a.receivedOn).valueOf() - dayjs(b.receivedOn).valueOf(),
+      filters: [
+        { text: 'Today', value: 'today' },
+        { text: 'This Week', value: 'week' },
+        { text: 'This Month', value: 'month' },
+        { text: 'Last 3 Months', value: 'quarter' },
+      ],
+      onFilter: (value: any, record: any) => {
+        const recordDate = dayjs(record.receivedOn);
+        const now = dayjs();
+        switch (value) {
+          case 'today':
+            return recordDate.isSame(now, 'day');
+          case 'week':
+            return recordDate.isAfter(now.subtract(1, 'week'));
+          case 'month':
+            return recordDate.isAfter(now.subtract(1, 'month'));
+          case 'quarter':
+            return recordDate.isAfter(now.subtract(3, 'month'));
+          default:
+            return true;
+        }
+      },
       render: (val: string) => {
         const dateStr = dayjs(val).format('DD MMM YYYY')
         const timeStr = dayjs(val).format('hh:mm A')
@@ -1326,6 +1451,31 @@ function ChargePointDetailNew() {
       key: 'alert',
       width: 160,
       ellipsis: true,
+      filters: [
+        { text: 'Temperature', value: 'temperature' },
+        { text: 'Communication', value: 'communication' },
+        { text: 'Power', value: 'power' },
+        { text: 'Maintenance', value: 'maintenance' },
+        { text: 'Error', value: 'error' },
+      ],
+      onFilter: (value: any, record: any) => {
+        const alertText = record.alert.toLowerCase();
+        switch (value) {
+          case 'temperature':
+            return alertText.includes('temperature') || alertText.includes('thermal');
+          case 'communication':
+            return alertText.includes('communication') || alertText.includes('timeout') || alertText.includes('connection');
+          case 'power':
+            return alertText.includes('power') || alertText.includes('voltage') || alertText.includes('current');
+          case 'maintenance':
+            return alertText.includes('maintenance') || alertText.includes('service') || alertText.includes('repair');
+          case 'error':
+            return alertText.includes('error') || alertText.includes('fault') || alertText.includes('failure');
+          default:
+            return true;
+        }
+      },
+      filterSearch: true,
       render: (text: string) => (
         <span style={{ fontSize: '13px', color: '#262626' }}>{text}</span>
       )
@@ -1431,7 +1581,7 @@ function ChargePointDetailNew() {
     },
   ];
 
-  // Table columns for spare parts
+  // Table columns for spare items
   const sparePartsColumns = [
     {
       title: 'Part ID',
@@ -1529,26 +1679,10 @@ function ChargePointDetailNew() {
             <Dropdown
               menu={{
                 items: [
-                  {
-                    key: 'view-config',
-                    label: 'View Charger Config',
-                    icon: <SettingOutlined />
-                  },
-                  {
-                    key: 'hard-reset',
-                    label: 'Hard Reset',
-                    icon: <ReloadOutlined />
-                  },
-                  {
-                    key: 'soft-reset',
-                    label: 'Soft Reset',
-                    icon: <ReloadOutlined />
-                  },
-                  {
-                    key: 'firmware-upgrade',
-                    label: 'Firmware Upgrade',
-                    icon: <DownloadOutlined />
-                  }
+                  { key: 'view-config', label: 'View Charger Config', icon: <SettingOutlined /> },
+                  { key: 'hard-reset', label: 'Hard Reset', icon: <ReloadOutlined /> },
+                  { key: 'soft-reset', label: 'Soft Reset', icon: <ReloadOutlined /> },
+                  { key: 'firmware-upgrade', label: 'Firmware Upgrade', icon: <DownloadOutlined /> },
                 ],
                 onClick: handleChargerAction
               }}
@@ -1576,54 +1710,51 @@ function ChargePointDetailNew() {
                 <DownOutlined />
               </Button>
             </Dropdown>
-            <Button
-              size="large"
-              style={{
-                background: '#f5f5f5',
-                borderColor: '#d9d9d9',
-                color: '#333',
-                height: 40,
-                borderRadius: 6,
-                fontWeight: 600,
-                fontSize: 14,
-                padding: '0 16px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-              }}
-              onClick={handleUnassignCharger}
-            >
-              <MinusOutlined />
-              Unlink Charger
-            </Button>
           </div>
         </div>
       </div>
 
 
       {/* Uptime History & CPIDs (Top Context) */}
+      {/* CPID history chips - moved outside the card */}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 8px 8px' }}>
+        {/* All chip */}
+        <Tag 
+          color={selectedCpid === 'ALL' ? 'processing' : 'default'} 
+          style={{ cursor: 'pointer' }}
+          onClick={() => setSelectedCpid('ALL')}
+        >
+          All
+        </Tag>
+        {['CPID001', 'CPID0101', 'CPID0102'].map((id) => {
+          const isSelected = id === selectedCpid;
+          return (
+            <Tag 
+              key={id} 
+              color={isSelected ? 'processing' : 'default'} 
+              style={{ cursor: 'pointer' }}
+              onClick={() => setSelectedCpid(id)}
+            >
+              {id}
+            </Tag>
+          );
+        })}
+      </div>
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <Text strong style={{ fontSize: 14 }}>Uptime History</Text>
+          <DatePicker.RangePicker 
+            value={dateRange}
+            onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs] | null)}
+            allowEmpty={[true, true]}
+            placeholder={['Start Date', 'End Date']}
+            size="small"
+            style={{ width: 240 }}
+          />
         </div>
         <div style={{ height: 220 }}>
           <ReactECharts option={uptimeVerticalOptions} style={{ height: '100%', width: '100%' }} />
         </div>
-                {/* CPID history chips */}
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-                  {['CPID001', 'CPID0101', 'CPID0102'].map((id) => {
-                    const isSelected = id === selectedCpid;
-                    
-                    return (
-                      <Tag 
-                        key={id} 
-                        color={isSelected ? 'processing' : 'default'} 
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => setSelectedCpid(id)}
-                      >
-                        {id}
-                      </Tag>
-                    );
-                  })}
-                </div>
       </Card>
 
       {/* Decommissioned Banner */}
@@ -1709,28 +1840,59 @@ function ChargePointDetailNew() {
                     {effectiveDetails.type}
                   </Descriptions.Item>
                   <Descriptions.Item label="Status">
-                    <Tag color="red">Unassigned charger</Tag>
+                    {(() => {
+                      const currentCpidData = cpidUptimeData[selectedCpid as keyof typeof cpidUptimeData];
+                      const isCurrentCpid = currentCpidData?.isCurrent || false;
+
+                      const statusTag = (
+                        <Tag color="red" style={{ cursor: isCurrentCpid ? 'pointer' : 'default' }}>
+                          Unlinked charger
+                        </Tag>
+                      );
+
+                      if (isCurrentCpid) {
+                        return (
+                          <Popconfirm
+                            title="Unlink Charger"
+                            description="Are you sure you want to unassign this charger from the current CPID? This action will remove the charger from the current charge point."
+                            onConfirm={handleUnassignCharger}
+                            okText="Yes, Unassign"
+                            cancelText="Cancel"
+                            okType="danger"
+                          >
+                            {statusTag}
+                          </Popconfirm>
+                        );
+                      }
+
+                      return statusTag;
+                    })()}
                   </Descriptions.Item>
+                  {/* CPID row removed as requested */}
                 </Descriptions>
               </Card>
             </Col>
             <Col xs={24} lg={12}>
-              <Card title="Location" size="small" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <div style={{ flex: 1, width: '100%', marginBottom: 8 }}>
+              <Card title="Location" size="small" style={{ height: '100%' }}>
+                <div style={{ height: '150px', width: '100%' }}>
                   <iframe
                     width="100%"
                     height="100%"
                     style={{ border: 0, borderRadius: '4px' }}
-                    src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${effectiveDetails.location.coordinates[0]},${effectiveDetails.location.coordinates[1]}&zoom=15`}
+                    src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${chargePointData.location.coordinates[0]},${chargePointData.location.coordinates[1]}&zoom=15`}
                     allowFullScreen
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                   />
                 </div>
-                <Space>
-                  <EnvironmentOutlined />
-                  <Text>{dynamicAddress || effectiveDetails.location.address}</Text>
-                </Space>
+                <div style={{ marginTop: 6 }}>
+                  <Space size={4}>
+                    <EnvironmentOutlined style={{ fontSize: '10px' }} />
+                    <Text style={{ fontSize: '11px' }}>
+                      {dynamicAddress || chargePointData.location.address}
+                    </Text>
+                  </Space>
+                </div>
               </Card>
             </Col>
           </Row>
@@ -2564,38 +2726,80 @@ function ChargePointDetailNew() {
           },
           {
             key: 'spares',
-            label: 'Spare Parts',
+            label: 'Spare Items',
             children: (
               <>
                 <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ fontSize: 14, color: '#666' }}>
-                    {chargePointData.assignedSpares.length} spare part{chargePointData.assignedSpares.length !== 1 ? 's' : ''} assigned to this serial number
+                    {chargePointData.assignedSpares.length} spare item{chargePointData.assignedSpares.length !== 1 ? 's' : ''} assigned to this serial number
                     {chargePointData.assignedSpares.length === 0 && (
-                      <span style={{ color: '#999', fontStyle: 'italic' }}> - No spare parts assigned</span>
+                      <span style={{ color: '#999', fontStyle: 'italic' }}> - No spare items assigned</span>
                     )}
                   </div>
-                  <Button 
-                    type="primary" 
-                    icon={<PlusOutlined />}
-                    onClick={handleAssignSpare}
-                    style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
-                  >
-                    Assign Spare Part
-                  </Button>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    {selectedSparesForUnassign.length > 0 && (
+                      <Button 
+                        danger
+                        onClick={handleGlobalUnassign}
+                        disabled={selectedSparesForUnassign.length === 0}
+                      >
+                        Unassign Selected ({selectedSparesForUnassign.length})
+                      </Button>
+                    )}
+                    <Button 
+                      type="primary" 
+                      icon={<PlusOutlined />}
+                      onClick={handleAssignSpare}
+                      style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                    >
+                      Assign Spare Part
+                    </Button>
+                  </div>
                 </div>
                 <Table
                   columns={[
                     {
+                      title: (
+                        <Checkbox
+                          checked={selectedSparesForUnassign.length === chargePointData.assignedSpares.length && chargePointData.assignedSpares.length > 0}
+                          indeterminate={selectedSparesForUnassign.length > 0 && selectedSparesForUnassign.length < chargePointData.assignedSpares.length}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedSparesForUnassign([...chargePointData.assignedSpares]);
+                            } else {
+                              setSelectedSparesForUnassign([]);
+                            }
+                          }}
+                        />
+                      ),
+                      key: 'select',
+                      width: 60,
+                      fixed: 'left',
+                      render: (_, record) => (
+                        <Checkbox
+                          checked={selectedSparesForUnassign.some(spare => spare.partId === record.partId)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedSparesForUnassign([...selectedSparesForUnassign, record]);
+                            } else {
+                              setSelectedSparesForUnassign(selectedSparesForUnassign.filter(spare => spare.partId !== record.partId));
+                            }
+                          }}
+                        />
+                      ),
+                    },
+                    {
                       title: 'Part Number',
                       dataIndex: 'partId',
                       key: 'partId',
-                      width: 140,
+                      width: 180,
                       ellipsis: true,
+                      fixed: 'left',
                       sorter: (a: any, b: any) => a.partId.localeCompare(b.partId),
                       render: (text: string, record: any) => (
-                        <div>
-                          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
-                          <div style={{ fontSize: '12px', color: '#666' }}>{record.name}</div>
+                        <div style={{ whiteSpace: 'nowrap' }}>
+                          <div style={{ fontWeight: 500, color: '#E23151', fontSize: '13px' }}>{text}</div>
+                          <div style={{ fontSize: '11px', color: '#666', marginTop: '2px' }}>{record.name}</div>
                         </div>
                       ),
                     },
@@ -2603,9 +2807,12 @@ function ChargePointDetailNew() {
                       title: 'Category',
                       dataIndex: 'category',
                       key: 'category',
-                      width: 140,
+                      width: 180,
                       ellipsis: true,
                       sorter: (a: any, b: any) => (a.category || '').localeCompare(b.category || ''),
+                      render: (text: string) => (
+                        <div style={{ whiteSpace: 'nowrap', fontSize: '13px' }}>{text}</div>
+                      ),
                       filters: [
                         { text: 'Connectors', value: 'Connectors' },
                         { text: 'Controllers', value: 'Controllers' },
@@ -2618,49 +2825,47 @@ function ChargePointDetailNew() {
                       title: 'Supplier',
                       dataIndex: 'supplier',
                       key: 'supplier',
-                      width: 160,
-                      ellipsis: true,
-                      sorter: (a: any, b: any) => (a.supplier || '').localeCompare(b.supplier || ''),
-                    },
-                    {
-                      title: 'Location',
-                      dataIndex: 'location',
-                      key: 'location',
                       width: 180,
                       ellipsis: true,
-                      sorter: (a: any, b: any) => (a.location || '').localeCompare(b.location || ''),
+                      sorter: (a: any, b: any) => (a.supplier || '').localeCompare(b.supplier || ''),
+                      render: (text: string) => (
+                        <div style={{ whiteSpace: 'nowrap', fontSize: '13px' }}>{text}</div>
+                      ),
                     },
                     {
                       title: 'Batch',
                       dataIndex: 'batch',
                       key: 'batch',
-                      width: 120,
+                      width: 160,
                       ellipsis: true,
                       sorter: (a: any, b: any) => (a.batch || '').localeCompare(b.batch || ''),
-                    },
-                    {
-                      title: 'Assigned Qty',
-                      dataIndex: 'quantity',
-                      key: 'quantity',
-                      width: 120,
-                      sorter: (a: any, b: any) => a.quantity - b.quantity,
+                      render: (text: string) => (
+                        <div style={{ whiteSpace: 'nowrap', fontSize: '13px' }}>{text}</div>
+                      ),
                     },
                     {
                       title: 'Assignment Date',
                       dataIndex: 'assignmentDate',
                       key: 'assignmentDate',
                       width: 160,
+                      ellipsis: true,
                       sorter: (a: any, b: any) => new Date(a.assignmentDate).getTime() - new Date(b.assignmentDate).getTime(),
+                      render: (text: string) => (
+                        <div style={{ whiteSpace: 'nowrap', fontSize: '13px' }}>{text}</div>
+                      ),
                     },
                     {
                       title: 'Status',
                       dataIndex: 'status',
                       key: 'status',
                       width: 160,
+                      ellipsis: true,
                       render: (status: string) => {
                         const normalized = status === 'Damaged' ? 'Damage Replacement' : 'Installed'
                         return (
-                          <Tag color={normalized === 'Installed' ? 'green' : 'red'}>{normalized}</Tag>
+                          <Tag color={normalized === 'Installed' ? 'green' : 'red'} style={{ fontSize: '12px' }}>
+                            {normalized}
+                          </Tag>
                         )
                       },
                       filters: [
@@ -2676,12 +2881,14 @@ function ChargePointDetailNew() {
                       title: 'Actions',
                       key: 'actions',
                       width: 120,
+                      fixed: 'right',
                       render: (_: any, record: any) => (
                         <Button 
                           type="link" 
                           danger 
                           size="small"
                           onClick={() => handleUnassignSpare(record)}
+                          style={{ fontSize: '12px', padding: '4px 8px' }}
                         >
                           Unassign
                         </Button>
@@ -2966,41 +3173,50 @@ function ChargePointDetailNew() {
           style={{ marginTop: 16 }}
         >
           <Form.Item
-            name="currentLocation"
-            label="Current Location"
+            name="partNumber"
+            label="Part Number"
+            rules={[{ required: true, message: 'Part number is required' }]}
           >
-            <Input disabled />
+            <Input disabled placeholder={selectedSpareForUnassign?.partId} />
           </Form.Item>
 
           <Form.Item
-            name="partNumber"
-            label="Part Number(s)"
-            rules={[{ required: true, message: 'Please select part number' }]}
+            name="chargerCondition"
+            label="Charger Condition"
+            rules={[{ required: true, message: 'Please select charger condition' }]}
+            initialValue="operational"
           >
             <Select
-              mode="multiple"
-              placeholder="Select part numbers"
-              style={{ width: '100%' }}
+              placeholder="Select charger condition"
               options={[
-                { value: selectedSpareForUnassign?.partId, label: selectedSpareForUnassign?.partId }
+                { value: 'operational', label: 'Operational' },
+                { value: 'damaged', label: 'Damaged' }
+              ]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="spareLocation"
+            label="Spare Location"
+            rules={[{ required: true, message: 'Please select spare location' }]}
+            initialValue="spare_inventory"
+          >
+            <Select
+              placeholder="Select spare location"
+              options={[
+                { value: 'spare_inventory', label: 'Spare Inventory' },
+                { value: 'archive', label: 'Archive' }
               ]}
             />
           </Form.Item>
 
           <Form.Item
             name="unassignmentReason"
-            label="Unassignment Reason (optional)"
+            label="Unassignment Reason (Optional)"
           >
-            <Select
-              placeholder="Select unassignment reason"
-              options={[
-                { value: 'Replacement', label: 'Replacement' },
-                { value: 'Repair', label: 'Repair' },
-                { value: 'Upgrade', label: 'Upgrade' },
-                { value: 'Maintenance', label: 'Maintenance' },
-                { value: 'Return to Stock', label: 'Return to Stock' },
-                { value: 'Defective', label: 'Defective' }
-              ]}
+            <Input.TextArea
+              placeholder="Enter reason for unassignment"
+              rows={3}
             />
           </Form.Item>
 
@@ -3027,7 +3243,107 @@ function ChargePointDetailNew() {
                 borderColor: '#E23151'
               }}
             >
-              Assign Part
+              Unassign Part
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Global Unassign Spare Modal */}
+      <Modal
+        title="Unassign Multiple Spare Items"
+        open={isGlobalUnassignModalOpen}
+        onCancel={() => {
+          setIsGlobalUnassignModalOpen(false);
+          globalUnassignForm.resetFields();
+          setSelectedSparesForUnassign([]);
+        }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={globalUnassignForm}
+          layout="vertical"
+          onFinish={handleGlobalUnassignSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="partNumbers"
+            label="Part Numbers"
+            rules={[{ required: true, message: 'Part numbers are required' }]}
+          >
+            <Input.TextArea
+              disabled
+              placeholder={selectedSparesForUnassign.map(spare => spare.partId).join(', ')}
+              rows={3}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="chargerCondition"
+            label="Charger Condition"
+            rules={[{ required: true, message: 'Please select charger condition' }]}
+            initialValue="operational"
+          >
+            <Select
+              placeholder="Select charger condition"
+              options={[
+                { value: 'operational', label: 'Operational' },
+                { value: 'damaged', label: 'Damaged' }
+              ]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="spareLocation"
+            label="Spare Location"
+            rules={[{ required: true, message: 'Please select spare location' }]}
+            initialValue="spare_inventory"
+          >
+            <Select
+              placeholder="Select spare location"
+              options={[
+                { value: 'spare_inventory', label: 'Spare Inventory' },
+                { value: 'archive', label: 'Archive' }
+              ]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="unassignmentReason"
+            label="Unassignment Reason (Optional)"
+          >
+            <Input.TextArea
+              placeholder="Enter reason for unassignment"
+              rows={3}
+            />
+          </Form.Item>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => {
+              setIsGlobalUnassignModalOpen(false);
+              globalUnassignForm.resetFields();
+              setSelectedSparesForUnassign([]);
+            }}>
+              Cancel
+            </Button>
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151'
+              }}
+            >
+              Unassign Parts
             </Button>
           </div>
         </Form>
