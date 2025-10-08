@@ -217,12 +217,18 @@ interface ChargePointDetailData {
   maintenanceHistory: Array<{
     id: string;
     workOrderId: string;
-    type: 'Maintenance' | 'Replacement';
+    chargerStation: string;
+    cpid: string;
+    workTitle: string;
+    priority: 'Highest' | 'High' | 'Medium' | 'Low';
+    age: number;
+    scheduledStart: string;
+    scheduledEnd: string;
+    type: 'Maintenance' | 'Replacement' | 'Preventive';
     date: string;
     technician: string;
     description: string;
     status: 'Completed' | 'In Progress' | 'Scheduled' | 'Cancelled';
-    cpid?: string;
   }>;
   
   // Spare Parts
@@ -475,34 +481,132 @@ function ChargePointDetailNew() {
     ],
     maintenanceHistory: [
       { 
-        id: 'MAINT001', 
+        id: 'WID:7773', 
         workOrderId: 'WO-2024-001',
+        chargerStation: "Samara's Veg | Bagepalli",
+        cpid: '1061',
+        workTitle: 'new_SessionFailure',
+        priority: 'High',
+        age: 4,
+        scheduledStart: '2025-10-01',
+        scheduledEnd: '2025-10-09',
         type: 'Maintenance', 
         date: '2024-01-10', 
         technician: 'Tech A', 
         description: 'Routine inspection', 
-        status: 'Completed',
-        cpid: 'CPID001'
+        status: 'Completed'
       },
       { 
-        id: 'MAINT002', 
+        id: 'WID:7767', 
         workOrderId: 'WO-2024-002',
+        chargerStation: "Samara's Veg | Bagepalli",
+        cpid: '1061',
+        workTitle: 'new_SessionFailure',
+        priority: 'High',
+        age: 8,
+        scheduledStart: '2025-09-17',
+        scheduledEnd: '2025-09-24',
         type: 'Replacement', 
         date: '2024-01-05', 
         technician: 'Tech B', 
         description: 'Connector replacement', 
-        status: 'Completed',
-        cpid: 'CPID001'
+        status: 'Completed'
       },
       { 
-        id: 'MAINT003', 
+        id: 'WID:7766', 
         workOrderId: 'WO-2023-045',
+        chargerStation: 'Ekante Bliss | Tirupati',
+        cpid: '100029',
+        workTitle: 'new_SessionFailure',
+        priority: 'Medium',
+        age: 8,
+        scheduledStart: '2025-09-30',
+        scheduledEnd: '2025-09-30',
         type: 'Maintenance', 
         date: '2023-12-20', 
         technician: 'Tech C', 
         description: 'Safety check', 
-        status: 'Completed',
-        cpid: 'CPID001'
+        status: 'Completed'
+      },
+      { 
+        id: 'WID:7400', 
+        workOrderId: 'WO-2024-003',
+        chargerStation: 'Tech PVT LTD',
+        cpid: 'client_operated_b04be711-cc9b-4e60-9fbf-386882ca37ed',
+        workTitle: 'testt',
+        priority: 'Medium',
+        age: 10,
+        scheduledStart: '2025-09-05',
+        scheduledEnd: '2025-09-13',
+        type: 'Maintenance', 
+        date: '2024-01-15', 
+        technician: 'Tech D', 
+        description: 'Test maintenance', 
+        status: 'Scheduled'
+      },
+      { 
+        id: 'WID:7399', 
+        workOrderId: 'WO-2024-004',
+        chargerStation: 'Coimbatore Station - Integration',
+        cpid: 'Testing-int',
+        workTitle: 'test work',
+        priority: 'Highest',
+        age: 10,
+        scheduledStart: '2025-09-29',
+        scheduledEnd: '2025-09-30',
+        type: 'Maintenance', 
+        date: '2024-01-12', 
+        technician: 'Tech E', 
+        description: 'Integration testing', 
+        status: 'In Progress'
+      },
+      { 
+        id: 'WID:6816', 
+        workOrderId: 'WO-2024-005',
+        chargerStation: 'Teyla Restaurant | Kuttikanam | Kerala',
+        cpid: 'cpid',
+        workTitle: 'test Work 11/',
+        priority: 'Highest',
+        age: 30,
+        scheduledStart: '2025-09-21',
+        scheduledEnd: '2025-09-22',
+        type: 'Maintenance', 
+        date: '2024-01-08', 
+        technician: 'Tech F', 
+        description: 'Restaurant station check', 
+        status: 'Scheduled'
+      },
+      { 
+        id: 'WID:6798', 
+        workOrderId: 'WO-2024-006',
+        chargerStation: 'Teyla Restaurant | Kuttikanam | Kerala',
+        cpid: 'cpid',
+        workTitle: 'Test work',
+        priority: 'Highest',
+        age: 30,
+        scheduledStart: '2025-09-10',
+        scheduledEnd: '2025-09-20',
+        type: 'Preventive', 
+        date: '2024-01-06', 
+        technician: 'Tech G', 
+        description: 'Preventive maintenance', 
+        status: 'Scheduled'
+      },
+      { 
+        id: 'WID:6797', 
+        workOrderId: 'WO-2024-007',
+        chargerStation: 'Teyla Restaurant | Kuttikanam | Kerala',
+        cpid: 'asdfghjk12345',
+        workTitle: 'test work',
+        priority: 'Low',
+        age: 30,
+        scheduledStart: '2025-09-10',
+        scheduledEnd: '2025-09-19',
+        type: 'Maintenance', 
+        date: '2024-01-04', 
+        technician: 'Tech H', 
+        description: 'Low priority check', 
+        status: 'Completed'
       }
     ],
     assignedSpares: [
@@ -2195,90 +2299,131 @@ function ChargePointDetailNew() {
                   <Table
                     columns={[
                       {
-                        title: 'Work Order ID',
-                        dataIndex: 'workOrderId',
-                        key: 'workOrderId',
-                        width: 140,
-                        sorter: (a: any, b: any) => a.workOrderId.localeCompare(b.workOrderId),
+                        title: 'ID',
+                        dataIndex: 'id',
+                        key: 'id',
+                        width: 100,
+                        sorter: (a: any, b: any) => a.id.localeCompare(b.id),
                         render: (text: string) => (
-                          <span style={{ fontWeight: 500, color: '#E23151' }}>{text}</span>
+                          <span style={{ color: '#E23151', fontWeight: 500 }}>{text}</span>
                         ),
                       },
                       {
-                        title: 'Type',
-                        dataIndex: 'type',
-                        key: 'type',
-                        width: 120,
-                        sorter: (a: any, b: any) => a.type.localeCompare(b.type),
-                        render: (type: string) => (
-                          <Tag color={type === 'Maintenance' ? 'blue' : 'orange'}>
-                            {type}
-                          </Tag>
+                        title: 'Charger Station & CPID',
+                        key: 'station',
+                        width: 250,
+                        sorter: (a: any, b: any) => a.chargerStation.localeCompare(b.chargerStation),
+                        render: (_: any, record: any) => (
+                          <div>
+                            <div style={{ fontSize: '13px', color: '#262626', marginBottom: 2 }}>
+                              {record.chargerStation}
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#E23151' }}>
+                              {record.cpid}
+                            </div>
+                          </div>
                         ),
-                        filters: [
-                          { text: 'Maintenance', value: 'Maintenance' },
-                          { text: 'Preventive', value: 'Preventive' },
-                          { text: 'Replacement', value: 'Replacement' },
-                        ],
-                        onFilter: (value: any, record: any) => record.type === value,
                       },
                       {
-                        title: 'Date',
-                        dataIndex: 'date',
-                        key: 'date',
-                        width: 120,
-                        sorter: (a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-                        render: (date: string) => dayjs(date).format('DD MMM YYYY'),
-                      },
-                      {
-                        title: 'Technician',
-                        dataIndex: 'technician',
-                        key: 'technician',
-                        width: 150,
-                        sorter: (a: any, b: any) => a.technician.localeCompare(b.technician),
-                      },
-                      {
-                        title: 'Description',
-                        dataIndex: 'description',
-                        key: 'description',
-                        ellipsis: true,
+                        title: 'Work Title',
+                        dataIndex: 'workTitle',
+                        key: 'workTitle',
+                        width: 180,
+                        sorter: (a: any, b: any) => a.workTitle.localeCompare(b.workTitle),
                         render: (text: string) => (
-                          <Tooltip title={text} placement="top">
-                            <span>{text}</span>
-                          </Tooltip>
+                          <span style={{ fontSize: '13px', color: '#262626' }}>{text}</span>
                         ),
                       },
                       {
-                        title: 'Status',
-                        dataIndex: 'status',
-                        key: 'status',
-                        width: 120,
-                        render: (status: string) => {
-                          const statusConfig = {
-                            'Completed': { color: 'green' },
-                            'In Progress': { color: 'blue' },
-                            'Scheduled': { color: 'orange' },
-                            'Cancelled': { color: 'red' }
-                          };
-                          const config = statusConfig[status as keyof typeof statusConfig] || { color: 'default' };
-                          return <Tag color={config.color}>{status}</Tag>;
+                        title: 'Priority',
+                        dataIndex: 'priority',
+                        key: 'priority',
+                        width: 130,
+                        sorter: (a: any, b: any) => {
+                          const order = { 'Highest': 4, 'High': 3, 'Medium': 2, 'Low': 1 };
+                          return (order[a.priority as keyof typeof order] || 0) - (order[b.priority as keyof typeof order] || 0);
                         },
                         filters: [
-                          { text: 'Completed', value: 'Completed' },
-                          { text: 'In Progress', value: 'In Progress' },
-                          { text: 'Scheduled', value: 'Scheduled' },
-                          { text: 'Cancelled', value: 'Cancelled' },
+                          { text: 'Highest', value: 'Highest' },
+                          { text: 'High', value: 'High' },
+                          { text: 'Medium', value: 'Medium' },
+                          { text: 'Low', value: 'Low' },
                         ],
-                        onFilter: (value: any, record: any) => record.status === value,
+                        onFilter: (value: any, record: any) => record.priority === value,
+                        render: (priority: string) => {
+                          const priorityConfig = {
+                            'Highest': {
+                              icon: (
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
+                                  <path d="M8 2L14 14H2L8 2Z" fill="#ff4d4f" stroke="#ff4d4f" strokeWidth="1.5"/>
+                                  <text x="8" y="12" fontSize="10" fill="white" textAnchor="middle" fontWeight="bold">4</text>
+                                </svg>
+                              ),
+                              color: '#262626'
+                            },
+                            'High': {
+                              icon: (
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
+                                  <path d="M8 2L14 14H2L8 2Z" fill="#ff4d4f" stroke="#ff4d4f" strokeWidth="1.5"/>
+                                  <text x="8" y="12" fontSize="10" fill="white" textAnchor="middle" fontWeight="bold">2</text>
+                                </svg>
+                              ),
+                              color: '#262626'
+                            },
+                            'Medium': {
+                              icon: (
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
+                                  <circle cx="8" cy="8" r="7" fill="#faad14" stroke="#faad14" strokeWidth="1.5"/>
+                                  <text x="8" y="11" fontSize="10" fill="white" textAnchor="middle" fontWeight="bold">3</text>
+                                </svg>
+                              ),
+                              color: '#262626'
+                            },
+                            'Low': {
+                              icon: (
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
+                                  <path d="M8 1L10.5 6H14L10.5 9.5L12 15L8 11.5L4 15L5.5 9.5L2 6H5.5L8 1Z" fill="#52c41a" stroke="#52c41a" strokeWidth="1"/>
+                                  <text x="8" y="11" fontSize="9" fill="white" textAnchor="middle" fontWeight="bold">4</text>
+                                </svg>
+                              ),
+                              color: '#262626'
+                            }
+                          };
+                          const config = priorityConfig[priority as keyof typeof priorityConfig];
+                          return (
+                            <div style={{ display: 'flex', alignItems: 'center' }}>
+                              {config.icon}
+                              <span style={{ color: config.color }}>{priority}</span>
+                            </div>
+                          );
+                        },
                       },
                       {
-                        title: 'CPID',
-                        dataIndex: 'cpid',
-                        key: 'cpid',
-                        width: 100,
-                        render: (cpid: string) => (
-                          <Tag color="purple">{cpid}</Tag>
+                        title: 'Age',
+                        dataIndex: 'age',
+                        key: 'age',
+                        width: 120,
+                        sorter: (a: any, b: any) => a.age - b.age,
+                        render: (age: number) => (
+                          <span style={{ fontSize: '13px', color: '#262626' }}>
+                            {age === 30 ? 'a month ago' : `${age} day${age !== 1 ? 's' : ''} ago`}
+                          </span>
                         ),
+                      },
+                      {
+                        title: 'Scheduled For',
+                        key: 'scheduled',
+                        width: 180,
+                        sorter: (a: any, b: any) => new Date(a.scheduledStart).getTime() - new Date(b.scheduledStart).getTime(),
+                        render: (_: any, record: any) => {
+                          const startDate = dayjs(record.scheduledStart).format('DD MMM YYYY');
+                          const endDate = dayjs(record.scheduledEnd).format('DD MMM YYYY');
+                          return (
+                            <span style={{ fontSize: '13px', color: '#262626' }}>
+                              {startDate} - {endDate}
+                            </span>
+                          );
+                        },
                       }
                     ]}
                     dataSource={filteredWorkOrders}
@@ -2288,7 +2433,8 @@ function ChargePointDetailNew() {
                       pageSize: 10,
                       showSizeChanger: true,
                       showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} work orders`
+                      pageSizeOptions: ['10', '20', '50', '100'],
+                      showTotal: (total, range) => `Total ${total} items`
                     }}
                     size="small"
                     scroll={{ x: 1200 }}
