@@ -70,8 +70,10 @@ const MasterDataPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('spares')
   const [searchValue, setSearchValue] = useState<string>('')
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
+  const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [addSupplierForm] = Form.useForm()
-
+  const [addSpareForm] = Form.useForm()
+  
   // Mock data
   const suppliersData: Supplier[] = [
     {
@@ -336,10 +338,10 @@ const MasterDataPage: React.FC = () => {
       render: (_, record) => (
         <Space size="small">
           <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined style={{ color: '#E23151' }} />}
-              size="small"
+          <Button 
+            type="text" 
+            icon={<EditOutlined style={{ color: '#E23151' }} />} 
+            size="small"
             />
           </Tooltip>
           <Popconfirm
@@ -348,10 +350,10 @@ const MasterDataPage: React.FC = () => {
             cancelText="No"
           >
             <Tooltip title="Delete">
-              <Button
-                type="text"
+          <Button 
+            type="text" 
                 icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
-                size="small"
+            size="small"
               />
             </Tooltip>
           </Popconfirm>
@@ -367,15 +369,22 @@ const MasterDataPage: React.FC = () => {
     addSupplierForm.resetFields()
   }
 
+  const handleAddSparePart = (values: any) => {
+    console.log('Add spare part:', values)
+    message.success('Spare part added successfully')
+    setIsAddSpareModalOpen(false)
+    addSpareForm.resetFields()
+  }
+
   const getAddButtonText = () => {
     return activeTab === 'suppliers' ? 'Add Supplier' : 'Add Spare Part'
   }
 
   const handleAddClick = () => {
     if (activeTab === 'suppliers') {
-      setIsAddSupplierModalOpen(true)
+        setIsAddSupplierModalOpen(true)
     } else {
-      console.log('Add spare part')
+      setIsAddSpareModalOpen(true)
     }
   }
 
@@ -398,7 +407,7 @@ const MasterDataPage: React.FC = () => {
           style={{ color: '#666666' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h1>Master Data</h1>
+            <h1>Master Data</h1>
           
           {/* Search Bar */}
           <div style={{ flex: 1, display: 'flex', justifyContent: 'center', margin: '0 24px' }}>
@@ -413,80 +422,80 @@ const MasterDataPage: React.FC = () => {
             />
           </div>
           
-          <Button
-            type="primary"
-            size="large"
-            icon={<PlusOutlined />}
-            onClick={handleAddClick}
-            style={{
-              height: 40,
-              borderRadius: 6,
-              fontWeight: 600,
+            <Button
+              type="primary"
+              size="large"
+              icon={<PlusOutlined />}
+              onClick={handleAddClick}
+              style={{
+                height: 40,
+                borderRadius: 6,
+                fontWeight: 600,
               fontSize: 14
-            }}
-          >
-            {getAddButtonText()}
-          </Button>
+              }}
+            >
+              {getAddButtonText()}
+            </Button>
         </div>
       </div>
 
       {/* Page Content with Tabs */}
       <div className="page-content">
-        <Tabs 
-          activeKey={activeTab} 
-          onChange={setActiveTab}
+          <Tabs 
+            activeKey={activeTab} 
+            onChange={setActiveTab}
           size="small"
-          items={[
-            {
+            items={[
+              {
               key: 'spares',
               label: 'Spares',
-              children: (
-                <Table
+                children: (
+                  <Table
                   columns={sparePartColumns}
                   dataSource={filteredSpareParts}
                   rowKey="key"
-                  pagination={{
+                    pagination={{
                     total: filteredSpareParts.length,
-                    pageSize: 15,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    size: 'small',
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
                     showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
-                />
-              )
-            },
-            {
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                  />
+                )
+              },
+              {
               key: 'suppliers',
               label: 'Suppliers',
-              children: (
-                <Table
+                children: (
+                  <Table
                   columns={supplierColumns}
                   dataSource={filteredSuppliers}
                   rowKey="key"
-                  pagination={{
+                    pagination={{
                     total: filteredSuppliers.length,
-                    pageSize: 15,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    size: 'small',
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
                     showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
-                />
-              )
-            }
-          ]}
-        />
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                  />
+                )
+              }
+            ]}
+          />
       </div>
 
       {/* Add Supplier Modal */}
@@ -566,28 +575,6 @@ const MasterDataPage: React.FC = () => {
             >
               <Input placeholder="Enter country" />
             </Form.Item>
-
-            <Form.Item
-              name="paymentTerms"
-              label="Payment Terms"
-              rules={[{ required: true, message: 'Please enter payment terms' }]}
-            >
-              <Select placeholder="Select payment terms">
-                <Select.Option value="Net 15">Net 15</Select.Option>
-                <Select.Option value="Net 30">Net 30</Select.Option>
-                <Select.Option value="Net 45">Net 45</Select.Option>
-                <Select.Option value="Net 60">Net 60</Select.Option>
-                <Select.Option value="COD">COD</Select.Option>
-              </Select>
-            </Form.Item>
-
-            <Form.Item
-              name="notes"
-              label="Notes"
-              style={{ gridColumn: '1 / -1' }}
-            >
-              <Input.TextArea placeholder="Additional notes (optional)" rows={3} />
-            </Form.Item>
           </div>
 
           <div style={{ 
@@ -599,13 +586,75 @@ const MasterDataPage: React.FC = () => {
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button onClick={() => {
-              setIsAddSupplierModalOpen(false)
-              addSupplierForm.resetFields()
+                setIsAddSupplierModalOpen(false)
+                addSupplierForm.resetFields()
             }}>
               Cancel
             </Button>
             <Button type="primary" htmlType="submit">
               Add Supplier
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Add Spare Part Modal */}
+      <Modal
+        title="Add Spare Part"
+        open={isAddSpareModalOpen}
+        onCancel={() => {
+          setIsAddSpareModalOpen(false)
+          addSpareForm.resetFields()
+        }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={addSpareForm}
+          layout="vertical"
+          onFinish={handleAddSparePart}
+          style={{ marginTop: 16 }}
+        >
+            <Form.Item
+            name="partName"
+            label="Part Name"
+            rules={[{ required: true, message: 'Please enter part name' }]}
+          >
+            <Input placeholder="Enter part name" />
+            </Form.Item>
+
+            <Form.Item
+            name="category"
+              label="Category"
+              rules={[{ required: true, message: 'Please select category' }]}
+            >
+              <Select placeholder="Select category">
+              <Select.Option value="Cables">Cables</Select.Option>
+              <Select.Option value="Power Components">Power Components</Select.Option>
+              <Select.Option value="Display Components">Display Components</Select.Option>
+              <Select.Option value="Connectors">Connectors</Select.Option>
+              <Select.Option value="Control Components">Control Components</Select.Option>
+              <Select.Option value="Safety Systems">Safety Systems</Select.Option>
+              </Select>
+            </Form.Item>
+
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'flex-end', 
+            gap: '12px', 
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => {
+              setIsAddSpareModalOpen(false)
+              addSpareForm.resetFields()
+            }}>
+              Cancel
+            </Button>
+            <Button type="primary" htmlType="submit">
+              Add Spare Part
             </Button>
           </div>
         </Form>
