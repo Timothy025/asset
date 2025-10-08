@@ -144,8 +144,10 @@ interface ChargePointDetailData {
   
   // Technical Specifications
   technicalSpecs: {
-    voltage: string;
-    current: string;
+    outputVoltage: string; // DC/AC Output Voltage based on charger type
+    outputCurrent: string; // DC/AC Output Current based on charger type
+    acInputVoltage: string;
+    acInputCurrent: string;
     connectorType: string;
     communicationProtocol: string;
     ipRating: string;
@@ -329,8 +331,10 @@ function ChargePointDetailNew() {
     performanceScore: 0.87,
     utilization: 9,
     technicalSpecs: {
-      voltage: '110-240V',
-      current: '150A',
+      outputVoltage: '400V',
+      outputCurrent: '125A',
+      acInputVoltage: '380-440V',
+      acInputCurrent: '80A',
       connectorType: 'CCS',
       communicationProtocol: 'OCPP 1.6',
       ipRating: 'IP54',
@@ -703,8 +707,8 @@ function ChargePointDetailNew() {
       },
       technicalSpecs: {
         ...chargePointData.technicalSpecs,
-        voltage: '400V DC',
-        current: '625A',
+        outputVoltage: '400V',
+        outputCurrent: '625A',
         maxPowerOutput: 250,
       } as any,
     },
@@ -717,8 +721,8 @@ function ChargePointDetailNew() {
       },
       technicalSpecs: {
         ...chargePointData.technicalSpecs,
-        voltage: '500V DC',
-        current: '300A',
+        outputVoltage: '500V',
+        outputCurrent: '300A',
         maxPowerOutput: 150,
       } as any,
     },
@@ -731,8 +735,8 @@ function ChargePointDetailNew() {
       },
       technicalSpecs: {
         ...chargePointData.technicalSpecs,
-        voltage: '800V DC',
-        current: '200A',
+        outputVoltage: '800V',
+        outputCurrent: '200A',
         maxPowerOutput: 150,
       } as any,
     },
@@ -1672,11 +1676,17 @@ function ChargePointDetailNew() {
                   <Descriptions.Item label="Peak Power">
                     {effectiveDetails.technicalSpecs.maxPowerOutput} kW
                   </Descriptions.Item>
-                  <Descriptions.Item label="Voltage (V)">
-                    {effectiveDetails.technicalSpecs.voltage}
+                  <Descriptions.Item label={effectiveDetails.type === 'DC' ? 'DC Output Voltage' : 'AC Output Voltage'}>
+                    {effectiveDetails.technicalSpecs.outputVoltage}
                   </Descriptions.Item>
-                  <Descriptions.Item label="Current (A)">
-                    {effectiveDetails.technicalSpecs.current}
+                  <Descriptions.Item label={effectiveDetails.type === 'DC' ? 'DC Output Current' : 'AC Output Current'}>
+                    {effectiveDetails.technicalSpecs.outputCurrent}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="AC Input Voltage">
+                    {effectiveDetails.technicalSpecs.acInputVoltage}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="AC Input Current">
+                    {effectiveDetails.technicalSpecs.acInputCurrent}
                   </Descriptions.Item>
                   <Descriptions.Item label="Connector Count">
                     {effectiveDetails.technicalSpecs.connectorCount}
