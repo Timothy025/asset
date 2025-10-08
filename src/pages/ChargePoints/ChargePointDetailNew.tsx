@@ -1020,7 +1020,7 @@ function ChargePointDetailNew() {
 
   const handleUnassignCharger = () => {
     Modal.confirm({
-      title: 'Unassign Charger',
+      title: 'Unlink Charger',
       content: 'Are you sure you want to unassign this charger from the current CPID? This action will remove the charger from the current charge point.',
       okText: 'Yes, Unassign',
       cancelText: 'Cancel',
@@ -1592,7 +1592,7 @@ function ChargePointDetailNew() {
               onClick={handleUnassignCharger}
             >
               <MinusOutlined />
-              Unassign Charger
+              Unlink Charger
             </Button>
           </div>
         </div>
@@ -2306,6 +2306,7 @@ function ChargePointDetailNew() {
                       </Button>
                     </div>
                   </div>
+                  
                   <Table
                     columns={[
                       {
@@ -2397,6 +2398,60 @@ function ChargePointDetailNew() {
                               }}
                             >
                               {priority}
+                            </Tag>
+                          );
+                        },
+                      },
+                      {
+                        title: 'Status',
+                        dataIndex: 'status',
+                        key: 'status',
+                        width: 150,
+                        sorter: (a: any, b: any) => a.status.localeCompare(b.status),
+                        filters: [
+                          { text: 'Completed', value: 'Completed' },
+                          { text: 'In Progress', value: 'In Progress' },
+                          { text: 'Scheduled', value: 'Scheduled' },
+                          { text: 'Cancelled', value: 'Cancelled' },
+                        ],
+                        onFilter: (value: any, record: any) => record.status === value,
+                        render: (status: string) => {
+                          const statusStyles: Record<string, any> = {
+                            'Completed': {
+                              background: '#f6ffed',
+                              color: '#52c41a',
+                              border: '1px solid #b7eb8f'
+                            },
+                            'In Progress': {
+                              background: '#e6f7ff',
+                              color: '#1890ff',
+                              border: '1px solid #91d5ff'
+                            },
+                            'Scheduled': {
+                              background: '#fff7e6',
+                              color: '#faad14',
+                              border: '1px solid #ffd591'
+                            },
+                            'Cancelled': {
+                              background: '#f5f5f5',
+                              color: '#8c8c8c',
+                              border: '1px solid #d9d9d9'
+                            }
+                          };
+                          const style = statusStyles[status] || statusStyles['Scheduled'];
+                          return (
+                            <Tag
+                              style={{
+                                ...style,
+                                fontWeight: 400,
+                                fontSize: '12px',
+                                padding: '3px 10px',
+                                borderRadius: '4px',
+                                lineHeight: '18px',
+                                height: '24px'
+                              }}
+                            >
+                              {status}
                             </Tag>
                           );
                         },
