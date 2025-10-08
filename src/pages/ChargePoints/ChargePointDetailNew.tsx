@@ -1589,7 +1589,7 @@ function ChargePointDetailNew() {
                     </Tag>
                   </Descriptions.Item>
                   <Descriptions.Item label="Operated By">
-                    {chargePointData.ownership === 'Company' ? 'Company' : chargePointData.client || 'Client'}
+                    {chargePointData.ownership === 'Company' ? 'Company' : 'Client'}
                   </Descriptions.Item>
                   <Descriptions.Item label="Charger Type">
                     {effectiveDetails.type}
