@@ -479,7 +479,7 @@ const MasterDataPage: React.FC = () => {
       filtered = filtered.filter(part => part.category === categoryFilter)
     }
 
-    // Apply SKU filter
+    // Apply Units filter
     if (skuFilter) {
       filtered = filtered.filter(part => part.skuUnits === skuFilter)
     }
@@ -493,7 +493,7 @@ const MasterDataPage: React.FC = () => {
       title: 'Item',
       dataIndex: 'partName',
       key: 'partName',
-      sorter: (a, b) => a.partName.localeCompare(b.partName),
+      width: 200,
       ellipsis: true,
       render: (text: string) => (
         <Text style={{ fontWeight: 500, color: '#E23151', whiteSpace: 'nowrap' }}>
@@ -505,7 +505,6 @@ const MasterDataPage: React.FC = () => {
       title: 'Item Number Series',
       dataIndex: 'itemNumberSeries',
       key: 'itemNumberSeries',
-      sorter: (a, b) => a.itemNumberSeries.localeCompare(b.itemNumberSeries),
       width: 150,
       ellipsis: true,
       render: (text: string) => (
@@ -558,7 +557,6 @@ const MasterDataPage: React.FC = () => {
       ),
       dataIndex: 'category',
       key: 'category',
-      sorter: (a, b) => a.category.localeCompare(b.category),
       width: 180,
       ellipsis: true,
       render: (text: string) => (
@@ -568,12 +566,12 @@ const MasterDataPage: React.FC = () => {
     {
       title: (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>SKU</span>
+          <span>Units</span>
           <Popover
             content={
               <div style={{ width: 150 }}>
                 <Select
-                  placeholder="Filter by SKU"
+                  placeholder="Filter by Units"
                   value={skuFilter}
                   onChange={setSkuFilter}
                   style={{ width: '100%' }}
@@ -592,7 +590,7 @@ const MasterDataPage: React.FC = () => {
                 </Select>
               </div>
             }
-            title="Filter by SKU"
+            title="Filter by Units"
             trigger="click"
             placement="bottomRight"
           >
@@ -608,7 +606,6 @@ const MasterDataPage: React.FC = () => {
       ),
       dataIndex: 'skuUnits',
       key: 'skuUnits',
-      sorter: (a, b) => a.skuUnits.localeCompare(b.skuUnits),
       width: 120,
       ellipsis: true,
       render: (text: string) => (
@@ -1148,10 +1145,10 @@ const MasterDataPage: React.FC = () => {
 
               <Form.Item
                 name="skuUnits"
-                label="SKU Units"
-                rules={[{ required: true, message: 'Please enter SKU units' }]}
+                label="Units"
+                rules={[{ required: true, message: 'Please enter units' }]}
               >
-                <Select placeholder="Select SKU units">
+                <Select placeholder="Select units">
                   <Select.Option value="Nos">Nos</Select.Option>
                   <Select.Option value="mts">Meters</Select.Option>
                   <Select.Option value="units">Units</Select.Option>
