@@ -1817,6 +1817,7 @@ function SpareManagementPage() {
                     title: 'Assignment/Damage Reason',
                     dataIndex: 'reason',
                     key: 'reason',
+                    width: 260,
                     ellipsis: true
                   }
                 ]}
@@ -1824,6 +1825,7 @@ function SpareManagementPage() {
                 pagination={false}
                 size="small"
                 scroll={{ y: 500, x: 'max-content' }}
+                tableLayout="fixed"
                 style={{ width: '100%' }}
               />
             );
