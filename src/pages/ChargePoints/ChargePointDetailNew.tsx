@@ -281,8 +281,11 @@ function ChargePointDetailNew() {
   const [searchText, setSearchText] = useState('');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
+  const [isUnassignSpareModalOpen, setIsUnassignSpareModalOpen] = useState(false);
+  const [selectedSpareForUnassign, setSelectedSpareForUnassign] = useState<any>(null);
   const [editForm] = Form.useForm();
   const [assignSpareForm] = Form.useForm();
+  const [unassignSpareForm] = Form.useForm();
   const [dynamicAddress, setDynamicAddress] = useState<string>('');
   const [selectedCpid, setSelectedCpid] = useState<string>('CPID001'); // Default to first CPID
   const [isLoading, setIsLoading] = useState(false);
@@ -986,9 +989,23 @@ function ChargePointDetailNew() {
     assignSpareForm.resetFields();
   };
 
-  const handleUnassignSpare = (partId: string) => {
-    console.log('Unassign spare:', partId);
+  const handleUnassignSpare = (record: any) => {
+    setSelectedSpareForUnassign(record);
+    setIsUnassignSpareModalOpen(true);
+    // Pre-populate form with existing data
+    unassignSpareForm.setFieldsValue({
+      currentLocation: record.location || 'A-12-3',
+      partNumber: record.partId,
+      unassignmentReason: ''
+    });
+  };
+
+  const handleUnassignSpareSubmit = (values: any) => {
+    console.log('Unassign spare:', values);
     message.success('Spare part unassigned successfully!');
+    setIsUnassignSpareModalOpen(false);
+    unassignSpareForm.resetFields();
+    setSelectedSpareForUnassign(null);
   };
 
   // Edge case handling
@@ -2452,14 +2469,14 @@ function ChargePointDetailNew() {
                       key: 'actions',
                       width: 120,
                       render: (_: any, record: any) => (
-                        <Popconfirm
-                          title="Unassign this spare?"
-                          okText="Yes"
-                          cancelText="No"
-                          onConfirm={() => handleUnassignSpare(record.partId)}
+                        <Button 
+                          type="link" 
+                          danger 
+                          size="small"
+                          onClick={() => handleUnassignSpare(record)}
                         >
-                          <Button type="link" danger size="small">Unassign</Button>
-                        </Popconfirm>
+                          Unassign
+                        </Button>
                       )
                     }
                   ]}
@@ -2708,6 +2725,93 @@ function ChargePointDetailNew() {
               }}
             >
               Assign Spare
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Unassign Spare Modal */}
+      <Modal
+        title="Unassign Spare Part"
+        open={isUnassignSpareModalOpen}
+        onCancel={() => {
+          setIsUnassignSpareModalOpen(false);
+          unassignSpareForm.resetFields();
+          setSelectedSpareForUnassign(null);
+        }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={unassignSpareForm}
+          layout="vertical"
+          onFinish={handleUnassignSpareSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="currentLocation"
+            label="Current Location"
+          >
+            <Input disabled />
+          </Form.Item>
+
+          <Form.Item
+            name="partNumber"
+            label="Part Number(s)"
+            rules={[{ required: true, message: 'Please select part number' }]}
+          >
+            <Select
+              mode="multiple"
+              placeholder="Select part numbers"
+              style={{ width: '100%' }}
+              options={[
+                { value: selectedSpareForUnassign?.partId, label: selectedSpareForUnassign?.partId }
+              ]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="unassignmentReason"
+            label="Unassignment Reason (optional)"
+          >
+            <Select
+              placeholder="Select unassignment reason"
+              options={[
+                { value: 'Replacement', label: 'Replacement' },
+                { value: 'Repair', label: 'Repair' },
+                { value: 'Upgrade', label: 'Upgrade' },
+                { value: 'Maintenance', label: 'Maintenance' },
+                { value: 'Return to Stock', label: 'Return to Stock' },
+                { value: 'Defective', label: 'Defective' }
+              ]}
+            />
+          </Form.Item>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => {
+              setIsUnassignSpareModalOpen(false);
+              unassignSpareForm.resetFields();
+              setSelectedSpareForUnassign(null);
+            }}>
+              Cancel
+            </Button>
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151'
+              }}
+            >
+              Assign Part
             </Button>
           </div>
         </Form>
