@@ -4,6 +4,7 @@ import {
   Breadcrumb, 
   Button, 
   Input, 
+  InputNumber,
   Table, 
   Tag, 
   message, 
@@ -14,7 +15,8 @@ import {
   Popconfirm,
   Space,
   Tooltip,
-  Typography
+  Typography,
+  Popover
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -22,7 +24,8 @@ import {
   PlusOutlined,
   SearchOutlined,
   EditOutlined,
-  DeleteOutlined
+  DeleteOutlined,
+  FilterFilled
 } from '@ant-design/icons'
 import './MasterDataPage.css'
 
@@ -50,10 +53,12 @@ interface Supplier {
 interface SparePart {
   key: string
   partNumber: string
+  itemNumberSeries: string
   partName: string
   category: string
   supplier: string
   stock: number
+  skuUnits: string
   location: string
   status: 'Available' | 'Low Stock' | 'Out of Stock' | 'Discontinued'
   criticality: 'Low' | 'Medium' | 'High' | 'Critical'
@@ -73,6 +78,14 @@ const MasterDataPage: React.FC = () => {
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [addSupplierForm] = Form.useForm()
   const [addSpareForm] = Form.useForm()
+  
+  // Filter states
+  const [categoryFilter, setCategoryFilter] = useState<string>('')
+  const [skuFilter, setSkuFilter] = useState<string>('')
+  
+  // Series generation states
+  const [seriesPrefix, setSeriesPrefix] = useState<string>('')
+  const [sequenceNumber, setSequenceNumber] = useState<number>(1)
   
   // Mock data
   const suppliersData: Supplier[] = [
@@ -133,10 +146,12 @@ const MasterDataPage: React.FC = () => {
     {
       key: '1',
       partNumber: 'SP001',
+      itemNumberSeries: 'CBL-SERIES-A',
       partName: 'Charging Cable Type 2',
       category: 'Cables',
       supplier: 'TechCorp Solutions',
       stock: 45,
+      skuUnits: 'mts',
       location: 'Warehouse A',
       status: 'Available',
       criticality: 'High',
@@ -150,10 +165,12 @@ const MasterDataPage: React.FC = () => {
     {
       key: '2',
       partNumber: 'SP002',
+      itemNumberSeries: 'PWR-SERIES-B',
       partName: 'Power Module 22kW',
       category: 'Power Components',
       supplier: 'Global Parts Ltd',
       stock: 12,
+      skuUnits: 'Nos',
       location: 'Warehouse B',
       status: 'Low Stock',
       criticality: 'Critical',
@@ -167,10 +184,12 @@ const MasterDataPage: React.FC = () => {
     {
       key: '3',
       partNumber: 'SP003',
+      itemNumberSeries: 'DSP-SERIES-C',
       partName: 'Display Screen 7"',
       category: 'Display Components',
       supplier: 'TechCorp Solutions',
       stock: 0,
+      skuUnits: 'Nos',
       location: 'Warehouse A',
       status: 'Out of Stock',
       criticality: 'Medium',
@@ -184,10 +203,12 @@ const MasterDataPage: React.FC = () => {
     {
       key: '4',
       partNumber: 'SP004',
+      itemNumberSeries: 'CON-SERIES-D',
       partName: 'Connector Type 2 Male',
       category: 'Connectors',
       supplier: 'Global Parts Ltd',
       stock: 78,
+      skuUnits: 'Nos',
       location: 'Warehouse C',
       status: 'Available',
       criticality: 'High',
@@ -201,10 +222,12 @@ const MasterDataPage: React.FC = () => {
     {
       key: '5',
       partNumber: 'SP005',
+      itemNumberSeries: 'CTL-SERIES-E',
       partName: 'Control Board Main',
       category: 'Control Components',
       supplier: 'ElectroMax Inc',
       stock: 8,
+      skuUnits: 'boards',
       location: 'Warehouse B',
       status: 'Low Stock',
       criticality: 'Critical',
@@ -214,6 +237,215 @@ const MasterDataPage: React.FC = () => {
       batch: 'B005',
       compatibleChargers: ['CP005', 'CP006'],
       nextDelivery: '2024-01-30'
+    },
+    {
+      key: '6',
+      partNumber: 'SP006',
+      itemNumberSeries: 'CHG-SERIES-A',
+      partName: 'AC/DC Converter Module 22kW',
+      category: 'Charging Modules',
+      supplier: 'ABB Ltd',
+      stock: 15,
+      skuUnits: 'Nos',
+      location: 'Warehouse A',
+      status: 'Available',
+      criticality: 'Critical',
+      lastUpdated: '2024-01-18',
+      unitCost: 1200.00,
+      totalValue: 18000.00,
+      batch: 'B006',
+      compatibleChargers: ['CP007', 'CP008', 'CP009'],
+      nextDelivery: '2024-02-20'
+    },
+    {
+      key: '7',
+      partNumber: 'SP007',
+      itemNumberSeries: 'CHG-SERIES-B',
+      partName: 'DC Fast Charging Module 50kW',
+      category: 'Charging Modules',
+      supplier: 'Tesla Energy',
+      stock: 8,
+      skuUnits: 'Nos',
+      location: 'Warehouse C',
+      status: 'Available',
+      criticality: 'Critical',
+      lastUpdated: '2024-01-17',
+      unitCost: 3500.00,
+      totalValue: 28000.00,
+      batch: 'B007',
+      compatibleChargers: ['CP010', 'CP011'],
+      nextDelivery: '2024-02-15'
+    },
+    {
+      key: '8',
+      partNumber: 'SP008',
+      itemNumberSeries: 'COM-SERIES-A',
+      partName: 'OCPP Communication Module',
+      category: 'Communication Modules',
+      supplier: 'ChargePoint Technologies',
+      stock: 25,
+      skuUnits: 'Nos',
+      location: 'Warehouse B',
+      status: 'Available',
+      criticality: 'High',
+      lastUpdated: '2024-01-19',
+      unitCost: 450.00,
+      totalValue: 11250.00,
+      batch: 'B008',
+      compatibleChargers: ['CP012', 'CP013', 'CP014'],
+      nextDelivery: '2024-02-25'
+    },
+    {
+      key: '9',
+      partNumber: 'SP009',
+      itemNumberSeries: 'COM-SERIES-B',
+      partName: '4G/5G Communication Board',
+      category: 'Communication Modules',
+      supplier: 'Siemens',
+      stock: 12,
+      skuUnits: 'Nos',
+      location: 'Warehouse A',
+      status: 'Available',
+      criticality: 'High',
+      lastUpdated: '2024-01-20',
+      unitCost: 280.00,
+      totalValue: 3360.00,
+      batch: 'B009',
+      compatibleChargers: ['CP015', 'CP016'],
+      nextDelivery: '2024-02-18'
+    },
+    {
+      key: '10',
+      partNumber: 'SP010',
+      itemNumberSeries: 'COOL-SERIES-A',
+      partName: 'Cooling Fan 12V DC',
+      category: 'Cooling Systems',
+      supplier: 'Delta Electronics',
+      stock: 35,
+      skuUnits: 'Nos',
+      location: 'Warehouse C',
+      status: 'Available',
+      criticality: 'Medium',
+      lastUpdated: '2024-01-16',
+      unitCost: 85.00,
+      totalValue: 2975.00,
+      batch: 'B010',
+      compatibleChargers: ['CP017', 'CP018'],
+      nextDelivery: '2024-02-10'
+    },
+    {
+      key: '11',
+      partNumber: 'SP011',
+      itemNumberSeries: 'COOL-SERIES-B',
+      partName: 'Heat Sink Aluminum 200x150mm',
+      category: 'Cooling Systems',
+      supplier: 'Thermal Solutions Inc',
+      stock: 20,
+      skuUnits: 'Nos',
+      location: 'Warehouse B',
+      status: 'Available',
+      criticality: 'Medium',
+      lastUpdated: '2024-01-21',
+      unitCost: 45.00,
+      totalValue: 900.00,
+      batch: 'B011',
+      compatibleChargers: ['CP019', 'CP020'],
+      nextDelivery: '2024-02-28'
+    },
+    {
+      key: '12',
+      partNumber: 'SP012',
+      itemNumberSeries: 'PROT-SERIES-A',
+      partName: 'Ground Fault Circuit Interrupter (GFCI)',
+      category: 'Protection Devices',
+      supplier: 'Schneider Electric',
+      stock: 18,
+      skuUnits: 'Nos',
+      location: 'Warehouse A',
+      status: 'Available',
+      criticality: 'Critical',
+      lastUpdated: '2024-01-22',
+      unitCost: 180.00,
+      totalValue: 3240.00,
+      batch: 'B012',
+      compatibleChargers: ['CP021', 'CP022'],
+      nextDelivery: '2024-03-05'
+    },
+    {
+      key: '13',
+      partNumber: 'SP013',
+      itemNumberSeries: 'PROT-SERIES-B',
+      partName: 'Surge Protection Device (SPD)',
+      category: 'Protection Devices',
+      supplier: 'Phoenix Contact',
+      stock: 22,
+      skuUnits: 'Nos',
+      location: 'Warehouse C',
+      status: 'Available',
+      criticality: 'High',
+      lastUpdated: '2024-01-23',
+      unitCost: 95.00,
+      totalValue: 2090.00,
+      batch: 'B013',
+      compatibleChargers: ['CP023', 'CP024'],
+      nextDelivery: '2024-03-10'
+    },
+    {
+      key: '14',
+      partNumber: 'SP014',
+      itemNumberSeries: 'MTR-SERIES-A',
+      partName: 'Energy Meter 3-Phase',
+      category: 'Metering Components',
+      supplier: 'Landis+Gyr',
+      stock: 14,
+      skuUnits: 'Nos',
+      location: 'Warehouse B',
+      status: 'Available',
+      criticality: 'High',
+      lastUpdated: '2024-01-24',
+      unitCost: 320.00,
+      totalValue: 4480.00,
+      batch: 'B014',
+      compatibleChargers: ['CP025', 'CP026'],
+      nextDelivery: '2024-03-15'
+    },
+    {
+      key: '15',
+      partNumber: 'SP015',
+      itemNumberSeries: 'ENC-SERIES-A',
+      partName: 'Charging Station Enclosure Door',
+      category: 'Enclosure Components',
+      supplier: 'Rittal',
+      stock: 8,
+      skuUnits: 'Nos',
+      location: 'Warehouse A',
+      status: 'Low Stock',
+      criticality: 'Medium',
+      lastUpdated: '2024-01-25',
+      unitCost: 450.00,
+      totalValue: 3600.00,
+      batch: 'B015',
+      compatibleChargers: ['CP027', 'CP028'],
+      nextDelivery: '2024-03-20'
+    },
+    {
+      key: '16',
+      partNumber: 'SP016',
+      itemNumberSeries: 'ENC-SERIES-B',
+      partName: 'IP65 Gland Kit for Cable Entry',
+      category: 'Enclosure Components',
+      supplier: 'Phoenix Contact',
+      stock: 30,
+      skuUnits: 'sets',
+      location: 'Warehouse C',
+      status: 'Available',
+      criticality: 'Medium',
+      lastUpdated: '2024-01-26',
+      unitCost: 25.00,
+      totalValue: 750.00,
+      batch: 'B016',
+      compatibleChargers: ['CP029', 'CP030'],
+      nextDelivery: '2024-03-25'
     }
   ]
 
@@ -229,33 +461,159 @@ const MasterDataPage: React.FC = () => {
   }, [searchValue])
 
   const filteredSpareParts = useMemo(() => {
-    if (!searchValue) return sparePartsData
-    return sparePartsData.filter(part =>
-      part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
-      part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-      part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
-      part.partNumber.toLowerCase().includes(searchValue.toLowerCase())
-    )
-  }, [searchValue])
+    let filtered = sparePartsData
+
+    // Apply search filter
+    if (searchValue) {
+      filtered = filtered.filter(part =>
+        part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.itemNumberSeries.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.skuUnits.toLowerCase().includes(searchValue.toLowerCase())
+      )
+    }
+
+    // Apply category filter
+    if (categoryFilter) {
+      filtered = filtered.filter(part => part.category === categoryFilter)
+    }
+
+    // Apply SKU filter
+    if (skuFilter) {
+      filtered = filtered.filter(part => part.skuUnits === skuFilter)
+    }
+
+    return filtered
+  }, [searchValue, categoryFilter, skuFilter])
 
   // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [
     {
-      title: 'Part Name',
+      title: 'Item',
       dataIndex: 'partName',
       key: 'partName',
       sorter: (a, b) => a.partName.localeCompare(b.partName),
+      ellipsis: true,
       render: (text: string) => (
-        <Text style={{ fontWeight: 500, color: '#E23151' }}>
+        <Text style={{ fontWeight: 500, color: '#E23151', whiteSpace: 'nowrap' }}>
           {text}
         </Text>
       )
     },
     {
-      title: 'Category',
+      title: 'Item Number Series',
+      dataIndex: 'itemNumberSeries',
+      key: 'itemNumberSeries',
+      sorter: (a, b) => a.itemNumberSeries.localeCompare(b.itemNumberSeries),
+      width: 150,
+      ellipsis: true,
+      render: (text: string) => (
+        <span style={{ whiteSpace: 'nowrap' }}>{text}</span>
+      )
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>Category</span>
+          <Popover
+            content={
+              <div style={{ width: 200 }}>
+                <Select
+                  placeholder="Filter by Category"
+                  value={categoryFilter}
+                  onChange={setCategoryFilter}
+                  style={{ width: '100%' }}
+                  size="small"
+                  allowClear
+                >
+                  <Select.Option value="Cables">Cables</Select.Option>
+                  <Select.Option value="Power Components">Power Components</Select.Option>
+                  <Select.Option value="Display Components">Display Components</Select.Option>
+                  <Select.Option value="Connectors">Connectors</Select.Option>
+                  <Select.Option value="Control Components">Control Components</Select.Option>
+                  <Select.Option value="Safety Systems">Safety Systems</Select.Option>
+                  <Select.Option value="Charging Modules">Charging Modules</Select.Option>
+                  <Select.Option value="Communication Modules">Communication Modules</Select.Option>
+                  <Select.Option value="Cooling Systems">Cooling Systems</Select.Option>
+                  <Select.Option value="Protection Devices">Protection Devices</Select.Option>
+                  <Select.Option value="Metering Components">Metering Components</Select.Option>
+                  <Select.Option value="Enclosure Components">Enclosure Components</Select.Option>
+                </Select>
+              </div>
+            }
+            title="Filter by Category"
+            trigger="click"
+            placement="bottomRight"
+          >
+            <FilterFilled 
+              style={{ 
+                color: categoryFilter ? '#1890ff' : '#999', 
+                cursor: 'pointer',
+                fontSize: '12px'
+              }} 
+            />
+          </Popover>
+        </div>
+      ),
       dataIndex: 'category',
       key: 'category',
-      sorter: (a, b) => a.category.localeCompare(b.category)
+      sorter: (a, b) => a.category.localeCompare(b.category),
+      width: 180,
+      ellipsis: true,
+      render: (text: string) => (
+        <span style={{ whiteSpace: 'nowrap' }}>{text}</span>
+      )
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>SKU</span>
+          <Popover
+            content={
+              <div style={{ width: 150 }}>
+                <Select
+                  placeholder="Filter by SKU"
+                  value={skuFilter}
+                  onChange={setSkuFilter}
+                  style={{ width: '100%' }}
+                  size="small"
+                  allowClear
+                >
+                  <Select.Option value="Nos">Nos</Select.Option>
+                  <Select.Option value="mts">Meters</Select.Option>
+                  <Select.Option value="units">Units</Select.Option>
+                  <Select.Option value="pieces">Pieces</Select.Option>
+                  <Select.Option value="boards">Boards</Select.Option>
+                  <Select.Option value="sets">Sets</Select.Option>
+                  <Select.Option value="pairs">Pairs</Select.Option>
+                  <Select.Option value="kg">Kilograms</Select.Option>
+                  <Select.Option value="liters">Liters</Select.Option>
+                </Select>
+              </div>
+            }
+            title="Filter by SKU"
+            trigger="click"
+            placement="bottomRight"
+          >
+            <FilterFilled 
+              style={{ 
+                color: skuFilter ? '#1890ff' : '#999', 
+                cursor: 'pointer',
+                fontSize: '12px'
+              }} 
+            />
+          </Popover>
+        </div>
+      ),
+      dataIndex: 'skuUnits',
+      key: 'skuUnits',
+      sorter: (a, b) => a.skuUnits.localeCompare(b.skuUnits),
+      width: 120,
+      ellipsis: true,
+      render: (text: string) => (
+        <Tag color="blue" style={{ whiteSpace: 'nowrap' }}>{text}</Tag>
+      )
     },
     {
       title: 'Actions',
@@ -376,6 +734,73 @@ const MasterDataPage: React.FC = () => {
     addSpareForm.resetFields()
   }
 
+  // Function to generate next series number
+  const generateNextSeriesNumber = (category: string) => {
+    const categoryPrefixes: { [key: string]: string } = {
+      'Cables': 'CBL-SERIES-',
+      'Power Components': 'PWR-SERIES-',
+      'Display Components': 'DSP-SERIES-',
+      'Connectors': 'CON-SERIES-',
+      'Control Components': 'CTL-SERIES-',
+      'Safety Systems': 'SAF-SERIES-',
+      'Charging Modules': 'CHG-SERIES-',
+      'Communication Modules': 'COM-SERIES-',
+      'Cooling Systems': 'COOL-SERIES-',
+      'Protection Devices': 'PROT-SERIES-',
+      'Metering Components': 'MTR-SERIES-',
+      'Enclosure Components': 'ENC-SERIES-'
+    }
+
+    const prefix = categoryPrefixes[category] || 'GEN-SERIES-'
+    
+    // Find existing series numbers for this category
+    const existingSeries = sparePartsData
+      .filter(part => part.itemNumberSeries.startsWith(prefix))
+      .map(part => {
+        const suffix = part.itemNumberSeries.replace(prefix, '')
+        return suffix
+      })
+      .filter(suffix => /^[A-Z]$/.test(suffix)) // Only single letters
+      .sort()
+
+    // Find next available letter
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    for (let i = 0; i < alphabet.length; i++) {
+      const letter = alphabet[i]
+      if (!existingSeries.includes(letter)) {
+        return prefix + letter
+      }
+    }
+
+    // If all letters are used, start with numbers
+    const existingNumbers = sparePartsData
+      .filter(part => part.itemNumberSeries.startsWith(prefix))
+      .map(part => {
+        const suffix = part.itemNumberSeries.replace(prefix, '')
+        const num = parseInt(suffix)
+        return isNaN(num) ? 0 : num
+      })
+      .filter(num => num > 0)
+      .sort((a, b) => a - b)
+
+    let nextNum = 1
+    for (const num of existingNumbers) {
+      if (num === nextNum) {
+        nextNum++
+      } else {
+        break
+      }
+    }
+
+    return prefix + nextNum.toString()
+  }
+
+  // Function to generate series number from prefix and sequence
+  const generateSeriesFromPrefixAndSequence = (prefix: string, sequence: number) => {
+    if (!prefix.trim()) return ''
+    return `${prefix.trim()}-${sequence.toString().padStart(3, '0')}`
+  }
+
   const getAddButtonText = () => {
     return activeTab === 'suppliers' ? 'Add Supplier' : 'Add Spare Part'
   }
@@ -386,6 +811,39 @@ const MasterDataPage: React.FC = () => {
     } else {
       setIsAddSpareModalOpen(true)
     }
+  }
+
+  // Handle category change to auto-generate series number
+  const handleCategoryChange = (category: string) => {
+    const nextSeries = generateNextSeriesNumber(category)
+    addSpareForm.setFieldsValue({
+      itemNumberSeries: nextSeries
+    })
+  }
+
+  // Handle series prefix change
+  const handleSeriesPrefixChange = (prefix: string) => {
+    setSeriesPrefix(prefix)
+    const seriesNumber = generateSeriesFromPrefixAndSequence(prefix, sequenceNumber)
+    addSpareForm.setFieldsValue({
+      itemNumberSeries: seriesNumber
+    })
+  }
+
+  // Handle sequence number change
+  const handleSequenceChange = (sequence: number) => {
+    setSequenceNumber(sequence)
+    const seriesNumber = generateSeriesFromPrefixAndSequence(seriesPrefix, sequence)
+    addSpareForm.setFieldsValue({
+      itemNumberSeries: seriesNumber
+    })
+  }
+
+  // Clear all filters
+  const clearAllFilters = () => {
+    setSearchValue('')
+    setCategoryFilter('')
+    setSkuFilter('')
   }
 
   return (
@@ -421,6 +879,7 @@ const MasterDataPage: React.FC = () => {
               allowClear
             />
           </div>
+
           
             <Button
               type="primary"
@@ -607,7 +1066,7 @@ const MasterDataPage: React.FC = () => {
           addSpareForm.resetFields()
         }}
         footer={null}
-        width={600}
+        width={800}
         destroyOnClose
       >
         <Form
@@ -616,28 +1075,95 @@ const MasterDataPage: React.FC = () => {
           onFinish={handleAddSparePart}
           style={{ marginTop: 16 }}
         >
-            <Form.Item
-            name="partName"
-            label="Part Name"
-            rules={[{ required: true, message: 'Please enter part name' }]}
-          >
-            <Input placeholder="Enter part name" />
-            </Form.Item>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <Form.Item
+                name="partName"
+                label="Item"
+                rules={[{ required: true, message: 'Please enter item name' }]}
+              >
+                <Input placeholder="Enter item name" />
+              </Form.Item>
 
-            <Form.Item
-            name="category"
-              label="Category"
-              rules={[{ required: true, message: 'Please select category' }]}
-            >
-              <Select placeholder="Select category">
-              <Select.Option value="Cables">Cables</Select.Option>
-              <Select.Option value="Power Components">Power Components</Select.Option>
-              <Select.Option value="Display Components">Display Components</Select.Option>
-              <Select.Option value="Connectors">Connectors</Select.Option>
-              <Select.Option value="Control Components">Control Components</Select.Option>
-              <Select.Option value="Safety Systems">Safety Systems</Select.Option>
-              </Select>
-            </Form.Item>
+              <Form.Item
+                name="category"
+                label="Category"
+                rules={[{ required: true, message: 'Please select category' }]}
+              >
+                <Select placeholder="Select category" onChange={handleCategoryChange}>
+                  <Select.Option value="Cables">Cables</Select.Option>
+                  <Select.Option value="Power Components">Power Components</Select.Option>
+                  <Select.Option value="Display Components">Display Components</Select.Option>
+                  <Select.Option value="Connectors">Connectors</Select.Option>
+                  <Select.Option value="Control Components">Control Components</Select.Option>
+                  <Select.Option value="Safety Systems">Safety Systems</Select.Option>
+                  <Select.Option value="Charging Modules">Charging Modules</Select.Option>
+                  <Select.Option value="Communication Modules">Communication Modules</Select.Option>
+                  <Select.Option value="Cooling Systems">Cooling Systems</Select.Option>
+                  <Select.Option value="Protection Devices">Protection Devices</Select.Option>
+                  <Select.Option value="Metering Components">Metering Components</Select.Option>
+                  <Select.Option value="Enclosure Components">Enclosure Components</Select.Option>
+                </Select>
+              </Form.Item>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <Form.Item
+                name="partNumber"
+                label="Series Prefix and Sequence"
+                rules={[{ required: true, message: 'Please enter series prefix and sequence' }]}
+              >
+                <div style={{ 
+                  display: 'flex', 
+                  border: '1px solid #d9d9d9', 
+                  borderRadius: '6px',
+                  overflow: 'hidden',
+                  backgroundColor: '#fff'
+                }}>
+                  <Input
+                    placeholder="Prefix"
+                    value={seriesPrefix}
+                    onChange={(e) => handleSeriesPrefixChange(e.target.value)}
+                    style={{ 
+                      border: 'none', 
+                      borderRight: '1px solid #d9d9d9',
+                      borderRadius: 0,
+                      flex: '0 0 30%'
+                    }}
+                  />
+                  <InputNumber
+                    placeholder="Numeric part number"
+                    min={1}
+                    max={999}
+                    value={sequenceNumber}
+                    onChange={(value) => handleSequenceChange(value || 1)}
+                    style={{ 
+                      border: 'none',
+                      borderRadius: 0,
+                      flex: '1',
+                      width: '100%'
+                    }}
+                  />
+                </div>
+              </Form.Item>
+
+              <Form.Item
+                name="skuUnits"
+                label="SKU Units"
+                rules={[{ required: true, message: 'Please enter SKU units' }]}
+              >
+                <Select placeholder="Select SKU units">
+                  <Select.Option value="Nos">Nos</Select.Option>
+                  <Select.Option value="mts">Meters</Select.Option>
+                  <Select.Option value="units">Units</Select.Option>
+                  <Select.Option value="pieces">Pieces</Select.Option>
+                  <Select.Option value="boards">Boards</Select.Option>
+                  <Select.Option value="sets">Sets</Select.Option>
+                  <Select.Option value="pairs">Pairs</Select.Option>
+                  <Select.Option value="kg">Kilograms</Select.Option>
+                  <Select.Option value="liters">Liters</Select.Option>
+                </Select>
+              </Form.Item>
+            </div>
 
           <div style={{ 
             display: 'flex', 

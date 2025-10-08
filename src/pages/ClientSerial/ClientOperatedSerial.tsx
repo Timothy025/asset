@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Breadcrumb, Card, Descriptions, DatePicker, Select, Table, Tag, Typography } from 'antd';
+import { Column } from '@ant-design/charts';
 import dayjs from 'dayjs';
 
 const { Title } = Typography;
@@ -37,6 +38,7 @@ const ClientOperatedSerial: React.FC = () => {
 
   const [lifecycleRange, setLifecycleRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
   const [lifecycleType, setLifecycleType] = useState<string>('All Activities');
+  const [chartDateRange, setChartDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
 
   const workOrders: WorkOrder[] = [
     { id: 'w1', workOrderId: 'WO-10231', type: 'Preventive', date: '2024-07-10', technician: 'Anand M', description: 'Quarterly PM', status: 'Completed', cpid },
@@ -48,6 +50,73 @@ const ClientOperatedSerial: React.FC = () => {
     { type: 'Serviced', timestamp: '2024-07-10', cpid, title: 'Quarterly service completed' },
     { type: 'Uninstalled', timestamp: '2025-01-05', cpid, title: 'Moved to new site', description: 'Relocated as per client request' }
   ];
+
+  // Mock chart data for serial number performance
+  const chartData = useMemo(() => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const currentYear = new Date().getFullYear();
+    
+    return months.map((month, index) => ({
+      month,
+      uptime: Math.floor(Math.random() * 20) + 80, // 80-100% uptime
+      sessions: Math.floor(Math.random() * 50) + 20, // 20-70 sessions
+      energy: Math.floor(Math.random() * 1000) + 500, // 500-1500 kWh
+      year: currentYear
+    }));
+  }, []);
+
+  const filteredChartData = useMemo(() => {
+    if (!chartDateRange) return chartData;
+    
+    return chartData.filter(item => {
+      const itemDate = dayjs(`${item.year}-${chartData.indexOf(item) + 1}-01`);
+      return itemDate.isAfter(chartDateRange[0].startOf('month')) && 
+             itemDate.isBefore(chartDateRange[1].endOf('month'));
+    });
+  }, [chartData, chartDateRange]);
+
+  const chartConfig = {
+    data: filteredChartData,
+    xField: 'month',
+    yField: 'uptime',
+    color: '#1890ff',
+    columnStyle: {
+      radius: [4, 4, 0, 0],
+    },
+    xAxis: {
+      label: {
+        style: {
+          fontSize: 12,
+          fill: '#666',
+        },
+      },
+    },
+    yAxis: {
+      label: {
+        style: {
+          fontSize: 12,
+          fill: '#666',
+        },
+        formatter: (value: number) => `${value}%`,
+      },
+      title: {
+        text: 'Uptime %',
+        style: {
+          fontSize: 14,
+          fontWeight: 600,
+        },
+      },
+    },
+    tooltip: {
+      formatter: (datum: any) => {
+        return {
+          name: 'Uptime',
+          value: `${datum.uptime}%`,
+        };
+      },
+    },
+    height: 300,
+  };
 
   const filteredLifecycle = useMemo(() => {
     return lifecycleEvents
@@ -76,6 +145,20 @@ const ClientOperatedSerial: React.FC = () => {
           <Title level={2} style={{ margin: 0 }}>Serial Number {serialNumber}</Title>
         </div>
       </div>
+
+      {/* Date Picker and Chart Section */}
+      <Card title="Performance Analytics" size="small" style={{ marginBottom: 16 }}>
+        <div style={{ marginBottom: 16 }}>
+          <DatePicker.RangePicker 
+            value={chartDateRange as any} 
+            onChange={(dates) => setChartDateRange(dates as any)} 
+            allowEmpty={[true, true]}
+            placeholder={['Start Date', 'End Date']}
+            style={{ width: 300 }}
+          />
+        </div>
+        <Column {...chartConfig} />
+      </Card>
 
       <Card title="General Information" size="small" style={{ marginBottom: 16 }}>
         <Descriptions column={2} size="small" labelStyle={{ fontSize: 12 }} contentStyle={{ fontSize: 12 }}>

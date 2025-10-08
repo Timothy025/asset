@@ -111,9 +111,105 @@ function SpareManagementPage() {
   const [selectedPart, setSelectedPart] = useState<SparePart | null>(null)
   const [moveReason, setMoveReason] = useState<string>('')
   const [showDamageWarning, setShowDamageWarning] = useState(false)
+  
+  // Add spare part modal states
+  const [itemsList, setItemsList] = useState<any[]>([])
+  const [editingItem, setEditingItem] = useState<any>(null)
+  const [isEditingItem, setIsEditingItem] = useState(false)
+  const [isAddingNewItem, setIsAddingNewItem] = useState(false)
+  
+  // Edit item modal states
+  const [isEditItemModalOpen, setIsEditItemModalOpen] = useState(false)
+  const [selectedItemForEdit, setSelectedItemForEdit] = useState<any>(null)
+  const [editItemForm] = Form.useForm()
 
   // Watch charger type in Assign Part modal to toggle fields
   const chargerType = Form.useWatch('chargerType', moveForm)
+
+  // Auto-sequencing for item numbers
+  const generateItemNumber = (index: number) => {
+    const baseNumber = 1000 + index
+    return `ITM${String(baseNumber).padStart(4, '0')}`
+  }
+
+  // Add item to list
+  const addItemToList = (itemData: any) => {
+    console.log('Adding item to list:', itemData) // Debug log
+    const newItem = {
+      ...itemData,
+      id: Date.now().toString(),
+      itemNumber: generateItemNumber(itemsList.length),
+      key: Date.now().toString()
+    }
+    setItemsList([...itemsList, newItem])
+    addSpareForm.resetFields(['category', 'itemName', 'minQuantity', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
+    message.success('Item added successfully!')
+  }
+
+  // Edit item in list
+  const editItemInList = (itemData: any) => {
+    console.log('Editing item in list:', itemData) // Debug log
+    const updatedItems = itemsList.map(item => 
+      item.id === editingItem.id ? { ...item, ...itemData } : item
+    )
+    setItemsList(updatedItems)
+    setEditingItem(null)
+    setIsEditingItem(false)
+    addSpareForm.resetFields(['category', 'itemName', 'minQuantity', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
+    message.success('Item updated successfully!')
+  }
+
+  // Remove item from list
+  const removeItemFromList = (itemId: string) => {
+    setItemsList(itemsList.filter(item => item.id !== itemId))
+    message.success('Item removed successfully!')
+  }
+
+  // Open edit item modal
+  const openEditItemModal = (item: any) => {
+    setSelectedItemForEdit(item)
+    setIsEditItemModalOpen(true)
+    editItemForm.setFieldsValue({
+      itemNumber: item.itemNumber,
+      category: item.category,
+      itemName: item.itemName,
+      minQuantity: item.minQuantity,
+      totalQuantity: item.totalQuantity,
+      sizeValue: item.sizeValue,
+      sizeUnit: item.sizeUnit,
+      warrantyExpiry: item.warrantyExpiry ? dayjs(item.warrantyExpiry) : null
+    })
+  }
+
+  // Handle edit item form submission
+  const handleEditItemSubmit = async (values: any) => {
+    setLoading(true)
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      
+      if (values.markAsDamaged) {
+        message.success('Item marked as damaged and removed from stock!')
+        // Remove item from list
+        setItemsList(itemsList.filter(item => item.id !== selectedItemForEdit.id))
+      } else {
+        // Update item in list
+        const updatedItems = itemsList.map(item => 
+          item.id === selectedItemForEdit.id ? { ...item, ...values } : item
+        )
+        setItemsList(updatedItems)
+        message.success('Item updated successfully!')
+      }
+      
+      setIsEditItemModalOpen(false)
+      editItemForm.resetFields()
+      setShowDamageWarning(false)
+    } catch (error) {
+      message.error('Failed to update item')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   // Supplier options for dropdown
   const supplierOptions = [
@@ -244,11 +340,6 @@ function SpareManagementPage() {
     }
   }
 
-  // Open movement modal
-  const openMoveModal = (part: SparePart) => {
-    setSelectedPart(part)
-    setIsMoveModalOpen(true)
-  }
 
   // Open replacement modal
   const openReplaceModal = (part: SparePart) => {
@@ -849,8 +940,26 @@ function SpareManagementPage() {
         </div>
       ),
       onFilter: (value: boolean | Key, record: SparePart) => record.currentStock >= parseInt(String(value)),
-      render: (stock: number) => (
-        <div style={{ fontWeight: 500 }}>{stock}</div>
+      render: (stock: number, record: SparePart) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <span style={{ fontWeight: 500 }}>{stock}</span>
+          {stock < record.minStock && (
+            <Tooltip title="Stock is less than minimum quantity">
+              <WarningOutlined style={{ color: '#ff4d4f' }} />
+            </Tooltip>
+          )}
+        </div>
+      ),
+    },
+    {
+      title: 'Min Quantity',
+      dataIndex: 'minStock',
+      key: 'minStock',
+      width: 100,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => a.minStock - b.minStock,
+      render: (minStock: number) => (
+        <div style={{ fontWeight: 500 }}>{minStock}</div>
       ),
     },
     {
@@ -1020,14 +1129,6 @@ function SpareManagementPage() {
       render: (text: string, record: SparePart) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
           <Button 
-            type="link" 
-            size="small"
-            onClick={() => openMoveModal(record)}
-            style={{ color: '#E23151', padding: 0 }}
-          >
-            Assign
-          </Button>
-          <Button 
             type="text" 
             icon={<EditOutlined style={{ color: '#E23151' }} />} 
             size="small"
@@ -1100,6 +1201,29 @@ function SpareManagementPage() {
             >
               Add Spare Part
             </Button>
+            <Button
+              type="default"
+              size="large"
+              icon={<EditOutlined />}
+              onClick={() => {
+                setSelectedPart(null) // Reset selected part for global assignment
+                setIsMoveModalOpen(true)
+              }}
+              style={{
+                height: 40,
+                borderRadius: 6,
+                fontWeight: 600,
+                fontSize: 14,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '0 16px',
+                borderColor: '#E23151',
+                color: '#E23151'
+              }}
+            >
+              Assign Charger
+            </Button>
           </div>
         </div>
       </div>
@@ -1136,102 +1260,33 @@ function SpareManagementPage() {
           setIsAddSpareModalOpen(false)
           addSpareForm.resetFields()
           setSelectedCategory('')
+          setItemsList([])
+          setEditingItem(null)
+          setIsEditingItem(false)
+          setIsAddingNewItem(false)
         }}
         footer={null}
-        width={600}
+        width={1800}
         destroyOnClose
       >
         <Form
           form={addSpareForm}
           layout="vertical"
-          onFinish={handleAddSpareSubmit}
+          onFinish={isEditingItem ? editItemInList : addItemToList}
+          onFinishFailed={(errorInfo) => {
+            console.log('Form validation failed:', errorInfo)
+            message.error('Please fill in all required fields')
+          }}
           style={{ marginTop: 16 }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          {/* Header Fields - Invoice, Purchase Date, Batch, Warehouse */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
             <Form.Item
-              name="supplier"
-              label="Supplier"
-              rules={[{ required: true, message: 'Please select supplier' }]}
-              style={{ gridColumn: '1 / -1' }}
+              name="invoiceNumber"
+              label="Invoice Number"
+              rules={[{ required: true, message: 'Please enter invoice number' }]}
             >
-              <Select
-                placeholder="Select supplier"
-                showSearch
-                filterOption={(input, option) =>
-                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                }
-                options={supplierOptions}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="category"
-              label="Category"
-              rules={[{ required: true, message: 'Please select category' }]}
-            >
-              <Select
-                placeholder="Select category"
-                onChange={(value) => {
-                  setSelectedCategory(value)
-                  addSpareForm.setFieldsValue({ sizeUnit: undefined, sizeValue: undefined })
-                }}
-                options={categoryOptions}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="product"
-              label="Part Name"
-              rules={[{ required: true, message: 'Please select part name' }]}
-            >
-              <Select
-                placeholder="Select part name"
-                showSearch
-                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-                options={productOptions}
-                onChange={(val) => {
-                  const found = productOptions.find(p => p.value === val)
-                  if (found) {
-                    setSelectedCategory(found.category)
-                    addSpareForm.setFieldsValue({ category: found.category, sizeUnit: undefined, sizeValue: undefined })
-                  }
-                }}
-              />
-            </Form.Item>
-
-            <Form.Item label="Part Number" required style={{ gridColumn: '1 / -1' }}>
-              <Input.Group compact>
-                <Form.Item name="prefix" noStyle rules={[{ required: true, message: 'Prefix is required' }]}>
-                  <Input style={{ width: '25%' }} placeholder="Prefix" />
-                </Form.Item>
-                <Form.Item name="partNumber" noStyle rules={[{ required: true, message: 'Enter numeric part number' }, { pattern: /^\d+$/, message: 'Only digits allowed' }]}>
-                  <Input style={{ width: '75%' }} placeholder="Numeric part number" inputMode="numeric" pattern="[0-9]*" />
-                </Form.Item>
-              </Input.Group>
-            </Form.Item>
-
-            <Form.Item
-              name="sizeValue"
-              label="Size Value"
-              rules={[{ required: true, message: 'Please enter size value' }]}
-            >
-              <InputNumber
-                placeholder="Enter size value"
-                min={0}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="sizeUnit"
-              label="Size Unit"
-              rules={[{ required: true, message: 'Please select size unit' }]}
-            >
-              <Select
-                placeholder="Select unit"
-                options={getSizeUnitOptions(selectedCategory)}
-                disabled={!selectedCategory}
-              />
+              <Input placeholder="Enter invoice number" />
             </Form.Item>
 
             <Form.Item
@@ -1247,66 +1302,309 @@ function SpareManagementPage() {
             </Form.Item>
 
             <Form.Item
-              name="invoiceNumber"
-              label="Invoice Number"
-              rules={[{ required: true, message: 'Please enter invoice number' }]}
-            >
-              <Input placeholder="Enter invoice number" />
-            </Form.Item>
-
-            <Form.Item
-              name="quantityPurchased"
-              label="Quantity Purchased"
-              rules={[{ required: true, message: 'Please enter quantity' }]}
-            >
-              <InputNumber
-                placeholder="Enter quantity"
-                min={1}
-                style={{ width: '100%' }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="warranty"
-              label="Warranty Expiry Date"
-              rules={[{ required: true, message: 'Please select warranty expiry date' }]}
-            >
-              <DatePicker
-                style={{ width: '100%' }}
-                placeholder="Select warranty expiry date"
-                format="YYYY-MM-DD"
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="batch"
+              name="batchNumber"
               label="Batch Number"
               rules={[{ required: true, message: 'Please enter batch number' }]}
             >
-              <Select
-                placeholder="Select batch number"
-                showSearch
-                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-                options={batchOptions}
-                allowClear
-              />
+              <Input placeholder="Enter batch number" />
             </Form.Item>
 
             <Form.Item
-              name="location"
-              label="Location"
-              rules={[{ required: true, message: 'Please enter location' }]}
+              name="warehouse"
+              label="Warehouse"
+              rules={[{ required: true, message: 'Please select warehouse' }]}
             >
               <Select
-                placeholder="Select storage location"
+                placeholder="Select warehouse"
                 showSearch
                 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
                 options={locationOptions}
-                allowClear
               />
             </Form.Item>
           </div>
 
+          {/* Items Table Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h4 style={{ margin: 0 }}>Items</h4>
+              <Button 
+                type="primary" 
+                icon={<PlusOutlined />}
+                onClick={() => {
+                  const newItem = {
+                    id: `new-${Date.now()}`,
+                    itemNumber: '',
+                    category: '',
+                    itemName: '',
+                    minQuantity: 0,
+                    totalQuantity: 0,
+                    sizeValue: 0,
+                    sizeUnit: '',
+                    warrantyExpiry: null,
+                    isNew: true,
+                    isEditing: true
+                  }
+                  setItemsList([newItem, ...itemsList])
+                  setIsAddingNewItem(true)
+                }}
+                style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+              >
+                Add Item
+              </Button>
+            </div>
+
+            {/* Items Table */}
+            <Table
+              dataSource={itemsList}
+              columns={[
+                {
+                  title: 'Item Number',
+                  dataIndex: 'itemNumber',
+                  key: 'itemNumber',
+                  width: 120,
+                  render: (text, record) => {
+                    if (record.isNew && record.isEditing) {
+                      return <span style={{ color: '#999' }}>Auto-generated</span>
+                    }
+                    return text || '-'
+                  }
+                },
+                {
+                  title: 'Category',
+                  dataIndex: 'category',
+                  key: 'category',
+                  width: 120,
+                  render: (text, record) => {
+                    if (record.isNew && record.isEditing) {
+                      return (
+                        <Select
+                          placeholder="Select category"
+                          value={text}
+                          onChange={(value) => {
+                            const updatedItems = itemsList.map(item => 
+                              item.id === record.id ? { ...item, category: value } : item
+                            )
+                            setItemsList(updatedItems)
+                          }}
+                          style={{ width: '100%' }}
+                          options={categoryOptions}
+                        />
+                      )
+                    }
+                    return text || '-'
+                  }
+                },
+                {
+                  title: 'Item Name',
+                  dataIndex: 'itemName',
+                  key: 'itemName',
+                  width: 150,
+                  render: (text, record) => {
+                    if (record.isNew && record.isEditing) {
+                      return (
+                        <Select
+                          placeholder="Select item name"
+                          value={text}
+                          onChange={(value) => {
+                            const updatedItems = itemsList.map(item => 
+                              item.id === record.id ? { ...item, itemName: value } : item
+                            )
+                            setItemsList(updatedItems)
+                            
+                            // Auto-save when all required fields are filled
+                            const updatedItem = { ...record, itemName: value }
+                            if (updatedItem.category && updatedItem.itemName && updatedItem.minQuantity && updatedItem.totalQuantity) {
+                              const finalItem = {
+                                ...updatedItem,
+                                itemNumber: generateItemNumber(itemsList.filter(item => !item.isNew).length),
+                                isNew: false,
+                                isEditing: false
+                              }
+                              const finalItems = itemsList.map(item => 
+                                item.id === record.id ? finalItem : item
+                              )
+                              setItemsList(finalItems)
+                              setIsAddingNewItem(false)
+                              message.success('Item added successfully!')
+                            }
+                          }}
+                          style={{ width: '100%' }}
+                          showSearch
+                          filterOption={(input, option) =>
+                            (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                          }
+                          options={productOptions}
+                        />
+                      )
+                    }
+                    return text || '-'
+                  }
+                },
+                {
+                  title: 'Min Quantity',
+                  dataIndex: 'minQuantity',
+                  key: 'minQuantity',
+                  width: 100,
+                  render: (text, record) => {
+                    if (record.isNew && record.isEditing) {
+                      return (
+                        <InputNumber
+                          placeholder="Min qty"
+                          value={text}
+                          onChange={(value) => {
+                            const updatedItems = itemsList.map(item => 
+                              item.id === record.id ? { ...item, minQuantity: value || 0 } : item
+                            )
+                            setItemsList(updatedItems)
+                          }}
+                          style={{ width: '100%' }}
+                          min={0}
+                        />
+                      )
+                    }
+                    return text || '-'
+                  }
+                },
+                {
+                  title: 'Total Quantity',
+                  dataIndex: 'totalQuantity',
+                  key: 'totalQuantity',
+                  width: 120,
+                  render: (text, record) => {
+                    if (record.isNew && record.isEditing) {
+                      return (
+                        <InputNumber
+                          placeholder="Total qty"
+                          value={text}
+                          onChange={(value) => {
+                            const updatedItems = itemsList.map(item => 
+                              item.id === record.id ? { ...item, totalQuantity: value || 0 } : item
+                            )
+                            setItemsList(updatedItems)
+                          }}
+                          style={{ width: '100%' }}
+                          min={1}
+                        />
+                      )
+                    }
+                    return text || '-'
+                  }
+                },
+                {
+                  title: 'Size',
+                  key: 'size',
+                  width: 100,
+                  render: (_, record) => {
+                    if (record.isNew && record.isEditing) {
+                      return (
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          <InputNumber
+                            placeholder="Value"
+                            value={record.sizeValue}
+                            onChange={(value) => {
+                              const updatedItems = itemsList.map(item => 
+                                item.id === record.id ? { ...item, sizeValue: value || 0 } : item
+                              )
+                              setItemsList(updatedItems)
+                            }}
+                            style={{ width: '60%' }}
+                            min={0}
+                          />
+                          <Select
+                            placeholder="Unit"
+                            value={record.sizeUnit}
+                            onChange={(value) => {
+                              const updatedItems = itemsList.map(item => 
+                                item.id === record.id ? { ...item, sizeUnit: value } : item
+                              )
+                              setItemsList(updatedItems)
+                            }}
+                            style={{ width: '40%' }}
+                            options={getSizeUnitOptions(record.category)}
+                          />
+                        </div>
+                      )
+                    }
+                    return `${record.sizeValue || 0} ${record.sizeUnit || ''}`
+                  }
+                },
+                {
+                  title: 'Warranty Expiry',
+                  dataIndex: 'warrantyExpiry',
+                  key: 'warrantyExpiry',
+                  width: 120,
+                  render: (date, record) => {
+                    if (record.isNew && record.isEditing) {
+                      return (
+                        <DatePicker
+                          placeholder="Select date"
+                          value={date ? dayjs(date) : null}
+                          onChange={(date) => {
+                            const updatedItems = itemsList.map(item => 
+                              item.id === record.id ? { ...item, warrantyExpiry: date ? date.format('YYYY-MM-DD') : null } : item
+                            )
+                            setItemsList(updatedItems)
+                          }}
+                          style={{ width: '100%' }}
+                          format="YYYY-MM-DD"
+                        />
+                      )
+                    }
+                    return date ? dayjs(date).format('DD/MM/YYYY') : '-'
+                  }
+                },
+                {
+                  title: 'Actions',
+                  key: 'actions',
+                  width: 100,
+                  render: (_, record) => {
+                    if (record.isNew && record.isEditing) {
+                      return (
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                          <Button 
+                            type="link" 
+                            size="small"
+                            onClick={() => {
+                              removeItemFromList(record.id)
+                              setIsAddingNewItem(false)
+                            }}
+                            icon={<CloseCircleOutlined />}
+                            style={{ padding: 0, color: '#ff4d4f' }}
+                          />
+                        </div>
+                      )
+                    }
+                    return (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button 
+                          type="link" 
+                          size="small"
+                          onClick={() => openEditItemModal(record)}
+                          style={{ padding: 0, color: '#E23151' }}
+                        >
+                          Edit
+                        </Button>
+                        <Button 
+                          type="link" 
+                          size="small"
+                          onClick={() => removeItemFromList(record.id)}
+                          style={{ padding: 0, color: '#ff4d4f' }}
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    )
+                  }
+                }
+              ]}
+              pagination={false}
+              size="small"
+              scroll={{ x: 800 }}
+            />
+          </div>
+
+
+          {/* Save All Button */}
           <div style={{ 
             display: 'flex', 
             justifyContent: 'flex-end', 
@@ -1320,28 +1618,30 @@ function SpareManagementPage() {
                 setIsAddSpareModalOpen(false)
                 addSpareForm.resetFields()
                 setSelectedCategory('')
+                setItemsList([])
+                setEditingItem(null)
+                setIsEditingItem(false)
               }}
             >
               Cancel
             </Button>
             <Button 
               type="primary" 
-              htmlType="submit"
+              onClick={handleAddSpareSubmit}
               loading={loading}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151'
-              }}
+              disabled={itemsList.length === 0}
+              style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
             >
-              Add Spare Part
+              Save All Items
             </Button>
           </div>
+
         </Form>
       </Modal>
 
       {/* Assign Part Modal */}
       <Modal
-        title={`Assign Part - ${selectedPart?.partNumber}`}
+        title="Assign Charger"
         open={isMoveModalOpen}
         onCancel={() => {
           setIsMoveModalOpen(false)
@@ -1358,6 +1658,42 @@ function SpareManagementPage() {
           onFinish={handleMovePart}
           style={{ marginTop: 16 }}
         >
+          <Form.Item
+            name="partNumber"
+            label="Search Part Number"
+            rules={[{ required: true, message: 'Please search and select a part number' }]}
+          >
+            <Select
+              placeholder="Search and select part number"
+              showSearch
+              filterOption={(input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              onChange={(value) => {
+                // Find the selected part and auto-populate location
+                const part = sparePartsData.find(p => p.partNumber === value)
+                if (part) {
+                  const location = part.currentLocation 
+                    ? `${part.currentLocation.zone}-${part.currentLocation.shelf}-${part.currentLocation.bin}` 
+                    : part.location
+                  moveForm.setFieldsValue({ fromLocation: location })
+                }
+              }}
+              options={sparePartsData.map(part => ({
+                value: part.partNumber,
+                label: `${part.partNumber} - ${part.partName} (Stock: ${part.currentStock})`
+              }))}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="fromLocation"
+            label="Location"
+            initialValue={selectedPart?.currentLocation ? `${selectedPart.currentLocation.zone}-${selectedPart.currentLocation.shelf}-${selectedPart.currentLocation.bin}` : selectedPart?.location}
+          >
+            <Input disabled />
+          </Form.Item>
+
           <Form.Item
             name="chargerType"
             label="Charger Type"
@@ -1379,32 +1715,6 @@ function SpareManagementPage() {
             </Radio.Group>
           </Form.Item>
 
-          <Form.Item
-            name="fromLocation"
-            label="Current Location"
-            initialValue={selectedPart?.currentLocation ? `${selectedPart.currentLocation.zone}-${selectedPart.currentLocation.shelf}-${selectedPart.currentLocation.bin}` : selectedPart?.location}
-          >
-            <Input disabled />
-          </Form.Item>
-
-          <Form.Item
-            name="selectedPartNumbers"
-            label="Part Number(s)"
-            rules={[{ required: true, message: 'Please select at least one part number' }]}
-            initialValue={(selectedPart ? [ (Math.max(1, selectedPart.currentStock || 1) > 1 ? `${selectedPart.partNumber}-01` : selectedPart.partNumber) ] : undefined)}
-          >
-            <Select
-              mode="multiple"
-              placeholder="Select part numbers"
-              showSearch
-              optionFilterProp="label"
-              maxTagCount="responsive"
-              options={(selectedPart ? Array.from({ length: Math.max(1, selectedPart.currentStock || 1) }, (_, i) => {
-                const val = (Math.max(1, selectedPart.currentStock || 1) > 1) ? `${selectedPart.partNumber}-${String(i + 1).padStart(2, '0')}` : selectedPart.partNumber
-                return { value: val, label: val }
-              }) : [])}
-            />
-          </Form.Item>
 
           {chargerType !== 'client' ? (
             <>
@@ -1439,7 +1749,7 @@ function SpareManagementPage() {
               <Form.Item
                 name="cpid"
                 label="Select Charge Point"
-                rules={[{ required: true, message: 'Please select a charge point' }]}
+                rules={[]}
               >
                 <Select
                   placeholder="Select charge point ID"
@@ -2051,6 +2361,227 @@ function SpareManagementPage() {
           </div>
         </Form>
       </Modal>
+
+      {/* Edit Item Modal */}
+      <Modal
+        title={`Edit Item - ${selectedItemForEdit?.itemNumber || ''}`}
+        open={isEditItemModalOpen}
+        onCancel={() => {
+          setIsEditItemModalOpen(false)
+          editItemForm.resetFields()
+          setShowDamageWarning(false)
+        }}
+        footer={null}
+        width={800}
+        destroyOnClose
+      >
+        <Form
+          form={editItemForm}
+          layout="vertical"
+          onFinish={handleEditItemSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <Form.Item
+              name="itemNumber"
+              label="Item Number"
+              rules={[{ required: true, message: 'Item number is required' }]}
+            >
+              <Input disabled />
+            </Form.Item>
+
+            <Form.Item
+              name="category"
+              label="Category"
+              rules={[{ required: true, message: 'Please select category' }]}
+            >
+              <Select placeholder="Select category" options={categoryOptions} />
+            </Form.Item>
+
+            <Form.Item
+              name="itemName"
+              label="Item Name"
+              rules={[{ required: true, message: 'Please select item name' }]}
+            >
+              <Select
+                placeholder="Select item name"
+                showSearch
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                options={productOptions}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="minQuantity"
+              label="Min Quantity"
+              rules={[{ required: true, message: 'Please enter min quantity' }]}
+            >
+              <InputNumber
+                placeholder="Enter min quantity"
+                style={{ width: '100%' }}
+                min={0}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="totalQuantity"
+              label="Total Quantity"
+              rules={[{ required: true, message: 'Please enter total quantity' }]}
+            >
+              <InputNumber
+                placeholder="Enter total quantity"
+                style={{ width: '100%' }}
+                min={1}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="sizeValue"
+              label="Size Value"
+              rules={[{ required: true, message: 'Please enter size value' }]}
+            >
+              <InputNumber
+                placeholder="Enter size value"
+                style={{ width: '100%' }}
+                min={0}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="sizeUnit"
+              label="Size Unit"
+              rules={[{ required: true, message: 'Please select size unit' }]}
+            >
+              <Select
+                placeholder="Select size unit"
+                options={getSizeUnitOptions(editItemForm.getFieldValue('category'))}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="warrantyExpiry"
+              label="Warranty Expiry"
+              rules={[{ required: true, message: 'Please select warranty expiry date' }]}
+            >
+              <DatePicker
+                style={{ width: '100%' }}
+                placeholder="Select warranty expiry date"
+                format="YYYY-MM-DD"
+              />
+            </Form.Item>
+          </div>
+
+          {/* Mark as Damaged Section */}
+          <div style={{ 
+            marginTop: '24px',
+            padding: '16px',
+            background: '#fff2e8',
+            border: '1px solid #ffd591',
+            borderRadius: '8px'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+              <WarningOutlined style={{ color: '#fa8c16' }} />
+              <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
+            </div>
+            
+            <Form.Item name="markAsDamaged" valuePropName="checked">
+              <Checkbox 
+                onChange={(e: any) => setShowDamageWarning(e.target.checked)}
+                style={{ color: '#d46b08' }}
+              >
+                Mark this item as damaged and remove from stock
+              </Checkbox>
+            </Form.Item>
+
+            {showDamageWarning && (
+              <div style={{ 
+                background: '#fafafa',
+                border: '1px solid #d9d9d9',
+                borderRadius: '6px',
+                padding: '16px',
+                marginTop: '16px'
+              }}>
+                <Text strong style={{ color: '#cf1322', marginBottom: '16px', display: 'block' }}>
+                  Damage Details:
+                </Text>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <Form.Item
+                    name="damageReason"
+                    label="Damage Reason"
+                    rules={[{ required: true, message: 'Please select damage reason' }]}
+                  >
+                    <Select placeholder="Select damage reason">
+                      <Select.Option value="Physical Damage">Physical Damage</Select.Option>
+                      <Select.Option value="Water Damage">Water Damage</Select.Option>
+                      <Select.Option value="Electrical Fault">Electrical Fault</Select.Option>
+                      <Select.Option value="Manufacturing Defect">Manufacturing Defect</Select.Option>
+                      <Select.Option value="Shipping Damage">Shipping Damage</Select.Option>
+                      <Select.Option value="Expired">Expired</Select.Option>
+                      <Select.Option value="Other">Other</Select.Option>
+                    </Select>
+                  </Form.Item>
+
+                  <Form.Item
+                    name="damageDate"
+                    label="Damage Date"
+                    rules={[{ required: true, message: 'Please select damage date' }]}
+                  >
+                    <DatePicker
+                      style={{ width: '100%' }}
+                      placeholder="Select damage date"
+                      format="YYYY-MM-DD"
+                    />
+                  </Form.Item>
+                </div>
+
+                <Form.Item
+                  name="damageDescription"
+                  label="Damage Description"
+                  rules={[]}
+                  style={{ marginTop: '12px' }}
+                >
+                  <Input.TextArea
+                    placeholder="Describe the damage in detail"
+                    rows={3}
+                  />
+                </Form.Item>
+              </div>
+            )}
+          </div>
+
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'flex-end', 
+            gap: '12px', 
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => {
+              setIsEditItemModalOpen(false)
+              editItemForm.resetFields()
+              setShowDamageWarning(false)
+            }}>
+              Cancel
+            </Button>
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              loading={loading}
+              style={{
+                backgroundColor: showDamageWarning ? '#fa8c16' : '#E23151',
+                borderColor: showDamageWarning ? '#fa8c16' : '#E23151'
+              }}
+            >
+              {showDamageWarning ? 'Mark as Damaged' : 'Update Item'}
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
     </div>
   )
 }
