@@ -1701,46 +1701,132 @@ function SpareManagementPage() {
         width={800}
         destroyOnClose
       >
+        {/* Spare assignment/unassignment history */}
         <div style={{ marginTop: 16 }}>
-          <Table
-            columns={[
+          {(() => {
+            const historyData = (selectedPart ? [
+              // Mocked examples to demonstrate schema; replace with API data when available
               {
-                title: 'Date/Time',
-                dataIndex: 'timestamp',
-                key: 'timestamp',
-                width: 150,
-                render: (date: string) => dayjs(date).format('DD MMM YYYY HH:mm')
+                key: 'hist-1',
+                partNumber: selectedPart.partNumber,
+                date: '2024-08-12T09:10:00',
+                station: 'Station A - Downtown Mall',
+                cpid: 'CPID001',
+                status: 'Assigned',
+                damageReason: '-',
+                reason: 'Installation'
               },
               {
-                title: 'From',
-                dataIndex: 'fromLocation',
-                key: 'fromLocation',
-                width: 120
+                key: 'hist-2',
+                partNumber: selectedPart.partNumber,
+                date: '2024-08-18T15:30:00',
+                station: 'Station A - Downtown Mall',
+                cpid: 'CPID001',
+                status: 'Damage Removal',
+                damageReason: 'Electrical Fault',
+                reason: 'Replacement'
               },
               {
-                title: 'To',
-                dataIndex: 'toLocation',
-                key: 'toLocation',
-                width: 120
-              },
-              {
-                title: 'Reason',
-                dataIndex: 'reason',
-                key: 'reason',
-                width: 100
-              },
-              {
-                title: 'Quantity',
-                dataIndex: 'quantity',
-                key: 'quantity',
-                width: 80
+                key: 'hist-3',
+                partNumber: selectedPart.partNumber,
+                date: '2024-08-19T11:20:00',
+                station: 'Warehouse A',
+                cpid: '-',
+                status: 'Unassigned',
+                damageReason: '-',
+                reason: 'Returned to stock'
               }
-            ]}
-            dataSource={selectedPart?.movementHistory || []}
-            pagination={false}
-            size="small"
-            scroll={{ y: 400 }}
-          />
+            ] : []) as Array<{
+              key: string
+              partNumber: string
+              date: string
+              station: string
+              cpid: string
+              status: 'Assigned' | 'Damage Removal' | 'Unassigned'
+              damageReason: string
+              reason: string
+            }>;
+
+            const statusColor: Record<string, string> = {
+              'Assigned': '#52c41a',
+              'Unassigned': '#8c8c8c',
+              'Damage Removal': '#fa8c16'
+            };
+
+            return (
+              <Table
+                columns={[
+                  {
+                    title: 'Part Number',
+                    dataIndex: 'partNumber',
+                    key: 'partNumber',
+                    width: 140,
+                    render: (text: string) => (
+                      <span style={{ color: '#E23151', fontWeight: 500 }}>{text}</span>
+                    )
+                  },
+                  {
+                    title: 'Assignment/Unassignment Date',
+                    dataIndex: 'date',
+                    key: 'date',
+                    width: 200,
+                    sorter: (a: any, b: any) => dayjs(a.date).unix() - dayjs(b.date).unix(),
+                    render: (date: string) => dayjs(date).format('DD MMM YYYY HH:mm')
+                  },
+                  {
+                    title: 'Station',
+                    dataIndex: 'station',
+                    key: 'station',
+                    width: 220,
+                  },
+                  {
+                    title: 'CPID',
+                    dataIndex: 'cpid',
+                    key: 'cpid',
+                    width: 120,
+                  },
+                  {
+                    title: 'Status',
+                    dataIndex: 'status',
+                    key: 'status',
+                    width: 160,
+                    filters: [
+                      { text: 'Assigned', value: 'Assigned' },
+                      { text: 'Unassigned', value: 'Unassigned' },
+                      { text: 'Damage Removal', value: 'Damage Removal' },
+                    ],
+                    onFilter: (value: any, record: any) => record.status === value,
+                    render: (status: string) => (
+                      <Tag style={{
+                        color: statusColor[status] || '#8c8c8c',
+                        borderColor: statusColor[status] || '#d9d9d9',
+                        background: status === 'Assigned' ? '#f6ffed' : status === 'Damage Removal' ? '#fff7e6' : '#f5f5f5'
+                      }}>
+                        {status}
+                      </Tag>
+                    )
+                  },
+                  {
+                    title: 'Damage Reason',
+                    dataIndex: 'damageReason',
+                    key: 'damageReason',
+                    width: 200,
+                    render: (text: string) => text && text !== '-' ? text : '-'
+                  },
+                  {
+                    title: 'Assignment/Damage Reason',
+                    dataIndex: 'reason',
+                    key: 'reason',
+                    ellipsis: true
+                  }
+                ]}
+                dataSource={historyData}
+                pagination={false}
+                size="small"
+                scroll={{ y: 400, x: 'max-content' }}
+              />
+            );
+          })()}
         </div>
       </Modal>
 
