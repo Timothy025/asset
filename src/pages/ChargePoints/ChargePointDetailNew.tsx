@@ -1294,7 +1294,6 @@ function ChargePointDetailNew() {
       filters: [
         { text: 'Active', value: 'Active' },
         { text: 'Acknowledged', value: 'Acknowledged' },
-        { text: 'Resolved', value: 'Resolved' },
       ],
       onFilter: (value: any, record: any) => record.status === value,
     },
@@ -1588,6 +1587,9 @@ function ChargePointDetailNew() {
                     <Tag color={chargePointData.ownership === 'Company' ? 'green' : 'blue'}>
                       {chargePointData.ownership}
                     </Tag>
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Operated By">
+                    {chargePointData.ownership === 'Company' ? 'Company' : chargePointData.client || 'Client'}
                   </Descriptions.Item>
                   <Descriptions.Item label="Charger Type">
                     {effectiveDetails.type}
