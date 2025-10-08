@@ -2361,50 +2361,43 @@ function ChargePointDetailNew() {
                         ],
                         onFilter: (value: any, record: any) => record.priority === value,
                         render: (priority: string) => {
-                          const priorityConfig = {
+                          const priorityStyles = {
                             'Highest': {
-                              icon: (
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
-                                  <path d="M8 2L14 14H2L8 2Z" fill="#ff4d4f" stroke="#ff4d4f" strokeWidth="1.5"/>
-                                  <text x="8" y="12" fontSize="10" fill="white" textAnchor="middle" fontWeight="bold">4</text>
-                                </svg>
-                              ),
-                              color: '#262626'
+                              background: '#fff2f0',
+                              color: '#ff4d4f',
+                              border: '1px solid #ff4d4f'
                             },
                             'High': {
-                              icon: (
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
-                                  <path d="M8 2L14 14H2L8 2Z" fill="#ff4d4f" stroke="#ff4d4f" strokeWidth="1.5"/>
-                                  <text x="8" y="12" fontSize="10" fill="white" textAnchor="middle" fontWeight="bold">2</text>
-                                </svg>
-                              ),
-                              color: '#262626'
+                              background: '#fff2f0',
+                              color: '#ff4d4f',
+                              border: '1px solid #ff4d4f'
                             },
                             'Medium': {
-                              icon: (
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
-                                  <circle cx="8" cy="8" r="7" fill="#faad14" stroke="#faad14" strokeWidth="1.5"/>
-                                  <text x="8" y="11" fontSize="10" fill="white" textAnchor="middle" fontWeight="bold">3</text>
-                                </svg>
-                              ),
-                              color: '#262626'
+                              background: '#fffbe6',
+                              color: '#faad14',
+                              border: '1px solid #faad14'
                             },
                             'Low': {
-                              icon: (
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ marginRight: 6 }}>
-                                  <path d="M8 1L10.5 6H14L10.5 9.5L12 15L8 11.5L4 15L5.5 9.5L2 6H5.5L8 1Z" fill="#52c41a" stroke="#52c41a" strokeWidth="1"/>
-                                  <text x="8" y="11" fontSize="9" fill="white" textAnchor="middle" fontWeight="bold">4</text>
-                                </svg>
-                              ),
-                              color: '#262626'
+                              background: '#f6ffed',
+                              color: '#52c41a',
+                              border: '1px solid #52c41a'
                             }
                           };
-                          const config = priorityConfig[priority as keyof typeof priorityConfig];
+                          const style = priorityStyles[priority as keyof typeof priorityStyles];
                           return (
-                            <div style={{ display: 'flex', alignItems: 'center' }}>
-                              {config.icon}
-                              <span style={{ color: config.color }}>{priority}</span>
-                            </div>
+                            <Tag
+                              style={{
+                                ...style,
+                                fontWeight: 400,
+                                fontSize: '12px',
+                                padding: '3px 10px',
+                                borderRadius: '4px',
+                                lineHeight: '18px',
+                                height: '24px'
+                              }}
+                            >
+                              {priority}
+                            </Tag>
                           );
                         },
                       },
