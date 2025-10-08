@@ -1698,7 +1698,7 @@ function SpareManagementPage() {
         open={isHistoryModalOpen}
         onCancel={() => setIsHistoryModalOpen(false)}
         footer={null}
-        width={1100}
+        width={1400}
         destroyOnClose
       >
         {/* Spare assignment/unassignment history */}
@@ -1824,7 +1824,8 @@ function SpareManagementPage() {
                 dataSource={historyData}
                 pagination={false}
                 size="small"
-                scroll={{ y: 500, x: 'max-content' }}
+                // Sum of column widths: 140 + 200 + 220 + 120 + 160 + 200 + 260 = 1300
+                scroll={{ y: 500, x: 1300 }}
                 tableLayout="fixed"
                 style={{ width: '100%' }}
               />
