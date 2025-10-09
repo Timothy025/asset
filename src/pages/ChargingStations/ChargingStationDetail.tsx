@@ -14,13 +14,19 @@ import {
   Descriptions,
   Tabs,
   Tooltip,
-  Popconfirm
+  Popconfirm,
+  Modal,
+  Form,
+  Input,
+  Select,
+  DatePicker
 } from 'antd';
 import {
   HomeOutlined,
   EnvironmentOutlined,
   PhoneOutlined,
-  MailOutlined
+  MailOutlined,
+  PlusOutlined
 } from '@ant-design/icons';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
@@ -33,6 +39,8 @@ function ChargingStationDetail() {
   const { stationId } = useParams<{ stationId: string }>();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('chargers');
+  const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
+  const [assignSpareForm] = Form.useForm();
 
   // Mock charger data based on the image
   const chargerData = [
@@ -190,6 +198,17 @@ function ChargingStationDetail() {
 
   const handleUnassignSpare = (partId: string) => {
     message.success(`Spare part ${partId} unassigned successfully`);
+  };
+
+  const handleAssignSpare = () => {
+    setIsAssignSpareModalOpen(true);
+  };
+
+  const handleAssignSpareSubmit = (values: any) => {
+    console.log('Assign spare part:', values);
+    message.success('Spare part assigned successfully');
+    setIsAssignSpareModalOpen(false);
+    assignSpareForm.resetFields();
   };
 
   // Mock spare parts data for this station (matching serial number page format)
@@ -553,31 +572,132 @@ function ChargingStationDetail() {
               key: 'spareParts',
               label: `Spare Parts (${sparePartsData.length})`,
               children: (
-                <Table
-                  columns={sparePartsColumns}
-                  dataSource={sparePartsData}
-                  rowKey="key"
-                  pagination={{
-                    pageSize: 20,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    style: { padding: '16px 24px 16px 0' },
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  style={{ borderRadius: 4, overflow: 'hidden' }}
-                  locale={{
-                    emptyText: (
-                      <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                        No spare parts data found
-                      </div>
-                    )
-                  }}
-                />
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+                    <Button 
+                      type="primary" 
+                      icon={<PlusOutlined />}
+                      onClick={handleAssignSpare}
+                      style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                    >
+                      Assign Spare Part
+                    </Button>
+                  </div>
+                  <Table
+                    columns={sparePartsColumns}
+                    dataSource={sparePartsData}
+                    rowKey="key"
+                    pagination={{
+                      pageSize: 20,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      style: { padding: '16px 24px 16px 0' },
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    locale={{
+                      emptyText: (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                          No spare parts data found
+                        </div>
+                      )
+                    }}
+                  />
+                </div>
               )
             }
           ]}
         />
+
+        {/* Assign Spare Part Modal */}
+        <Modal
+          title="Assign Spare Part"
+          open={isAssignSpareModalOpen}
+          onCancel={() => {
+            setIsAssignSpareModalOpen(false);
+            assignSpareForm.resetFields();
+          }}
+          footer={null}
+          width={600}
+          destroyOnClose
+        >
+          <Form
+            form={assignSpareForm}
+            layout="vertical"
+            onFinish={handleAssignSpareSubmit}
+            style={{ marginTop: 16 }}
+          >
+            <Form.Item
+              name="selectedPartNumbers"
+              label="Part Number(s)"
+              rules={[{ required: true, message: 'Please select at least one part number' }]}
+            >
+              <Select
+                mode="multiple"
+                placeholder="Select part numbers"
+                showSearch
+                optionFilterProp="label"
+                maxTagCount="responsive"
+                options={[
+                  { value: 'SP001-01', label: 'SP001-01' },
+                  { value: 'SP001-02', label: 'SP001-02' },
+                  { value: 'SP002-01', label: 'SP002-01' },
+                  { value: 'SP003-01', label: 'SP003-01' },
+                  { value: 'SP004-01', label: 'SP004-01' },
+                  { value: 'SP005-01', label: 'SP005-01' }
+                ]}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="assignmentDate"
+              label="Date of Assigning"
+              rules={[{ required: true, message: 'Please select assignment date' }]}
+            >
+              <DatePicker
+                style={{ width: '100%' }}
+                placeholder="Select assignment date"
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="reason"
+              label="Assignment Reason (Optional)"
+            >
+              <Input.TextArea
+                placeholder="Enter reason for assignment"
+                rows={3}
+              />
+            </Form.Item>
+
+            <div style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '24px',
+              paddingTop: '16px',
+              borderTop: '1px solid #f0f0f0'
+            }}>
+              <Button onClick={() => {
+                setIsAssignSpareModalOpen(false);
+                assignSpareForm.resetFields();
+              }}>
+                Cancel
+              </Button>
+              <Button 
+                type="primary" 
+                htmlType="submit"
+                style={{
+                  backgroundColor: '#E23151',
+                  borderColor: '#E23151'
+                }}
+              >
+                Assign Parts
+              </Button>
+            </div>
+          </Form>
+        </Modal>
       </div>
     </div>
   );
