@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Breadcrumb, Card, Descriptions, DatePicker, Select, Table, Tag, Typography } from 'antd';
+import { Breadcrumb, Card, Descriptions, DatePicker, Select, Table, Tag, Typography, Button, Modal, Form, Input, Space, Popconfirm, message } from 'antd';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 
 const { Title } = Typography;
@@ -39,6 +40,8 @@ const ClientOperatedSerial: React.FC = () => {
   const [lifecycleRange, setLifecycleRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
   const [lifecycleType, setLifecycleType] = useState<string>('All Activities');
   const [chartDateRange, setChartDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs] | null>(null);
+  const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
+  const [assignSpareForm] = Form.useForm();
 
   const workOrders: WorkOrder[] = [
     { id: 'w1', workOrderId: 'WO-10231', type: 'Preventive', date: '2024-07-10', technician: 'Anand M', description: 'Quarterly PM', status: 'Completed', cpid },
@@ -50,6 +53,49 @@ const ClientOperatedSerial: React.FC = () => {
     { type: 'Serviced', timestamp: '2024-07-10', cpid, title: 'Quarterly service completed' },
     { type: 'Uninstalled', timestamp: '2025-01-05', cpid, title: 'Moved to new site', description: 'Relocated as per client request' }
   ];
+
+  // Mock spare parts data
+  const sparePartsData = [
+    {
+      key: '1',
+      partId: 'SP001',
+      name: 'DC Connector Type 2',
+      quantity: 2,
+      assignmentDate: '2024-01-15',
+      status: 'Installed'
+    },
+    {
+      key: '2',
+      partId: 'SP002',
+      name: 'Power Module 250kW',
+      quantity: 1,
+      assignmentDate: '2024-01-10',
+      status: 'Installed'
+    },
+    {
+      key: '3',
+      partId: 'SP003',
+      name: 'Cooling System Fan',
+      quantity: 3,
+      assignmentDate: '2024-01-12',
+      status: 'Installed'
+    }
+  ];
+
+  const handleAssignSpare = () => {
+    setIsAssignSpareModalOpen(true);
+  };
+
+  const handleAssignSpareSubmit = (values: any) => {
+    console.log('Assign spare part:', values);
+    message.success('Spare part assigned successfully');
+    setIsAssignSpareModalOpen(false);
+    assignSpareForm.resetFields();
+  };
+
+  const handleUnassignSpare = (partId: string) => {
+    message.success(`Spare part ${partId} unassigned successfully`);
+  };
 
   // Mock chart data for serial number performance
   const chartData = useMemo(() => {
@@ -197,6 +243,75 @@ const ClientOperatedSerial: React.FC = () => {
         />
       </Card>
 
+      <Card title="Spare Parts" size="small" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+          <Button 
+            type="primary" 
+            icon={<PlusOutlined />}
+            onClick={handleAssignSpare}
+            style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+          >
+            Assign Spare Part
+          </Button>
+        </div>
+        <Table
+          columns={[
+            {
+              title: 'Part ID',
+              dataIndex: 'partId',
+              key: 'partId',
+            },
+            {
+              title: 'Name',
+              dataIndex: 'name',
+              key: 'name',
+            },
+            {
+              title: 'Quantity',
+              dataIndex: 'quantity',
+              key: 'quantity',
+            },
+            {
+              title: 'Assignment Date',
+              dataIndex: 'assignmentDate',
+              key: 'assignmentDate',
+            },
+            {
+              title: 'Status',
+              dataIndex: 'status',
+              key: 'status',
+              render: (status: string) => (
+                <Tag color={status === 'Installed' ? 'green' : 'blue'}>
+                  {status}
+                </Tag>
+              ),
+            },
+            {
+              title: 'Actions',
+              key: 'actions',
+              render: (record: any) => (
+                <Space>
+                  <Popconfirm
+                    title="Are you sure you want to unassign this spare part?"
+                    onConfirm={() => handleUnassignSpare(record.partId)}
+                    okText="Yes"
+                    cancelText="No"
+                  >
+                    <Button type="link" size="small" danger>
+                      Unassign
+                    </Button>
+                  </Popconfirm>
+                </Space>
+              ),
+            },
+          ]}
+          dataSource={sparePartsData}
+          rowKey="key"
+          size="small"
+          pagination={{ pageSize: 10, showSizeChanger: true, showQuickJumper: true }}
+        />
+      </Card>
+
       <Card title="Charger Lifecycle" size="small">
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
           <DatePicker.RangePicker value={lifecycleRange as any} onChange={(v) => setLifecycleRange(v as any)} allowEmpty={[true, true]} />
@@ -228,6 +343,95 @@ const ClientOperatedSerial: React.FC = () => {
           ))}
         </div>
       </Card>
+
+      {/* Assign Spare Part Modal */}
+      <Modal
+        title="Assign Spare Part"
+        open={isAssignSpareModalOpen}
+        onCancel={() => {
+          setIsAssignSpareModalOpen(false);
+          assignSpareForm.resetFields();
+        }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={assignSpareForm}
+          layout="vertical"
+          onFinish={handleAssignSpareSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="selectedPartNumbers"
+            label="Part Number(s)"
+            rules={[{ required: true, message: 'Please select at least one part number' }]}
+          >
+            <Select
+              mode="multiple"
+              placeholder="Select part numbers"
+              showSearch
+              optionFilterProp="label"
+              maxTagCount="responsive"
+              options={[
+                { value: 'SP001-01', label: 'SP001-01' },
+                { value: 'SP001-02', label: 'SP001-02' },
+                { value: 'SP002-01', label: 'SP002-01' },
+                { value: 'SP003-01', label: 'SP003-01' },
+                { value: 'SP004-01', label: 'SP004-01' },
+                { value: 'SP005-01', label: 'SP005-01' }
+              ]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="assignmentDate"
+            label="Date of Assigning"
+            rules={[{ required: true, message: 'Please select assignment date' }]}
+          >
+            <DatePicker
+              style={{ width: '100%' }}
+              placeholder="Select assignment date"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="reason"
+            label="Assignment Reason (Optional)"
+          >
+            <Input.TextArea
+              placeholder="Enter reason for assignment"
+              rows={3}
+            />
+          </Form.Item>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => {
+              setIsAssignSpareModalOpen(false);
+              assignSpareForm.resetFields();
+            }}>
+              Cancel
+            </Button>
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151'
+              }}
+            >
+              Assign Parts
+            </Button>
+          </div>
+        </Form>
+      </Modal>
     </div>
   );
 };
