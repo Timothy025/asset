@@ -2236,7 +2236,6 @@ function SpareManagementPage() {
                 station: 'Station A - Downtown Mall',
                 cpid: 'CPID001',
                 status: 'Assigned',
-                damageReason: '-',
                 reason: 'Installation',
                 activity: 'Installation',
                 warehouse: 'Main Warehouse'
@@ -2248,7 +2247,6 @@ function SpareManagementPage() {
                 station: 'Station A - Downtown Mall',
                 cpid: 'CPID001',
                 status: 'Damage Removal',
-                damageReason: 'Electrical Fault',
                 reason: 'Replacement',
                 activity: 'Maintenance',
                 warehouse: 'Service Center'
@@ -2260,7 +2258,6 @@ function SpareManagementPage() {
                 station: 'Warehouse A',
                 cpid: '-',
                 status: 'Unassigned',
-                damageReason: '-',
                 reason: 'Returned to stock',
                 activity: 'Return',
                 warehouse: 'Main Warehouse'
@@ -2272,7 +2269,6 @@ function SpareManagementPage() {
               station: string
               cpid: string
               status: 'Assigned' | 'Damage Removal' | 'Unassigned'
-              damageReason: string
               reason: string
               activity: string
               warehouse: string
@@ -2392,24 +2388,6 @@ function SpareManagementPage() {
                     )
                   },
                   {
-                    title: 'Damage Reason',
-                    dataIndex: 'damageReason',
-                    key: 'damageReason',
-                    width: 180,
-                    render: (text: string) => (
-                      <div style={{
-                        height: '32px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {text && text !== '-' ? text : '-'}
-                      </div>
-                    )
-                  },
-                  {
                     title: 'Activity',
                     dataIndex: 'activity',
                     key: 'activity',
@@ -2475,8 +2453,8 @@ function SpareManagementPage() {
                 dataSource={historyData}
                 pagination={false}
                 size="small"
-                // Sum of column widths: 150 + 220 + 250 + 120 + 150 + 180 + 150 + 150 + 200 = 1570
-                scroll={{ y: 500, x: 1570 }}
+                // Sum of column widths: 150 + 220 + 250 + 120 + 150 + 150 + 150 + 200 = 1390
+                scroll={{ y: 500, x: 1390 }}
                 tableLayout="fixed"
                 style={{ 
                   width: '100%',

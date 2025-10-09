@@ -13,7 +13,8 @@ import {
   Col,
   Descriptions,
   Tabs,
-  Tooltip
+  Tooltip,
+  Popconfirm
 } from 'antd';
 import {
   HomeOutlined,
@@ -187,102 +188,51 @@ function ChargingStationDetail() {
     message.success(`Charger ${record.cpid} unlinked successfully`);
   };
 
-  // Mock spare parts data for this station
+  const handleUnassignSpare = (partId: string) => {
+    message.success(`Spare part ${partId} unassigned successfully`);
+  };
+
+  // Mock spare parts data for this station (matching serial number page format)
   const sparePartsData = [
     {
       key: '1',
-      partNumber: 'SP001',
-      partName: 'DC Connector Type 2',
-      category: 'Connectors',
-      supplier: 'ABB Ltd',
-      currentStock: 5,
-      minStock: 2,
-      maxStock: 10,
-      unitCost: 450.00,
-      totalValue: 2250.00,
-      location: 'A-1-01',
-      status: 'In Stock',
-      lastUpdated: '2024-01-15',
-      criticality: 'High',
-      compatibleChargers: ['CP002', 'CP004'],
-      batch: 'BATCH001',
-      assignedToCPID: 'CP002'
+      partId: 'SP001',
+      name: 'DC Connector Type 2',
+      quantity: 2,
+      assignmentDate: '2024-01-15',
+      status: 'Installed'
     },
     {
       key: '2',
-      partNumber: 'SP002',
-      partName: 'Power Module 250kW',
-      category: 'Power Modules',
-      supplier: 'Tesla',
-      currentStock: 2,
-      minStock: 1,
-      maxStock: 5,
-      unitCost: 2500.00,
-      totalValue: 5000.00,
-      location: 'A-2-03',
-      status: 'Low Stock',
-      lastUpdated: '2024-01-10',
-      criticality: 'High',
-      compatibleChargers: ['CP002', 'CP004'],
-      batch: 'BATCH002',
-      assignedToCPID: 'CP004'
+      partId: 'SP002',
+      name: 'Power Module 250kW',
+      quantity: 1,
+      assignmentDate: '2024-01-10',
+      status: 'Installed'
     },
     {
       key: '3',
-      partNumber: 'SP003',
-      partName: 'Cooling System Fan',
-      category: 'Cooling Systems',
-      supplier: 'Delta Electronics',
-      currentStock: 8,
-      minStock: 3,
-      maxStock: 12,
-      unitCost: 120.00,
-      totalValue: 960.00,
-      location: 'B-1-05',
-      status: 'In Stock',
-      lastUpdated: '2024-01-12',
-      criticality: 'Medium',
-      compatibleChargers: ['CP002', 'CP004', 'CP005'],
-      batch: 'BATCH003',
-      assignedToCPID: 'CP005'
+      partId: 'SP003',
+      name: 'Cooling System Fan',
+      quantity: 3,
+      assignmentDate: '2024-01-12',
+      status: 'Installed'
     },
     {
       key: '4',
-      partNumber: 'SP004',
-      partName: 'Communication Board',
-      category: 'Communication',
-      supplier: 'Phoenix Contact',
-      currentStock: 3,
-      minStock: 2,
-      maxStock: 8,
-      unitCost: 800.00,
-      totalValue: 2400.00,
-      location: 'B-2-02',
-      status: 'In Stock',
-      lastUpdated: '2024-01-08',
-      criticality: 'High',
-      compatibleChargers: ['CP002', 'CP004', 'CP005', 'CP006'],
-      batch: 'BATCH004',
-      assignedToCPID: 'CP006'
+      partId: 'SP004',
+      name: 'Communication Board',
+      quantity: 1,
+      assignmentDate: '2024-01-08',
+      status: 'Installed'
     },
     {
       key: '5',
-      partNumber: 'SP005',
-      partName: 'Safety Relay Module',
-      category: 'Safety Systems',
-      supplier: 'Siemens',
-      currentStock: 0,
-      minStock: 2,
-      maxStock: 6,
-      unitCost: 350.00,
-      totalValue: 0.00,
-      location: 'C-1-01',
-      status: 'Out of Stock',
-      lastUpdated: '2024-01-05',
-      criticality: 'High',
-      compatibleChargers: ['CP002', 'CP004', 'CP005', 'CP006'],
-      batch: 'BATCH005',
-      assignedToCPID: null
+      partId: 'SP005',
+      name: 'Safety Relay Module',
+      quantity: 1,
+      assignmentDate: '2024-01-05',
+      status: 'Available'
     }
   ];
 
@@ -412,139 +362,55 @@ function ChargingStationDetail() {
     },
   ];
 
-  // Spare parts table columns
+  // Spare parts table columns (matching serial number page)
   const sparePartsColumns = [
     {
-      title: 'Part Number',
-      dataIndex: 'partNumber',
-      key: 'partNumber',
-      width: 120,
-      sorter: (a: any, b: any) => a.partNumber.localeCompare(b.partNumber),
-      render: (text: string) => (
-        <span style={{ color: '#E23151', fontWeight: 500 }}>{text}</span>
-      ),
+      title: 'Part ID',
+      dataIndex: 'partId',
+      key: 'partId',
     },
     {
-      title: 'Part Name',
-      dataIndex: 'partName',
-      key: 'partName',
-      width: 200,
-      sorter: (a: any, b: any) => a.partName.localeCompare(b.partName),
-      render: (text: string) => (
-        <div style={{ fontWeight: 500 }}>{text}</div>
-      ),
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
     },
     {
-      title: 'Category',
-      dataIndex: 'category',
-      key: 'category',
-      width: 120,
-      sorter: (a: any, b: any) => a.category.localeCompare(b.category),
+      title: 'Quantity',
+      dataIndex: 'quantity',
+      key: 'quantity',
     },
     {
-      title: 'Supplier',
-      dataIndex: 'supplier',
-      key: 'supplier',
-      width: 150,
-      sorter: (a: any, b: any) => a.supplier.localeCompare(b.supplier),
-    },
-    {
-      title: 'Current Stock',
-      dataIndex: 'currentStock',
-      key: 'currentStock',
-      width: 100,
-      sorter: (a: any, b: any) => a.currentStock - b.currentStock,
-      render: (stock: number, record: any) => (
-        <span style={{ 
-          color: stock === 0 ? '#ff4d4f' : stock <= record.minStock ? '#faad14' : '#52c41a',
-          fontWeight: 500 
-        }}>
-          {stock}
-        </span>
-      ),
+      title: 'Assignment Date',
+      dataIndex: 'assignmentDate',
+      key: 'assignmentDate',
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
-      width: 120,
-      sorter: (a: any, b: any) => a.status.localeCompare(b.status),
-      render: (status: string) => {
-        const getStatusColor = (status: string) => {
-          switch (status) {
-            case 'In Stock':
-              return 'green';
-            case 'Low Stock':
-              return 'orange';
-            case 'Out of Stock':
-              return 'red';
-            case 'Maintenance Required':
-              return 'purple';
-            case 'In Transit':
-              return 'blue';
-            case 'Allocated':
-              return 'cyan';
-            case 'Installed':
-              return 'green';
-            case 'Damaged':
-              return 'red';
-            default:
-              return 'default';
-          }
-        };
-        return <Tag color={getStatusColor(status)}>{status}</Tag>;
-      },
-    },
-    {
-      title: 'Assigned to CPID',
-      dataIndex: 'assignedToCPID',
-      key: 'assignedToCPID',
-      width: 140,
-      render: (cpid: string) => (
-        <span style={{ 
-          color: cpid ? '#E23151' : '#999',
-          fontWeight: cpid ? 500 : 400 
-        }}>
-          {cpid || 'Unassigned'}
-        </span>
+      render: (status: string) => (
+        <Tag color={status === 'Installed' ? 'green' : 'blue'}>
+          {status}
+        </Tag>
       ),
     },
     {
-      title: 'Location',
-      dataIndex: 'location',
-      key: 'location',
-      width: 100,
-      sorter: (a: any, b: any) => a.location.localeCompare(b.location),
-    },
-    {
-      title: 'Criticality',
-      dataIndex: 'criticality',
-      key: 'criticality',
-      width: 100,
-      sorter: (a: any, b: any) => a.criticality.localeCompare(b.criticality),
-      render: (criticality: string) => {
-        const getCriticalityColor = (criticality: string) => {
-          switch (criticality) {
-            case 'High':
-              return 'red';
-            case 'Medium':
-              return 'orange';
-            case 'Low':
-              return 'green';
-            default:
-              return 'default';
-          }
-        };
-        return <Tag color={getCriticalityColor(criticality)}>{criticality}</Tag>;
-      },
-    },
-    {
-      title: 'Last Updated',
-      dataIndex: 'lastUpdated',
-      key: 'lastUpdated',
-      width: 120,
-      sorter: (a: any, b: any) => new Date(a.lastUpdated).getTime() - new Date(b.lastUpdated).getTime(),
-      render: (date: string) => new Date(date).toLocaleDateString('en-GB'),
+      title: 'Actions',
+      key: 'actions',
+      render: (record: any) => (
+        <Space>
+          <Popconfirm
+            title="Are you sure you want to unassign this spare part?"
+            onConfirm={() => handleUnassignSpare(record.partId)}
+            okText="Yes"
+            cancelText="No"
+          >
+            <Button type="link" size="small" danger>
+              Unassign
+            </Button>
+          </Popconfirm>
+        </Space>
+      ),
     },
   ];
 
