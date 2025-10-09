@@ -11,7 +11,9 @@ import {
   Card,
   Row,
   Col,
-  Descriptions
+  Descriptions,
+  Tabs,
+  Tooltip
 } from 'antd';
 import {
   HomeOutlined,
@@ -29,6 +31,7 @@ const { Title } = Typography;
 function ChargingStationDetail() {
   const { stationId } = useParams<{ stationId: string }>();
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('chargers');
 
   // Mock charger data based on the image
   const chargerData = [
@@ -184,6 +187,105 @@ function ChargingStationDetail() {
     message.success(`Charger ${record.cpid} unlinked successfully`);
   };
 
+  // Mock spare parts data for this station
+  const sparePartsData = [
+    {
+      key: '1',
+      partNumber: 'SP001',
+      partName: 'DC Connector Type 2',
+      category: 'Connectors',
+      supplier: 'ABB Ltd',
+      currentStock: 5,
+      minStock: 2,
+      maxStock: 10,
+      unitCost: 450.00,
+      totalValue: 2250.00,
+      location: 'A-1-01',
+      status: 'In Stock',
+      lastUpdated: '2024-01-15',
+      criticality: 'High',
+      compatibleChargers: ['CP002', 'CP004'],
+      batch: 'BATCH001',
+      assignedToCPID: 'CP002'
+    },
+    {
+      key: '2',
+      partNumber: 'SP002',
+      partName: 'Power Module 250kW',
+      category: 'Power Modules',
+      supplier: 'Tesla',
+      currentStock: 2,
+      minStock: 1,
+      maxStock: 5,
+      unitCost: 2500.00,
+      totalValue: 5000.00,
+      location: 'A-2-03',
+      status: 'Low Stock',
+      lastUpdated: '2024-01-10',
+      criticality: 'High',
+      compatibleChargers: ['CP002', 'CP004'],
+      batch: 'BATCH002',
+      assignedToCPID: 'CP004'
+    },
+    {
+      key: '3',
+      partNumber: 'SP003',
+      partName: 'Cooling System Fan',
+      category: 'Cooling Systems',
+      supplier: 'Delta Electronics',
+      currentStock: 8,
+      minStock: 3,
+      maxStock: 12,
+      unitCost: 120.00,
+      totalValue: 960.00,
+      location: 'B-1-05',
+      status: 'In Stock',
+      lastUpdated: '2024-01-12',
+      criticality: 'Medium',
+      compatibleChargers: ['CP002', 'CP004', 'CP005'],
+      batch: 'BATCH003',
+      assignedToCPID: 'CP005'
+    },
+    {
+      key: '4',
+      partNumber: 'SP004',
+      partName: 'Communication Board',
+      category: 'Communication',
+      supplier: 'Phoenix Contact',
+      currentStock: 3,
+      minStock: 2,
+      maxStock: 8,
+      unitCost: 800.00,
+      totalValue: 2400.00,
+      location: 'B-2-02',
+      status: 'In Stock',
+      lastUpdated: '2024-01-08',
+      criticality: 'High',
+      compatibleChargers: ['CP002', 'CP004', 'CP005', 'CP006'],
+      batch: 'BATCH004',
+      assignedToCPID: 'CP006'
+    },
+    {
+      key: '5',
+      partNumber: 'SP005',
+      partName: 'Safety Relay Module',
+      category: 'Safety Systems',
+      supplier: 'Siemens',
+      currentStock: 0,
+      minStock: 2,
+      maxStock: 6,
+      unitCost: 350.00,
+      totalValue: 0.00,
+      location: 'C-1-01',
+      status: 'Out of Stock',
+      lastUpdated: '2024-01-05',
+      criticality: 'High',
+      compatibleChargers: ['CP002', 'CP004', 'CP005', 'CP006'],
+      batch: 'BATCH005',
+      assignedToCPID: null
+    }
+  ];
+
   // Table columns
   const columns = [
     {
@@ -310,6 +412,142 @@ function ChargingStationDetail() {
     },
   ];
 
+  // Spare parts table columns
+  const sparePartsColumns = [
+    {
+      title: 'Part Number',
+      dataIndex: 'partNumber',
+      key: 'partNumber',
+      width: 120,
+      sorter: (a: any, b: any) => a.partNumber.localeCompare(b.partNumber),
+      render: (text: string) => (
+        <span style={{ color: '#E23151', fontWeight: 500 }}>{text}</span>
+      ),
+    },
+    {
+      title: 'Part Name',
+      dataIndex: 'partName',
+      key: 'partName',
+      width: 200,
+      sorter: (a: any, b: any) => a.partName.localeCompare(b.partName),
+      render: (text: string) => (
+        <div style={{ fontWeight: 500 }}>{text}</div>
+      ),
+    },
+    {
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+      width: 120,
+      sorter: (a: any, b: any) => a.category.localeCompare(b.category),
+    },
+    {
+      title: 'Supplier',
+      dataIndex: 'supplier',
+      key: 'supplier',
+      width: 150,
+      sorter: (a: any, b: any) => a.supplier.localeCompare(b.supplier),
+    },
+    {
+      title: 'Current Stock',
+      dataIndex: 'currentStock',
+      key: 'currentStock',
+      width: 100,
+      sorter: (a: any, b: any) => a.currentStock - b.currentStock,
+      render: (stock: number, record: any) => (
+        <span style={{ 
+          color: stock === 0 ? '#ff4d4f' : stock <= record.minStock ? '#faad14' : '#52c41a',
+          fontWeight: 500 
+        }}>
+          {stock}
+        </span>
+      ),
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      sorter: (a: any, b: any) => a.status.localeCompare(b.status),
+      render: (status: string) => {
+        const getStatusColor = (status: string) => {
+          switch (status) {
+            case 'In Stock':
+              return 'green';
+            case 'Low Stock':
+              return 'orange';
+            case 'Out of Stock':
+              return 'red';
+            case 'Maintenance Required':
+              return 'purple';
+            case 'In Transit':
+              return 'blue';
+            case 'Allocated':
+              return 'cyan';
+            case 'Installed':
+              return 'green';
+            case 'Damaged':
+              return 'red';
+            default:
+              return 'default';
+          }
+        };
+        return <Tag color={getStatusColor(status)}>{status}</Tag>;
+      },
+    },
+    {
+      title: 'Assigned to CPID',
+      dataIndex: 'assignedToCPID',
+      key: 'assignedToCPID',
+      width: 140,
+      render: (cpid: string) => (
+        <span style={{ 
+          color: cpid ? '#E23151' : '#999',
+          fontWeight: cpid ? 500 : 400 
+        }}>
+          {cpid || 'Unassigned'}
+        </span>
+      ),
+    },
+    {
+      title: 'Location',
+      dataIndex: 'location',
+      key: 'location',
+      width: 100,
+      sorter: (a: any, b: any) => a.location.localeCompare(b.location),
+    },
+    {
+      title: 'Criticality',
+      dataIndex: 'criticality',
+      key: 'criticality',
+      width: 100,
+      sorter: (a: any, b: any) => a.criticality.localeCompare(b.criticality),
+      render: (criticality: string) => {
+        const getCriticalityColor = (criticality: string) => {
+          switch (criticality) {
+            case 'High':
+              return 'red';
+            case 'Medium':
+              return 'orange';
+            case 'Low':
+              return 'green';
+            default:
+              return 'default';
+          }
+        };
+        return <Tag color={getCriticalityColor(criticality)}>{criticality}</Tag>;
+      },
+    },
+    {
+      title: 'Last Updated',
+      dataIndex: 'lastUpdated',
+      key: 'lastUpdated',
+      width: 120,
+      sorter: (a: any, b: any) => new Date(a.lastUpdated).getTime() - new Date(b.lastUpdated).getTime(),
+      render: (date: string) => new Date(date).toLocaleDateString('en-GB'),
+    },
+  ];
+
   return (
     <div className="charging-stations-page">
       <div className="page-header">
@@ -414,26 +652,65 @@ function ChargingStationDetail() {
           </Col>
         </Row>
 
-        <Table
-          columns={columns}
-          dataSource={chargerData}
-          rowKey="key"
-          pagination={{
-            pageSize: 20,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            style: { padding: '16px 24px 16px 0' },
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-          }}
-          scroll={{ x: 'max-content' }}
-          style={{ borderRadius: 4, overflow: 'hidden' }}
-          locale={{
-            emptyText: (
-              <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                No charger data found
-              </div>
-            )
-          }}
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
+          items={[
+            {
+              key: 'chargers',
+              label: `Chargers (${chargerData.length})`,
+              children: (
+                <Table
+                  columns={columns}
+                  dataSource={chargerData}
+                  rowKey="key"
+                  pagination={{
+                    pageSize: 20,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    style: { padding: '16px 24px 16px 0' },
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  style={{ borderRadius: 4, overflow: 'hidden' }}
+                  locale={{
+                    emptyText: (
+                      <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                        No charger data found
+                      </div>
+                    )
+                  }}
+                />
+              )
+            },
+            {
+              key: 'spareParts',
+              label: `Spare Parts (${sparePartsData.length})`,
+              children: (
+                <Table
+                  columns={sparePartsColumns}
+                  dataSource={sparePartsData}
+                  rowKey="key"
+                  pagination={{
+                    pageSize: 20,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    style: { padding: '16px 24px 16px 0' },
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  style={{ borderRadius: 4, overflow: 'hidden' }}
+                  locale={{
+                    emptyText: (
+                      <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                        No spare parts data found
+                      </div>
+                    )
+                  }}
+                />
+              )
+            }
+          ]}
         />
       </div>
     </div>
