@@ -32,7 +32,8 @@ import {
   CloseCircleOutlined,
   SearchOutlined,
   MoreOutlined,
-  EditOutlined
+  EditOutlined,
+  DeleteOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
@@ -129,6 +130,9 @@ function SpareManagementPage() {
 
   // Watch move reason for conditional fields
   const moveReason = Form.useWatch('reason', moveForm)
+  
+  // Watch charger type for conditional fields
+  const chargerType = Form.useWatch('chargerType', moveForm)
 
   // Auto-sequencing for item numbers
   const generateItemNumber = (index: number) => {
@@ -409,6 +413,23 @@ function SpareManagementPage() {
       currentStock: part.currentStock,
       location: part.location,
       batch: part.batch
+    })
+  }
+
+  // Handle delete part
+  const handleDeletePart = (part: SparePart) => {
+    Modal.confirm({
+      title: 'Delete Spare Part',
+      content: `Are you sure you want to delete "${part.partName}" (${part.partNumber})? This action cannot be undone.`,
+      okText: 'Delete',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk() {
+        // Simulate API call
+        message.success(`Spare part "${part.partName}" deleted successfully!`)
+        // In real implementation, you would call an API to delete the part
+        // and update the sparePartsData state
+      },
     })
   }
 
@@ -1271,6 +1292,13 @@ function SpareManagementPage() {
             onClick={() => openEditModal(record)}
             title="Edit Part"
           />
+          <Button 
+            type="text" 
+            icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+            size="small"
+            onClick={() => handleDeletePart(record)}
+            title="Delete Part"
+          />
         </div>
       ),
     },
@@ -2049,12 +2077,13 @@ function SpareManagementPage() {
           style={{ marginTop: 16 }}
         >
           <Form.Item
-            name="partNumber"
-            label="Search Part Number"
-            rules={[{ required: true, message: 'Please select a part number' }]}
+            name="partNumbers"
+            label="Part Number"
+            rules={[{ required: true, message: 'Please select at least one part number' }]}
           >
             <Select
-              placeholder="Search and select part number"
+              mode="multiple"
+              placeholder="Search and select part numbers"
               showSearch
               filterOption={(input, option) =>
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
@@ -2065,6 +2094,15 @@ function SpareManagementPage() {
                   value: part.partNumber,
                   label: `${part.partNumber} - ${part.partName} (Stock: ${part.currentStock})`
                 }))}
+              onChange={(values) => {
+                // Auto-populate location when part is selected
+                if (values && values.length > 0) {
+                  const firstPart = sparePartsData.find(part => part.partNumber === values[0]);
+                  if (firstPart) {
+                    moveForm.setFieldsValue({ location: firstPart.location });
+                  }
+                }
+              }}
             />
           </Form.Item>
 
@@ -2079,6 +2117,7 @@ function SpareManagementPage() {
             name="chargerType"
             label="Charger Type"
             rules={[{ required: true, message: 'Please select charger type' }]}
+            initialValue="network"
           >
             <Radio.Group optionType="button" buttonStyle="solid">
               <Radio.Button value="network">Network Charger</Radio.Button>
@@ -2086,42 +2125,50 @@ function SpareManagementPage() {
             </Radio.Group>
           </Form.Item>
 
-          <Form.Item
-            name="customer"
-            label="Select Customer"
-            rules={[{ required: true, message: 'Please select customer' }]}
-          >
-            <Select placeholder="Select customer" showSearch>
-              <Select.Option value="acme">Acme Logistics Pvt Ltd</Select.Option>
-              <Select.Option value="globex">Globex Corporation</Select.Option>
-              <Select.Option value="initech">Initech Energy</Select.Option>
-            </Select>
-          </Form.Item>
+          {chargerType === 'network' && (
+            <>
+              <Form.Item
+                name="station"
+                label="Select Station"
+                rules={[{ required: true, message: 'Please select station' }]}
+              >
+                <Select placeholder="Select station" showSearch>
+                  <Select.Option value="downtown">Downtown Station</Select.Option>
+                  <Select.Option value="business-park">Business Park Station</Select.Option>
+                  <Select.Option value="airport">Airport Station</Select.Option>
+                  <Select.Option value="mall">Shopping Mall Station</Select.Option>
+                </Select>
+              </Form.Item>
 
-          <Form.Item
-            name="category"
-            label="Category"
-            rules={[{ required: true, message: 'Please select category' }]}
-          >
-            <Select
-              placeholder="Select category"
-              options={[
-                { value: 'Connectors', label: 'Connectors' },
-                { value: 'Controllers', label: 'Controllers' },
-                { value: 'Power Modules', label: 'Power Modules' },
-                { value: 'Communication', label: 'Communication' },
-                { value: 'Display Components', label: 'Display Components' }
-              ]}
-            />
-          </Form.Item>
+              <Form.Item
+                name="chargePoint"
+                label="Select Charge Point"
+              >
+                <Select placeholder="Select charge point (optional)" showSearch>
+                  <Select.Option value="CP001">CP001</Select.Option>
+                  <Select.Option value="CP002">CP002</Select.Option>
+                  <Select.Option value="CP003">CP003</Select.Option>
+                  <Select.Option value="CP004">CP004</Select.Option>
+                </Select>
+              </Form.Item>
+            </>
+          )}
 
-          <Form.Item
-            name="partName"
-            label="Part Name"
-            rules={[{ required: true, message: 'Please enter part name' }]}
-          >
-            <Input placeholder="Enter part name" />
-          </Form.Item>
+          {chargerType === 'client' && (
+            <Form.Item
+              name="customer"
+              label="Select Customer"
+              rules={[{ required: true, message: 'Please select customer' }]}
+            >
+              <Select placeholder="Select customer" showSearch>
+                <Select.Option value="acme">Acme Logistics Pvt Ltd</Select.Option>
+                <Select.Option value="globex">Globex Corporation</Select.Option>
+                <Select.Option value="initech">Initech Energy</Select.Option>
+                <Select.Option value="techcorp">TechCorp Solutions</Select.Option>
+                <Select.Option value="greenenergy">Green Energy Co</Select.Option>
+              </Select>
+            </Form.Item>
+          )}
 
           <Form.Item
             name="dateOfAssigning"
