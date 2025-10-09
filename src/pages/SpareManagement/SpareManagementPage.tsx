@@ -1532,7 +1532,7 @@ function SpareManagementPage() {
                 color: '#E23151'
               }}
             >
-              Assign Charger
+              Assign Spare
             </Button>
           </div>
         </div>
@@ -1655,7 +1655,7 @@ function SpareManagementPage() {
             <Form.Item
               name="supplier"
               label="Supplier"
-              rules={[{ required: true, message: 'Please select supplier' }]}
+              rules={[]}
             >
               <Select
                 placeholder="Select supplier"
@@ -2032,7 +2032,7 @@ function SpareManagementPage() {
 
       {/* Assign Part Modal */}
       <Modal
-        title="Assign Spare Parts"
+        title="Assign Spare Part"
         open={isMoveModalOpen}
         onCancel={() => {
           setIsMoveModalOpen(false)
@@ -2049,13 +2049,12 @@ function SpareManagementPage() {
           style={{ marginTop: 16 }}
         >
           <Form.Item
-            name="partNumbers"
-            label="Select Part Numbers"
-            rules={[{ required: true, message: 'Please select at least one part number' }]}
+            name="partNumber"
+            label="Search Part Number"
+            rules={[{ required: true, message: 'Please select a part number' }]}
           >
             <Select
-              mode="multiple"
-              placeholder="Search and select part numbers"
+              placeholder="Search and select part number"
               showSearch
               filterOption={(input, option) =>
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
@@ -2067,6 +2066,61 @@ function SpareManagementPage() {
                   label: `${part.partNumber} - ${part.partName} (Stock: ${part.currentStock})`
                 }))}
             />
+          </Form.Item>
+
+          <Form.Item
+            name="location"
+            label="Location"
+          >
+            <Input placeholder="A-12-3" />
+          </Form.Item>
+
+          <Form.Item
+            name="chargerType"
+            label="Charger Type"
+            rules={[{ required: true, message: 'Please select charger type' }]}
+          >
+            <Radio.Group optionType="button" buttonStyle="solid">
+              <Radio.Button value="network">Network Charger</Radio.Button>
+              <Radio.Button value="client">Client Charger</Radio.Button>
+            </Radio.Group>
+          </Form.Item>
+
+          <Form.Item
+            name="customer"
+            label="Select Customer"
+            rules={[{ required: true, message: 'Please select customer' }]}
+          >
+            <Select placeholder="Select customer" showSearch>
+              <Select.Option value="acme">Acme Logistics Pvt Ltd</Select.Option>
+              <Select.Option value="globex">Globex Corporation</Select.Option>
+              <Select.Option value="initech">Initech Energy</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            name="category"
+            label="Category"
+            rules={[{ required: true, message: 'Please select category' }]}
+          >
+            <Select
+              placeholder="Select category"
+              options={[
+                { value: 'Connectors', label: 'Connectors' },
+                { value: 'Controllers', label: 'Controllers' },
+                { value: 'Power Modules', label: 'Power Modules' },
+                { value: 'Communication', label: 'Communication' },
+                { value: 'Display Components', label: 'Display Components' }
+              ]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="partName"
+            label="Part Name"
+            rules={[{ required: true, message: 'Please enter part name' }]}
+          >
+            <Input placeholder="Enter part name" />
           </Form.Item>
 
           <Form.Item
@@ -2117,7 +2171,7 @@ function SpareManagementPage() {
                 borderColor: '#E23151'
               }}
             >
-              Assign Parts
+              Assign Part
             </Button>
           </div>
         </Form>
@@ -2559,7 +2613,7 @@ function SpareManagementPage() {
             <Form.Item
               name="supplier"
               label="Supplier"
-              rules={[{ required: true, message: 'Please select supplier' }]}
+              rules={[]}
             >
               <Select placeholder="Select supplier">
                 {supplierOptions.map(option => (

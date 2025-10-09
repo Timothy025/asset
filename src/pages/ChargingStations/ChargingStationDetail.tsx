@@ -19,7 +19,8 @@ import {
   Form,
   Input,
   Select,
-  DatePicker
+  DatePicker,
+  Checkbox
 } from 'antd';
 import {
   HomeOutlined,
@@ -196,8 +197,8 @@ function ChargingStationDetail() {
     message.success(`Charger ${record.cpid} unlinked successfully`);
   };
 
-  const handleUnassignSpare = (partId: string) => {
-    message.success(`Spare part ${partId} unassigned successfully`);
+  const handleUnassignSpare = (record: any) => {
+    message.success(`Spare part ${record.partId} unassigned successfully`);
   };
 
   const handleAssignSpare = () => {
@@ -215,45 +216,52 @@ function ChargingStationDetail() {
   const sparePartsData = [
     {
       key: '1',
-      partId: 'SP001',
+      partId: 'SP001-01',
       name: 'DC Connector Type 2',
-      quantity: 2,
-      assignmentDate: '2024-01-15',
-      status: 'Installed'
+      category: 'Connectors',
+      supplier: 'ABB Ltd',
+      batch: 'B-2024-01',
+      assignmentDate: '2024-01-15'
     },
     {
       key: '2',
-      partId: 'SP002',
+      partId: 'SP002-01',
       name: 'Power Module 250kW',
-      quantity: 1,
-      assignmentDate: '2024-01-10',
-      status: 'Installed'
+      category: 'Power Modules',
+      supplier: 'Delta Electronics',
+      batch: 'B-2024-02',
+      assignmentDate: '2024-01-10'
     },
     {
       key: '3',
-      partId: 'SP003',
+      partId: 'SP003-01',
       name: 'Cooling System Fan',
-      quantity: 3,
-      assignmentDate: '2024-01-12',
-      status: 'Installed'
+      category: 'Cooling',
+      supplier: 'Noctua',
+      batch: 'B-2024-03',
+      assignmentDate: '2024-01-12'
     },
     {
       key: '4',
-      partId: 'SP004',
+      partId: 'SP004-01',
       name: 'Communication Board',
-      quantity: 1,
-      assignmentDate: '2024-01-08',
-      status: 'Installed'
+      category: 'Communication',
+      supplier: 'Phoenix Contact',
+      batch: 'B-2024-04',
+      assignmentDate: '2024-01-08'
     },
     {
       key: '5',
-      partId: 'SP005',
+      partId: 'SP005-01',
       name: 'Safety Relay Module',
-      quantity: 1,
-      assignmentDate: '2024-01-05',
-      status: 'Available'
+      category: 'Safety',
+      supplier: 'Schneider Electric',
+      batch: 'B-2023-12',
+      assignmentDate: '2024-01-05'
     }
   ];
+
+  const [selectedSparesForUnassign, setSelectedSparesForUnassign] = useState<any[]>([]);
 
   // Table columns
   const columns = [
@@ -381,54 +389,95 @@ function ChargingStationDetail() {
     },
   ];
 
-  // Spare parts table columns (matching serial number page)
+  // Spare parts table columns (mirrors serial number page)
   const sparePartsColumns = [
     {
-      title: 'Part ID',
+      title: (
+        <Checkbox
+          checked={selectedSparesForUnassign.length === sparePartsData.length && sparePartsData.length > 0}
+          indeterminate={selectedSparesForUnassign.length > 0 && selectedSparesForUnassign.length < sparePartsData.length}
+          onChange={(e) => {
+            if (e.target.checked) {
+              setSelectedSparesForUnassign([...sparePartsData]);
+            } else {
+              setSelectedSparesForUnassign([]);
+            }
+          }}
+        />
+      ),
+      key: 'select',
+      width: 60,
+      fixed: 'left' as const,
+      render: (_: any, record: any) => (
+        <Checkbox
+          checked={selectedSparesForUnassign.some(spare => spare.partId === record.partId)}
+          onChange={(e) => {
+            if (e.target.checked) {
+              setSelectedSparesForUnassign([...selectedSparesForUnassign, record]);
+            } else {
+              setSelectedSparesForUnassign(selectedSparesForUnassign.filter(spare => spare.partId !== record.partId));
+            }
+          }}
+        />
+      ),
+    },
+    {
+      title: 'Part Number',
       dataIndex: 'partId',
       key: 'partId',
+      width: 180,
+      ellipsis: true,
+      fixed: 'left' as const,
+      render: (text: string, record: any) => (
+        <div style={{ whiteSpace: 'nowrap' }}>
+          <div style={{ fontWeight: 500, color: '#E23151', fontSize: '13px' }}>{text}</div>
+          <div style={{ fontSize: '11px', color: '#666', marginTop: '2px' }}>{record.name}</div>
+        </div>
+      ),
     },
     {
-      title: 'Name',
-      dataIndex: 'name',
-      key: 'name',
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+      width: 180,
+      ellipsis: true,
     },
     {
-      title: 'Quantity',
-      dataIndex: 'quantity',
-      key: 'quantity',
+      title: 'Supplier',
+      dataIndex: 'supplier',
+      key: 'supplier',
+      width: 180,
+      ellipsis: true,
+    },
+    {
+      title: 'Batch',
+      dataIndex: 'batch',
+      key: 'batch',
+      width: 160,
+      ellipsis: true,
     },
     {
       title: 'Assignment Date',
       dataIndex: 'assignmentDate',
       key: 'assignmentDate',
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: string) => (
-        <Tag color={status === 'Installed' ? 'green' : 'blue'}>
-          {status}
-        </Tag>
-      ),
+      width: 160,
+      ellipsis: true,
     },
     {
       title: 'Actions',
       key: 'actions',
-      render: (record: any) => (
-        <Space>
-          <Popconfirm
-            title="Are you sure you want to unassign this spare part?"
-            onConfirm={() => handleUnassignSpare(record.partId)}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Button type="link" size="small" danger>
-              Unassign
-            </Button>
-          </Popconfirm>
-        </Space>
+      width: 120,
+      fixed: 'right' as const,
+      render: (_: any, record: any) => (
+        <Button 
+          type="link" 
+          danger 
+          size="small"
+          onClick={() => handleUnassignSpare(record)}
+          style={{ fontSize: '12px', padding: '4px 8px' }}
+        >
+          Unassign
+        </Button>
       ),
     },
   ];
@@ -594,7 +643,7 @@ function ChargingStationDetail() {
                       style: { padding: '16px 24px 16px 0' },
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                     }}
-                    scroll={{ x: 'max-content' }}
+                    scroll={{ x: 1200 }}
                     style={{ borderRadius: 4, overflow: 'hidden' }}
                     locale={{
                       emptyText: (

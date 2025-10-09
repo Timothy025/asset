@@ -294,6 +294,14 @@ function ChargePointDetailNew() {
   const [selectedSparesForUnassign, setSelectedSparesForUnassign] = useState<any[]>([]);
   const [chargerType, setChargerType] = useState<string>('network');
   const [assignmentReason, setAssignmentReason] = useState<string>('');
+  // Inventory list for Assign Spare dropdown with rich details (prototype)
+  const availableSpares = useMemo(() => (
+    [
+      { partNumber: 'SP001-01', partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, location: 'A-12-3', batch: 'B-2024-01' },
+      { partNumber: 'SP002-01', partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, location: 'B-03-7', batch: 'B-2024-02' },
+      { partNumber: 'SP003-01', partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' }
+    ]
+  ), []);
   const [isGlobalUnassignModalOpen, setIsGlobalUnassignModalOpen] = useState(false);
   const [editForm] = Form.useForm();
   const [assignSpareForm] = Form.useForm();
@@ -1096,8 +1104,11 @@ function ChargePointDetailNew() {
   };
 
   const handleAssignSpareSubmit = (values: any) => {
-    console.log('Assign spare values:', values);
-    message.success('Spare part assigned successfully!');
+    const assignedToSerial = serialParam || chargePointData.serialNumber;
+    const liveCpid = selectedCpid;
+    const partList = Array.isArray(values.selectedPartNumbers) ? values.selectedPartNumbers.join(', ') : values.selectedPartNumbers;
+    console.log('Assign spare values:', { ...values, assignedToSerial, liveCpid });
+    message.success(`Assigned ${Array.isArray(values.selectedPartNumbers) ? values.selectedPartNumbers.length : 1} part(s) [${partList}] to Serial ${assignedToSerial} (CPID: ${liveCpid})`);
     setIsAssignSpareModalOpen(false);
     assignSpareForm.resetFields();
   };
@@ -2854,29 +2865,7 @@ function ChargePointDetailNew() {
                         <div style={{ whiteSpace: 'nowrap', fontSize: '13px' }}>{text}</div>
                       ),
                     },
-                    {
-                      title: 'Status',
-                      dataIndex: 'status',
-                      key: 'status',
-                      width: 160,
-                      ellipsis: true,
-                      render: (status: string) => {
-                        const normalized = status === 'Damaged' ? 'Damage Replacement' : 'Installed'
-                        return (
-                          <Tag color={normalized === 'Installed' ? 'green' : 'red'} style={{ fontSize: '12px' }}>
-                            {normalized}
-                          </Tag>
-                        )
-                      },
-                      filters: [
-                        { text: 'Installed', value: 'Installed' },
-                        { text: 'Damage Replacement', value: 'Damage Replacement' },
-                      ],
-                      onFilter: (value: any, record: any) => {
-                        const normalized = record.status === 'Damaged' ? 'Damage Replacement' : 'Installed'
-                        return normalized === value
-                      },
-                    },
+                    // Status column removed as requested
                     {
                       title: 'Actions',
                       key: 'actions',
@@ -3032,43 +3021,31 @@ function ChargePointDetailNew() {
           >
             <Select
               mode="multiple"
-              placeholder="Select part numbers"
+              placeholder="Search and select part numbers from spare inventory"
               showSearch
               optionFilterProp="label"
               maxTagCount="responsive"
-              options={[
-                { value: 'SP001-01', label: 'SP001-01' },
-                { value: 'SP001-02', label: 'SP001-02' },
-                { value: 'SP002-01', label: 'SP002-01' },
-                { value: 'SP003-01', label: 'SP003-01' }
-              ]}
+              options={availableSpares.map(s => ({ value: s.partNumber, label: s.partNumber }))}
+              optionRender={(option) => {
+                const spare = availableSpares.find(s => s.partNumber === option.data.value)
+                if (!spare) return option.label
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ fontWeight: 600, color: '#E23151' }}>{spare.partNumber}</span>
+                      <span style={{ fontSize: 12, color: '#666' }}>Stock: {spare.currentStock}</span>
+                    </div>
+                    <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
+                    <div style={{ fontSize: 11, color: '#777' }}>
+                      {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                    </div>
+                  </div>
+                )
+              }}
             />
           </Form.Item>
 
-          <Form.Item
-            name="category"
-            label="Category"
-            rules={[{ required: true, message: 'Please select category' }]}
-          >
-            <Select
-              placeholder="Select category"
-              options={[
-                { value: 'Connectors', label: 'Connectors' },
-                { value: 'Controllers', label: 'Controllers' },
-                { value: 'Power Modules', label: 'Power Modules' },
-                { value: 'Communication', label: 'Communication' },
-                { value: 'Display Components', label: 'Display Components' }
-              ]}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="partName"
-            label="Part Name"
-            rules={[{ required: true, message: 'Please enter part name' }]}
-          >
-            <Input placeholder="Enter part name" />
-          </Form.Item>
+          
 
           <Form.Item
             name="dateOfAssigning"
@@ -3099,29 +3076,17 @@ function ChargePointDetailNew() {
             </Select>
           </Form.Item>
 
-          {(assignmentReason === 'Replacement' || assignmentReason === 'Installation' || assignmentReason === 'Maintenance' || assignmentReason === 'Upgrade' || assignmentReason === 'Preventive') && (
-            <>
-              <Form.Item
-                name="technician"
-                label="Assigned To"
-                rules={[{ required: true, message: 'Please enter technician name' }]}
-              >
-                <Input placeholder="Enter technician name" />
-              </Form.Item>
-
-              <Form.Item
-                name="assignmentDate"
-                label="Assignment Date"
-                rules={[{ required: true, message: 'Please select assignment date' }]}
-              >
-                <DatePicker
-                  style={{ width: '100%' }}
-                  placeholder="Select assignment date"
-                  format="YYYY-MM-DD"
-                />
-              </Form.Item>
-            </>
-          )}
+          <Form.Item
+            name="assignmentDate"
+            label="Assignment Date"
+            rules={[{ required: true, message: 'Please select assignment date' }]}
+          >
+            <DatePicker
+              style={{ width: '100%' }}
+              placeholder="Select assignment date"
+              format="YYYY-MM-DD"
+            />
+          </Form.Item>
 
           <div style={{
             display: 'flex',
