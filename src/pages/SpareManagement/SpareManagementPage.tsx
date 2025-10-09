@@ -1382,49 +1382,6 @@ function SpareManagementPage() {
         record.location.toLowerCase().includes(String(value).toLowerCase()),
     },
     {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 120,
-      ellipsis: true,
-      filters: [
-        { text: 'In Stock', value: 'In Stock' },
-        { text: 'Low Stock', value: 'Low Stock' },
-        { text: 'Out of Stock', value: 'Out of Stock' },
-        { text: 'Maintenance Required', value: 'Maintenance Required' },
-        { text: 'In Transit', value: 'In Transit' },
-        { text: 'Allocated', value: 'Allocated' },
-        { text: 'Installed', value: 'Installed' },
-        { text: 'Damaged', value: 'Damaged' }
-      ],
-      onFilter: (value: boolean | Key, record: SparePart) => record.status === value,
-      render: (status: string) => {
-        const getStatusColor = (status: string) => {
-          switch (status) {
-            case 'In Stock':
-              return 'green'
-            case 'Low Stock':
-              return 'orange'
-            case 'Out of Stock':
-              return 'red'
-            case 'Maintenance Required':
-              return 'purple'
-            case 'In Transit':
-              return 'blue'
-            case 'Allocated':
-              return 'cyan'
-            case 'Installed':
-              return 'green'
-            case 'Damaged':
-              return 'red'
-            default:
-              return 'default'
-          }
-        }
-        return <Tag color={getStatusColor(status)}>{status}</Tag>
-      },
-    },
-    {
       title: 'Reason',
       dataIndex: 'reason',
       key: 'reason',
