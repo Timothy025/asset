@@ -182,7 +182,11 @@ function ChargingStationDetail() {
     email: 'john.smith@company.com',
     status: 'Active',
     totalChargers: chargerData.length,
-    operationalSince: '2024-01-01'
+    operationalSince: '2024-01-01',
+    createdOn: '2023-12-15',
+    businessUnit: 'North America Operations',
+    landmark: 'Near Central Park',
+    hierarchyLevel: 'Regional Hub'
   };
 
   // Map coordinates (example coordinates for downtown area)
@@ -522,7 +526,7 @@ function ChargingStationDetail() {
             <Card 
               title="Station Details" 
               size="small"
-              style={{ height: '200px' }}
+              style={{ height: '280px' }}
               bodyStyle={{ padding: '12px' }}
             >
               <Descriptions column={2} size="small" labelStyle={{ fontSize: '12px' }} contentStyle={{ fontSize: '12px' }}>
@@ -550,6 +554,18 @@ function ChargingStationDetail() {
                     <span style={{ fontSize: '12px' }}>{stationDetails.email}</span>
                   </Space>
                 </Descriptions.Item>
+                <Descriptions.Item label="Created On">
+                  <span style={{ fontSize: '12px' }}>{new Date(stationDetails.createdOn).toLocaleDateString('en-GB')}</span>
+                </Descriptions.Item>
+                <Descriptions.Item label="Business Unit">
+                  <span style={{ fontSize: '12px' }}>{stationDetails.businessUnit}</span>
+                </Descriptions.Item>
+                <Descriptions.Item label="Landmark">
+                  <span style={{ fontSize: '12px' }}>{stationDetails.landmark}</span>
+                </Descriptions.Item>
+                <Descriptions.Item label="Hierarchy Level">
+                  <span style={{ fontSize: '12px' }}>{stationDetails.hierarchyLevel}</span>
+                </Descriptions.Item>
                 <Descriptions.Item label="Total Chargers" span={2}>
                   <span style={{ fontSize: '12px' }}>{stationDetails.totalChargers}</span>
                 </Descriptions.Item>
@@ -560,7 +576,7 @@ function ChargingStationDetail() {
             <Card 
               title="Location" 
               size="small"
-              style={{ height: '200px' }}
+              style={{ height: '280px' }}
               bodyStyle={{ padding: '12px' }}
             >
               <div style={{ height: '150px', width: '100%' }}>
