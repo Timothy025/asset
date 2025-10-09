@@ -1,6 +1,6 @@
 [build]
   publish = "build"
-  command = "rm -rf node_modules package-lock.json && npm cache clean --force && npm install && npm run build:ci"
+  command = "npm install --legacy-peer-deps && npm run build:ci"
 
 [[redirects]]
   from = "/*"
@@ -11,6 +11,5 @@
   NODE_VERSION = "18"
   CI = "false"
   GENERATE_SOURCEMAP = "false"
-  NPM_CONFIG_CACHE = "/opt/buildhome/.npm"
-  NPM_CONFIG_PREFER_OFFLINE = "false"
   NPM_CONFIG_AUDIT = "false"
+  NPM_CONFIG_FUND = "false"
