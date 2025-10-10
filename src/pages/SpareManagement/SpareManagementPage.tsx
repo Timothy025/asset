@@ -68,6 +68,8 @@ interface SparePart {
   replacementDate?: string
   replacedBy?: string
   reason?: string
+  invoiceNumber?: string
+  purchaseDate?: string
 }
 
 interface MovementRecord {
@@ -113,6 +115,7 @@ function SpareManagementPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('')
   const [selectedPart, setSelectedPart] = useState<SparePart | null>(null)
   const [showDamageWarning, setShowDamageWarning] = useState(false)
+  
   
   // Add spare part modal states
   const [itemsList, setItemsList] = useState<any[]>([])
@@ -400,19 +403,23 @@ function SpareManagementPage() {
     }
   }
 
+
   // Open edit modal
   const openEditModal = (part: SparePart) => {
     setSelectedPart(part)
     setIsEditModalOpen(true)
     // Pre-populate form with current values
     editForm.setFieldsValue({
-      partNumber: part.partNumber,
+      partNumber: [part.partNumber], // Changed to array for multiple select
       partName: part.partName,
       category: part.category,
       supplier: part.supplier,
-      currentStock: part.currentStock,
-      location: part.location,
-      batch: part.batch
+      batchNumber: part.batch,
+      minStock: part.minStock,
+      // Set default values for new fields if not available
+      invoiceNumber: '',
+      purchaseDate: null,
+      warehouse: part.location
     })
   }
 
@@ -471,7 +478,9 @@ function SpareManagementPage() {
         bin: '3',
         status: 'Available',
         lastScanned: '2024-08-15T10:30:00'
-      }
+      },
+      invoiceNumber: 'INV-2024-001',
+      purchaseDate: '2024-08-10'
     },
     {
       key: '2',
@@ -509,7 +518,9 @@ function SpareManagementPage() {
         bin: '1',
         status: 'Available',
         lastScanned: '2024-08-14T14:20:00'
-      }
+      },
+      invoiceNumber: 'INV-2024-002',
+      purchaseDate: '2024-08-08'
     },
     {
       key: '3',
@@ -547,7 +558,9 @@ function SpareManagementPage() {
         bin: '2',
         status: 'Occupied',
         lastScanned: '2024-08-10T09:15:00'
-      }
+      },
+      invoiceNumber: 'INV-2024-003',
+      purchaseDate: '2024-08-05'
     },
     {
       key: '4',
@@ -584,7 +597,9 @@ function SpareManagementPage() {
         bin: '1',
         status: 'Available',
         lastScanned: '2024-08-16T11:45:00'
-      }
+      },
+      invoiceNumber: 'INV-2024-004',
+      purchaseDate: '2024-08-12'
     },
     {
       key: '5',
@@ -621,7 +636,9 @@ function SpareManagementPage() {
         bin: '4',
         status: 'Available',
         lastScanned: '2024-08-15T16:30:00'
-      }
+      },
+      invoiceNumber: 'INV-2024-005',
+      purchaseDate: '2024-08-11'
     },
     {
       key: '6',
@@ -658,7 +675,9 @@ function SpareManagementPage() {
         bin: '2',
         status: 'Available',
         lastScanned: '2024-08-14T13:20:00'
-      }
+      },
+      invoiceNumber: 'INV-2024-006',
+      purchaseDate: '2024-08-09'
     },
     {
       key: '7',
@@ -696,7 +715,9 @@ function SpareManagementPage() {
         bin: '1',
         status: 'Available',
         lastScanned: '2024-08-13T15:10:00'
-      }
+      },
+      invoiceNumber: 'INV-2024-007',
+      purchaseDate: '2024-08-07'
     },
     {
       key: '8',
@@ -733,7 +754,9 @@ function SpareManagementPage() {
         bin: '3',
         status: 'Available',
         lastScanned: '2024-08-16T12:00:00'
-      }
+      },
+      invoiceNumber: 'INV-2024-008',
+      purchaseDate: '2024-08-13'
     }
   ]
 
@@ -1263,6 +1286,95 @@ function SpareManagementPage() {
       onFilter: (value: boolean | Key, record: SparePart) => 
         dayjs(record.lastUpdated).format('YYYY-MM-DD') === String(value),
       render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+    },
+    {
+      title: 'Invoice Number',
+      dataIndex: 'invoiceNumber',
+      key: 'invoiceNumber',
+      width: 140,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => (a.invoiceNumber || '').localeCompare(b.invoiceNumber || ''),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search invoice number"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: SparePart) =>
+        (record.invoiceNumber || '').toLowerCase().includes(String(value).toLowerCase()),
+      render: (text: string) => text || '-',
+    },
+    {
+      title: 'Purchase Date',
+      dataIndex: 'purchaseDate',
+      key: 'purchaseDate',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => {
+        const dateA = a.purchaseDate ? dayjs(a.purchaseDate).unix() : 0
+        const dateB = b.purchaseDate ? dayjs(b.purchaseDate).unix() : 0
+        return dateA - dateB
+      },
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            placeholder="Filter by purchase date"
+            value={selectedKeys[0] ? dayjs(selectedKeys[0]) : null}
+            onChange={(date) => setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Filter
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: SparePart) => 
+        record.purchaseDate ? dayjs(record.purchaseDate).format('YYYY-MM-DD') === String(value) : false,
+      render: (date: string) => date ? dayjs(date).format('DD MMM YYYY') : '-',
     },
     {
       title: 'Activity',
@@ -2596,7 +2708,7 @@ function SpareManagementPage() {
           setShowDamageWarning(false)
         }}
         footer={null}
-        width={800}
+        width={1800}
         destroyOnClose
       >
         <Form
@@ -2605,14 +2717,78 @@ function SpareManagementPage() {
           onFinish={handleEditSubmit}
           style={{ marginTop: 16 }}
         >
+
+          {/* Header Fields - Invoice, Purchase Date, Batch, Supplier, Warehouse */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '24px' }}>
+            <Form.Item
+              name="invoiceNumber"
+              label="Invoice Number"
+            >
+              <Input placeholder="Enter invoice number" />
+            </Form.Item>
+
+            <Form.Item
+              name="purchaseDate"
+              label="Purchase Date"
+            >
+              <DatePicker
+                style={{ width: '100%' }}
+                placeholder="Select purchase date"
+                format="YYYY-MM-DD"
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="batchNumber"
+              label="Batch Number"
+            >
+              <Input placeholder="Enter batch number" />
+            </Form.Item>
+
+            <Form.Item
+              name="supplier"
+              label="Supplier"
+              rules={[]}
+            >
+              <Select
+                placeholder="Select supplier"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={[
+                  { value: 'ABB Ltd', label: 'ABB Ltd' },
+                  { value: 'Delta Electronics', label: 'Delta Electronics' },
+                  { value: 'Phoenix Contact', label: 'Phoenix Contact' },
+                  { value: 'Siemens', label: 'Siemens' },
+                  { value: 'Schneider Electric', label: 'Schneider Electric' },
+                  { value: 'Tesla', label: 'Tesla' },
+                  { value: 'Other', label: 'Other' }
+                ]}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="warehouse"
+              label="Warehouse"
+            >
+              <Select
+                placeholder="Select warehouse"
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                options={locationOptions}
+              />
+            </Form.Item>
+          </div>
+
+          {/* Part Details Section */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <Form.Item
               name="partNumber"
               label="Part Number"
-              rules={[{ required: true, message: 'Please enter part number' }]}
+              rules={[{ required: true, message: 'Please select part number' }]}
             >
               <Select
-                placeholder="Select part number"
+                mode="multiple"
+                placeholder="Select part numbers"
                 showSearch
                 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
                 options={partNumberOptions}
@@ -2643,34 +2819,14 @@ function SpareManagementPage() {
             </Form.Item>
 
             <Form.Item
-              name="supplier"
-              label="Supplier"
-              rules={[]}
+              name="minStock"
+              label="Min Quantity"
+              rules={[{ required: true, message: 'Please enter min quantity' }]}
             >
-              <Select placeholder="Select supplier">
-                {supplierOptions.map(option => (
-                  <Select.Option key={option.value} value={option.value}>
-                    {option.label}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-
-            {/* Current Stock removed as requested */}
-
-
-
-            <Form.Item
-              name="batch"
-              label="Batch Number"
-              rules={[{ required: true, message: 'Please enter batch number' }]}
-            >
-              <Select
-                placeholder="Select batch number"
-                showSearch
-                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-                options={batchOptions}
-                allowClear
+              <InputNumber
+                placeholder="Enter min quantity"
+                style={{ width: '100%' }}
+                min={0}
               />
             </Form.Item>
           </div>
