@@ -144,6 +144,10 @@ function SpareManagementPage() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState('spare-parts')
+  
+  // Part details modal state
+  const [isPartDetailsModalOpen, setIsPartDetailsModalOpen] = useState(false)
+  const [selectedGroupedPart, setSelectedGroupedPart] = useState<any>(null)
 
   // Watch move reason for conditional fields
   const moveReason = Form.useWatch('reason', moveForm)
@@ -455,6 +459,46 @@ function SpareManagementPage() {
         // and update the sparePartsData state
       },
     })
+  }
+
+  // Function to group identical parts
+  const groupIdenticalParts = (parts: SparePart[]) => {
+    const grouped = parts.reduce((acc, part) => {
+      const key = `${part.partNumber}-${part.partName}-${part.category}`
+      if (!acc[key]) {
+        acc[key] = {
+          key: key,
+          partNumber: part.partNumber,
+          partName: part.partName,
+          category: part.category,
+          currentStock: 0,
+          minStock: part.minStock,
+          maxStock: part.maxStock,
+          unitCost: part.unitCost,
+          totalValue: 0,
+          status: part.status,
+          lastUpdated: part.lastUpdated,
+          nextDelivery: part.nextDelivery,
+          criticality: part.criticality,
+          compatibleChargers: part.compatibleChargers,
+          sizeValue: part.sizeValue,
+          sizeUnit: part.sizeUnit,
+          detailedParts: []
+        }
+      }
+      acc[key].currentStock += part.currentStock
+      acc[key].totalValue += part.totalValue
+      acc[key].detailedParts.push(part)
+      return acc
+    }, {} as Record<string, any>)
+
+    return Object.values(grouped)
+  }
+
+  // Function to open part details modal
+  const openPartDetailsModal = (groupedPart: any) => {
+    setSelectedGroupedPart(groupedPart)
+    setIsPartDetailsModalOpen(true)
   }
 
   // Mock data for spare items
@@ -782,6 +826,68 @@ function SpareManagementPage() {
       },
       invoiceNumber: 'INV-2024-008',
       purchaseDate: '2024-08-13'
+    },
+    {
+      key: '9',
+      partNumber: 'SP001',
+      partName: 'DC Connector Type 2',
+      category: 'Connectors',
+      supplier: 'ABB Ltd',
+      currentStock: 8,
+      minStock: 10,
+      maxStock: 50,
+      unitCost: 250.00,
+      totalValue: 2000.00,
+      location: 'Warehouse B - Shelf 5',
+      status: 'In Stock',
+      lastUpdated: '2024-08-20',
+      nextDelivery: '2024-09-15',
+      criticality: 'High',
+      compatibleChargers: ['CPID001', 'CPID002'],
+      batch: 'BATCH-009-2024',
+      movementHistory: [],
+      currentLocation: {
+        zone: 'B',
+        shelf: '5',
+        bin: '2',
+        status: 'Available',
+        lastScanned: '2024-08-20T10:00:00'
+      },
+      invoiceNumber: 'INV-2024-009',
+      purchaseDate: '2024-08-20',
+      sizeValue: 50,
+      sizeUnit: 'kW'
+    },
+    {
+      key: '10',
+      partNumber: 'SP002',
+      partName: 'AC Wallbox Controller',
+      category: 'Controllers',
+      supplier: 'Siemens AG',
+      currentStock: 3,
+      minStock: 8,
+      maxStock: 30,
+      unitCost: 120.00,
+      totalValue: 360.00,
+      location: 'Warehouse C - Shelf 8',
+      status: 'Low Stock',
+      lastUpdated: '2024-08-18',
+      nextDelivery: '2024-09-10',
+      criticality: 'Medium',
+      compatibleChargers: ['CPID003', 'CPID004'],
+      batch: 'BATCH-010-2024',
+      movementHistory: [],
+      currentLocation: {
+        zone: 'C',
+        shelf: '8',
+        bin: '1',
+        status: 'Available',
+        lastScanned: '2024-08-18T14:30:00'
+      },
+      invoiceNumber: 'INV-2024-010',
+      purchaseDate: '2024-08-18',
+      sizeValue: 22,
+      sizeUnit: 'kW'
     }
   ]
 
@@ -918,6 +1024,11 @@ function SpareManagementPage() {
       )
     }
 
+    // Group identical parts for spare-parts tab
+    if (activeTab === 'spare-parts') {
+      return groupIdenticalParts(filtered)
+    }
+
     return filtered
   }, [activeTab, sparePartsData, archivedSparePartsData, searchValue])
 
@@ -1043,7 +1154,21 @@ function SpareManagementPage() {
       ),
       onFilter: (value: boolean | Key, record: SparePart) =>
         record.partNumber.toLowerCase().includes(String(value).toLowerCase()),
-      render: (text: string, record: SparePart) => {
+      render: (text: string, record: any) => {
+        // For grouped parts, show clickable part number
+        if (record.detailedParts && record.detailedParts.length > 1) {
+          return (
+            <Button 
+              type="link" 
+              onClick={() => openPartDetailsModal(record)}
+              style={{ padding: 0, fontWeight: 500, color: '#E23151' }}
+            >
+              {text}
+            </Button>
+          )
+        }
+        
+        // For single parts, show the original logic
         const totalQty = Math.max(1, record.currentStock || 1)
         const partNumbers = Array.from({ length: totalQty }, (_, i) => totalQty > 1 ? `${record.partNumber}-${String(i + 1).padStart(2, '0')}` : record.partNumber)
         const firstNumber = partNumbers[0]
@@ -1145,9 +1270,16 @@ function SpareManagementPage() {
         </div>
       ),
       onFilter: (value: boolean | Key, record: SparePart) => record.currentStock >= parseInt(String(value)),
-      render: (stock: number, record: SparePart) => (
+      render: (stock: number, record: any) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <span style={{ fontWeight: 500 }}>{stock}</span>
+          {record.detailedParts && record.detailedParts.length > 1 && (
+            <Tooltip title={`${record.detailedParts.length} instances`}>
+              <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>
+                {record.detailedParts.length}
+              </Tag>
+            </Tooltip>
+          )}
           {stock < record.minStock && (
             <Tooltip title="Stock is less than minimum quantity">
               <WarningOutlined style={{ color: '#ff4d4f' }} />
@@ -3250,6 +3382,135 @@ function SpareManagementPage() {
             </Button>
           </div>
         </Form>
+      </Modal>
+
+      {/* Part Details Modal */}
+      <Modal
+        title={`Part Details - ${selectedGroupedPart?.partNumber || ''}`}
+        open={isPartDetailsModalOpen}
+        onCancel={() => {
+          setIsPartDetailsModalOpen(false)
+          setSelectedGroupedPart(null)
+        }}
+        footer={null}
+        width={1400}
+        destroyOnClose
+      >
+        {selectedGroupedPart && (
+          <div>
+            <div style={{ marginBottom: '24px', padding: '16px', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
+              <h3 style={{ margin: 0, marginBottom: '8px' }}>{selectedGroupedPart.partName}</h3>
+              <p style={{ margin: 0, color: '#666' }}>
+                <strong>Category:</strong> {selectedGroupedPart.category} | 
+                <strong> Total Stock:</strong> {selectedGroupedPart.currentStock} | 
+                <strong> Total Value:</strong> ${selectedGroupedPart.totalValue.toFixed(2)}
+              </p>
+            </div>
+            
+            <Table
+              dataSource={selectedGroupedPart.detailedParts}
+              columns={[
+                {
+                  title: 'Part Number',
+                  dataIndex: 'partNumber',
+                  key: 'partNumber',
+                  width: 120,
+                  render: (text: string) => (
+                    <div style={{ fontWeight: 500 }}>{text}</div>
+                  ),
+                },
+                {
+                  title: 'Supplier',
+                  dataIndex: 'supplier',
+                  key: 'supplier',
+                  width: 150,
+                },
+                {
+                  title: 'Warehouse',
+                  dataIndex: 'location',
+                  key: 'location',
+                  width: 150,
+                },
+                {
+                  title: 'Batch',
+                  dataIndex: 'batch',
+                  key: 'batch',
+                  width: 120,
+                },
+                {
+                  title: 'Invoice Number',
+                  dataIndex: 'invoiceNumber',
+                  key: 'invoiceNumber',
+                  width: 140,
+                  render: (text: string) => text || '-',
+                },
+                {
+                  title: 'Purchase Date',
+                  dataIndex: 'purchaseDate',
+                  key: 'purchaseDate',
+                  width: 120,
+                  render: (date: string) => date ? dayjs(date).format('DD MMM YYYY') : '-',
+                },
+                {
+                  title: 'Size',
+                  key: 'size',
+                  width: 100,
+                  render: (_: any, record: SparePart) => {
+                    const sizeValue = record.sizeValue || 0
+                    const sizeUnit = record.sizeUnit || ''
+                    return sizeValue > 0 ? `${sizeValue} ${sizeUnit}` : '-'
+                  },
+                },
+                {
+                  title: 'Stock',
+                  dataIndex: 'currentStock',
+                  key: 'currentStock',
+                  width: 80,
+                  render: (stock: number) => (
+                    <div style={{ fontWeight: 500 }}>{stock}</div>
+                  ),
+                },
+                {
+                  title: 'Status',
+                  dataIndex: 'status',
+                  key: 'status',
+                  width: 120,
+                  render: (status: string) => {
+                    const color = getStatusColor(status)
+                    return <Tag color={color}>{status}</Tag>
+                  },
+                },
+                {
+                  title: 'Actions',
+                  key: 'actions',
+                  width: 120,
+                  render: (text: string, record: SparePart) => (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <Button 
+                        type="text" 
+                        icon={<EditOutlined style={{ color: '#E23151' }} />} 
+                        size="small"
+                        onClick={() => openEditModal(record)}
+                        title="Edit Part"
+                      />
+                      <Button 
+                        type="text" 
+                        icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
+                        size="small"
+                        onClick={() => handleDeletePart(record)}
+                        title="Delete Part"
+                      />
+                    </div>
+                  ),
+                },
+              ]}
+              pagination={false}
+              size="small"
+              scroll={{ x: 1000 }}
+              rowKey="key"
+            />
+          </div>
+        )}
       </Modal>
 
     </div>
