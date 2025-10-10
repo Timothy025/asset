@@ -70,6 +70,8 @@ interface SparePart {
   reason?: string
   invoiceNumber?: string
   purchaseDate?: string
+  sizeValue?: number
+  sizeUnit?: string
 }
 
 interface MovementRecord {
@@ -416,6 +418,8 @@ function SpareManagementPage() {
       supplier: part.supplier,
       batchNumber: part.batch,
       minStock: part.minStock,
+      sizeValue: part.sizeValue,
+      sizeUnit: part.sizeUnit,
       // Set default values for new fields if not available
       invoiceNumber: '',
       purchaseDate: null,
@@ -480,7 +484,9 @@ function SpareManagementPage() {
         lastScanned: '2024-08-15T10:30:00'
       },
       invoiceNumber: 'INV-2024-001',
-      purchaseDate: '2024-08-10'
+      purchaseDate: '2024-08-10',
+      sizeValue: 50,
+      sizeUnit: 'kW'
     },
     {
       key: '2',
@@ -520,7 +526,9 @@ function SpareManagementPage() {
         lastScanned: '2024-08-14T14:20:00'
       },
       invoiceNumber: 'INV-2024-002',
-      purchaseDate: '2024-08-08'
+      purchaseDate: '2024-08-08',
+      sizeValue: 7,
+      sizeUnit: 'kW'
     },
     {
       key: '3',
@@ -599,7 +607,9 @@ function SpareManagementPage() {
         lastScanned: '2024-08-16T11:45:00'
       },
       invoiceNumber: 'INV-2024-004',
-      purchaseDate: '2024-08-12'
+      purchaseDate: '2024-08-12',
+      sizeValue: 120,
+      sizeUnit: 'mm'
     },
     {
       key: '5',
@@ -677,7 +687,9 @@ function SpareManagementPage() {
         lastScanned: '2024-08-14T13:20:00'
       },
       invoiceNumber: 'INV-2024-006',
-      purchaseDate: '2024-08-09'
+      purchaseDate: '2024-08-09',
+      sizeValue: 3,
+      sizeUnit: 'm'
     },
     {
       key: '7',
@@ -1375,6 +1387,22 @@ function SpareManagementPage() {
       onFilter: (value: boolean | Key, record: SparePart) => 
         record.purchaseDate ? dayjs(record.purchaseDate).format('YYYY-MM-DD') === String(value) : false,
       render: (date: string) => date ? dayjs(date).format('DD MMM YYYY') : '-',
+    },
+    {
+      title: 'Size',
+      key: 'size',
+      width: 100,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => {
+        const sizeA = a.sizeValue || 0
+        const sizeB = b.sizeValue || 0
+        return sizeA - sizeB
+      },
+      render: (_: any, record: SparePart) => {
+        const sizeValue = record.sizeValue || 0
+        const sizeUnit = record.sizeUnit || ''
+        return sizeValue > 0 ? `${sizeValue} ${sizeUnit}` : '-'
+      },
     },
     {
       title: 'Activity',
@@ -2828,6 +2856,37 @@ function SpareManagementPage() {
                 style={{ width: '100%' }}
                 min={0}
               />
+            </Form.Item>
+
+            <Form.Item
+              name="sizeValue"
+              label="Size Value"
+            >
+              <InputNumber
+                placeholder="Enter size value"
+                style={{ width: '100%' }}
+                min={0}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="sizeUnit"
+              label="Size Unit"
+            >
+              <Select placeholder="Select size unit">
+                <Select.Option value="mm">mm</Select.Option>
+                <Select.Option value="cm">cm</Select.Option>
+                <Select.Option value="m">m</Select.Option>
+                <Select.Option value="inch">inch</Select.Option>
+                <Select.Option value="ft">ft</Select.Option>
+                <Select.Option value="kg">kg</Select.Option>
+                <Select.Option value="g">g</Select.Option>
+                <Select.Option value="lb">lb</Select.Option>
+                <Select.Option value="A">A</Select.Option>
+                <Select.Option value="V">V</Select.Option>
+                <Select.Option value="W">W</Select.Option>
+                <Select.Option value="Hz">Hz</Select.Option>
+              </Select>
             </Form.Item>
           </div>
 
