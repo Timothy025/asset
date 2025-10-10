@@ -132,18 +132,18 @@ function SpareManagementPage() {
   }, [watchedPartNumbers])
   
   // Add spare part modal states
-  const [itemsList, setItemsList] = useState<any[]>([])
-  const [editingItem, setEditingItem] = useState<any>(null)
-  const [isEditingItem, setIsEditingItem] = useState(false)
-  const [isAddingNewItem, setIsAddingNewItem] = useState(false)
+  const [partsList, setPartsList] = useState<any[]>([])
+  const [editingPart, setEditingPart] = useState<any>(null)
+  const [isEditingPart, setIsEditingPart] = useState(false)
+  const [isAddingNewPart, setIsAddingNewPart] = useState(false)
   
-  // Edit item modal states
-  const [isEditItemModalOpen, setIsEditItemModalOpen] = useState(false)
-  const [selectedItemForEdit, setSelectedItemForEdit] = useState<any>(null)
-  const [editItemForm] = Form.useForm()
+  // Edit part modal states
+  const [isEditPartModalOpen, setIsEditPartModalOpen] = useState(false)
+  const [selectedPartForEdit, setSelectedPartForEdit] = useState<any>(null)
+  const [editPartForm] = Form.useForm()
 
   // Tab state
-  const [activeTab, setActiveTab] = useState('active')
+  const [activeTab, setActiveTab] = useState('spare-parts')
 
   // Watch move reason for conditional fields
   const moveReason = Form.useWatch('reason', moveForm)
@@ -151,86 +151,86 @@ function SpareManagementPage() {
   // Watch charger type for conditional fields
   const chargerType = Form.useWatch('chargerType', moveForm)
 
-  // Auto-sequencing for item numbers
-  const generateItemNumber = (index: number) => {
+  // Auto-sequencing for part numbers
+  const generatePartNumber = (index: number) => {
     const baseNumber = 1000 + index
     return `ITM${String(baseNumber).padStart(4, '0')}`
   }
 
-  // Add item to list
-  const addItemToList = (itemData: any) => {
-    console.log('Adding item to list:', itemData) // Debug log
-    const newItem = {
-      ...itemData,
+  // Add part to list
+  const addPartToList = (partData: any) => {
+    console.log('Adding part to list:', partData) // Debug log
+    const newPart = {
+      ...partData,
       id: Date.now().toString(),
-      itemNumber: itemData.itemNumber || [],
+      partNumber: partData.partNumber || [],
       key: Date.now().toString()
     }
-    setItemsList([...itemsList, newItem])
-    addSpareForm.resetFields(['category', 'itemName', 'minQuantity', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
-    message.success('Item added successfully!')
+    setPartsList([...partsList, newPart])
+    addSpareForm.resetFields(['category', 'partName', 'minQuantity', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
+    message.success('Part added successfully!')
   }
 
-  // Edit item in list
-  const editItemInList = (itemData: any) => {
-    console.log('Editing item in list:', itemData) // Debug log
-    const updatedItems = itemsList.map(item => 
-      item.id === editingItem.id ? { ...item, ...itemData } : item
+  // Edit part in list
+  const editPartInList = (partData: any) => {
+    console.log('Editing part in list:', partData) // Debug log
+    const updatedParts = partsList.map(part => 
+      part.id === editingPart.id ? { ...part, ...partData } : part
     )
-    setItemsList(updatedItems)
-    setEditingItem(null)
-    setIsEditingItem(false)
-    addSpareForm.resetFields(['category', 'itemName', 'minQuantity', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
-    message.success('Item updated successfully!')
+    setPartsList(updatedParts)
+    setEditingPart(null)
+    setIsEditingPart(false)
+    addSpareForm.resetFields(['category', 'partName', 'minQuantity', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
+    message.success('Part updated successfully!')
   }
 
-  // Remove item from list
-  const removeItemFromList = (itemId: string) => {
-    setItemsList(itemsList.filter(item => item.id !== itemId))
-    message.success('Item removed successfully!')
+  // Remove part from list
+  const removePartFromList = (partId: string) => {
+    setPartsList(partsList.filter(part => part.id !== partId))
+    message.success('Part removed successfully!')
   }
 
-  // Open edit item modal
-  const openEditItemModal = (item: any) => {
-    setSelectedItemForEdit(item)
-    setIsEditItemModalOpen(true)
-    editItemForm.setFieldsValue({
-      itemNumber: item.itemNumber,
-      category: item.category,
-      itemName: item.itemName,
-      minQuantity: item.minQuantity,
-      totalQuantity: item.totalQuantity,
-      sizeValue: item.sizeValue,
-      sizeUnit: item.sizeUnit,
-      warrantyExpiry: item.warrantyExpiry ? dayjs(item.warrantyExpiry) : null
+  // Open edit part modal
+  const openEditPartModal = (part: any) => {
+    setSelectedPartForEdit(part)
+    setIsEditPartModalOpen(true)
+    editPartForm.setFieldsValue({
+      partNumber: part.partNumber,
+      category: part.category,
+      partName: part.partName,
+      minQuantity: part.minQuantity,
+      totalQuantity: part.totalQuantity,
+      sizeValue: part.sizeValue,
+      sizeUnit: part.sizeUnit,
+      warrantyExpiry: part.warrantyExpiry ? dayjs(part.warrantyExpiry) : null
     })
   }
 
-  // Handle edit item form submission
-  const handleEditItemSubmit = async (values: any) => {
+  // Handle edit part form submission
+  const handleEditPartSubmit = async (values: any) => {
     setLoading(true)
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000))
       
       if (values.markAsDamaged) {
-        message.success('Item marked as damaged and removed from stock!')
-        // Remove item from list
-        setItemsList(itemsList.filter(item => item.id !== selectedItemForEdit.id))
+        message.success('Part marked as damaged and removed from stock!')
+        // Remove part from list
+        setPartsList(partsList.filter(part => part.id !== selectedPartForEdit.id))
       } else {
-        // Update item in list
-        const updatedItems = itemsList.map(item => 
-          item.id === selectedItemForEdit.id ? { ...item, ...values } : item
+        // Update part in list
+        const updatedParts = partsList.map(part => 
+          part.id === selectedPartForEdit.id ? { ...part, ...values } : part
         )
-        setItemsList(updatedItems)
-        message.success('Item updated successfully!')
+        setPartsList(updatedParts)
+        message.success('Part updated successfully!')
       }
       
-      setIsEditItemModalOpen(false)
-      editItemForm.resetFields()
+      setIsEditPartModalOpen(false)
+      editPartForm.resetFields()
       setShowDamageWarning(false)
     } catch (error) {
-      message.error('Failed to update item')
+      message.error('Failed to update part')
     } finally {
       setLoading(false)
     }
@@ -260,8 +260,8 @@ function SpareManagementPage() {
     { value: 'safety_systems', label: 'Safety Systems' }
   ]
 
-  // Item options mapped to categories to pre-populate category on selection
-  const itemOptions = [
+  // Part options mapped to categories to pre-populate category on selection
+  const partOptions = [
     { value: 'DC Connector Type 2', label: 'DC Connector Type 2', category: 'connectors' },
     { value: 'AC Wallbox Controller', label: 'AC Wallbox Controller', category: 'controllers' },
     { value: 'Power Module 50kW', label: 'Power Module 50kW', category: 'power_modules' },
@@ -402,7 +402,7 @@ function SpareManagementPage() {
       await new Promise(resolve => setTimeout(resolve, 1000))
       
       if (values.markAsDamaged) {
-        message.success('Item marked as damaged and removed from stock!')
+        message.success('Part marked as damaged and removed from stock!')
       } else {
         message.success('Part updated successfully!')
       }
@@ -786,7 +786,7 @@ function SpareManagementPage() {
   ]
 
   // Mock archived data
-  const archivedSpareItemsData: SparePart[] = [
+  const archivedSparePartsData: SparePart[] = [
     {
       key: 'archived-1',
       partNumber: 'SP-ARCH-001',
@@ -905,21 +905,21 @@ function SpareManagementPage() {
 
   // Filter data based on search and filters
   const filteredData = useMemo(() => {
-    let filtered = activeTab === 'active' ? sparePartsData : archivedSpareItemsData
+    let filtered = activeTab === 'spare-parts' ? sparePartsData : archivedSparePartsData
 
     // Search filter
     if (searchValue) {
-      filtered = filtered.filter(item =>
-        item.partNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
-        item.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
-        item.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-        item.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
-        item.location.toLowerCase().includes(searchValue.toLowerCase())
+      filtered = filtered.filter(part =>
+        part.partNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.location.toLowerCase().includes(searchValue.toLowerCase())
       )
     }
 
     return filtered
-  }, [activeTab, sparePartsData, archivedSpareItemsData, searchValue])
+  }, [activeTab, sparePartsData, archivedSparePartsData, searchValue])
 
   // Options derived from existing data
   const partNumberOptions = useMemo(() => {
@@ -992,9 +992,9 @@ function SpareManagementPage() {
 
   const columns = [
     {
-      title: 'Item',
+      title: 'Part',
       dataIndex: 'partName',
-      key: 'item',
+      key: 'part',
       width: 180,
       ellipsis: true,
       sorter: (a: SparePart, b: SparePart) => a.partName.localeCompare(b.partName),
@@ -1050,7 +1050,7 @@ function SpareManagementPage() {
         const remaining = partNumbers.slice(1)
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <div style={{ fontWeight: 500, color: '#E23151' }}>{firstNumber}</div>
+            <div style={{ fontWeight: 500 }}>{firstNumber}</div>
             {remaining.length > 0 && (
               <Tooltip
                 title={
@@ -1154,17 +1154,6 @@ function SpareManagementPage() {
             </Tooltip>
           )}
         </div>
-      ),
-    },
-    {
-      title: 'Min Quantity',
-      dataIndex: 'minStock',
-      key: 'minStock',
-      width: 100,
-      ellipsis: true,
-      sorter: (a: SparePart, b: SparePart) => a.minStock - b.minStock,
-      render: (minStock: number) => (
-        <div style={{ fontWeight: 500 }}>{minStock}</div>
       ),
     },
     {
@@ -1457,12 +1446,29 @@ function SpareManagementPage() {
     },
   ]
 
+  // Spare Parts columns - includes Min Quantity in original position
+  const sparePartsColumns = [
+    ...columns.slice(0, 4), // Part Name, Part Number, Category, Stock
+    {
+      title: 'Min Quantity',
+      dataIndex: 'minStock',
+      key: 'minStock',
+      width: 100,
+      ellipsis: true,
+      sorter: (a: SparePart, b: SparePart) => a.minStock - b.minStock,
+      render: (minStock: number) => (
+        <div style={{ fontWeight: 500 }}>{minStock}</div>
+      ),
+    },
+    ...columns.slice(4) // Rest of the columns (Supplier, Location, etc.)
+  ]
+
   // Archive columns - without Stock and Min Quantity, with Reason column
   const archiveColumns = [
     {
-      title: 'Item',
+      title: 'Part',
       dataIndex: 'partName',
-      key: 'item',
+      key: 'part',
       width: 180,
       ellipsis: true,
       sorter: (a: SparePart, b: SparePart) => a.partName.localeCompare(b.partName),
@@ -1478,7 +1484,7 @@ function SpareManagementPage() {
       ellipsis: true,
       sorter: (a: SparePart, b: SparePart) => a.partNumber.localeCompare(b.partNumber),
       render: (text: string) => (
-        <span style={{ color: '#E23151', fontWeight: 500 }}>{text}</span>
+        <span style={{ fontWeight: 500 }}>{text}</span>
       ),
     },
     {
@@ -1644,13 +1650,13 @@ function SpareManagementPage() {
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             },
-            { title: 'Spare Management' }
+            { title: 'Spare Parts Management' }
           ]}
           style={{ color: '#666666' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h1>Spare Management</h1>
+            <h1>Spare Parts Management</h1>
           </div>
           
           {/* Search Bar - Center aligned */}
@@ -1662,7 +1668,7 @@ function SpareManagementPage() {
             margin: '0 24px'
           }}>
             <Input
-              placeholder="Search for items, suppliers, locations..."
+              placeholder="Search for parts, suppliers, locations..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               style={{
@@ -1727,11 +1733,11 @@ function SpareManagementPage() {
             onChange={setActiveTab}
             items={[
               {
-                key: 'active',
-                label: 'Active Spare Items',
+                key: 'spare-parts',
+                label: 'Spare Parts',
                 children: (
                   <Table
-                    columns={columns}
+                    columns={sparePartsColumns}
                     dataSource={filteredData}
                     pagination={{
                       total: filteredData.length,
@@ -1751,8 +1757,23 @@ function SpareManagementPage() {
                 )
               },
               {
+                key: 'charger',
+                label: 'Charger',
+                children: (
+                  <div style={{ 
+                    padding: '40px', 
+                    textAlign: 'center', 
+                    color: '#666',
+                    fontSize: '16px'
+                  }}>
+                    <h3>Charger Module</h3>
+                    <p>Charger management functionality will be implemented here.</p>
+                  </div>
+                )
+              },
+              {
                 key: 'archive',
-                label: 'Archived Spare Items',
+                label: 'Archived Parts',
                 children: (
                   <Table
                     columns={archiveColumns}
@@ -1787,10 +1808,10 @@ function SpareManagementPage() {
           setIsAddSpareModalOpen(false)
           addSpareForm.resetFields()
           setSelectedCategory('')
-          setItemsList([])
-          setEditingItem(null)
-          setIsEditingItem(false)
-          setIsAddingNewItem(false)
+          setPartsList([])
+          setEditingPart(null)
+          setIsEditingPart(false)
+          setIsAddingNewPart(false)
         }}
         footer={null}
         width={1800}
@@ -1799,7 +1820,7 @@ function SpareManagementPage() {
         <Form
           form={addSpareForm}
           layout="vertical"
-          onFinish={isEditingItem ? editItemInList : addItemToList}
+          onFinish={isEditingPart ? editPartInList : addPartToList}
           onFinishFailed={(errorInfo) => {
             console.log('Form validation failed:', errorInfo)
             message.error('Please fill in all required fields')
@@ -1867,19 +1888,19 @@ function SpareManagementPage() {
             </Form.Item>
           </div>
 
-          {/* Items Table Section */}
+          {/* Parts Table Section */}
           <div style={{ marginBottom: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h4 style={{ margin: 0 }}>Items</h4>
+              <h4 style={{ margin: 0 }}>Parts</h4>
               <Button 
                 type="primary" 
                 icon={<PlusOutlined />}
                 onClick={() => {
-                  const newItem = {
+                  const newPart = {
                     id: `new-${Date.now()}`,
-                    itemNumber: [],
+                    partNumber: [],
                     category: '',
-                    itemName: '',
+                    partName: '',
                     minQuantity: 0,
                     totalQuantity: 0,
                     sizeValue: 0,
@@ -1888,36 +1909,36 @@ function SpareManagementPage() {
                     isNew: true,
                     isEditing: true
                   }
-                  setItemsList([newItem, ...itemsList])
-                  setIsAddingNewItem(true)
+                  setPartsList([newPart, ...partsList])
+                  setIsAddingNewPart(true)
                 }}
                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
               >
-                Add Item
+                Add Part
               </Button>
             </div>
 
-            {/* Items Table */}
+            {/* Parts Table */}
             <Table
-              dataSource={itemsList}
+              dataSource={partsList}
               columns={[
                 {
-                  title: 'Item Number',
-                  dataIndex: 'itemNumber',
-                  key: 'itemNumber',
+                  title: 'Part Number',
+                  dataIndex: 'partNumber',
+                  key: 'partNumber',
                   width: 200,
                   render: (text, record) => {
                     if (record.isNew && record.isEditing) {
                       return (
                         <Select
                           mode="multiple"
-                          placeholder="Select item numbers"
+                          placeholder="Select part numbers"
                           value={Array.isArray(text) ? text : (text ? [text] : [])}
                           onChange={(values) => {
-                            const updatedItems = itemsList.map(item => 
-                              item.id === record.id ? { ...item, itemNumber: values } : item
+                            const updatedParts = partsList.map(part => 
+                              part.id === record.id ? { ...part, partNumber: values } : part
                             )
-                            setItemsList(updatedItems)
+                            setPartsList(updatedParts)
                           }}
                           style={{ width: '100%' }}
                           showSearch
@@ -1942,22 +1963,22 @@ function SpareManagementPage() {
                     return Array.isArray(text) ? text.join(', ') : (text || '-')
                   }
                 },
-                {
-                  title: 'Category',
-                  dataIndex: 'category',
-                  key: 'category',
-                  width: 120,
-                  render: (text, record) => {
-                    if (record.isNew && record.isEditing) {
-                      return (
-                        <Select
-                          placeholder="Select category"
-                          value={text}
-                          onChange={(value) => {
-                            const updatedItems = itemsList.map(item => 
-                              item.id === record.id ? { ...item, category: value } : item
-                            )
-                            setItemsList(updatedItems)
+                  {
+                    title: 'Category',
+                    dataIndex: 'category',
+                    key: 'category',
+                    width: 120,
+                    render: (text, record) => {
+                      if (record.isNew && record.isEditing) {
+                        return (
+                          <Select
+                            placeholder="Select category"
+                            value={text}
+                            onChange={(value) => {
+                              const updatedParts = partsList.map(part => 
+                                part.id === record.id ? { ...part, category: value } : part
+                              )
+                              setPartsList(updatedParts)
                           }}
                           style={{ width: '100%' }}
                           options={categoryOptions}
@@ -1967,37 +1988,37 @@ function SpareManagementPage() {
                     return text || '-'
                   }
                 },
-                {
-                  title: 'Item Name',
-                  dataIndex: 'itemName',
-                  key: 'itemName',
-                  width: 150,
-                  render: (text, record) => {
-                    if (record.isNew && record.isEditing) {
-                      return (
-                        <Select
-                          placeholder="Select item name"
-                          value={text}
-                          onChange={(value) => {
-                            const updatedItems = itemsList.map(item => 
-                              item.id === record.id ? { ...item, itemName: value } : item
-                            )
-                            setItemsList(updatedItems)
+                  {
+                    title: 'Part Name',
+                    dataIndex: 'partName',
+                    key: 'partName',
+                    width: 150,
+                    render: (text, record) => {
+                      if (record.isNew && record.isEditing) {
+                        return (
+                          <Select
+                            placeholder="Select part name"
+                            value={text}
+                            onChange={(value) => {
+                              const updatedParts = partsList.map(part => 
+                                part.id === record.id ? { ...part, partName: value } : part
+                              )
+                              setPartsList(updatedParts)
                             
                             // Auto-save when all required fields are filled
-                            const updatedItem = { ...record, itemName: value }
-                            if (updatedItem.category && updatedItem.itemName && updatedItem.minQuantity && updatedItem.totalQuantity && updatedItem.itemNumber && updatedItem.itemNumber.length > 0) {
-                              const finalItem = {
-                                ...updatedItem,
+                            const updatedPart = { ...record, partName: value }
+                            if (updatedPart.category && updatedPart.partName && updatedPart.minQuantity && updatedPart.totalQuantity && updatedPart.partNumber && updatedPart.partNumber.length > 0) {
+                              const finalPart = {
+                                ...updatedPart,
                                 isNew: false,
                                 isEditing: false
                               }
-                              const finalItems = itemsList.map(item => 
-                                item.id === record.id ? finalItem : item
+                              const finalParts = partsList.map(part => 
+                                part.id === record.id ? finalPart : part
                               )
-                              setItemsList(finalItems)
-                              setIsAddingNewItem(false)
-                              message.success('Item added successfully!')
+                              setPartsList(finalParts)
+                              setIsAddingNewPart(false)
+                              message.success('Part added successfully!')
                             }
                           }}
                           style={{ width: '100%' }}
@@ -2005,7 +2026,7 @@ function SpareManagementPage() {
                           filterOption={(input, option) =>
                             (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                           }
-                          options={itemOptions}
+                          options={partOptions}
                         />
                       )
                     }
@@ -2023,11 +2044,11 @@ function SpareManagementPage() {
                         <InputNumber
                           placeholder="Min qty"
                           value={text}
-                          onChange={(value) => {
-                            const updatedItems = itemsList.map(item => 
-                              item.id === record.id ? { ...item, minQuantity: value || 0 } : item
-                            )
-                            setItemsList(updatedItems)
+                            onChange={(value) => {
+                              const updatedParts = partsList.map(part => 
+                                part.id === record.id ? { ...part, minQuantity: value || 0 } : part
+                              )
+                              setPartsList(updatedParts)
                           }}
                           style={{ width: '100%' }}
                           min={0}
@@ -2048,11 +2069,11 @@ function SpareManagementPage() {
                         <InputNumber
                           placeholder="Total qty"
                           value={text}
-                          onChange={(value) => {
-                            const updatedItems = itemsList.map(item => 
-                              item.id === record.id ? { ...item, totalQuantity: value || 0 } : item
-                            )
-                            setItemsList(updatedItems)
+                            onChange={(value) => {
+                              const updatedParts = partsList.map(part => 
+                                part.id === record.id ? { ...part, totalQuantity: value || 0 } : part
+                              )
+                              setPartsList(updatedParts)
                           }}
                           style={{ width: '100%' }}
                           min={1}
@@ -2073,11 +2094,11 @@ function SpareManagementPage() {
                           <InputNumber
                             placeholder="Value"
                             value={record.sizeValue}
-                            onChange={(value) => {
-                              const updatedItems = itemsList.map(item => 
-                                item.id === record.id ? { ...item, sizeValue: value || 0 } : item
-                              )
-                              setItemsList(updatedItems)
+                              onChange={(value) => {
+                                const updatedParts = partsList.map(part => 
+                                  part.id === record.id ? { ...part, sizeValue: value || 0 } : part
+                                )
+                                setPartsList(updatedParts)
                             }}
                             style={{ width: '60%' }}
                             min={0}
@@ -2085,11 +2106,11 @@ function SpareManagementPage() {
                           <Select
                             placeholder="Unit"
                             value={record.sizeUnit}
-                            onChange={(value) => {
-                              const updatedItems = itemsList.map(item => 
-                                item.id === record.id ? { ...item, sizeUnit: value } : item
-                              )
-                              setItemsList(updatedItems)
+                              onChange={(value) => {
+                                const updatedParts = partsList.map(part => 
+                                  part.id === record.id ? { ...part, sizeUnit: value } : part
+                                )
+                                setPartsList(updatedParts)
                             }}
                             style={{ width: '40%' }}
                             options={getSizeUnitOptions(record.category)}
@@ -2111,11 +2132,11 @@ function SpareManagementPage() {
                         <DatePicker
                           placeholder="Select date"
                           value={date ? dayjs(date) : null}
-                          onChange={(date) => {
-                            const updatedItems = itemsList.map(item => 
-                              item.id === record.id ? { ...item, warrantyExpiry: date ? date.format('YYYY-MM-DD') : null } : item
-                            )
-                            setItemsList(updatedItems)
+                            onChange={(date) => {
+                              const updatedParts = partsList.map(part => 
+                                part.id === record.id ? { ...part, warrantyExpiry: date ? date.format('YYYY-MM-DD') : null } : part
+                              )
+                              setPartsList(updatedParts)
                           }}
                           style={{ width: '100%' }}
                           format="YYYY-MM-DD"
@@ -2137,8 +2158,8 @@ function SpareManagementPage() {
                             type="link" 
                             size="small"
                             onClick={() => {
-                              removeItemFromList(record.id)
-                              setIsAddingNewItem(false)
+                              removePartFromList(record.id)
+                              setIsAddingNewPart(false)
                             }}
                             icon={<CloseCircleOutlined />}
                             style={{ padding: 0, color: '#ff4d4f' }}
@@ -2151,7 +2172,7 @@ function SpareManagementPage() {
                         <Button 
                           type="link" 
                           size="small"
-                          onClick={() => openEditItemModal(record)}
+                            onClick={() => openEditPartModal(record)}
                           style={{ padding: 0, color: '#E23151' }}
                         >
                           Edit
@@ -2159,7 +2180,7 @@ function SpareManagementPage() {
                         <Button 
                           type="link" 
                           size="small"
-                          onClick={() => removeItemFromList(record.id)}
+                            onClick={() => removePartFromList(record.id)}
                           style={{ padding: 0, color: '#ff4d4f' }}
                         >
                           Remove
@@ -2190,9 +2211,9 @@ function SpareManagementPage() {
                 setIsAddSpareModalOpen(false)
                 addSpareForm.resetFields()
                 setSelectedCategory('')
-                setItemsList([])
-                setEditingItem(null)
-                setIsEditingItem(false)
+                setPartsList([])
+                setEditingPart(null)
+                setIsEditingPart(false)
               }}
             >
               Cancel
@@ -2201,10 +2222,10 @@ function SpareManagementPage() {
               type="primary" 
               onClick={handleAddSpareSubmit}
               loading={loading}
-              disabled={itemsList.length === 0}
+              disabled={partsList.length === 0}
               style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
             >
-              Save All Items
+              Save All Parts
             </Button>
           </div>
 
@@ -2530,7 +2551,6 @@ function SpareManagementPage() {
                     fixed: 'left',
                     render: (text: string) => (
                       <div style={{ 
-                        color: '#E23151', 
                         fontWeight: 500,
                         height: '32px',
                         display: 'flex',
@@ -3013,13 +3033,13 @@ function SpareManagementPage() {
         </Form>
       </Modal>
 
-      {/* Edit Item Modal */}
+      {/* Edit Part Modal */}
       <Modal
-        title={`Edit Item - ${selectedItemForEdit?.itemNumber || ''}`}
-        open={isEditItemModalOpen}
+        title={`Edit Part - ${selectedPartForEdit?.partNumber || ''}`}
+        open={isEditPartModalOpen}
         onCancel={() => {
-          setIsEditItemModalOpen(false)
-          editItemForm.resetFields()
+          setIsEditPartModalOpen(false)
+          editPartForm.resetFields()
           setShowDamageWarning(false)
         }}
         footer={null}
@@ -3027,16 +3047,16 @@ function SpareManagementPage() {
         destroyOnClose
       >
         <Form
-          form={editItemForm}
+          form={editPartForm}
           layout="vertical"
-          onFinish={handleEditItemSubmit}
+          onFinish={handleEditPartSubmit}
           style={{ marginTop: 16 }}
         >
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <Form.Item
-              name="itemNumber"
-              label="Item Number"
-              rules={[{ required: true, message: 'Item number is required' }]}
+              name="partNumber"
+              label="Part Number"
+              rules={[{ required: true, message: 'Part number is required' }]}
             >
               <Input disabled />
             </Form.Item>
@@ -3050,17 +3070,17 @@ function SpareManagementPage() {
             </Form.Item>
 
             <Form.Item
-              name="itemName"
-              label="Item Name"
-              rules={[{ required: true, message: 'Please select item name' }]}
+              name="partName"
+              label="Part Name"
+              rules={[{ required: true, message: 'Please select part name' }]}
             >
               <Select
-                placeholder="Select item name"
+                placeholder="Select part name"
                 showSearch
                 filterOption={(input, option) =>
                   (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                 }
-                options={itemOptions}
+                options={partOptions}
               />
             </Form.Item>
 
@@ -3107,7 +3127,7 @@ function SpareManagementPage() {
             >
               <Select
                 placeholder="Select size unit"
-                options={getSizeUnitOptions(editItemForm.getFieldValue('category'))}
+                options={getSizeUnitOptions(editPartForm.getFieldValue('category'))}
               />
             </Form.Item>
 
@@ -3142,7 +3162,7 @@ function SpareManagementPage() {
                 onChange={(e: any) => setShowDamageWarning(e.target.checked)}
                 style={{ color: '#d46b08' }}
               >
-                Mark this item as damaged and remove from stock
+                Mark this part as damaged and remove from stock
               </Checkbox>
             </Form.Item>
 
@@ -3211,8 +3231,8 @@ function SpareManagementPage() {
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button onClick={() => {
-              setIsEditItemModalOpen(false)
-              editItemForm.resetFields()
+              setIsEditPartModalOpen(false)
+              editPartForm.resetFields()
               setShowDamageWarning(false)
             }}>
               Cancel
@@ -3226,7 +3246,7 @@ function SpareManagementPage() {
                 borderColor: showDamageWarning ? '#fa8c16' : '#E23151'
               }}
             >
-              {showDamageWarning ? 'Mark as Damaged' : 'Update Item'}
+                {showDamageWarning ? 'Mark as Damaged' : 'Update Part'}
             </Button>
           </div>
         </Form>
