@@ -2094,24 +2094,9 @@ function SpareManagementPage() {
                   value: part.partNumber,
                   label: `${part.partNumber} - ${part.partName} (Stock: ${part.currentStock})`
                 }))}
-              onChange={(values) => {
-                // Auto-populate location when part is selected
-                if (values && values.length > 0) {
-                  const firstPart = sparePartsData.find(part => part.partNumber === values[0]);
-                  if (firstPart) {
-                    moveForm.setFieldsValue({ location: firstPart.location });
-                  }
-                }
-              }}
             />
           </Form.Item>
 
-          <Form.Item
-            name="location"
-            label="Location"
-          >
-            <Input placeholder="A-12-3" />
-          </Form.Item>
 
           <Form.Item
             name="chargerType"

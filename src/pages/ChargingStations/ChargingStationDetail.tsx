@@ -29,10 +29,10 @@ import {
   MailOutlined,
   PlusOutlined
 } from '@ant-design/icons';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import './ChargingStationsPage.css';
+
+// Google Maps API configuration
+const GOOGLE_MAPS_API_KEY = 'AIzaSyAOcbvs0MtHhAiHevyu63o1kkp7OXHfVRY';
 
 const { Title } = Typography;
 
@@ -186,7 +186,7 @@ function ChargingStationDetail() {
     createdOn: '2023-12-15',
     businessUnit: 'North America Operations',
     landmark: 'Near Central Park',
-    hierarchyLevel: 'Regional Hub'
+    hierarchyLevel: 'India > South > Tamil Nadu > Coimbatore'
   };
 
   // Map coordinates (example coordinates for downtown area)
@@ -526,7 +526,7 @@ function ChargingStationDetail() {
             <Card 
               title="Station Details" 
               size="small"
-              style={{ height: '280px' }}
+              style={{ height: '220px' }}
               bodyStyle={{ padding: '12px' }}
             >
               <Descriptions column={2} size="small" labelStyle={{ fontSize: '12px' }} contentStyle={{ fontSize: '12px' }}>
@@ -539,19 +539,20 @@ function ChargingStationDetail() {
                     <span style={{ fontSize: '12px' }}>{stationDetails.address}</span>
                   </Space>
                 </Descriptions.Item>
-                <Descriptions.Item label="Contact">
-                  <span style={{ fontSize: '12px' }}>{stationDetails.contactPerson}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Phone">
-                  <Space size={4}>
-                    <PhoneOutlined style={{ fontSize: '12px' }} />
-                    <span style={{ fontSize: '12px' }}>{stationDetails.phone}</span>
-                  </Space>
-                </Descriptions.Item>
-                <Descriptions.Item label="Email" span={2}>
-                  <Space size={4}>
-                    <MailOutlined style={{ fontSize: '12px' }} />
-                    <span style={{ fontSize: '12px' }}>{stationDetails.email}</span>
+                <Descriptions.Item label="Contact" span={2}>
+                  <Space size={16} wrap>
+                    <Space size={4}>
+                      <span style={{ fontSize: '12px', fontWeight: 500 }}>Contact:</span>
+                      <span style={{ fontSize: '12px' }}>{stationDetails.contactPerson}</span>
+                    </Space>
+                    <Space size={4}>
+                      <PhoneOutlined style={{ fontSize: '12px' }} />
+                      <span style={{ fontSize: '12px' }}>{stationDetails.phone}</span>
+                    </Space>
+                    <Space size={4}>
+                      <MailOutlined style={{ fontSize: '12px' }} />
+                      <span style={{ fontSize: '12px' }}>{stationDetails.email}</span>
+                    </Space>
                   </Space>
                 </Descriptions.Item>
                 <Descriptions.Item label="Created On">
@@ -576,27 +577,19 @@ function ChargingStationDetail() {
             <Card 
               title="Location" 
               size="small"
-              style={{ height: '280px' }}
+              style={{ height: '220px' }}
               bodyStyle={{ padding: '12px' }}
             >
-              <div style={{ height: '150px', width: '100%' }}>
-                <MapContainer
-                  center={mapCenter as [number, number]}
-                  zoom={15}
-                  style={{ height: '100%', width: '100%' }}
-                  scrollWheelZoom={true}
-                >
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  />
-                  <Marker position={stationLocation as [number, number]}>
-                    <Popup>
-                      <strong>{stationDetails.name}</strong><br />
-                      {stationDetails.address}
-                    </Popup>
-                  </Marker>
-                </MapContainer>
+              <div style={{ height: '120px', width: '100%' }}>
+                <iframe
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0, borderRadius: '4px' }}
+                  src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${mapCenter[0]},${mapCenter[1]}&zoom=15`}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
               </div>
             </Card>
           </Col>
