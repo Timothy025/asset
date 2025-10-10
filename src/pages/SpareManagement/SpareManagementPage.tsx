@@ -117,7 +117,19 @@ function SpareManagementPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('')
   const [selectedPart, setSelectedPart] = useState<SparePart | null>(null)
   const [showDamageWarning, setShowDamageWarning] = useState(false)
+  const [selectedPartNumbers, setSelectedPartNumbers] = useState<string[]>([])
   
+  // Watch part number changes in edit form
+  const watchedPartNumbers = Form.useWatch('partNumber', editForm)
+  
+  // Update selected part numbers when form value changes
+  useEffect(() => {
+    if (watchedPartNumbers && Array.isArray(watchedPartNumbers)) {
+      setSelectedPartNumbers(watchedPartNumbers)
+    } else {
+      setSelectedPartNumbers([])
+    }
+  }, [watchedPartNumbers])
   
   // Add spare part modal states
   const [itemsList, setItemsList] = useState<any[]>([])
@@ -410,6 +422,7 @@ function SpareManagementPage() {
   const openEditModal = (part: SparePart) => {
     setSelectedPart(part)
     setIsEditModalOpen(true)
+    setShowDamageWarning(false)
     // Pre-populate form with current values
     editForm.setFieldsValue({
       partNumber: [part.partNumber], // Changed to array for multiple select
@@ -2885,27 +2898,28 @@ function SpareManagementPage() {
             </Form.Item>
           </div>
 
-          {/* Mark as Damaged Section */}
-          <div style={{ 
-            marginTop: '24px',
-            padding: '16px',
-            background: '#fff2e8',
-            border: '1px solid #ffd591',
-            borderRadius: '8px'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-              <WarningOutlined style={{ color: '#fa8c16' }} />
-              <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
-            </div>
-            
-            <Form.Item name="markAsDamaged" valuePropName="checked">
-              <Checkbox 
-                onChange={(e: any) => setShowDamageWarning(e.target.checked)}
-                style={{ color: '#d46b08' }}
-              >
-                Mark this part as damaged and remove from stock
-              </Checkbox>
-            </Form.Item>
+          {/* Mark as Damaged Section - Only show when part numbers are selected */}
+          {selectedPartNumbers.length > 0 && (
+            <div style={{ 
+              marginTop: '24px',
+              padding: '16px',
+              background: '#fff2e8',
+              border: '1px solid #ffd591',
+              borderRadius: '8px'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                <WarningOutlined style={{ color: '#fa8c16' }} />
+                <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
+              </div>
+              
+              <Form.Item name="markAsDamaged" valuePropName="checked">
+                <Checkbox 
+                  onChange={(e: any) => setShowDamageWarning(e.target.checked)}
+                  style={{ color: '#d46b08' }}
+                >
+                  Mark this part as damaged and remove from stock
+                </Checkbox>
+              </Form.Item>
 
             {showDamageWarning && (
               <div style={{ 
@@ -2922,8 +2936,7 @@ function SpareManagementPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <Form.Item
                     name="damageReason"
-                    label="Damage Reason"
-                    rules={[{ required: true, message: 'Please select damage reason' }]}
+                    label="Damage Reason (Optional)"
                   >
                     <Select placeholder="Select damage reason">
                       <Select.Option value="Physical Damage">Physical Damage</Select.Option>
@@ -2968,6 +2981,7 @@ function SpareManagementPage() {
               </div>
             )}
           </div>
+          )}
 
           <div style={{ 
             display: 'flex', 
@@ -3147,8 +3161,7 @@ function SpareManagementPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <Form.Item
                     name="damageReason"
-                    label="Damage Reason"
-                    rules={[{ required: true, message: 'Please select damage reason' }]}
+                    label="Damage Reason (Optional)"
                   >
                     <Select placeholder="Select damage reason">
                       <Select.Option value="Physical Damage">Physical Damage</Select.Option>
