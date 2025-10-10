@@ -2873,20 +2873,15 @@ function SpareManagementPage() {
               name="sizeUnit"
               label="Size Unit"
             >
-              <Select placeholder="Select size unit">
-                <Select.Option value="mm">mm</Select.Option>
-                <Select.Option value="cm">cm</Select.Option>
-                <Select.Option value="m">m</Select.Option>
-                <Select.Option value="inch">inch</Select.Option>
-                <Select.Option value="ft">ft</Select.Option>
-                <Select.Option value="kg">kg</Select.Option>
-                <Select.Option value="g">g</Select.Option>
-                <Select.Option value="lb">lb</Select.Option>
-                <Select.Option value="A">A</Select.Option>
-                <Select.Option value="V">V</Select.Option>
-                <Select.Option value="W">W</Select.Option>
-                <Select.Option value="Hz">Hz</Select.Option>
-              </Select>
+              <Input 
+                placeholder="Size unit" 
+                readOnly 
+                style={{ 
+                  backgroundColor: '#f5f5f5', 
+                  color: '#666',
+                  cursor: 'not-allowed'
+                }}
+              />
             </Form.Item>
           </div>
 
