@@ -171,7 +171,7 @@ function SpareManagementPage() {
       key: Date.now().toString()
     }
     setPartsList([...partsList, newPart])
-    addSpareForm.resetFields(['category', 'partName', 'minQuantity', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
+    addSpareForm.resetFields(['category', 'partName', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
     message.success('Part added successfully!')
   }
 
@@ -184,7 +184,7 @@ function SpareManagementPage() {
     setPartsList(updatedParts)
     setEditingPart(null)
     setIsEditingPart(false)
-    addSpareForm.resetFields(['category', 'partName', 'minQuantity', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
+    addSpareForm.resetFields(['category', 'partName', 'totalQuantity', 'sizeValue', 'sizeUnit', 'warrantyExpiry'])
     message.success('Part updated successfully!')
   }
 
@@ -202,7 +202,6 @@ function SpareManagementPage() {
       partNumber: part.partNumber,
       category: part.category,
       partName: part.partName,
-      minQuantity: part.minQuantity,
       totalQuantity: part.totalQuantity,
       sizeValue: part.sizeValue,
       sizeUnit: part.sizeUnit,
@@ -2027,7 +2026,6 @@ function SpareManagementPage() {
                     partNumber: [],
                     category: '',
                     partName: '',
-                    minQuantity: 0,
                     totalQuantity: 0,
                     sizeValue: 0,
                     sizeUnit: '',
@@ -2134,7 +2132,7 @@ function SpareManagementPage() {
                             
                             // Auto-save when all required fields are filled
                             const updatedPart = { ...record, partName: value }
-                            if (updatedPart.category && updatedPart.partName && updatedPart.minQuantity && updatedPart.totalQuantity && updatedPart.partNumber && updatedPart.partNumber.length > 0) {
+                            if (updatedPart.category && updatedPart.partName && updatedPart.totalQuantity && updatedPart.partNumber && updatedPart.partNumber.length > 0) {
                               const finalPart = {
                                 ...updatedPart,
                                 isNew: false,
@@ -2154,31 +2152,6 @@ function SpareManagementPage() {
                             (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                           }
                           options={partOptions}
-                        />
-                      )
-                    }
-                    return text || '-'
-                  }
-                },
-                {
-                  title: 'Min Quantity',
-                  dataIndex: 'minQuantity',
-                  key: 'minQuantity',
-                  width: 100,
-                  render: (text, record) => {
-                    if (record.isNew && record.isEditing) {
-                      return (
-                        <InputNumber
-                          placeholder="Min qty"
-                          value={text}
-                           onChange={(value) => {
-                             const updatedParts = partsList.map(part => 
-                               part.id === record.id ? { ...part, minQuantity: value || 0 } : part
-                             )
-                             setPartsList(updatedParts)
-                           }}
-                          style={{ width: '100%' }}
-                          min={0}
                         />
                       )
                     }
@@ -3211,17 +3184,6 @@ function SpareManagementPage() {
               />
             </Form.Item>
 
-            <Form.Item
-              name="minQuantity"
-              label="Min Quantity"
-              rules={[{ required: true, message: 'Please enter min quantity' }]}
-            >
-              <InputNumber
-                placeholder="Enter min quantity"
-                style={{ width: '100%' }}
-                min={0}
-              />
-            </Form.Item>
 
             <Form.Item
               name="totalQuantity"
