@@ -61,6 +61,7 @@ interface SparePart {
   category: string
   supplier: string
   stock: number
+  minStock: number
   skuUnits: string
   location: string
   status: 'Available' | 'Low Stock' | 'Out of Stock' | 'Discontinued'
@@ -163,6 +164,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Cables',
       supplier: 'TechCorp Solutions',
       stock: 45,
+      minStock: 20,
       skuUnits: 'mts',
       location: 'Warehouse A',
       status: 'Available',
@@ -182,6 +184,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Power Components',
       supplier: 'Global Parts Ltd',
       stock: 12,
+      minStock: 15,
       skuUnits: 'Nos',
       location: 'Warehouse B',
       status: 'Low Stock',
@@ -201,6 +204,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Display Components',
       supplier: 'TechCorp Solutions',
       stock: 0,
+      minStock: 5,
       skuUnits: 'Nos',
       location: 'Warehouse A',
       status: 'Out of Stock',
@@ -220,6 +224,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Connectors',
       supplier: 'Global Parts Ltd',
       stock: 78,
+      minStock: 30,
       skuUnits: 'Nos',
       location: 'Warehouse C',
       status: 'Available',
@@ -239,6 +244,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Control Components',
       supplier: 'ElectroMax Inc',
       stock: 8,
+      minStock: 10,
       skuUnits: 'boards',
       location: 'Warehouse B',
       status: 'Low Stock',
@@ -258,6 +264,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Charging Modules',
       supplier: 'ABB Ltd',
       stock: 15,
+      minStock: 8,
       skuUnits: 'Nos',
       location: 'Warehouse A',
       status: 'Available',
@@ -277,6 +284,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Charging Modules',
       supplier: 'Tesla Energy',
       stock: 8,
+      minStock: 5,
       skuUnits: 'Nos',
       location: 'Warehouse C',
       status: 'Available',
@@ -296,6 +304,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Communication Modules',
       supplier: 'ChargePoint Technologies',
       stock: 25,
+      minStock: 12,
       skuUnits: 'Nos',
       location: 'Warehouse B',
       status: 'Available',
@@ -315,6 +324,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Communication Modules',
       supplier: 'Siemens',
       stock: 12,
+      minStock: 8,
       skuUnits: 'Nos',
       location: 'Warehouse A',
       status: 'Available',
@@ -334,6 +344,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Cooling Systems',
       supplier: 'Delta Electronics',
       stock: 35,
+      minStock: 15,
       skuUnits: 'Nos',
       location: 'Warehouse C',
       status: 'Available',
@@ -353,6 +364,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Cooling Systems',
       supplier: 'Thermal Solutions Inc',
       stock: 20,
+      minStock: 10,
       skuUnits: 'Nos',
       location: 'Warehouse B',
       status: 'Available',
@@ -372,6 +384,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Protection Devices',
       supplier: 'Schneider Electric',
       stock: 18,
+      minStock: 8,
       skuUnits: 'Nos',
       location: 'Warehouse A',
       status: 'Available',
@@ -391,6 +404,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Protection Devices',
       supplier: 'Phoenix Contact',
       stock: 22,
+      minStock: 10,
       skuUnits: 'Nos',
       location: 'Warehouse C',
       status: 'Available',
@@ -410,6 +424,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Metering Components',
       supplier: 'Landis+Gyr',
       stock: 14,
+      minStock: 8,
       skuUnits: 'Nos',
       location: 'Warehouse B',
       status: 'Available',
@@ -429,6 +444,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Enclosure Components',
       supplier: 'Rittal',
       stock: 8,
+      minStock: 5,
       skuUnits: 'Nos',
       location: 'Warehouse A',
       status: 'Low Stock',
@@ -448,6 +464,7 @@ const MasterDataPage: React.FC = () => {
       category: 'Enclosure Components',
       supplier: 'Phoenix Contact',
       stock: 30,
+      minStock: 15,
       skuUnits: 'sets',
       location: 'Warehouse C',
       status: 'Available',
@@ -508,7 +525,7 @@ const MasterDataPage: React.FC = () => {
       width: 400,
       ellipsis: true,
       render: (text: string) => (
-        <Text style={{ fontWeight: 500, color: '#E23151', whiteSpace: 'nowrap' }}>
+        <Text style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
           {text}
         </Text>
       )
@@ -625,6 +642,16 @@ const MasterDataPage: React.FC = () => {
       )
     },
     {
+      title: 'Min Quantity',
+      dataIndex: 'minStock',
+      key: 'minStock',
+      width: 100,
+      ellipsis: true,
+      render: (minStock: number) => (
+        <div style={{ fontWeight: 500 }}>{minStock}</div>
+      )
+    },
+    {
       title: 'Actions',
       key: 'actions',
       width: 100,
@@ -664,7 +691,7 @@ const MasterDataPage: React.FC = () => {
       sorter: (a, b) => a.supplierName.localeCompare(b.supplierName),
       render: (text: string, record: Supplier) => (
         <div>
-          <div style={{ fontWeight: 500, color: '#E23151' }}>{text}</div>
+          <div style={{ fontWeight: 500 }}>{text}</div>
           <div style={{ fontSize: '12px', color: '#666' }}>{record.contactPerson}</div>
         </div>
       )
@@ -1200,6 +1227,20 @@ const MasterDataPage: React.FC = () => {
                   <Select.Option value="kg">Kilograms</Select.Option>
                   <Select.Option value="liters">Liters</Select.Option>
                 </Select>
+              </Form.Item>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <Form.Item
+                name="minStock"
+                label="Min Quantity"
+                rules={[{ required: true, message: 'Please enter minimum quantity' }]}
+              >
+                <InputNumber
+                  placeholder="Enter minimum quantity"
+                  min={0}
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
             </div>
 

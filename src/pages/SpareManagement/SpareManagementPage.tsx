@@ -1520,7 +1520,7 @@ function SpareManagementPage() {
         <Button 
           type="link" 
           onClick={() => openPartDetailsModal(record)}
-          style={{ padding: 0, fontWeight: 500, color: '#E23151' }}
+          style={{ padding: 0, fontWeight: 500, color: '#000000' }}
         >
           {text}
         </Button>
@@ -1890,6 +1890,10 @@ function SpareManagementPage() {
                     bordered={false}
                     showHeader={true}
                     tableLayout="fixed"
+                    onRow={(record) => ({
+                      onClick: () => openPartDetailsModal(record),
+                      style: { cursor: 'pointer' }
+                    })}
                   />
                 )
               },
@@ -3306,21 +3310,15 @@ function SpareManagementPage() {
                     name="damageReason"
                     label="Damage Reason (Optional)"
                   >
-                    <Select placeholder="Select damage reason">
-                      <Select.Option value="Physical Damage">Physical Damage</Select.Option>
-                      <Select.Option value="Water Damage">Water Damage</Select.Option>
-                      <Select.Option value="Electrical Fault">Electrical Fault</Select.Option>
-                      <Select.Option value="Manufacturing Defect">Manufacturing Defect</Select.Option>
-                      <Select.Option value="Shipping Damage">Shipping Damage</Select.Option>
-                      <Select.Option value="Expired">Expired</Select.Option>
-                      <Select.Option value="Other">Other</Select.Option>
-                    </Select>
+                    <Input
+                      placeholder="Enter damage reason"
+                      style={{ width: '100%' }}
+                    />
                   </Form.Item>
 
                   <Form.Item
                     name="damageDate"
-                    label="Damage Date"
-                    rules={[{ required: true, message: 'Please select damage date' }]}
+                    label="Damage Date (Optional)"
                   >
                     <DatePicker
                       style={{ width: '100%' }}
@@ -3332,8 +3330,7 @@ function SpareManagementPage() {
 
                 <Form.Item
                   name="damageDescription"
-                  label="Damage Description"
-                  rules={[]}
+                  label="Damage Description (Optional)"
                   style={{ marginTop: '12px' }}
                 >
                   <Input.TextArea
@@ -3459,16 +3456,6 @@ function SpareManagementPage() {
                   render: (stock: number) => (
                     <div style={{ fontWeight: 500 }}>{stock}</div>
                   ),
-                },
-                {
-                  title: 'Status',
-                  dataIndex: 'status',
-                  key: 'status',
-                  width: 120,
-                  render: (status: string) => {
-                    const color = getStatusColor(status)
-                    return <Tag color={color}>{status}</Tag>
-                  },
                 },
                 {
                   title: 'Actions',
