@@ -2170,53 +2170,37 @@ function SpareManagementPage() {
                 options={locationOptions}
               />
             </Form.Item>
-          </div>
-
-          {/* Attachment Section */}
-          <div style={{ marginBottom: '24px' }}>
+            
+            {/* Attachments - inline beside Warehouse */}
             <Form.Item
               name="attachments"
               label="Attachments"
             >
-              <Upload.Dragger
+              <Upload
                 name="files"
                 multiple
                 action="/api/upload"
+                showUploadList
+                style={{ width: '100%' }}
                 beforeUpload={(file) => {
                   const isLt10M = file.size / 1024 / 1024 < 10;
                   if (!isLt10M) {
                     message.error('File must be smaller than 10MB!');
-                    return false;
+                    return Upload.LIST_IGNORE;
                   }
                   return true;
                 }}
                 onChange={(info) => {
                   const { status } = info.file;
                   if (status === 'done') {
-                    message.success(`${info.file.name} file uploaded successfully.`);
+                    message.success(`${info.file.name} uploaded`);
                   } else if (status === 'error') {
-                    message.error(`${info.file.name} file upload failed.`);
+                    message.error(`${info.file.name} upload failed`);
                   }
                 }}
-                onDrop={(e) => {
-                  console.log('Dropped files', e.dataTransfer.files);
-                }}
-                style={{
-                  background: '#fafafa',
-                  border: '1px dashed #d9d9d9',
-                  borderRadius: '6px'
-                }}
               >
-                <p className="ant-upload-drag-icon">
-                  <UploadOutlined style={{ color: '#E23151', fontSize: '24px' }} />
-                </p>
-                <p className="ant-upload-text" style={{ color: '#666', margin: '8px 0' }}>
-                  Click or drag files to this area to upload
-                </p>
-                <p className="ant-upload-hint" style={{ color: '#999', fontSize: '12px' }}>
-                  Support for single or bulk upload. Strictly prohibited from uploading company data or other banned files.
-                </p>
-              </Upload.Dragger>
+                <Button block size="middle" icon={<UploadOutlined />}>Add Attachment</Button>
+              </Upload>
             </Form.Item>
           </div>
 
@@ -3130,6 +3114,36 @@ function SpareManagementPage() {
                 options={locationOptions}
               />
             </Form.Item>
+            <Form.Item
+              name="attachments"
+              label="Attachments"
+            >
+              <Upload
+                name="files"
+                multiple
+                action="/api/upload"
+                showUploadList
+                style={{ width: '100%' }}
+                beforeUpload={(file) => {
+                  const isLt10M = file.size / 1024 / 1024 < 10;
+                  if (!isLt10M) {
+                    message.error('File must be smaller than 10MB!');
+                    return Upload.LIST_IGNORE;
+                  }
+                  return true;
+                }}
+                onChange={(info) => {
+                  const { status } = info.file;
+                  if (status === 'done') {
+                    message.success(`${info.file.name} uploaded`);
+                  } else if (status === 'error') {
+                    message.error(`${info.file.name} upload failed`);
+                  }
+                }}
+              >
+                <Button block size="middle" icon={<UploadOutlined />}>Add Attachment</Button>
+              </Upload>
+            </Form.Item>
           </div>
 
           {/* Part Details Section */}
@@ -3206,53 +3220,7 @@ function SpareManagementPage() {
             </Form.Item>
           </div>
 
-          {/* Attachment Section */}
-          <div style={{ marginBottom: '24px' }}>
-            <Form.Item
-              name="attachments"
-              label="Attachments"
-            >
-              <Upload.Dragger
-                name="files"
-                multiple
-                action="/api/upload"
-                beforeUpload={(file) => {
-                  const isLt10M = file.size / 1024 / 1024 < 10;
-                  if (!isLt10M) {
-                    message.error('File must be smaller than 10MB!');
-                    return false;
-                  }
-                  return true;
-                }}
-                onChange={(info) => {
-                  const { status } = info.file;
-                  if (status === 'done') {
-                    message.success(`${info.file.name} file uploaded successfully.`);
-                  } else if (status === 'error') {
-                    message.error(`${info.file.name} file upload failed.`);
-                  }
-                }}
-                onDrop={(e) => {
-                  console.log('Dropped files', e.dataTransfer.files);
-                }}
-                style={{
-                  background: '#fafafa',
-                  border: '1px dashed #d9d9d9',
-                  borderRadius: '6px'
-                }}
-              >
-                <p className="ant-upload-drag-icon">
-                  <UploadOutlined style={{ color: '#E23151', fontSize: '24px' }} />
-                </p>
-                <p className="ant-upload-text" style={{ color: '#666', margin: '8px 0' }}>
-                  Click or drag files to this area to upload
-                </p>
-                <p className="ant-upload-hint" style={{ color: '#999', fontSize: '12px' }}>
-                  Support for single or bulk upload. Strictly prohibited from uploading company data or other banned files.
-                </p>
-              </Upload.Dragger>
-            </Form.Item>
-          </div>
+          
 
           {/* Mark as Damaged Section - Only show when part numbers are selected */}
           {selectedPartNumbers.length > 0 && (
