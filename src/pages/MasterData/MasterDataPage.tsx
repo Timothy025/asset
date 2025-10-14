@@ -834,8 +834,28 @@ const MasterDataPage: React.FC = () => {
   const handleCategoryChange = (category: string) => {
     const nextSeries = generateNextSeriesNumber(category)
     addSpareForm.setFieldsValue({
-      partNumberSeries: nextSeries
+      partNumberSeries: nextSeries,
+      partPrefix: getCategoryPrefix(category)
     })
+  }
+
+  // Map category to prefix (used for Part Number prefix input)
+  const getCategoryPrefix = (category: string): string => {
+    const categoryPrefixes: { [key: string]: string } = {
+      'Cables': 'CBL',
+      'Power Components': 'PWR',
+      'Display Components': 'DSP',
+      'Connectors': 'CON',
+      'Control Components': 'CTL',
+      'Safety Systems': 'SAF',
+      'Charging Modules': 'CHG',
+      'Communication Modules': 'COM',
+      'Cooling Systems': 'COOL',
+      'Protection Devices': 'PROT',
+      'Metering Components': 'MTR',
+      'Enclosure Components': 'ENC'
+    }
+    return categoryPrefixes[category] || ''
   }
 
 
@@ -1154,19 +1174,26 @@ const MasterDataPage: React.FC = () => {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item
-                name="sequenceStart"
-                label="Sequence Start"
-                rules={[{ required: true, message: 'Please enter sequence start' }]}
-              >
-                <InputNumber
-                  placeholder="Enter sequence start number"
-                  min={1}
-                  max={999}
-                  value={sequenceNumber}
-                  onChange={(value) => handleSequenceChange(value || 1)}
-                  style={{ width: '100%' }}
-                />
+              <Form.Item label="Part Number" required>
+                <Input.Group compact>
+                  <Form.Item name="partPrefix" noStyle>
+                    <Input style={{ width: '30%' }} placeholder="Prefix" />
+                  </Form.Item>
+                  <Form.Item
+                    name="sequenceStart"
+                    noStyle
+                    rules={[{ required: true, message: 'Please enter sequence start' }]}
+                  >
+                    <InputNumber
+                      style={{ width: '70%' }}
+                      placeholder="Numeric part number"
+                      min={1}
+                      max={999}
+                      value={sequenceNumber}
+                      onChange={(value) => handleSequenceChange(value || 1)}
+                    />
+                  </Form.Item>
+                </Input.Group>
               </Form.Item>
 
               <Form.Item
