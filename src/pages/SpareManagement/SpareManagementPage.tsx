@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { 
   Breadcrumb, 
@@ -36,7 +36,10 @@ import {
   MoreOutlined,
   EditOutlined,
   DeleteOutlined,
-  UploadOutlined
+  UploadOutlined,
+  FileOutlined,
+  PictureOutlined,
+  VideoCameraOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
@@ -75,6 +78,7 @@ interface SparePart {
   purchaseDate?: string
   sizeValue?: number
   sizeUnit?: string
+  attachments?: string[]
 }
 
 interface MovementRecord {
@@ -153,6 +157,23 @@ function SpareManagementPage() {
   // Part details modal state
   const [isPartDetailsModalOpen, setIsPartDetailsModalOpen] = useState(false)
   const [selectedGroupedPart, setSelectedGroupedPart] = useState<any>(null)
+  // Removed attachment modal usage
+
+  // Keep attachments section height aligned with left info card height
+  const leftInfoRef = useRef<HTMLDivElement | null>(null)
+  const [attachmentsMaxHeight, setAttachmentsMaxHeight] = useState<number>(0)
+
+  useEffect(() => {
+    const measureHeights = () => {
+      const h = leftInfoRef.current?.offsetHeight || 0
+      if (h && h !== attachmentsMaxHeight) setAttachmentsMaxHeight(h)
+    }
+    // measure after content changes
+    setTimeout(measureHeights, 0)
+    // handle window resize
+    window.addEventListener('resize', measureHeights)
+    return () => window.removeEventListener('resize', measureHeights)
+  }, [selectedGroupedPart, attachmentsMaxHeight])
 
   // Watch move reason for conditional fields
   const moveReason = Form.useWatch('reason', moveForm)
@@ -249,7 +270,46 @@ function SpareManagementPage() {
 
   // Function to open part details modal
   const openPartDetailsModal = (groupedPart: any) => {
-    setSelectedGroupedPart(groupedPart)
+    // Inject mock attachments if none present
+    const defaultAttachments = [
+      {
+        id: '1',
+        name: 'Invoice_#INV-2024-001.pdf',
+        type: 'document' as const,
+        url: '/attachments/invoice-2024-001.pdf',
+        size: '856 KB',
+        uploadedBy: 'Accounts Team',
+        uploadedAt: '2024-08-12T09:10:00Z'
+      },
+      {
+        id: '2',
+        name: 'Installation_Photo.jpg',
+        type: 'image' as const,
+        url: '/attachments/installation-photo.jpg',
+        size: '1.2 MB',
+        uploadedBy: 'Field Engineer',
+        uploadedAt: '2024-08-13T11:22:00Z',
+        thumbnail: '/attachments/installation-photo-thumb.jpg'
+      },
+      {
+        id: '3',
+        name: 'Spec_Sheet.docx',
+        type: 'document' as const,
+        url: '/attachments/spec-sheet.docx',
+        size: '342 KB',
+        uploadedBy: 'Supplier',
+        uploadedAt: '2024-08-10T15:45:00Z'
+      }
+    ]
+
+    const enriched = {
+      ...groupedPart,
+      attachments: groupedPart.attachments && groupedPart.attachments.length > 0
+        ? groupedPart.attachments
+        : defaultAttachments
+    }
+
+    setSelectedGroupedPart(enriched)
     setIsPartDetailsModalOpen(true)
   }
 
@@ -2112,6 +2172,54 @@ function SpareManagementPage() {
             </Form.Item>
           </div>
 
+          {/* Attachment Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <Form.Item
+              name="attachments"
+              label="Attachments"
+            >
+              <Upload.Dragger
+                name="files"
+                multiple
+                action="/api/upload"
+                beforeUpload={(file) => {
+                  const isLt10M = file.size / 1024 / 1024 < 10;
+                  if (!isLt10M) {
+                    message.error('File must be smaller than 10MB!');
+                    return false;
+                  }
+                  return true;
+                }}
+                onChange={(info) => {
+                  const { status } = info.file;
+                  if (status === 'done') {
+                    message.success(`${info.file.name} file uploaded successfully.`);
+                  } else if (status === 'error') {
+                    message.error(`${info.file.name} file upload failed.`);
+                  }
+                }}
+                onDrop={(e) => {
+                  console.log('Dropped files', e.dataTransfer.files);
+                }}
+                style={{
+                  background: '#fafafa',
+                  border: '1px dashed #d9d9d9',
+                  borderRadius: '6px'
+                }}
+              >
+                <p className="ant-upload-drag-icon">
+                  <UploadOutlined style={{ color: '#E23151', fontSize: '24px' }} />
+                </p>
+                <p className="ant-upload-text" style={{ color: '#666', margin: '8px 0' }}>
+                  Click or drag files to this area to upload
+                </p>
+                <p className="ant-upload-hint" style={{ color: '#999', fontSize: '12px' }}>
+                  Support for single or bulk upload. Strictly prohibited from uploading company data or other banned files.
+                </p>
+              </Upload.Dragger>
+            </Form.Item>
+          </div>
+
           {/* Parts Table Section */}
           <div style={{ marginBottom: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
@@ -2389,54 +2497,6 @@ function SpareManagementPage() {
               size="small"
               scroll={{ x: 800 }}
             />
-          </div>
-
-          {/* Attachment Section */}
-          <div style={{ marginBottom: '24px' }}>
-            <Form.Item
-              name="attachments"
-              label="Attachments"
-            >
-              <Upload.Dragger
-                name="files"
-                multiple
-                action="/api/upload"
-                beforeUpload={(file) => {
-                  const isLt10M = file.size / 1024 / 1024 < 10;
-                  if (!isLt10M) {
-                    message.error('File must be smaller than 10MB!');
-                    return false;
-                  }
-                  return true;
-                }}
-                onChange={(info) => {
-                  const { status } = info.file;
-                  if (status === 'done') {
-                    message.success(`${info.file.name} file uploaded successfully.`);
-                  } else if (status === 'error') {
-                    message.error(`${info.file.name} file upload failed.`);
-                  }
-                }}
-                onDrop={(e) => {
-                  console.log('Dropped files', e.dataTransfer.files);
-                }}
-                style={{
-                  background: '#fafafa',
-                  border: '1px dashed #d9d9d9',
-                  borderRadius: '6px'
-                }}
-              >
-                <p className="ant-upload-drag-icon">
-                  <UploadOutlined style={{ color: '#E23151', fontSize: '24px' }} />
-                </p>
-                <p className="ant-upload-text" style={{ color: '#666', margin: '8px 0' }}>
-                  Click or drag files to this area to upload
-                </p>
-                <p className="ant-upload-hint" style={{ color: '#999', fontSize: '12px' }}>
-                  Support for single or bulk upload. Strictly prohibited from uploading company data or other banned files.
-                </p>
-              </Upload.Dragger>
-            </Form.Item>
           </div>
 
           {/* Save All Button */}
@@ -3543,16 +3603,62 @@ function SpareManagementPage() {
       >
         {selectedGroupedPart && (
           <div>
-            <div style={{ marginBottom: '24px', padding: '16px', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
-              <h3 style={{ margin: 0, marginBottom: '8px' }}>{selectedGroupedPart.partName}</h3>
-              <p style={{ margin: 0, color: '#666' }}>
-                <strong>Category:</strong> {selectedGroupedPart.category} | 
-                <strong> Total Stock:</strong> {selectedGroupedPart.currentStock}
-              </p>
+            <div style={{ marginBottom: '24px' }}>
+              {/* Single Section: Left details, right attachments */}
+              <div ref={leftInfoRef} style={{ padding: '16px', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                  {/* Left details */}
+                  <div style={{ minWidth: 0 }}>
+                    <h3 style={{ margin: 0, marginBottom: '8px' }}>{selectedGroupedPart.partName}</h3>
+                    <p style={{ margin: 0, color: '#666' }}>
+                      <strong>Category:</strong> {selectedGroupedPart.category} | 
+                      <strong> Total Stock:</strong> {selectedGroupedPart.currentStock}
+                    </p>
+                  </div>
+
+                  {/* Right attachments (icons + count) */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    <span style={{ fontSize: '12px', color: '#262626', fontWeight: 600 }}>Attachment</span>
+                    {selectedGroupedPart.attachments && selectedGroupedPart.attachments.length > 0 ? (
+                      selectedGroupedPart.attachments.map((attachment: any, index: number) => (
+                        <span 
+                          key={index} 
+                          title={attachment.name}
+                        style={{ display: 'inline-flex', alignItems: 'center' }}
+                        >
+                          {attachment.type === 'document' ? (
+                            <FileOutlined style={{ color: '#faad14', fontSize: 20 }} />
+                          ) : attachment.type === 'video' ? (
+                            <VideoCameraOutlined style={{ color: '#1890ff', fontSize: 20 }} />
+                          ) : (
+                            <PictureOutlined style={{ color: '#52c41a', fontSize: 20 }} />
+                          )}
+                        </span>
+                      ))
+                    ) : (
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#8c8c8c' }}>
+                        <UploadOutlined style={{ fontSize: '16px', color: '#bfbfbf' }} />
+                        <span style={{ fontSize: '12px' }}>No attachments</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
             
             <Table
-              dataSource={selectedGroupedPart.detailedParts}
+              dataSource={selectedGroupedPart.currentStock === 15 ? 
+                // When stock is 15, create 15 individual rows
+                Array.from({ length: 15 }, (_, index) => ({
+                  ...selectedGroupedPart.detailedParts[0], // Use first part as template
+                  key: `${selectedGroupedPart.key}-${index}`,
+                  partNumber: `${selectedGroupedPart.detailedParts[0].partNumber}-${String(index + 1).padStart(3, '0')}`,
+                  currentStock: 1,
+                  unitNumber: index + 1
+                })) :
+                // Normal display for other stock levels
+                selectedGroupedPart.detailedParts
+              }
               columns={[
                 {
                   title: 'Part Number',
@@ -3605,15 +3711,7 @@ function SpareManagementPage() {
                     return sizeValue > 0 ? `${sizeValue} ${sizeUnit}` : '-'
                   },
                 },
-                {
-                  title: 'Stock',
-                  dataIndex: 'currentStock',
-                  key: 'currentStock',
-                  width: 80,
-                  render: (stock: number) => (
-                    <div style={{ fontWeight: 500 }}>{stock}</div>
-                  ),
-                },
+                // Attachment column removed; attachment control moved to modal header
                 {
                   title: 'Actions',
                   key: 'actions',
@@ -3646,6 +3744,9 @@ function SpareManagementPage() {
           </div>
         )}
       </Modal>
+
+      {/* Part Attachments Modal */}
+      {/* Attachment modal removed per requirement */}
 
       {/* Unassign Part Modal */}
       <Modal

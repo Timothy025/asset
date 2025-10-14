@@ -55,7 +55,6 @@ interface Supplier {
 
 interface SparePart {
   key: string
-  partNumber: string
   partNumberSeries: string
   partName: string
   category: string
@@ -158,7 +157,6 @@ const MasterDataPage: React.FC = () => {
   const sparePartsData: SparePart[] = [
     {
       key: '1',
-      partNumber: 'SP001',
       partNumberSeries: 'CBL-SERIES-A',
       partName: 'Charging Cable Type 2',
       category: 'Cables',
@@ -178,7 +176,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '2',
-      partNumber: 'SP002',
       partNumberSeries: 'PWR-SERIES-B',
       partName: 'Power Module 22kW',
       category: 'Power Components',
@@ -198,7 +195,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '3',
-      partNumber: 'SP003',
       partNumberSeries: 'DSP-SERIES-C',
       partName: 'Display Screen 7"',
       category: 'Display Components',
@@ -218,7 +214,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '4',
-      partNumber: 'SP004',
       partNumberSeries: 'CON-SERIES-D',
       partName: 'Connector Type 2 Male',
       category: 'Connectors',
@@ -238,7 +233,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '5',
-      partNumber: 'SP005',
       partNumberSeries: 'CTL-SERIES-E',
       partName: 'Control Board Main',
       category: 'Control Components',
@@ -258,7 +252,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '6',
-      partNumber: 'SP006',
       partNumberSeries: 'CHG-SERIES-A',
       partName: 'AC/DC Converter Module 22kW',
       category: 'Charging Modules',
@@ -278,7 +271,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '7',
-      partNumber: 'SP007',
       partNumberSeries: 'CHG-SERIES-B',
       partName: 'DC Fast Charging Module 50kW',
       category: 'Charging Modules',
@@ -298,7 +290,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '8',
-      partNumber: 'SP008',
       partNumberSeries: 'COM-SERIES-A',
       partName: 'OCPP Communication Module',
       category: 'Communication Modules',
@@ -318,7 +309,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '9',
-      partNumber: 'SP009',
       partNumberSeries: 'COM-SERIES-B',
       partName: '4G/5G Communication Board',
       category: 'Communication Modules',
@@ -338,7 +328,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '10',
-      partNumber: 'SP010',
       partNumberSeries: 'COOL-SERIES-A',
       partName: 'Cooling Fan 12V DC',
       category: 'Cooling Systems',
@@ -358,7 +347,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '11',
-      partNumber: 'SP011',
       partNumberSeries: 'COOL-SERIES-B',
       partName: 'Heat Sink Aluminum 200x150mm',
       category: 'Cooling Systems',
@@ -378,7 +366,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '12',
-      partNumber: 'SP012',
       partNumberSeries: 'PROT-SERIES-A',
       partName: 'Ground Fault Circuit Interrupter (GFCI)',
       category: 'Protection Devices',
@@ -398,7 +385,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '13',
-      partNumber: 'SP013',
       partNumberSeries: 'PROT-SERIES-B',
       partName: 'Surge Protection Device (SPD)',
       category: 'Protection Devices',
@@ -418,7 +404,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '14',
-      partNumber: 'SP014',
       partNumberSeries: 'MTR-SERIES-A',
       partName: 'Energy Meter 3-Phase',
       category: 'Metering Components',
@@ -438,7 +423,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '15',
-      partNumber: 'SP015',
       partNumberSeries: 'ENC-SERIES-A',
       partName: 'Charging Station Enclosure Door',
       category: 'Enclosure Components',
@@ -458,7 +442,6 @@ const MasterDataPage: React.FC = () => {
     },
     {
       key: '16',
-      partNumber: 'SP016',
       partNumberSeries: 'ENC-SERIES-B',
       partName: 'IP65 Gland Kit for Cable Entry',
       category: 'Enclosure Components',
@@ -498,7 +481,6 @@ const MasterDataPage: React.FC = () => {
         part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
-        part.partNumberSeries.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.skuUnits.toLowerCase().includes(searchValue.toLowerCase())
       )
     }
@@ -518,22 +500,6 @@ const MasterDataPage: React.FC = () => {
 
   // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [
-    {
-      title: 'Part Number',
-      dataIndex: 'partNumber',
-      key: 'partNumber',
-      width: 100,
-      ellipsis: true,
-      render: (text: string) => {
-        // Extract only the sequence number (last 3 digits)
-        const sequenceNumber = text.replace(/^[A-Z]+/, '');
-        return (
-          <span style={{ whiteSpace: 'nowrap', fontWeight: 500 }}>
-            {sequenceNumber}
-          </span>
-        );
-      }
-    },
     {
       title: 'Part',
       dataIndex: 'partName',
@@ -772,34 +738,10 @@ const MasterDataPage: React.FC = () => {
     addSupplierForm.resetFields()
   }
 
-  // Function to generate part number from sequence start
-  const generatePartNumber = (sequenceStart: number, category: string) => {
-    const categoryPrefixes: { [key: string]: string } = {
-      'Cables': 'CBL',
-      'Power Components': 'PWR',
-      'Display Components': 'DSP',
-      'Connectors': 'CON',
-      'Control Components': 'CTL',
-      'Safety Systems': 'SAF',
-      'Charging Modules': 'CHG',
-      'Communication Modules': 'COM',
-      'Cooling Systems': 'COOL',
-      'Protection Devices': 'PROT',
-      'Metering Components': 'MTR',
-      'Enclosure Components': 'ENC'
-    }
-    
-    const prefix = categoryPrefixes[category] || 'GEN'
-    return `${prefix}-${sequenceStart.toString().padStart(3, '0')}`
-  }
 
   const handleAddSparePart = (values: any) => {
-    // Generate part number from sequence start
-    const partNumber = generatePartNumber(values.sequenceStart, values.category)
-    
     const sparePartData = {
       ...values,
-      partNumber: partNumber,
       sequenceStart: values.sequenceStart
     }
     
