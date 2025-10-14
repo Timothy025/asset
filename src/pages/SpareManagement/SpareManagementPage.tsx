@@ -17,7 +17,9 @@ import {
   Checkbox,
   Tooltip,
   Radio,
-  Tabs
+  Tabs,
+  Upload,
+  AutoComplete
 } from 'antd'
 import type { SortOrder, Key } from 'antd/es/table/interface'
 import {
@@ -33,7 +35,8 @@ import {
   SearchOutlined,
   MoreOutlined,
   EditOutlined,
-  DeleteOutlined
+  DeleteOutlined,
+  UploadOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
@@ -1474,7 +1477,10 @@ function SpareManagementPage() {
         <Button 
           type="link" 
           size="small"
-          onClick={() => openHistoryModal(record)}
+          onClick={(e) => {
+            e.stopPropagation();
+            openHistoryModal(record);
+          }}
           style={{ color: '#E23151', padding: 0 }}
         >
           View History
@@ -1486,19 +1492,28 @@ function SpareManagementPage() {
       key: 'actions',
       width: 200,
       render: (text: string, record: SparePart) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+        <div 
+          style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}
+          onClick={(e) => e.stopPropagation()}
+        >
           <Button 
             type="text" 
             icon={<EditOutlined style={{ color: '#E23151' }} />} 
             size="small"
-            onClick={() => openEditModal(record)}
+            onClick={(e) => {
+              e.stopPropagation();
+              openEditModal(record);
+            }}
             title="Edit Part"
           />
           <Button 
             type="text" 
             icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />} 
             size="small"
-            onClick={() => handleDeletePart(record)}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDeletePart(record);
+            }}
             title="Delete Part"
           />
         </div>
@@ -1590,7 +1605,10 @@ function SpareManagementPage() {
         <Button 
           type="link" 
           size="small"
-          onClick={() => openHistoryModal(record.detailedParts[0])}
+          onClick={(e) => {
+            e.stopPropagation();
+            openHistoryModal(record.detailedParts[0]);
+          }}
           style={{ color: '#E23151', padding: 0 }}
         >
           View History
@@ -1757,6 +1775,22 @@ function SpareManagementPage() {
       render: (date: string) => dayjs(date).format('DD MMM YYYY'),
     },
     {
+      title: 'Updated by',
+      key: 'updatedBy',
+      width: 120,
+      ellipsis: true,
+      render: (text: string, record: SparePart) => {
+        const lastMovement = record.movementHistory && record.movementHistory.length > 0 
+          ? record.movementHistory[record.movementHistory.length - 1] 
+          : null;
+        return lastMovement ? (
+          <span style={{ fontWeight: 500, color: '#666' }}>{lastMovement.operator}</span>
+        ) : (
+          <span style={{ color: '#999' }}>-</span>
+        );
+      },
+    },
+    {
       title: 'Activity',
       key: 'activity',
       width: 120,
@@ -1764,7 +1798,10 @@ function SpareManagementPage() {
         <Button 
           type="link" 
           size="small"
-          onClick={() => openHistoryModal(record)}
+          onClick={(e) => {
+            e.stopPropagation();
+            openHistoryModal(record);
+          }}
           style={{ color: '#E23151', padding: 0 }}
         >
           View History
@@ -1890,7 +1927,19 @@ function SpareManagementPage() {
                     showHeader={true}
                     tableLayout="fixed"
                     onRow={(record) => ({
-                      onClick: () => openPartDetailsModal(record),
+                      onClick: (event: React.MouseEvent) => {
+                        // Check if the click target is within the Actions column
+                        const target = event.target as HTMLElement;
+                        const actionsCell = target.closest('td[data-column-key="actions"]');
+                        
+                        // If clicked on Actions column, don't open details modal
+                        if (actionsCell) {
+                          return;
+                        }
+                        
+                        // Otherwise, open the part details modal
+                        openPartDetailsModal(record);
+                      },
                       style: { cursor: 'pointer' }
                     })}
                   />
@@ -1917,6 +1966,22 @@ function SpareManagementPage() {
                     bordered={false}
                     showHeader={true}
                     tableLayout="fixed"
+                    onRow={(record) => ({
+                      onClick: (event: React.MouseEvent) => {
+                        // Check if the click target is within the Activity column
+                        const target = event.target as HTMLElement;
+                        const activityCell = target.closest('td[data-column-key="activity"]');
+                        
+                        // If clicked on Activity column, don't open details modal
+                        if (activityCell) {
+                          return;
+                        }
+                        
+                        // Otherwise, open the part details modal
+                        openPartDetailsModal(record);
+                      },
+                      style: { cursor: 'pointer' }
+                    })}
                   />
                 )
               }
@@ -2077,11 +2142,7 @@ function SpareManagementPage() {
                           fontSize: '12px',
                           lineHeight: '1.4'
                         }}>
-                          {partNumbers.map((num, index) => (
-                            <div key={index} style={{ marginBottom: index < partNumbers.length - 1 ? '2px' : '0' }}>
-                              {num}
-                            </div>
-                          ))}
+                          {partNumbers[0]}
                         </div>
                       )
                     }
@@ -2296,6 +2357,53 @@ function SpareManagementPage() {
             />
           </div>
 
+          {/* Attachment Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <Form.Item
+              name="attachments"
+              label="Attachments"
+            >
+              <Upload.Dragger
+                name="files"
+                multiple
+                action="/api/upload"
+                beforeUpload={(file) => {
+                  const isLt10M = file.size / 1024 / 1024 < 10;
+                  if (!isLt10M) {
+                    message.error('File must be smaller than 10MB!');
+                    return false;
+                  }
+                  return true;
+                }}
+                onChange={(info) => {
+                  const { status } = info.file;
+                  if (status === 'done') {
+                    message.success(`${info.file.name} file uploaded successfully.`);
+                  } else if (status === 'error') {
+                    message.error(`${info.file.name} file upload failed.`);
+                  }
+                }}
+                onDrop={(e) => {
+                  console.log('Dropped files', e.dataTransfer.files);
+                }}
+                style={{
+                  background: '#fafafa',
+                  border: '1px dashed #d9d9d9',
+                  borderRadius: '6px'
+                }}
+              >
+                <p className="ant-upload-drag-icon">
+                  <UploadOutlined style={{ color: '#E23151', fontSize: '24px' }} />
+                </p>
+                <p className="ant-upload-text" style={{ color: '#666', margin: '8px 0' }}>
+                  Click or drag files to this area to upload
+                </p>
+                <p className="ant-upload-hint" style={{ color: '#999', fontSize: '12px' }}>
+                  Support for single or bulk upload. Strictly prohibited from uploading company data or other banned files.
+                </p>
+              </Upload.Dragger>
+            </Form.Item>
+          </div>
 
           {/* Save All Button */}
           <div style={{ 
@@ -2414,19 +2522,29 @@ function SpareManagementPage() {
           )}
 
           {chargerType === 'client' && (
-            <Form.Item
-              name="customer"
-              label="Select Customer"
-              rules={[{ required: true, message: 'Please select customer' }]}
-            >
-              <Select placeholder="Select customer" showSearch>
-                <Select.Option value="acme">Acme Logistics Pvt Ltd</Select.Option>
-                <Select.Option value="globex">Globex Corporation</Select.Option>
-                <Select.Option value="initech">Initech Energy</Select.Option>
-                <Select.Option value="techcorp">TechCorp Solutions</Select.Option>
-                <Select.Option value="greenenergy">Green Energy Co</Select.Option>
-              </Select>
-            </Form.Item>
+            <>
+              <Form.Item
+                name="customer"
+                label="Select Customer"
+                rules={[{ required: true, message: 'Please select customer' }]}
+              >
+                <Select placeholder="Select customer" showSearch>
+                  <Select.Option value="acme">Acme Logistics Pvt Ltd</Select.Option>
+                  <Select.Option value="globex">Globex Corporation</Select.Option>
+                  <Select.Option value="initech">Initech Energy</Select.Option>
+                  <Select.Option value="techcorp">TechCorp Solutions</Select.Option>
+                  <Select.Option value="greenenergy">Green Energy Co</Select.Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name="serialNumber"
+                label="Serial Number"
+                rules={[{ required: true, message: 'Please enter serial number' }]}
+              >
+                <Input placeholder="Enter serial number" />
+              </Form.Item>
+            </>
           )}
 
           <Form.Item
@@ -2643,26 +2761,6 @@ function SpareManagementPage() {
             return (
               <Table
                 columns={[
-                  {
-                    title: 'Part Number',
-                    dataIndex: 'partNumber',
-                    key: 'partNumber',
-                    width: 150,
-                    fixed: 'left',
-                    render: (text: string) => (
-                      <div style={{ 
-                        fontWeight: 500,
-                        height: '32px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {text}
-                      </div>
-                    )
-                  },
                   {
                     title: 'Date',
                     dataIndex: 'date',
@@ -2945,7 +3043,6 @@ function SpareManagementPage() {
             <Form.Item
               name="partNumber"
               label="Part Number"
-              rules={[{ required: true, message: 'Please select part number' }]}
             >
               <Select
                 mode="multiple"
@@ -2960,7 +3057,6 @@ function SpareManagementPage() {
             <Form.Item
               name="partName"
               label="Part Name"
-              rules={[{ required: true, message: 'Please enter part name' }]}
             >
               <Input placeholder="Enter part name" />
             </Form.Item>
@@ -2968,7 +3064,6 @@ function SpareManagementPage() {
             <Form.Item
               name="category"
               label="Category"
-              rules={[{ required: true, message: 'Please select category' }]}
             >
               <Select placeholder="Select category">
                 {categoryOptions.map(option => (
@@ -2982,7 +3077,6 @@ function SpareManagementPage() {
             <Form.Item
               name="minStock"
               label="Min Quantity"
-              rules={[{ required: true, message: 'Please enter min quantity' }]}
             >
               <InputNumber
                 placeholder="Enter min quantity"
@@ -3015,6 +3109,54 @@ function SpareManagementPage() {
                   cursor: 'not-allowed'
                 }}
               />
+            </Form.Item>
+          </div>
+
+          {/* Attachment Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <Form.Item
+              name="attachments"
+              label="Attachments"
+            >
+              <Upload.Dragger
+                name="files"
+                multiple
+                action="/api/upload"
+                beforeUpload={(file) => {
+                  const isLt10M = file.size / 1024 / 1024 < 10;
+                  if (!isLt10M) {
+                    message.error('File must be smaller than 10MB!');
+                    return false;
+                  }
+                  return true;
+                }}
+                onChange={(info) => {
+                  const { status } = info.file;
+                  if (status === 'done') {
+                    message.success(`${info.file.name} file uploaded successfully.`);
+                  } else if (status === 'error') {
+                    message.error(`${info.file.name} file upload failed.`);
+                  }
+                }}
+                onDrop={(e) => {
+                  console.log('Dropped files', e.dataTransfer.files);
+                }}
+                style={{
+                  background: '#fafafa',
+                  border: '1px dashed #d9d9d9',
+                  borderRadius: '6px'
+                }}
+              >
+                <p className="ant-upload-drag-icon">
+                  <UploadOutlined style={{ color: '#E23151', fontSize: '24px' }} />
+                </p>
+                <p className="ant-upload-text" style={{ color: '#666', margin: '8px 0' }}>
+                  Click or drag files to this area to upload
+                </p>
+                <p className="ant-upload-hint" style={{ color: '#999', fontSize: '12px' }}>
+                  Support for single or bulk upload. Strictly prohibited from uploading company data or other banned files.
+                </p>
+              </Upload.Dragger>
             </Form.Item>
           </div>
 
@@ -3056,7 +3198,7 @@ function SpareManagementPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <Form.Item
                     name="damageReason"
-                    label="Damage Reason (Optional)"
+                    label="Damage Reason"
                   >
                     <Select placeholder="Select damage reason">
                       <Select.Option value="Physical Damage">Physical Damage</Select.Option>
@@ -3270,11 +3412,30 @@ function SpareManagementPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <Form.Item
                     name="damageReason"
-                    label="Damage Reason (Optional)"
+                    label="Damage Reason"
                   >
-                    <Input
-                      placeholder="Enter damage reason"
+                    <AutoComplete
+                      placeholder="Enter or select damage reason"
                       style={{ width: '100%' }}
+                      options={[
+                        { value: 'Physical damage' },
+                        { value: 'Water damage' },
+                        { value: 'Electrical failure' },
+                        { value: 'Mechanical wear' },
+                        { value: 'Corrosion' },
+                        { value: 'Impact damage' },
+                        { value: 'Overheating' },
+                        { value: 'Manufacturing defect' },
+                        { value: 'Installation error' },
+                        { value: 'Environmental factors' },
+                        { value: 'Age-related deterioration' },
+                        { value: 'Vandalism' },
+                        { value: 'Accident' },
+                        { value: 'Other' }
+                      ]}
+                      filterOption={(inputValue, option) =>
+                        option!.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+                      }
                     />
                   </Form.Item>
 

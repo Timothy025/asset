@@ -248,6 +248,23 @@ interface ChargePointDetailData {
     currentStock?: number;
   }>;
   
+  // Archived Spare Parts
+  archivedSpares: Array<{
+    partId: string;
+    name: string;
+    quantity: number;
+    assignmentDate: string;
+    status: string;
+    category?: string;
+    supplier?: string;
+    location?: string;
+    batch?: string;
+    currentStock?: number;
+    lastUpdated: string;
+    updatedBy: string;
+    reason: string;
+  }>;
+  
   // Alerts & Issues
   alerts: Array<{
     id: string;
@@ -628,6 +645,11 @@ function ChargePointDetailNew() {
       { partId: 'PART001', name: 'CCS Connector', quantity: 2, assignmentDate: '2024-01-10', status: 'Installed', category: 'Connectors', supplier: 'ABB Ltd', location: 'Zone A - S1 - B3', batch: 'B-2024-01', currentStock: 12 },
       { partId: 'PART002', name: 'Communication Board', quantity: 1, assignmentDate: '2024-01-05', status: 'Installed', category: 'Communication', supplier: 'Phoenix Contact', location: 'Zone B - S2 - B1', batch: 'B-2023-12', currentStock: 5 },
       { partId: 'PART003', name: 'Power Module', quantity: 1, assignmentDate: '2024-01-01', status: 'In Stock', category: 'Power Modules', supplier: 'Delta Electronics', location: 'Zone C - S4 - B7', batch: 'B-2023-11', currentStock: 3 }
+    ],
+    archivedSpares: [
+      { partId: 'PART-ARCH-001', name: 'Legacy AC Connector', quantity: 1, assignmentDate: '2023-06-15', status: 'Archived', category: 'Connectors', supplier: 'Legacy Electronics', location: 'Archive Storage', batch: 'B-2023-06', currentStock: 0, lastUpdated: '2024-01-15T10:30:00', updatedBy: 'System Admin', reason: 'Obsolete - Replaced by newer model' },
+      { partId: 'PART-ARCH-002', name: 'Old DC Cable', quantity: 1, assignmentDate: '2023-08-20', status: 'Archived', category: 'Cables', supplier: 'Old Tech Corp', location: 'Archive Storage', batch: 'B-2023-08', currentStock: 0, lastUpdated: '2024-02-20T14:45:00', updatedBy: 'Inventory Manager', reason: 'End of life - No longer supported' },
+      { partId: 'PART-ARCH-003', name: 'Vintage Charging Module', quantity: 1, assignmentDate: '2023-09-10', status: 'Archived', category: 'Modules', supplier: 'Vintage Electronics', location: 'Archive Storage', batch: 'B-2023-09', currentStock: 0, lastUpdated: '2024-03-10T09:15:00', updatedBy: 'Technical Lead', reason: 'Discontinued - Replaced by newer version' }
     ],
     alerts: [
       { id: 'ALERT001', type: 'Warning', message: 'High temperature detected', timestamp: '2024-01-15T14:30:00', resolved: false },
@@ -3045,46 +3067,13 @@ function ChargePointDetailNew() {
             />
           </Form.Item>
 
-          
-
-          <Form.Item
-            name="dateOfAssigning"
-            label="Date of Assigning"
-            rules={[{ required: true, message: 'Please select date of assigning' }]}
-          >
-            <DatePicker
-              style={{ width: '100%' }}
-              placeholder="Select date of assigning"
-              format="YYYY-MM-DD"
-            />
-          </Form.Item>
-
           <Form.Item
             name="reason"
-            label="Assignment Reason (optional)"
-            rules={[]}
+            label="Assignment Reason (Optional)"
           >
-            <Select 
-              placeholder="Select assignment reason"
-              onChange={(value) => setAssignmentReason(value)}
-            >
-              <Select.Option value="Installation">Installation</Select.Option>
-              <Select.Option value="Replacement">Replacement</Select.Option>
-              <Select.Option value="Maintenance">Maintenance</Select.Option>
-              <Select.Option value="Upgrade">Upgrade</Select.Option>
-              <Select.Option value="Preventive">Preventive Maintenance</Select.Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item
-            name="assignmentDate"
-            label="Assignment Date"
-            rules={[{ required: true, message: 'Please select assignment date' }]}
-          >
-            <DatePicker
-              style={{ width: '100%' }}
-              placeholder="Select assignment date"
-              format="YYYY-MM-DD"
+            <Input.TextArea
+              placeholder="Enter reason for assignment"
+              rows={3}
             />
           </Form.Item>
 
@@ -3112,7 +3101,7 @@ function ChargePointDetailNew() {
                 borderColor: '#E23151'
               }}
             >
-              Assign Part
+              Assign Parts
             </Button>
           </div>
         </Form>

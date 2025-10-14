@@ -56,7 +56,7 @@ interface Supplier {
 interface SparePart {
   key: string
   partNumber: string
-  itemNumberSeries: string
+  partNumberSeries: string
   partName: string
   category: string
   supplier: string
@@ -88,8 +88,8 @@ const MasterDataPage: React.FC = () => {
   const [skuFilter, setSkuFilter] = useState<string>('')
   
   // Series generation states
-  const [seriesPrefix, setSeriesPrefix] = useState<string>('')
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
+  const [quantity, setQuantity] = useState<number>(1)
   
   // Mock data
   const suppliersData: Supplier[] = [
@@ -159,7 +159,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '1',
       partNumber: 'SP001',
-      itemNumberSeries: 'CBL-SERIES-A',
+      partNumberSeries: 'CBL-SERIES-A',
       partName: 'Charging Cable Type 2',
       category: 'Cables',
       supplier: 'TechCorp Solutions',
@@ -179,7 +179,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '2',
       partNumber: 'SP002',
-      itemNumberSeries: 'PWR-SERIES-B',
+      partNumberSeries: 'PWR-SERIES-B',
       partName: 'Power Module 22kW',
       category: 'Power Components',
       supplier: 'Global Parts Ltd',
@@ -199,7 +199,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '3',
       partNumber: 'SP003',
-      itemNumberSeries: 'DSP-SERIES-C',
+      partNumberSeries: 'DSP-SERIES-C',
       partName: 'Display Screen 7"',
       category: 'Display Components',
       supplier: 'TechCorp Solutions',
@@ -219,7 +219,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '4',
       partNumber: 'SP004',
-      itemNumberSeries: 'CON-SERIES-D',
+      partNumberSeries: 'CON-SERIES-D',
       partName: 'Connector Type 2 Male',
       category: 'Connectors',
       supplier: 'Global Parts Ltd',
@@ -239,7 +239,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '5',
       partNumber: 'SP005',
-      itemNumberSeries: 'CTL-SERIES-E',
+      partNumberSeries: 'CTL-SERIES-E',
       partName: 'Control Board Main',
       category: 'Control Components',
       supplier: 'ElectroMax Inc',
@@ -259,7 +259,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '6',
       partNumber: 'SP006',
-      itemNumberSeries: 'CHG-SERIES-A',
+      partNumberSeries: 'CHG-SERIES-A',
       partName: 'AC/DC Converter Module 22kW',
       category: 'Charging Modules',
       supplier: 'ABB Ltd',
@@ -279,7 +279,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '7',
       partNumber: 'SP007',
-      itemNumberSeries: 'CHG-SERIES-B',
+      partNumberSeries: 'CHG-SERIES-B',
       partName: 'DC Fast Charging Module 50kW',
       category: 'Charging Modules',
       supplier: 'Tesla Energy',
@@ -299,7 +299,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '8',
       partNumber: 'SP008',
-      itemNumberSeries: 'COM-SERIES-A',
+      partNumberSeries: 'COM-SERIES-A',
       partName: 'OCPP Communication Module',
       category: 'Communication Modules',
       supplier: 'ChargePoint Technologies',
@@ -319,7 +319,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '9',
       partNumber: 'SP009',
-      itemNumberSeries: 'COM-SERIES-B',
+      partNumberSeries: 'COM-SERIES-B',
       partName: '4G/5G Communication Board',
       category: 'Communication Modules',
       supplier: 'Siemens',
@@ -339,7 +339,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '10',
       partNumber: 'SP010',
-      itemNumberSeries: 'COOL-SERIES-A',
+      partNumberSeries: 'COOL-SERIES-A',
       partName: 'Cooling Fan 12V DC',
       category: 'Cooling Systems',
       supplier: 'Delta Electronics',
@@ -359,7 +359,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '11',
       partNumber: 'SP011',
-      itemNumberSeries: 'COOL-SERIES-B',
+      partNumberSeries: 'COOL-SERIES-B',
       partName: 'Heat Sink Aluminum 200x150mm',
       category: 'Cooling Systems',
       supplier: 'Thermal Solutions Inc',
@@ -379,7 +379,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '12',
       partNumber: 'SP012',
-      itemNumberSeries: 'PROT-SERIES-A',
+      partNumberSeries: 'PROT-SERIES-A',
       partName: 'Ground Fault Circuit Interrupter (GFCI)',
       category: 'Protection Devices',
       supplier: 'Schneider Electric',
@@ -399,7 +399,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '13',
       partNumber: 'SP013',
-      itemNumberSeries: 'PROT-SERIES-B',
+      partNumberSeries: 'PROT-SERIES-B',
       partName: 'Surge Protection Device (SPD)',
       category: 'Protection Devices',
       supplier: 'Phoenix Contact',
@@ -419,7 +419,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '14',
       partNumber: 'SP014',
-      itemNumberSeries: 'MTR-SERIES-A',
+      partNumberSeries: 'MTR-SERIES-A',
       partName: 'Energy Meter 3-Phase',
       category: 'Metering Components',
       supplier: 'Landis+Gyr',
@@ -439,7 +439,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '15',
       partNumber: 'SP015',
-      itemNumberSeries: 'ENC-SERIES-A',
+      partNumberSeries: 'ENC-SERIES-A',
       partName: 'Charging Station Enclosure Door',
       category: 'Enclosure Components',
       supplier: 'Rittal',
@@ -459,7 +459,7 @@ const MasterDataPage: React.FC = () => {
     {
       key: '16',
       partNumber: 'SP016',
-      itemNumberSeries: 'ENC-SERIES-B',
+      partNumberSeries: 'ENC-SERIES-B',
       partName: 'IP65 Gland Kit for Cable Entry',
       category: 'Enclosure Components',
       supplier: 'Phoenix Contact',
@@ -498,7 +498,7 @@ const MasterDataPage: React.FC = () => {
         part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
-        part.itemNumberSeries.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.partNumberSeries.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.skuUnits.toLowerCase().includes(searchValue.toLowerCase())
       )
     }
@@ -516,10 +516,26 @@ const MasterDataPage: React.FC = () => {
     return filtered
   }, [searchValue, categoryFilter, skuFilter])
 
-  // Spare Items columns
+  // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [
     {
-      title: 'Item',
+      title: 'Part Number',
+      dataIndex: 'partNumber',
+      key: 'partNumber',
+      width: 100,
+      ellipsis: true,
+      render: (text: string) => {
+        // Extract only the sequence number (last 3 digits)
+        const sequenceNumber = text.replace(/^[A-Z]+/, '');
+        return (
+          <span style={{ whiteSpace: 'nowrap', fontWeight: 500 }}>
+            {sequenceNumber}
+          </span>
+        );
+      }
+    },
+    {
+      title: 'Part',
       dataIndex: 'partName',
       key: 'partName',
       width: 400,
@@ -531,9 +547,9 @@ const MasterDataPage: React.FC = () => {
       )
     },
     {
-      title: 'Item Number Series',
-      dataIndex: 'itemNumberSeries',
-      key: 'itemNumberSeries',
+      title: 'Part Number Series',
+      dataIndex: 'partNumberSeries',
+      key: 'partNumberSeries',
       width: 150,
       ellipsis: true,
       render: (text: string) => (
@@ -665,7 +681,7 @@ const MasterDataPage: React.FC = () => {
             />
           </Tooltip>
           <Popconfirm
-            title="Delete this spare item?"
+            title="Delete this spare part?"
             okText="Yes"
             cancelText="No"
           >
@@ -756,9 +772,39 @@ const MasterDataPage: React.FC = () => {
     addSupplierForm.resetFields()
   }
 
+  // Function to generate part number from sequence start
+  const generatePartNumber = (sequenceStart: number, category: string) => {
+    const categoryPrefixes: { [key: string]: string } = {
+      'Cables': 'CBL',
+      'Power Components': 'PWR',
+      'Display Components': 'DSP',
+      'Connectors': 'CON',
+      'Control Components': 'CTL',
+      'Safety Systems': 'SAF',
+      'Charging Modules': 'CHG',
+      'Communication Modules': 'COM',
+      'Cooling Systems': 'COOL',
+      'Protection Devices': 'PROT',
+      'Metering Components': 'MTR',
+      'Enclosure Components': 'ENC'
+    }
+    
+    const prefix = categoryPrefixes[category] || 'GEN'
+    return `${prefix}-${sequenceStart.toString().padStart(3, '0')}`
+  }
+
   const handleAddSparePart = (values: any) => {
-    console.log('Add spare item:', values)
-    message.success('Spare item added successfully')
+    // Generate part number from sequence start
+    const partNumber = generatePartNumber(values.sequenceStart, values.category)
+    
+    const sparePartData = {
+      ...values,
+      partNumber: partNumber,
+      sequenceStart: values.sequenceStart
+    }
+    
+    console.log('Add spare part:', sparePartData)
+    message.success('Spare part added successfully')
     setIsAddSpareModalOpen(false)
     addSpareForm.resetFields()
   }
@@ -784,9 +830,9 @@ const MasterDataPage: React.FC = () => {
     
     // Find existing series numbers for this category
     const existingSeries = sparePartsData
-      .filter(part => part.itemNumberSeries.startsWith(prefix))
+      .filter(part => part.partNumberSeries.startsWith(prefix))
       .map(part => {
-        const suffix = part.itemNumberSeries.replace(prefix, '')
+        const suffix = part.partNumberSeries.replace(prefix, '')
         return suffix
       })
       .filter(suffix => /^[A-Z]$/.test(suffix)) // Only single letters
@@ -803,9 +849,9 @@ const MasterDataPage: React.FC = () => {
 
     // If all letters are used, start with numbers
     const existingNumbers = sparePartsData
-      .filter(part => part.itemNumberSeries.startsWith(prefix))
+      .filter(part => part.partNumberSeries.startsWith(prefix))
       .map(part => {
-        const suffix = part.itemNumberSeries.replace(prefix, '')
+        const suffix = part.partNumberSeries.replace(prefix, '')
         const num = parseInt(suffix)
         return isNaN(num) ? 0 : num
       })
@@ -831,7 +877,7 @@ const MasterDataPage: React.FC = () => {
   }
 
   const getAddButtonText = () => {
-    return activeTab === 'suppliers' ? 'Add Supplier' : 'Add Spare Item'
+    return activeTab === 'suppliers' ? 'Add Supplier' : 'Add Spare Part'
   }
 
   const handleAddClick = () => {
@@ -846,26 +892,21 @@ const MasterDataPage: React.FC = () => {
   const handleCategoryChange = (category: string) => {
     const nextSeries = generateNextSeriesNumber(category)
     addSpareForm.setFieldsValue({
-      itemNumberSeries: nextSeries
+      partNumberSeries: nextSeries
     })
   }
 
-  // Handle series prefix change
-  const handleSeriesPrefixChange = (prefix: string) => {
-    setSeriesPrefix(prefix)
-    const seriesNumber = generateSeriesFromPrefixAndSequence(prefix, sequenceNumber)
-    addSpareForm.setFieldsValue({
-      itemNumberSeries: seriesNumber
-    })
-  }
 
   // Handle sequence number change
   const handleSequenceChange = (sequence: number) => {
     setSequenceNumber(sequence)
-    const seriesNumber = generateSeriesFromPrefixAndSequence(seriesPrefix, sequence)
-    addSpareForm.setFieldsValue({
-      itemNumberSeries: seriesNumber
-    })
+    // Just update the sequence number, don't set part number
+  }
+
+  // Handle quantity change
+  const handleQuantityChange = (qty: number) => {
+    setQuantity(qty)
+    // Just update the quantity, don't set part number
   }
 
   // Clear all filters
@@ -1090,7 +1131,6 @@ const MasterDataPage: React.FC = () => {
               name="gstNumber"
               label="GST Number"
               rules={[
-                { required: true, message: 'Please enter GST number' },
                 { 
                   pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, 
                   message: 'Please enter valid GST number format (e.g., 22ABCDE1234F1Z5)' 
@@ -1124,7 +1164,7 @@ const MasterDataPage: React.FC = () => {
 
       {/* Add Spare Part Modal */}
       <Modal
-        title="Add Spare Item"
+        title="Add Spare Part"
         open={isAddSpareModalOpen}
         onCancel={() => {
           setIsAddSpareModalOpen(false)
@@ -1143,10 +1183,10 @@ const MasterDataPage: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <Form.Item
                 name="partName"
-                label="Item"
-                rules={[{ required: true, message: 'Please enter item name' }]}
+                label="Part Name"
+                rules={[{ required: true, message: 'Please enter part name' }]}
               >
-                <Input placeholder="Enter item name" />
+                <Input placeholder="Enter part name" />
               </Form.Item>
 
               <Form.Item
@@ -1173,42 +1213,18 @@ const MasterDataPage: React.FC = () => {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <Form.Item
-                name="partNumber"
-                label="Series Prefix and Sequence"
-                rules={[{ required: true, message: 'Please enter series prefix and sequence' }]}
+                name="sequenceStart"
+                label="Sequence Start"
+                rules={[{ required: true, message: 'Please enter sequence start' }]}
               >
-                <div style={{ 
-                  display: 'flex', 
-                  border: '1px solid #d9d9d9', 
-                  borderRadius: '6px',
-                  overflow: 'hidden',
-                  backgroundColor: '#fff'
-                }}>
-                  <Input
-                    placeholder="Prefix"
-                    value={seriesPrefix}
-                    onChange={(e) => handleSeriesPrefixChange(e.target.value)}
-                    style={{ 
-                      border: 'none', 
-                      borderRight: '1px solid #d9d9d9',
-                      borderRadius: 0,
-                      flex: '0 0 30%'
-                    }}
-                  />
-                  <InputNumber
-                    placeholder="Numeric part number"
-                    min={1}
-                    max={999}
-                    value={sequenceNumber}
-                    onChange={(value) => handleSequenceChange(value || 1)}
-                    style={{ 
-                      border: 'none',
-                      borderRadius: 0,
-                      flex: '1',
-                      width: '100%'
-                    }}
-                  />
-                </div>
+                <InputNumber
+                  placeholder="Enter sequence start number"
+                  min={1}
+                  max={999}
+                  value={sequenceNumber}
+                  onChange={(value) => handleSequenceChange(value || 1)}
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
 
               <Form.Item
@@ -1231,6 +1247,20 @@ const MasterDataPage: React.FC = () => {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <Form.Item
+                name="quantity"
+                label="Quantity"
+                rules={[{ required: true, message: 'Please enter quantity' }]}
+              >
+                <InputNumber
+                  placeholder="Enter quantity"
+                  min={1}
+                  value={quantity}
+                  onChange={(value) => handleQuantityChange(value || 1)}
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+
               <Form.Item
                 name="minStock"
                 label="Min Quantity"
@@ -1259,7 +1289,7 @@ const MasterDataPage: React.FC = () => {
               Cancel
             </Button>
             <Button type="primary" htmlType="submit">
-              Add Spare Item
+              Add Spare Part
             </Button>
           </div>
         </Form>

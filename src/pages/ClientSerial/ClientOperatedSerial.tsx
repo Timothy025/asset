@@ -82,6 +82,15 @@ const ClientOperatedSerial: React.FC = () => {
     }
   ];
 
+  // Available spares for assignment with rich details
+  const availableSpares = [
+    { partNumber: 'SP001-01', partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, location: 'A-12-3', batch: 'B-2024-01' },
+    { partNumber: 'SP002-01', partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, location: 'B-03-7', batch: 'B-2024-02' },
+    { partNumber: 'SP003-01', partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' },
+    { partNumber: 'SP004-01', partName: 'Communication Board', category: 'Communication', supplier: 'Phoenix Contact', currentStock: 6, location: 'D-05-1', batch: 'B-2024-04' },
+    { partNumber: 'SP005-01', partName: 'Display Screen 7"', category: 'Display Components', supplier: 'TechCorp', currentStock: 9, location: 'E-08-4', batch: 'B-2024-05' }
+  ];
+
   const handleAssignSpare = () => {
     setIsAssignSpareModalOpen(true);
   };
@@ -369,29 +378,27 @@ const ClientOperatedSerial: React.FC = () => {
           >
             <Select
               mode="multiple"
-              placeholder="Select part numbers"
+              placeholder="Search and select part numbers from spare inventory"
               showSearch
               optionFilterProp="label"
               maxTagCount="responsive"
-              options={[
-                { value: 'SP001-01', label: 'SP001-01' },
-                { value: 'SP001-02', label: 'SP001-02' },
-                { value: 'SP002-01', label: 'SP002-01' },
-                { value: 'SP003-01', label: 'SP003-01' },
-                { value: 'SP004-01', label: 'SP004-01' },
-                { value: 'SP005-01', label: 'SP005-01' }
-              ]}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="assignmentDate"
-            label="Date of Assigning"
-            rules={[{ required: true, message: 'Please select assignment date' }]}
-          >
-            <DatePicker
-              style={{ width: '100%' }}
-              placeholder="Select assignment date"
+              options={availableSpares.map(s => ({ value: s.partNumber, label: s.partNumber }))}
+              optionRender={(option) => {
+                const spare = availableSpares.find(s => s.partNumber === option.data.value)
+                if (!spare) return option.label
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ fontWeight: 600, color: '#E23151' }}>{spare.partNumber}</span>
+                      <span style={{ fontSize: 12, color: '#666' }}>Stock: {spare.currentStock}</span>
+                    </div>
+                    <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
+                    <div style={{ fontSize: 11, color: '#777' }}>
+                      {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                    </div>
+                  </div>
+                )
+              }}
             />
           </Form.Item>
 
