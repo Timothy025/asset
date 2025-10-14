@@ -112,10 +112,12 @@ function SpareManagementPage() {
   const [isReplaceModalOpen, setIsReplaceModalOpen] = useState(false)
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  const [isUnassignModalOpen, setIsUnassignModalOpen] = useState(false)
   const [addSpareForm] = Form.useForm()
   const [moveForm] = Form.useForm()
   const [replaceForm] = Form.useForm()
   const [editForm] = Form.useForm()
+  const [unassignForm] = Form.useForm()
   const [loading, setLoading] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<string>('')
   const [selectedPart, setSelectedPart] = useState<SparePart | null>(null)
@@ -483,6 +485,38 @@ function SpareManagementPage() {
       purchaseDate: null,
       warehouse: part.location
     })
+  }
+
+  const openUnassignModal = (part: SparePart) => {
+    setSelectedPart(part)
+    setIsUnassignModalOpen(true)
+    unassignForm.setFieldsValue({
+      partNumber: part.partNumber,
+      partName: part.partName,
+      currentLocation: part.location
+    })
+  }
+
+  const handleUnassign = async () => {
+    try {
+      setLoading(true)
+      const values = await unassignForm.validateFields()
+      
+      // Here you would typically make an API call to unassign the part
+      console.log('Unassigning part:', values)
+      
+      message.success('Part unassigned successfully')
+      setIsUnassignModalOpen(false)
+      unassignForm.resetFields()
+      
+      // Refresh the data or update the part status
+      // You might want to update the part status to 'In Stock' or similar
+      
+    } catch (error) {
+      message.error('Failed to unassign part')
+    } finally {
+      setLoading(false)
+    }
   }
 
   // Handle delete part
@@ -3611,6 +3645,97 @@ function SpareManagementPage() {
             />
           </div>
         )}
+      </Modal>
+
+      {/* Unassign Part Modal */}
+      <Modal
+        title="Unassign Spare Part"
+        open={isUnassignModalOpen}
+        onCancel={() => {
+          setIsUnassignModalOpen(false)
+          unassignForm.resetFields()
+        }}
+        footer={[
+          <Button key="cancel" onClick={() => {
+            setIsUnassignModalOpen(false)
+            unassignForm.resetFields()
+          }}>
+            Cancel
+          </Button>,
+          <Button 
+            key="unassign" 
+            type="primary" 
+            loading={loading}
+            onClick={handleUnassign}
+            style={primaryButtonStyle}
+          >
+            Unassign Part
+          </Button>
+        ]}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={unassignForm}
+          layout="vertical"
+          requiredMark={false}
+        >
+          <Form.Item
+            name="partNumber"
+            label="Part Number"
+          >
+            <Input disabled />
+          </Form.Item>
+
+          <Form.Item
+            name="partName"
+            label="Part Name"
+          >
+            <Input disabled />
+          </Form.Item>
+
+          <Form.Item
+            name="currentLocation"
+            label="Current Location"
+          >
+            <Input disabled />
+          </Form.Item>
+
+          <Form.Item
+            name="newLocation"
+            label="New Location"
+            rules={[{ required: true, message: 'Please select new location' }]}
+          >
+            <Select placeholder="Select new location">
+              <Select.Option value="warehouse-a">Warehouse A</Select.Option>
+              <Select.Option value="warehouse-b">Warehouse B</Select.Option>
+              <Select.Option value="warehouse-c">Warehouse C</Select.Option>
+              <Select.Option value="service-center">Service Center</Select.Option>
+              <Select.Option value="main-warehouse">Main Warehouse</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            name="reason"
+            label="Unassignment Reason"
+            rules={[{ required: true, message: 'Please enter unassignment reason' }]}
+          >
+            <Input.TextArea 
+              placeholder="Enter reason for unassignment"
+              rows={3}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="notes"
+            label="Additional Notes (Optional)"
+          >
+            <Input.TextArea 
+              placeholder="Enter any additional notes"
+              rows={2}
+            />
+          </Form.Item>
+        </Form>
       </Modal>
 
     </div>

@@ -611,12 +611,12 @@ const MasterDataPage: React.FC = () => {
     {
       title: (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Units</span>
+          <span>SKU Unit</span>
           <Popover
             content={
               <div style={{ width: 150 }}>
                 <Select
-                  placeholder="Filter by Units"
+                  placeholder="Filter by SKU Unit"
                   value={skuFilter}
                   onChange={setSkuFilter}
                   style={{ width: '100%' }}
@@ -635,7 +635,7 @@ const MasterDataPage: React.FC = () => {
                 </Select>
               </div>
             }
-            title="Filter by Units"
+            title="Filter by SKU Unit"
             trigger="click"
             placement="bottomRight"
           >
@@ -1229,10 +1229,10 @@ const MasterDataPage: React.FC = () => {
 
               <Form.Item
                 name="skuUnits"
-                label="Units"
-                rules={[{ required: true, message: 'Please enter units' }]}
+                label="SKU Unit"
+                rules={[{ required: true, message: 'Please enter SKU unit' }]}
               >
-                <Select placeholder="Select units">
+                <Select placeholder="Select SKU unit">
                   <Select.Option value="Nos">Nos</Select.Option>
                   <Select.Option value="mts">Meters</Select.Option>
                   <Select.Option value="units">Units</Select.Option>
