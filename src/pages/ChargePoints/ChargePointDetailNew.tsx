@@ -324,6 +324,8 @@ function ChargePointDetailNew() {
   const [assignSpareForm] = Form.useForm();
   const [unassignSpareForm] = Form.useForm();
   const [globalUnassignForm] = Form.useForm();
+  // Watch spare location in unassign form to show warehouse dropdown
+  const watchedUnassignSpareLocation = Form.useWatch('spareLocation', unassignSpareForm);
   const [dynamicAddress, setDynamicAddress] = useState<string>('');
   const [selectedCpid, setSelectedCpid] = useState<string>('CPID001'); // Default to first CPID
   const [isLoading, setIsLoading] = useState(false);
@@ -3163,6 +3165,27 @@ function ChargePointDetailNew() {
               ]}
             />
           </Form.Item>
+
+          {watchedUnassignSpareLocation && (
+            <Form.Item
+              name="warehouseLocation"
+              label="Warehouse Location"
+              rules={[{ required: true, message: 'Please select warehouse location' }]}
+            >
+              <Select
+                placeholder="Select warehouse location"
+                options={[
+                  { value: 'main', label: 'Main Warehouse' },
+                  { value: 'service', label: 'Service Center' },
+                  { value: 'a12', label: 'Warehouse A - Shelf 12' },
+                  { value: 'b05', label: 'Warehouse B - Shelf 5' },
+                  { value: 'c03', label: 'Warehouse C - Shelf 3' }
+                ]}
+                showSearch
+                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+              />
+            </Form.Item>
+          )}
 
           <Form.Item
             name="unassignmentReason"

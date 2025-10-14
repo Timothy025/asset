@@ -1827,6 +1827,17 @@ function SpareManagementPage() {
       ),
     },
     {
+      title: 'Updated by',
+      key: 'updatedBy',
+      dataIndex: ['movementHistory', '0', 'operator'],
+      width: 140,
+      ellipsis: true,
+      render: (_: any, record: any) => {
+        const last = (record.movementHistory || []).slice(-1)[0]
+        return <div style={{ color: '#595959' }}>{last?.operator || '-'}</div>
+      }
+    },
+    {
       title: 'Last Updated',
       dataIndex: 'lastUpdated',
       key: 'lastUpdated',
@@ -1868,22 +1879,7 @@ function SpareManagementPage() {
         dayjs(record.lastUpdated).format('YYYY-MM-DD') === String(value),
       render: (date: string) => dayjs(date).format('DD MMM YYYY'),
     },
-    {
-      title: 'Updated by',
-      key: 'updatedBy',
-      width: 120,
-      ellipsis: true,
-      render: (text: string, record: SparePart) => {
-        const lastMovement = record.movementHistory && record.movementHistory.length > 0 
-          ? record.movementHistory[record.movementHistory.length - 1] 
-          : null;
-        return lastMovement ? (
-          <span style={{ fontWeight: 500, color: '#666' }}>{lastMovement.operator}</span>
-        ) : (
-          <span style={{ color: '#999' }}>-</span>
-        );
-      },
-    },
+    // Updated by column already added above; avoid duplicate
     {
       title: 'Activity',
       key: 'activity',
@@ -2967,6 +2963,24 @@ function SpareManagementPage() {
                     )
                   },
                   {
+                    title: 'Updated by',
+                    dataIndex: 'operator',
+                    key: 'operator',
+                    width: 150,
+                    render: (text: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {text || '-'}
+                      </div>
+                    )
+                  },
+                  {
                     title: 'Reason',
                     dataIndex: 'reason',
                     key: 'reason',
@@ -3260,30 +3274,28 @@ function SpareManagementPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <Form.Item
                     name="damageReason"
-                    label="Damage Reason"
+                    label="Damage Reason (Optional)"
+                    rules={[]}
                   >
-                    <Select placeholder="Select damage reason">
-                      <Select.Option value="Physical Damage">Physical Damage</Select.Option>
-                      <Select.Option value="Water Damage">Water Damage</Select.Option>
-                      <Select.Option value="Electrical Fault">Electrical Fault</Select.Option>
-                      <Select.Option value="Manufacturing Defect">Manufacturing Defect</Select.Option>
-                      <Select.Option value="Shipping Damage">Shipping Damage</Select.Option>
-                      <Select.Option value="Expired">Expired</Select.Option>
-                      <Select.Option value="Other">Other</Select.Option>
-                    </Select>
-                  </Form.Item>
-
-                  <Form.Item
-                    name="damageDate"
-                    label="Damage Date"
-                    rules={[{ required: true, message: 'Please select damage date' }]}
-                  >
-                    <DatePicker
-                      style={{ width: '100%' }}
-                      placeholder="Select damage date"
-                      format="YYYY-MM-DD"
+                    <AutoComplete
+                      placeholder="Enter or select damage reason"
+                      options={[
+                        { value: 'Physical Damage' },
+                        { value: 'Water Damage' },
+                        { value: 'Electrical Fault' },
+                        { value: 'Manufacturing Defect' },
+                        { value: 'Shipping Damage' },
+                        { value: 'Expired' },
+                        { value: 'Other' }
+                      ]}
+                      filterOption={(inputValue, option) =>
+                        (option?.value ?? '').toUpperCase().includes(inputValue.toUpperCase())
+                      }
+                      allowClear
                     />
                   </Form.Item>
+
+                  {/* Damage Date removed as requested */}
 
                   {/* Damaged Quantity removed as requested */}
                   {/* Reported By removed as requested */}
@@ -3291,17 +3303,7 @@ function SpareManagementPage() {
                   
                 </div>
 
-                <Form.Item
-                  name="damageDescription"
-                  label="Damage Description"
-                  rules={[]}
-                  style={{ marginTop: '12px' }}
-                >
-                  <Input.TextArea
-                    placeholder="Describe the damage in detail"
-                    rows={3}
-                  />
-                </Form.Item>
+                {/* Damage Description removed as requested */}
               </div>
             )}
           </div>
@@ -3368,7 +3370,7 @@ function SpareManagementPage() {
             <Form.Item
               name="category"
               label="Category"
-              rules={[{ required: true, message: 'Please select category' }]}
+              rules={[]}
             >
               <Select placeholder="Select category" options={categoryOptions} />
             </Form.Item>
@@ -3376,7 +3378,7 @@ function SpareManagementPage() {
             <Form.Item
               name="partName"
               label="Part Name"
-              rules={[{ required: true, message: 'Please select part name' }]}
+              rules={[]}
             >
               <Select
                 placeholder="Select part name"
@@ -3391,8 +3393,8 @@ function SpareManagementPage() {
 
             <Form.Item
               name="totalQuantity"
-              label="Total Quantity"
-              rules={[{ required: true, message: 'Please enter total quantity' }]}
+              label="Total Quantity (Optional)"
+              rules={[]}
             >
               <InputNumber
                 placeholder="Enter total quantity"
@@ -3403,8 +3405,8 @@ function SpareManagementPage() {
 
             <Form.Item
               name="sizeValue"
-              label="Size Value"
-              rules={[{ required: true, message: 'Please enter size value' }]}
+              label="Size Value (Optional)"
+              rules={[]}
             >
               <InputNumber
                 placeholder="Enter size value"
@@ -3415,8 +3417,8 @@ function SpareManagementPage() {
 
             <Form.Item
               name="sizeUnit"
-              label="Size Unit"
-              rules={[{ required: true, message: 'Please select size unit' }]}
+              label="Size Unit (Optional)"
+              rules={[]}
             >
               <Select
                 placeholder="Select size unit"
@@ -3426,8 +3428,8 @@ function SpareManagementPage() {
 
             <Form.Item
               name="warrantyExpiry"
-              label="Warranty Expiry"
-              rules={[{ required: true, message: 'Please select warranty expiry date' }]}
+              label="Warranty Expiry (Optional)"
+              rules={[]}
             >
               <DatePicker
                 style={{ width: '100%' }}
@@ -3678,6 +3680,21 @@ function SpareManagementPage() {
                     const sizeUnit = record.sizeUnit || ''
                     return sizeValue > 0 ? `${sizeValue} ${sizeUnit}` : '-'
                   },
+                },
+                {
+                  title: 'Updated by',
+                  key: 'updatedBy',
+                  width: 140,
+                  render: (_: any, record: any) => {
+                    const lastMovement = Array.isArray(record.movementHistory) && record.movementHistory.length > 0
+                      ? record.movementHistory[record.movementHistory.length - 1]
+                      : null;
+                    return (
+                      <div style={{ fontWeight: 500, color: '#666' }}>
+                        {lastMovement?.operator || '-'}
+                      </div>
+                    );
+                  }
                 },
                 // Attachment column removed; attachment control moved to modal header
                 {
