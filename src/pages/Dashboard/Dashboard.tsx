@@ -442,11 +442,7 @@ const Dashboard: React.FC = () => {
                 stack: 'completion',
                 data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 5)), // 5-20 FC0 projects
                 itemStyle: { color: '#52c41a' }, // Green for FC0
-                label: {
-                    show: true,
-                    position: 'inside',
-                    formatter: '{c}'
-                }
+                label: { show: false }
             },
             {
                 name: 'Actual Completion',
@@ -454,11 +450,7 @@ const Dashboard: React.FC = () => {
                 stack: 'completion',
                 data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 10)), // 10-30 actual completions
                 itemStyle: { color: '#1890ff' }, // Blue for actual completion
-                label: {
-                    show: true,
-                    position: 'inside',
-                    formatter: '{c}'
-                }
+                label: { show: false }
             }
         ]
     });
@@ -583,11 +575,7 @@ const Dashboard: React.FC = () => {
             itemStyle: {
                 color: '#1890ff' // Single blue color for all bars
             },
-            label: {
-                show: true,
-                position: 'right',
-                formatter: '{c} days'
-            }
+            label: { show: false }
         }]
     });
 
@@ -658,11 +646,7 @@ const Dashboard: React.FC = () => {
                 stack: 'chargerType',
                 data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
                 itemStyle: { color: '#1890ff' }, // Blue for AC
-                label: {
-                    show: true,
-                    position: 'inside',
-                    formatter: '{c}'
-                }
+                label: { show: false }
             },
             {
                 name: 'DC Chargers',
@@ -670,11 +654,7 @@ const Dashboard: React.FC = () => {
                 stack: 'chargerType',
                 data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 5)), // 5-25 DC chargers
                 itemStyle: { color: '#52c41a' }, // Green for DC
-                label: {
-                    show: true,
-                    position: 'inside',
-                    formatter: '{c}'
-                }
+                label: { show: false }
             }
         ]
     });
@@ -709,11 +689,7 @@ const Dashboard: React.FC = () => {
             type: 'bar',
             data: [3.2, 4.1, 2.8, 3.9, 3.5, 4.3],
             itemStyle: { color: '#1890ff' },
-            label: {
-                show: true,
-                position: 'top',
-                formatter: '{c}'
-            }
+            label: { show: false }
         }]
     });
 
@@ -873,11 +849,7 @@ const Dashboard: React.FC = () => {
                 stack: 'duration',
                 data: [3.2, 1.8, 2.5],
                 itemStyle: { color: '#1890ff' },
-            label: {
-                show: true,
-                    position: 'inside',
-                    formatter: '{c}h'
-                }
+            label: { show: false }
             },
             {
                 name: 'DC Chargers',
@@ -885,11 +857,7 @@ const Dashboard: React.FC = () => {
                 stack: 'duration',
                 data: [1.3, 0.4, 1.3],
                 itemStyle: { color: '#52c41a' },
-            label: {
-                show: true,
-                    position: 'inside',
-                formatter: '{c}h'
-            }
+            label: { show: false }
             }
         ]
     });
@@ -1235,11 +1203,7 @@ const Dashboard: React.FC = () => {
             type: 'bar',
                 data: [1200, 950, 1500, 880, 1350],
                 itemStyle: { color: '#1890ff' },
-            label: {
-                show: true,
-                position: 'top',
-                formatter: '{c}h'
-            }
+            label: { show: false }
             },
             {
                 name: `Target (${mtbfTarget}h)`,
@@ -1469,11 +1433,7 @@ const Dashboard: React.FC = () => {
                 stack: 'total',
                 data: [91.23, 85.74, 81.52, 64.9, 86.54, 100, 100, 100, 90, 66.67, 100, 64.62, 25, 80.95],
                 itemStyle: { color: '#52c41a' },
-                label: {
-                    show: true,
-                    position: 'inside',
-                    formatter: '{c}%'
-                }
+                label: { show: false }
             },
             {
                 name: 'Negative Stop %',
@@ -1481,11 +1441,7 @@ const Dashboard: React.FC = () => {
                 stack: 'total',
                 data: [8.77, 14.26, 18.48, 35.1, 13.46, 0, 0, 0, 10, 33.33, 0, 35.38, 75, 19.05],
                 itemStyle: { color: '#faad14' },
-                label: {
-                    show: true,
-                    position: 'inside',
-                    formatter: '{c}%'
-                }
+                label: { show: false }
             }
         ]
     });
@@ -1565,13 +1521,7 @@ const Dashboard: React.FC = () => {
                 type: 'bar',
                 data: filteredCPs.map(cp => cp.uptime),
                 itemStyle: { color: '#722ed1' },
-                label: {
-                    show: true,
-                    position: 'top',
-                    formatter: '{c}%',
-                    color: '#000',
-                    fontSize: 11
-                }
+                label: { show: false }
             }]
         };
     };
