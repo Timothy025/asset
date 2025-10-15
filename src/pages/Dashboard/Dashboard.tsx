@@ -1045,13 +1045,7 @@ const Dashboard: React.FC = () => {
                 type: 'bar', 
                 data: filteredData,
                 itemStyle: { color: '#9c88ff' },
-                label: {
-                    show: true,
-                    position: 'top',
-                    formatter: '{c}',
-                    color: '#333333',
-                    fontSize: 11
-                }
+                label: { show: false }
             },
             { 
                 name: `Target (${uptimeTarget}%)`, 
