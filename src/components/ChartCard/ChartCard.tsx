@@ -4,7 +4,7 @@ import { ExpandOutlined, DownloadOutlined } from '@ant-design/icons';
 import './ChartCard.css';
 
 export interface ChartCardProps {
-    title: string;
+    title: string | React.ReactNode;
     actions?: React.ReactNode;
     children: React.ReactNode;
     footer?: React.ReactNode;
@@ -27,7 +27,8 @@ const ChartCard: React.FC<ChartCardProps> = ({
             onDownload();
         } else {
             // Default download behavior - you can customize this
-            console.log(`Downloading chart: ${title}`);
+            const titleText = typeof title === 'string' ? title : 'Chart';
+            console.log(`Downloading chart: ${titleText}`);
             // Here you could trigger a download of the chart as PNG/CSV
         }
     };
@@ -48,7 +49,11 @@ const ChartCard: React.FC<ChartCardProps> = ({
         <>
             <Card className="chart-card" title={
                 <div className="chart-card-header">
-                    <span className="chart-card-title">{title}</span>
+                    {typeof title === 'string' ? (
+                        <span className="chart-card-title">{title}</span>
+                    ) : (
+                        title
+                    )}
                 </div>
             } extra={
                 <div className="chart-card-actions">
@@ -85,7 +90,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
 
             {/* Fullscreen Modal */}
             <Modal
-                title={title}
+                title={typeof title === 'string' ? title : 'Chart'}
                 open={isFullscreen}
                 onCancel={handleCloseFullscreen}
                 footer={null}

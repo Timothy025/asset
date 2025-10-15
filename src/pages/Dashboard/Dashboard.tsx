@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Card, Row, Col, Tabs, DatePicker, Select, Space, Button, Typography } from 'antd';
-import { BarChartOutlined, FilterOutlined } from '@ant-design/icons';
+import { Card, Row, Col, Tabs, DatePicker, Select, Space, Button, Typography, InputNumber, Input, Tooltip, Table, Switch, TreeSelect } from 'antd';
+import { BarChartOutlined, FilterOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import ReactECharts from 'echarts-for-react';
 import ChartCard from '../../components/ChartCard/ChartCard';
@@ -19,12 +19,192 @@ const Dashboard: React.FC = () => {
         const sevenDaysAgo = today.subtract(7, 'day');
         return [sevenDaysAgo, today.subtract(1, 'day')]; // Exclude today
     };
-
     const [dateRange, setDateRange] = useState<[any, any] | null>(getDefaultDateRange());
     const [chargerType, setChargerType] = useState<string | undefined>(undefined);
     const [powerRating, setPowerRating] = useState<string | undefined>(undefined);
     const [assignee, setAssignee] = useState<string | undefined>(undefined);
     const [client, setClient] = useState<string | undefined>(undefined);
+    const [uptimeTarget, setUptimeTarget] = useState<number>(95);
+    
+    // Assets tab specific filters
+    const [cpid, setCpid] = useState<string | undefined>(undefined);
+    const [serialNumber, setSerialNumber] = useState<string | undefined>(undefined);
+    const [stationName, setStationName] = useState<string | undefined>(undefined);
+    const [connectorType, setConnectorType] = useState<string | undefined>(undefined);
+    const [make, setMake] = useState<string | undefined>(undefined);
+    const [stateName, setStateName] = useState<string | undefined>(undefined);
+    const [minUptime, setMinUptime] = useState<number | undefined>(undefined);
+    const [maxUptime, setMaxUptime] = useState<number | undefined>(undefined);
+    const [uptimeXAxisView, setUptimeXAxisView] = useState<string>('cpid');
+    const [sessionsXAxisView, setSessionsXAxisView] = useState<string>('time');
+    const [minSoc, setMinSoc] = useState<number | undefined>(undefined);
+    const [maxSoc, setMaxSoc] = useState<number | undefined>(undefined);
+    const [mtbfTarget, setMtbfTarget] = useState<number>(1000);
+    const [mttrTarget, setMttrTarget] = useState<number>(4);
+    const [makeTableView, setMakeTableView] = useState<boolean>(false); // false = Date, true = Month
+    const [networkPerformanceView, setNetworkPerformanceView] = useState<boolean>(false); // false = Date, true = Month
+    const [lowUptimeView, setLowUptimeView] = useState<boolean>(false); // false = Date, true = Month
+    const [selectedCPs, setSelectedCPs] = useState<string[]>([]);
+
+    // Available CPs for low uptime chart
+    const availableCPs = [
+        { id: '5038', name: '5038-Club Mahindra Janjehli Resort | Kataru', uptime: 1.47, region: 'Himachal Pradesh', city: 'Kataru' },
+        { id: '1208', name: '1208-Kovai bakes | Mathampalayam', uptime: 27.36, region: 'Tamil Nadu', city: 'Mathampalayam' },
+        { id: '5021', name: '5021-Club Mahindra Resort | Puducherry', uptime: 28.46, region: 'Puducherry', city: 'Puducherry' },
+        { id: '1133', name: '1133-Sree Saravana Bhavan | Sankagiri | BESS', uptime: 35.34, region: 'Tamil Nadu', city: 'Sankagiri' },
+        { id: '302', name: '302-Vel Saravana Bhavan | Dindigul', uptime: 39.52, region: 'Tamil Nadu', city: 'Dindigul' },
+        { id: '1001', name: '1001-Test Station Alpha | Mumbai', uptime: 15.23, region: 'Maharashtra', city: 'Mumbai' },
+        { id: '2002', name: '2002-Test Station Beta | Delhi', uptime: 22.45, region: 'Delhi', city: 'Delhi' },
+        { id: '3003', name: '3003-Test Station Gamma | Bangalore', uptime: 18.67, region: 'Karnataka', city: 'Bangalore' },
+        { id: '4004', name: '4004-Test Station Delta | Chennai', uptime: 25.89, region: 'Tamil Nadu', city: 'Chennai' },
+        { id: '5005', name: '5005-Test Station Epsilon | Kolkata', uptime: 12.34, region: 'West Bengal', city: 'Kolkata' }
+    ];
+
+    // Tree data for CP selection
+    const cpTreeData = [
+        {
+            title: 'Himachal Pradesh',
+            value: 'HP',
+            key: 'HP',
+            children: [
+                {
+                    title: 'Kataru',
+                    value: 'HP-Kataru',
+                    key: 'HP-Kataru',
+                    children: availableCPs.filter(cp => cp.region === 'Himachal Pradesh').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                }
+            ]
+        },
+        {
+            title: 'Tamil Nadu',
+            value: 'TN',
+            key: 'TN',
+            children: [
+                {
+                    title: 'Mathampalayam',
+                    value: 'TN-Mathampalayam',
+                    key: 'TN-Mathampalayam',
+                    children: availableCPs.filter(cp => cp.city === 'Mathampalayam').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                },
+                {
+                    title: 'Puducherry',
+                    value: 'TN-Puducherry',
+                    key: 'TN-Puducherry',
+                    children: availableCPs.filter(cp => cp.city === 'Puducherry').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                },
+                {
+                    title: 'Sankagiri',
+                    value: 'TN-Sankagiri',
+                    key: 'TN-Sankagiri',
+                    children: availableCPs.filter(cp => cp.city === 'Sankagiri').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                },
+                {
+                    title: 'Dindigul',
+                    value: 'TN-Dindigul',
+                    key: 'TN-Dindigul',
+                    children: availableCPs.filter(cp => cp.city === 'Dindigul').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                },
+                {
+                    title: 'Chennai',
+                    value: 'TN-Chennai',
+                    key: 'TN-Chennai',
+                    children: availableCPs.filter(cp => cp.city === 'Chennai').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                }
+            ]
+        },
+        {
+            title: 'Maharashtra',
+            value: 'MH',
+            key: 'MH',
+            children: [
+                {
+                    title: 'Mumbai',
+                    value: 'MH-Mumbai',
+                    key: 'MH-Mumbai',
+                    children: availableCPs.filter(cp => cp.city === 'Mumbai').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                }
+            ]
+        },
+        {
+            title: 'Delhi',
+            value: 'DL',
+            key: 'DL',
+            children: [
+                {
+                    title: 'Delhi',
+                    value: 'DL-Delhi',
+                    key: 'DL-Delhi',
+                    children: availableCPs.filter(cp => cp.city === 'Delhi').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                }
+            ]
+        },
+        {
+            title: 'Karnataka',
+            value: 'KA',
+            key: 'KA',
+            children: [
+                {
+                    title: 'Bangalore',
+                    value: 'KA-Bangalore',
+                    key: 'KA-Bangalore',
+                    children: availableCPs.filter(cp => cp.city === 'Bangalore').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                }
+            ]
+        },
+        {
+            title: 'West Bengal',
+            value: 'WB',
+            key: 'WB',
+            children: [
+                {
+                    title: 'Kolkata',
+                    value: 'WB-Kolkata',
+                    key: 'WB-Kolkata',
+                    children: availableCPs.filter(cp => cp.city === 'Kolkata').map(cp => ({
+                        title: `${cp.id} - ${cp.name.split('|')[0].trim()}`,
+                        value: cp.id,
+                        key: cp.id
+                    }))
+                }
+            ]
+        }
+    ];
 
     // Chart time grain state
     const [timeGrain, setTimeGrain] = useState<string>('daily');
@@ -36,7 +216,95 @@ const Dashboard: React.FC = () => {
     const chargerTypes = ['AC', 'DC'];
     const powerRatings = ['7kW', '22kW', '60kW', '120kW', '150kW+'];
     const assignees = ['John Smith', 'Sarah Johnson', 'Mike Wilson', 'Lisa Brown', 'David Lee'];
+
+    // Mock data for Make table
+    const makeTableData = [
+        { key: '1', make: 'UFC', totalTransactions: 171, positiveStopPercent: 91.23, negativeStopPercent: 8.77 },
+        { key: '2', make: 'ABB', totalTransactions: 519, positiveStopPercent: 85.74, negativeStopPercent: 14.26 },
+        { key: '3', make: 'Mindra', totalTransactions: 184, positiveStopPercent: 81.52, negativeStopPercent: 18.48 },
+        { key: '4', make: 'Exicom', totalTransactions: 1188, positiveStopPercent: 64.9, negativeStopPercent: 35.1 },
+        { key: '5', make: 'Kempower', totalTransactions: 52, positiveStopPercent: 86.54, negativeStopPercent: 13.46 },
+        { key: '6', make: 'ADORDigatron', totalTransactions: 24, positiveStopPercent: 100, negativeStopPercent: 0 },
+        { key: '7', make: 'Chatura Energies', totalTransactions: 22, positiveStopPercent: 100, negativeStopPercent: 0 },
+        { key: '8', make: 'BrightBlu', totalTransactions: 9, positiveStopPercent: 100, negativeStopPercent: 0 },
+        { key: '9', make: 'Flextron', totalTransactions: 10, positiveStopPercent: 90, negativeStopPercent: 10 },
+        { key: '10', make: 'Siemens Masstech', totalTransactions: 18, positiveStopPercent: 66.67, negativeStopPercent: 33.33 },
+        { key: '11', make: 'Plugzmart', totalTransactions: 14, positiveStopPercent: 100, negativeStopPercent: 0 },
+        { key: '12', make: 'TellusPower', totalTransactions: 65, positiveStopPercent: 64.62, negativeStopPercent: 35.38 },
+        { key: '13', make: 'Grand Total', totalTransactions: 2301, positiveStopPercent: 74.62, negativeStopPercent: 25.38, isGrandTotal: true }
+    ];
+
+    // Make table columns
+    const makeTableColumns = [
+        {
+            title: 'Make',
+            dataIndex: 'make',
+            key: 'make',
+            sorter: (a: any, b: any) => a.make.localeCompare(b.make),
+            render: (text: string, record: any) => (
+                <span style={{ 
+                    fontWeight: record.isGrandTotal ? 600 : 400,
+                    color: record.isGrandTotal ? '#1890ff' : 'inherit'
+                }}>
+                    {text}
+                </span>
+            )
+        },
+        {
+            title: 'Total Transactions',
+            dataIndex: 'totalTransactions',
+            key: 'totalTransactions',
+            sorter: (a: any, b: any) => a.totalTransactions - b.totalTransactions,
+            align: 'right' as const,
+            render: (text: number, record: any) => (
+                <span style={{ 
+                    fontWeight: record.isGrandTotal ? 600 : 400,
+                    color: record.isGrandTotal ? '#1890ff' : 'inherit'
+                }}>
+                    {text.toLocaleString()}
+                </span>
+            )
+        },
+        {
+            title: 'Positive Stop %',
+            dataIndex: 'positiveStopPercent',
+            key: 'positiveStopPercent',
+            sorter: (a: any, b: any) => a.positiveStopPercent - b.positiveStopPercent,
+            align: 'right' as const,
+            render: (text: number, record: any) => (
+                <span style={{ 
+                    fontWeight: record.isGrandTotal ? 600 : 400,
+                    color: record.isGrandTotal ? '#1890ff' : 'inherit'
+                }}>
+                    {text.toFixed(2)}
+                </span>
+            )
+        },
+        {
+            title: 'Negative Stop %',
+            dataIndex: 'negativeStopPercent',
+            key: 'negativeStopPercent',
+            sorter: (a: any, b: any) => a.negativeStopPercent - b.negativeStopPercent,
+            align: 'right' as const,
+            render: (text: number, record: any) => (
+                <span style={{ 
+                    fontWeight: record.isGrandTotal ? 600 : 400,
+                    color: record.isGrandTotal ? '#1890ff' : 'inherit'
+                }}>
+                    {text.toFixed(2)}
+                </span>
+            )
+        }
+    ];
     const clients = ['Client A', 'Client B', 'Client C', 'Client D', 'Client E'];
+    
+    // Assets tab filter options
+    const cpids = ['CP001', 'CP002', 'CP003', 'CP004', 'CP005', 'CP006', 'CP007', 'CP008'];
+    const serialNumbers = ['SN001234', 'SN001235', 'SN001236', 'SN001237', 'SN001238', 'SN001239'];
+    const stationNames = ['Downtown Station', 'Mall Plaza', 'Airport Terminal', 'University Campus', 'Hospital Complex', 'Shopping Center'];
+    const connectorTypes = ['Type 2', 'CCS', 'CHAdeMO', 'Tesla Supercharger'];
+    const makes = ['ABB', 'Tesla', 'Schneider', 'Siemens', 'Delta'];
+    const stateNames = ['California', 'Texas', 'New York', 'Florida', 'Illinois', 'Pennsylvania'];
 
     // Time grain options
     const timeGrainOptions = [
@@ -139,6 +407,77 @@ const Dashboard: React.FC = () => {
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } }
     });
 
+    // Delay Analysis Trend - Stacked bar chart
+    const delayAnalysisOptions = () => ({
+        title: { show: false },
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                let result = params[0].name + '<br/>';
+                params.forEach((param: any) => {
+                    result += param.marker + param.seriesName + ': ' + param.value + ' projects<br/>';
+                });
+                return result;
+            }
+        },
+        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        xAxis: { 
+            type: 'category', 
+            data: generateTimeData(timeGrain),
+            axisLabel: {
+                rotate: 45
+            }
+        },
+        yAxis: { 
+            type: 'value',
+            name: 'Project Count',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
+        series: [
+            {
+                name: 'FC0 Count',
+                type: 'bar',
+                stack: 'completion',
+                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 5)), // 5-20 FC0 projects
+                itemStyle: { color: '#52c41a' }, // Green for FC0
+                label: {
+                    show: true,
+                    position: 'inside',
+                    formatter: '{c}'
+                }
+            },
+            {
+                name: 'Actual Completion',
+                type: 'bar',
+                stack: 'completion',
+                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 10)), // 10-30 actual completions
+                itemStyle: { color: '#1890ff' }, // Blue for actual completion
+                label: {
+                    show: true,
+                    position: 'inside',
+                    formatter: '{c}'
+                }
+            }
+        ]
+    });
+
+    // Chargers Commissioned bar chart options
+    const chargersCommissionedOptions = () => ({
+        title: { show: false },
+        tooltip: { trigger: 'axis' },
+        grid: { left: 32, right: 16, top: 16, bottom: 32 },
+        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        yAxis: { type: 'value' },
+        series: [{ 
+            name: 'Chargers Commissioned', 
+            type: 'bar', 
+            data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 50 + 20)),
+            itemStyle: { color: '#1890ff' }
+        }]
+    });
+
     const barOptions = (categories: string[], title?: string) => ({
         title: { show: false },
         tooltip: { trigger: 'axis' },
@@ -174,6 +513,48 @@ const Dashboard: React.FC = () => {
         }))
     });
 
+    // Projects by Status chart options
+    const projectsByStatusOptions = () => ({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        xAxis: { 
+            type: 'category', 
+            data: ['Unassigned', 'Assigned', 'Working', 'Under Review', 'Completed'] 
+        },
+        yAxis: { type: 'value' },
+        legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
+        series: [
+            {
+                name: 'Survey',
+                type: 'bar',
+                stack: 'stages',
+                data: [12, 8, 15, 5, 3],
+                itemStyle: { color: '#ff7875' }
+            },
+            {
+                name: 'Civil',
+                type: 'bar',
+                stack: 'stages',
+                data: [8, 12, 18, 8, 6],
+                itemStyle: { color: '#faad14' }
+            },
+            {
+                name: 'Electrical',
+                type: 'bar',
+                stack: 'stages',
+                data: [5, 15, 22, 12, 10],
+                itemStyle: { color: '#1890ff' }
+            },
+            {
+                name: 'Commissioning',
+                type: 'bar',
+                stack: 'stages',
+                data: [3, 8, 12, 15, 18],
+                itemStyle: { color: '#52c41a' }
+            }
+        ]
+    });
+
     // Horizontal bar chart for cycle time per stage
     const cycleTimeOptions = (categories: string[]) => ({
         tooltip: {
@@ -200,14 +581,7 @@ const Dashboard: React.FC = () => {
             type: 'bar',
             data: categories.map(() => Math.floor(Math.random() * 15 + 5)), // 5-20 days
             itemStyle: {
-                color: (params: any) => {
-                    // Color gradient based on cycle time
-                    const colors = ['#52c41a', '#faad14', '#ff7875'];
-                    const value = params.value;
-                    if (value <= 8) return colors[0]; // Green for fast
-                    if (value <= 15) return colors[1]; // Yellow for medium
-                    return colors[2]; // Red for slow
-                }
+                color: '#1890ff' // Single blue color for all bars
             },
             label: {
                 show: true,
@@ -248,6 +622,99 @@ const Dashboard: React.FC = () => {
             stack: 'mix',
             data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 100))
         }))
+    });
+
+    // Charger Mix Installed - Stacked bar chart with AC/DC categorization
+    const chargerMixOptions = () => ({
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                let result = params[0].name + '<br/>';
+                params.forEach((param: any) => {
+                    result += param.marker + param.seriesName + ': ' + param.value + ' chargers<br/>';
+                });
+                return result;
+            }
+        },
+        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        xAxis: { 
+            type: 'category', 
+            data: generateTimeData(timeGrain),
+            axisLabel: {
+                rotate: 45
+            }
+        },
+        yAxis: { 
+            type: 'value',
+            name: 'Number of Chargers',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
+        series: [
+            {
+                name: 'AC Chargers',
+                type: 'bar',
+                stack: 'chargerType',
+                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
+                itemStyle: { color: '#1890ff' }, // Blue for AC
+                label: {
+                    show: true,
+                    position: 'inside',
+                    formatter: '{c}'
+                }
+            },
+            {
+                name: 'DC Chargers',
+                type: 'bar',
+                stack: 'chargerType',
+                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 5)), // 5-25 DC chargers
+                itemStyle: { color: '#52c41a' }, // Green for DC
+                label: {
+                    show: true,
+                    position: 'inside',
+                    formatter: '{c}'
+                }
+            }
+        ]
+    });
+
+    // Jobs Completed per Day per Technician
+    const technicianProductivityOptions = () => ({
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                return params[0].name + '<br/>' + 
+                       params[0].marker + 'Jobs Completed: ' + params[0].value + ' per day';
+            }
+        },
+        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        xAxis: {
+            type: 'category',
+            data: ['John Smith', 'Sarah Johnson', 'Mike Wilson', 'Lisa Brown', 'David Lee', 'Emma Davis'],
+            axisLabel: { 
+                rotate: 45,
+                interval: 0
+            }
+        },
+        yAxis: { 
+            type: 'value', 
+            name: 'Jobs per Day',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        legend: { show: false },
+        series: [{
+            name: 'Jobs Completed per Day',
+            type: 'bar',
+            data: [3.2, 4.1, 2.8, 3.9, 3.5, 4.3],
+            itemStyle: { color: '#1890ff' },
+            label: {
+                show: true,
+                position: 'top',
+                formatter: '{c}'
+            }
+        }]
     });
 
     // Funnel chart options for project pipeline
@@ -292,7 +759,7 @@ const Dashboard: React.FC = () => {
                 max: adjustedTotal,
                 minSize: '0%',
                 maxSize: '100%',
-                sort: 'descending',
+                sort: 'none',
                 gap: 2,
                 label: {
                     show: true,
@@ -318,7 +785,7 @@ const Dashboard: React.FC = () => {
                 },
                 data: [
                     { value: drafts, name: 'Drafts', itemStyle: { color: '#ff7875' } },
-                    { value: inProgress, name: 'In Progress', itemStyle: { color: '#faad14' } },
+                    { value: inProgress, name: 'In-Progress', itemStyle: { color: '#faad14' } },
                     { value: completed, name: 'Completed', itemStyle: { color: '#52c41a' } }
                 ]
             }]
@@ -340,11 +807,15 @@ const Dashboard: React.FC = () => {
             label: { show: false },
             emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
             data: [
-                { value: 45, name: 'Open', itemStyle: { color: '#ff7875' } },
-                { value: 32, name: 'Assigned', itemStyle: { color: '#faad14' } },
-                { value: 28, name: 'Working', itemStyle: { color: '#1890ff' } },
-                { value: 15, name: 'Under Review', itemStyle: { color: '#722ed1' } },
-                { value: 67, name: 'Completed', itemStyle: { color: '#52c41a' } }
+                { value: 12, name: 'Unassigned', itemStyle: { color: '#ff7875' } },
+                { value: 18, name: 'Assigned', itemStyle: { color: '#faad14' } },
+                { value: 15, name: 'Accepted', itemStyle: { color: '#fa8c16' } },
+                { value: 22, name: 'En-route', itemStyle: { color: '#1890ff' } },
+                { value: 28, name: 'Working', itemStyle: { color: '#13c2c2' } },
+                { value: 8, name: 'Forwarded', itemStyle: { color: '#722ed1' } },
+                { value: 12, name: 'In-review', itemStyle: { color: '#eb2f96' } },
+                { value: 10, name: 'Completed in-review', itemStyle: { color: '#52c41a' } },
+                { value: 35, name: 'Completed', itemStyle: { color: '#389e0d' } }
             ]
         }]
     });
@@ -356,70 +827,71 @@ const Dashboard: React.FC = () => {
         yAxis: { type: 'value' },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [
-            { name: 'Open', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 10)) },
-            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 5)) },
-            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) },
-            { name: 'Under Review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 5)) },
-            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 30 + 20)) }
+            { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
+            { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
+            { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
+            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
+            { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
+            { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
+            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
         ]
     });
 
-    const technicianProductivityOptions = () => ({
-        tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
-        xAxis: {
-            type: 'category',
-            data: ['John Smith', 'Sarah Johnson', 'Mike Wilson', 'Lisa Brown', 'David Lee', 'Emma Davis'],
-            axisLabel: { rotate: 45 }
-        },
-        yAxis: { type: 'value', name: 'Jobs Completed per Day' },
-        legend: { show: false },
-        series: [{
-            name: 'Jobs Completed per Day',
-            type: 'bar',
-            data: [3.2, 4.1, 2.8, 3.9, 3.5, 4.3],
-            itemStyle: {
-                color: (params: any) => {
-                    const colors = ['#52c41a', '#faad14', '#ff7875'];
-                    const value = params.value;
-                    if (value >= 4) return colors[0]; // Green for high productivity
-                    if (value >= 3) return colors[1]; // Yellow for medium
-                    return colors[2]; // Red for low
-                }
-            },
-            label: {
-                show: true,
-                position: 'top',
-                formatter: '{c}'
-            }
-        }]
-    });
 
     const jobDurationOptions = () => ({
-        tooltip: { trigger: 'axis' },
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                let result = params[0].name + '<br/>';
+                params.forEach((param: any) => {
+                    result += param.marker + param.seriesName + ': ' + param.value + 'h<br/>';
+                });
+                return result;
+            }
+        },
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: ['Installation', 'Maintenance', 'Repair'] },
-        yAxis: { type: 'value', name: 'Hours' },
-        legend: { show: false },
-        series: [{
-            name: 'Average Duration',
-            type: 'bar',
-            data: [4.5, 2.2, 3.8],
-            itemStyle: {
-                color: (params: any) => {
-                    const colors = ['#52c41a', '#faad14', '#ff7875'];
-                    const value = params.value;
-                    if (value <= 2.5) return colors[0]; // Green for fast
-                    if (value <= 4) return colors[1]; // Yellow for medium
-                    return colors[2]; // Red for slow
-                }
-            },
+        yAxis: { 
+            type: 'value', 
+            name: 'Hours',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        legend: { 
+            show: true,
+            bottom: 20, 
+            itemGap: 30, 
+            textStyle: { fontSize: 12 },
+            data: ['AC Chargers', 'DC Chargers']
+        },
+        series: [
+            {
+                name: 'AC Chargers',
+                type: 'bar',
+                stack: 'duration',
+                data: [3.2, 1.8, 2.5],
+                itemStyle: { color: '#1890ff' },
             label: {
                 show: true,
-                position: 'top',
+                    position: 'inside',
+                    formatter: '{c}h'
+                }
+            },
+            {
+                name: 'DC Chargers',
+                type: 'bar',
+                stack: 'duration',
+                data: [1.3, 0.4, 1.3],
+                itemStyle: { color: '#52c41a' },
+            label: {
+                show: true,
+                    position: 'inside',
                 formatter: '{c}h'
             }
-        }]
+            }
+        ]
     });
 
     const firstTimeFixOptions = () => ({
@@ -486,29 +958,257 @@ const Dashboard: React.FC = () => {
     });
 
     // Assets Dashboard Chart Options
-    const uptimeOptions = () => ({
-        tooltip: { trigger: 'axis' },
+    const uptimeOptions = () => {
+        // Define data based on X-axis view
+        let allData: number[];
+        let allLabels: string[];
+        
+        if (uptimeXAxisView === 'time') {
+            // Trend over time data
+            allData = [88, 92, 85, 94, 89, 91, 87, 95, 90, 93];
+            allLabels = generateTimeData(timeGrain);
+        } else if (uptimeXAxisView === 'make') {
+            // Make-based data
+            allData = [89.2, 92.5, 87.8, 91.3, 88.7];
+            allLabels = ['ABB', 'Tesla', 'Schneider', 'Siemens', 'Delta'];
+        } else {
+            // CPID-based data (default)
+            allData = [42.4, 42.9, 43.3, 43.7, 44.0, 44.6, 45.02, 13.29];
+            allLabels = [
+                'CP001-ABB-7kW', 'CP002-Tesla-22kW', 'CP003-ABB-60kW', 'CP004-Tesla-120kW', 
+                'CP005-ABB-150kW', 'CP006-Tesla-7kW', 'CP007-ABB-22kW', 'CP008-Tesla-60kW'
+            ];
+        }
+        
+        let filteredData = allData;
+        let filteredLabels = allLabels;
+        
+        if (minUptime !== undefined || maxUptime !== undefined) {
+            const filtered = allData.map((value, index) => ({ value, label: allLabels[index], index }))
+                .filter(item => {
+                    const meetsMin = minUptime === undefined || item.value >= minUptime;
+                    const meetsMax = maxUptime === undefined || item.value <= maxUptime;
+                    return meetsMin && meetsMax;
+                });
+            
+            filteredData = filtered.map(item => item.value);
+            filteredLabels = filtered.map(item => item.label);
+        }
+        
+        return {
+        tooltip: { 
+            trigger: 'item',
+            backgroundColor: '#2c2c2c',
+            borderColor: '#2c2c2c',
+            textStyle: {
+                color: '#ffffff',
+                fontSize: 12
+            },
+            formatter: function(params: any) {
+                const cpid = params.name;
+                const uptimePercentage = params.value;
+                
+                // Mock data for additional metrics
+                const totalUptimeHours = (uptimePercentage / 100) * 744; // Assuming 31 days * 24 hours
+                const connectorCount = 1;
+                const numDays = 31;
+                const totalPossibleHours = 744;
+                
+                return `
+                    <div style="color: #ffffff; font-size: 12px;">
+                        <div style="font-weight: bold; margin-bottom: 8px; color: #ffffff;">
+                            ${cpid} | Sample Station Name
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span style="color: #ffffff;">uptime_percentage:</span>
+                            <span style="font-weight: bold; color: #ffffff;">${uptimePercentage.toFixed(2)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span style="color: #ffffff;">total_uptime_hours:</span>
+                            <span style="font-weight: bold; color: #ffffff;">${totalUptimeHours.toFixed(1)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span style="color: #ffffff;">connector_count:</span>
+                            <span style="font-weight: bold; color: #ffffff;">${connectorCount}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span style="color: #ffffff;">num_days:</span>
+                            <span style="font-weight: bold; color: #ffffff;">${numDays}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #ffffff;">total_possible_hours:</span>
+                            <span style="font-weight: bold; color: #ffffff;">${totalPossibleHours}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'Uptime %', min: 0, max: 100 },
-        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        xAxis: { 
+            type: 'category', 
+            data: filteredLabels,
+            name: uptimeXAxisView === 'time' ? 'Time' : uptimeXAxisView === 'make' ? 'Make' : 'Charge Point ID',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { 
+                rotate: uptimeXAxisView === 'cpid' ? 45 : 0,
+                interval: 0
+            }
+        },
+        yAxis: { 
+            type: 'value', 
+            name: 'Uptime Percentage (%)',
+            nameLocation: 'middle',
+            nameGap: 30,
+            min: 0, 
+            max: 100,
+            axisLabel: {
+                formatter: '{value}%'
+            }
+        },
+        legend: { 
+            bottom: 20, 
+            itemGap: 20, 
+            textStyle: { fontSize: 11 } 
+        },
         series: [
-            { name: 'Uptime %', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 80)) },
-            { name: 'Target (95%)', type: 'line', data: generateTimeData(timeGrain).map(() => 95), lineStyle: { color: '#ff7875', type: 'dashed' } }
+            { 
+                name: 'Uptime %', 
+                type: 'bar', 
+                data: filteredData,
+                itemStyle: { color: '#9c88ff' },
+                label: {
+                    show: true,
+                    position: 'top',
+                    formatter: '{c}',
+                    color: '#333333',
+                    fontSize: 11
+                }
+            },
+            { 
+                name: `Target (${uptimeTarget}%)`, 
+                type: 'line', 
+                data: filteredData.map(() => uptimeTarget), 
+                lineStyle: { color: '#ff7875', type: 'dashed' },
+                symbol: 'none'
+            }
         ]
-    });
+        };
+    };
 
-    const sessionsOptions = () => ({
-        tooltip: { trigger: 'axis' },
+    const sessionsOptions = () => {
+        // Define data based on X-axis view
+        let allLabels: string[];
+        let allNegativeStopData: number[];
+        let allPositiveStopWithIssuesData: number[];
+        let allPositiveStopWithoutIssuesData: number[];
+        
+        if (sessionsXAxisView === 'serial') {
+            // Serial number-based data
+            allLabels = ['SN001234', 'SN001235', 'SN001236', 'SN001237', 'SN001238', 'SN001239'];
+            allNegativeStopData = [120, 135, 110, 145, 130, 125];
+            allPositiveStopWithIssuesData = [8, 12, 6, 15, 10, 9];
+            allPositiveStopWithoutIssuesData = [25, 30, 22, 35, 28, 26];
+        } else if (sessionsXAxisView === 'make') {
+            // Make-based data
+            allLabels = ['ABB', 'Tesla', 'Schneider', 'Siemens', 'Delta'];
+            allNegativeStopData = [150, 140, 160, 145, 155];
+            allPositiveStopWithIssuesData = [12, 10, 15, 11, 13];
+            allPositiveStopWithoutIssuesData = [30, 28, 35, 29, 32];
+        } else {
+            // Time trend data (default)
+            allLabels = generateTimeData(timeGrain);
+            allNegativeStopData = allLabels.map(() => Math.floor(Math.random() * 50 + 100));
+            allPositiveStopWithIssuesData = allLabels.map(() => Math.floor(Math.random() * 15 + 5));
+            allPositiveStopWithoutIssuesData = allLabels.map(() => Math.floor(Math.random() * 30 + 20));
+        }
+        
+        // Apply SOC filtering if specified
+        let filteredLabels = allLabels;
+        let filteredNegativeStopData = allNegativeStopData;
+        let filteredPositiveStopWithIssuesData = allPositiveStopWithIssuesData;
+        let filteredPositiveStopWithoutIssuesData = allPositiveStopWithoutIssuesData;
+        
+        if (minSoc !== undefined || maxSoc !== undefined) {
+            const filtered = allLabels.map((label, index) => ({
+                label,
+                negativeStop: allNegativeStopData[index],
+                positiveStopWithIssues: allPositiveStopWithIssuesData[index],
+                positiveStopWithoutIssues: allPositiveStopWithoutIssuesData[index],
+                index
+            })).filter(item => {
+                // Mock SOC values for filtering (0-100%)
+                const mockSoc = Math.floor(Math.random() * 100);
+                const meetsMin = minSoc === undefined || mockSoc >= minSoc;
+                const meetsMax = maxSoc === undefined || mockSoc <= maxSoc;
+                return meetsMin && meetsMax;
+            });
+            
+            filteredLabels = filtered.map(item => item.label);
+            filteredNegativeStopData = filtered.map(item => item.negativeStop);
+            filteredPositiveStopWithIssuesData = filtered.map(item => item.positiveStopWithIssues);
+            filteredPositiveStopWithoutIssuesData = filtered.map(item => item.positiveStopWithoutIssues);
+        }
+        
+        return {
+            tooltip: { 
+                trigger: 'axis',
+                formatter: function(params: any) {
+                    let result = params[0].name + '<br/>';
+                    params.forEach((param: any) => {
+                        result += param.marker + param.seriesName + ': ' + param.value + '<br/>';
+                    });
+                    return result;
+                }
+            },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'Sessions' },
-        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+            xAxis: { 
+                type: 'category', 
+                data: filteredLabels,
+                name: sessionsXAxisView === 'time' ? 'Time' : sessionsXAxisView === 'serial' ? 'Serial Number' : 'Make',
+                nameLocation: 'middle',
+                nameGap: 30,
+                axisLabel: { 
+                    rotate: sessionsXAxisView === 'serial' ? 45 : 0,
+                    interval: 0
+                }
+            },
+            yAxis: { 
+                type: 'value', 
+                name: 'Transaction Count',
+                nameLocation: 'middle',
+                nameGap: 30
+            },
+            legend: { 
+                bottom: 20, 
+                itemGap: 20, 
+                textStyle: { fontSize: 11 } 
+            },
         series: [
-            { name: 'Normal Sessions', type: 'bar', stack: 'sessions', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 50 + 100)) },
-            { name: 'Failed Sessions', type: 'bar', stack: 'sessions', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 5)), itemStyle: { color: '#ff7875' } }
-        ]
-    });
+                { 
+                    name: 'Negative Stop', 
+                    type: 'bar', 
+                    stack: 'sessions', 
+                    data: filteredNegativeStopData,
+                    itemStyle: { color: '#52c41a' }
+                },
+                { 
+                    name: 'Positive Stop with Issues', 
+                    type: 'bar', 
+                    stack: 'sessions', 
+                    data: filteredPositiveStopWithIssuesData,
+                    itemStyle: { color: '#faad14' }
+                },
+                { 
+                    name: 'Positive Stop without Issues', 
+                    type: 'bar', 
+                    stack: 'sessions', 
+                    data: filteredPositiveStopWithoutIssuesData,
+                    itemStyle: { color: '#1890ff' }
+                }
+            ]
+        };
+    };
 
     const mtbfOptions = () => ({
         tooltip: { trigger: 'axis' },
@@ -518,38 +1218,74 @@ const Dashboard: React.FC = () => {
             data: ['Charger-001', 'Charger-002', 'Charger-003', 'Charger-004', 'Charger-005'],
             axisLabel: { rotate: 45 }
         },
-        yAxis: { type: 'value', name: 'Hours' },
-        legend: { show: false },
-        series: [{
+        yAxis: { 
+            type: 'value', 
+            name: 'Hours',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        legend: { 
+            bottom: 20, 
+            itemGap: 20, 
+            textStyle: { fontSize: 11 } 
+        },
+        series: [
+            {
             name: 'MTBF (Hours)',
             type: 'bar',
-            data: [120, 95, 150, 88, 135],
-            itemStyle: {
-                color: (params: any) => {
-                    const colors = ['#52c41a', '#faad14', '#ff7875'];
-                    const value = params.value;
-                    if (value >= 120) return colors[0]; // Green for high MTBF
-                    if (value >= 90) return colors[1]; // Yellow for medium
-                    return colors[2]; // Red for low
-                }
-            },
+                data: [1200, 950, 1500, 880, 1350],
+                itemStyle: { color: '#1890ff' },
             label: {
                 show: true,
                 position: 'top',
                 formatter: '{c}h'
             }
-        }]
+            },
+            {
+                name: `Target (${mtbfTarget}h)`,
+                type: 'line',
+                data: [mtbfTarget, mtbfTarget, mtbfTarget, mtbfTarget, mtbfTarget],
+                lineStyle: { color: '#ff7875', type: 'dashed' },
+                symbol: 'none'
+            }
+        ]
     });
 
     const mttrOptions = () => ({
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'Hours' },
-        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        xAxis: { 
+            type: 'category', 
+            data: generateTimeData(timeGrain),
+            name: 'Time',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        yAxis: { 
+            type: 'value', 
+            name: 'Hours',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        legend: { 
+            bottom: 20, 
+            itemGap: 20, 
+            textStyle: { fontSize: 11 } 
+        },
         series: [
-            { name: 'MTTR (Hours)', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 4 + 2)) },
-            { name: 'Target (4h)', type: 'line', data: generateTimeData(timeGrain).map(() => 4), lineStyle: { color: '#ff7875', type: 'dashed' } }
+            { 
+                name: 'MTTR (Hours)', 
+                type: 'bar', 
+                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 4 + 2)),
+                itemStyle: { color: '#52c41a' }
+            },
+            { 
+                name: `Target (${mttrTarget}h)`, 
+                type: 'line', 
+                data: generateTimeData(timeGrain).map(() => mttrTarget), 
+                lineStyle: { color: '#ff7875', type: 'dashed' },
+                symbol: 'none'
+            }
         ]
     });
 
@@ -588,12 +1324,25 @@ const Dashboard: React.FC = () => {
         ]
     });
 
-    const overdueMaintenanceOptions = () => ({
+    const overduePreventiveMaintenanceOptions = () => {
+        // Filter data based on charger type
+        let overdueCount = 12;
+        let onScheduleCount = 88;
+        
+        if (chargerType === 'ac') {
+            overdueCount = 8;
+            onScheduleCount = 65;
+        } else if (chargerType === 'dc') {
+            overdueCount = 4;
+            onScheduleCount = 23;
+        }
+        
+        return {
         tooltip: { trigger: 'item' },
         grid: { left: 16, right: 16, top: 16, bottom: 100 },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [{
-            name: 'Maintenance Status',
+                name: 'Preventive Maintenance Status',
             type: 'pie',
             radius: ['40%', '70%'],
             center: ['50%', '35%'],
@@ -602,11 +1351,12 @@ const Dashboard: React.FC = () => {
             label: { show: false },
             emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
             data: [
-                { value: 12, name: 'Overdue', itemStyle: { color: '#ff7875' } },
-                { value: 88, name: 'On Schedule', itemStyle: { color: '#52c41a' } }
+                    { value: overdueCount, name: 'Overdue', itemStyle: { color: '#ff7875' } },
+                    { value: onScheduleCount, name: 'On Schedule', itemStyle: { color: '#52c41a' } }
             ]
         }]
-    });
+        };
+    };
 
     const maintenanceComplianceOptions = () => ({
         tooltip: { trigger: 'axis' },
@@ -620,16 +1370,211 @@ const Dashboard: React.FC = () => {
         ]
     });
 
-    const prechargingFailuresOptions = () => ({
-        tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'Failure Count' },
-        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+    const allErrorEventsOptions = () => ({
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                let result = params[0].name + '<br/>';
+                params.forEach((param: any) => {
+                    result += param.marker + param.seriesName + ': ' + param.value + '<br/>';
+                });
+                return result;
+            }
+        },
+        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        xAxis: {
+            type: 'category',
+            data: ['Aug 26, 2025', 'Aug 27, 2025', 'Aug 28, 2025', 'Aug 29, 2025'],
+            axisLabel: { rotate: 45 }
+        },
+        yAxis: { 
+            type: 'value', 
+            name: 'Event Count',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        legend: { 
+            bottom: 20, 
+            itemGap: 20, 
+            textStyle: { fontSize: 11 } 
+        },
         series: [
-            { name: 'Pre-charging Failures', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 2)) }
+            {
+                name: 'SessionFailure',
+                type: 'bar',
+                stack: 'errors',
+                data: [590, 10023, 2033, 38],
+                itemStyle: { color: '#faad14' }
+            },
+            {
+                name: 'ChargerLoggedError',
+                type: 'bar',
+                stack: 'errors',
+                data: [5, 15, 8, 2],
+                itemStyle: { color: '#1890ff' }
+            },
+            {
+                name: 'NonStarterSessionWithErrorCode',
+                type: 'bar',
+                stack: 'errors',
+                data: [0, 0, 0, 0],
+                itemStyle: { color: '#ff7875' }
+            }
         ]
     });
+
+    const networkChargerPerformanceOptions = () => ({
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                let result = params[0].name + '<br/>';
+                params.forEach((param: any) => {
+                    result += param.marker + param.seriesName + ': ' + param.value + '%<br/>';
+                });
+                return result;
+            }
+        },
+        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        xAxis: {
+            type: 'category',
+            data: ['UFC', 'ABB', 'Mindra', 'Exicom', 'Kempower', 'ADORDigatron', 'Chatura Energies', 'BrightBlu', 'Flextron', 'Siemens Masstech', 'Plugzmart', 'TellusPower', 'Amara Raja', 'Delta'],
+            name: 'OEM',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { 
+                rotate: 45,
+                interval: 0
+            }
+        },
+        yAxis: { 
+            type: 'value', 
+            name: 'Transaction Count',
+            nameLocation: 'middle',
+            nameGap: 30,
+            min: 0,
+            max: 100,
+            axisLabel: {
+                formatter: '{value}%'
+            }
+        },
+        legend: { 
+            bottom: 20, 
+            itemGap: 20, 
+            textStyle: { fontSize: 11 } 
+        },
+        series: [
+            {
+                name: 'Positive Stop %',
+                type: 'bar',
+                stack: 'total',
+                data: [91.23, 85.74, 81.52, 64.9, 86.54, 100, 100, 100, 90, 66.67, 100, 64.62, 25, 80.95],
+                itemStyle: { color: '#52c41a' },
+                label: {
+                    show: true,
+                    position: 'inside',
+                    formatter: '{c}%'
+                }
+            },
+            {
+                name: 'Negative Stop %',
+                type: 'bar',
+                stack: 'total',
+                data: [8.77, 14.26, 18.48, 35.1, 13.46, 0, 0, 0, 10, 33.33, 0, 35.38, 75, 19.05],
+                itemStyle: { color: '#faad14' },
+                label: {
+                    show: true,
+                    position: 'inside',
+                    formatter: '{c}%'
+                }
+            }
+        ]
+    });
+
+    const lowUptimeOptions = () => {
+        // Show top 5 lowest uptime CPs (original data from image)
+        const filteredCPs = availableCPs
+            .sort((a, b) => a.uptime - b.uptime)
+            .slice(0, 5);
+        
+        return {
+            tooltip: { 
+                trigger: 'axis',
+                formatter: function(params: any) {
+                    return params[0].name + '<br/>' + 
+                           params[0].marker + 'Uptime: ' + params[0].value + '%';
+                }
+            },
+            grid: { left: 16, right: 16, top: 16, bottom: 16, containLabel: true },
+            xAxis: {
+                type: 'category',
+                data: filteredCPs.map(cp => cp.name),
+                name: 'Charge Point ID',
+                nameLocation: 'middle',
+                nameGap: 30,
+                nameTextStyle: {
+                    color: '#666',
+                    fontSize: 12,
+                    fontWeight: 'bold'
+                },
+                axisLabel: {
+                    formatter: function(value: string) {
+                        // Truncate long names for better display
+                        return value.length > 15 ? value.substring(0, 15) + '...' : value;
+                    },
+                    color: '#333',
+                    fontSize: 11,
+                    margin: 8,
+                    rotate: 45
+                },
+                axisLine: {
+                    lineStyle: { color: '#e8e8e8' }
+                },
+                axisTick: {
+                    show: false
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: 'Uptime Percentage %',
+                nameLocation: 'middle',
+                nameGap: 50,
+                nameTextStyle: {
+                    color: '#666',
+                    fontSize: 12,
+                    fontWeight: 'bold'
+                },
+                min: 0,
+                max: 40,
+                axisLabel: {
+                    formatter: '{value}%',
+                    color: '#666',
+                    fontSize: 11
+                },
+                axisLine: {
+                    lineStyle: { color: '#e8e8e8' }
+                },
+                splitLine: {
+                    lineStyle: { 
+                        color: '#f0f0f0',
+                        type: 'dashed'
+                    }
+                }
+            },
+            series: [{
+                name: 'Uptime %',
+                type: 'bar',
+                data: filteredCPs.map(cp => cp.uptime),
+                itemStyle: { color: '#722ed1' },
+                label: {
+                    show: true,
+                    position: 'top',
+                    formatter: '{c}%',
+                    color: '#000',
+                    fontSize: 11
+                }
+            }]
+        };
+    };
 
     return (
         <div className="dashboard-page">
@@ -662,38 +1607,8 @@ const Dashboard: React.FC = () => {
                                                 <RangePicker
                                                     value={dateRange}
                                                     onChange={setDateRange}
-                                                    style={{ width: 200 }}
+                                                    style={{ width: 240 }}
                                                 />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Charger Type:</Text>
-                                                <Select
-                                                    value={chargerType}
-                                                    onChange={setChargerType}
-                                                    placeholder="All Types"
-                                                    style={{ width: 120 }}
-                                                    allowClear
-                                                >
-                                                    {chargerTypes.map(type => (
-                                                        <Option key={type} value={type}>{type}</Option>
-                                                    ))}
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Power Rating:</Text>
-                                                <Select
-                                                    value={powerRating}
-                                                    onChange={setPowerRating}
-                                                    placeholder="All Ratings"
-                                                    style={{ width: 120 }}
-                                                    allowClear
-                                                >
-                                                    {powerRatings.map(rating => (
-                                                        <Option key={rating} value={rating}>{rating}</Option>
-                                                    ))}
-                                                </Select>
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -701,7 +1616,7 @@ const Dashboard: React.FC = () => {
                                                 <Select
                                                     value={assignee}
                                                     onChange={setAssignee}
-                                                    placeholder="All Assignees"
+                                                    placeholder="All Technicians"
                                                     style={{ width: 150 }}
                                                     allowClear
                                                 >
@@ -712,30 +1627,17 @@ const Dashboard: React.FC = () => {
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Client:</Text>
+                                                <Text>Charger Type:</Text>
                                                 <Select
-                                                    value={client}
-                                                    onChange={setClient}
-                                                    placeholder="All Clients"
-                                                    style={{ width: 120 }}
+                                                    value={chargerType}
+                                                    onChange={setChargerType}
+                                                    placeholder="All Types"
+                                                    style={{ width: 150 }}
                                                     allowClear
                                                 >
-                                                    {clients.map(clientName => (
-                                                        <Option key={clientName} value={clientName}>{clientName}</Option>
-                                                    ))}
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Time Grain:</Text>
-                                                <Select
-                                                    value={timeGrain}
-                                                    onChange={setTimeGrain}
-                                                    style={{ width: 120 }}
-                                                >
-                                                    {timeGrainOptions.map(option => (
-                                                        <Option key={option.value} value={option.value}>{option.label}</Option>
-                                                    ))}
+                                                    <Option value="ac">AC Chargers</Option>
+                                                    <Option value="dc">DC Chargers</Option>
+                                                    <Option value="both">Both Types</Option>
                                                 </Select>
                                             </div>
 
@@ -743,11 +1645,8 @@ const Dashboard: React.FC = () => {
                                                 type="primary"
                                                 size="small"
                                                 onClick={() => {
-                                                    // Apply filters logic here
-                                                    console.log('Applying filters:', { dateRange, chargerType, powerRating, assignee, client, timeGrain });
-                                                    // Force re-render of charts by updating chart key
+                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType });
                                                     setChartKey(prev => prev + 1);
-                                                    // In a real app, this would trigger API calls to fetch filtered data
                                                 }}
                                             >
                                                 Apply Filters
@@ -757,10 +1656,8 @@ const Dashboard: React.FC = () => {
                                                 size="small"
                                                 onClick={() => {
                                                     setDateRange(null);
-                                                    setChargerType(undefined);
-                                                    setPowerRating(undefined);
                                                     setAssignee(undefined);
-                                                    setClient(undefined);
+                                                    setChargerType(undefined);
                                                 }}
                                             >
                                                 Clear All
@@ -781,19 +1678,19 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Second row: 2 large charts */}
+                                {/* Second row: 2 charts */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
-                                            title="Chargers Commissioned (Time Series)"
+                                            title="Chargers Commissioned"
                                             onDownload={() => handleDownloadChart('Chargers Commissioned', 'png')}
                                         >
-                                            <ReactECharts key={`chargers-${chartKey}`} option={timeSeriesOptions('Chargers Commissioned')} style={{ height: '100%' }} />
+                                            <ReactECharts key={`chargers-${chartKey}`} option={chargersCommissionedOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
-                                            title="Projects Completed (Time Series)"
+                                            title="Projects Completed"
                                             onDownload={() => handleDownloadChart('Projects Completed', 'png')}
                                         >
                                             <ReactECharts key={`projects-${chartKey}`} option={barOptions(generateTimeData(timeGrain))} style={{ height: '100%' }} />
@@ -801,28 +1698,16 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Third row: 2 medium charts */}
+                                {/* Third row: 2 charts */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
-                                            title="New vs Completed Projects"
-                                            onDownload={() => handleDownloadChart('New vs Completed Projects', 'png')}
+                                            title="Projects by Status"
+                                            onDownload={() => handleDownloadChart('Projects by Status', 'png')}
                                         >
-                                            <ReactECharts key={`new-vs-completed-${chartKey}`} option={groupedBarOptions(generateTimeData(timeGrain))} style={{ height: '100%' }} />
+                                            <ReactECharts key={`projects-status-${chartKey}`} option={projectsByStatusOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                    <Col xs={24} lg={12}>
-                                        <ChartCard
-                                            title="Projects by Stage"
-                                            onDownload={() => handleDownloadChart('Projects by Stage', 'png')}
-                                        >
-                                            <ReactECharts key={`projects-stage-${chartKey}`} option={stackedBarOptions(['Survey', 'Civil', 'Electrical', 'Commissioning'], ['Active', 'Blocked', 'Delayed'])} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                </Row>
-
-                                {/* Lower row: 2 medium charts */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Average Cycle Time per Stage"
@@ -831,26 +1716,30 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`cycle-time-${chartKey}`} option={cycleTimeOptions(['Survey', 'Civil', 'Electrical', 'Commissioning'])} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
+                                </Row>
+
+                                {/* Fourth row: 2 charts */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Delay Analysis (Trend)"
                                             onDownload={() => handleDownloadChart('Delay Analysis', 'png')}
                                         >
-                                            <ReactECharts key={`delay-analysis-${chartKey}`} option={timeSeriesOptions('Delay Analysis')} style={{ height: '100%' }} />
+                                            <ReactECharts key={`delay-analysis-${chartKey}`} option={delayAnalysisOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                </Row>
-
-                                {/* Bottom row: 2 large charts */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Charger Mix Installed"
                                             onDownload={() => handleDownloadChart('Charger Mix Installed', 'png')}
                                         >
-                                            <ReactECharts key={`charger-mix-${chartKey}`} option={stackedColumnOptions(generateTimeData(timeGrain), ['AC 7kW', 'AC 22kW', 'DC 60kW', 'DC 120kW'])} style={{ height: '100%' }} />
+                                            <ReactECharts key={`charger-mix-${chartKey}`} option={chargerMixOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
+                                </Row>
+
+                                {/* Fifth row: 2 charts */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Project Efficiency Benchmarks"
@@ -858,10 +1747,17 @@ const Dashboard: React.FC = () => {
                                         >
                                             <ReactECharts key={`efficiency-${chartKey}`} option={donutOptions('Efficiency', [
                                                 { name: 'Ahead', value: 12 },
-                                                { name: 'On time', value: 48 },
-                                                { name: 'Delayed', value: 28 },
-                                                { name: 'Critical', value: 12 }
+                                                { name: 'On-time', value: 48 },
+                                                { name: 'Delayed', value: 28 }
                                             ])} style={{ height: '100%' }} />
+                                        </ChartCard>
+                                    </Col>
+                                    <Col xs={24} lg={12}>
+                                        <ChartCard
+                                            title="Jobs Completed per Day per Technician"
+                                            onDownload={() => handleDownloadChart('Jobs Completed per Day per Technician', 'png')}
+                                        >
+                                            <ReactECharts key={`technician-productivity-${chartKey}`} option={technicianProductivityOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                 </Row>
@@ -870,12 +1766,17 @@ const Dashboard: React.FC = () => {
                     },
                     {
                         key: 'service',
-                        label: 'Service and maintenance',
+                        label: 'Preventive and Service',
                         children: (
                             <div className="dashboard-content">
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ marginBottom: 16 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                            <FilterOutlined style={{ color: '#666' }} />
+                                            <Text strong>Filters:</Text>
+                                        </div>
+
                                         <Space size="middle" wrap>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Date Range:</Text>
@@ -901,40 +1802,11 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Job Type:</Text>
-                                                <Select
-                                                    value={chargerType}
-                                                    onChange={setChargerType}
-                                                    placeholder="All Types"
-                                                    style={{ width: 150 }}
-                                                    allowClear
-                                                >
-                                                    <Option value="service">Service</Option>
-                                                    <Option value="preventive-maintenance">Preventive maintenance</Option>
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Client:</Text>
-                                                <Select
-                                                    value={client}
-                                                    onChange={setClient}
-                                                    placeholder="All Clients"
-                                                    style={{ width: 150 }}
-                                                    allowClear
-                                                >
-                                                    {clients.map(client => (
-                                                        <Option key={client} value={client}>{client}</Option>
-                                                    ))}
-                                                </Select>
-                                            </div>
-
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 onClick={() => {
-                                                    console.log('Applying service filters:', { dateRange, assignee, chargerType, client, timeGrain });
+                                                    console.log('Applying preventive and service filters:', { dateRange, assignee });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -946,8 +1818,6 @@ const Dashboard: React.FC = () => {
                                                 onClick={() => {
                                                     setDateRange(null);
                                                     setAssignee(undefined);
-                                                    setChargerType(undefined);
-                                                    setClient(undefined);
                                                 }}
                                             >
                                                 Clear All
@@ -959,7 +1829,7 @@ const Dashboard: React.FC = () => {
                                 {/* Service & Maintenance Charts */}
                                 {/* Top row: Status Distribution */}
                                 <Row gutter={[16, 16]}>
-                                    <Col xs={24} lg={8}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Work Status Distribution"
                                             onDownload={() => handleDownloadChart('Work Status Distribution', 'png')}
@@ -967,7 +1837,7 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`status-dist-${chartKey}`} option={serviceStatusOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                    <Col xs={24} lg={16}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Status Over Time"
                                             onDownload={() => handleDownloadChart('Status Over Time', 'png')}
@@ -997,33 +1867,18 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Lower row: Quality & SLA */}
+                                {/* Third row: Preventive Maintenance */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={8}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
-                                            title="First-Time Fix Rate"
-                                            onDownload={() => handleDownloadChart('First-Time Fix Rate', 'png')}
+                                            title="Overdue Preventive Maintenance"
+                                            onDownload={() => handleDownloadChart('Overdue Preventive Maintenance', 'png')}
                                         >
-                                            <ReactECharts key={`fix-rate-${chartKey}`} option={firstTimeFixOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                    <Col xs={24} lg={8}>
-                                        <ChartCard
-                                            title="SLA Compliance"
-                                            onDownload={() => handleDownloadChart('SLA Compliance', 'png')}
-                                        >
-                                            <ReactECharts key={`sla-compliance-${chartKey}`} option={slaComplianceOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                    <Col xs={24} lg={8}>
-                                        <ChartCard
-                                            title="SLA vs Actuals"
-                                            onDownload={() => handleDownloadChart('SLA vs Actuals', 'png')}
-                                        >
-                                            <ReactECharts key={`sla-actuals-${chartKey}`} option={slaActualsOptions()} style={{ height: '100%' }} />
+                                            <ReactECharts key={`overdue-preventive-${chartKey}`} option={overduePreventiveMaintenanceOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                 </Row>
+
                             </div>
                         )
                     },
@@ -1046,69 +1901,113 @@ const Dashboard: React.FC = () => {
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Charger Type:</Text>
+                                                <Text>CPID:</Text>
                                                 <Select
-                                                    value={chargerType}
-                                                    onChange={setChargerType}
-                                                    placeholder="All Types"
+                                                    value={cpid}
+                                                    onChange={setCpid}
+                                                    placeholder="All CPIDs"
                                                     style={{ width: 120 }}
                                                     allowClear
                                                 >
-                                                    <Option value="AC">AC</Option>
-                                                    <Option value="DC">DC</Option>
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Power Rating:</Text>
-                                                <Select
-                                                    value={powerRating}
-                                                    onChange={setPowerRating}
-                                                    placeholder="All Ratings"
-                                                    style={{ width: 120 }}
-                                                    allowClear
-                                                >
-                                                    {powerRatings.map(rating => (
-                                                        <Option key={rating} value={rating}>{rating}</Option>
+                                                    {cpids.map(cpid => (
+                                                        <Option key={cpid} value={cpid}>{cpid}</Option>
                                                     ))}
                                                 </Select>
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Charger Model:</Text>
+                                                <Text>Serial Number:</Text>
+                                                <Input
+                                                    value={serialNumber}
+                                                    onChange={(e) => setSerialNumber(e.target.value)}
+                                                    placeholder="Enter serial number"
+                                                    style={{ width: 150 }}
+                                                    allowClear
+                                                />
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Station Name:</Text>
                                                 <Select
-                                                    value={assignee}
-                                                    onChange={setAssignee}
-                                                    placeholder="All Models"
+                                                    value={stationName}
+                                                    onChange={setStationName}
+                                                    placeholder="All Stations"
                                                     style={{ width: 150 }}
                                                     allowClear
                                                 >
-                                                    <Option value="Model-A">Model A</Option>
-                                                    <Option value="Model-B">Model B</Option>
-                                                    <Option value="Model-C">Model C</Option>
+                                                    {stationNames.map(station => (
+                                                        <Option key={station} value={station}>{station}</Option>
+                                                    ))}
                                                 </Select>
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Firmware:</Text>
+                                                <Text>Connector Type:</Text>
                                                 <Select
-                                                    value={client}
-                                                    onChange={setClient}
-                                                    placeholder="All Versions"
+                                                    value={connectorType}
+                                                    onChange={setConnectorType}
+                                                    placeholder="All Types"
                                                     style={{ width: 150 }}
                                                     allowClear
                                                 >
-                                                    <Option value="v1.2.3">v1.2.3</Option>
-                                                    <Option value="v1.2.4">v1.2.4</Option>
-                                                    <Option value="v1.3.0">v1.3.0</Option>
+                                                    {connectorTypes.map(type => (
+                                                        <Option key={type} value={type}>{type}</Option>
+                                                    ))}
                                                 </Select>
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Make:</Text>
+                                                <Select
+                                                    value={make}
+                                                    onChange={setMake}
+                                                    placeholder="All Makes"
+                                                    style={{ width: 120 }}
+                                                    allowClear
+                                                >
+                                                    {makes.map(make => (
+                                                        <Option key={make} value={make}>{make}</Option>
+                                                    ))}
+                                                </Select>
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>State Name:</Text>
+                                                <Select
+                                                    value={stateName}
+                                                    onChange={setStateName}
+                                                    placeholder="All States"
+                                                    style={{ width: 120 }}
+                                                    allowClear
+                                                >
+                                                    {stateNames.map(state => (
+                                                        <Option key={state} value={state}>{state}</Option>
+                                                    ))}
+                                                </Select>
+                                            </div>
+
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Uptime Target (%):</Text>
+                                                <InputNumber
+                                                    value={uptimeTarget}
+                                                    onChange={(value) => setUptimeTarget(value || 95)}
+                                                    min={0}
+                                                    max={100}
+                                                    style={{ width: 100 }}
+                                                    formatter={value => `${value}%`}
+                                                    parser={value => Number(value!.replace('%', ''))}
+                                                />
                                             </div>
 
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 onClick={() => {
-                                                    console.log('Applying asset filters:', { dateRange, chargerType, powerRating, assignee, client, timeGrain });
+                                                    console.log('Applying asset filters:', { 
+                                                        dateRange, cpid, serialNumber, stationName, 
+                                                        connectorType, make, stateName, uptimeTarget 
+                                                    });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -1119,10 +2018,13 @@ const Dashboard: React.FC = () => {
                                                 size="small"
                                                 onClick={() => {
                                                     setDateRange(null);
-                                                    setChargerType(undefined);
-                                                    setPowerRating(undefined);
-                                                    setAssignee(undefined);
-                                                    setClient(undefined);
+                                                    setCpid(undefined);
+                                                    setSerialNumber(undefined);
+                                                    setStationName(undefined);
+                                                    setConnectorType(undefined);
+                                                    setMake(undefined);
+                                                    setStateName(undefined);
+                                                    setUptimeTarget(95);
                                                 }}
                                             >
                                                 Clear All
@@ -1134,28 +2036,137 @@ const Dashboard: React.FC = () => {
                                 {/* Assets Dashboard Charts */}
                                 {/* Top row: Availability & Performance */}
                                 <Row gutter={[16, 16]}>
-                                    <Col xs={24} lg={8}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Uptime (%) Over Time"
                                             onDownload={() => handleDownloadChart('Uptime Over Time', 'png')}
+                                            actions={
+                                                <Space size={8} style={{ marginRight: 8 }}>
+                                                    <Select
+                                                        value={uptimeXAxisView}
+                                                        onChange={setUptimeXAxisView}
+                                                        size="small"
+                                                        style={{ width: 120 }}
+                                                    >
+                                                        <Option value="cpid">CPID</Option>
+                                                        <Option value="make">Make</Option>
+                                                        <Option value="time">Time Trend</Option>
+                                                    </Select>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Min Uptime(%):</Text>
+                                                        <InputNumber
+                                                            value={minUptime}
+                                                            onChange={(value) => setMinUptime(value || undefined)}
+                                                            min={0}
+                                                            max={100}
+                                                            size="small"
+                                                            style={{ width: 80 }}
+                                                            formatter={value => `${value}%`}
+                                                            parser={value => Number(value!.replace('%', ''))}
+                                                            placeholder="Min"
+                                                        />
+                                                    </div>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Max Uptime(%):</Text>
+                                                        <InputNumber
+                                                            value={maxUptime}
+                                                            onChange={(value) => setMaxUptime(value || undefined)}
+                                                            min={0}
+                                                            max={100}
+                                                            size="small"
+                                                            style={{ width: 80 }}
+                                                            formatter={value => `${value}%`}
+                                                            parser={value => Number(value!.replace('%', ''))}
+                                                            placeholder="Max"
+                                                        />
+                                                    </div>
+                                                </Space>
+                                            }
                                         >
                                             <ReactECharts key={`uptime-${chartKey}`} option={uptimeOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                    <Col xs={24} lg={8}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Normal vs Failed Sessions"
                                             onDownload={() => handleDownloadChart('Normal vs Failed Sessions', 'png')}
+                                            actions={
+                                                <Space size={8} style={{ marginRight: 8 }}>
+                                                    <Select
+                                                        value={sessionsXAxisView}
+                                                        onChange={setSessionsXAxisView}
+                                                        size="small"
+                                                        style={{ width: 120 }}
+                                                    >
+                                                        <Option value="time">Time Trend</Option>
+                                                        <Option value="serial">Serial Number</Option>
+                                                        <Option value="make">Make</Option>
+                                                    </Select>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Min SOC(%):</Text>
+                                                        <InputNumber
+                                                            value={minSoc}
+                                                            onChange={(value) => setMinSoc(value || undefined)}
+                                                            min={0}
+                                                            max={100}
+                                                            size="small"
+                                                            style={{ width: 80 }}
+                                                            formatter={value => `${value}%`}
+                                                            parser={value => Number(value!.replace('%', ''))}
+                                                            placeholder="Min"
+                                                        />
+                                                    </div>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Max SOC(%):</Text>
+                                                        <InputNumber
+                                                            value={maxSoc}
+                                                            onChange={(value) => setMaxSoc(value || undefined)}
+                                                            min={0}
+                                                            max={100}
+                                                            size="small"
+                                                            style={{ width: 80 }}
+                                                            formatter={value => `${value}%`}
+                                                            parser={value => Number(value!.replace('%', ''))}
+                                                            placeholder="Max"
+                                                        />
+                                                    </div>
+                                                </Space>
+                                            }
                                         >
                                             <ReactECharts key={`sessions-${chartKey}`} option={sessionsOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                    <Col xs={24} lg={8}>
+                                </Row>
+
+                                {/* Second row: Error Events */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
-                                            title="Pre-charging Failure Count"
-                                            onDownload={() => handleDownloadChart('Pre-charging Failures', 'png')}
+                                            title="All Error Events"
+                                            onDownload={() => handleDownloadChart('All Error Events', 'png')}
                                         >
-                                            <ReactECharts key={`precharge-${chartKey}`} option={prechargingFailuresOptions()} style={{ height: '100%' }} />
+                                            <ReactECharts key={`error-events-${chartKey}`} option={allErrorEventsOptions()} style={{ height: '100%' }} />
+                                        </ChartCard>
+                                    </Col>
+                                    <Col xs={24} lg={12}>
+                                        <ChartCard
+                                            title="Network Charger Performance"
+                                            onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
+                                            actions={
+                                                <Space size={8} style={{ marginRight: 8 }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Date</Text>
+                                                        <Switch
+                                                            size="small"
+                                                            checked={networkPerformanceView}
+                                                            onChange={setNetworkPerformanceView}
+                                                        />
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Month</Text>
+                                                    </div>
+                                                </Space>
+                                            }
+                                        >
+                                            <ReactECharts key={`network-performance-${chartKey}`} option={networkChargerPerformanceOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                 </Row>
@@ -1164,69 +2175,149 @@ const Dashboard: React.FC = () => {
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
-                                            title="MTBF by Asset"
+                                            title={
+                                                <Space>
+                                                    MTBF by Asset
+                                                    <Tooltip title="Mean Time Between Failures - Average time between equipment failures">
+                                                        <InfoCircleOutlined style={{ color: '#1890ff', cursor: 'help' }} />
+                                                    </Tooltip>
+                                                </Space>
+                                            }
                                             onDownload={() => handleDownloadChart('MTBF by Asset', 'png')}
+                                            actions={
+                                                <Space size={8} style={{ marginRight: 8 }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Target (h):</Text>
+                                                        <InputNumber
+                                                            value={mtbfTarget}
+                                                            onChange={(value) => setMtbfTarget(value || 1000)}
+                                                            min={100}
+                                                            max={5000}
+                                                            size="small"
+                                                            style={{ width: 80 }}
+                                                            formatter={value => `${value}h`}
+                                                            parser={value => Number(value!.replace('h', ''))}
+                                                        />
+                                                    </div>
+                                                </Space>
+                                            }
                                         >
                                             <ReactECharts key={`mtbf-${chartKey}`} option={mtbfOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
-                                            title="MTTR Trend"
+                                            title={
+                                                <Space>
+                                                    MTTR Trend
+                                                    <Tooltip title="Mean Time To Repair - Average time required to repair equipment failures">
+                                                        <InfoCircleOutlined style={{ color: '#1890ff', cursor: 'help' }} />
+                                                    </Tooltip>
+                                                </Space>
+                                            }
                                             onDownload={() => handleDownloadChart('MTTR Trend', 'png')}
+                                            actions={
+                                                <Space size={8} style={{ marginRight: 8 }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Target (h):</Text>
+                                                        <InputNumber
+                                                            value={mttrTarget}
+                                                            onChange={(value) => setMttrTarget(value || 4)}
+                                                            min={1}
+                                                            max={24}
+                                                            size="small"
+                                                            style={{ width: 80 }}
+                                                            formatter={value => `${value}h`}
+                                                            parser={value => Number(value!.replace('h', ''))}
+                                                        />
+                                                    </div>
+                                                </Space>
+                                            }
                                         >
                                             <ReactECharts key={`mttr-${chartKey}`} option={mttrOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                 </Row>
 
-                                {/* Third row: Utilisation */}
+                                {/* Fourth row: Low Uptime CPs and Network Performance Table */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={8}>
-                                        <ChartCard
-                                            title="Utilisation by Energy (kWh)"
-                                            onDownload={() => handleDownloadChart('Utilisation by Energy', 'png')}
-                                        >
-                                            <ReactECharts key={`energy-util-${chartKey}`} option={energyUtilisationOptions()} style={{ height: '100%' }} />
+                                    <Col xs={24} lg={12}>
+                                        <div style={{ height: '450px' }}>
+                                            <ChartCard
+                                                title="CP's With Less than 40% Uptime"
+                                                onDownload={() => handleDownloadChart('CPs With Less than 40% Uptime', 'png')}
+                                                actions={
+                                                    <Space size={8} style={{ marginRight: 8 }}>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                            <Text style={{ fontSize: 12, color: '#666' }}>Date</Text>
+                                                            <Switch
+                                                                size="small"
+                                                                checked={lowUptimeView}
+                                                                onChange={setLowUptimeView}
+                                                            />
+                                                            <Text style={{ fontSize: 12, color: '#666' }}>Month</Text>
+                                                        </div>
+                                                    </Space>
+                                                }
+                                            >
+                                                <ReactECharts key={`low-uptime-${chartKey}`} option={lowUptimeOptions()} style={{ height: 'calc(100% - 60px)' }} />
                                         </ChartCard>
+                                        </div>
                                     </Col>
-                                    <Col xs={24} lg={8}>
-                                        <ChartCard
-                                            title="Utilisation by Time (%)"
-                                            onDownload={() => handleDownloadChart('Utilisation by Time', 'png')}
-                                        >
-                                            <ReactECharts key={`time-util-${chartKey}`} option={timeUtilisationOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                    <Col xs={24} lg={8}>
-                                        <ChartCard
-                                            title="Capacity vs Actual Peak"
-                                            onDownload={() => handleDownloadChart('Capacity vs Actual Peak', 'png')}
-                                        >
-                                            <ReactECharts key={`capacity-${chartKey}`} option={capacityOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
+                                    <Col xs={24} lg={12}>
+                                        <div style={{ height: '420px' }}>
+                                            <Card
+                                                title={
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <span>Network Charger Performance</span>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                            <Text style={{ fontSize: 12, color: '#666' }}>Date</Text>
+                                                            <Switch
+                                                                size="small"
+                                                                checked={makeTableView}
+                                                                onChange={setMakeTableView}
+                                                            />
+                                                            <Text style={{ fontSize: 12, color: '#666' }}>Month</Text>
+                                                        </div>
+                                                    </div>
+                                                }
+                                                style={{ height: '100%' }}
+                                                bodyStyle={{ height: 'calc(100% - 57px)', padding: '16px', position: 'relative' }}
+                                            >
+                                                <div style={{ height: 'calc(100% - 50px)', overflow: 'auto' }}>
+                                                    <Table
+                                                        columns={makeTableColumns}
+                                                        dataSource={makeTableData.filter(record => !record.isGrandTotal)}
+                                                        pagination={false}
+                                                        size="small"
+                                                        style={{
+                                                            fontSize: '12px'
+                                                        }}
+                                                    />
+                                                </div>
+                                                <div style={{ 
+                                                    position: 'absolute', 
+                                                    bottom: '16px', 
+                                                    left: '16px', 
+                                                    right: '16px'
+                                                }}>
+                                                    <Table
+                                                        columns={makeTableColumns}
+                                                        dataSource={makeTableData.filter(record => record.isGrandTotal)}
+                                                        pagination={false}
+                                                        size="small"
+                                                        showHeader={false}
+                                                        rowClassName={(record) => record.isGrandTotal ? 'grand-total-row' : ''}
+                                                        style={{
+                                                            fontSize: '12px'
+                                                        }}
+                                                    />
+                                                </div>
+                                            </Card>
+                                        </div>
                                     </Col>
                                 </Row>
 
-                                {/* Bottom row: Maintenance & Quality */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={12}>
-                                        <ChartCard
-                                            title="Overdue Maintenance"
-                                            onDownload={() => handleDownloadChart('Overdue Maintenance', 'png')}
-                                        >
-                                            <ReactECharts key={`overdue-${chartKey}`} option={overdueMaintenanceOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                    <Col xs={24} lg={12}>
-                                        <ChartCard
-                                            title="Maintenance Compliance Trend"
-                                            onDownload={() => handleDownloadChart('Maintenance Compliance', 'png')}
-                                        >
-                                            <ReactECharts key={`compliance-${chartKey}`} option={maintenanceComplianceOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                </Row>
                             </div>
                         )
                     }

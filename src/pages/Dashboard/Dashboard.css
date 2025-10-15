@@ -68,6 +68,16 @@
     line-height: 1.5;
 }
 
+/* Make table grand total row styling */
+.grand-total-row {
+    background-color: #e6f7ff !important;
+    font-weight: 600;
+}
+
+.grand-total-row:hover {
+    background-color: #bae7ff !important;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
     .dashboard-content {
