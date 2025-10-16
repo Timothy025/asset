@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Card, Row, Col, Tabs, DatePicker, Select, Space, Button, Typography, InputNumber, Input, Tooltip, Table, Switch, TreeSelect } from 'antd';
-import { BarChartOutlined, FilterOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { BarChartOutlined, FilterOutlined, InfoCircleOutlined, DownloadOutlined } from '@ant-design/icons';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import ReactECharts from 'echarts-for-react';
 import ChartCard from '../../components/ChartCard/ChartCard';
@@ -2379,7 +2379,7 @@ const Dashboard: React.FC = () => {
 
                                 {/* Fourth row: Reliability & Repair */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={8}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
                                             title={
                                                 <Space>
@@ -2411,7 +2411,7 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`mtbf-${chartKey}`} option={mtbfOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                    <Col xs={24} lg={8}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
                                             title={
                                                 <Space>
@@ -2443,7 +2443,11 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`mttr-${chartKey}`} option={mttrOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                    <Col xs={24} lg={8}>
+                                </Row>
+
+                                {/* Fifth row: Low Uptime CPs and Network Performance Table */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24} lg={12}>
                                         <div style={{ height: '450px' }}>
                                             <ChartCard
                                                 title="CP's With Less than 40% Uptime"
@@ -2466,11 +2470,7 @@ const Dashboard: React.FC = () => {
                                         </ChartCard>
                                         </div>
                                     </Col>
-                                </Row>
-
-                                {/* Fifth row: Network Performance Table */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24}>
+                                    <Col xs={24} lg={12}>
                                         <div style={{ height: '420px' }}>
                                             <Card
                                                 title={
@@ -2487,42 +2487,37 @@ const Dashboard: React.FC = () => {
                                                         </div>
                                                     </div>
                                                 }
-                                                style={{ height: '100%' }}
-                                                bodyStyle={{ height: 'calc(100% - 57px)', padding: '16px', position: 'relative' }}
+                                                extra={
+                                                    <Space>
+                                                        <Button size="small" icon={<DownloadOutlined />}>
+                                                            Export
+                                                        </Button>
+                                                    </Space>
+                                                }
                                             >
-                                                <div style={{ height: 'calc(100% - 50px)', overflow: 'auto' }}>
-                                                    <Table
-                                                        columns={makeTableColumns}
-                                                        dataSource={makeTableData.filter(record => !record.isGrandTotal)}
-                                                        pagination={false}
-                                                        size="small"
-                                                        style={{
-                                                            fontSize: '12px'
-                                                        }}
-                                                    />
-                                                </div>
-                                                <div style={{ 
-                                                    position: 'absolute', 
-                                                    bottom: '16px', 
-                                                    left: '16px', 
-                                                    right: '16px'
-                                                }}>
-                                                    <Table
-                                                        columns={makeTableColumns}
-                                                        dataSource={makeTableData.filter(record => record.isGrandTotal)}
-                                                        pagination={false}
-                                                        size="small"
-                                                        showHeader={false}
-                                                        rowClassName={(record) => record.isGrandTotal ? 'grand-total-row' : ''}
-                                                        style={{
-                                                            fontSize: '12px'
-                                                        }}
-                                                    />
-                                                </div>
+                                                <Table
+                                                    columns={[
+                                                        { title: 'OEM', dataIndex: 'oem', key: 'oem' },
+                                                        { title: 'Positive Stop %', dataIndex: 'positiveStop', key: 'positiveStop' },
+                                                        { title: 'Negative Stop %', dataIndex: 'negativeStop', key: 'negativeStop' },
+                                                        { title: 'Total Transactions', dataIndex: 'totalTransactions', key: 'totalTransactions' }
+                                                    ]}
+                                                    dataSource={[
+                                                        { key: '1', oem: 'UFC', positiveStop: '91.23%', negativeStop: '8.77%', totalTransactions: '1000' },
+                                                        { key: '2', oem: 'ABB', positiveStop: '85.74%', negativeStop: '14.26%', totalTransactions: '850' },
+                                                        { key: '3', oem: 'Mindra', positiveStop: '81.52%', negativeStop: '18.48%', totalTransactions: '750' },
+                                                        { key: '4', oem: 'Exicom', positiveStop: '64.90%', negativeStop: '35.10%', totalTransactions: '600' },
+                                                        { key: '5', oem: 'Kempower', positiveStop: '86.54%', negativeStop: '13.46%', totalTransactions: '900' }
+                                                    ]}
+                                                    pagination={false}
+                                                    size="small"
+                                                    scroll={{ y: 300 }}
+                                                />
                                             </Card>
                                         </div>
                                     </Col>
                                 </Row>
+
 
                             </div>
                         )
