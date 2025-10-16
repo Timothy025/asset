@@ -2456,7 +2456,7 @@ const Dashboard: React.FC = () => {
                                 {/* Fifth row: Low Uptime CPs and Network Performance Table */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
-                                        <div style={{ height: '450px' }}>
+                                        <div style={{ height: '420px' }}>
                                             <ChartCard
                                                 title="CP's With Less than 40% Uptime"
                                                 onDownload={() => handleDownloadChart('CPs With Less than 40% Uptime', 'png')}
