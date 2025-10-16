@@ -2354,7 +2354,7 @@ const Dashboard: React.FC = () => {
 
                                 {/* Third row: Network Performance */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={12}>
+                                    <Col xs={24}>
                                         <ChartCard
                                             title="Network Charger Performance"
                                             onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
@@ -2379,7 +2379,7 @@ const Dashboard: React.FC = () => {
 
                                 {/* Fourth row: Reliability & Repair */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={12}>
+                                    <Col xs={24} lg={8}>
                                         <ChartCard
                                             title={
                                                 <Space>
@@ -2411,7 +2411,7 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`mtbf-${chartKey}`} option={mtbfOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                    <Col xs={24} lg={12}>
+                                    <Col xs={24} lg={8}>
                                         <ChartCard
                                             title={
                                                 <Space>
@@ -2443,11 +2443,7 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`mttr-${chartKey}`} option={mttrOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                </Row>
-
-                                {/* Fourth row: Low Uptime CPs and Network Performance Table */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={12}>
+                                    <Col xs={24} lg={8}>
                                         <div style={{ height: '450px' }}>
                                             <ChartCard
                                                 title="CP's With Less than 40% Uptime"
@@ -2470,7 +2466,11 @@ const Dashboard: React.FC = () => {
                                         </ChartCard>
                                         </div>
                                     </Col>
-                                    <Col xs={24} lg={12}>
+                                </Row>
+
+                                {/* Fifth row: Network Performance Table */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24}>
                                         <div style={{ height: '420px' }}>
                                             <Card
                                                 title={
