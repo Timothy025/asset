@@ -1422,7 +1422,7 @@ const Dashboard: React.FC = () => {
         yAxis: { type: 'value', name: 'Utilisation %', min: 0, max: 100, nameLocation: 'middle', nameGap: 30 },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [
-            { name: 'Energy Utilisation %', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 30 + 40)) },
+            { name: 'Energy Utilisation %', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 30 + 40)), itemStyle: { color: COLORS.PRIMARY } },
             { name: 'Target (80%)', type: 'line', data: generateTimeData(timeGrain).map(() => 80), lineStyle: { color: COLORS.ERROR, type: 'dashed' } }
         ]
     });
