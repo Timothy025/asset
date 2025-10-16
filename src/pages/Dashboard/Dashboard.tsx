@@ -1415,28 +1415,6 @@ const Dashboard: React.FC = () => {
         ]
     });
 
-    const energyUtilisationOptions = () => ({
-        tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'Utilisation %', min: 0, max: 100, nameLocation: 'middle', nameGap: 30 },
-        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
-        series: [
-            { name: 'Energy Utilisation %', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 30 + 40)), itemStyle: { color: COLORS.PRIMARY } },
-            { name: 'Target (80%)', type: 'line', data: generateTimeData(timeGrain).map(() => 80), lineStyle: { color: COLORS.ERROR, type: 'dashed' } }
-        ]
-    });
-
-    const timeUtilisationOptions = () => ({
-        tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'Utilisation %', min: 0, max: 100, nameLocation: 'middle', nameGap: 30 },
-        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
-        series: [
-            { name: 'Time Utilisation %', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 30 + 40)) }
-        ]
-    });
 
     const capacityOptions = () => ({
         tooltip: { trigger: 'axis' },
@@ -2354,7 +2332,7 @@ const Dashboard: React.FC = () => {
 
                                 {/* Third row: Network Performance */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={12}>
+                                    <Col xs={24}>
                                         <ChartCard
                                             title="Network Charger Performance"
                                             onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
@@ -2373,14 +2351,6 @@ const Dashboard: React.FC = () => {
                                             }
                                         >
                                             <ReactECharts key={`network-performance-${chartKey}`} option={networkChargerPerformanceOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                    <Col xs={24} lg={12}>
-                                        <ChartCard
-                                            title="Energy Utilisation"
-                                            onDownload={() => handleDownloadChart('Energy Utilisation', 'png')}
-                                        >
-                                            <ReactECharts key={`energy-utilisation-${chartKey}`} option={energyUtilisationOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                 </Row>
@@ -2453,9 +2423,9 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Fifth row: Low Uptime CPs and Network Performance Table */}
+                                {/* Fifth row: Low Uptime CPs */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={12}>
+                                    <Col xs={24}>
                                         <div style={{ height: '420px' }}>
                                             <ChartCard
                                                 title="CP's With Less than 40% Uptime"
@@ -2477,14 +2447,6 @@ const Dashboard: React.FC = () => {
                                                 <ReactECharts key={`low-uptime-${chartKey}`} option={lowUptimeOptions()} style={{ height: 'calc(100% - 60px)' }} />
                                         </ChartCard>
                                         </div>
-                                    </Col>
-                                    <Col xs={24} lg={12}>
-                                        <ChartCard
-                                            title="Time Utilisation"
-                                            onDownload={() => handleDownloadChart('Time Utilisation', 'png')}
-                                        >
-                                            <ReactECharts key={`time-utilisation-${chartKey}`} option={timeUtilisationOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
                                     </Col>
                                 </Row>
 
