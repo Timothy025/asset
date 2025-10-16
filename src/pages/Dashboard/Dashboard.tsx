@@ -2354,7 +2354,7 @@ const Dashboard: React.FC = () => {
 
                                 {/* Third row: Network Performance */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24}>
+                                    <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Network Charger Performance"
                                             onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
@@ -2373,6 +2373,14 @@ const Dashboard: React.FC = () => {
                                             }
                                         >
                                             <ReactECharts key={`network-performance-${chartKey}`} option={networkChargerPerformanceOptions()} style={{ height: '100%' }} />
+                                        </ChartCard>
+                                    </Col>
+                                    <Col xs={24} lg={12}>
+                                        <ChartCard
+                                            title="Energy Utilisation"
+                                            onDownload={() => handleDownloadChart('Energy Utilisation', 'png')}
+                                        >
+                                            <ReactECharts key={`energy-utilisation-${chartKey}`} option={energyUtilisationOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                 </Row>
@@ -2471,6 +2479,18 @@ const Dashboard: React.FC = () => {
                                         </div>
                                     </Col>
                                     <Col xs={24} lg={12}>
+                                        <ChartCard
+                                            title="Time Utilisation"
+                                            onDownload={() => handleDownloadChart('Time Utilisation', 'png')}
+                                        >
+                                            <ReactECharts key={`time-utilisation-${chartKey}`} option={timeUtilisationOptions()} style={{ height: '100%' }} />
+                                        </ChartCard>
+                                    </Col>
+                                </Row>
+
+                                {/* Sixth row: Network Performance Table */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24}>
                                         <div style={{ height: '420px' }}>
                                             <Card
                                                 title={
