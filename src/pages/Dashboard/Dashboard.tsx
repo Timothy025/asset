@@ -2224,7 +2224,7 @@ const Dashboard: React.FC = () => {
                                 {/* Assets Dashboard Charts */}
                                 {/* Top row: Availability & Performance */}
                                 <Row gutter={[16, 16]}>
-                                    <Col xs={24} lg={12}>
+                                    <Col xs={24}>
                                         <ChartCard
                                             title="Uptime (%) Over Time"
                                             onDownload={(format) => handleDownloadChart('Uptime Over Time', format || 'png')}
@@ -2288,6 +2288,10 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`uptime-${chartKey}`} option={uptimeOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
+                                </Row>
+
+                                {/* Second row: Sessions and Error Events */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Normal vs Failed Sessions"
@@ -2338,10 +2342,6 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`sessions-${chartKey}`} option={sessionsOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
-                                </Row>
-
-                                {/* Second row: Error Events */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="All Error Events"
@@ -2350,6 +2350,10 @@ const Dashboard: React.FC = () => {
                                             <ReactECharts key={`error-events-${chartKey}`} option={allErrorEventsOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
+                                </Row>
+
+                                {/* Third row: Network Performance */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Network Charger Performance"
@@ -2373,7 +2377,7 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Middle row: Reliability & Repair */}
+                                {/* Fourth row: Reliability & Repair */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
