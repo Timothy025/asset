@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Card, Space, Button, Tooltip, Modal } from 'antd';
-import { ExpandOutlined, DownloadOutlined } from '@ant-design/icons';
+import { Card, Space, Button, Tooltip, Modal, Dropdown, Menu } from 'antd';
+import { ExpandOutlined, DownloadOutlined, DownOutlined } from '@ant-design/icons';
 import './ChartCard.css';
 
 export interface ChartCardProps {
@@ -8,7 +8,7 @@ export interface ChartCardProps {
     actions?: React.ReactNode;
     children: React.ReactNode;
     footer?: React.ReactNode;
-    onDownload?: () => void;
+    onDownload?: (format?: 'png' | 'pdf' | 'csv') => void;
     onFullscreen?: () => void;
 }
 
@@ -22,16 +22,39 @@ const ChartCard: React.FC<ChartCardProps> = ({
 }) => {
     const [isFullscreen, setIsFullscreen] = useState(false);
 
-    const handleDownload = () => {
+    const handleDownload = (format: 'png' | 'pdf' | 'csv' = 'png') => {
         if (onDownload) {
-            onDownload();
+            onDownload(format);
         } else {
             // Default download behavior - you can customize this
             const titleText = typeof title === 'string' ? title : 'Chart';
-            console.log(`Downloading chart: ${titleText}`);
-            // Here you could trigger a download of the chart as PNG/CSV
+            console.log(`Downloading chart: ${titleText} as ${format.toUpperCase()}`);
+            // Here you could trigger a download of the chart as PNG/PDF/CSV
         }
     };
+
+    const downloadMenu = (
+        <Menu
+            onClick={({ key }) => handleDownload(key as 'png' | 'pdf' | 'csv')}
+            items={[
+                {
+                    key: 'png',
+                    label: 'Download as PNG',
+                    icon: <DownloadOutlined />
+                },
+                {
+                    key: 'pdf',
+                    label: 'Download as PDF',
+                    icon: <DownloadOutlined />
+                },
+                {
+                    key: 'csv',
+                    label: 'Download as CSV',
+                    icon: <DownloadOutlined />
+                }
+            ]}
+        />
+    );
 
     const handleFullscreen = () => {
         if (onFullscreen) {
@@ -59,14 +82,17 @@ const ChartCard: React.FC<ChartCardProps> = ({
                 <div className="chart-card-actions">
                     {actions}
                     <Space size={8}>
-                        <Tooltip title="Download">
-                            <Button
-                                size="small"
-                                type="text"
-                                icon={<DownloadOutlined />}
-                                onClick={handleDownload}
-                            />
-                        </Tooltip>
+                        <Dropdown overlay={downloadMenu} trigger={['click']}>
+                            <Tooltip title="Download">
+                                <Button
+                                    size="small"
+                                    type="text"
+                                    icon={<DownloadOutlined />}
+                                >
+                                    <DownOutlined />
+                                </Button>
+                            </Tooltip>
+                        </Dropdown>
                         <Tooltip title="Fullscreen">
                             <Button
                                 size="small"
