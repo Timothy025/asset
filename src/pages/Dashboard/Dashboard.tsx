@@ -2532,6 +2532,27 @@ const Dashboard: React.FC = () => {
                                                     pagination={false}
                                                     size="small"
                                                     scroll={{ y: 300 }}
+                                                    style={{
+                                                        backgroundColor: '#fff'
+                                                    }}
+                                                    components={{
+                                                        header: {
+                                                            cell: (props: any) => (
+                                                                <th {...props} style={{
+                                                                    ...props.style,
+                                                                    backgroundColor: '#fafafa',
+                                                                    color: '#262626',
+                                                                    fontWeight: 600,
+                                                                    fontSize: '12px',
+                                                                    borderBottom: '1px solid #f0f0f0',
+                                                                    padding: '8px 12px',
+                                                                    position: 'sticky',
+                                                                    top: 0,
+                                                                    zIndex: 1
+                                                                }} />
+                                                            )
+                                                        }
+                                                    }}
                                                 />
                                             </Card>
                                         </div>

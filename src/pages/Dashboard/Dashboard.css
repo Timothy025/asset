@@ -78,6 +78,32 @@
     background-color: #bae7ff !important;
 }
 
+/* Table header visibility fixes for Windows browsers */
+.ant-table-thead > tr > th {
+    background-color: #fafafa !important;
+    color: #262626 !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+    border-bottom: 1px solid #f0f0f0 !important;
+    padding: 8px 12px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1 !important;
+}
+
+.ant-table-thead > tr > th:hover {
+    background-color: #f0f0f0 !important;
+}
+
+/* Ensure table headers are visible in scrollable containers */
+.ant-table-container {
+    overflow: visible !important;
+}
+
+.ant-table-header {
+    overflow: visible !important;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
     .dashboard-content {
