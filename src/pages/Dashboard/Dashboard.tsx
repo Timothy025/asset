@@ -612,19 +612,51 @@ const Dashboard: React.FC = () => {
         ]
     });
 
-    // Chargers Commissioned bar chart options
+    // Chargers Commissioned - Stacked bar chart with AC/DC categorization
     const chargersCommissionedOptions = () => ({
-        title: { show: false },
-        tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 32 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value' },
-        series: [{ 
-            name: 'Chargers Commissioned', 
-            type: 'bar', 
-            data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 50 + 20)),
-            itemStyle: { color: COLORS.PRIMARY }
-        }]
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                let result = params[0].name + '<br/>';
+                params.forEach((param: any) => {
+                    result += param.marker + param.seriesName + ': ' + param.value + ' chargers<br/>';
+                });
+                return result;
+            }
+        },
+        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        xAxis: { 
+            type: 'category', 
+            data: generateTimeData(timeGrain),
+            axisLabel: {
+                rotate: 45
+            }
+        },
+        yAxis: { 
+            type: 'value',
+            name: 'Number of Chargers',
+            nameLocation: 'middle',
+            nameGap: 30
+        },
+        legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
+        series: [
+            {
+                name: 'AC Chargers',
+                type: 'bar',
+                stack: 'chargerType',
+                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
+                itemStyle: { color: COLORS.PRIMARY }, // Blue for AC
+                label: { show: false }
+            },
+            {
+                name: 'DC Chargers',
+                type: 'bar',
+                stack: 'chargerType',
+                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 5)), // 5-25 DC chargers
+                itemStyle: { color: COLORS.SUCCESS }, // Green for DC
+                label: { show: false }
+            }
+        ]
     });
 
     const barOptions = (categories: string[], title?: string) => ({
@@ -780,52 +812,6 @@ const Dashboard: React.FC = () => {
         }))
     });
 
-    // Charger Mix Installed - Stacked bar chart with AC/DC categorization
-    const chargerMixOptions = () => ({
-        tooltip: { 
-            trigger: 'axis',
-            formatter: function(params: any) {
-                let result = params[0].name + '<br/>';
-                params.forEach((param: any) => {
-                    result += param.marker + param.seriesName + ': ' + param.value + ' chargers<br/>';
-                });
-                return result;
-            }
-        },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
-        xAxis: { 
-            type: 'category', 
-            data: generateTimeData(timeGrain),
-            axisLabel: {
-                rotate: 45
-            }
-        },
-        yAxis: { 
-            type: 'value',
-            name: 'Number of Chargers',
-            nameLocation: 'middle',
-            nameGap: 30
-        },
-        legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
-        series: [
-            {
-                name: 'AC Chargers',
-                type: 'bar',
-                stack: 'chargerType',
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
-                itemStyle: { color: COLORS.PRIMARY }, // Blue for AC
-                label: { show: false }
-            },
-            {
-                name: 'DC Chargers',
-                type: 'bar',
-                stack: 'chargerType',
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 5)), // 5-25 DC chargers
-                itemStyle: { color: COLORS.SUCCESS }, // Green for DC
-                label: { show: false }
-            }
-        ]
-    });
 
     // Jobs Completed per Day per Technician
     const technicianProductivityOptions = () => ({
@@ -1898,22 +1884,14 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Fourth row: 2 charts */}
+                                {/* Fourth row: Delay Analysis */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={12}>
+                                    <Col xs={24}>
                                         <ChartCard
                                             title="Delay Analysis (Trend)"
                                             onDownload={() => handleDownloadChart('Delay Analysis', 'png')}
                                         >
                                             <ReactECharts key={`delay-analysis-${chartKey}`} option={delayAnalysisOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                    <Col xs={24} lg={12}>
-                                        <ChartCard
-                                            title="Charger Mix Installed"
-                                            onDownload={() => handleDownloadChart('Charger Mix Installed', 'png')}
-                                        >
-                                            <ReactECharts key={`charger-mix-${chartKey}`} option={chargerMixOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                 </Row>
