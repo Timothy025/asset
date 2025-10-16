@@ -556,7 +556,13 @@ const Dashboard: React.FC = () => {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value' },
+        yAxis: { 
+            type: 'value',
+            name: 'Count',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         series: [
             { name: 'Actual', type: 'line', smooth: true, data: [120, 132, 101, 134, 90, 230] },
             { name: 'Target', type: 'line', smooth: true, data: [110, 120, 115, 130, 125, 140] }
@@ -589,7 +595,8 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Project Count',
             nameLocation: 'middle',
-            nameGap: 30
+            nameGap: 30,
+            axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
         series: [
@@ -636,7 +643,8 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Number of Chargers',
             nameLocation: 'middle',
-            nameGap: 30
+            nameGap: 30,
+            axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
         series: [
@@ -670,7 +678,13 @@ const Dashboard: React.FC = () => {
         },
         grid: { left: 32, right: 16, top: 16, bottom: 32 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value' },
+        yAxis: { 
+            type: 'value',
+            name: 'Count',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         series: [{ 
             name: 'Projects Completed',
             type: 'bar', 
@@ -683,7 +697,13 @@ const Dashboard: React.FC = () => {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value' },
+        yAxis: { 
+            type: 'value',
+            name: 'Count',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
         series: [
             { name: 'New', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 80 + 20)) },
@@ -695,7 +715,13 @@ const Dashboard: React.FC = () => {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: categories },
-        yAxis: { type: 'value' },
+        yAxis: { 
+            type: 'value',
+            name: 'Count',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
         series: seriesNames.map((s) => ({
             name: s,
@@ -713,7 +739,13 @@ const Dashboard: React.FC = () => {
             type: 'category', 
             data: ['Unassigned', 'Assigned', 'Working', 'Under Review', 'Completed'] 
         },
-        yAxis: { type: 'value' },
+        yAxis: { 
+            type: 'value',
+            name: 'Count',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
         series: [
             {
@@ -802,7 +834,13 @@ const Dashboard: React.FC = () => {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value' },
+        yAxis: { 
+            type: 'value',
+            name: 'Count',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
         series: seriesNames.map((s) => ({
             name: s,
@@ -835,7 +873,8 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Jobs per Day',
             nameLocation: 'middle',
-            nameGap: 30
+            nameGap: 30,
+            axisLabel: { show: false }
         },
         legend: { show: false },
         series: [{
@@ -954,7 +993,13 @@ const Dashboard: React.FC = () => {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value' },
+        yAxis: { 
+            type: 'value',
+            name: 'Count',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [
             { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
@@ -987,7 +1032,8 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Hours',
             nameLocation: 'middle',
-            nameGap: 30
+            nameGap: 30,
+            axisLabel: { show: false }
         },
         legend: { 
             show: true,
@@ -1060,7 +1106,13 @@ const Dashboard: React.FC = () => {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'Hours' },
+        yAxis: { 
+            type: 'value', 
+            name: 'Hours',
+            nameLocation: 'middle',
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [
             {
@@ -1184,9 +1236,7 @@ const Dashboard: React.FC = () => {
             nameGap: 30,
             min: 0, 
             max: 100,
-            axisLabel: {
-                formatter: '{value}%'
-            }
+            axisLabel: { show: false }
         },
         legend: { 
             bottom: 20, 
@@ -1338,7 +1388,8 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Hours',
             nameLocation: 'middle',
-            nameGap: 30
+            nameGap: 30,
+            axisLabel: { show: false }
         },
         legend: { 
             bottom: 20, 
@@ -1377,7 +1428,8 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Hours',
             nameLocation: 'middle',
-            nameGap: 30
+            nameGap: 30,
+            axisLabel: { show: false }
         },
         legend: { 
             bottom: 20, 
@@ -1406,7 +1458,13 @@ const Dashboard: React.FC = () => {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'kW', nameLocation: 'middle', nameGap: 30 },
+        yAxis: { 
+            type: 'value', 
+            name: 'kW', 
+            nameLocation: 'middle', 
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [
             { name: 'Actual Peak (kW)', type: 'scatter', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 80)) },
@@ -1452,7 +1510,15 @@ const Dashboard: React.FC = () => {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-        yAxis: { type: 'value', name: 'Compliance %', min: 0, max: 100, nameLocation: 'middle', nameGap: 30 },
+        yAxis: { 
+            type: 'value', 
+            name: 'Compliance %', 
+            min: 0, 
+            max: 100, 
+            nameLocation: 'middle', 
+            nameGap: 30,
+            axisLabel: { show: false }
+        },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [
             { name: 'Compliance %', type: 'line', smooth: true, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 85)) },
@@ -1481,7 +1547,8 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Event Count',
             nameLocation: 'middle',
-            nameGap: 30
+            nameGap: 30,
+            axisLabel: { show: false }
         },
         legend: { 
             bottom: 20, 
@@ -1582,9 +1649,7 @@ const Dashboard: React.FC = () => {
             nameGap: 30,
             min: 0,
             max: 100,
-            axisLabel: {
-                formatter: '{value}%'
-            }
+            axisLabel: { show: false }
         },
         legend: { 
             bottom: 20, 
@@ -1717,11 +1782,7 @@ const Dashboard: React.FC = () => {
                 },
                 min: 0,
                 max: 40,
-                axisLabel: {
-                    formatter: '{value}%',
-                    color: '#666',
-                    fontSize: 11
-                },
+                axisLabel: { show: false },
                 axisLine: {
                     lineStyle: { color: '#e8e8e8' }
                 },
