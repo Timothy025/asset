@@ -429,7 +429,11 @@ const WorkManagementPage: React.FC = () => {
       render: (date: string) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <CalendarOutlined style={{ color: '#666' }} />
-          <span>{dayjs(date).format('DD MMM YYYY')}</span>
+          <span>{new Date(date).toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          })}</span>
         </div>
       ),
     },
