@@ -2412,9 +2412,9 @@ function AlertsPage() {
   //   }
   // }
 
-  // Create columns with or without selection based on tab
-  const getColumns = (includeSelection: boolean = false) => {
-    const baseColumns = [
+  // Create columns - selection is handled by rowSelection prop
+  const getColumns = () => {
+    return [
     {
       title: 'Alert ID',
       dataIndex: 'alertId',
@@ -2932,22 +2932,9 @@ function AlertsPage() {
       ),
     },
   ]
-
-    // Add selection column if needed
-    if (includeSelection) {
-      baseColumns.unshift({
-        title: <></>,
-        key: 'selection',
-        width: 50,
-        fixed: 'right' as const,
-        render: () => <></>, // Will be handled by rowSelection
-      })
-    }
-
-    return baseColumns
   }
 
-  const columns = getColumns(false) // Default columns without selection
+  const columns = getColumns() // Default columns
 
 
 
@@ -4018,7 +4005,7 @@ function AlertsPage() {
 
                   <Table
                     key={tableKey}
-                    columns={getColumns(true)} // Include selection column
+                    columns={columns}
                     dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
                     rowKey="key"
                     rowSelection={{
@@ -4246,6 +4233,7 @@ function AlertsPage() {
                     </div>
                   </div>
                   <Table
+                    key={tableKey}
                     columns={columns}
                     dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
                     rowKey="key"
@@ -4261,6 +4249,12 @@ function AlertsPage() {
                     onChange={(pagination, filters, sorter) => {
                       handleTableFilterChange(filters)
                     }}
+                    onRow={record => ({
+                      onClick: () => {
+                        if (record.type === 'Logged Fault' || record.type === 'Derived Fault') openDetailsModal(record)
+                      },
+                      style: (record.type === 'Logged Fault' || record.type === 'Derived Fault') ? { cursor: 'pointer' } : {},
+                    })}
                     locale={{
                       emptyText: (
                         <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
@@ -4541,7 +4535,7 @@ function AlertsPage() {
 
                   <Table
                     key={tableKey}
-                    columns={getColumns(true)} // Include selection column
+                    columns={columns}
                     dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
                     rowKey="key"
                     rowSelection={{
