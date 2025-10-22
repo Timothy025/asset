@@ -26,7 +26,9 @@ import {
   Calendar,
   Collapse,
   Form,
-  Radio
+  Radio,
+  List,
+  Upload
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -49,7 +51,13 @@ import {
   PlusOutlined,
   DeleteOutlined,
   EyeOutlined,
-  ArrowUpOutlined
+  ArrowUpOutlined,
+  SwapOutlined,
+  ShareAltOutlined,
+  MoreOutlined,
+  DownloadOutlined,
+  PaperClipOutlined,
+  SendOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
@@ -69,6 +77,8 @@ import dayjs from 'dayjs';
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 const { TabPane } = Tabs;
+const { Option } = Select;
+const { Dragger } = Upload;
 
 // Work Details Interfaces
 export interface Task {
@@ -266,6 +276,7 @@ const WorkDetailsPage: React.FC = () => {
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
+  const [isFCModalVisible, setIsFCModalVisible] = useState(false);
   const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
   const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate'>('on-hold');
