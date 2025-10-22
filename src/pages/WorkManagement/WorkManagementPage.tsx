@@ -28,7 +28,6 @@ import {
   HomeOutlined,
   PlusOutlined,
   SearchOutlined,
-  FilterOutlined,
   EyeOutlined,
   EditOutlined,
   DeleteOutlined,
@@ -69,8 +68,6 @@ interface ServiceWork {
 const WorkManagementPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState<string>('');
-  const [statusFilter, setStatusFilter] = useState<string>('');
-  const [priorityFilter, setPriorityFilter] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
 
@@ -146,7 +143,7 @@ const WorkManagementPage: React.FC = () => {
     }
   ];
 
-  // Filter data based on search and filters
+  // Filter data based on search
   const filteredData = useMemo(() => {
     let filtered = serviceWorksData;
 
@@ -160,18 +157,8 @@ const WorkManagementPage: React.FC = () => {
       );
     }
 
-    // Status filter
-    if (statusFilter) {
-      filtered = filtered.filter(work => work.status === statusFilter);
-    }
-
-    // Priority filter
-    if (priorityFilter) {
-      filtered = filtered.filter(work => work.priority === priorityFilter);
-    }
-
     return filtered;
-  }, [searchValue, statusFilter, priorityFilter]);
+  }, [searchValue]);
 
   // Get status color
   const getStatusColor = (status: string) => {
@@ -242,6 +229,22 @@ const WorkManagementPage: React.FC = () => {
       key: 'workId',
       width: 100,
       sorter: (a: ServiceWork, b: ServiceWork) => a.workId.localeCompare(b.workId),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search work ID"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: ServiceWork) => record.workId.toLowerCase().includes(value.toLowerCase()),
       render: (text: string, record: ServiceWork) => (
         <Button
           type="link"
@@ -259,6 +262,22 @@ const WorkManagementPage: React.FC = () => {
       width: 250,
       ellipsis: true,
       sorter: (a: ServiceWork, b: ServiceWork) => a.title.localeCompare(b.title),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search title"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: ServiceWork) => record.title.toLowerCase().includes(value.toLowerCase()),
       render: (text: string) => (
         <div style={{ fontWeight: 500 }}>{text}</div>
       ),
@@ -269,6 +288,13 @@ const WorkManagementPage: React.FC = () => {
       key: 'template',
       width: 200,
       ellipsis: true,
+      filters: [
+        { text: 'Standard Service Template', value: 'Standard Service Template' },
+        { text: 'Connector Service Template', value: 'Connector Service Template' },
+        { text: 'Software Update Template', value: 'Software Update Template' },
+        { text: 'Emergency Service Template', value: 'Emergency Service Template' },
+      ],
+      onFilter: (value: any, record: ServiceWork) => record.template === value,
       render: (text: string) => (
         <Tag color="blue">{text}</Tag>
       ),
@@ -310,6 +336,13 @@ const WorkManagementPage: React.FC = () => {
       dataIndex: 'owner',
       key: 'owner',
       width: 120,
+      filters: [
+        { text: 'John Smith', value: 'John Smith' },
+        { text: 'Mike Wilson', value: 'Mike Wilson' },
+        { text: 'David Brown', value: 'David Brown' },
+        { text: 'Unassigned', value: '' },
+      ],
+      onFilter: (value: any, record: ServiceWork) => record.owner === value,
       render: (owner: string) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Avatar size="small" icon={<UserOutlined />} />
@@ -323,6 +356,20 @@ const WorkManagementPage: React.FC = () => {
       key: 'scheduledDate',
       width: 120,
       sorter: (a: ServiceWork, b: ServiceWork) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            value={selectedKeys[0] ? new Date(selectedKeys[0]) : null}
+            onChange={(date) => setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: ServiceWork) => record.scheduledDate === value,
       render: (date: string) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <CalendarOutlined style={{ color: '#666' }} />
@@ -335,6 +382,22 @@ const WorkManagementPage: React.FC = () => {
       dataIndex: 'progress',
       key: 'progress',
       width: 120,
+      filters: [
+        { text: '0-25%', value: '0-25' },
+        { text: '26-50%', value: '26-50' },
+        { text: '51-75%', value: '51-75' },
+        { text: '76-100%', value: '76-100' },
+      ],
+      onFilter: (value: any, record: ServiceWork) => {
+        const progress = record.progress;
+        switch (value) {
+          case '0-25': return progress >= 0 && progress <= 25;
+          case '26-50': return progress >= 26 && progress <= 50;
+          case '51-75': return progress >= 51 && progress <= 75;
+          case '76-100': return progress >= 76 && progress <= 100;
+          default: return true;
+        }
+      },
       render: (progress: number) => (
         <Progress
           percent={progress}
@@ -349,6 +412,22 @@ const WorkManagementPage: React.FC = () => {
       key: 'location',
       width: 150,
       ellipsis: true,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search location"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: ServiceWork) => record.location.toLowerCase().includes(value.toLowerCase()),
       render: (location: string) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <EnvironmentOutlined style={{ color: '#666' }} />
@@ -437,23 +516,6 @@ const WorkManagementPage: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
-            <Button
-              icon={<FilterOutlined />}
-              onClick={() => {
-                // Open filter drawer
-              }}
-              style={{
-                borderColor: '#E23151',
-                color: '#E23151',
-                height: 40,
-                borderRadius: 4,
-                fontWeight: 600,
-                borderWidth: '1.5px',
-                fontSize: 14
-              }}
-            >
-              Filters
-            </Button>
             <Button
               type="primary"
               size="large"
