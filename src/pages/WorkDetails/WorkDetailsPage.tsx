@@ -82,12 +82,14 @@ const { Option } = Select;
 const { Dragger } = Upload;
 
 // Work Details Interfaces
+export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'completed';
+
 export interface Task {
   key: string;
   id: string;
   title: string;
   description?: string;
-  stage: string;
+  stage: WorkStage;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
   assignee?: string;
@@ -305,8 +307,8 @@ const WorkDetailsPage: React.FC = () => {
   const [groupByProgram, setGroupByProgram] = useState(false);
 
   // Stage configuration
-  const stageOrder = ['unassigned', 'assigned', 'working', 'completed'];
-  const stageLabels: Record<string, string> = {
+  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'completed'];
+  const stageLabels: Record<WorkStage, string> = {
     unassigned: 'Unassigned',
     assigned: 'Assigned', 
     working: 'Working',
@@ -320,7 +322,7 @@ const WorkDetailsPage: React.FC = () => {
       id: 'T001',
       title: 'Initial Assessment',
       description: 'Assess the current state of the charger',
-      stage: 'unassigned',
+      stage: 'unassigned' as WorkStage,
       priority: 'high',
       status: 'not-started',
       assignee: 'John Smith',
@@ -337,7 +339,7 @@ const WorkDetailsPage: React.FC = () => {
       id: 'T002',
       title: 'Safety Check',
       description: 'Perform safety inspection of all components',
-      stage: 'assigned',
+      stage: 'assigned' as WorkStage,
       priority: 'urgent',
       status: 'in-progress',
       assignee: 'Sarah Johnson',
@@ -354,7 +356,7 @@ const WorkDetailsPage: React.FC = () => {
       id: 'T003', 
       title: 'Component Testing',
       description: 'Test all electrical components',
-      stage: 'working',
+      stage: 'working' as WorkStage,
       priority: 'medium',
       status: 'in-progress',
       assignee: 'Mike Wilson',
@@ -371,7 +373,7 @@ const WorkDetailsPage: React.FC = () => {
       id: 'T004',
       title: 'Final Documentation',
       description: 'Complete maintenance documentation',
-      stage: 'completed',
+      stage: 'completed' as WorkStage,
       priority: 'low',
       status: 'completed',
       assignee: 'John Smith',
@@ -1064,7 +1066,7 @@ const WorkDetailsPage: React.FC = () => {
                 gap: '4px'
               }}
             >
-              <span style={{ fontWeight: 600 }}>Stage:</span> {stageLabels[stage as keyof typeof stageLabels]}
+              <span style={{ fontWeight: 600 }}>Stage:</span> {stageLabels[stage as WorkStage]}
             </Tag>
           ))}
           {filters.assignee.map((assignee, index) => (
