@@ -831,11 +831,8 @@ const MasterDataPage: React.FC = () => {
       dataIndex: 'templateTitle',
       key: 'templateTitle',
       sorter: (a, b) => a.templateTitle.localeCompare(b.templateTitle),
-      render: (text: string, record: Template) => (
-        <div>
-          <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#8c8c8c' }}>ID: {record.templateId}</div>
-        </div>
+      render: (text: string) => (
+        <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
       )
     },
     {
