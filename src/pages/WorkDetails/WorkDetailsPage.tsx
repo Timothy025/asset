@@ -88,11 +88,14 @@ export interface Task {
   title: string;
   description?: string;
   stage: string;
-  priority: 'Low' | 'Medium' | 'High' | 'Critical';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
   status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
   assignee?: string;
   dueDate?: string;
   estimatedHours?: number;
+  completed: boolean;
+  createdAt: string;
+  updatedAt: string;
   actualHours?: number;
   progress: number;
   dependencies?: string[];
@@ -303,7 +306,7 @@ const WorkDetailsPage: React.FC = () => {
 
   // Stage configuration
   const stageOrder = ['unassigned', 'assigned', 'working', 'completed'];
-  const stageLabels = {
+  const stageLabels: Record<string, string> = {
     unassigned: 'Unassigned',
     assigned: 'Assigned', 
     working: 'Working',
@@ -318,13 +321,16 @@ const WorkDetailsPage: React.FC = () => {
       title: 'Initial Assessment',
       description: 'Assess the current state of the charger',
       stage: 'unassigned',
-      priority: 'High',
+      priority: 'high',
       status: 'not-started',
       assignee: 'John Smith',
       dueDate: '2024-01-25',
       estimatedHours: 2,
       actualHours: 0,
-      progress: 0
+      progress: 0,
+      completed: false,
+      createdAt: '2024-01-15T10:00:00Z',
+      updatedAt: '2024-01-15T10:00:00Z'
     },
     {
       key: '2', 
@@ -332,13 +338,16 @@ const WorkDetailsPage: React.FC = () => {
       title: 'Safety Check',
       description: 'Perform safety inspection of all components',
       stage: 'assigned',
-      priority: 'Critical',
+      priority: 'urgent',
       status: 'in-progress',
       assignee: 'Sarah Johnson',
       dueDate: '2024-01-26',
       estimatedHours: 3,
       actualHours: 1,
-      progress: 33
+      progress: 33,
+      completed: false,
+      createdAt: '2024-01-15T10:00:00Z',
+      updatedAt: '2024-01-16T14:30:00Z'
     },
     {
       key: '3',
@@ -346,13 +355,16 @@ const WorkDetailsPage: React.FC = () => {
       title: 'Component Testing',
       description: 'Test all electrical components',
       stage: 'working',
-      priority: 'Medium',
+      priority: 'medium',
       status: 'in-progress',
       assignee: 'Mike Wilson',
       dueDate: '2024-01-27',
       estimatedHours: 4,
       actualHours: 2,
-      progress: 50
+      progress: 50,
+      completed: false,
+      createdAt: '2024-01-15T10:00:00Z',
+      updatedAt: '2024-01-17T09:15:00Z'
     },
     {
       key: '4',
@@ -360,13 +372,16 @@ const WorkDetailsPage: React.FC = () => {
       title: 'Final Documentation',
       description: 'Complete maintenance documentation',
       stage: 'completed',
-      priority: 'Low',
+      priority: 'low',
       status: 'completed',
       assignee: 'John Smith',
       dueDate: '2024-01-28',
       estimatedHours: 1,
       actualHours: 1,
-      progress: 100
+      progress: 100,
+      completed: true,
+      createdAt: '2024-01-15T10:00:00Z',
+      updatedAt: '2024-01-18T16:45:00Z'
     }
   ];
 
@@ -1134,6 +1149,7 @@ const WorkDetailsPage: React.FC = () => {
       <FilterModal
         visible={isFilterModalVisible}
         onClose={() => setIsFilterModalVisible(false)}
+        filters={filters}
         onFiltersChange={setFilters}
         assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
         stages={stageOrder}
