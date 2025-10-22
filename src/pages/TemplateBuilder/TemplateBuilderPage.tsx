@@ -213,73 +213,76 @@ const TemplateBuilderPage: React.FC = () => {
 
   return (
     <div className="template-builder-page">
-      {/* Breadcrumb */}
-      <Breadcrumb style={{ marginBottom: 16 }}>
-        <Breadcrumb.Item>
-          <HomeOutlined />
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span 
-            onClick={() => navigate('/master-data')} 
-            style={{ cursor: 'pointer', color: '#1890ff' }}
-          >
-            Master Data
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>Template Builder</Breadcrumb.Item>
-      </Breadcrumb>
-
-      {/* Page Header */}
       <div className="page-header">
-        <div className="header-left">
-          <Button 
-            icon={<ArrowLeftOutlined />} 
-            onClick={() => navigate('/master-data')}
-            style={{ marginRight: 16 }}
-          >
-            Back
-          </Button>
-          <div className="template-title-section">
-            {isEditingTitle ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Input
-                  value={tempTitle}
-                  onChange={(e) => setTempTitle(e.target.value)}
-                  onPressEnter={handleTitleSave}
-                  onBlur={handleTitleSave}
-                  autoFocus
-                  style={{ fontSize: '24px', fontWeight: 600 }}
-                />
-                <Button type="primary" size="small" icon={<SaveOutlined />} onClick={handleTitleSave}>
-                  Save
-                </Button>
-                <Button size="small" onClick={handleTitleCancel}>
-                  Cancel
-                </Button>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <Title 
-                  level={2} 
-                  style={{ margin: 0, cursor: 'pointer' }}
-                  onClick={() => setIsEditingTitle(true)}
-                >
-                  {templateData.templateTitle}
-                </Title>
-                <Tag color={getTemplateTypeColor(templateData.templateType)}>
-                  {templateData.templateType}
-                </Tag>
-                <Text type="secondary">(Click title to edit)</Text>
-              </div>
-            )}
+        <Breadcrumb 
+          items={[
+            { 
+              title: <Button 
+                type="text" 
+                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                onClick={() => navigate('/')}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
+              />
+            },
+            { 
+              title: <span 
+                onClick={() => navigate('/master-data')} 
+                style={{ cursor: 'pointer', color: '#1890ff' }}
+              >
+                Master Data
+              </span>
+            },
+            { title: 'Template Builder' }
+          ]}
+          style={{ color: '#666666' }}
+        />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div className="template-title-section">
+              {isEditingTitle ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Input
+                    value={tempTitle}
+                    onChange={(e) => setTempTitle(e.target.value)}
+                    onPressEnter={handleTitleSave}
+                    onBlur={handleTitleSave}
+                    autoFocus
+                    style={{ fontSize: '24px', fontWeight: 600 }}
+                  />
+                  <Button type="primary" size="small" icon={<SaveOutlined />} onClick={handleTitleSave}>
+                    Save
+                  </Button>
+                  <Button size="small" onClick={handleTitleCancel}>
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <h1 
+                    style={{ margin: 0, cursor: 'pointer' }}
+                    onClick={() => setIsEditingTitle(true)}
+                  >
+                    {templateData.templateTitle}
+                  </h1>
+                  <Tag color={getTemplateTypeColor(templateData.templateType)}>
+                    {templateData.templateType}
+                  </Tag>
+                  <Text type="secondary">(Click title to edit)</Text>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="header-right">
-          <Space>
+          <div style={{ display: 'flex', gap: 12px, alignItems: 'center' }}>
+            <Button 
+              icon={<ArrowLeftOutlined />} 
+              onClick={() => navigate('/master-data')}
+            >
+              Back
+            </Button>
             <Button onClick={handleSaveTemplate} type="primary" icon={<SaveOutlined />}>
               Save Template
             </Button>
-          </Space>
+          </div>
         </div>
       </div>
 
