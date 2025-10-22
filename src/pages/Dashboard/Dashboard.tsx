@@ -560,7 +560,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         series: [
@@ -595,7 +600,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Project Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
@@ -643,7 +653,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Number of Chargers',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
@@ -682,7 +697,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         series: [{ 
@@ -701,7 +721,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
@@ -719,7 +744,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
@@ -743,7 +773,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
@@ -838,7 +873,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
@@ -873,7 +913,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Jobs per Day',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { show: false },
@@ -997,7 +1042,12 @@ const Dashboard: React.FC = () => {
             type: 'value',
             name: 'Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
@@ -1032,7 +1082,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Hours',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { 
@@ -1110,7 +1165,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Hours',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
@@ -1223,7 +1283,7 @@ const Dashboard: React.FC = () => {
             data: filteredLabels,
             name: uptimeXAxisView === 'time' ? 'Time' : uptimeXAxisView === 'make' ? 'Make' : 'Charge Point ID',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
             axisLabel: { 
                 rotate: uptimeXAxisView === 'cpid' ? 45 : 0,
                 interval: 0
@@ -1233,7 +1293,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Uptime Percentage (%)',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             min: 0, 
             max: 100,
             axisLabel: { show: false }
@@ -1333,7 +1398,7 @@ const Dashboard: React.FC = () => {
                 data: filteredLabels,
                 name: sessionsXAxisView === 'time' ? 'Time' : sessionsXAxisView === 'serial' ? 'Serial Number' : 'Make',
                 nameLocation: 'middle',
-                nameGap: 30,
+                nameGap: 50,
                 axisLabel: { 
                     rotate: sessionsXAxisView === 'serial' ? 45 : 0,
                     interval: 0
@@ -1388,7 +1453,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Hours',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { 
@@ -1428,7 +1498,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Hours',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { 
@@ -1462,7 +1537,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'kW', 
             nameLocation: 'middle', 
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
@@ -1516,7 +1596,12 @@ const Dashboard: React.FC = () => {
             min: 0, 
             max: 100, 
             nameLocation: 'middle', 
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
@@ -1547,7 +1632,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Event Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             axisLabel: { show: false }
         },
         legend: { 
@@ -1636,7 +1726,7 @@ const Dashboard: React.FC = () => {
             data: ['UFC', 'ABB', 'Mindra', 'Exicom', 'Kempower', 'ADORDigatron', 'Chatura Energies', 'BrightBlu', 'Flextron', 'Siemens Masstech', 'Plugzmart', 'TellusPower', 'Amara Raja', 'Delta'],
             name: 'OEM',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
             axisLabel: { 
                 rotate: 45,
                 interval: 0
@@ -1646,7 +1736,12 @@ const Dashboard: React.FC = () => {
             type: 'value', 
             name: 'Transaction Count',
             nameLocation: 'middle',
-            nameGap: 30,
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
             min: 0,
             max: 100,
             axisLabel: { show: false }
@@ -1747,7 +1842,7 @@ const Dashboard: React.FC = () => {
                 data: filteredCPs.map(cp => cp.name),
                 name: 'Charge Point ID',
                 nameLocation: 'middle',
-                nameGap: 30,
+                nameGap: 50,
                 nameTextStyle: {
                     color: '#666',
                     fontSize: 12,
