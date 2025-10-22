@@ -26,8 +26,7 @@ import {
   EditOutlined,
   DeleteOutlined,
   MoreOutlined,
-  UserOutlined,
-  EnvironmentOutlined
+  UserOutlined
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
 import dayjs from 'dayjs';
@@ -485,10 +484,7 @@ const WorkManagementPage: React.FC = () => {
       ),
       onFilter: (value: any, record: ServiceWork) => record.location.toLowerCase().includes(value.toLowerCase()),
       render: (location: string) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <EnvironmentOutlined style={{ color: '#666' }} />
-          <span>{location}</span>
-        </div>
+        <span>{location}</span>
       ),
     },
     {
