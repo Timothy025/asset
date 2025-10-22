@@ -859,14 +859,6 @@ const MasterDataPage: React.FC = () => {
       align: 'center' as const
     },
     {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: string) => (
-        <Tag color={status === 'Active' ? 'green' : 'red'}>{status}</Tag>
-      )
-    },
-    {
       title: 'Created By',
       dataIndex: 'createdBy',
       key: 'createdBy',
