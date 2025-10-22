@@ -1107,36 +1107,27 @@ const MasterDataPage: React.FC = () => {
           style={{ color: '#666666' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <h1>Master Data</h1>
-          
-          {/* Search Bar */}
-          <div style={{ flex: 1, display: 'flex', justifyContent: 'center', margin: '0 24px' }}>
             <Input
               placeholder="Search master data..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               style={{ width: 300 }}
-              size="small"
+              size="middle"
               prefix={<SearchOutlined style={{ color: '#999' }} />}
               allowClear
             />
           </div>
-
-          
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <Button
               type="primary"
-              size="large"
               icon={<PlusOutlined />}
               onClick={handleAddClick}
-              style={{
-                height: 40,
-                borderRadius: 6,
-                fontWeight: 600,
-              fontSize: 14
-              }}
             >
               {getAddButtonText()}
             </Button>
+          </div>
         </div>
       </div>
 
