@@ -73,14 +73,28 @@ interface SparePart {
   nextDelivery: string
 }
 
+interface Template {
+  key: string
+  templateId: string
+  templateTitle: string
+  templateType: 'Installation' | 'Service' | 'Preventive'
+  noOfChecklistGroups: number
+  status: 'Active' | 'Inactive'
+  createdDate: string
+  lastModified: string
+  createdBy: string
+}
+
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<string>('spares')
   const [searchValue, setSearchValue] = useState<string>('')
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
+  const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [addSupplierForm] = Form.useForm()
   const [addSpareForm] = Form.useForm()
+  const [addTemplateForm] = Form.useForm()
   
   // Filter states
   const [categoryFilter, setCategoryFilter] = useState<string>('')
@@ -461,6 +475,75 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
+  const templatesData: Template[] = [
+    {
+      key: '1',
+      templateId: 'TMP001',
+      templateTitle: 'New Station Single Charger',
+      templateType: 'Installation',
+      noOfChecklistGroups: 10,
+      status: 'Active',
+      createdDate: '2024-01-15',
+      lastModified: '2024-01-20',
+      createdBy: 'John Smith'
+    },
+    {
+      key: '2',
+      templateId: 'TMP002',
+      templateTitle: 'New Station Multi Station',
+      templateType: 'Installation',
+      noOfChecklistGroups: 5,
+      status: 'Active',
+      createdDate: '2024-01-16',
+      lastModified: '2024-01-18',
+      createdBy: 'Sarah Johnson'
+    },
+    {
+      key: '3',
+      templateId: 'TMP003',
+      templateTitle: 'Old Station Single Station',
+      templateType: 'Service',
+      noOfChecklistGroups: 12,
+      status: 'Active',
+      createdDate: '2024-01-17',
+      lastModified: '2024-01-19',
+      createdBy: 'Mike Wilson'
+    },
+    {
+      key: '4',
+      templateId: 'TMP004',
+      templateTitle: 'Old Station Multi Station',
+      templateType: 'Service',
+      noOfChecklistGroups: 14,
+      status: 'Active',
+      createdDate: '2024-01-18',
+      lastModified: '2024-01-21',
+      createdBy: 'Emily Davis'
+    },
+    {
+      key: '5',
+      templateId: 'TMP005',
+      templateTitle: 'Routine Maintenance Check',
+      templateType: 'Preventive',
+      noOfChecklistGroups: 8,
+      status: 'Active',
+      createdDate: '2024-01-19',
+      lastModified: '2024-01-22',
+      createdBy: 'David Brown'
+    },
+    {
+      key: '6',
+      templateId: 'TMP006',
+      templateTitle: 'Emergency Repair Protocol',
+      templateType: 'Service',
+      noOfChecklistGroups: 6,
+      status: 'Active',
+      createdDate: '2024-01-20',
+      lastModified: '2024-01-23',
+      createdBy: 'Lisa Anderson'
+    }
+  ]
+
   // Filtered data
   const filteredSuppliers = useMemo(() => {
     if (!searchValue) return suppliersData
@@ -497,6 +580,15 @@ const MasterDataPage: React.FC = () => {
 
     return filtered
   }, [searchValue, categoryFilter, skuFilter])
+
+  const filteredTemplates = useMemo(() => {
+    if (!searchValue) return templatesData
+    return templatesData.filter(template =>
+      template.templateTitle.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.templateType.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.templateId.toLowerCase().includes(searchValue.toLowerCase())
+    )
+  }, [searchValue])
 
   // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [
@@ -731,6 +823,101 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
+  // Template columns
+  const templateColumns: ColumnsType<Template> = [
+    {
+      title: 'Name',
+      dataIndex: 'templateTitle',
+      key: 'templateTitle',
+      sorter: (a, b) => a.templateTitle.localeCompare(b.templateTitle),
+      render: (text: string, record: Template) => (
+        <div>
+          <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
+          <div style={{ fontSize: '12px', color: '#8c8c8c' }}>ID: {record.templateId}</div>
+        </div>
+      )
+    },
+    {
+      title: 'Template Type',
+      dataIndex: 'templateType',
+      key: 'templateType',
+      sorter: (a, b) => a.templateType.localeCompare(b.templateType),
+      render: (type: string) => {
+        const colors = {
+          'Installation': 'blue',
+          'Service': 'green',
+          'Preventive': 'orange'
+        }
+        return <Tag color={colors[type as keyof typeof colors]}>{type}</Tag>
+      }
+    },
+    {
+      title: 'No of Checklist group',
+      dataIndex: 'noOfChecklistGroups',
+      key: 'noOfChecklistGroups',
+      sorter: (a, b) => a.noOfChecklistGroups - b.noOfChecklistGroups,
+      align: 'center' as const
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status: string) => (
+        <Tag color={status === 'Active' ? 'green' : 'red'}>{status}</Tag>
+      )
+    },
+    {
+      title: 'Created By',
+      dataIndex: 'createdBy',
+      key: 'createdBy',
+      sorter: (a, b) => a.createdBy.localeCompare(b.createdBy)
+    },
+    {
+      title: 'Created Date',
+      dataIndex: 'createdDate',
+      key: 'createdDate',
+      sorter: (a, b) => new Date(a.createdDate).getTime() - new Date(b.createdDate).getTime()
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record: Template) => (
+        <Space size="small">
+          <Tooltip title="Delete Template">
+            <Popconfirm
+              title="Are you sure you want to delete this template?"
+              onConfirm={() => {
+                console.log('Delete template:', record.templateId)
+                message.success('Template deleted successfully')
+              }}
+              okText="Yes"
+              cancelText="No"
+            >
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                size="small"
+              />
+            </Popconfirm>
+          </Tooltip>
+          <Tooltip title="Edit Template">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              size="small"
+              onClick={() => {
+                console.log('Edit template:', record.templateId)
+                // Navigate to template builder
+                message.info('Redirecting to Template Builder...')
+              }}
+            />
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
   const handleAddSupplier = (values: any) => {
     console.log('Add supplier:', values)
     message.success('Supplier added successfully')
@@ -749,6 +936,15 @@ const MasterDataPage: React.FC = () => {
     message.success('Spare part added successfully')
     setIsAddSpareModalOpen(false)
     addSpareForm.resetFields()
+  }
+
+  const handleAddTemplate = (values: any) => {
+    console.log('Add template:', values)
+    message.success('Template created successfully.')
+    setIsAddTemplateModalOpen(false)
+    addTemplateForm.resetFields()
+    // Here you would typically redirect to the Template Builder page
+    // navigate('/template-builder', { state: { templateData: values } })
   }
 
   // Function to generate next series number
@@ -819,12 +1015,16 @@ const MasterDataPage: React.FC = () => {
   }
 
   const getAddButtonText = () => {
-    return activeTab === 'suppliers' ? 'Add Supplier' : 'Add Spare Part'
+    if (activeTab === 'suppliers') return 'Add Supplier'
+    if (activeTab === 'templates') return 'Add Template'
+    return 'Add Spare Part'
   }
 
   const handleAddClick = () => {
     if (activeTab === 'suppliers') {
         setIsAddSupplierModalOpen(true)
+    } else if (activeTab === 'templates') {
+        setIsAddTemplateModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -971,6 +1171,30 @@ const MasterDataPage: React.FC = () => {
                   rowKey="key"
                     pagination={{
                     total: filteredSuppliers.length,
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
+                    showLessItems: true
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                  />
+                )
+              },
+              {
+              key: 'templates',
+              label: 'Template',
+                children: (
+                  <Table
+                  columns={templateColumns}
+                  dataSource={filteredTemplates}
+                  rowKey="key"
+                    pagination={{
+                    total: filteredTemplates.length,
                       pageSize: 15,
                       showSizeChanger: true,
                       showQuickJumper: true,
@@ -1259,6 +1483,69 @@ const MasterDataPage: React.FC = () => {
             </Button>
             <Button type="primary" htmlType="submit">
               Add Spare Part
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Add Template Modal */}
+      <Modal
+        title="Create New Template"
+        open={isAddTemplateModalOpen}
+        onCancel={() => {
+          setIsAddTemplateModalOpen(false)
+          addTemplateForm.resetFields()
+        }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={addTemplateForm}
+          layout="vertical"
+          onFinish={handleAddTemplate}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="templateTitle"
+            label="Template Title"
+            rules={[
+              { required: true, message: 'Please enter the template title.' }
+            ]}
+          >
+            <Input placeholder="Enter template title" />
+          </Form.Item>
+
+          <Form.Item
+            name="templateType"
+            label="Template Type"
+            rules={[
+              { required: true, message: 'Please select the template type.' }
+            ]}
+          >
+            <Select placeholder="Select template type">
+              <Select.Option value="Installation">Installation</Select.Option>
+              <Select.Option value="Service">Service</Select.Option>
+              <Select.Option value="Preventive">Preventive</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'flex-end', 
+            gap: '12px', 
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => {
+              setIsAddTemplateModalOpen(false)
+              addTemplateForm.resetFields()
+            }}>
+              Cancel
+            </Button>
+            <Button type="primary" htmlType="submit">
+              Create
             </Button>
           </div>
         </Form>
