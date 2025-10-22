@@ -1133,6 +1133,7 @@ const WorkDetailsPage: React.FC = () => {
       <WorkKanbanView
         tasks={filteredTasks}
         tasksByStage={filteredTasksByStage}
+        stageOrder={stageOrder}
         stageLabels={stageLabels}
         getStageColor={getStageColor}
         getPriorityColor={getPriorityColor}
