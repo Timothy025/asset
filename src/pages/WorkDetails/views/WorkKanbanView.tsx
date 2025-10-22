@@ -21,8 +21,8 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal } from 'antd';
-import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone, PlusOutlined } from '@ant-design/icons';
+import { Card, Typography, Button, message, Modal } from 'antd';
+import { PaperClipOutlined, PlusOutlined } from '@ant-design/icons';
 import { Task, WorkStage } from '../WorkDetailsPage';
 import AttachmentModal from '../../../components/AttachmentModal';
 
@@ -345,34 +345,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
     return acc;
   }, {} as Record<string, Task[]>);
 
-  // Use the filtered tasks by stage passed from parent
-  const tasksByStageGrouped = tasksByStage;
 
-  // State for expanded stages - initialize with all stages if expandAll is true
-  const [expandedStages, setExpandedStages] = useState<Set<string>>(
-    expandAll ? new Set(stageOrder) : new Set()
-  );
-
-  // Effect to handle expandAll prop changes
-  React.useEffect(() => {
-    console.log('expandAll prop:', expandAll);
-    console.log('stageOrder:', stageOrder);
-    if (expandAll) {
-      const allStages = new Set(stageOrder);
-      console.log('Setting expanded stages to:', allStages);
-      setExpandedStages(allStages);
-    }
-  }, [expandAll, stageOrder]);
-
-  const toggleStage = (stage: string) => {
-    const newExpanded = new Set(expandedStages);
-    if (newExpanded.has(stage)) {
-      newExpanded.delete(stage);
-    } else {
-      newExpanded.add(stage);
-    }
-    setExpandedStages(newExpanded);
-  };
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
@@ -467,46 +440,13 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
     setSelectedTasks(new Set());
   };
 
-  // Handle expand all/collapse all functionality
-  const handleExpandAll = () => {
-    if (expandedStages.size === stageOrder.length) {
-      // All are expanded, so collapse all
-      setExpandedStages(new Set());
-    } else {
-      // Some or none are expanded, so expand all
-      setExpandedStages(new Set(stageOrder));
-    }
-  };
 
-  // Get unique assignees for filter
-  const assignees = Array.from(new Set(tasks.map(task => task.assignee).filter(Boolean)));
 
   const activeTask = activeId ? tasks.find(task => task.id === activeId) : null;
 
   return (
     <>
 
-      {/* Expand All Button */}
-      <div style={{ 
-        marginBottom: '0px', 
-        marginTop: '4px',
-        display: 'flex', 
-        justifyContent: 'flex-end'
-      }}>
-        <div
-          onClick={handleExpandAll}
-          style={{
-            color: '#E23151',
-            fontSize: '12px',
-            padding: '0px',
-            cursor: 'pointer',
-            textDecoration: 'underline',
-            fontWeight: '500'
-          }}
-        >
-          {expandedStages.size === stageOrder.length ? 'Collapse All' : 'Expand All'}
-        </div>
-      </div>
 
       {/* Bulk Action Links */}
       {selectedTasks.size > 0 && (
@@ -614,193 +554,60 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
           ))}
         </div>
 
-        {/* Stages Container */}
+        {/* Tasks Container - Direct Display */}
         <div style={{ 
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '0px'
+          display: 'grid',
+          gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
+          gap: '8px',
+          minHeight: '400px'
         }}>
-          {stageOrder.map((stage) => {
-            const stageTasks = tasksByStageGrouped[stage];
-            const isExpanded = expandedStages.has(stage);
-
+          {statusOrder.map((status) => {
+            const statusTasks = tasksByStatus[status] || [];
+            
             return (
-              <div key={stage} style={{ width: '100%' }}>
-                {/* Stage Header */}
-                <div
-                  style={{
-                    padding: '2px 6px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    width: '100%',
-                    boxSizing: 'border-box'
-                  }}
-                  onClick={() => toggleStage(stage)}
+              <div key={status} style={{ 
+                backgroundColor: '#fafafa',
+                borderRadius: '4px',
+                padding: '8px',
+                minHeight: '380px'
+              }}>
+                <SortableContext
+                  items={statusTasks.map(task => task.id)}
+                  strategy={verticalListSortingStrategy}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-                    <DownOutlined 
-                      style={{ 
-                        fontSize: '12px', 
-                        color: '#666',
-                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.2s'
-                      }} 
+                  {statusTasks.map(task => (
+                    <SortableTaskItem
+                      key={task.id}
+                      task={task}
+                      taskStatus={getTaskStatus(task) as TaskStatus}
+                      getPriorityColor={getPriorityColor}
+                      onTaskUpdate={onTaskUpdate}
+                      getStageColor={getStageColor}
+                      stageLabels={stageLabels}
+                      onCardClick={handleCardClick}
+                      onAttachmentClick={handleAttachmentClick}
+                      onTaskSelection={handleTaskSelection}
+                      isSelected={selectedTasks.has(task.id)}
                     />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flex: 1 }}>
-                      <Text strong style={{ fontSize: '14px' }}>
-                      {stageLabels[stage]}
-                      </Text>
-                      <Text type="secondary" style={{ fontSize: '12px' }}>
-                        ({stageTasks.length} work items)
-                      </Text>
-                      <div style={{ 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        gap: '8px',
-                        marginLeft: '4px',
-                        padding: '1px 4px',
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: '3px'
-                      }}>
-                        <CalendarOutlined style={{ fontSize: '12px', color: '#8c8c8c' }} />
-                        <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
-                          {stage === 'unassigned' && 'Jan 15 - Feb 28'}
-                          {stage === 'assigned' && 'Mar 1 - May 15'}
-                          {stage === 'working' && 'May 16 - Aug 31'}
-                          {stage === 'completed' && 'Dec 1 - Dec 31'}
-                        </Text>
-                        {(() => {
-                          const completionPercentage = stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0;
-                          
-                          // Determine stage progress color based on completion and stage
-                          let progressColor = '#52c41a'; // Default green for ongoing
-                          if (completionPercentage === 100) {
-                            progressColor = '#1890ff'; // Blue for completed
-                          } else {
-                            // Check if stage is delayed based on current date and stage timeline
-                            const currentDate = new Date();
-                            let isDelayed = false;
-                            
-                            switch (stage) {
-                              case 'unassigned':
-                                isDelayed = currentDate > new Date('2024-02-28');
-                                break;
-                              case 'assigned':
-                                isDelayed = currentDate > new Date('2024-05-15');
-                                break;
-                              case 'working':
-                                isDelayed = currentDate > new Date('2024-08-31');
-                                break;
-                              case 'completed':
-                                isDelayed = currentDate > new Date('2024-12-31');
-                                break;
-                            }
-                            
-                            if (isDelayed) {
-                              progressColor = '#ff4d4f'; // Red for delay
-                            }
-                          }
-                          
-                          return (
-                            <>
-                              <div style={{ 
-                                width: '60px', 
-                                height: '6px', 
-                                backgroundColor: '#f0f0f0', 
-                                borderRadius: '3px',
-                                overflow: 'hidden'
-                              }}>
-                                <div style={{
-                                  width: `${completionPercentage}%`,
-                                  height: '100%',
-                                  backgroundColor: progressColor,
-                                  borderRadius: '3px',
-                                  transition: 'width 0.3s ease'
-                                }} />
-                              </div>
-                              <Text style={{ 
-                                fontSize: '12px', 
-                                fontWeight: '600',
-                                color: progressColor,
-                                minWidth: '35px'
-                              }}>
-                                {completionPercentage}%
-                              </Text>
-                            </>
-                          );
-                        })()}
-                      </div>
-                    </div>
-                  </div>
+                  ))}
+                </SortableContext>
+                
+                {/* Add Checklist Button */}
+                <div style={{ marginTop: '8px' }}>
+                  <Button
+                    type="dashed"
+                    size="small"
+                    icon={<PlusOutlined />}
+                    onClick={() => handleAddChecklistClick(status as WorkStage)}
+                    style={{ 
+                      width: '100%',
+                      fontSize: '11px',
+                      height: '28px'
+                    }}
+                  >
+                    + Add Checklist
+                  </Button>
                 </div>
-
-                {/* Expanded Work Items */}
-                {isExpanded && (
-                  <div style={{ 
-                    marginTop: '2px',
-                    padding: '2px'
-                  }}>
-                    <div style={{ 
-                      display: 'grid',
-                      gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
-                      gap: '8px',
-                      minHeight: '300px'
-                    }}>
-                      {statusOrder.map((status) => {
-                        const statusTasks = stageTasks.filter(task => getTaskStatus(task) === status);
-                        
-                        return (
-                          <div key={status} style={{ 
-                            backgroundColor: '#fafafa',
-                            borderRadius: '4px',
-                            padding: '8px',
-                            minHeight: '280px'
-                          }}>
-                            <SortableContext
-                              items={statusTasks.map(task => task.id)}
-                              strategy={verticalListSortingStrategy}
-                            >
-                              {statusTasks.map(task => (
-                                <SortableTaskItem
-                                  key={task.id}
-                                  task={task}
-                                  taskStatus={getTaskStatus(task) as TaskStatus}
-                                  getPriorityColor={getPriorityColor}
-                                  onTaskUpdate={onTaskUpdate}
-                                  getStageColor={getStageColor}
-                                  stageLabels={stageLabels}
-                                  onCardClick={handleCardClick}
-                                  onAttachmentClick={handleAttachmentClick}
-                                  onTaskSelection={handleTaskSelection}
-                                  isSelected={selectedTasks.has(task.id)}
-                                />
-                              ))}
-                            </SortableContext>
-                            
-                            {/* Add Checklist Button */}
-                            <div style={{ marginTop: '8px' }}>
-                              <Button
-                                type="dashed"
-                                size="small"
-                                icon={<PlusOutlined />}
-                                onClick={() => handleAddChecklistClick(stage)}
-                                style={{ 
-                                  width: '100%',
-                                  fontSize: '11px',
-                                  height: '28px'
-                                }}
-                              >
-                                + Add Checklist
-                              </Button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
             );
           })}
