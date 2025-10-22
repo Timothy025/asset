@@ -239,7 +239,7 @@ const WorkManagementPage: React.FC = () => {
         <Button
           type="link"
           onClick={() => navigate('/work-details/' + record.workId, { state: { workData: record } })}
-          style={{ padding: 0, fontWeight: 500, color: '#1890ff' }}
+          style={{ padding: 0, fontWeight: 500, color: '#E23151' }}
         >
           {text}
         </Button>
