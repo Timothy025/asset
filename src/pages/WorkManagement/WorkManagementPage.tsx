@@ -6,7 +6,6 @@ import {
   Typography,
   Space,
   Tag,
-  Table,
   Modal,
   Form,
   Select,
@@ -16,7 +15,9 @@ import {
   Tooltip,
   Dropdown,
   Avatar,
-  Progress
+  Progress,
+  Row,
+  Col
 } from 'antd';
 import {
   HomeOutlined,
@@ -26,9 +27,12 @@ import {
   EditOutlined,
   DeleteOutlined,
   MoreOutlined,
-  UserOutlined
+  UserOutlined,
+  AppstoreOutlined,
+  UnorderedListOutlined
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
+import { WorkKanbanView, WorkListView } from '../WorkDetails/views';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
@@ -37,14 +41,17 @@ const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 // Work Management Interfaces
-interface ServiceWork {
+export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'completed';
+
+export interface ServiceWork {
   key: string;
+  id: string;
   workId: string;
   title: string;
   description: string;
   template: string;
-  status: 'Unassigned' | 'Assigned' | 'Working' | 'Completed';
-  priority: 'Low' | 'Medium' | 'High' | 'Critical';
+  stage: WorkStage;
+  priority: 'low' | 'medium' | 'high' | 'urgent';
   owner: string;
   members: string[];
   scheduledDate: string;
@@ -53,6 +60,15 @@ interface ServiceWork {
   progress: number;
   estimatedHours: number;
   actualHours: number;
+  completed: boolean;
+  createdAt: string;
+  updatedAt: string;
+  assignee?: string;
+  dueDate?: string;
+  dependencies?: string[];
+  tags?: string[];
+  attachments?: any[];
+  activities?: any[];
 }
 
 const WorkManagementPage: React.FC = () => {
@@ -60,17 +76,19 @@ const WorkManagementPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
+  const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
 
   // Mock data for service works
   const serviceWorksData: ServiceWork[] = [
     {
       key: '1',
+      id: '1',
       workId: 'SW001',
       title: 'Charger Maintenance - Station A',
       description: 'Routine maintenance for DC fast charger at Station A',
       template: 'Standard Service Template',
-      status: 'Assigned',
-      priority: 'Medium',
+      stage: 'assigned',
+      priority: 'medium',
       owner: 'John Smith',
       members: ['John Smith', 'Sarah Johnson'],
       scheduledDate: '2024-01-20',
@@ -78,16 +96,22 @@ const WorkManagementPage: React.FC = () => {
       location: 'Station A - Downtown',
       progress: 25,
       estimatedHours: 4,
-      actualHours: 1
+      actualHours: 1,
+      completed: false,
+      createdAt: '2024-01-15 09:00:00',
+      updatedAt: '2024-01-15 09:00:00',
+      assignee: 'John Smith',
+      dueDate: '2024-01-20'
     },
     {
       key: '2',
+      id: '2',
       workId: 'SW002',
       title: 'Connector Replacement - Station B',
       description: 'Replace damaged Type 2 connector at Station B',
       template: 'Connector Service Template',
-      status: 'Working',
-      priority: 'High',
+      stage: 'working',
+      priority: 'high',
       owner: 'Mike Wilson',
       members: ['Mike Wilson', 'Emily Davis'],
       scheduledDate: '2024-01-18',
@@ -95,16 +119,22 @@ const WorkManagementPage: React.FC = () => {
       location: 'Station B - Mall Area',
       progress: 60,
       estimatedHours: 2,
-      actualHours: 1.2
+      actualHours: 1.2,
+      completed: false,
+      createdAt: '2024-01-16 10:30:00',
+      updatedAt: '2024-01-16 10:30:00',
+      assignee: 'Mike Wilson',
+      dueDate: '2024-01-18'
     },
     {
       key: '3',
+      id: '3',
       workId: 'SW003',
       title: 'Software Update - Station C',
       description: 'Update charging station software to latest version',
       template: 'Software Update Template',
-      status: 'Unassigned',
-      priority: 'Low',
+      stage: 'unassigned',
+      priority: 'low',
       owner: '',
       members: [],
       scheduledDate: '2024-01-25',
@@ -112,16 +142,21 @@ const WorkManagementPage: React.FC = () => {
       location: 'Station C - Airport',
       progress: 0,
       estimatedHours: 1,
-      actualHours: 0
+      actualHours: 0,
+      completed: false,
+      createdAt: '2024-01-17 14:15:00',
+      updatedAt: '2024-01-17 14:15:00',
+      dueDate: '2024-01-25'
     },
     {
       key: '4',
+      id: '4',
       workId: 'SW004',
       title: 'Emergency Repair - Station D',
       description: 'Emergency repair for power supply issue',
       template: 'Emergency Service Template',
-      status: 'Completed',
-      priority: 'Critical',
+      stage: 'completed',
+      priority: 'urgent',
       owner: 'David Brown',
       members: ['David Brown', 'Lisa Anderson'],
       scheduledDate: '2024-01-17',
@@ -129,7 +164,12 @@ const WorkManagementPage: React.FC = () => {
       location: 'Station D - Highway',
       progress: 100,
       estimatedHours: 6,
-      actualHours: 5.5
+      actualHours: 5.5,
+      completed: true,
+      createdAt: '2024-01-17 08:00:00',
+      updatedAt: '2024-01-17 16:30:00',
+      assignee: 'David Brown',
+      dueDate: '2024-01-17'
     }
   ];
 
@@ -149,6 +189,61 @@ const WorkManagementPage: React.FC = () => {
 
     return filtered;
   }, [searchValue]);
+
+  // Stage configuration for Kanban view
+  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'completed'];
+  const stageLabels: Record<WorkStage, string> = {
+    unassigned: 'Unassigned',
+    assigned: 'Assigned',
+    working: 'Working',
+    completed: 'Completed'
+  };
+
+  // Group tasks by stage for Kanban view
+  const tasksByStage = useMemo(() => {
+    return filteredData.reduce((acc, work) => {
+      if (!acc[work.stage]) {
+        acc[work.stage] = [];
+      }
+      acc[work.stage].push(work);
+      return acc;
+    }, {} as Record<WorkStage, ServiceWork[]>);
+  }, [filteredData]);
+
+  // Helper functions
+  const getStageColor = (stage: WorkStage) => {
+    switch (stage) {
+      case 'unassigned': return '#f0f0f0';
+      case 'assigned': return '#e6f7ff';
+      case 'working': return '#fff7e6';
+      case 'completed': return '#f6ffed';
+      default: return '#f0f0f0';
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'low': return 'blue';
+      case 'medium': return 'green';
+      case 'high': return 'orange';
+      case 'urgent': return 'red';
+      default: return 'default';
+    }
+  };
+
+  // Task update handler
+  const handleTaskUpdate = (taskId: string, updates: Partial<ServiceWork>) => {
+    // In a real app, this would update the backend
+    console.log('Update task:', taskId, updates);
+    message.success('Task updated successfully');
+  };
+
+  // Task move handler
+  const handleTaskMove = (taskId: string, newStage: WorkStage) => {
+    // In a real app, this would update the backend
+    console.log('Move task:', taskId, 'to stage:', newStage);
+    message.success('Task moved successfully');
+  };
 
   // Get status color
   const getStatusColor = (status: string) => {
@@ -566,6 +661,24 @@ const WorkManagementPage: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
+            {/* View Toggle Buttons */}
+            <Button.Group>
+              <Button
+                type={viewMode === 'kanban' ? 'primary' : 'default'}
+                icon={<AppstoreOutlined />}
+                onClick={() => setViewMode('kanban')}
+              >
+                Kanban
+              </Button>
+              <Button
+                type={viewMode === 'list' ? 'primary' : 'default'}
+                icon={<UnorderedListOutlined />}
+                onClick={() => setViewMode('list')}
+              >
+                List
+              </Button>
+            </Button.Group>
+
             <Button
               type="primary"
               size="large"
@@ -589,55 +702,29 @@ const WorkManagementPage: React.FC = () => {
       </div>
 
 
-      {/* Works Table */}
-      <div className="table-panel">
-        <Table
-          className="projects-table"
-          columns={columns}
-          dataSource={filteredData}
-          rowKey="key"
-          pagination={{
-            pageSize: 20,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            style: {
-              padding: '16px 16px 16px 16px',
-              borderTop: '1px solid #f0f0f0',
-              backgroundColor: '#fafafa',
-              margin: 0
-            },
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-          }}
-          scroll={{ x: 'max-content' }}
-          style={{ borderRadius: 4 }}
-          size="small"
-          sortDirections={['ascend', 'descend']}
-          components={{
-            body: {
-              row: (props: any) => (
-                <tr {...props} className="clickable-row" style={{ height: '32px' }} />
-              )
-            }
-          }}
-          onRow={(record) => ({
-            onClick: (event: React.MouseEvent) => {
-              const target = event.target as HTMLElement;
-              const actionsCell = target.closest('td[data-column-key="actions"]');
-              if (actionsCell) {
-                return;
-              }
-              navigate('/work-details/' + record.workId, { state: { workData: record } });
-            },
-            style: { cursor: 'pointer' }
-          })}
-          locale={{
-            emptyText: (
-              <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                No matching records found
-              </div>
-            )
-          }}
-        />
+      {/* Main Content */}
+      <div style={{ padding: '0 24px' }}>
+        {viewMode === 'kanban' ? (
+          <WorkKanbanView
+            tasks={filteredData}
+            tasksByStage={tasksByStage}
+            stageOrder={stageOrder}
+            stageLabels={stageLabels}
+            getStageColor={getStageColor}
+            getPriorityColor={getPriorityColor}
+            onTaskUpdate={handleTaskUpdate}
+            onTaskMove={handleTaskMove}
+          />
+        ) : (
+          <WorkListView
+            tasks={filteredData}
+            stageLabels={stageLabels}
+            getStageColor={getStageColor}
+            getPriorityColor={getPriorityColor}
+            onTaskUpdate={handleTaskUpdate}
+            onTaskMove={handleTaskMove}
+          />
+        )}
       </div>
 
       {/* Create Service Work Modal */}
