@@ -57,7 +57,8 @@ import {
   MoreOutlined,
   DownloadOutlined,
   PaperClipOutlined,
-  SendOutlined
+  SendOutlined,
+  UploadOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter } from '@fortawesome/free-solid-svg-icons';
@@ -699,6 +700,21 @@ const WorkDetailsPage: React.FC = () => {
   const handleDeleteWork = () => {
     message.success('Work deleted successfully');
     navigate('/work-management');
+  };
+
+  // Handle upload change
+  const handleUploadChange = (info: any) => {
+    if (info.file.status === 'done') {
+      message.success(`${info.file.name} file uploaded successfully`);
+    } else if (info.file.status === 'error') {
+      message.error(`${info.file.name} file upload failed.`);
+    }
+  };
+
+  // Handle share work
+  const handleShareWork = () => {
+    message.success('Work shared successfully');
+    setIsShareModalOpen(false);
   };
 
   // Workflow actions
@@ -1390,7 +1406,6 @@ const WorkDetailsPage: React.FC = () => {
 };
 
 export default WorkDetailsPage;
-              <Col xs={24} sm={12}>
                 <div>
                   <Text strong>Template:</Text>
                   <div style={{ marginTop: 4 }}>
