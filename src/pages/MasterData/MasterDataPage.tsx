@@ -841,19 +841,63 @@ const MasterDataPage: React.FC = () => {
           <span>Template Type</span>
           <Popover
             content={
-              <div style={{ width: 200 }}>
-                <Select
-                  placeholder="Filter by Type"
-                  value={templateTypeFilter}
-                  onChange={setTemplateTypeFilter}
-                  style={{ width: '100%' }}
-                  size="small"
-                  allowClear
-                >
-                  <Select.Option value="Installation">Installation</Select.Option>
-                  <Select.Option value="Service">Service</Select.Option>
-                  <Select.Option value="Preventive">Preventive</Select.Option>
-                </Select>
+              <div style={{ width: 150 }}>
+                <div style={{ padding: '4px 0' }}>
+                  <div 
+                    style={{ 
+                      padding: '6px 12px', 
+                      cursor: 'pointer',
+                      backgroundColor: templateTypeFilter === 'Installation' ? '#e6f7ff' : 'transparent',
+                      color: templateTypeFilter === 'Installation' ? '#1890ff' : '#262626',
+                      borderRadius: '4px',
+                      fontSize: '12px'
+                    }}
+                    onClick={() => setTemplateTypeFilter(templateTypeFilter === 'Installation' ? '' : 'Installation')}
+                  >
+                    Installation
+                  </div>
+                  <div 
+                    style={{ 
+                      padding: '6px 12px', 
+                      cursor: 'pointer',
+                      backgroundColor: templateTypeFilter === 'Service' ? '#e6f7ff' : 'transparent',
+                      color: templateTypeFilter === 'Service' ? '#1890ff' : '#262626',
+                      borderRadius: '4px',
+                      fontSize: '12px'
+                    }}
+                    onClick={() => setTemplateTypeFilter(templateTypeFilter === 'Service' ? '' : 'Service')}
+                  >
+                    Service
+                  </div>
+                  <div 
+                    style={{ 
+                      padding: '6px 12px', 
+                      cursor: 'pointer',
+                      backgroundColor: templateTypeFilter === 'Preventive' ? '#e6f7ff' : 'transparent',
+                      color: templateTypeFilter === 'Preventive' ? '#1890ff' : '#262626',
+                      borderRadius: '4px',
+                      fontSize: '12px'
+                    }}
+                    onClick={() => setTemplateTypeFilter(templateTypeFilter === 'Preventive' ? '' : 'Preventive')}
+                  >
+                    Preventive
+                  </div>
+                  {templateTypeFilter && (
+                    <div 
+                      style={{ 
+                        padding: '6px 12px', 
+                        cursor: 'pointer',
+                        color: '#ff4d4f',
+                        fontSize: '12px',
+                        borderTop: '1px solid #f0f0f0',
+                        marginTop: '4px'
+                      }}
+                      onClick={() => setTemplateTypeFilter('')}
+                    >
+                      Clear Filter
+                    </div>
+                  )}
+                </div>
               </div>
             }
             title="Filter by Template Type"
