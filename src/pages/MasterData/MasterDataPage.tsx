@@ -478,17 +478,6 @@ const MasterDataPage: React.FC = () => {
   const templatesData: Template[] = [
     {
       key: '1',
-      templateId: 'TMP001',
-      templateTitle: 'New Station Single Charger',
-      templateType: 'Installation',
-      noOfChecklistGroups: 10,
-      status: 'Active',
-      createdDate: '2024-01-15',
-      lastModified: '2024-01-20',
-      createdBy: 'John Smith'
-    },
-    {
-      key: '2',
       templateId: 'TMP002',
       templateTitle: 'New Station Multi Station',
       templateType: 'Installation',
@@ -499,7 +488,7 @@ const MasterDataPage: React.FC = () => {
       createdBy: 'Sarah Johnson'
     },
     {
-      key: '3',
+      key: '2',
       templateId: 'TMP003',
       templateTitle: 'Old Station Single Station',
       templateType: 'Service',
@@ -510,7 +499,7 @@ const MasterDataPage: React.FC = () => {
       createdBy: 'Mike Wilson'
     },
     {
-      key: '4',
+      key: '3',
       templateId: 'TMP004',
       templateTitle: 'Old Station Multi Station',
       templateType: 'Service',
@@ -521,7 +510,7 @@ const MasterDataPage: React.FC = () => {
       createdBy: 'Emily Davis'
     },
     {
-      key: '5',
+      key: '4',
       templateId: 'TMP005',
       templateTitle: 'Routine Maintenance Check',
       templateType: 'Preventive',
@@ -532,7 +521,7 @@ const MasterDataPage: React.FC = () => {
       createdBy: 'David Brown'
     },
     {
-      key: '6',
+      key: '5',
       templateId: 'TMP006',
       templateTitle: 'Emergency Repair Protocol',
       templateType: 'Service',
