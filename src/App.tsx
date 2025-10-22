@@ -20,6 +20,7 @@ import RoleManagement from './pages/RoleManagement';
 import RoleDetail from './pages/RoleManagement/RoleDetail';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
 import WorkDetail from './pages/WorkDetail';
+import WorkManagementPage from './pages/WorkManagement';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { ChargePointsPage } from './pages/ChargePoints';
 import ChargePointDetail from './pages/ChargePoints/ChargePointDetail';
@@ -89,7 +90,8 @@ const App = () => {
                 <Route path="/role-management" element={<RoleManagement />} />
                 <Route path="/role-management/:id" element={<RoleDetail />} />
                 <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
-                <Route path="/work/:workId" element={<WorkDetail />} />
+                <Route path="/work-management" element={<WorkManagementPage />} />
+                <Route path="/work-detail/:workId" element={<WorkDetail />} />
                 <Route path="/alerts" element={<AlertsPage />} />
                 <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
                 <Route path="/charging-sessions" element={<ChargingSessionsPage />} />

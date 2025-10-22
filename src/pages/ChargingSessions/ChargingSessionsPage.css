@@ -386,6 +386,75 @@
   box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
 }
 
+/* Filter Dropdown Styling */
+.ant-table-filter-dropdown {
+  padding: 8px;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+}
+
+.ant-table-filter-dropdown .ant-btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+  border-radius: 4px;
+  margin-right: 4px;
+  margin-bottom: 4px;
+  line-height: 22px;
+}
+
+.ant-table-filter-dropdown .ant-btn:last-child {
+  margin-right: 0;
+}
+
+.ant-table-filter-dropdown .ant-btn-primary {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+.ant-table-filter-dropdown .ant-btn-primary:hover {
+  background-color: #c6284a !important;
+  border-color: #c6284a !important;
+}
+
+.ant-table-filter-dropdown .ant-btn-primary:focus {
+  background-color: #c6284a !important;
+  border-color: #c6284a !important;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2) !important;
+}
+
+/* Filter Dropdown Button Container */
+.ant-table-filter-dropdown > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+/* Ensure filter dropdown buttons are properly styled */
+.ant-table-filter-dropdown .ant-btn-sm {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+/* More specific selectors for filter dropdown buttons */
+.ant-table-filter-dropdown .ant-btn.ant-btn-primary {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+.ant-table-filter-dropdown .ant-btn.ant-btn-primary:hover {
+  background-color: #c6284a !important;
+  border-color: #c6284a !important;
+}
+
+.ant-table-filter-dropdown .ant-btn.ant-btn-primary:focus {
+  background-color: #c6284a !important;
+  border-color: #c6284a !important;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.2) !important;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .header-content {
@@ -409,5 +478,11 @@
     padding: 4px 8px !important;
     height: 32px !important;
     font-size: 12px !important;
+  }
+  
+  .ant-table-filter-dropdown .ant-btn {
+    height: 22px;
+    padding: 0 6px;
+    font-size: 10px;
   }
 }

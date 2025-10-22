@@ -1,1 +1,1 @@
-export { default } from './WorkDetail';
+export { default } from './WorkDetailPage';

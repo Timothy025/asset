@@ -1,11 +1,17 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Typography, Table, Tag, Tooltip } from 'antd'
+import { Button, Typography, Table, Tag, Tooltip, message, Tree, Checkbox } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
+import { DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined, SettingOutlined } from '@ant-design/icons'
 import PageHeader from '../../components/PageHeader/PageHeader'
 import { primaryButtonStyle } from '../../styles/theme'
+import useLocalStorage from '../../hooks/useLocalStorage'
 import './ChargingSessionsPage.css'
+
+interface SessionErrorDetail {
+    code: string
+    info: string
+}
 
 interface ChargingSession {
     id: string
@@ -26,14 +32,74 @@ interface ChargingSession {
     endSoC: number // percentage
     unitsConsumed: number // in kWh
     stopReason: 'user_stop' | 'emergency_stop' | 'ev_disconnected' | 'power_loss' | 'reboot' | 'remote' | 'unlock_command' | 'de_authorized' | 'energy_limit_reached' | 'time_limit_reached' | 'error'
-    errors: string[]
+    errors: SessionErrorDetail[]
     vehicleMake: string
     vehicleModel: string
+}
+
+interface DefaultFilters {
+    reason: string[]
+    error: string[]
 }
 
 function ChargingSessionsPage() {
     const navigate = useNavigate()
     const [activeFilters, setActiveFilters] = useState<Record<string, any>>({})
+    
+    // Default filter state management
+    const [defaultFilters, setDefaultFilters] = useLocalStorage<DefaultFilters>('sessions-default-filters', {
+        reason: ['ev_disconnected', 'error'], // Default: EVDisconnected and Other (error)
+        error: ['has_error'] // Default: Has Error
+    })
+    
+    // Apply default filters on component mount
+    useEffect(() => {
+        if (defaultFilters.reason.length > 0 || defaultFilters.error.length > 0) {
+            const initialFilters: Record<string, any> = {}
+            
+            if (defaultFilters.reason.length > 0) {
+                initialFilters.stopReason = defaultFilters.reason
+            }
+            
+            if (defaultFilters.error.length > 0) {
+                initialFilters.errors = defaultFilters.error
+            }
+            
+            setActiveFilters(initialFilters)
+        }
+    }, [])
+    
+    // Helper function to set default filter
+    const setAsDefaultFilter = (filterType: 'reason' | 'error', values: string[]) => {
+        const newDefaultFilters = { ...defaultFilters }
+        newDefaultFilters[filterType] = values
+        setDefaultFilters(newDefaultFilters)
+        
+        const isUpdate = defaultFilters[filterType].length > 0
+        message.success(isUpdate ? 'Default filter updated successfully.' : 'Default filter saved successfully.')
+    }
+    
+    // Helper function to reset to default
+    const resetToDefault = () => {
+        const resetFilters: Record<string, any> = {}
+        
+        if (defaultFilters.reason.length > 0) {
+            resetFilters.stopReason = defaultFilters.reason
+        }
+        
+        if (defaultFilters.error.length > 0) {
+            resetFilters.errors = defaultFilters.error
+        }
+        
+        setActiveFilters(resetFilters)
+        message.success('Default filter applied.')
+    }
+    
+    // Helper function to clear all filters
+    const clearAllFilters = () => {
+        setActiveFilters({})
+        message.success('All filters cleared.')
+    }
 
     // Mock data for charging sessions
     const mockSessions: ChargingSession[] = [
@@ -102,7 +168,10 @@ function ChargingSessionsPage() {
             endSoC: 55,
             unitsConsumed: 15.2,
             stopReason: 'error',
-            errors: ['Communication timeout', 'Voltage fluctuation'],
+            errors: [
+                { code: 'COMM_TIMEOUT', info: 'Communication timeout' },
+                { code: 'VOLT_FLUCT', info: 'Voltage fluctuation' }
+            ],
             vehicleMake: 'BMW',
             vehicleModel: 'i3'
         },
@@ -148,7 +217,10 @@ function ChargingSessionsPage() {
             endSoC: 0,
             unitsConsumed: 0,
             stopReason: 'emergency_stop',
-            errors: ['Emergency stop activated', 'System fault detected'],
+            errors: [
+                { code: 'EMERGENCY_STOP', info: 'Emergency stop activated' },
+                { code: 'SYS_FAULT', info: 'System fault detected' }
+            ],
             vehicleMake: 'Audi',
             vehicleModel: 'e-tron'
         },
@@ -286,7 +358,9 @@ function ChargingSessionsPage() {
             endSoC: 50,
             unitsConsumed: 18.7,
             stopReason: 'ev_disconnected',
-            errors: ['Unexpected disconnection'],
+            errors: [
+                { code: 'EV_DISCONNECT', info: 'Unexpected disconnection' }
+            ],
             vehicleMake: 'Kia',
             vehicleModel: 'EV6'
         },
@@ -615,23 +689,6 @@ function ChargingSessionsPage() {
     ]
 
     const sessions = mockSessions
-
-    // Compute filtered sessions based on active filters
-    const filteredSessions = React.useMemo(() => {
-        let filtered = sessions
-
-        Object.keys(activeFilters).forEach(key => {
-            const filterValues = activeFilters[key]
-            if (filterValues && Array.isArray(filterValues) && filterValues.length > 0) {
-                filtered = filtered.filter(session => {
-                    const value = session[key as keyof ChargingSession]
-                    return filterValues.includes(value as string)
-                })
-            }
-        })
-
-        return filtered
-    }, [sessions, activeFilters])
 
     // Table columns with filters
     const columns: ColumnsType<ChargingSession> = [
@@ -1016,31 +1073,6 @@ function ChargingSessionsPage() {
             },
             filterMode: 'tree' as const,
             filterSearch: true,
-            filters: [
-                {
-                    text: 'Negative',
-                    value: 'negative',
-                    children: [
-                        { text: 'Emergency Stop', value: 'emergency_stop' },
-                        { text: 'Power Loss', value: 'power_loss' },
-                        { text: 'EV Disconnected', value: 'ev_disconnected' },
-                        { text: 'Reboot', value: 'reboot' },
-                        { text: 'De-authorized', value: 'de_authorized' },
-                        { text: 'Time Limit', value: 'time_limit_reached' },
-                        { text: 'Error', value: 'error' }
-                    ]
-                },
-                {
-                    text: 'Positive',
-                    value: 'positive',
-                    children: [
-                        { text: 'User Stop', value: 'user_stop' },
-                        { text: 'Energy Limit', value: 'energy_limit_reached' },
-                        { text: 'Remote', value: 'remote' },
-                        { text: 'Unlock Command', value: 'unlock_command' }
-                    ]
-                }
-            ],
             onFilter: (value, record) => {
                 // Check if the value matches a category or specific reason
                 if (value === 'negative') {
@@ -1053,23 +1085,93 @@ function ChargingSessionsPage() {
                     // Check for specific reason match
                     return record.stopReason === value
                 }
+            },
+            filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
+                const treeData = [
+                    {
+                        title: 'Negative', key: 'negative', selectable: false, children: [
+                            { title: 'Emergency Stop', key: 'emergency_stop' },
+                            { title: 'Power Loss', key: 'power_loss' },
+                            { title: 'EV Disconnected', key: 'ev_disconnected' },
+                            { title: 'Reboot', key: 'reboot' },
+                            { title: 'De-authorized', key: 'de_authorized' },
+                            { title: 'Time Limit', key: 'time_limit_reached' },
+                            { title: 'Error', key: 'error' }
+                        ]
+                    },
+                    {
+                        title: 'Positive', key: 'positive', selectable: false, children: [
+                            { title: 'User Stop', key: 'user_stop' },
+                            { title: 'Energy Limit', key: 'energy_limit_reached' },
+                            { title: 'Remote', key: 'remote' },
+                            { title: 'Unlock Command', key: 'unlock_command' }
+                        ]
+                    }
+                ]
+                return (
+                    <div style={{ padding: 8, minWidth: 220 }}>
+                        <div style={{ maxHeight: 240, overflow: 'auto', marginBottom: 8 }}>
+                            <Tree
+                                checkable
+                                selectable={false}
+                                defaultExpandAll
+                                checkedKeys={(selectedKeys as string[]) || []}
+                                onCheck={(keys) => setSelectedKeys(keys as string[])}
+                                treeData={treeData}
+                            />
+                        </div>
+                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
+                            <Button
+                                type="primary"
+                                size="small"
+                                icon={<SettingOutlined />}
+                                onClick={() => {
+                                    setAsDefaultFilter('reason', (selectedKeys as string[]) || [])
+                                    confirm()
+                                }}
+                            >
+                                Set as Default
+                            </Button>
+                            <Button
+                                size="small"
+                                onClick={() => {
+                                    resetToDefault()
+                                    confirm()
+                                }}
+                            >
+                                Reset
+                            </Button>
+                            <Button
+                                size="small"
+                                onClick={() => {
+                                    clearAllFilters()
+                                    clearFilters?.()
+                                    confirm()
+                                }}
+                            >
+                                Clear
+                            </Button>
+                        </div>
+                    </div>
+                )
             }
         },
         {
             title: 'Errors',
             dataIndex: 'errors',
             key: 'errors',
-            render: (errors) => {
-                if (errors.length === 0) {
-                    return <span className="no-errors">No errors</span>
+            render: (errors: SessionErrorDetail[]) => {
+                if (!errors || errors.length === 0) {
+                    return <span className="no-errors">No Error</span>
                 }
 
+                const first = errors[0]
                 const tooltipContent = (
                     <div style={{ textAlign: 'left' }}>
                         <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>
                             Error Details:
                         </div>
-                        {errors.map((error: string, index: number) => (
+                        {errors.map((err: SessionErrorDetail, index: number) => (
                             <div key={index} style={{
                                 display: 'flex',
                                 alignItems: 'flex-start',
@@ -1082,7 +1184,7 @@ function ChargingSessionsPage() {
                                     fontSize: '10px',
                                     lineHeight: '1.2'
                                 }}>•</span>
-                                <span>{error}</span>
+                                <span>[{err.code}]: {err.info}</span>
                             </div>
                         ))}
                     </div>
@@ -1090,20 +1192,63 @@ function ChargingSessionsPage() {
 
                 return (
                     <Tooltip title={tooltipContent} placement="top">
-                        <Tag color="error" icon={<CloseCircleOutlined />} style={{ cursor: 'pointer' }}>
-                            {errors.length} error{errors.length > 1 ? 's' : ''}
-                        </Tag>
+                        <span style={{ cursor: 'pointer', color: '#ff4d4f' }}>[{first.code}]: {first.info}</span>
                     </Tooltip>
                 )
             },
-            filters: [
-                { text: 'No Errors', value: 'no_errors' },
-                { text: 'Has Errors', value: 'has_errors' }
-            ],
             onFilter: (value, record) => {
-                if (value === 'no_errors') return record.errors.length === 0
-                if (value === 'has_errors') return record.errors.length > 0
+                if (value === 'no_error') return record.errors.length === 0
+                if (value === 'has_error') return record.errors.length > 0
                 return true
+            },
+            filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
+                const options = [
+                    { label: 'No Error', value: 'no_error' },
+                    { label: 'Has Error', value: 'has_error' }
+                ]
+                return (
+                    <div style={{ padding: 8, minWidth: 200 }}>
+                        <div style={{ marginBottom: 8 }}>
+                            <Checkbox.Group
+                                options={options}
+                                value={(selectedKeys as string[]) || []}
+                                onChange={(vals) => setSelectedKeys(vals as string[])}
+                            />
+                        </div>
+                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
+                            <Button
+                                type="primary"
+                                size="small"
+                                icon={<SettingOutlined />}
+                                onClick={() => {
+                                    setAsDefaultFilter('error', (selectedKeys as string[]) || [])
+                                    confirm()
+                                }}
+                            >
+                                Set as Default
+                            </Button>
+                            <Button
+                                size="small"
+                                onClick={() => {
+                                    resetToDefault()
+                                    confirm()
+                                }}
+                            >
+                                Reset
+                            </Button>
+                            <Button
+                                size="small"
+                                onClick={() => {
+                                    clearAllFilters()
+                                    clearFilters?.()
+                                    confirm()
+                                }}
+                            >
+                                Clear
+                            </Button>
+                        </div>
+                    </div>
+                )
             }
         },
         {
@@ -1149,7 +1294,7 @@ function ChargingSessionsPage() {
                     marginBottom: 12,
                 }}>
                     <div style={{ fontSize: 14, color: '#666' }}>
-                        {filteredSessions.length} out of {sessions.length} result{filteredSessions.length !== 1 ? 's' : ''}
+                        {sessions.length} result{sessions.length !== 1 ? 's' : ''}
                     </div>
                 </div>
 
@@ -1158,7 +1303,7 @@ function ChargingSessionsPage() {
                     dataSource={sessions}
                     rowKey="id"
                     pagination={{
-                        total: filteredSessions.length,
+                        total: sessions.length,
                         pageSize: 20,
                         showSizeChanger: true,
                         showQuickJumper: true,

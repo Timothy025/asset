@@ -1,0 +1,154 @@
+.work-management-page {
+  padding: 24px;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.page-header {
+  background: white;
+  padding: 16px 24px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.page-content {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Table styles */
+.work-management-page .ant-table-thead > tr > th {
+  background-color: #fafafa !important;
+  color: #262626 !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  padding: 8px 12px !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1 !important;
+}
+
+.work-management-page .ant-table-thead > tr > th:hover {
+  background-color: #f0f0f0 !important;
+}
+
+.work-management-page .ant-table-container {
+  overflow: visible !important;
+}
+
+.work-management-page .ant-table-header {
+  overflow: visible !important;
+}
+
+/* Modal styles */
+.work-management-page .ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.work-management-page .ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.work-management-page .ant-modal-body {
+  padding: 24px;
+}
+
+/* Form styles */
+.work-management-page .ant-form-item-label > label {
+  font-weight: 500;
+  color: #262626;
+}
+
+.work-management-page .ant-input,
+.work-management-page .ant-select-selector {
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+}
+
+.work-management-page .ant-input:focus,
+.work-management-page .ant-select-focused .ant-select-selector {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+/* Button styles */
+.work-management-page .ant-btn-primary {
+  background-color: #1890ff;
+  border-color: #1890ff;
+  border-radius: 6px;
+}
+
+.work-management-page .ant-btn-primary:hover {
+  background-color: #40a9ff;
+  border-color: #40a9ff;
+}
+
+/* Tag styles */
+.work-management-page .ant-tag {
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  margin: 0;
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+  .work-management-page {
+    padding: 16px;
+  }
+  
+  .page-header {
+    padding: 12px 16px;
+  }
+  
+  .page-header h1 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .work-management-page {
+    padding: 12px;
+  }
+  
+  .page-header {
+    padding: 8px 12px;
+  }
+  
+  .page-header h1 {
+    font-size: 18px;
+  }
+  
+  .page-header .ant-input {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .work-management-page {
+    padding: 8px;
+  }
+  
+  .page-header {
+    padding: 8px;
+  }
+  
+  .page-header h1 {
+    font-size: 16px;
+  }
+}
