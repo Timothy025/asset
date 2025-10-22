@@ -436,30 +436,27 @@ const WorkManagementPage: React.FC = () => {
       title: 'Progress',
       dataIndex: 'progress',
       key: 'progress',
-      width: 120,
-      filters: [
-        { text: '0-25%', value: '0-25' },
-        { text: '26-50%', value: '26-50' },
-        { text: '51-75%', value: '51-75' },
-        { text: '76-100%', value: '76-100' },
-      ],
-      onFilter: (value: any, record: ServiceWork) => {
-        const progress = record.progress;
-        switch (value) {
-          case '0-25': return progress >= 0 && progress <= 25;
-          case '26-50': return progress >= 26 && progress <= 50;
-          case '51-75': return progress >= 51 && progress <= 75;
-          case '76-100': return progress >= 76 && progress <= 100;
-          default: return true;
-        }
+      width: 100,
+      ellipsis: { showTitle: false },
+      sorter: (a: any, b: any) => (a.progress || 0) - (b.progress || 0),
+      sortDirections: ['ascend', 'descend'] as any[],
+      render: (_: any, record: any) => {
+        const progressPercent = record.progress || 0;
+        return (
+          <span>
+            <Progress
+              percent={progressPercent}
+              size="small"
+              showInfo={false}
+              strokeColor="#1890ff"
+              trailColor="#f0f0f0"
+              strokeWidth={8}
+              style={{ width: '70px', display: 'inline-block' }}
+            />
+            <span style={{ fontSize: '13px', marginLeft: '4px' }}>{progressPercent}%</span>
+          </span>
+        );
       },
-      render: (progress: number) => (
-        <Progress
-          percent={progress}
-          size="small"
-          status={progress === 100 ? 'success' : 'active'}
-        />
-      ),
     },
     {
       title: 'Location',
