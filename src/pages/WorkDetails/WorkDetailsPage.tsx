@@ -1,13 +1,15 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Breadcrumb,
-  Button,
+  Tabs,
   Card,
   Row,
   Col,
   Typography,
+  Button,
   Space,
+  Breadcrumb,
+  Divider,
   Tag,
   Progress,
   Avatar,
@@ -17,50 +19,79 @@ import {
   message,
   DatePicker,
   Input,
-  Select,
+  Badge,
   Timeline,
+  Select,
+  Drawer,
+  Calendar,
   Collapse,
   Form,
-  Upload,
-  Divider,
-  Badge,
-  Drawer,
-  List
+  Radio
 } from 'antd';
 import {
-  HomeOutlined,
   ArrowLeftOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  ShareAltOutlined,
-  MoreOutlined,
+  SettingOutlined,
   UserOutlined,
   CalendarOutlined,
-  ClockCircleOutlined,
   CheckCircleOutlined,
+  ClockCircleOutlined,
   ExclamationCircleOutlined,
+  InfoCircleOutlined,
   EnvironmentOutlined,
-  PaperClipOutlined,
+  BellOutlined,
+  PlayCircleOutlined,
+  ReloadOutlined,
+  InboxOutlined,
+  DownOutlined,
+  EditOutlined,
+  HomeOutlined,
+  FilterOutlined,
   PlusOutlined,
-  SendOutlined,
-  SwapOutlined,
+  DeleteOutlined,
   EyeOutlined,
-  DownloadOutlined,
-  UploadOutlined,
-  InboxOutlined
+  ArrowUpOutlined
 } from '@ant-design/icons';
-import { colors } from '../../styles/theme';
-import dayjs from 'dayjs';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
+import { colors, spacing, typography } from '../../styles/theme';
+import BoardView from '../ProjectDetail/views/BoardView';
+import KanbanView from '../ProjectDetail/views/KanbanView';
+import ListView from '../ProjectDetail/views/ListView';
+import GanttView from '../ProjectDetail/views/GanttView';
+import CalendarView from '../ProjectDetail/views/CalendarView';
+import BlankFinanceView from '../ProjectDetail/views/BlankFinanceView';
+import ActivityModal from '../../components/ActivityModal';
+import FilterModal, { FilterState } from '../../components/FilterModal';
+import AttachmentModal from '../../components/AttachmentModal';
 import './WorkDetailsPage.css';
+import dayjs from 'dayjs';
 
-const { Title, Text, Paragraph } = Typography;
-const { Option } = Select;
+const { Title, Text } = Typography;
 const { TextArea } = Input;
-const { Panel } = Collapse;
-const { Dragger } = Upload;
+const { TabPane } = Tabs;
 
 // Work Details Interfaces
-interface WorkDetailsData {
+export interface Task {
+  key: string;
+  id: string;
+  title: string;
+  description?: string;
+  stage: string;
+  priority: 'Low' | 'Medium' | 'High' | 'Critical';
+  status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
+  assignee?: string;
+  dueDate?: string;
+  estimatedHours?: number;
+  actualHours?: number;
+  progress: number;
+  dependencies?: string[];
+  tags?: string[];
+  attachments?: Attachment[];
+  checklist?: ChecklistItem[];
+  activities?: Activity[];
+}
+
+export interface WorkDetailsData {
   workId: string;
   title: string;
   description: string;
@@ -78,6 +109,11 @@ interface WorkDetailsData {
   attachments: Attachment[];
   checklist: ChecklistItem[];
   activities: Activity[];
+  isLive?: boolean;
+  liveFromDate?: string;
+  avgEnergySold?: number;
+  fcVersion?: number;
+  fcDate?: string;
 }
 
 interface Attachment {
@@ -113,6 +149,12 @@ const WorkDetailsPage: React.FC = () => {
   const { workId } = useParams<{ workId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const calendarModalRef = useRef<HTMLDivElement>(null);
+
+  // Parse URL parameters for view and expanded stage
+  const urlParams = new URLSearchParams(location.search);
+  const initialView = urlParams.get('view') || 'board';
+  const expandAll = urlParams.get('expandAll') === 'true';
   
   // Get work data from location state or use mock data
   const [workData, setWorkData] = useState<WorkDetailsData>(
@@ -217,6 +259,110 @@ const WorkDetailsPage: React.FC = () => {
   const [newComment, setNewComment] = useState('');
   const [swapTemplateForm] = Form.useForm();
 
+  // Project Detail page state variables
+  const [activeTab, setActiveTab] = useState(initialView);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
+  const [isMapModalVisible, setIsMapModalVisible] = useState(false);
+  const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
+  const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
+  const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
+  const [selectedFCDate, setSelectedFCDate] = useState<string>('');
+  const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate'>('on-hold');
+  const [archiveReason, setArchiveReason] = useState<string>('');
+  const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
+  const [isLiveEditModalVisible, setIsLiveEditModalVisible] = useState(false);
+  const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
+  const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
+  const [isCompleteProjectModalVisible, setIsCompleteProjectModalVisible] = useState(false);
+  const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [bulkTakeLiveDate, setBulkTakeLiveDate] = useState<string>('');
+  const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
+  const [filters, setFilters] = useState<FilterState>({
+    keyword: '',
+    stage: [],
+    assignee: [],
+    priority: [],
+    status: []
+  });
+  const [expandedPrograms, setExpandedPrograms] = useState<string[]>([]);
+  const [groupByProgram, setGroupByProgram] = useState(false);
+
+  // Stage configuration
+  const stageOrder = ['unassigned', 'assigned', 'working', 'completed'];
+  const stageLabels = {
+    unassigned: 'Unassigned',
+    assigned: 'Assigned', 
+    working: 'Working',
+    completed: 'Completed'
+  };
+
+  // Mock tasks data for work management
+  const mockTasksData: Task[] = [
+    {
+      key: '1',
+      id: 'T001',
+      title: 'Initial Assessment',
+      description: 'Assess the current state of the charger',
+      stage: 'unassigned',
+      priority: 'High',
+      status: 'not-started',
+      assignee: 'John Smith',
+      dueDate: '2024-01-25',
+      estimatedHours: 2,
+      actualHours: 0,
+      progress: 0
+    },
+    {
+      key: '2', 
+      id: 'T002',
+      title: 'Safety Check',
+      description: 'Perform safety inspection of all components',
+      stage: 'assigned',
+      priority: 'Critical',
+      status: 'in-progress',
+      assignee: 'Sarah Johnson',
+      dueDate: '2024-01-26',
+      estimatedHours: 3,
+      actualHours: 1,
+      progress: 33
+    },
+    {
+      key: '3',
+      id: 'T003', 
+      title: 'Component Testing',
+      description: 'Test all electrical components',
+      stage: 'working',
+      priority: 'Medium',
+      status: 'in-progress',
+      assignee: 'Mike Wilson',
+      dueDate: '2024-01-27',
+      estimatedHours: 4,
+      actualHours: 2,
+      progress: 50
+    },
+    {
+      key: '4',
+      id: 'T004',
+      title: 'Final Documentation',
+      description: 'Complete maintenance documentation',
+      stage: 'completed',
+      priority: 'Low',
+      status: 'completed',
+      assignee: 'John Smith',
+      dueDate: '2024-01-28',
+      estimatedHours: 1,
+      actualHours: 1,
+      progress: 100
+    }
+  ];
+
+  // Initialize tasks
+  useEffect(() => {
+    setTasks(mockTasksData);
+  }, []);
+
   // Get status color
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -247,6 +393,90 @@ const WorkDetailsPage: React.FC = () => {
       default:
         return 'default';
     }
+  };
+
+  // Get stage color
+  const getStageColor = (stage: string) => {
+    switch (stage) {
+      case 'unassigned':
+        return '#f0f0f0';
+      case 'assigned':
+        return '#e6f7ff';
+      case 'working':
+        return '#fff7e6';
+      case 'completed':
+        return '#f6ffed';
+      default:
+        return '#f0f0f0';
+    }
+  };
+
+  // Filtered tasks
+  const filteredTasks = useMemo(() => {
+    return tasks.filter(task => {
+      const matchesKeyword = !filters.keyword || 
+        task.title.toLowerCase().includes(filters.keyword.toLowerCase()) ||
+        task.description?.toLowerCase().includes(filters.keyword.toLowerCase());
+      
+      const matchesStage = filters.stage.length === 0 || filters.stage.includes(task.stage);
+      const matchesAssignee = filters.assignee.length === 0 || 
+        (task.assignee && filters.assignee.includes(task.assignee));
+      const matchesPriority = filters.priority.length === 0 || filters.priority.includes(task.priority);
+      const matchesStatus = filters.status.length === 0 || filters.status.includes(task.status);
+
+      return matchesKeyword && matchesStage && matchesAssignee && matchesPriority && matchesStatus;
+    });
+  }, [tasks, filters]);
+
+  // Tasks grouped by stage
+  const filteredTasksByStage = useMemo(() => {
+    const grouped: Record<string, Task[]> = {};
+    stageOrder.forEach(stage => {
+      grouped[stage] = filteredTasks.filter(task => task.stage === stage);
+    });
+    return grouped;
+  }, [filteredTasks, stageOrder]);
+
+  // Handle task updates
+  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
+    setTasks(prev => prev.map(task => 
+      task.id === taskId ? { ...task, ...updates } : task
+    ));
+  };
+
+  // Handle task moves
+  const handleTaskMove = (taskId: string, newStage: string) => {
+    setTasks(prev => prev.map(task => 
+      task.id === taskId ? { ...task, stage: newStage } : task
+    ));
+  };
+
+  // Handle action clicks
+  const handleActionClick = (key: string) => {
+    switch (key) {
+      case 'take-live':
+        setIsTakeLiveModalVisible(true);
+        break;
+      case 'complete':
+        setIsCompleteProjectModalVisible(true);
+        break;
+      case 'rebaseline':
+        setIsRebaselineModalVisible(true);
+        break;
+      case 'archive':
+        setIsArchiveModalVisible(true);
+        break;
+    }
+  };
+
+  // Handle live chip click
+  const handleLiveChipClick = () => {
+    setIsLiveEditModalVisible(true);
+  };
+
+  // Handle FC click
+  const handleFCClick = () => {
+    setIsFCModalVisible(true);
   };
 
   // Handle status change
@@ -500,9 +730,9 @@ const WorkDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="work-details-page">
+    <div className="project-detail">
       {/* Header */}
-      <div className="work-header" style={{ marginBottom: '0px' }}>
+      <div className="project-header" style={{ marginBottom: '0px' }}>
         <Space direction="vertical" size="small" style={{ width: '100%' }}>
           <Breadcrumb style={{ color: '#666666' }}>
             <Breadcrumb.Item>
@@ -522,7 +752,7 @@ const WorkDetailsPage: React.FC = () => {
                 Work Management
               </Button>
             </Breadcrumb.Item>
-            <Breadcrumb.Item>{workData.workId}</Breadcrumb.Item>
+            <Breadcrumb.Item>{workData.title}</Breadcrumb.Item>
           </Breadcrumb>
 
           <Row justify="space-between" align="middle">
