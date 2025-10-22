@@ -41,7 +41,7 @@
   color: white;
 }
 
-/* Table styling - matching Installation page */
+/* Table styling - matching Installation page exactly */
 .work-management-page .table-panel .ant-table-container {
   height: auto !important;
   display: flex !important;
@@ -70,6 +70,63 @@
   box-shadow: none !important;
 }
 
+/* Table cell styling - matching Installation page exactly */
+.work-management-page .ant-table-tbody > tr > td {
+  padding: 4px 6px 0px 6px !important;
+  height: 24px !important;
+  line-height: 16px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  font-size: 13px !important;
+}
+
+/* Custom CSS to reduce bottom gap */
+.work-management-page .ant-table-tbody > tr > td > div {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  text-align: left !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  height: 100% !important;
+}
+
+.work-management-page .ant-table-tbody > tr > td > * {
+  margin-bottom: 0 !important;
+}
+
+.work-management-page .ant-table-tbody > tr > td > div > * {
+  margin-bottom: 0 !important;
+}
+
+/* Target specific elements that might cause bottom gap */
+.work-management-page .ant-table-tbody .ant-typography {
+  margin-bottom: 0 !important;
+}
+
+.work-management-page .ant-table-tbody .ant-tag {
+  margin-bottom: 0 !important;
+}
+
+.work-management-page .ant-table-tbody .ant-btn {
+  margin-bottom: 0 !important;
+}
+
+/* First row styling */
+.work-management-page .ant-table-tbody > tr:first-child > td {
+  border-top: none !important;
+  margin-top: 0 !important;
+  padding-top: 1px !important;
+}
+
+.work-management-page .ant-table-tbody tr:first-child td {
+  border-top: none !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  height: 24px !important;
+  min-height: 24px !important;
+}
+
 /* Projects table padding for first and last columns */
 .projects-table .ant-table-thead > tr > th:first-child,
 .projects-table .ant-table-tbody > tr > td:first-child {
@@ -96,23 +153,23 @@
   font-size: 13px !important;
 }
 
-/* Table body font size */
-.projects-table .ant-table-tbody > tr > td {
-  font-size: 13px !important;
-}
-
 /* Clickable row styling */
-.projects-table .ant-table-tbody > tr {
+.projects-table .ant-table-tbody > tr.clickable-row {
   cursor: pointer !important;
 }
 
-.projects-table .ant-table-tbody > tr:hover {
+.projects-table .ant-table-tbody > tr.clickable-row:hover {
   background-color: #f5f5f5 !important;
   cursor: pointer !important;
 }
 
-.projects-table .ant-table-tbody > tr > td {
+.projects-table .ant-table-tbody > tr.clickable-row > td {
   cursor: pointer !important;
+  font-size: 13px !important;
+}
+
+/* Table body font size */
+.projects-table .ant-table-tbody > tr > td {
   font-size: 13px !important;
 }
 

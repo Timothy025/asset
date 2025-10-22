@@ -622,7 +622,7 @@ const WorkManagementPage: React.FC = () => {
           components={{
             body: {
               row: (props: any) => (
-                <tr {...props} style={{ height: '32px' }} />
+                <tr {...props} className="clickable-row" style={{ height: '32px' }} />
               )
             }
           }}
