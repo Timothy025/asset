@@ -595,26 +595,44 @@ const WorkManagementPage: React.FC = () => {
       </Row>
 
       {/* Works Table */}
-      <Card>
+      <div className="table-panel">
         <Table
+          className="projects-table"
           columns={columns}
           dataSource={filteredData}
           rowKey="key"
           pagination={{
-            total: filteredData.length,
-            pageSize: 15,
+            pageSize: 20,
             showSizeChanger: true,
             showQuickJumper: true,
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-            size: 'small',
-            showLessItems: true,
+            style: {
+              padding: '16px 16px 16px 16px',
+              borderTop: '1px solid #f0f0f0',
+              backgroundColor: '#fafafa',
+              margin: 0
+            },
+            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
           }}
           scroll={{ x: 'max-content' }}
+          style={{ borderRadius: 4 }}
           size="small"
-          bordered={false}
-          showHeader={true}
+          sortDirections={['ascend', 'descend']}
+          components={{
+            body: {
+              row: (props: any) => (
+                <tr {...props} style={{ height: '32px' }} />
+              )
+            }
+          }}
+          locale={{
+            emptyText: (
+              <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                No matching records found
+              </div>
+            )
+          }}
         />
-      </Card>
+      </div>
 
       {/* Create Service Work Modal */}
       <Modal

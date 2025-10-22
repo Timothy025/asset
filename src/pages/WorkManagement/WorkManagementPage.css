@@ -41,7 +41,67 @@
   color: white;
 }
 
-/* Table styling */
+/* Table styling - matching Installation page */
+.work-management-page .table-panel .ant-table-container {
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.work-management-page .table-panel .ant-table-body {
+  overflow: visible !important;
+}
+
+/* Force table to render headers properly */
+.work-management-page .projects-table .ant-table-header {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* Remove shadows from all table-related components */
+.work-management-page .projects-table,
+.work-management-page .projects-table .ant-table,
+.work-management-page .projects-table .ant-table-container,
+.work-management-page .projects-table .ant-table-content,
+.work-management-page .projects-table .ant-table-wrapper {
+  box-shadow: none !important;
+}
+
+/* Projects table padding for first and last columns */
+.projects-table .ant-table-thead > tr > th:first-child,
+.projects-table .ant-table-tbody > tr > td:first-child {
+  padding-left: 12px !important;
+}
+
+.projects-table .ant-table-thead > tr > th:last-child,
+.projects-table .ant-table-tbody > tr > td:last-child {
+  padding-right: 12px !important;
+}
+
+/* Prevent table header wrapping */
+.projects-table .ant-table-thead > tr > th {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 13px !important;
+}
+
+.projects-table .ant-table-thead > tr > th > span {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 13px !important;
+}
+
+/* Table body font size */
+.projects-table .ant-table-tbody > tr > td {
+  font-size: 13px !important;
+}
+
+/* Table header styling */
 .ant-table-thead > tr > th {
   background-color: #fafafa !important;
   color: #262626 !important;
