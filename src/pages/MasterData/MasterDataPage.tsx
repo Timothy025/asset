@@ -99,7 +99,16 @@ const MasterDataPage: React.FC = () => {
   // Filter states
   const [categoryFilter, setCategoryFilter] = useState<string>('')
   const [skuFilter, setSkuFilter] = useState<string>('')
-  const [templateTypeFilter, setTemplateTypeFilter] = useState<string>('')
+  const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
+  
+  // Handle template type filter toggle
+  const handleTemplateTypeToggle = (type: string) => {
+    setTemplateTypeFilter(prev => 
+      prev.includes(type) 
+        ? prev.filter(t => t !== type) 
+        : [...prev, type]
+    )
+  }
   
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
@@ -584,8 +593,8 @@ const MasterDataPage: React.FC = () => {
     }
 
     // Apply template type filter
-    if (templateTypeFilter) {
-      filtered = filtered.filter(template => template.templateType === templateTypeFilter)
+    if (templateTypeFilter.length > 0) {
+      filtered = filtered.filter(template => templateTypeFilter.includes(template.templateType))
     }
 
     return filtered
@@ -847,42 +856,93 @@ const MasterDataPage: React.FC = () => {
                     style={{ 
                       padding: '6px 12px', 
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter === 'Installation' ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter === 'Installation' ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Installation') ? '#e6f7ff' : 'transparent',
+                      color: templateTypeFilter.includes('Installation') ? '#1890ff' : '#262626',
                       borderRadius: '4px',
-                      fontSize: '12px'
+                      fontSize: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
                     }}
-                    onClick={() => setTemplateTypeFilter(templateTypeFilter === 'Installation' ? '' : 'Installation')}
+                    onClick={() => handleTemplateTypeToggle('Installation')}
                   >
+                    <span style={{ 
+                      width: '12px', 
+                      height: '12px', 
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '2px',
+                      backgroundColor: templateTypeFilter.includes('Installation') ? '#1890ff' : 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '8px',
+                      color: 'white'
+                    }}>
+                      {templateTypeFilter.includes('Installation') && '✓'}
+                    </span>
                     Installation
                   </div>
                   <div 
                     style={{ 
                       padding: '6px 12px', 
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter === 'Service' ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter === 'Service' ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Service') ? '#e6f7ff' : 'transparent',
+                      color: templateTypeFilter.includes('Service') ? '#1890ff' : '#262626',
                       borderRadius: '4px',
-                      fontSize: '12px'
+                      fontSize: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
                     }}
-                    onClick={() => setTemplateTypeFilter(templateTypeFilter === 'Service' ? '' : 'Service')}
+                    onClick={() => handleTemplateTypeToggle('Service')}
                   >
+                    <span style={{ 
+                      width: '12px', 
+                      height: '12px', 
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '2px',
+                      backgroundColor: templateTypeFilter.includes('Service') ? '#1890ff' : 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '8px',
+                      color: 'white'
+                    }}>
+                      {templateTypeFilter.includes('Service') && '✓'}
+                    </span>
                     Service
                   </div>
                   <div 
                     style={{ 
                       padding: '6px 12px', 
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter === 'Preventive' ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter === 'Preventive' ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Preventive') ? '#e6f7ff' : 'transparent',
+                      color: templateTypeFilter.includes('Preventive') ? '#1890ff' : '#262626',
                       borderRadius: '4px',
-                      fontSize: '12px'
+                      fontSize: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
                     }}
-                    onClick={() => setTemplateTypeFilter(templateTypeFilter === 'Preventive' ? '' : 'Preventive')}
+                    onClick={() => handleTemplateTypeToggle('Preventive')}
                   >
+                    <span style={{ 
+                      width: '12px', 
+                      height: '12px', 
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '2px',
+                      backgroundColor: templateTypeFilter.includes('Preventive') ? '#1890ff' : 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '8px',
+                      color: 'white'
+                    }}>
+                      {templateTypeFilter.includes('Preventive') && '✓'}
+                    </span>
                     Preventive
                   </div>
-                  {templateTypeFilter && (
+                  {templateTypeFilter.length > 0 && (
                     <div 
                       style={{ 
                         padding: '6px 12px', 
@@ -892,9 +952,9 @@ const MasterDataPage: React.FC = () => {
                         borderTop: '1px solid #f0f0f0',
                         marginTop: '4px'
                       }}
-                      onClick={() => setTemplateTypeFilter('')}
+                      onClick={() => setTemplateTypeFilter([])}
                     >
-                      Clear Filter
+                      Clear All Filters
                     </div>
                   )}
                 </div>
@@ -906,7 +966,7 @@ const MasterDataPage: React.FC = () => {
           >
             <FilterFilled 
               style={{ 
-                color: templateTypeFilter ? '#1890ff' : '#999', 
+                color: templateTypeFilter.length > 0 ? '#1890ff' : '#999', 
                 cursor: 'pointer',
                 fontSize: '12px'
               }} 
