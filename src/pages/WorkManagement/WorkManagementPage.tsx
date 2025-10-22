@@ -327,7 +327,8 @@ const WorkManagementPage: React.FC = () => {
       title: 'Owner',
       dataIndex: 'owner',
       key: 'owner',
-      width: 120,
+      width: 160,
+      ellipsis: { showTitle: false },
       filters: [
         { text: 'John Smith', value: 'John Smith' },
         { text: 'Mike Wilson', value: 'Mike Wilson' },
@@ -335,12 +336,75 @@ const WorkManagementPage: React.FC = () => {
         { text: 'Unassigned', value: '' },
       ],
       onFilter: (value: any, record: ServiceWork) => record.owner === value,
-      render: (owner: string) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Avatar size="small" icon={<UserOutlined />} />
-          <span>{owner || 'Unassigned'}</span>
-        </div>
-      ),
+      render: (owner: string) => {
+        if (!owner) {
+          return <span>-</span>;
+        }
+
+        // Convert single owner to array format to match assignees styling
+        const owners = [owner];
+        const displayOwners = owners.slice(0, 3);
+        const remainingCount = owners.length - 3;
+
+        return (
+          <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+            {displayOwners.map((ownerName, index) => (
+              <Tag
+                key={index}
+                style={{
+                  margin: 0,
+                  fontSize: '13px',
+                  padding: '2px 6px',
+                  height: '20px',
+                  lineHeight: '16px',
+                  backgroundColor: index === 0 ? '#1890ff' : '#e6f7ff',
+                  color: index === 0 ? '#ffffff' : '#1890ff',
+                  border: index === 0 ? '1px solid #1890ff' : '1px solid #91d5ff',
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: index === 0 ? '80px' : '60px'
+                }}
+              >
+                {ownerName}
+              </Tag>
+            ))}
+            {remainingCount > 0 && (
+              <Tooltip
+                title={
+                  <div>
+                    {owners.slice(3).map((ownerName, index) => (
+                      <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                        {ownerName}
+                      </div>
+                    ))}
+                  </div>
+                }
+                placement="top"
+              >
+                <Tag
+                  style={{
+                    margin: 0,
+                    fontSize: '13px',
+                    padding: '2px 6px',
+                    height: '20px',
+                    lineHeight: '16px',
+                    cursor: 'pointer',
+                    backgroundColor: '#f0f0f0',
+                    color: '#666666',
+                    border: '1px solid #d9d9d9',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  +{remainingCount}
+                </Tag>
+              </Tooltip>
+            )}
+          </span>
+        );
+      },
     },
     {
       title: 'Scheduled Date',
