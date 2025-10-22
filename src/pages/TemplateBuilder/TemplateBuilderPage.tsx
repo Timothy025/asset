@@ -23,8 +23,7 @@ import {
   PlusOutlined,
   DeleteOutlined,
   EditOutlined,
-  SaveOutlined,
-  ArrowLeftOutlined
+  SaveOutlined
 } from '@ant-design/icons'
 import './TemplateBuilderPage.css'
 
@@ -273,12 +272,6 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <Button 
-              icon={<ArrowLeftOutlined />} 
-              onClick={() => navigate('/master-data')}
-            >
-              Back
-            </Button>
             <Button onClick={handleSaveTemplate} type="primary" icon={<SaveOutlined />}>
               Save Template
             </Button>
