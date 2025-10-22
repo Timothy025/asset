@@ -65,7 +65,7 @@ import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter } from '@fortawe
 import { colors, spacing, typography } from '../../styles/theme';
 import BoardView from '../ProjectDetail/views/BoardView';
 import KanbanView from '../ProjectDetail/views/KanbanView';
-import ListView from '../ProjectDetail/views/ListView';
+import { WorkListView } from './views';
 import GanttView from '../ProjectDetail/views/GanttView';
 import CalendarView from '../ProjectDetail/views/CalendarView';
 import BlankFinanceView from '../ProjectDetail/views/BlankFinanceView';
@@ -474,7 +474,7 @@ const WorkDetailsPage: React.FC = () => {
   };
 
   // Handle task moves
-  const handleTaskMove = (taskId: string, newStage: string) => {
+  const handleTaskMove = (taskId: string, newStage: WorkStage) => {
     setTasks(prev => prev.map(task => 
       task.id === taskId ? { ...task, stage: newStage } : task
     ));
@@ -1139,12 +1139,13 @@ const WorkDetailsPage: React.FC = () => {
       )}
 
       {/* List View */}
-      <ListView
+      <WorkListView
         tasks={filteredTasks}
         stageLabels={stageLabels}
         getStageColor={getStageColor}
         getPriorityColor={getPriorityColor}
         onTaskUpdate={handleTaskUpdate}
+        onTaskMove={handleTaskMove}
       />
 
       {/* Filter Modal */}
