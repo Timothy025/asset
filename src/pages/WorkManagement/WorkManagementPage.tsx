@@ -236,6 +236,16 @@ const WorkManagementPage: React.FC = () => {
     }
   };
 
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'not-started': return 'default';
+      case 'in-progress': return 'blue';
+      case 'completed': return 'green';
+      case 'delayed': return 'red';
+      default: return 'default';
+    }
+  };
+
   // Task update handler
   const handleTaskUpdate = (taskId: string, updates: Partial<ServiceWork>) => {
     // In a real app, this would update the backend
