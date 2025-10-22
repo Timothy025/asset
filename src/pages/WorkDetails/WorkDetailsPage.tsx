@@ -60,7 +60,7 @@ import {
   SendOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
+import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter } from '@fortawesome/free-solid-svg-icons';
 import { colors, spacing, typography } from '../../styles/theme';
 import BoardView from '../ProjectDetail/views/BoardView';
 import KanbanView from '../ProjectDetail/views/KanbanView';
@@ -890,35 +890,6 @@ const WorkDetailsPage: React.FC = () => {
                       e.currentTarget.style.border = '1px solid #52c41a';
                       e.currentTarget.style.backgroundColor = '#f6ffed';
                       e.currentTarget.style.color = '#52c41a';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
-                <Tooltip title="Gallery">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsAttachmentModalVisible(true)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #fa8c16';
-                      e.currentTarget.style.backgroundColor = '#fff7e6';
-                      e.currentTarget.style.color = '#fa8c16';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.border = '1px solid #d9d9d9';
