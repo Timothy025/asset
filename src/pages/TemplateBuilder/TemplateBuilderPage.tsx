@@ -272,7 +272,7 @@ const TemplateBuilderPage: React.FC = () => {
               )}
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 12px, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <Button 
               icon={<ArrowLeftOutlined />} 
               onClick={() => navigate('/master-data')}
