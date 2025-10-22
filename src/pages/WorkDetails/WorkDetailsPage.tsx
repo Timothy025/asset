@@ -51,6 +51,7 @@ import {
   UploadOutlined,
   InboxOutlined
 } from '@ant-design/icons';
+import { colors } from '../../styles/theme';
 import './WorkDetailsPage.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -502,86 +503,118 @@ const WorkDetailsPage: React.FC = () => {
   return (
     <div className="work-details-page">
       {/* Header */}
-      <div className="work-header">
-        <Breadcrumb style={{ color: '#666666', marginBottom: 16 }}>
-          <Breadcrumb.Item>
-            <Button
-              type="text"
-              icon={<HomeOutlined style={{ color: '#666666' }} />}
-              onClick={() => navigate('/')}
-              style={{ padding: 0, height: 'auto', color: '#666666' }}
-            />
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <Button
-              type="text"
-              onClick={() => navigate('/work-management')}
-              style={{ padding: 0, height: 'auto', color: '#666666' }}
-            >
-              Work Management
-            </Button>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>{workData.workId}</Breadcrumb.Item>
-        </Breadcrumb>
-
-        <Row justify="space-between" align="middle">
-          <Col>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-              <Title level={3} style={{ margin: 0 }}>
-                {workData.title}
-              </Title>
-              <Tag color={getStatusColor(workData.status)}>{workData.status}</Tag>
-              <Tag color={getPriorityColor(workData.priority)}>{workData.priority}</Tag>
-            </div>
-            <Text type="secondary">{workData.description}</Text>
-          </Col>
-          <Col>
-            <Space>
+      <div className="work-header" style={{ marginBottom: '0px' }}>
+        <Space direction="vertical" size="small" style={{ width: '100%' }}>
+          <Breadcrumb style={{ color: '#666666' }}>
+            <Breadcrumb.Item>
               <Button
-                icon={<ArrowLeftOutlined />}
+                type="text"
+                icon={<HomeOutlined style={{ color: '#666666' }} />}
+                onClick={() => navigate('/')}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
+              />
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>
+              <Button
+                type="text"
                 onClick={() => navigate('/work-management')}
+                style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
-                Back
+                Work Management
               </Button>
-              <Dropdown
-                menu={{
-                  items: [
-                    ...getWorkflowActions(),
-                    { type: 'divider' },
-                    {
-                      key: 'swap',
-                      label: 'Swap Template',
-                      icon: <SwapOutlined />,
-                      onClick: () => setIsSwapTemplateModalOpen(true)
-                    },
-                    {
-                      key: 'share',
-                      label: 'Share',
-                      icon: <ShareAltOutlined />,
-                      onClick: () => setIsShareModalOpen(true)
-                    },
-                    { type: 'divider' },
-                    {
-                      key: 'delete',
-                      label: 'Delete',
-                      icon: <DeleteOutlined />,
-                      danger: true,
-                      onClick: () => setIsDeleteModalOpen(true)
-                    }
-                  ]
-                }}
-                trigger={['click']}
-              >
-                <Button icon={<MoreOutlined />}>
-                  Actions
-                </Button>
-              </Dropdown>
-            </Space>
-          </Col>
-        </Row>
-      </div>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>{workData.workId}</Breadcrumb.Item>
+          </Breadcrumb>
 
-      <Divider />
+          <Row justify="space-between" align="middle">
+            <Col>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
+                <Title level={4} style={{ margin: 0, color: colors.text.primary }}>
+                  {workData.title}
+                </Title>
+                <Tag color={getStatusColor(workData.status)}>{workData.status}</Tag>
+                <Tag color={getPriorityColor(workData.priority)}>{workData.priority}</Tag>
+
+                {/* Work Progress Bar */}
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  marginLeft: '12px'
+                }}>
+                  <div style={{
+                    width: '120px',
+                    height: '8px',
+                    backgroundColor: '#f0f0f0',
+                    borderRadius: '4px',
+                    overflow: 'hidden'
+                  }}>
+                    <div style={{
+                      width: `${workData.progress}%`,
+                      height: '100%',
+                      backgroundColor: '#1890ff',
+                      borderRadius: '4px',
+                      transition: 'width 0.3s ease'
+                    }} />
+                  </div>
+                  <Text style={{
+                    fontSize: '12px',
+                    color: '#666666',
+                    fontWeight: '500'
+                  }}>
+                    {workData.progress}%
+                  </Text>
+                </div>
+              </div>
+              <Text type="secondary">{workData.description}</Text>
+            </Col>
+
+            <Col>
+              <Space>
+                <Button
+                  icon={<ArrowLeftOutlined />}
+                  onClick={() => navigate('/work-management')}
+                >
+                  Back
+                </Button>
+                <Dropdown
+                  menu={{
+                    items: [
+                      ...getWorkflowActions(),
+                      { type: 'divider' },
+                      {
+                        key: 'swap',
+                        label: 'Swap Template',
+                        icon: <SwapOutlined />,
+                        onClick: () => setIsSwapTemplateModalOpen(true)
+                      },
+                      {
+                        key: 'share',
+                        label: 'Share',
+                        icon: <ShareAltOutlined />,
+                        onClick: () => setIsShareModalOpen(true)
+                      },
+                      { type: 'divider' },
+                      {
+                        key: 'delete',
+                        label: 'Delete',
+                        icon: <DeleteOutlined />,
+                        danger: true,
+                        onClick: () => setIsDeleteModalOpen(true)
+                      }
+                    ]
+                  }}
+                  trigger={['click']}
+                >
+                  <Button icon={<MoreOutlined />}>
+                    Actions
+                  </Button>
+                </Dropdown>
+              </Space>
+            </Col>
+          </Row>
+        </Space>
+      </div>
 
       {/* Main Content */}
       <Row gutter={[24, 24]}>

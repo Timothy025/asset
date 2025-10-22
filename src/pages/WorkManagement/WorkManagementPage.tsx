@@ -40,6 +40,7 @@ import {
   ExclamationCircleOutlined,
   EnvironmentOutlined
 } from '@ant-design/icons';
+import { colors } from '../../styles/theme';
 import './WorkManagementPage.css';
 
 const { Title, Text } = Typography;
@@ -406,56 +407,74 @@ const WorkManagementPage: React.FC = () => {
 
   return (
     <div className="work-management-page">
-      {/* Page Header */}
       <div className="page-header">
-        <Breadcrumb
-          items={[
-            {
-              title: <Button
-                type="text"
-                icon={<HomeOutlined style={{ color: '#666666' }} />}
-                onClick={() => navigate('/')}
-                style={{ padding: 0, height: 'auto', color: '#666666' }}
-              />
-            },
-            { title: 'Work Management' }
-          ]}
-          style={{ color: '#666666' }}
-        />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <Breadcrumb style={{ color: '#666666' }}>
+          <Breadcrumb.Item>
+            <Button
+              type="text"
+              icon={<HomeOutlined style={{ color: '#666666' }} />}
+              onClick={() => navigate('/')}
+              style={{ padding: 0, height: 'auto', color: '#666666' }}
+            />
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>Work Management</Breadcrumb.Item>
+        </Breadcrumb>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <h1>Work Management</h1>
+          </div>
+
+          {/* Search Bar - Center aligned */}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, margin: '0 24px', minWidth: 250 }}>
             <Input
-              placeholder="Search work..."
+              placeholder="Search for work, assignees, locations etc."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              style={{ width: 300 }}
+              style={{ width: '100%', maxWidth: 300, minWidth: 200 }}
               size="middle"
-              prefix={<SearchOutlined style={{ color: '#999' }} />}
               allowClear
             />
           </div>
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
             <Button
               icon={<FilterOutlined />}
               onClick={() => {
                 // Open filter drawer
+              }}
+              style={{
+                borderColor: '#E23151',
+                color: '#E23151',
+                height: 40,
+                borderRadius: 4,
+                fontWeight: 600,
+                borderWidth: '1.5px',
+                fontSize: 14
               }}
             >
               Filters
             </Button>
             <Button
               type="primary"
+              size="large"
               icon={<PlusOutlined />}
               onClick={() => setIsCreateWorkModalOpen(true)}
+              style={{
+                height: 40,
+                borderRadius: 6,
+                fontWeight: 600,
+                fontSize: 14,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '0 12px'
+              }}
             >
               Create Service Work
             </Button>
           </div>
         </div>
       </div>
-
-      <Divider />
 
       {/* Summary Cards */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>

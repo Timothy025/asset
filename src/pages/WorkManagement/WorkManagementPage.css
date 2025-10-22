@@ -1,22 +1,44 @@
 .work-management-page {
-  padding: 24px;
-  background-color: #f5f5f5;
-  min-height: 100vh;
+  padding: 0;
 }
 
 .page-header {
-  background: white;
-  padding: 16px 24px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 16px 0;
+  width: 100%;
+}
+
+.page-header > div:last-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .page-header h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 600;
-  color: #262626;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.page-content {
+  margin-top: 16px;
+}
+
+.page-header .ant-btn {
+  color: white;
+}
+
+.page-header .ant-btn:hover {
+  color: white;
 }
 
 /* Table styling */
