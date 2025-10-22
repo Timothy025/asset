@@ -99,6 +99,7 @@ const MasterDataPage: React.FC = () => {
   // Filter states
   const [categoryFilter, setCategoryFilter] = useState<string>('')
   const [skuFilter, setSkuFilter] = useState<string>('')
+  const [templateTypeFilter, setTemplateTypeFilter] = useState<string>('')
   
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
@@ -571,13 +572,24 @@ const MasterDataPage: React.FC = () => {
   }, [searchValue, categoryFilter, skuFilter])
 
   const filteredTemplates = useMemo(() => {
-    if (!searchValue) return templatesData
-    return templatesData.filter(template =>
-      template.templateTitle.toLowerCase().includes(searchValue.toLowerCase()) ||
-      template.templateType.toLowerCase().includes(searchValue.toLowerCase()) ||
-      template.templateId.toLowerCase().includes(searchValue.toLowerCase())
-    )
-  }, [searchValue])
+    let filtered = templatesData
+
+    // Apply search filter
+    if (searchValue) {
+      filtered = filtered.filter(template =>
+        template.templateTitle.toLowerCase().includes(searchValue.toLowerCase()) ||
+        template.templateType.toLowerCase().includes(searchValue.toLowerCase()) ||
+        template.templateId.toLowerCase().includes(searchValue.toLowerCase())
+      )
+    }
+
+    // Apply template type filter
+    if (templateTypeFilter) {
+      filtered = filtered.filter(template => template.templateType === templateTypeFilter)
+    }
+
+    return filtered
+  }, [searchValue, templateTypeFilter])
 
   // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [
@@ -827,7 +839,40 @@ const MasterDataPage: React.FC = () => {
       )
     },
     {
-      title: 'Template Type',
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>Template Type</span>
+          <Popover
+            content={
+              <div style={{ width: 200 }}>
+                <Select
+                  placeholder="Filter by Type"
+                  value={templateTypeFilter}
+                  onChange={setTemplateTypeFilter}
+                  style={{ width: '100%' }}
+                  size="small"
+                  allowClear
+                >
+                  <Select.Option value="Installation">Installation</Select.Option>
+                  <Select.Option value="Service">Service</Select.Option>
+                  <Select.Option value="Preventive">Preventive</Select.Option>
+                </Select>
+              </div>
+            }
+            title="Filter by Template Type"
+            trigger="click"
+            placement="bottomRight"
+          >
+            <FilterFilled 
+              style={{ 
+                color: templateTypeFilter ? '#1890ff' : '#999', 
+                cursor: 'pointer',
+                fontSize: '12px'
+              }} 
+            />
+          </Popover>
+        </div>
+      ),
       dataIndex: 'templateType',
       key: 'templateType',
       sorter: (a, b) => a.templateType.localeCompare(b.templateType),
