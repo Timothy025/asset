@@ -2419,7 +2419,7 @@ function AlertsPage() {
       title: 'Alert ID',
       dataIndex: 'alertId',
       key: 'alertId',
-      width: 80,
+      width: '8%',
       ellipsis: true,
       sorter: (a: any, b: any) => a.alertId.localeCompare(b.alertId),
       sortDirections: ['ascend', 'descend'] as SortOrder[]
@@ -2428,7 +2428,7 @@ function AlertsPage() {
       title: 'Received On',
       dataIndex: 'received',
       key: 'received',
-      width: 110,
+      width: '12%',
       ellipsis: true,
       sorter: (a: any, b: any) => new Date(a.received).getTime() - new Date(b.received).getTime(),
       render: (val: string) => {
@@ -2447,7 +2447,7 @@ function AlertsPage() {
       title: 'Charging Station',
       dataIndex: 'charger',
       key: 'station',
-      width: 150,
+      width: '15%',
       ellipsis: true,
       filters: chargingStationTreeData,
       filterMode: 'tree' as const,
@@ -2488,7 +2488,7 @@ function AlertsPage() {
       title: 'Charger Details',
       dataIndex: 'charger',
       key: 'charger',
-      width: 180,
+      width: '18%',
       ellipsis: true,
       filters: chargerDetailsTreeData,
       filterMode: 'tree' as const,
@@ -2538,7 +2538,7 @@ function AlertsPage() {
       title: 'CP Type',
       dataIndex: 'charger',
       key: 'chargerType',
-      width: 80,
+      width: '10%',
       ellipsis: true,
       filters: chargerTypeTreeData,
       filterMode: 'tree' as const,
@@ -2575,7 +2575,7 @@ function AlertsPage() {
       title: 'Alert',
       dataIndex: 'alert',
       key: 'alert',
-      width: 140,
+      width: '15%',
       ellipsis: true,
       filters: [
         { text: 'Contactor wear', value: 'Contactor wear' },
@@ -2685,7 +2685,7 @@ function AlertsPage() {
       title: 'Occurrences',
       dataIndex: 'occurrences',
       key: 'occurrences',
-      width: 80,
+      width: '8%',
       ellipsis: true,
       render: (_: any, record: any) => <span>{getOccurrences(record)}x</span>,
     },
@@ -2693,7 +2693,7 @@ function AlertsPage() {
       title: 'Priority',
       dataIndex: 'priority',
       key: 'priority',
-      width: 90,
+      width: '8%',
       ellipsis: true,
       sorter: (a: any, b: any) => {
         const priorityOrder = { 'High': 3, 'Medium': 2, 'Low': 1 }
@@ -2744,7 +2744,7 @@ function AlertsPage() {
       title: '# Transactions',
       dataIndex: 'transaction',
       key: 'transaction',
-      width: 120,
+      width: '10%',
       ellipsis: true,
       filters: [
         { text: '0', value: '0' },
@@ -2780,7 +2780,7 @@ function AlertsPage() {
       title: 'Stop Reason',
       dataIndex: 'stopReason',
       key: 'stopReason',
-      width: 100,
+      width: '10%',
       ellipsis: true,
       filters: [
         { text: 'Positive', value: 'positive' },
@@ -4023,7 +4023,12 @@ function AlertsPage() {
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                     }}
                     scroll={{ x: 'max-content' }}
-                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    style={{ 
+                      borderRadius: 4, 
+                      overflow: 'hidden',
+                      width: '100%',
+                      tableLayout: 'fixed'
+                    }}
                     onChange={(pagination, filters, sorter) => {
                       handleTableFilterChange(filters)
                     }}
@@ -4245,7 +4250,12 @@ function AlertsPage() {
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                     }}
                     scroll={{ x: 'max-content' }}
-                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    style={{ 
+                      borderRadius: 4, 
+                      overflow: 'hidden',
+                      width: '100%',
+                      tableLayout: 'fixed'
+                    }}
                     onChange={(pagination, filters, sorter) => {
                       handleTableFilterChange(filters)
                     }}
@@ -4553,7 +4563,12 @@ function AlertsPage() {
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                     }}
                     scroll={{ x: 'max-content' }}
-                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    style={{ 
+                      borderRadius: 4, 
+                      overflow: 'hidden',
+                      width: '100%',
+                      tableLayout: 'fixed'
+                    }}
                     onChange={(pagination, filters, sorter) => {
                       handleTableFilterChange(filters)
                     }}
