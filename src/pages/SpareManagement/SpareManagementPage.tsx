@@ -152,7 +152,7 @@ function SpareManagementPage() {
   const [editPartForm] = Form.useForm()
 
   // Tab state
-  const [activeTab, setActiveTab] = useState('spare-parts')
+  const [activeTab, setActiveTab] = useState('all')
   
   // Part details modal state
   const [isPartDetailsModalOpen, setIsPartDetailsModalOpen] = useState(false)
@@ -1044,7 +1044,24 @@ function SpareManagementPage() {
 
   // Filter data based on search and filters
   const filteredData = useMemo(() => {
-    if (activeTab === 'spare-parts') {
+    if (activeTab === 'all') {
+      // Combine both spare parts and archived data
+      let allData = [...sparePartsData, ...archivedSpareItemsData]
+      
+      // Search filter
+      if (searchValue) {
+        allData = allData.filter(part =>
+          part.partNumber.toLowerCase().includes(searchValue.toLowerCase()) ||
+          part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
+          part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
+          part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+          part.location.toLowerCase().includes(searchValue.toLowerCase())
+        )
+      }
+      
+      // Group identical parts for all tab
+      return groupIdenticalParts(allData)
+    } else if (activeTab === 'spare-parts') {
       let filtered = sparePartsData
       
       // Search filter
@@ -1995,6 +2012,46 @@ function SpareManagementPage() {
             activeKey={activeTab}
             onChange={setActiveTab}
             items={[
+              {
+                key: 'all',
+                label: 'All',
+                children: (
+                  <Table
+                    columns={sparePartsColumns}
+                    dataSource={filteredData}
+                    pagination={{
+                      total: filteredData.length,
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
+                      showLessItems: true,
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                    tableLayout="fixed"
+                    onRow={(record) => ({
+                      onClick: (event: React.MouseEvent) => {
+                        // Check if the click target is within the Actions column
+                        const target = event.target as HTMLElement;
+                        const actionsCell = target.closest('td[data-column-key="actions"]');
+                        
+                        // If clicked on Actions column, don't open details modal
+                        if (actionsCell) {
+                          return;
+                        }
+                        
+                        // Otherwise, open the part details modal
+                        openPartDetailsModal(record);
+                      },
+                      style: { cursor: 'pointer' }
+                    })}
+                  />
+                )
+              },
               {
                 key: 'spare-parts',
                 label: 'Spare Parts',
