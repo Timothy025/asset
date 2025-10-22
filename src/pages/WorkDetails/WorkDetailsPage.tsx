@@ -25,9 +25,7 @@ import {
   Divider,
   Badge,
   Drawer,
-  List,
-  Comment,
-  Mentions
+  List
 } from 'antd';
 import {
   HomeOutlined,
@@ -52,6 +50,7 @@ import {
   InboxOutlined
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
+import dayjs from 'dayjs';
 import './WorkDetailsPage.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -728,7 +727,7 @@ const WorkDetailsPage: React.FC = () => {
                     {isEditingScheduledDate ? (
                       <Space.Compact>
                         <DatePicker
-                          value={tempScheduledDate ? new Date(tempScheduledDate) : null}
+                          value={tempScheduledDate ? dayjs(tempScheduledDate) : null}
                           onChange={(date) => setTempScheduledDate(date?.format('YYYY-MM-DD') || '')}
                           style={{ width: 150 }}
                         />

@@ -40,6 +40,7 @@ import {
   EnvironmentOutlined
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
+import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
 const { Title, Text } = Typography;
@@ -359,7 +360,7 @@ const WorkManagementPage: React.FC = () => {
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
         <div style={{ padding: 8 }}>
           <DatePicker
-            value={selectedKeys[0] ? new Date(selectedKeys[0]) : null}
+            value={selectedKeys[0] ? dayjs(selectedKeys[0]) : null}
             onChange={(date) => setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])}
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
