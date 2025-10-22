@@ -810,43 +810,196 @@ const WorkDetailsPage: React.FC = () => {
             </Col>
 
             <Col>
-              <Space>
-                <Button
-                  icon={<ArrowLeftOutlined />}
-                  onClick={() => navigate('/work-management')}
-                >
-                  Back
-                </Button>
+              <Space size="middle">
+                <Tooltip title="History">
+                  <Button
+                    type="text"
+                    icon={<ClockCircleOutlined style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsActivityModalVisible(true)}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #1890ff';
+                      e.currentTarget.style.backgroundColor = '#f0f8ff';
+                      e.currentTarget.style.color = '#1890ff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="Work Details">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsInfoModalVisible(true)}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #1890ff';
+                      e.currentTarget.style.backgroundColor = '#f0f8ff';
+                      e.currentTarget.style.color = '#1890ff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="View Location">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsMapModalVisible(true)}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #52c41a';
+                      e.currentTarget.style.backgroundColor = '#f6ffed';
+                      e.currentTarget.style.color = '#52c41a';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="Gallery">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsAttachmentModalVisible(true)}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #fa8c16';
+                      e.currentTarget.style.backgroundColor = '#fff7e6';
+                      e.currentTarget.style.color = '#fa8c16';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Badge count={3} size="small" offset={[-4, 4]}>
+                  <Button
+                    icon={<FontAwesomeIcon icon={faBell} style={{ fontSize: '16px' }} />}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #faad14';
+                      e.currentTarget.style.backgroundColor = '#fffbe6';
+                      e.currentTarget.style.color = '#faad14';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Badge>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Button
+                    onClick={() => setIsFilterModalVisible(true)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      paddingRight: '32px',
+                      position: 'relative',
+                      backgroundColor: '#f6f8fa',
+                      border: '1px solid #e1e5e9',
+                      color: '#172b4d'
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faFilter} style={{ fontSize: '14px' }} />
+                    <span style={{ fontWeight: '600', color: '#172b4d' }}>Filter</span>
+                  </Button>
+                </div>
                 <Dropdown
                   menu={{
                     items: [
-                      ...getWorkflowActions(),
-                      { type: 'divider' },
                       {
-                        key: 'swap',
-                        label: 'Swap Template',
-                        icon: <SwapOutlined />,
-                        onClick: () => setIsSwapTemplateModalOpen(true)
+                        key: 'take-live',
+                        label: 'Take Live',
+                        icon: <ArrowUpOutlined style={{ transform: 'rotate(45deg)' }} />
                       },
                       {
-                        key: 'share',
-                        label: 'Share',
-                        icon: <ShareAltOutlined />,
-                        onClick: () => setIsShareModalOpen(true)
+                        key: 'complete',
+                        label: 'Complete',
+                        icon: <CheckCircleOutlined />
                       },
-                      { type: 'divider' },
                       {
-                        key: 'delete',
-                        label: 'Delete',
-                        icon: <DeleteOutlined />,
-                        danger: true,
-                        onClick: () => setIsDeleteModalOpen(true)
+                        key: 'rebaseline',
+                        label: 'Rebaseline',
+                        icon: <ReloadOutlined />
+                      },
+                      {
+                        key: 'archive',
+                        label: 'Archive',
+                        icon: <InboxOutlined />
                       }
-                    ]
+                    ],
+                    onClick: ({ key }) => handleActionClick(key)
                   }}
-                  trigger={['click']}
                 >
-                  <Button icon={<MoreOutlined />}>
+                  <Button icon={<DownOutlined />}>
                     Actions
                   </Button>
                 </Dropdown>
@@ -856,13 +1009,416 @@ const WorkDetailsPage: React.FC = () => {
         </Space>
       </div>
 
-      {/* Main Content */}
-      <Row gutter={[24, 24]}>
-        {/* Left Column - Work Details */}
-        <Col xs={24} lg={16}>
-          {/* Work Information Card */}
-          <Card title="Work Information" style={{ marginBottom: 24 }}>
-            <Row gutter={[16, 16]}>
+      {/* Filter Tags Display */}
+      {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          flexWrap: 'wrap',
+          marginTop: '12px',
+          padding: '8px 12px',
+          backgroundColor: '#fafafa',
+          borderRadius: '6px',
+          border: '1px solid #e8e8e8'
+        }}>
+          {filters.keyword && (
+            <Tag
+              closable
+              onClose={() => setFilters(prev => ({ ...prev, keyword: '' }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Search:</span> {filters.keyword}
+            </Tag>
+          )}
+          {filters.stage.map((stage, index) => (
+            <Tag
+              key={`stage-${stage}`}
+              closable
+              onClose={() => setFilters(prev => ({ ...prev, stage: prev.stage.filter(s => s !== stage) }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Stage:</span> {stageLabels[stage as keyof typeof stageLabels]}
+            </Tag>
+          ))}
+          {filters.assignee.map((assignee, index) => (
+            <Tag
+              key={`assignee-${assignee}`}
+              closable
+              onClose={() => setFilters(prev => ({ ...prev, assignee: prev.assignee.filter(a => a !== assignee) }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Assignee:</span> {assignee}
+            </Tag>
+          ))}
+          {filters.priority.map((priority, index) => (
+            <Tag
+              key={`priority-${priority}`}
+              closable
+              onClose={() => setFilters(prev => ({ ...prev, priority: prev.priority.filter(p => p !== priority) }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Priority:</span> {priority}
+            </Tag>
+          ))}
+          {filters.status.map((status, index) => (
+            <Tag
+              key={`status-${status}`}
+              closable
+              onClose={() => setFilters(prev => ({ ...prev, status: prev.status.filter(s => s !== status) }))}
+              style={{
+                background: 'rgba(0, 0, 0, 0.10)',
+                color: '#000000',
+                border: 'none',
+                margin: 0,
+                fontSize: '12px',
+                padding: '1px 12px',
+                borderRadius: '50px',
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <span style={{ fontWeight: 600 }}>Status:</span> {status}
+            </Tag>
+          ))}
+        </div>
+      )}
+
+      {/* List View */}
+      <ListView
+        tasks={filteredTasks}
+        stageLabels={stageLabels}
+        getStageColor={getStageColor}
+        getPriorityColor={getPriorityColor}
+        onTaskUpdate={handleTaskUpdate}
+      />
+
+      {/* Filter Modal */}
+      <FilterModal
+        visible={isFilterModalVisible}
+        onClose={() => setIsFilterModalVisible(false)}
+        onFiltersChange={setFilters}
+        assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
+        stages={stageOrder}
+        statuses={['not-started', 'in-progress', 'completed', 'delayed']}
+      />
+
+      {/* Info Modal */}
+      <Modal
+        title="Work Details"
+        open={isInfoModalVisible}
+        onCancel={() => setIsInfoModalVisible(false)}
+        footer={null}
+        width={800}
+      >
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Work ID:</Text>
+              <div style={{ marginTop: 4, fontFamily: 'monospace' }}>
+                {workData.workId}
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Template:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Tag color="blue">{workData.template}</Tag>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Status:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Tag color={getStatusColor(workData.status)}>{workData.status}</Tag>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Priority:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Tag color={getPriorityColor(workData.priority)}>{workData.priority}</Tag>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Owner:</Text>
+              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Avatar size="small" icon={<UserOutlined />} />
+                <span>{workData.owner || 'Unassigned'}</span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Members:</Text>
+              <div style={{ marginTop: 4, display: 'flex', gap: 4 }}>
+                {(workData.members || []).map((member, index) => (
+                  <Tag key={index}>{member}</Tag>
+                ))}
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Scheduled Date:</Text>
+              <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CalendarOutlined />
+                <span>{dayjs(workData.scheduledDate).format('DD MMM YYYY')}</span>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Location:</Text>
+              <div style={{ marginTop: 4 }}>
+                {workData.location}
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Progress:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Progress percent={workData.progress} size="small" />
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Estimated Hours:</Text>
+              <div style={{ marginTop: 4 }}>
+                {workData.estimatedHours} hours
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Actual Hours:</Text>
+              <div style={{ marginTop: 4 }}>
+                {workData.actualHours} hours
+              </div>
+            </div>
+          </Col>
+          <Col xs={24}>
+            <div>
+              <Text strong>Description:</Text>
+              <div style={{ marginTop: 4 }}>
+                {workData.description}
+              </div>
+            </div>
+          </Col>
+        </Row>
+      </Modal>
+
+      {/* Map Modal */}
+      <Modal
+        title="Location"
+        open={isMapModalVisible}
+        onCancel={() => setIsMapModalVisible(false)}
+        footer={null}
+        width={800}
+      >
+        <div style={{ height: 400, backgroundColor: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ textAlign: 'center' }}>
+            <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: 48, color: '#ccc' }} />
+            <div style={{ marginTop: 16, color: '#666' }}>Map view for {workData.location}</div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Attachment Modal */}
+      <Modal
+        title="Attachments"
+        open={isAttachmentModalVisible}
+        onCancel={() => setIsAttachmentModalVisible(false)}
+        footer={null}
+        width={600}
+      >
+        <div style={{ marginBottom: 16 }}>
+          <Upload
+            name="file"
+            multiple
+            action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+            onChange={handleUploadChange}
+            beforeUpload={() => false}
+          >
+            <Button icon={<UploadOutlined />}>Upload Files</Button>
+          </Upload>
+        </div>
+        <List
+          dataSource={workData.attachments}
+          renderItem={(attachment) => (
+            <List.Item
+              actions={[
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<EyeOutlined />}
+                  onClick={() => message.info('View attachment')}
+                />,
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<DownloadOutlined />}
+                  onClick={() => message.info('Download attachment')}
+                />,
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<DeleteOutlined />}
+                  onClick={() => handleDeleteAttachment(attachment.id)}
+                />
+              ]}
+            >
+              <List.Item.Meta
+                avatar={<PaperClipOutlined />}
+                title={attachment.name}
+                description={`${attachment.size} • ${attachment.uploadedBy} • ${new Date(attachment.uploadedAt).toLocaleDateString()}`}
+              />
+            </List.Item>
+          )}
+        />
+      </Modal>
+
+      {/* Activity Modal */}
+      <Modal
+        title="Activity"
+        open={isActivityModalVisible}
+        onCancel={() => setIsActivityModalVisible(false)}
+        footer={null}
+        width={600}
+      >
+        <Timeline
+          items={(workData.activities || []).map(activity => ({
+            children: (
+              <div>
+                <div style={{ fontWeight: 500, marginBottom: 4 }}>
+                  {activity.description}
+                </div>
+                <div style={{ fontSize: 12, color: '#666' }}>
+                  {activity.user} • {new Date(activity.timestamp).toLocaleString()}
+                </div>
+              </div>
+            )
+          }))}
+        />
+        
+        <div style={{ marginTop: 16, padding: 16, backgroundColor: '#fafafa', borderRadius: 8 }}>
+          <TextArea
+            placeholder="Add a comment..."
+            value={newComment}
+            onChange={(e) => setNewComment(e.target.value)}
+            rows={3}
+            style={{ marginBottom: 8 }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button
+              type="primary"
+              icon={<SendOutlined />}
+              onClick={handleAddComment}
+              disabled={!newComment.trim()}
+            />
+          </div>
+        </div>
+      </Modal>
+
+      {/* Share Modal */}
+      <Modal
+        title="Share Work"
+        open={isShareModalOpen}
+        onCancel={() => setIsShareModalOpen(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setIsShareModalOpen(false)}>
+            Cancel
+          </Button>,
+          <Button key="share" type="primary" onClick={handleShareWork}>
+            Share
+          </Button>
+        ]}
+      >
+        <div style={{ padding: '16px 0' }}>
+          <Text>Share this work with team members or external stakeholders.</Text>
+        </div>
+      </Modal>
+
+      {/* Delete Modal */}
+      <Modal
+        title="Delete Work"
+        open={isDeleteModalOpen}
+        onCancel={() => setIsDeleteModalOpen(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setIsDeleteModalOpen(false)}>
+            Cancel
+          </Button>,
+          <Button key="delete" type="primary" danger onClick={handleDeleteWork}>
+            Delete
+          </Button>
+        ]}
+      >
+        <div style={{ padding: '16px 0' }}>
+          <Text>Are you sure you want to delete this work? This action cannot be undone.</Text>
+        </div>
+      </Modal>
+    </div>
+  );
+};
+
+export default WorkDetailsPage;
               <Col xs={24} sm={12}>
                 <div>
                   <Text strong>Template:</Text>
