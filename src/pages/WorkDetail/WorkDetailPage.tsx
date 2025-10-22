@@ -919,16 +919,14 @@ const WorkDetailPage: React.FC = () => {
       {/* Modals */}
       <ActivityModal
         visible={isActivityModalVisible}
-        onCancel={() => setIsActivityModalVisible(false)}
-        workId={work.workId}
+        onClose={() => setIsActivityModalVisible(false)}
+        activities={work.activities}
       />
 
       <AttachmentModal
         visible={isAttachmentModalVisible}
-        onCancel={() => setIsAttachmentModalVisible(false)}
+        onClose={() => setIsAttachmentModalVisible(false)}
         attachments={work.attachments}
-        onAddAttachment={handleAddAttachment}
-        onDeleteAttachment={handleDeleteAttachment}
       />
 
       {/* Swap Template Modal */}
