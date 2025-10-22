@@ -61,7 +61,7 @@ interface SparePart {
   unitCost: number
   totalValue: number
   location: string
-  status: 'In Stock' | 'Low Stock' | 'Out of Stock' | 'Maintenance Required' | 'In Transit' | 'Allocated' | 'Installed' | 'Damaged'
+  status: 'New' | 'Assigned' | 'Unassigned' | 'Operational' | 'Damaged'
   lastUpdated: string
   nextDelivery?: string
   criticality: 'High' | 'Medium' | 'Low'
@@ -153,6 +153,26 @@ function SpareManagementPage() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState('all')
+  
+  // Auto-filter state for navigation from Stock tab
+  const [autoFilters, setAutoFilters] = useState<{
+    partName?: string
+    status?: string[]
+  }>({})
+  
+  // Handle navigation from Stock tab to All tab with auto-filters
+  const handleNavigateToAllTab = (partName: string) => {
+    setAutoFilters({
+      partName: partName,
+      status: ['New', 'Operational']
+    })
+    setActiveTab('all')
+  }
+  
+  // Clear auto-filters when tab changes or user manually filters
+  const clearAutoFilters = () => {
+    setAutoFilters({})
+  }
   
   // Part details modal state
   const [isPartDetailsModalOpen, setIsPartDetailsModalOpen] = useState(false)
@@ -610,7 +630,7 @@ function SpareManagementPage() {
       unitCost: 250.00,
       totalValue: 3750.00,
       location: 'Warehouse A - Shelf 12',
-      status: 'In Stock',
+      status: 'New',
       lastUpdated: '2024-08-15',
       nextDelivery: '2024-08-25',
       criticality: 'High',
@@ -652,7 +672,7 @@ function SpareManagementPage() {
       unitCost: 450.00,
       totalValue: 1350.00,
       location: 'Warehouse B - Shelf 5',
-      status: 'Low Stock',
+      status: 'Unassigned',
       lastUpdated: '2024-08-14',
       nextDelivery: '2024-08-20',
       criticality: 'High',
@@ -694,7 +714,7 @@ function SpareManagementPage() {
       unitCost: 1200.00,
       totalValue: 0.00,
       location: 'Warehouse A - Shelf 8',
-      status: 'Out of Stock',
+      status: 'Damaged',
       lastUpdated: '2024-08-10',
       nextDelivery: '2024-08-30',
       criticality: 'High',
@@ -734,7 +754,7 @@ function SpareManagementPage() {
       unitCost: 35.00,
       totalValue: 875.00,
       location: 'Warehouse C - Shelf 3',
-      status: 'In Stock',
+      status: 'New',
       lastUpdated: '2024-08-16',
       criticality: 'Medium',
       compatibleChargers: ['CPID009', 'CPID010'],
@@ -775,7 +795,7 @@ function SpareManagementPage() {
       unitCost: 180.00,
       totalValue: 1440.00,
       location: 'Warehouse A - Shelf 15',
-      status: 'In Stock',
+      status: 'New',
       lastUpdated: '2024-08-15',
       criticality: 'Medium',
       compatibleChargers: ['CPID011', 'CPID012'],
@@ -814,7 +834,7 @@ function SpareManagementPage() {
       unitCost: 75.00,
       totalValue: 900.00,
       location: 'Warehouse B - Shelf 7',
-      status: 'In Stock',
+      status: 'New',
       lastUpdated: '2024-08-14',
       criticality: 'Low',
       compatibleChargers: ['CPID013', 'CPID014', 'CPID015'],
@@ -855,7 +875,7 @@ function SpareManagementPage() {
       unitCost: 95.00,
       totalValue: 190.00,
       location: 'Warehouse C - Shelf 9',
-      status: 'Low Stock',
+      status: 'Unassigned',
       lastUpdated: '2024-08-13',
       nextDelivery: '2024-08-22',
       criticality: 'Medium',
@@ -895,7 +915,7 @@ function SpareManagementPage() {
       unitCost: 120.00,
       totalValue: 720.00,
       location: 'Warehouse A - Shelf 11',
-      status: 'In Stock',
+      status: 'New',
       lastUpdated: '2024-08-16',
       criticality: 'High',
       compatibleChargers: ['CPID018', 'CPID019', 'CPID020'],
@@ -1048,6 +1068,19 @@ function SpareManagementPage() {
       // Combine both spare parts and archived data
       let allData = [...sparePartsData, ...archivedSpareItemsData]
       
+      // Apply auto-filters first
+      if (autoFilters.partName) {
+        allData = allData.filter(part =>
+          part.partName.toLowerCase().includes(autoFilters.partName!.toLowerCase())
+        )
+      }
+      
+      if (autoFilters.status && autoFilters.status.length > 0) {
+        allData = allData.filter(part =>
+          autoFilters.status!.includes(part.status)
+        )
+      }
+      
       // Search filter
       if (searchValue) {
         allData = allData.filter(part =>
@@ -1093,7 +1126,7 @@ function SpareManagementPage() {
       
       return filtered
     }
-  }, [activeTab, sparePartsData, archivedSpareItemsData, searchValue])
+  }, [activeTab, sparePartsData, archivedSpareItemsData, searchValue, autoFilters])
 
   // Options derived from existing data
   const partNumberOptions = useMemo(() => {
@@ -1114,19 +1147,13 @@ function SpareManagementPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'In Stock':
-        return 'green'
-      case 'Low Stock':
-        return 'orange'
-      case 'Out of Stock':
-        return 'red'
-      case 'Maintenance Required':
-        return 'purple'
-      case 'In Transit':
+      case 'New':
         return 'blue'
-      case 'Allocated':
-        return 'cyan'
-      case 'Installed':
+      case 'Assigned':
+        return 'green'
+      case 'Unassigned':
+        return 'orange'
+      case 'Operational':
         return 'lime'
       case 'Damaged':
         return 'red'
@@ -1632,8 +1659,8 @@ function SpareManagementPage() {
     },
   ]
 
-  // Simplified Spare Parts columns - only unique items with essential info
-  const sparePartsColumns = [
+  // Stock tab columns - with navigation to All tab
+  const stockColumns = [
     {
       title: 'Part Name',
       dataIndex: 'partName',
@@ -1644,11 +1671,22 @@ function SpareManagementPage() {
       render: (text: string, record: any) => (
         <Button 
           type="link" 
-          onClick={() => openPartDetailsModal(record)}
+          onClick={() => handleNavigateToAllTab(text)}
           style={{ padding: 0, fontWeight: 500, color: '#000000' }}
         >
           {text}
         </Button>
+      ),
+    },
+    {
+      title: 'Part Number',
+      dataIndex: 'partNumber',
+      key: 'partNumber',
+      width: 150,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.partNumber.localeCompare(b.partNumber),
+      render: (text: string) => (
+        <span style={{ fontWeight: 500 }}>{text}</span>
       ),
     },
     {
@@ -1698,6 +1736,242 @@ function SpareManagementPage() {
         const color = getStatusColor(status)
         return <Tag color={color}>{status}</Tag>
       },
+    },
+    {
+      title: 'Location',
+      dataIndex: 'location',
+      key: 'location',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.location.localeCompare(b.location),
+      render: (text: string) => (
+        <span style={{ fontWeight: 500 }}>{text}</span>
+      ),
+    },
+    {
+      title: 'Last Updated',
+      dataIndex: 'lastUpdated',
+      key: 'lastUpdated',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: any, b: any) => dayjs(a.lastUpdated).unix() - dayjs(b.lastUpdated).unix(),
+      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+    },
+    {
+      title: 'Activity',
+      key: 'activity',
+      width: 120,
+      render: (text: string, record: any) => (
+        <Button 
+          type="link" 
+          size="small"
+          onClick={(e) => {
+            e.stopPropagation();
+            openHistoryModal(record.detailedParts[0]);
+          }}
+          style={{ color: '#E23151', padding: 0 }}
+        >
+          View History
+        </Button>
+      ),
+    }
+  ]
+
+  // All tab columns - with filters and details modal
+  const sparePartsColumns = [
+    {
+      title: 'Part Name',
+      dataIndex: 'partName',
+      key: 'partName',
+      width: 200,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.partName.localeCompare(b.partName),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search part name"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: any) =>
+        record.partName.toLowerCase().includes(value.toLowerCase()),
+      render: (text: string, record: any) => (
+        <Button 
+          type="link" 
+          onClick={() => openPartDetailsModal(record)}
+          style={{ padding: 0, fontWeight: 500, color: '#000000' }}
+        >
+          {text}
+        </Button>
+      ),
+    },
+    {
+      title: 'Part Number',
+      dataIndex: 'partNumber',
+      key: 'partNumber',
+      width: 150,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.partNumber.localeCompare(b.partNumber),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search part number"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: any) =>
+        record.partNumber.toLowerCase().includes(value.toLowerCase()),
+      render: (text: string) => (
+        <span style={{ fontWeight: 500 }}>{text}</span>
+      ),
+    },
+    {
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.category.localeCompare(b.category),
+      render: (text: string) => (
+        <Tag color="blue">{text}</Tag>
+      ),
+    },
+    {
+      title: 'Current Stock',
+      dataIndex: 'currentStock',
+      key: 'currentStock',
+      width: 100,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.currentStock - b.currentStock,
+      render: (stock: number, record: any) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <span style={{ fontWeight: 500 }}>{stock}</span>
+          {record.detailedParts && record.detailedParts.length > 1 && (
+            <Tooltip title={`${record.detailedParts.length} instances`}>
+              <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>
+                {record.detailedParts.length}
+              </Tag>
+            </Tooltip>
+          )}
+          {stock < record.minStock && (
+            <Tooltip title="Stock is less than minimum quantity">
+              <WarningOutlined style={{ color: '#ff4d4f' }} />
+            </Tooltip>
+          )}
+        </div>
+      ),
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.status.localeCompare(b.status),
+      filters: [
+        { text: 'New', value: 'New' },
+        { text: 'Assigned', value: 'Assigned' },
+        { text: 'Unassigned', value: 'Unassigned' },
+        { text: 'Operational', value: 'Operational' },
+        { text: 'Damaged', value: 'Damaged' },
+      ],
+      onFilter: (value: any, record: any) => record.status === value,
+      render: (status: string) => {
+        const color = getStatusColor(status)
+        return <Tag color={color}>{status}</Tag>
+      },
+    },
+    {
+      title: 'Location',
+      dataIndex: 'location',
+      key: 'location',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.location.localeCompare(b.location),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search location"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: any, record: any) =>
+        record.location.toLowerCase().includes(value.toLowerCase()),
+      render: (text: string) => (
+        <span style={{ fontWeight: 500 }}>{text}</span>
+      ),
     },
     {
       title: 'Last Updated',
@@ -2010,7 +2284,10 @@ function SpareManagementPage() {
         <div className="table-section">
           <Tabs
             activeKey={activeTab}
-            onChange={setActiveTab}
+            onChange={(key) => {
+              setActiveTab(key)
+              clearAutoFilters()
+            }}
             items={[
               {
                 key: 'all',
@@ -2054,10 +2331,10 @@ function SpareManagementPage() {
               },
               {
                 key: 'spare-parts',
-                label: 'Spare Parts',
+                label: 'Stock',
                 children: (
                   <Table
-                    columns={sparePartsColumns}
+                    columns={stockColumns}
                     dataSource={filteredData}
                     pagination={{
                       total: filteredData.length,
@@ -2094,7 +2371,7 @@ function SpareManagementPage() {
               },
                 {
                   key: 'archive',
-                  label: 'Archived Parts',
+                  label: 'Archive',
                 children: (
                   <Table
                     columns={archiveColumns}
@@ -2602,7 +2879,7 @@ function SpareManagementPage() {
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
               options={sparePartsData
-                .filter(part => part.status === 'In Stock' || part.status === 'Low Stock')
+                .filter(part => part.status === 'New' || part.status === 'Unassigned')
                 .map(part => ({
                   value: part.partNumber,
                   label: `${part.partNumber} - ${part.partName} (Stock: ${part.currentStock})`
