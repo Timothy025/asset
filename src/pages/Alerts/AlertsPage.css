@@ -370,6 +370,13 @@
   height: 40px !important;
   line-height: 24px !important;
   border-bottom: 1px solid #f0f0f0 !important;
+  background-color: #fafafa !important;
+  color: #262626 !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1 !important;
 }
 
 .alerts-page .ant-table-tbody > tr > td {
@@ -394,8 +401,29 @@
   border-collapse: collapse !important;
 }
 
+/* Windows browser compatibility - ensure table headers are visible */
+.alerts-page .ant-table-thead > tr > th {
+  background-color: #fafafa !important;
+  color: #262626 !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  padding: 8px 12px !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1 !important;
+}
+
+.alerts-page .ant-table-thead > tr > th:hover {
+  background-color: #f0f0f0 !important;
+}
+
 .alerts-page .ant-table-container {
-  border-spacing: 0 !important;
+  overflow: visible !important;
+}
+
+.alerts-page .ant-table-header {
+  overflow: visible !important;
 }
 
 /* Remove any default margins/padding that might create gaps */
