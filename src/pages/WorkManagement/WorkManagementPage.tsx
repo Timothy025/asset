@@ -27,7 +27,6 @@ import {
   DeleteOutlined,
   MoreOutlined,
   UserOutlined,
-  CalendarOutlined,
   EnvironmentOutlined
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
@@ -427,14 +426,11 @@ const WorkManagementPage: React.FC = () => {
       ),
       onFilter: (value: any, record: ServiceWork) => record.scheduledDate === value,
       render: (date: string) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <CalendarOutlined style={{ color: '#666' }} />
-          <span>{new Date(date).toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric'
-          })}</span>
-        </div>
+        <span>{new Date(date).toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        })}</span>
       ),
     },
     {
