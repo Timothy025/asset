@@ -3,9 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   Breadcrumb,
   Button,
-  Card,
-  Row,
-  Col,
   Typography,
   Space,
   Tag,
@@ -18,11 +15,8 @@ import {
   message,
   Tooltip,
   Dropdown,
-  Menu,
-  Badge,
   Avatar,
-  Progress,
-  Divider
+  Progress
 } from 'antd';
 import {
   HomeOutlined,
@@ -34,9 +28,6 @@ import {
   MoreOutlined,
   UserOutlined,
   CalendarOutlined,
-  ClockCircleOutlined,
-  CheckCircleOutlined,
-  ExclamationCircleOutlined,
   EnvironmentOutlined
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
@@ -540,61 +531,6 @@ const WorkManagementPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} sm={12} md={6}>
-          <Card>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div>
-                <Text type="secondary">Total Works</Text>
-                <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4 }}>
-                  {serviceWorksData.length}
-                </div>
-              </div>
-              <Badge count={serviceWorksData.length} style={{ backgroundColor: '#1890ff' }} />
-            </div>
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div>
-                <Text type="secondary">In Progress</Text>
-                <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4, color: '#faad14' }}>
-                  {serviceWorksData.filter(w => w.status === 'Working').length}
-                </div>
-              </div>
-              <ClockCircleOutlined style={{ fontSize: 24, color: '#faad14' }} />
-            </div>
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div>
-                <Text type="secondary">Completed</Text>
-                <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4, color: '#52c41a' }}>
-                  {serviceWorksData.filter(w => w.status === 'Completed').length}
-                </div>
-              </div>
-              <CheckCircleOutlined style={{ fontSize: 24, color: '#52c41a' }} />
-            </div>
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div>
-                <Text type="secondary">Unassigned</Text>
-                <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4, color: '#ff4d4f' }}>
-                  {serviceWorksData.filter(w => w.status === 'Unassigned').length}
-                </div>
-              </div>
-              <ExclamationCircleOutlined style={{ fontSize: 24, color: '#ff4d4f' }} />
-            </div>
-          </Card>
-        </Col>
-      </Row>
 
       {/* Works Table */}
       <div className="table-panel">
