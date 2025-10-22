@@ -263,9 +263,9 @@ const WorkDetailsPage: React.FC = () => {
   const [isEditingOwner, setIsEditingOwner] = useState(false);
   const [isEditingMembers, setIsEditingMembers] = useState(false);
   const [isEditingScheduledDate, setIsEditingScheduledDate] = useState(false);
-  const [tempOwner, setTempOwner] = useState(workData.owner);
-  const [tempMembers, setTempMembers] = useState(workData.members);
-  const [tempScheduledDate, setTempScheduledDate] = useState(workData.scheduledDate);
+  const [tempOwner, setTempOwner] = useState(workData.owner || '');
+  const [tempMembers, setTempMembers] = useState(workData.members || []);
+  const [tempScheduledDate, setTempScheduledDate] = useState(workData.scheduledDate || '');
   const [newComment, setNewComment] = useState('');
   const [swapTemplateForm] = Form.useForm();
 
@@ -496,7 +496,7 @@ const WorkDetailsPage: React.FC = () => {
       ...prev,
       status: newStatus as any,
       activities: [
-        ...prev.activities,
+        ...(prev.activities || []),
         {
           id: Date.now().toString(),
           type: 'status_changed',
@@ -516,7 +516,7 @@ const WorkDetailsPage: React.FC = () => {
       ...prev,
       owner: tempOwner,
       activities: [
-        ...prev.activities,
+        ...(prev.activities || []),
         {
           id: Date.now().toString(),
           type: 'field_edit',
@@ -536,7 +536,7 @@ const WorkDetailsPage: React.FC = () => {
       ...prev,
       members: tempMembers,
       activities: [
-        ...prev.activities,
+        ...(prev.activities || []),
         {
           id: Date.now().toString(),
           type: 'field_edit',
@@ -556,7 +556,7 @@ const WorkDetailsPage: React.FC = () => {
       ...prev,
       scheduledDate: tempScheduledDate,
       activities: [
-        ...prev.activities,
+        ...(prev.activities || []),
         {
           id: Date.now().toString(),
           type: 'field_edit',
@@ -574,11 +574,11 @@ const WorkDetailsPage: React.FC = () => {
   const handleChecklistUpdate = (itemId: string, updates: Partial<ChecklistItem>) => {
     setWorkData(prev => ({
       ...prev,
-      checklist: prev.checklist.map(item =>
+      checklist: (prev.checklist || []).map(item =>
         item.id === itemId ? { ...item, ...updates } : item
       ),
       activities: [
-        ...prev.activities,
+        ...(prev.activities || []),
         {
           id: Date.now().toString(),
           type: 'checklist_updated',
@@ -620,7 +620,7 @@ const WorkDetailsPage: React.FC = () => {
       setWorkData(prev => ({
         ...prev,
         activities: [
-          ...prev.activities,
+          ...(prev.activities || []),
           {
             id: Date.now().toString(),
             type: 'comment_added',
@@ -649,9 +649,9 @@ const WorkDetailsPage: React.FC = () => {
       };
       setWorkData(prev => ({
         ...prev,
-        attachments: [...prev.attachments, newAttachment],
+        attachments: [...(prev.attachments || []), newAttachment],
         activities: [
-          ...prev.activities,
+          ...(prev.activities || []),
           {
             id: Date.now().toString(),
             type: 'attachment_added',
@@ -669,7 +669,7 @@ const WorkDetailsPage: React.FC = () => {
   const handleDeleteAttachment = (attachmentId: string) => {
     setWorkData(prev => ({
       ...prev,
-      attachments: prev.attachments.filter(att => att.id !== attachmentId)
+      attachments: (prev.attachments || []).filter(att => att.id !== attachmentId)
     }));
     message.success('Attachment deleted successfully');
   };
@@ -680,7 +680,7 @@ const WorkDetailsPage: React.FC = () => {
       ...prev,
       template: values.template,
       activities: [
-        ...prev.activities,
+        ...(prev.activities || []),
         {
           id: Date.now().toString(),
           type: 'field_edit',
@@ -946,7 +946,7 @@ const WorkDetailsPage: React.FC = () => {
                     ) : (
                       <>
                         <div style={{ display: 'flex', gap: 4 }}>
-                          {workData.members.map((member, index) => (
+                          {(workData.members || []).map((member, index) => (
                             <Tag key={index}>{member}</Tag>
                           ))}
                         </div>
@@ -1055,7 +1055,7 @@ const WorkDetailsPage: React.FC = () => {
             style={{ marginBottom: 24 }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {workData.checklist.map((item) => (
+              {(workData.checklist || []).map((item) => (
                 <div key={item.id} style={{ 
                   padding: 16, 
                   border: '1px solid #f0f0f0', 
@@ -1104,7 +1104,7 @@ const WorkDetailsPage: React.FC = () => {
                         style={{ width: 200 }}
                         size="small"
                       >
-                        {item.options.map((option, index) => (
+                        {(item.options || []).map((option, index) => (
                           <Option key={index} value={option}>{option}</Option>
                         ))}
                       </Select>
@@ -1182,7 +1182,7 @@ const WorkDetailsPage: React.FC = () => {
           {/* Activity Card */}
           <Card title="Activity" style={{ marginBottom: 24 }}>
             <Timeline
-              items={workData.activities.map(activity => ({
+              items={(workData.activities || []).map(activity => ({
                 children: (
                   <div>
                     <div style={{ fontWeight: 500, marginBottom: 4 }}>
