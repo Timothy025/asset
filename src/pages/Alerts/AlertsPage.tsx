@@ -2939,7 +2939,7 @@ function AlertsPage() {
         title: '',
         key: 'selection',
         width: 50,
-        fixed: 'left' as const,
+        fixed: 'right' as const,
         render: () => <></>, // Will be handled by rowSelection
       })
     }
