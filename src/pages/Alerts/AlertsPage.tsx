@@ -43,6 +43,11 @@ function AlertsPage() {
   // Highlighted cell state for risk matrix
   const [, setHighlightedMatrixCell] = useState<{ energyLevel: string, criticality: string } | null>(null)
 
+  // Acknowledge functionality state
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+  const [acknowledgeModalVisible, setAcknowledgeModalVisible] = useState(false)
+  const [alertsToAcknowledge, setAlertsToAcknowledge] = useState<any[]>([])
+
   // Risk matrix data with charger counts - using actual CPIDs from alerts data
   const riskMatrixData = [
     {
@@ -1118,6 +1123,79 @@ function AlertsPage() {
       state: 'active',
       errorCode: 'AVAILABLE_READY',
     },
+    // Sample acknowledged alerts
+    {
+      key: '36',
+      alertId: '1036',
+      charger: {
+        station: 'Metro Station',
+        make: 'ABB',
+        model: 'Terra 54',
+        cpid: 'CPID123',
+        connectorId: 1,
+        serialId: 'ABB123456789',
+        type: 'AC',
+        capacity: '22kW',
+      },
+      received: '2024-06-25T10:30:00',
+      alert: 'Temperature sensor failure',
+      type: 'Logged Fault',
+      occurrences: 5,
+      priority: 'High',
+      status: 'Faulted',
+      linked: 'None',
+      transaction: ['CUST111222333'],
+      state: 'acknowledged',
+      errorCode: 'TEMP_SENSOR_FAIL',
+    },
+    {
+      key: '37',
+      alertId: '1037',
+      charger: {
+        station: 'City Mall',
+        make: 'Delta',
+        model: 'DC Wallbox',
+        cpid: 'CPID456',
+        connectorId: 2,
+        serialId: 'DELTA456789012',
+        type: 'DC',
+        capacity: '60kW',
+      },
+      received: '2024-06-26T14:15:30',
+      alert: 'Communication timeout',
+      type: 'Derived Fault',
+      occurrences: 3,
+      priority: 'Medium',
+      status: 'Unavailable',
+      linked: 'None',
+      transaction: ['CUST444555666'],
+      state: 'acknowledged',
+      errorCode: 'COMM_TIMEOUT',
+    },
+    {
+      key: '38',
+      alertId: '1038',
+      charger: {
+        station: 'Airport Station',
+        make: 'Tesla',
+        model: 'Supercharger V3',
+        cpid: 'CPID005',
+        connectorId: 1,
+        serialId: 'TESLA005123456',
+        type: 'DC',
+        capacity: '250kW',
+      },
+      received: '2024-06-27T09:45:15',
+      alert: 'Ground fault detected',
+      type: 'Logged Fault',
+      occurrences: 2,
+      priority: 'High',
+      status: 'Faulted',
+      linked: 'None',
+      transaction: ['CUST777888999'],
+      state: 'acknowledged',
+      errorCode: 'GROUND_FAULT',
+    },
   ])
 
 
@@ -1263,6 +1341,51 @@ function AlertsPage() {
   // Search function
   function handleSearch(value: string) {
     setSearchValue(value)
+  }
+
+  // Acknowledge functionality
+  const handleAcknowledge = (alertKeys: React.Key[]) => {
+    const alertsToAck = alerts.filter(alert => alertKeys.includes(alert.key))
+    setAlertsToAcknowledge(alertsToAck)
+    setAcknowledgeModalVisible(true)
+  }
+
+  const confirmAcknowledge = () => {
+    // Update alert states from active to acknowledged
+    setAlerts(prevAlerts => 
+      prevAlerts.map(alert => 
+        alertsToAcknowledge.some(ackAlert => ackAlert.key === alert.key)
+          ? { ...alert, state: 'acknowledged' }
+          : alert
+      )
+    )
+    
+    // Clear selections
+    setSelectedRowKeys([])
+    setAcknowledgeModalVisible(false)
+    setAlertsToAcknowledge([])
+    
+    // Show success message
+    const count = alertsToAcknowledge.length
+    message.success(`Selected alert${count > 1 ? 's' : ''} acknowledged successfully.`)
+  }
+
+  const handlePromote = (alertKeys: React.Key[]) => {
+    // Update alert states from acknowledged to active
+    setAlerts(prevAlerts => 
+      prevAlerts.map(alert => 
+        alertKeys.includes(alert.key) && alert.state === 'acknowledged'
+          ? { ...alert, state: 'active' }
+          : alert
+      )
+    )
+    
+    // Clear selections
+    setSelectedRowKeys([])
+    
+    // Show success message
+    const count = alertKeys.length
+    message.success(`Selected alert${count > 1 ? 's' : ''} promoted successfully.`)
   }
 
   // Handle table filter changes
@@ -2289,7 +2412,9 @@ function AlertsPage() {
   //   }
   // }
 
-  const columns = [
+  // Create columns with or without selection based on tab
+  const getColumns = (includeSelection: boolean = false) => {
+    const baseColumns = [
     {
       title: 'Alert ID',
       dataIndex: 'alertId',
@@ -2807,6 +2932,21 @@ function AlertsPage() {
       ),
     },
   ]
+
+    // Add selection column if needed
+    if (includeSelection) {
+      baseColumns.unshift({
+        title: '',
+        key: 'selection',
+        width: 50,
+        render: () => null, // Will be handled by rowSelection
+      })
+    }
+
+    return baseColumns
+  }
+
+  const columns = getColumns(false) // Default columns without selection
 
 
 
@@ -3857,13 +3997,36 @@ function AlertsPage() {
                         )}
                       </div>
                     </div>
+
+                    {/* Action buttons for active alerts */}
+                    {selectedRowKeys.length > 0 && (
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <Button
+                          type="primary"
+                          onClick={() => handleAcknowledge(selectedRowKeys)}
+                          style={{
+                            backgroundColor: '#1890ff',
+                            borderColor: '#1890ff',
+                          }}
+                        >
+                          Acknowledge ({selectedRowKeys.length})
+                        </Button>
+                      </div>
+                    )}
                   </div>
 
                   <Table
                     key={tableKey}
-                    columns={columns}
+                    columns={getColumns(true)} // Include selection column
                     dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
                     rowKey="key"
+                    rowSelection={{
+                      selectedRowKeys,
+                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      getCheckboxProps: (record: any) => ({
+                        disabled: record.state !== 'active',
+                      }),
+                    }}
                     pagination={{
                       pageSize: 20,
                       showSizeChanger: true,
@@ -4097,6 +4260,314 @@ function AlertsPage() {
                     onChange={(pagination, filters, sorter) => {
                       handleTableFilterChange(filters)
                     }}
+                    locale={{
+                      emptyText: (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                          No matching records found
+                        </div>
+                      )
+                    }}
+                  />
+                </div>
+              ),
+            }, {
+              key: 'acknowledged',
+              label: 'Acknowledged',
+              children: (
+                <div style={{ overflowX: 'auto' }}>
+                  {/* Results counter and filter info */}
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 12,
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ fontSize: 14, color: '#666' }}>
+                        {(() => {
+                          const totalAlerts = alerts.filter(a => a.state === 'acknowledged').length
+                          const filteredCount = filteredAlerts.length
+                          const hasFilter = matrixFilter || priorityFilter || statusFilter || chartFilter
+
+                          if (hasFilter && filteredCount !== totalAlerts) {
+                            return `${filteredCount} out of ${totalAlerts} result${totalAlerts !== 1 ? 's' : ''}`
+                          } else {
+                            return `${filteredCount} result${filteredCount !== 1 ? 's' : ''}`
+                          }
+                        })()}
+                      </div>
+
+                      {/* Filter Tags */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        {matrixFilter.map((filter, index) => (
+                          <Tag
+                            key={`${filter.energyLevel}-${filter.criticality}`}
+                            closable
+                            onClose={() => removeMatrixFilter(index)}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Matrix:</span> {filter.energyLevel === 'H' ? 'High' : filter.energyLevel === 'M' ? 'Medium' : 'Low'} Energy - {filter.criticality === 'H' ? 'High' : filter.criticality === 'M' ? 'Medium' : 'Low'} Criticality
+                          </Tag>
+                        ))}
+                        {priorityFilter && (
+                          <Tag
+                            key={`priority-filter-${priorityFilter}`}
+                            closable
+                            onClose={() => setPriorityFilter(null)}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Priority:</span> {priorityFilter.charAt(0).toUpperCase() + priorityFilter.slice(1)}
+                          </Tag>
+                        )}
+                        {statusFilter && (
+                          <Tag
+                            key={`status-filter-${statusFilter}`}
+                            closable
+                            onClose={() => setStatusFilter(null)}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Status:</span> {statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}
+                          </Tag>
+                        )}
+                        {chartFilter && (
+                          <Tag
+                            key={`chart-filter-${chartFilter}`}
+                            closable
+                            onClose={() => setChartFilter(null)}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Chart:</span> {chartFilter.charAt(0).toUpperCase() + chartFilter.slice(1)}
+                          </Tag>
+                        )}
+                        {/* Table Column Filters */}
+                        {tableFilters.charger && (
+                          <>
+                            {Array.isArray(tableFilters.charger) ? tableFilters.charger.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.charger)) {
+                                    const newValues = tableFilters.charger.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      charger: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-filter-${tableFilters.charger}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, charger: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger:</span> {tableFilters.charger}
+                              </Tag>
+                            )}
+                          </>
+                        )}
+                        {tableFilters.alert && (
+                          <Tag
+                            key={`alert-filter-${tableFilters.alert}`}
+                            closable
+                            onClose={() => setTableFilters(prev => ({ ...prev, alert: undefined }))}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Alert:</span> {tableFilters.alert}
+                          </Tag>
+                        )}
+                        {tableFilters.type && (
+                          <Tag
+                            key={`type-filter-${tableFilters.type}`}
+                            closable
+                            onClose={() => setTableFilters(prev => ({ ...prev, type: undefined }))}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Type:</span> {tableFilters.type}
+                          </Tag>
+                        )}
+                        {tableFilters.priority && (
+                          <Tag
+                            key={`table-priority-filter-${tableFilters.priority}`}
+                            closable
+                            onClose={() => setTableFilters(prev => ({ ...prev, priority: undefined }))}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Priority:</span> {tableFilters.priority}
+                          </Tag>
+                        )}
+                        {tableFilters.status && (
+                          <Tag
+                            key={`table-status-filter-${tableFilters.status}`}
+                            closable
+                            onClose={() => setTableFilters(prev => ({ ...prev, status: undefined }))}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Status:</span> {tableFilters.status}
+                          </Tag>
+                        )}
+                        {tableFilters.linked && (
+                          <Tag
+                            key={`linked-filter-${tableFilters.linked}`}
+                            closable
+                            onClose={() => setTableFilters(prev => ({ ...prev, linked: undefined }))}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Linked:</span> {tableFilters.linked}
+                          </Tag>
+                        )}
+                        {tableFilters.transaction && (
+                          <Tag
+                            key={`transaction-filter-${tableFilters.transaction}`}
+                            closable
+                            onClose={() => setTableFilters(prev => ({ ...prev, transaction: undefined }))}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Transaction:</span> {tableFilters.transaction === 'with' ? 'With transaction' : 'Without transaction'}
+                          </Tag>
+                        )}
+                        {searchValue && (
+                          <Tag
+                            key={`search-filter-${searchValue}`}
+                            closable
+                            onClose={() => handleSearch('')}
+                            className="filter-tag"
+                          >
+                            <span style={{ fontWeight: 600 }}>Search:</span> {searchValue}
+                          </Tag>
+                        )}
+                        {(matrixFilter.length > 0 || priorityFilter || statusFilter || chartFilter || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters]) || searchValue) && (
+                          <Tag
+                            key="clear-all-filters"
+                            closable
+                            onClose={clearFilters}
+                            className="filter-tag"
+                            style={{
+                              color: '#E23151',
+                              borderColor: '#E23151',
+                              backgroundColor: 'rgba(226, 49, 81, 0.15)'
+                            }}
+                          >
+                            <span style={{ fontWeight: 600, color: '#E23151' }}>Clear All Filters</span>
+                          </Tag>
+                        )}
+                        {tableFilters.chargerDetails && (
+                          <>
+                            {Array.isArray(tableFilters.chargerDetails) ? tableFilters.chargerDetails.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-details-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.chargerDetails)) {
+                                    const newValues = tableFilters.chargerDetails.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      chargerDetails: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Details:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-details-filter-${tableFilters.chargerDetails}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, chargerDetails: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Details:</span> {tableFilters.chargerDetails}
+                              </Tag>
+                            )}
+                          </>
+                        )}
+                        {tableFilters.chargerType && (
+                          <>
+                            {Array.isArray(tableFilters.chargerType) ? tableFilters.chargerType.map((value: string, index: number) => (
+                              <Tag
+                                key={`charger-type-filter-${value}-${index}`}
+                                closable
+                                onClose={() => {
+                                  if (Array.isArray(tableFilters.chargerType)) {
+                                    const newValues = tableFilters.chargerType.filter((v: string, i: number) => i !== index)
+                                    setTableFilters(prev => ({
+                                      ...prev,
+                                      chargerType: newValues.length > 0 ? newValues : undefined
+                                    }))
+                                  }
+                                }}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Type:</span> {value}
+                              </Tag>
+                            )) : (
+                              <Tag
+                                key={`charger-type-filter-${tableFilters.chargerType}`}
+                                closable
+                                onClose={() => setTableFilters(prev => ({ ...prev, chargerType: undefined }))}
+                                className="filter-tag"
+                              >
+                                <span style={{ fontWeight: 600 }}>Charger Type:</span> {tableFilters.chargerType}
+                              </Tag>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Action buttons for acknowledged alerts */}
+                    {selectedRowKeys.length > 0 && (
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <Button
+                          type="primary"
+                          onClick={() => handlePromote(selectedRowKeys)}
+                          style={{
+                            backgroundColor: '#52c41a',
+                            borderColor: '#52c41a',
+                          }}
+                        >
+                          Promote ({selectedRowKeys.length})
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  <Table
+                    key={tableKey}
+                    columns={getColumns(true)} // Include selection column
+                    dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
+                    rowKey="key"
+                    rowSelection={{
+                      selectedRowKeys,
+                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      getCheckboxProps: (record: any) => ({
+                        disabled: record.state !== 'acknowledged',
+                      }),
+                    }}
+                    pagination={{
+                      pageSize: 20,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      style: { padding: '16px 24px 16px 0' },
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    onChange={(pagination, filters, sorter) => {
+                      handleTableFilterChange(filters)
+                    }}
+                    onRow={record => ({
+                      onClick: () => {
+                        if (record.type === 'Logged Fault' || record.type === 'Derived Fault') openDetailsModal(record)
+                      },
+                      style: (record.type === 'Logged Fault' || record.type === 'Derived Fault') ? { cursor: 'pointer' } : {},
+                    })}
                     locale={{
                       emptyText: (
                         <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
@@ -4945,6 +5416,39 @@ function AlertsPage() {
                 Download
               </Button>
             </div>
+          </div>
+        </Modal>
+
+        {/* Acknowledge Confirmation Modal */}
+        <Modal
+          open={acknowledgeModalVisible}
+          title="Confirm Acknowledge"
+          onCancel={() => setAcknowledgeModalVisible(false)}
+          footer={[
+            <Button key="cancel" onClick={() => setAcknowledgeModalVisible(false)}>
+              Cancel
+            </Button>,
+            <Button key="confirm" type="primary" onClick={confirmAcknowledge}>
+              Confirm
+            </Button>,
+          ]}
+          width={400}
+          centered
+        >
+          <div style={{ padding: '16px 0' }}>
+            <p style={{ margin: 0, fontSize: 14, color: '#666' }}>
+              Are you sure you want to acknowledge the selected alert{alertsToAcknowledge.length > 1 ? 's' : ''}?
+            </p>
+            {alertsToAcknowledge.length > 0 && (
+              <div style={{ marginTop: 12, padding: 8, background: '#f5f5f5', borderRadius: 4 }}>
+                <div style={{ fontSize: 12, color: '#999', marginBottom: 4 }}>Selected alerts:</div>
+                {alertsToAcknowledge.map(alert => (
+                  <div key={alert.key} style={{ fontSize: 12, color: '#666' }}>
+                    • {alert.alertId}: {alert.alert}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </Modal>
       </div>
