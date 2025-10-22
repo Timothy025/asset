@@ -67,15 +67,10 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     isDragging
   } = useSortable({ id: task.id });
 
-  const formatDateRange = (startDate: string, endDate?: string) => {
-    const start = dayjs(startDate);
+  const formatDateRange = (dueDate: string) => {
+    const end = dayjs(dueDate);
+    const start = end.subtract(14, 'days'); // 14 days before due date
     const startFormatted = start.format('DD MMM YYYY');
-    
-    if (!endDate) {
-      return startFormatted;
-    }
-    
-    const end = dayjs(endDate);
     const endFormatted = end.format('DD MMM YYYY');
     
     return `${startFormatted} - ${endFormatted}`;
@@ -117,7 +112,8 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           border: isSelected ? '2px solid #1890ff' : '1px solid #f0f0f0',
           backgroundColor: isSelected ? '#f6ffed' : '#ffffff',
           boxShadow: isHovered ? '0 2px 8px rgba(0,0,0,0.15)' : '0 1px 2px rgba(0,0,0,0.1)',
-          transition: 'all 0.2s ease'
+          transition: 'all 0.2s ease',
+          borderRadius: '8px'
         }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -129,20 +125,23 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           width: '100%',
           display: 'flex',
           alignItems: 'center',
-          gap: '3px'
+          gap: '8px',
+          marginBottom: '8px'
         }}>
+          {/* Checkbox */}
           <div 
             style={{
               width: 16,
               height: 16,
-              background: isSelected ? '#ff4d4f' : 'white',
-              borderRadius: 2,
-              border: `1px solid ${isSelected ? '#ff4d4f' : '#D9D9D9'}`,
+              background: isSelected ? '#1890ff' : 'white',
+              borderRadius: 4,
+              border: `1px solid ${isSelected ? '#1890ff' : '#D9D9D9'}`,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              position: 'relative'
+              position: 'relative',
+              flexShrink: 0
             }}
             onClick={(e) => {
               e.stopPropagation();
@@ -151,26 +150,23 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           >
             {isSelected && (
               <div style={{
-                width: 8,
-                height: 8,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
                 color: 'white',
-                fontSize: '8px',
+                fontSize: '10px',
                 fontWeight: 'bold'
               }}>
                 ✓
               </div>
             )}
           </div>
+          
+          {/* Title */}
           <div style={{
-            flex: '1 1 0',
+            flex: 1,
             color: 'black',
-            fontSize: '12px',
+            fontSize: '13px',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
             fontWeight: '700',
-            lineHeight: '14.4px',
+            lineHeight: '16px',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
@@ -178,17 +174,19 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           }}>
             {task.title}
           </div>
+          
+          {/* Assignee */}
           <div style={{
             color: 'black',
-            fontSize: '11px',
+            fontSize: '12px',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
             fontWeight: '400',
-            lineHeight: '13px',
+            lineHeight: '14px',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            maxWidth: '80px',
-            marginLeft: '6px'
+            maxWidth: '100px',
+            flexShrink: 0
           }}>
             {task.assignee ? 
               (task.assignee.includes(',') ? 
@@ -204,70 +202,74 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               'Unassigned'
             }
           </div>
+          
+          {/* Attachment Icon */}
           {hasAttachments(task.id) && (
             <div
               style={{
-                width: 16,
-                height: 16,
+                width: 20,
+                height: 20,
+                backgroundColor: '#1890ff',
+                borderRadius: 4,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                marginLeft: '4px'
+                flexShrink: 0
               }}
               onClick={(e) => onAttachmentClick(task, e)}
             >
-              <PaperClipOutlined style={{ fontSize: '12px', color: '#8c8c8c' }} />
+              <PaperClipOutlined style={{ fontSize: '10px', color: 'white' }} />
             </div>
           )}
         </div>
 
-        {/* Date Range */}
-        {task.dueDate && (
-          <div style={{
-            marginTop: '6px',
-            color: '#8c8c8c',
-            fontSize: '10px',
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-            fontWeight: '400',
-            lineHeight: '12px'
-          }}>
-            {formatDateRange(task.dueDate)}
-          </div>
-        )}
-
-        {/* Progress Bar */}
+        {/* Bottom Row: Date Range, Progress Bar, Progress Fraction */}
         <div style={{
-          marginTop: '6px',
           display: 'flex',
           alignItems: 'center',
-          gap: '6px'
+          gap: '8px'
         }}>
+          {/* Date Range */}
+          <div style={{
+            color: 'black',
+            fontSize: '12px',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+            fontWeight: '400',
+            lineHeight: '14px',
+            flexShrink: 0
+          }}>
+            {task.dueDate ? formatDateRange(task.dueDate) : 'No due date'}
+          </div>
+          
+          {/* Progress Bar */}
           <div style={{
             flex: 1,
-            height: '4px',
+            height: '6px',
             backgroundColor: '#f0f0f0',
-            borderRadius: '2px',
-            overflow: 'hidden'
+            borderRadius: '3px',
+            overflow: 'hidden',
+            margin: '0 8px'
           }}>
             <div style={{
               width: `${task.progress || 0}%`,
               height: '100%',
               backgroundColor: '#1890ff',
-              borderRadius: '2px',
+              borderRadius: '3px',
               transition: 'width 0.3s ease'
             }} />
           </div>
+          
+          {/* Progress Fraction */}
           <div style={{
-            color: '#8c8c8c',
-            fontSize: '10px',
+            color: '#1890ff',
+            fontSize: '12px',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
             fontWeight: '400',
-            lineHeight: '12px',
-            minWidth: '30px',
-            textAlign: 'right'
+            lineHeight: '14px',
+            flexShrink: 0
           }}>
-            {task.progress || 0}%
+            {Math.round((task.progress || 0) / 25)}/4
           </div>
         </div>
       </Card>
