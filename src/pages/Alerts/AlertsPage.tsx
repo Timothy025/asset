@@ -2936,7 +2936,7 @@ function AlertsPage() {
     // Add selection column if needed
     if (includeSelection) {
       baseColumns.unshift({
-        title: '',
+        title: <></>,
         key: 'selection',
         width: 50,
         fixed: 'right' as const,
