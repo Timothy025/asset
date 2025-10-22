@@ -449,14 +449,18 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
         visible={isChecklistModalVisible}
         onClose={() => setIsChecklistModalVisible(false)}
         task={selectedTask}
-        onUpdate={onTaskUpdate}
+        checklist={null}
+        onSave={(checklist) => {
+          // Handle checklist save
+          console.log('Save checklist:', checklist);
+        }}
       />
 
       <AttachmentModal
         visible={isAttachmentModalVisible}
         onClose={() => setIsAttachmentModalVisible(false)}
-        task={selectedTask}
-        onUpdate={onTaskUpdate}
+        attachments={selectedTask?.attachments || []}
+        taskName={selectedTask?.title}
       />
     </div>
   );

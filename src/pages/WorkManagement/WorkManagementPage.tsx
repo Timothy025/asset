@@ -52,6 +52,7 @@ export interface ServiceWork {
   template: string;
   stage: WorkStage;
   priority: 'low' | 'medium' | 'high' | 'urgent';
+  status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
   owner: string;
   members: string[];
   scheduledDate: string;
@@ -89,6 +90,7 @@ const WorkManagementPage: React.FC = () => {
       template: 'Standard Service Template',
       stage: 'assigned',
       priority: 'medium',
+      status: 'in-progress',
       owner: 'John Smith',
       members: ['John Smith', 'Sarah Johnson'],
       scheduledDate: '2024-01-20',
@@ -112,6 +114,7 @@ const WorkManagementPage: React.FC = () => {
       template: 'Connector Service Template',
       stage: 'working',
       priority: 'high',
+      status: 'in-progress',
       owner: 'Mike Wilson',
       members: ['Mike Wilson', 'Emily Davis'],
       scheduledDate: '2024-01-18',
@@ -135,6 +138,7 @@ const WorkManagementPage: React.FC = () => {
       template: 'Software Update Template',
       stage: 'unassigned',
       priority: 'low',
+      status: 'not-started',
       owner: '',
       members: [],
       scheduledDate: '2024-01-25',
@@ -157,6 +161,7 @@ const WorkManagementPage: React.FC = () => {
       template: 'Emergency Service Template',
       stage: 'completed',
       priority: 'urgent',
+      status: 'completed',
       owner: 'David Brown',
       members: ['David Brown', 'Lisa Anderson'],
       scheduledDate: '2024-01-17',
@@ -245,37 +250,6 @@ const WorkManagementPage: React.FC = () => {
     message.success('Task moved successfully');
   };
 
-  // Get status color
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Unassigned':
-        return 'default';
-      case 'Assigned':
-        return 'blue';
-      case 'Working':
-        return 'orange';
-      case 'Completed':
-        return 'green';
-      default:
-        return 'default';
-    }
-  };
-
-  // Get priority color
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'Low':
-        return 'green';
-      case 'Medium':
-        return 'blue';
-      case 'High':
-        return 'orange';
-      case 'Critical':
-        return 'red';
-      default:
-        return 'default';
-    }
-  };
 
   // Handle create work
   const handleCreateWork = (values: any) => {
