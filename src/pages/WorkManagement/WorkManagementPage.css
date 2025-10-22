@@ -8,8 +8,8 @@
   background: white;
   padding: 16px 24px;
   border-radius: 8px;
-  margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .page-header h1 {
@@ -19,15 +19,8 @@
   color: #262626;
 }
 
-.page-content {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-}
-
-/* Table styles */
-.work-management-page .ant-table-thead > tr > th {
+/* Table styling */
+.ant-table-thead > tr > th {
   background-color: #fafafa !important;
   color: #262626 !important;
   font-weight: 600 !important;
@@ -39,75 +32,96 @@
   z-index: 1 !important;
 }
 
-.work-management-page .ant-table-thead > tr > th:hover {
+.ant-table-thead > tr > th:hover {
   background-color: #f0f0f0 !important;
 }
 
-.work-management-page .ant-table-container {
+.ant-table-container {
   overflow: visible !important;
 }
 
-.work-management-page .ant-table-header {
+.ant-table-header {
   overflow: visible !important;
 }
 
-/* Modal styles */
-.work-management-page .ant-modal-header {
-  border-bottom: 1px solid #f0f0f0;
-  padding: 16px 24px;
+/* Card styling */
+.ant-card {
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.work-management-page .ant-modal-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #262626;
+.ant-card-body {
+  padding: 16px;
 }
 
-.work-management-page .ant-modal-body {
-  padding: 24px;
+/* Summary cards */
+.ant-card .ant-typography {
+  margin-bottom: 0;
 }
 
-/* Form styles */
-.work-management-page .ant-form-item-label > label {
+/* Progress bar styling */
+.ant-progress-bg {
+  border-radius: 4px;
+}
+
+/* Avatar styling */
+.ant-avatar {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+/* Tag styling */
+.ant-tag {
+  border-radius: 4px;
+  font-size: 12px;
   font-weight: 500;
-  color: #262626;
 }
 
-.work-management-page .ant-input,
-.work-management-page .ant-select-selector {
+/* Button styling */
+.ant-btn {
   border-radius: 6px;
-  border: 1px solid #d9d9d9;
+  font-weight: 500;
 }
 
-.work-management-page .ant-input:focus,
-.work-management-page .ant-select-focused .ant-select-selector {
-  border-color: #1890ff;
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
-}
-
-/* Button styles */
-.work-management-page .ant-btn-primary {
+.ant-btn-primary {
   background-color: #1890ff;
   border-color: #1890ff;
-  border-radius: 6px;
 }
 
-.work-management-page .ant-btn-primary:hover {
+.ant-btn-primary:hover {
   background-color: #40a9ff;
   border-color: #40a9ff;
 }
 
-/* Tag styles */
-.work-management-page .ant-tag {
-  border-radius: 4px;
-  font-size: 12px;
+/* Modal styling */
+.ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ant-modal-body {
+  padding: 24px;
+}
+
+/* Form styling */
+.ant-form-item-label > label {
   font-weight: 500;
-  padding: 2px 8px;
-  margin: 0;
+  color: #262626;
+}
+
+.ant-input,
+.ant-select-selector,
+.ant-picker {
+  border-radius: 6px;
 }
 
 /* Responsive design */
-@media (max-width: 1200px) {
+@media (max-width: 768px) {
   .work-management-page {
     padding: 16px;
   }
@@ -119,9 +133,13 @@
   .page-header h1 {
     font-size: 20px;
   }
+  
+  .ant-table {
+    font-size: 12px;
+  }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 576px) {
   .work-management-page {
     padding: 12px;
   }
@@ -134,21 +152,7 @@
     font-size: 18px;
   }
   
-  .page-header .ant-input {
-    width: 100% !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .work-management-page {
-    padding: 8px;
-  }
-  
-  .page-header {
-    padding: 8px;
-  }
-  
-  .page-header h1 {
-    font-size: 16px;
+  .ant-card-body {
+    padding: 12px;
   }
 }

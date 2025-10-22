@@ -1,1 +1,1 @@
-export { default } from './WorkManagementPage'
+export { default } from './WorkManagementPage';

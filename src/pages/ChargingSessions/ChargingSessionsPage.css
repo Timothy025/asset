@@ -424,11 +424,11 @@
 }
 
 /* Filter Dropdown Button Container */
-.ant-table-filter-dropdown > div {
+.filter-dropdown-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 8px;
+  margin-top: 8px;
 }
 
 /* Ensure filter dropdown buttons are properly styled */

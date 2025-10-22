@@ -1,282 +1,254 @@
-import React, { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { 
-  Breadcrumb, 
-  Button, 
-  Input, 
-  Table, 
-  Tag, 
-  message, 
-  Select, 
-  Modal, 
-  Form,
-  Tabs,
-  Space,
-  Tooltip,
-  Typography,
-  DatePicker,
+import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Breadcrumb,
+  Button,
   Card,
   Row,
   Col,
+  Typography,
+  Space,
+  Tag,
+  Table,
+  Modal,
+  Form,
+  Select,
+  Input,
+  DatePicker,
+  message,
+  Tooltip,
+  Dropdown,
+  Menu,
   Badge,
-  Popover,
-  Dropdown
-} from 'antd'
-import type { ColumnsType } from 'antd/es/table'
+  Avatar,
+  Progress,
+  Divider
+} from 'antd';
 import {
   HomeOutlined,
   PlusOutlined,
   SearchOutlined,
+  FilterOutlined,
+  EyeOutlined,
   EditOutlined,
   DeleteOutlined,
-  EyeOutlined,
-  FilterOutlined,
   MoreOutlined,
   UserOutlined,
   CalendarOutlined,
-  EnvironmentOutlined,
-  DownOutlined
-} from '@ant-design/icons'
-import './WorkManagementPage.css'
-import dayjs from 'dayjs'
+  ClockCircleOutlined,
+  CheckCircleOutlined,
+  ExclamationCircleOutlined,
+  EnvironmentOutlined
+} from '@ant-design/icons';
+import './WorkManagementPage.css';
 
-const { Title, Text } = Typography
-const { RangePicker } = DatePicker
-const { Option } = Select
+const { Title, Text } = Typography;
+const { Option } = Select;
+const { RangePicker } = DatePicker;
 
 // Work Management Interfaces
 interface ServiceWork {
-  key: string
-  workId: string
-  title: string
-  status: 'unassigned' | 'assigned' | 'working' | 'completed'
-  priority: 'low' | 'medium' | 'high' | 'urgent'
-  owner: string
-  members: string[]
-  stationName: string
-  chargePoint: string
-  scheduledDate: string
-  createdDate: string
-  createdBy: string
-  templateType: 'Service'
-  sla: string
-  workAge: string
+  key: string;
+  workId: string;
+  title: string;
+  description: string;
+  template: string;
+  status: 'Unassigned' | 'Assigned' | 'Working' | 'Completed';
+  priority: 'Low' | 'Medium' | 'High' | 'Critical';
+  owner: string;
+  members: string[];
+  scheduledDate: string;
+  createdDate: string;
+  location: string;
+  progress: number;
+  estimatedHours: number;
+  actualHours: number;
 }
-
-interface PreventiveWork {
-  key: string
-  workId: string
-  title: string
-  status: 'unassigned' | 'assigned' | 'working' | 'completed'
-  priority: 'low' | 'medium' | 'high' | 'urgent'
-  owner: string
-  members: string[]
-  stationName: string
-  chargePoint: string
-  scheduledDate: string
-  createdDate: string
-  createdBy: string
-  templateType: 'Preventive'
-  sla: string
-  workAge: string
-}
-
-type WorkItem = ServiceWork | PreventiveWork
 
 const WorkManagementPage: React.FC = () => {
-  const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<string>('all')
-  const [searchValue, setSearchValue] = useState<string>('')
-  const [isCreateServiceWorkModalOpen, setIsCreateServiceWorkModalOpen] = useState(false)
-  const [isCreatePreventiveWorkModalOpen, setIsCreatePreventiveWorkModalOpen] = useState(false)
-  const [createServiceWorkForm] = Form.useForm()
-  const [createPreventiveWorkForm] = Form.useForm()
-  
-  // Filter states
-  const [statusFilter, setStatusFilter] = useState<string[]>([])
-  const [priorityFilter, setPriorityFilter] = useState<string[]>([])
-  const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
-  
-  // Handle template type filter toggle
-  const handleTemplateTypeToggle = (type: string) => {
-    setTemplateTypeFilter(prev => 
-      prev.includes(type) 
-        ? prev.filter(t => t !== type) 
-        : [...prev, type]
-    )
-  }
-  
+  const navigate = useNavigate();
+  const [searchValue, setSearchValue] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>('');
+  const [priorityFilter, setPriorityFilter] = useState<string>('');
+  const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
+  const [createWorkForm] = Form.useForm();
+
   // Mock data for service works
   const serviceWorksData: ServiceWork[] = [
     {
       key: '1',
       workId: 'SW001',
       title: 'Charger Maintenance - Station A',
-      status: 'assigned',
-      priority: 'high',
+      description: 'Routine maintenance for DC fast charger at Station A',
+      template: 'Standard Service Template',
+      status: 'Assigned',
+      priority: 'Medium',
       owner: 'John Smith',
-      members: ['Alice Johnson', 'Bob Wilson'],
-      stationName: 'Downtown Station A',
-      chargePoint: 'CP001',
+      members: ['John Smith', 'Sarah Johnson'],
       scheduledDate: '2024-01-20',
       createdDate: '2024-01-15',
-      createdBy: 'Manager A',
-      templateType: 'Service',
-      sla: '24 hours',
-      workAge: '2 days'
+      location: 'Station A - Downtown',
+      progress: 25,
+      estimatedHours: 4,
+      actualHours: 1
     },
     {
       key: '2',
       workId: 'SW002',
-      title: 'Emergency Repair - Station B',
-      status: 'working',
-      priority: 'urgent',
-      owner: 'Sarah Davis',
-      members: ['Mike Brown'],
-      stationName: 'Mall Station B',
-      chargePoint: 'CP002',
+      title: 'Connector Replacement - Station B',
+      description: 'Replace damaged Type 2 connector at Station B',
+      template: 'Connector Service Template',
+      status: 'Working',
+      priority: 'High',
+      owner: 'Mike Wilson',
+      members: ['Mike Wilson', 'Emily Davis'],
       scheduledDate: '2024-01-18',
-      createdDate: '2024-01-17',
-      createdBy: 'Manager B',
-      templateType: 'Service',
-      sla: '4 hours',
-      workAge: '1 day'
+      createdDate: '2024-01-16',
+      location: 'Station B - Mall Area',
+      progress: 60,
+      estimatedHours: 2,
+      actualHours: 1.2
     },
     {
       key: '3',
       workId: 'SW003',
-      title: 'Routine Inspection - Station C',
-      status: 'unassigned',
-      priority: 'medium',
+      title: 'Software Update - Station C',
+      description: 'Update charging station software to latest version',
+      template: 'Software Update Template',
+      status: 'Unassigned',
+      priority: 'Low',
       owner: '',
       members: [],
-      stationName: 'Airport Station C',
-      chargePoint: 'CP003',
       scheduledDate: '2024-01-25',
-      createdDate: '2024-01-16',
-      createdBy: 'Manager C',
-      templateType: 'Service',
-      sla: '48 hours',
-      workAge: '3 days'
-    }
-  ]
-
-  // Mock data for preventive works
-  const preventiveWorksData: PreventiveWork[] = [
-    {
-      key: '4',
-      workId: 'PW001',
-      title: 'Monthly Maintenance Check',
-      status: 'completed',
-      priority: 'low',
-      owner: 'Tom Wilson',
-      members: ['Jane Doe'],
-      stationName: 'Office Station D',
-      chargePoint: 'CP004',
-      scheduledDate: '2024-01-10',
-      createdDate: '2024-01-05',
-      createdBy: 'Manager D',
-      templateType: 'Preventive',
-      sla: '72 hours',
-      workAge: '12 days'
+      createdDate: '2024-01-17',
+      location: 'Station C - Airport',
+      progress: 0,
+      estimatedHours: 1,
+      actualHours: 0
     },
     {
-      key: '5',
-      workId: 'PW002',
-      title: 'Quarterly System Check',
-      status: 'assigned',
-      priority: 'medium',
-      owner: 'Lisa Anderson',
-      members: ['David Lee', 'Emma Taylor'],
-      stationName: 'Hospital Station E',
-      chargePoint: 'CP005',
-      scheduledDate: '2024-01-30',
-      createdDate: '2024-01-12',
-      createdBy: 'Manager E',
-      templateType: 'Preventive',
-      sla: '96 hours',
-      workAge: '5 days'
+      key: '4',
+      workId: 'SW004',
+      title: 'Emergency Repair - Station D',
+      description: 'Emergency repair for power supply issue',
+      template: 'Emergency Service Template',
+      status: 'Completed',
+      priority: 'Critical',
+      owner: 'David Brown',
+      members: ['David Brown', 'Lisa Anderson'],
+      scheduledDate: '2024-01-17',
+      createdDate: '2024-01-17',
+      location: 'Station D - Highway',
+      progress: 100,
+      estimatedHours: 6,
+      actualHours: 5.5
     }
-  ]
-
-  // Combine all works
-  const allWorksData: WorkItem[] = [...serviceWorksData, ...preventiveWorksData]
+  ];
 
   // Filter data based on search and filters
   const filteredData = useMemo(() => {
-    let filtered = allWorksData
+    let filtered = serviceWorksData;
 
-    // Apply search filter
+    // Search filter
     if (searchValue) {
       filtered = filtered.filter(work =>
         work.title.toLowerCase().includes(searchValue.toLowerCase()) ||
         work.workId.toLowerCase().includes(searchValue.toLowerCase()) ||
-        work.stationName.toLowerCase().includes(searchValue.toLowerCase()) ||
-        work.owner.toLowerCase().includes(searchValue.toLowerCase())
-      )
+        work.description.toLowerCase().includes(searchValue.toLowerCase()) ||
+        work.location.toLowerCase().includes(searchValue.toLowerCase())
+      );
     }
 
-    // Apply status filter
-    if (statusFilter.length > 0) {
-      filtered = filtered.filter(work => statusFilter.includes(work.status))
+    // Status filter
+    if (statusFilter) {
+      filtered = filtered.filter(work => work.status === statusFilter);
     }
 
-    // Apply priority filter
-    if (priorityFilter.length > 0) {
-      filtered = filtered.filter(work => priorityFilter.includes(work.priority))
+    // Priority filter
+    if (priorityFilter) {
+      filtered = filtered.filter(work => work.priority === priorityFilter);
     }
 
-    // Apply template type filter
-    if (templateTypeFilter.length > 0) {
-      filtered = filtered.filter(work => templateTypeFilter.includes(work.templateType))
-    }
-
-    return filtered
-  }, [searchValue, statusFilter, priorityFilter, templateTypeFilter])
+    return filtered;
+  }, [searchValue, statusFilter, priorityFilter]);
 
   // Get status color
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'unassigned':
-        return 'default'
-      case 'assigned':
-        return 'blue'
-      case 'working':
-        return 'orange'
-      case 'completed':
-        return 'green'
+      case 'Unassigned':
+        return 'default';
+      case 'Assigned':
+        return 'blue';
+      case 'Working':
+        return 'orange';
+      case 'Completed':
+        return 'green';
       default:
-        return 'default'
+        return 'default';
     }
-  }
+  };
 
   // Get priority color
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'low':
-        return 'green'
-      case 'medium':
-        return 'blue'
-      case 'high':
-        return 'orange'
-      case 'urgent':
-        return 'red'
+      case 'Low':
+        return 'green';
+      case 'Medium':
+        return 'blue';
+      case 'High':
+        return 'orange';
+      case 'Critical':
+        return 'red';
       default:
-        return 'default'
+        return 'default';
     }
-  }
+  };
 
-  // Work columns
-  const workColumns: ColumnsType<WorkItem> = [
+  // Handle create work
+  const handleCreateWork = (values: any) => {
+    console.log('Create work:', values);
+    message.success('Service work created successfully.');
+    setIsCreateWorkModalOpen(false);
+    createWorkForm.resetFields();
+    // Navigate to work details page
+    navigate('/work-details/SW005', {
+      state: {
+        workData: {
+          workId: 'SW005',
+          title: values.title,
+          description: values.description,
+          template: values.template,
+          status: 'Unassigned',
+          priority: values.priority,
+          owner: '',
+          members: [],
+          scheduledDate: values.scheduledDate,
+          createdDate: new Date().toISOString().split('T')[0],
+          location: values.location,
+          progress: 0,
+          estimatedHours: values.estimatedHours,
+          actualHours: 0
+        }
+      }
+    });
+  };
+
+  // Table columns
+  const columns = [
     {
       title: 'Work ID',
       dataIndex: 'workId',
       key: 'workId',
       width: 100,
-      ellipsis: true,
-      sorter: (a, b) => a.workId.localeCompare(b.workId),
-      render: (text: string) => (
-        <span style={{ fontWeight: 500 }}>{text}</span>
+      sorter: (a: ServiceWork, b: ServiceWork) => a.workId.localeCompare(b.workId),
+      render: (text: string, record: ServiceWork) => (
+        <Button
+          type="link"
+          onClick={() => navigate('/work-details/' + record.workId, { state: { workData: record } })}
+          style={{ padding: 0, fontWeight: 500 }}
+        >
+          {text}
+        </Button>
       ),
     },
     {
@@ -285,235 +257,63 @@ const WorkManagementPage: React.FC = () => {
       key: 'title',
       width: 250,
       ellipsis: true,
-      sorter: (a, b) => a.title.localeCompare(b.title),
-      render: (text: string, record: WorkItem) => (
-        <Button 
-          type="link" 
-          onClick={() => navigate(`/work-detail/${record.workId}`)}
-          style={{ padding: 0, fontWeight: 500, color: '#000000', textAlign: 'left' }}
-        >
-          {text}
-        </Button>
+      sorter: (a: ServiceWork, b: ServiceWork) => a.title.localeCompare(b.title),
+      render: (text: string) => (
+        <div style={{ fontWeight: 500 }}>{text}</div>
       ),
     },
     {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Status</span>
-          <Popover
-            content={
-              <div style={{ width: 150 }}>
-                <div style={{ padding: '4px 0' }}>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
-                      cursor: 'pointer',
-                      backgroundColor: statusFilter.includes('unassigned') ? '#e6f7ff' : 'transparent',
-                      color: statusFilter.includes('unassigned') ? '#1890ff' : '#262626',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    onClick={() => setStatusFilter(prev => 
-                      prev.includes('unassigned') 
-                        ? prev.filter(s => s !== 'unassigned') 
-                        : [...prev, 'unassigned']
-                    )}
-                  >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '2px',
-                      backgroundColor: statusFilter.includes('unassigned') ? '#1890ff' : 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '8px',
-                      color: 'white'
-                    }}>
-                      {statusFilter.includes('unassigned') && '✓'}
-                    </span>
-                    Unassigned
-                  </div>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
-                      cursor: 'pointer',
-                      backgroundColor: statusFilter.includes('assigned') ? '#e6f7ff' : 'transparent',
-                      color: statusFilter.includes('assigned') ? '#1890ff' : '#262626',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    onClick={() => setStatusFilter(prev => 
-                      prev.includes('assigned') 
-                        ? prev.filter(s => s !== 'assigned') 
-                        : [...prev, 'assigned']
-                    )}
-                  >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '2px',
-                      backgroundColor: statusFilter.includes('assigned') ? '#1890ff' : 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '8px',
-                      color: 'white'
-                    }}>
-                      {statusFilter.includes('assigned') && '✓'}
-                    </span>
-                    Assigned
-                  </div>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
-                      cursor: 'pointer',
-                      backgroundColor: statusFilter.includes('working') ? '#e6f7ff' : 'transparent',
-                      color: statusFilter.includes('working') ? '#1890ff' : '#262626',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    onClick={() => setStatusFilter(prev => 
-                      prev.includes('working') 
-                        ? prev.filter(s => s !== 'working') 
-                        : [...prev, 'working']
-                    )}
-                  >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '2px',
-                      backgroundColor: statusFilter.includes('working') ? '#1890ff' : 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '8px',
-                      color: 'white'
-                    }}>
-                      {statusFilter.includes('working') && '✓'}
-                    </span>
-                    Working
-                  </div>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
-                      cursor: 'pointer',
-                      backgroundColor: statusFilter.includes('completed') ? '#e6f7ff' : 'transparent',
-                      color: statusFilter.includes('completed') ? '#1890ff' : '#262626',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    onClick={() => setStatusFilter(prev => 
-                      prev.includes('completed') 
-                        ? prev.filter(s => s !== 'completed') 
-                        : [...prev, 'completed']
-                    )}
-                  >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '2px',
-                      backgroundColor: statusFilter.includes('completed') ? '#1890ff' : 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '8px',
-                      color: 'white'
-                    }}>
-                      {statusFilter.includes('completed') && '✓'}
-                    </span>
-                    Completed
-                  </div>
-                  {statusFilter.length > 0 && (
-                    <div 
-                      style={{ 
-                        padding: '6px 12px', 
-                        cursor: 'pointer',
-                        color: '#ff4d4f',
-                        fontSize: '12px',
-                        borderTop: '1px solid #f0f0f0',
-                        marginTop: '4px'
-                      }}
-                      onClick={() => setStatusFilter([])}
-                    >
-                      Clear All Filters
-                    </div>
-                  )}
-                </div>
-              </div>
-            }
-            title="Filter by Status"
-            trigger="click"
-            placement="bottomRight"
-          >
-            <FilterOutlined 
-              style={{ 
-                color: statusFilter.length > 0 ? '#1890ff' : '#999', 
-                cursor: 'pointer',
-                fontSize: '12px'
-              }} 
-            />
-          </Popover>
-        </div>
+      title: 'Template',
+      dataIndex: 'template',
+      key: 'template',
+      width: 200,
+      ellipsis: true,
+      render: (text: string) => (
+        <Tag color="blue">{text}</Tag>
       ),
+    },
+    {
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      ellipsis: true,
-      sorter: (a, b) => a.status.localeCompare(b.status),
-      render: (status: string) => {
-        const color = getStatusColor(status)
-        return <Tag color={color}>{status.charAt(0).toUpperCase() + status.slice(1)}</Tag>
-      },
+      filters: [
+        { text: 'Unassigned', value: 'Unassigned' },
+        { text: 'Assigned', value: 'Assigned' },
+        { text: 'Working', value: 'Working' },
+        { text: 'Completed', value: 'Completed' },
+      ],
+      onFilter: (value: any, record: ServiceWork) => record.status === value,
+      render: (status: string) => (
+        <Tag color={getStatusColor(status)}>{status}</Tag>
+      ),
     },
     {
       title: 'Priority',
       dataIndex: 'priority',
       key: 'priority',
       width: 100,
-      ellipsis: true,
-      sorter: (a, b) => a.priority.localeCompare(b.priority),
-      render: (priority: string) => {
-        const color = getPriorityColor(priority)
-        return <Tag color={color}>{priority.charAt(0).toUpperCase() + priority.slice(1)}</Tag>
-      },
+      filters: [
+        { text: 'Low', value: 'Low' },
+        { text: 'Medium', value: 'Medium' },
+        { text: 'High', value: 'High' },
+        { text: 'Critical', value: 'Critical' },
+      ],
+      onFilter: (value: any, record: ServiceWork) => record.priority === value,
+      render: (priority: string) => (
+        <Tag color={getPriorityColor(priority)}>{priority}</Tag>
+      ),
     },
     {
       title: 'Owner',
       dataIndex: 'owner',
       key: 'owner',
       width: 120,
-      ellipsis: true,
-      sorter: (a, b) => a.owner.localeCompare(b.owner),
       render: (owner: string) => (
-        <span style={{ fontWeight: 500 }}>{owner || 'Unassigned'}</span>
-      ),
-    },
-    {
-      title: 'Station',
-      dataIndex: 'stationName',
-      key: 'stationName',
-      width: 150,
-      ellipsis: true,
-      sorter: (a, b) => a.stationName.localeCompare(b.stationName),
-      render: (text: string) => (
-        <span style={{ fontWeight: 500 }}>{text}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Avatar size="small" icon={<UserOutlined />} />
+          <span>{owner || 'Unassigned'}</span>
+        </div>
       ),
     },
     {
@@ -521,67 +321,99 @@ const WorkManagementPage: React.FC = () => {
       dataIndex: 'scheduledDate',
       key: 'scheduledDate',
       width: 120,
+      sorter: (a: ServiceWork, b: ServiceWork) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime(),
+      render: (date: string) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <CalendarOutlined style={{ color: '#666' }} />
+          <span>{new Date(date).toLocaleDateString()}</span>
+        </div>
+      ),
+    },
+    {
+      title: 'Progress',
+      dataIndex: 'progress',
+      key: 'progress',
+      width: 120,
+      render: (progress: number) => (
+        <Progress
+          percent={progress}
+          size="small"
+          status={progress === 100 ? 'success' : 'active'}
+        />
+      ),
+    },
+    {
+      title: 'Location',
+      dataIndex: 'location',
+      key: 'location',
+      width: 150,
       ellipsis: true,
-      sorter: (a, b) => dayjs(a.scheduledDate).unix() - dayjs(b.scheduledDate).unix(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (location: string) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <EnvironmentOutlined style={{ color: '#666' }} />
+          <span>{location}</span>
+        </div>
+      ),
     },
     {
       title: 'Actions',
       key: 'actions',
       width: 100,
-      render: (text: string, record: WorkItem) => (
-        <Space size="small">
+      render: (text: string, record: ServiceWork) => (
+        <Space>
           <Tooltip title="View Details">
             <Button
               type="text"
               icon={<EyeOutlined />}
               size="small"
-              onClick={() => navigate(`/work-detail/${record.workId}`)}
+              onClick={() => navigate('/work-details/' + record.workId, { state: { workData: record } })}
             />
           </Tooltip>
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              size="small"
-              onClick={() => navigate(`/work-detail/${record.workId}`)}
-            />
+          <Tooltip title="More Actions">
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: 'edit',
+                    label: 'Edit',
+                    icon: <EditOutlined />,
+                    onClick: () => navigate('/work-details/' + record.workId, { state: { workData: record } })
+                  },
+                  {
+                    key: 'delete',
+                    label: 'Delete',
+                    icon: <DeleteOutlined />,
+                    danger: true,
+                    onClick: () => {
+                      Modal.confirm({
+                        title: 'Delete Work',
+                        content: 'Are you sure you want to delete this work?',
+                        onOk: () => message.success('Work deleted successfully.'),
+                      });
+                    }
+                  }
+                ]
+              }}
+              trigger={['click']}
+            >
+              <Button type="text" icon={<MoreOutlined />} size="small" />
+            </Dropdown>
           </Tooltip>
         </Space>
       ),
-    }
-  ]
-
-  // Handle create service work
-  const handleCreateServiceWork = (values: any) => {
-    console.log('Create service work:', values)
-    message.success('Service work created successfully.')
-    setIsCreateServiceWorkModalOpen(false)
-    createServiceWorkForm.resetFields()
-    // Navigate to work detail page
-    navigate('/work-detail/SW001') // This would be the actual work ID
-  }
-
-  // Handle create preventive work
-  const handleCreatePreventiveWork = (values: any) => {
-    console.log('Create preventive work:', values)
-    message.success('Preventive work created successfully.')
-    setIsCreatePreventiveWorkModalOpen(false)
-    createPreventiveWorkForm.resetFields()
-    // Navigate to work detail page
-    navigate('/work-detail/PW001') // This would be the actual work ID
-  }
+    },
+  ];
 
   return (
     <div className="work-management-page">
       {/* Page Header */}
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<HomeOutlined style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -593,96 +425,132 @@ const WorkManagementPage: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <h1>Work Management</h1>
-          </div>
-          
-          {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center',
-            flex: 1,
-            margin: '0 24px'
-          }}>
             <Input
-              placeholder="Search works..."
+              placeholder="Search work..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              style={{ width: 400 }}
+              style={{ width: 300 }}
               size="middle"
               prefix={<SearchOutlined style={{ color: '#999' }} />}
               allowClear
             />
           </div>
-          
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <Dropdown
-              menu={{
-                items: [
-                  {
-                    key: 'service',
-                    label: 'Create Service Work',
-                    icon: <PlusOutlined />,
-                    onClick: () => setIsCreateServiceWorkModalOpen(true)
-                  },
-                  {
-                    key: 'preventive',
-                    label: 'Create Preventive Work',
-                    icon: <PlusOutlined />,
-                    onClick: () => setIsCreatePreventiveWorkModalOpen(true)
-                  }
-                ]
+            <Button
+              icon={<FilterOutlined />}
+              onClick={() => {
+                // Open filter drawer
               }}
-              trigger={['click']}
             >
-              <Button type="primary" icon={<PlusOutlined />}>
-                Create Work <DownOutlined />
-              </Button>
-            </Dropdown>
+              Filters
+            </Button>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setIsCreateWorkModalOpen(true)}
+            >
+              Create Service Work
+            </Button>
           </div>
         </div>
       </div>
 
-      {/* Page Content */}
-      <div className="page-content">
-        <Card>
-          <Table
-            columns={workColumns}
-            dataSource={filteredData}
-            rowKey="key"
-            pagination={{
-              total: filteredData.length,
-              pageSize: 15,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-              size: 'small',
-              showLessItems: true,
-            }}
-            scroll={{ x: 'max-content' }}
-            size="small"
-            bordered={false}
-            showHeader={true}
-            tableLayout="fixed"
-          />
-        </Card>
-      </div>
+      <Divider />
+
+      {/* Summary Cards */}
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={24} sm={12} md={6}>
+          <Card>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <Text type="secondary">Total Works</Text>
+                <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4 }}>
+                  {serviceWorksData.length}
+                </div>
+              </div>
+              <Badge count={serviceWorksData.length} style={{ backgroundColor: '#1890ff' }} />
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <Text type="secondary">In Progress</Text>
+                <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4, color: '#faad14' }}>
+                  {serviceWorksData.filter(w => w.status === 'Working').length}
+                </div>
+              </div>
+              <ClockCircleOutlined style={{ fontSize: 24, color: '#faad14' }} />
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <Text type="secondary">Completed</Text>
+                <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4, color: '#52c41a' }}>
+                  {serviceWorksData.filter(w => w.status === 'Completed').length}
+                </div>
+              </div>
+              <CheckCircleOutlined style={{ fontSize: 24, color: '#52c41a' }} />
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <Text type="secondary">Unassigned</Text>
+                <div style={{ fontSize: 24, fontWeight: 600, marginTop: 4, color: '#ff4d4f' }}>
+                  {serviceWorksData.filter(w => w.status === 'Unassigned').length}
+                </div>
+              </div>
+              <ExclamationCircleOutlined style={{ fontSize: 24, color: '#ff4d4f' }} />
+            </div>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Works Table */}
+      <Card>
+        <Table
+          columns={columns}
+          dataSource={filteredData}
+          rowKey="key"
+          pagination={{
+            total: filteredData.length,
+            pageSize: 15,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+            size: 'small',
+            showLessItems: true,
+          }}
+          scroll={{ x: 'max-content' }}
+          size="small"
+          bordered={false}
+          showHeader={true}
+        />
+      </Card>
 
       {/* Create Service Work Modal */}
       <Modal
         title="Create Service Work"
-        open={isCreateServiceWorkModalOpen}
+        open={isCreateWorkModalOpen}
         onCancel={() => {
-          setIsCreateServiceWorkModalOpen(false)
-          createServiceWorkForm.resetFields()
+          setIsCreateWorkModalOpen(false);
+          createWorkForm.resetFields();
         }}
         footer={null}
         width={600}
         destroyOnClose
       >
         <Form
-          form={createServiceWorkForm}
+          form={createWorkForm}
           layout="vertical"
-          onFinish={handleCreateServiceWork}
+          onFinish={handleCreateWork}
           style={{ marginTop: 16 }}
         >
           <Form.Item
@@ -696,6 +564,16 @@ const WorkManagementPage: React.FC = () => {
           </Form.Item>
 
           <Form.Item
+            name="description"
+            label="Description"
+            rules={[
+              { required: true, message: 'Please enter the work description.' }
+            ]}
+          >
+            <Input.TextArea rows={3} placeholder="Enter work description" />
+          </Form.Item>
+
+          <Form.Item
             name="template"
             label="Template"
             rules={[
@@ -703,55 +581,56 @@ const WorkManagementPage: React.FC = () => {
             ]}
           >
             <Select placeholder="Select template">
-              <Option value="service-template-1">Service Template 1</Option>
-              <Option value="service-template-2">Service Template 2</Option>
-              <Option value="service-template-3">Service Template 3</Option>
+              <Option value="Standard Service Template">Standard Service Template</Option>
+              <Option value="Connector Service Template">Connector Service Template</Option>
+              <Option value="Software Update Template">Software Update Template</Option>
+              <Option value="Emergency Service Template">Emergency Service Template</Option>
             </Select>
-          </Form.Item>
-
-          <Form.Item
-            name="stationName"
-            label="Station Name"
-            rules={[
-              { required: true, message: 'Please enter the station name.' }
-            ]}
-          >
-            <Input placeholder="Enter station name" />
-          </Form.Item>
-
-          <Form.Item
-            name="chargePoint"
-            label="Charge Point"
-            rules={[
-              { required: true, message: 'Please enter the charge point.' }
-            ]}
-          >
-            <Input placeholder="Enter charge point" />
-          </Form.Item>
-
-          <Form.Item
-            name="scheduledDate"
-            label="Scheduled Date"
-            rules={[
-              { required: true, message: 'Please select the scheduled date.' }
-            ]}
-          >
-            <DatePicker style={{ width: '100%' }} />
           </Form.Item>
 
           <Form.Item
             name="priority"
             label="Priority"
             rules={[
-              { required: true, message: 'Please select the priority.' }
+              { required: true, message: 'Please select priority.' }
             ]}
           >
             <Select placeholder="Select priority">
-              <Option value="low">Low</Option>
-              <Option value="medium">Medium</Option>
-              <Option value="high">High</Option>
-              <Option value="urgent">Urgent</Option>
+              <Option value="Low">Low</Option>
+              <Option value="Medium">Medium</Option>
+              <Option value="High">High</Option>
+              <Option value="Critical">Critical</Option>
             </Select>
+          </Form.Item>
+
+          <Form.Item
+            name="scheduledDate"
+            label="Scheduled Date"
+            rules={[
+              { required: true, message: 'Please select scheduled date.' }
+            ]}
+          >
+            <DatePicker style={{ width: '100%' }} />
+          </Form.Item>
+
+          <Form.Item
+            name="location"
+            label="Location"
+            rules={[
+              { required: true, message: 'Please enter the location.' }
+            ]}
+          >
+            <Input placeholder="Enter location" />
+          </Form.Item>
+
+          <Form.Item
+            name="estimatedHours"
+            label="Estimated Hours"
+            rules={[
+              { required: true, message: 'Please enter estimated hours.' }
+            ]}
+          >
+            <Input type="number" placeholder="Enter estimated hours" />
           </Form.Item>
 
           <div style={{
@@ -763,116 +642,8 @@ const WorkManagementPage: React.FC = () => {
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button onClick={() => {
-              setIsCreateServiceWorkModalOpen(false)
-              createServiceWorkForm.resetFields()
-            }}>
-              Cancel
-            </Button>
-            <Button type="primary" htmlType="submit">
-              Create Work
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-
-      {/* Create Preventive Work Modal */}
-      <Modal
-        title="Create Preventive Work"
-        open={isCreatePreventiveWorkModalOpen}
-        onCancel={() => {
-          setIsCreatePreventiveWorkModalOpen(false)
-          createPreventiveWorkForm.resetFields()
-        }}
-        footer={null}
-        width={600}
-        destroyOnClose
-      >
-        <Form
-          form={createPreventiveWorkForm}
-          layout="vertical"
-          onFinish={handleCreatePreventiveWork}
-          style={{ marginTop: 16 }}
-        >
-          <Form.Item
-            name="title"
-            label="Work Title"
-            rules={[
-              { required: true, message: 'Please enter the work title.' }
-            ]}
-          >
-            <Input placeholder="Enter work title" />
-          </Form.Item>
-
-          <Form.Item
-            name="template"
-            label="Template"
-            rules={[
-              { required: true, message: 'Please select a template.' }
-            ]}
-          >
-            <Select placeholder="Select template">
-              <Option value="preventive-template-1">Preventive Template 1</Option>
-              <Option value="preventive-template-2">Preventive Template 2</Option>
-              <Option value="preventive-template-3">Preventive Template 3</Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item
-            name="stationName"
-            label="Station Name"
-            rules={[
-              { required: true, message: 'Please enter the station name.' }
-            ]}
-          >
-            <Input placeholder="Enter station name" />
-          </Form.Item>
-
-          <Form.Item
-            name="chargePoint"
-            label="Charge Point"
-            rules={[
-              { required: true, message: 'Please enter the charge point.' }
-            ]}
-          >
-            <Input placeholder="Enter charge point" />
-          </Form.Item>
-
-          <Form.Item
-            name="scheduledDate"
-            label="Scheduled Date"
-            rules={[
-              { required: true, message: 'Please select the scheduled date.' }
-            ]}
-          >
-            <DatePicker style={{ width: '100%' }} />
-          </Form.Item>
-
-          <Form.Item
-            name="priority"
-            label="Priority"
-            rules={[
-              { required: true, message: 'Please select the priority.' }
-            ]}
-          >
-            <Select placeholder="Select priority">
-              <Option value="low">Low</Option>
-              <Option value="medium">Medium</Option>
-              <Option value="high">High</Option>
-              <Option value="urgent">Urgent</Option>
-            </Select>
-          </Form.Item>
-
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '12px',
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button onClick={() => {
-              setIsCreatePreventiveWorkModalOpen(false)
-              createPreventiveWorkForm.resetFields()
+              setIsCreateWorkModalOpen(false);
+              createWorkForm.resetFields();
             }}>
               Cancel
             </Button>
@@ -883,7 +654,7 @@ const WorkManagementPage: React.FC = () => {
         </Form>
       </Modal>
     </div>
-  )
-}
+  );
+};
 
-export default WorkManagementPage
+export default WorkManagementPage;

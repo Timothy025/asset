@@ -1120,7 +1120,7 @@ function ChargingSessionsPage() {
                                 treeData={treeData}
                             />
                         </div>
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
+                        <div className="filter-dropdown-actions" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
                             <Button
                                 type="primary"
                                 size="small"
@@ -1215,7 +1215,7 @@ function ChargingSessionsPage() {
                                 onChange={(vals) => setSelectedKeys(vals as string[])}
                             />
                         </div>
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
+                        <div className="filter-dropdown-actions" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
                             <Button
                                 type="primary"
                                 size="small"

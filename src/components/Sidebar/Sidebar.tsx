@@ -59,6 +59,7 @@ const Sidebar: React.FC = () => {
             key: '4',
             icon: <FontAwesomeIcon icon={faWrench} />,
             label: 'Work Management',
+            path: '/work-management',
         },
         {
             key: '4.1',
