@@ -4053,7 +4053,7 @@ function AlertsPage() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    marginBottom: 4,
+                    marginBottom: 12,
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div style={{ fontSize: 14, color: '#666' }}>
@@ -4577,7 +4577,6 @@ function AlertsPage() {
           ]}
         />
         </div>
-
 
         <Modal
           open={configModal.open}
