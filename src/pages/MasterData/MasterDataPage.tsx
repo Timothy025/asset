@@ -908,8 +908,17 @@ const MasterDataPage: React.FC = () => {
               size="small"
               onClick={() => {
                 console.log('Edit template:', record.templateId)
-                // Navigate to template builder
-                message.info('Redirecting to Template Builder...')
+                // Navigate to template builder with existing template data
+                navigate('/template-builder', { 
+                  state: { 
+                    templateData: {
+                      templateId: record.templateId,
+                      templateTitle: record.templateTitle,
+                      templateType: record.templateType,
+                      checklistGroups: [] // This would come from actual data in a real app
+                    }
+                  } 
+                })
               }}
             />
           </Tooltip>
@@ -943,8 +952,17 @@ const MasterDataPage: React.FC = () => {
     message.success('Template created successfully.')
     setIsAddTemplateModalOpen(false)
     addTemplateForm.resetFields()
-    // Here you would typically redirect to the Template Builder page
-    // navigate('/template-builder', { state: { templateData: values } })
+    // Redirect to the Template Builder page with template data
+    navigate('/template-builder', { 
+      state: { 
+        templateData: {
+          templateId: `TMP${Date.now()}`,
+          templateTitle: values.templateTitle,
+          templateType: values.templateType,
+          checklistGroups: []
+        }
+      } 
+    })
   }
 
   // Function to generate next series number
