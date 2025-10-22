@@ -130,10 +130,23 @@ interface Attachment {
 
 interface Activity {
   id: string
-  type: 'work_created' | 'field_edit' | 'attachment_added' | 'checklist_updated' | 'comment_added' | 'status_changed'
+  type: 'work_created' | 'field_edit' | 'attachment_added' | 'checklist_updated' | 'comment_added' | 'status_changed' | 'task' | 'comment' | 'status' | 'assignment' | 'timeline' | 'approval' | 'baseline'
+  title: string
   description: string
   user: string
   timestamp: string
+  status?: string
+  priority?: string
+  taskName?: string
+  stage?: string
+  approvalType?: 'task' | 'work' | 'baseline'
+  attachments?: Array<{
+    id: string
+    name: string
+    type: 'image' | 'document'
+    url: string
+    thumbnail?: string
+  }>
   details?: any
 }
 
@@ -211,6 +224,7 @@ const WorkDetailPage: React.FC = () => {
       {
         id: '1',
         type: 'work_created',
+        title: 'Work Created',
         description: 'Work created',
         user: 'Manager A',
         timestamp: '2024-01-15T10:30:00Z'
@@ -218,6 +232,7 @@ const WorkDetailPage: React.FC = () => {
       {
         id: '2',
         type: 'status_changed',
+        title: 'Status Changed',
         description: 'Status changed from unassigned to assigned',
         user: 'Manager B',
         timestamp: '2024-01-16T09:15:00Z'
@@ -225,6 +240,7 @@ const WorkDetailPage: React.FC = () => {
       {
         id: '3',
         type: 'attachment_added',
+        title: 'Attachment Added',
         description: 'Maintenance Manual.pdf uploaded',
         user: 'John Smith',
         timestamp: '2024-01-16T14:15:00Z'
