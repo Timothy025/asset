@@ -438,6 +438,7 @@ const WorkManagementPage: React.FC = () => {
     {
       title: 'Actions',
       key: 'actions',
+      dataIndex: 'actions',
       width: 100,
       render: (text: string, record: ServiceWork) => (
         <Space>
@@ -624,6 +625,17 @@ const WorkManagementPage: React.FC = () => {
               )
             }
           }}
+          onRow={(record) => ({
+            onClick: (event: React.MouseEvent) => {
+              const target = event.target as HTMLElement;
+              const actionsCell = target.closest('td[data-column-key="actions"]');
+              if (actionsCell) {
+                return;
+              }
+              navigate('/work-details/' + record.workId, { state: { workData: record } });
+            },
+            style: { cursor: 'pointer' }
+          })}
           locale={{
             emptyText: (
               <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
