@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Tabs,
   Card,
   Row,
   Col,
@@ -63,12 +62,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter } from '@fortawesome/free-solid-svg-icons';
 import { colors, spacing, typography } from '../../styles/theme';
-import BoardView from '../ProjectDetail/views/BoardView';
-import KanbanView from '../ProjectDetail/views/KanbanView';
-import { WorkListView } from './views';
-import GanttView from '../ProjectDetail/views/GanttView';
-import CalendarView from '../ProjectDetail/views/CalendarView';
-import BlankFinanceView from '../ProjectDetail/views/BlankFinanceView';
+import { WorkKanbanView } from './views';
 import ActivityModal from '../../components/ActivityModal';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
@@ -77,7 +71,6 @@ import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
-const { TabPane } = Tabs;
 const { Option } = Select;
 const { Dragger } = Upload;
 
@@ -167,9 +160,8 @@ const WorkDetailsPage: React.FC = () => {
   const location = useLocation();
   const calendarModalRef = useRef<HTMLDivElement>(null);
 
-  // Parse URL parameters for view and expanded stage
+  // Parse URL parameters for expanded stage
   const urlParams = new URLSearchParams(location.search);
-  const initialView = urlParams.get('view') || 'board';
   const expandAll = urlParams.get('expandAll') === 'true';
   
   // Get work data from location state or use mock data
@@ -276,7 +268,6 @@ const WorkDetailsPage: React.FC = () => {
   const [swapTemplateForm] = Form.useForm();
 
   // Project Detail page state variables
-  const [activeTab, setActiveTab] = useState(initialView);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
@@ -1138,14 +1129,16 @@ const WorkDetailsPage: React.FC = () => {
         </div>
       )}
 
-      {/* List View */}
-      <WorkListView
+      {/* Kanban View */}
+      <WorkKanbanView
         tasks={filteredTasks}
+        tasksByStage={filteredTasksByStage}
         stageLabels={stageLabels}
         getStageColor={getStageColor}
         getPriorityColor={getPriorityColor}
         onTaskUpdate={handleTaskUpdate}
         onTaskMove={handleTaskMove}
+        expandAll={true}
       />
 
       {/* Filter Modal */}
