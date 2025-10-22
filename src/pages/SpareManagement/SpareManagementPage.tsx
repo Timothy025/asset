@@ -262,13 +262,16 @@ function SpareManagementPage() {
       if (!acc[key]) {
         acc[key] = {
           key: key,
+          partNumber: part.partNumber,
           partName: part.partName,
           category: part.category,
+          supplier: part.supplier,
           currentStock: 0,
           minStock: part.minStock,
           maxStock: part.maxStock,
           unitCost: part.unitCost,
           totalValue: 0,
+          location: part.location,
           status: part.status,
           lastUpdated: part.lastUpdated,
           nextDelivery: part.nextDelivery,
