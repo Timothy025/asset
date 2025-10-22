@@ -218,8 +218,13 @@ const TemplateBuilderPage: React.FC = () => {
         <Breadcrumb.Item>
           <HomeOutlined />
         </Breadcrumb.Item>
-        <Breadcrumb.Item onClick={() => navigate('/master-data')} style={{ cursor: 'pointer' }}>
-          Master Data
+        <Breadcrumb.Item>
+          <span 
+            onClick={() => navigate('/master-data')} 
+            style={{ cursor: 'pointer', color: '#1890ff' }}
+          >
+            Master Data
+          </span>
         </Breadcrumb.Item>
         <Breadcrumb.Item>Template Builder</Breadcrumb.Item>
       </Breadcrumb>
