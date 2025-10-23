@@ -567,6 +567,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
           display: 'grid',
           gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
           gap: '8px',
+          height: 'calc(100vh - 200px)',
           minHeight: '400px'
         }}>
           {statusOrder.map((status) => {
@@ -577,31 +578,36 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
                 backgroundColor: '#fafafa',
                 borderRadius: '4px',
                 padding: '8px',
-                minHeight: '380px'
+                height: '100%',
+                minHeight: '380px',
+                display: 'flex',
+                flexDirection: 'column'
               }}>
-                <SortableContext
-                  items={statusTasks.map(task => task.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {statusTasks.map(task => (
-                    <SortableTaskItem
-                      key={task.id}
-                      task={task}
-                      taskStatus={getTaskStatus(task) as TaskStatus}
-                      getPriorityColor={getPriorityColor}
-                      onTaskUpdate={onTaskUpdate}
-                      getStageColor={getStageColor}
-                      stageLabels={stageLabels}
-                      onCardClick={handleCardClick}
-                      onAttachmentClick={handleAttachmentClick}
-                      onTaskSelection={handleTaskSelection}
-                      isSelected={selectedTasks.has(task.id)}
-                    />
-                  ))}
-                </SortableContext>
+                <div style={{ flex: 1, overflowY: 'auto' }}>
+                  <SortableContext
+                    items={statusTasks.map(task => task.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {statusTasks.map(task => (
+                      <SortableTaskItem
+                        key={task.id}
+                        task={task}
+                        taskStatus={getTaskStatus(task) as TaskStatus}
+                        getPriorityColor={getPriorityColor}
+                        onTaskUpdate={onTaskUpdate}
+                        getStageColor={getStageColor}
+                        stageLabels={stageLabels}
+                        onCardClick={handleCardClick}
+                        onAttachmentClick={handleAttachmentClick}
+                        onTaskSelection={handleTaskSelection}
+                        isSelected={selectedTasks.has(task.id)}
+                      />
+                    ))}
+                  </SortableContext>
+                </div>
                 
                 {/* Add Checklist Button */}
-                <div style={{ marginTop: '8px' }}>
+                <div style={{ marginTop: '8px', flexShrink: 0 }}>
                   <Button
                     type="dashed"
                     size="small"
