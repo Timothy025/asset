@@ -28,11 +28,9 @@ import {
   DeleteOutlined,
   MoreOutlined,
   UserOutlined,
-  AppstoreOutlined,
-  UnorderedListOutlined
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
-import { WorkKanbanView, WorkListView } from '../WorkDetails/views';
+import { WorkKanbanView } from '../WorkDetails/views';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
@@ -77,7 +75,6 @@ const WorkManagementPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
-  const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
 
   // Mock data for service works
   const serviceWorksData: ServiceWork[] = [
@@ -645,24 +642,6 @@ const WorkManagementPage: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
-            {/* View Toggle Buttons */}
-            <Button.Group>
-              <Button
-                type={viewMode === 'kanban' ? 'primary' : 'default'}
-                icon={<AppstoreOutlined />}
-                onClick={() => setViewMode('kanban')}
-              >
-                Kanban
-              </Button>
-              <Button
-                type={viewMode === 'list' ? 'primary' : 'default'}
-                icon={<UnorderedListOutlined />}
-                onClick={() => setViewMode('list')}
-              >
-                List
-              </Button>
-            </Button.Group>
-
             <Button
               type="primary"
               size="large"
@@ -688,27 +667,16 @@ const WorkManagementPage: React.FC = () => {
 
       {/* Main Content */}
       <div style={{ padding: '0 24px' }}>
-        {viewMode === 'kanban' ? (
-          <WorkKanbanView
-            tasks={filteredData}
-            tasksByStage={tasksByStage}
-            stageOrder={stageOrder}
-            stageLabels={stageLabels}
-            getStageColor={getStageColor}
-            getPriorityColor={getPriorityColor}
-            onTaskUpdate={handleTaskUpdate}
-            onTaskMove={handleTaskMove}
-          />
-        ) : (
-          <WorkListView
-            tasks={filteredData}
-            stageLabels={stageLabels}
-            getStageColor={getStageColor}
-            getPriorityColor={getPriorityColor}
-            onTaskUpdate={handleTaskUpdate}
-            onTaskMove={handleTaskMove}
-          />
-        )}
+        <WorkKanbanView
+          tasks={filteredData}
+          tasksByStage={tasksByStage}
+          stageOrder={stageOrder}
+          stageLabels={stageLabels}
+          getStageColor={getStageColor}
+          getPriorityColor={getPriorityColor}
+          onTaskUpdate={handleTaskUpdate}
+          onTaskMove={handleTaskMove}
+        />
       </div>
 
       {/* Create Service Work Modal */}
