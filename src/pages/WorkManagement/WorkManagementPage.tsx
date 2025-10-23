@@ -559,6 +559,35 @@ const WorkManagementPage: React.FC = () => {
     setIsWorkDetailModalOpen(true);
   };
 
+  const handleTaskCardClick = (task: Task) => {
+    // Convert Task to ServiceWork format
+    const work: ServiceWork = {
+      key: task.id,
+      id: task.id,
+      workId: task.id,
+      title: task.title,
+      description: task.description || '',
+      template: 'Service Template', // Default template
+      stage: task.stage as WorkStage,
+      priority: task.priority,
+      status: task.status,
+      owner: task.assignee || '',
+      members: task.assignee ? [task.assignee] : [],
+      scheduledDate: task.dueDate || '',
+      createdDate: task.createdAt || '',
+      location: 'Service Location', // Default location
+      progress: task.progress || 0,
+      estimatedHours: task.estimatedHours || 0,
+      actualHours: task.actualHours || 0,
+      completed: task.completed || false,
+      createdAt: task.createdAt || '',
+      updatedAt: task.updatedAt || '',
+      assignee: task.assignee || '',
+      dueDate: task.dueDate || ''
+    };
+    handleWorkCardClick(work);
+  };
+
   // Table columns
   const columns = [
     {
@@ -948,7 +977,7 @@ const WorkManagementPage: React.FC = () => {
           getPriorityColor={getPriorityColor}
           onTaskUpdate={handleTaskUpdate}
           onTaskMove={handleTaskMove}
-          onCardClick={handleWorkCardClick}
+          onCardClick={handleTaskCardClick}
         />
       </div>
 
