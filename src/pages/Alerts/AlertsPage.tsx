@@ -1638,6 +1638,25 @@ function AlertsPage() {
     setAcknowledgeModalVisible(true)
   }
 
+  // Create Work functionality
+  const handleCreateWork = (alertKeys: React.Key[]) => {
+    // Create work for multiple alerts and move them to acknowledged state
+    setAlerts(prev => 
+      prev.map(alert => 
+        alertKeys.includes(alert.key)
+          ? { ...alert, state: 'acknowledged' }
+          : alert
+      )
+    )
+    
+    // Clear selections
+    setSelectedRowKeys([])
+    
+    // Show success message
+    const count = alertKeys.length
+    message.success(`Work created successfully for ${count} alert${count > 1 ? 's' : ''}.`)
+  }
+
   const confirmAcknowledge = () => {
     // Update alert states from active to acknowledged
     setAlerts(prevAlerts => 
@@ -2662,24 +2681,6 @@ function AlertsPage() {
     ))
     message.success(`Work created successfully for alert: ${alert.alertId}`)
     closeDetailsModal()
-  }
-
-  const handleCreateWork = (alertKeys: React.Key[]) => {
-    // Create work for multiple alerts and move them to acknowledged state
-    setAlerts(prev => 
-      prev.map(alert => 
-        alertKeys.includes(alert.key)
-          ? { ...alert, state: 'acknowledged' }
-          : alert
-      )
-    )
-    
-    // Clear selections
-    setSelectedRowKeys([])
-    
-    // Show success message
-    const count = alertKeys.length
-    message.success(`Work created successfully for ${count} alert${count > 1 ? 's' : ''}.`)
   }
 
   function viewWork(alertKey: string) {
