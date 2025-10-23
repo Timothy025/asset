@@ -564,9 +564,10 @@ const WorkManagementPage: React.FC = () => {
 
   const handleWorkCardClick = (work: ServiceWork) => {
     console.log('handleWorkCardClick called with work:', work);
+    console.log('Current modal state before update:', isWorkDetailModalOpen);
     setSelectedWork(work);
     setIsWorkDetailModalOpen(true);
-    console.log('Modal should be open now');
+    console.log('Modal state updated, should be open now');
   };
 
   const handleTaskCardClick = (task: Task) => {
@@ -1113,6 +1114,7 @@ const WorkManagementPage: React.FC = () => {
       </Modal>
 
       {/* Work Detail Modal - Checklist Style */}
+      {console.log('Rendering modal with isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork)}
       <Modal
         title={
           <div>
