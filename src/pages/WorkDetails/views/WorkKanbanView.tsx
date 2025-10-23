@@ -39,6 +39,7 @@ interface WorkKanbanViewProps {
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
   onTaskMove: (taskId: string, newStage: WorkStage) => void;
+  onCardClick?: (task: Task) => void;
   expandAll?: boolean;
 }
 
@@ -286,6 +287,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   getPriorityColor,
   onTaskUpdate,
   onTaskMove,
+  onCardClick,
   expandAll = false
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -382,8 +384,12 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   };
 
   const handleCardClick = (task: Task) => {
-    setSelectedTask(task);
-    setIsChecklistModalVisible(true);
+    if (onCardClick) {
+      onCardClick(task);
+    } else {
+      setSelectedTask(task);
+      setIsChecklistModalVisible(true);
+    }
   };
 
   const handleAddChecklistClick = (stage: WorkStage) => {

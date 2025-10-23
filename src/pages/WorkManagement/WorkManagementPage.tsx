@@ -75,6 +75,8 @@ const WorkManagementPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
+  const [isWorkDetailModalOpen, setIsWorkDetailModalOpen] = useState(false);
+  const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
 
   // Mock data for service works
   const serviceWorksData: ServiceWork[] = [
@@ -552,6 +554,11 @@ const WorkManagementPage: React.FC = () => {
     });
   };
 
+  const handleWorkCardClick = (work: ServiceWork) => {
+    setSelectedWork(work);
+    setIsWorkDetailModalOpen(true);
+  };
+
   // Table columns
   const columns = [
     {
@@ -941,6 +948,7 @@ const WorkManagementPage: React.FC = () => {
           getPriorityColor={getPriorityColor}
           onTaskUpdate={handleTaskUpdate}
           onTaskMove={handleTaskMove}
+          onCardClick={handleWorkCardClick}
         />
       </div>
 
@@ -1061,6 +1069,156 @@ const WorkManagementPage: React.FC = () => {
             </Button>
           </div>
         </Form>
+      </Modal>
+
+      {/* Work Detail Modal */}
+      <Modal
+        title="Work Details"
+        open={isWorkDetailModalOpen}
+        onCancel={() => {
+          setIsWorkDetailModalOpen(false);
+          setSelectedWork(null);
+        }}
+        footer={null}
+        width={1200}
+        style={{ top: 20 }}
+      >
+        {selectedWork && (
+          <div style={{ padding: '20px 0' }}>
+            {/* Work Header */}
+            <div style={{ marginBottom: '24px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                <Title level={4} style={{ margin: 0, color: '#262626' }}>
+                  {selectedWork.title}
+                </Title>
+                <Tag color={getPriorityColor(selectedWork.priority)}>{selectedWork.priority}</Tag>
+                <Tag color={getStageColor(selectedWork.stage)}>{selectedWork.stage}</Tag>
+              </div>
+              <Text type="secondary">{selectedWork.description}</Text>
+            </div>
+
+            {/* Work Information Grid */}
+            <Row gutter={[24, 16]} style={{ marginBottom: '24px' }}>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Work ID:</Text>
+                  <div style={{ marginTop: 4, fontFamily: 'monospace', color: '#E23151' }}>
+                    {selectedWork.workId}
+                  </div>
+                </div>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Template:</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Tag color="blue">{selectedWork.template}</Tag>
+                  </div>
+                </div>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Status:</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Tag color={getStageColor(selectedWork.stage)}>{selectedWork.stage}</Tag>
+                  </div>
+                </div>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Priority:</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Tag color={getPriorityColor(selectedWork.priority)}>{selectedWork.priority}</Tag>
+                  </div>
+                </div>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Owner:</Text>
+                  <div style={{ marginTop: 4 }}>
+                    {selectedWork.owner || 'Unassigned'}
+                  </div>
+                </div>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Location:</Text>
+                  <div style={{ marginTop: 4 }}>
+                    {selectedWork.location}
+                  </div>
+                </div>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Progress:</Text>
+                  <div style={{ marginTop: 4 }}>
+                    <Progress 
+                      percent={selectedWork.progress} 
+                      size="small" 
+                      strokeColor="#1890ff"
+                    />
+                    <Text style={{ marginLeft: 8 }}>{selectedWork.progress}%</Text>
+                  </div>
+                </div>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Scheduled Date:</Text>
+                  <div style={{ marginTop: 4 }}>
+                    {selectedWork.scheduledDate ? new Date(selectedWork.scheduledDate).toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric'
+                    }) : 'Not scheduled'}
+                  </div>
+                </div>
+              </Col>
+              <Col xs={24} sm={12} md={8}>
+                <div>
+                  <Text strong>Estimated Hours:</Text>
+                  <div style={{ marginTop: 4 }}>
+                    {selectedWork.estimatedHours} hours
+                  </div>
+                </div>
+              </Col>
+            </Row>
+
+            {/* Work Members */}
+            {selectedWork.members && selectedWork.members.length > 0 && (
+              <div style={{ marginBottom: '24px' }}>
+                <Text strong style={{ display: 'block', marginBottom: '8px' }}>Team Members:</Text>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {selectedWork.members.map((member, index) => (
+                    <Tag key={index} color="blue">
+                      <UserOutlined style={{ marginRight: '4px' }} />
+                      {member}
+                    </Tag>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'flex-end', 
+              gap: '12px',
+              paddingTop: '16px',
+              borderTop: '1px solid #f0f0f0'
+            }}>
+              <Button onClick={() => setIsWorkDetailModalOpen(false)}>
+                Close
+              </Button>
+              <Button type="primary" onClick={() => {
+                setIsWorkDetailModalOpen(false);
+                navigate('/work-details/' + selectedWork.workId, { 
+                  state: { workData: selectedWork } 
+                });
+              }}>
+                Open Full Details
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );
