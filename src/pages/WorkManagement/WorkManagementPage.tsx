@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Task } from '../WorkDetails/WorkDetailsPage';
+import { Task as WorkTask } from '../WorkDetails/WorkDetailsPage';
+import { Task } from '../ProjectDetail/ProjectDetail';
 import {
   Breadcrumb,
   Button,
@@ -524,7 +525,7 @@ const WorkManagementPage: React.FC = () => {
   };
 
   // Task update handler
-  const handleTaskUpdate = (taskId: string, updates: Partial<ServiceWork>) => {
+  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
     // In a real app, this would update the backend
     console.log('Update task:', taskId, updates);
     message.success('Task updated successfully');
@@ -572,9 +573,13 @@ const WorkManagementPage: React.FC = () => {
     // Convert ServiceWork to Task format for ChecklistModal
     const task: Task = {
       id: work.workId,
+      key: work.workId,
       title: work.title,
       description: work.description,
-      stage: work.stage as any,
+      stage: work.stage === 'unassigned' ? 'executive-project' : 
+             work.stage === 'assigned' ? 'permitting' :
+             work.stage === 'working' ? 'installation-planning' :
+             work.stage === 'completed' ? 'operational' : 'executive-project',
       priority: work.priority,
       status: work.status,
       assignee: work.owner,
@@ -599,7 +604,7 @@ const WorkManagementPage: React.FC = () => {
     console.log('ChecklistModal should be open now');
   };
 
-  const handleTaskCardClick = (task: Task) => {
+  const handleTaskCardClick = (task: WorkTask) => {
     console.log('handleTaskCardClick called with task:', task);
     // Convert Task to ServiceWork format
     const work: ServiceWork = {
@@ -634,13 +639,6 @@ const WorkManagementPage: React.FC = () => {
     // Here you would typically save the checklist to your backend
     console.log('Saving checklist:', checklist);
     message.success('Checklist saved successfully!');
-  };
-
-  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
-    // Handle task updates from ChecklistModal
-    console.log('Task update:', taskId, updates);
-    // Here you would typically update the task in your backend
-    message.success('Task updated successfully!');
   };
 
   // Table columns
