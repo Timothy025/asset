@@ -103,13 +103,12 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
       ref={setNodeRef}
       style={style}
       {...attributes}
-      {...listeners}
     >
       <Card
         size="small"
         style={{
           marginBottom: 8,
-          cursor: 'grab',
+          cursor: 'pointer',
           border: isSelected ? '2px solid #1890ff' : '1px solid #f0f0f0',
           backgroundColor: isSelected ? '#f6ffed' : '#ffffff',
           boxShadow: isHovered ? '0 2px 8px rgba(0,0,0,0.15)' : '0 1px 2px rgba(0,0,0,0.1)',
@@ -118,7 +117,11 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        onClick={() => onCardClick(task)}
+        onClick={(e) => {
+          e.stopPropagation();
+          console.log('Card clicked in SortableTaskItem:', task);
+          onCardClick(task);
+        }}
         bodyStyle={{ padding: '12px' }}
       >
         {/* Top Row: Checkbox, Title, Assignee, Attachment Icon */}
@@ -223,6 +226,23 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               <PaperClipOutlined style={{ fontSize: '10px', color: 'white' }} />
             </div>
           )}
+          
+          {/* Drag Handle */}
+          <div
+            style={{
+              width: 16,
+              height: 16,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'grab',
+              flexShrink: 0,
+              color: '#999'
+            }}
+            {...listeners}
+          >
+            <span style={{ fontSize: '12px' }}>⋮⋮</span>
+          </div>
         </div>
 
         {/* Bottom Row: Date Range, Progress Bar, Progress Fraction */}
