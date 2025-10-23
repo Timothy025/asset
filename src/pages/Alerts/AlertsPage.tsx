@@ -4299,9 +4299,6 @@ function AlertsPage() {
                     rowSelection={{
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
-                      getCheckboxProps: (record: any) => ({
-                        disabled: record.state !== 'active',
-                      }),
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4839,9 +4836,6 @@ function AlertsPage() {
                     rowSelection={{
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
-                      getCheckboxProps: (record: any) => ({
-                        disabled: record.state !== 'acknowledged',
-                      }),
                     }}
                     pagination={{
                       pageSize: 20,

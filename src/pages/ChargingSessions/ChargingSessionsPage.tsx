@@ -690,6 +690,13 @@ function ChargingSessionsPage() {
 
     const sessions = mockSessions
 
+    // Get unique error codes from all sessions for the error filter
+    const uniqueErrorCodes = React.useMemo(() => {
+        const codes = new Set<string>()
+        sessions.forEach(s => s.errors.forEach(e => codes.add(e.code)))
+        return Array.from(codes).sort()
+    }, [sessions])
+
     // Table columns with filters
     const columns: ColumnsType<ChargingSession> = [
         {
@@ -1203,13 +1210,6 @@ function ChargingSessionsPage() {
                 return record.errors.some(e => e.code === value)
             },
             filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
-                // Get unique error codes from all sessions
-                const uniqueErrorCodes = React.useMemo(() => {
-                    const codes = new Set<string>()
-                    sessions.forEach(s => s.errors.forEach(e => codes.add(e.code)))
-                    return Array.from(codes).sort()
-                }, [sessions])
-
                 const treeData = [
                     { title: 'No Error', key: 'no_error' },
                     {
