@@ -4318,7 +4318,6 @@ function AlertsPage() {
                           setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
                         }
                       },
-                      showSelectAll: true,
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4875,7 +4874,6 @@ function AlertsPage() {
                           setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
                         }
                       },
-                      showSelectAll: true,
                     }}
                     pagination={{
                       pageSize: 20,
