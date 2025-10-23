@@ -4327,6 +4327,7 @@ function AlertsPage() {
                       const data = filteredAlerts.filter(alert => alert && alert.key && alert.alertId);
                       console.log('Table data source:', data.length, 'items');
                       console.log('First item keys:', data[0] ? Object.keys(data[0]) : 'No data');
+                      console.log('Selected row keys:', selectedRowKeys);
                       return data;
                     })()}
                     size="middle"
@@ -4590,6 +4591,7 @@ function AlertsPage() {
                       const data = filteredAlerts.filter(alert => alert && alert.key && alert.alertId);
                       console.log('Table data source:', data.length, 'items');
                       console.log('First item keys:', data[0] ? Object.keys(data[0]) : 'No data');
+                      console.log('Selected row keys:', selectedRowKeys);
                       return data;
                     })()}
                     size="middle"
@@ -4932,6 +4934,7 @@ function AlertsPage() {
                       const data = filteredAlerts.filter(alert => alert && alert.key && alert.alertId);
                       console.log('Table data source:', data.length, 'items');
                       console.log('First item keys:', data[0] ? Object.keys(data[0]) : 'No data');
+                      console.log('Selected row keys:', selectedRowKeys);
                       return data;
                     })()}
                     size="middle"
