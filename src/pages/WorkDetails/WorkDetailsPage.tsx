@@ -75,7 +75,7 @@ const { Option } = Select;
 const { Dragger } = Upload;
 
 // Work Details Interfaces
-export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'completed';
+export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
 
 export interface Task {
   key: string;
