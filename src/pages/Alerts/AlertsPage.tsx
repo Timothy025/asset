@@ -4323,14 +4323,23 @@ function AlertsPage() {
                   <Table
                     key={tableKey}
                     columns={columns}
-                    dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
+                    dataSource={(() => {
+                      const data = filteredAlerts.filter(alert => alert && alert.key && alert.alertId);
+                      console.log('Table data source:', data.length, 'items');
+                      console.log('First item keys:', data[0] ? Object.keys(data[0]) : 'No data');
+                      return data;
+                    })()}
                     size="middle"
                     rowKey="key"
                     rowSelection={{
                       type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      onChange: (keys: React.Key[]) => {
+                        console.log('Row selection changed:', keys);
+                        setSelectedRowKeys(keys);
+                      },
                       preserveSelectedRowKeys: true,
+                      hideSelectAll: false,
                       onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
                         if (selected) {
                           // Select all visible rows
@@ -4359,6 +4368,7 @@ function AlertsPage() {
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                     }}
                     scroll={{ x: 'max-content' }}
+                    showHeader={true}
                     style={{ 
                       borderRadius: 4, 
                       overflow: 'hidden',
@@ -4576,14 +4586,23 @@ function AlertsPage() {
                   <Table
                     key={tableKey}
                     columns={columns}
-                    dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
+                    dataSource={(() => {
+                      const data = filteredAlerts.filter(alert => alert && alert.key && alert.alertId);
+                      console.log('Table data source:', data.length, 'items');
+                      console.log('First item keys:', data[0] ? Object.keys(data[0]) : 'No data');
+                      return data;
+                    })()}
                     size="middle"
                     rowKey="key"
                     rowSelection={{
                       type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      onChange: (keys: React.Key[]) => {
+                        console.log('Row selection changed:', keys);
+                        setSelectedRowKeys(keys);
+                      },
                       preserveSelectedRowKeys: true,
+                      hideSelectAll: false,
                       onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
                         if (selected) {
                           // Select all visible rows
@@ -4612,6 +4631,7 @@ function AlertsPage() {
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                     }}
                     scroll={{ x: 'max-content' }}
+                    showHeader={true}
                     style={{ 
                       borderRadius: 4, 
                       overflow: 'hidden',
@@ -4908,14 +4928,23 @@ function AlertsPage() {
                   <Table
                     key={tableKey}
                     columns={columns}
-                    dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
+                    dataSource={(() => {
+                      const data = filteredAlerts.filter(alert => alert && alert.key && alert.alertId);
+                      console.log('Table data source:', data.length, 'items');
+                      console.log('First item keys:', data[0] ? Object.keys(data[0]) : 'No data');
+                      return data;
+                    })()}
                     size="middle"
                     rowKey="key"
                     rowSelection={{
                       type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      onChange: (keys: React.Key[]) => {
+                        console.log('Row selection changed:', keys);
+                        setSelectedRowKeys(keys);
+                      },
                       preserveSelectedRowKeys: true,
+                      hideSelectAll: false,
                       onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
                         if (selected) {
                           // Select all visible rows
@@ -4944,6 +4973,7 @@ function AlertsPage() {
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                     }}
                     scroll={{ x: 'max-content' }}
+                    showHeader={true}
                     style={{ 
                       borderRadius: 4, 
                       overflow: 'hidden',
