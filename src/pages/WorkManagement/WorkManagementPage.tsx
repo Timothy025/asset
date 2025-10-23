@@ -1569,27 +1569,6 @@ const WorkManagementPage: React.FC = () => {
             />
           </Form.Item>
 
-          {/* Checklist */}
-          <Form.Item label="Checklist">
-            <div style={{
-              border: '2px dashed #d9d9d9',
-              borderRadius: '6px',
-              padding: '20px',
-              textAlign: 'center',
-              backgroundColor: '#fafafa'
-            }}>
-              <Button 
-                type="dashed" 
-                icon={<span style={{ marginRight: '8px' }}>+</span>}
-                onClick={() => {
-                  // Handle add checklist item
-                  message.info('Add checklist item functionality');
-                }}
-              >
-                Add Checklist Item
-              </Button>
-            </div>
-          </Form.Item>
 
           {/* Service Type */}
           <Form.Item
