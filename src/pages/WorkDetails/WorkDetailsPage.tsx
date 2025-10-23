@@ -298,11 +298,12 @@ const WorkDetailsPage: React.FC = () => {
   const [groupByProgram, setGroupByProgram] = useState(false);
 
   // Stage configuration
-  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'completed'];
+  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
   const stageLabels: Record<WorkStage, string> = {
     unassigned: 'Unassigned',
     assigned: 'Assigned', 
     working: 'Working',
+    'in-review': 'In Review',
     completed: 'Completed'
   };
 

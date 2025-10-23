@@ -76,6 +76,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
     'unassigned': false,
     'assigned': false,
     'working': false,
+    'in-review': false,
     'completed': false
   });
   const [newTask, setNewTask] = useState({

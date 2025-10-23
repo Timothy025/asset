@@ -333,7 +333,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
     'unassigned': 'Unassigned',
     'assigned': 'Assigned',
     'working': 'Working',
-    'in-review': 'In Review',
+    'in-review': 'Under Review',
     'completed': 'Completed'
   };
   
