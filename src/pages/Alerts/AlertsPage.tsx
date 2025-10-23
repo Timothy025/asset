@@ -4299,6 +4299,25 @@ function AlertsPage() {
                     rowSelection={{
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
+                        if (selected) {
+                          // Select all visible rows
+                          const allKeys = filteredAlerts
+                            .filter(alert => alert && alert.key && alert.alertId)
+                            .map(alert => alert.key);
+                          setSelectedRowKeys(allKeys);
+                        } else {
+                          // Deselect all
+                          setSelectedRowKeys([]);
+                        }
+                      },
+                      onSelect: (record: any, selected: boolean, selectedRows: any[], nativeEvent: Event) => {
+                        if (selected) {
+                          setSelectedRowKeys(prev => [...prev, record.key]);
+                        } else {
+                          setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
+                        }
+                      },
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4836,6 +4855,25 @@ function AlertsPage() {
                     rowSelection={{
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
+                        if (selected) {
+                          // Select all visible rows
+                          const allKeys = filteredAlerts
+                            .filter(alert => alert && alert.key && alert.alertId)
+                            .map(alert => alert.key);
+                          setSelectedRowKeys(allKeys);
+                        } else {
+                          // Deselect all
+                          setSelectedRowKeys([]);
+                        }
+                      },
+                      onSelect: (record: any, selected: boolean, selectedRows: any[], nativeEvent: Event) => {
+                        if (selected) {
+                          setSelectedRowKeys(prev => [...prev, record.key]);
+                        } else {
+                          setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
+                        }
+                      },
                     }}
                     pagination={{
                       pageSize: 20,
