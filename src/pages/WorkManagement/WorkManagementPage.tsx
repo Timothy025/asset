@@ -666,7 +666,7 @@ const WorkManagementPage: React.FC = () => {
 
 
       {/* Main Content */}
-      <div style={{ padding: '0 24px' }}>
+      <div style={{ padding: '0' }}>
         <WorkKanbanView
           tasks={filteredData}
           tasksByStage={tasksByStage}
