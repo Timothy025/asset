@@ -36,6 +36,8 @@ import {
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
 import { WorkKanbanView } from '../WorkDetails/views';
+import ChecklistModal from '../../components/ChecklistModal';
+import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
@@ -82,6 +84,9 @@ const WorkManagementPage: React.FC = () => {
   const [createWorkForm] = Form.useForm();
   const [isWorkDetailModalOpen, setIsWorkDetailModalOpen] = useState(false);
   const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
+  const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
 
   // Debug logging
   console.log('Modal state - isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork);
@@ -564,10 +569,34 @@ const WorkManagementPage: React.FC = () => {
 
   const handleWorkCardClick = (work: ServiceWork) => {
     console.log('handleWorkCardClick called with work:', work);
-    console.log('Current modal state before update:', isWorkDetailModalOpen);
-    setSelectedWork(work);
-    setIsWorkDetailModalOpen(true);
-    console.log('Modal state updated, should be open now');
+    // Convert ServiceWork to Task format for ChecklistModal
+    const task: Task = {
+      id: work.workId,
+      title: work.title,
+      description: work.description,
+      stage: work.stage as any,
+      priority: work.priority,
+      status: work.status,
+      assignee: work.owner,
+      dueDate: work.scheduledDate,
+      completed: work.stage === 'completed',
+      createdAt: work.createdDate,
+      updatedAt: work.createdDate,
+      actualHours: work.actualHours,
+      progress: work.progress,
+      estimatedHours: work.estimatedHours,
+      dependencies: [],
+      tags: [],
+      attachments: []
+    };
+    
+    // Find checklist for this work
+    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === work.workId);
+    
+    setSelectedTask(task);
+    setSelectedChecklist(checklist || null);
+    setIsChecklistModalVisible(true);
+    console.log('ChecklistModal should be open now');
   };
 
   const handleTaskCardClick = (task: Task) => {
@@ -599,6 +628,19 @@ const WorkManagementPage: React.FC = () => {
     };
     console.log('Converted work object:', work);
     handleWorkCardClick(work);
+  };
+
+  const handleChecklistSave = (checklist: Checklist) => {
+    // Here you would typically save the checklist to your backend
+    console.log('Saving checklist:', checklist);
+    message.success('Checklist saved successfully!');
+  };
+
+  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
+    // Handle task updates from ChecklistModal
+    console.log('Task update:', taskId, updates);
+    // Here you would typically update the task in your backend
+    message.success('Task updated successfully!');
   };
 
   // Table columns
@@ -1113,421 +1155,17 @@ const WorkManagementPage: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* Work Detail Modal - Checklist Style */}
-      {console.log('Rendering modal with isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork)}
-      <Modal
-        title={
-          <div>
-            <Title level={5} style={{ margin: 0 }}>
-              Checklist: {selectedWork?.title || 'Work Details'}
-            </Title>
-          </div>
-        }
-        open={isWorkDetailModalOpen}
-        onCancel={() => {
-          setIsWorkDetailModalOpen(false);
-          setSelectedWork(null);
-        }}
-        maskClosable={true}
-        width={900}
-        className="worklist-modal"
-        style={{ top: 0 }}
-        bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
-        footer={[
-          <Button key="cancel" onClick={() => {
-            setIsWorkDetailModalOpen(false);
-            setSelectedWork(null);
-          }} style={{ margin: '2px 0' }}>
-            Cancel
-          </Button>,
-          <Button 
-            key="moveToReview" 
-            type="primary" 
-            onClick={() => {
-              navigate('/work-details/' + selectedWork?.workId, { state: { workData: selectedWork } });
-              setIsWorkDetailModalOpen(false);
-              setSelectedWork(null);
-            }}
-            style={{ color: '#666666', margin: '2px 0' }}
-          >
-            Move to Review
-          </Button>
-        ]}
-        destroyOnClose
-      >
-        {selectedWork && (
-          <div style={{ 
-            display: 'flex', 
-            padding: '12px', 
-            gap: '20px' 
-          }}>
-            {/* Left Panel - Work Details */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-              {/* Work Info */}
-              <div style={{ marginBottom: '16px', flexShrink: 0 }}>
-                <Space size="middle" wrap>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <Text strong>Assignee: </Text>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                      {selectedWork.owner ? (
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            padding: '4px 8px',
-                            borderRadius: '16px',
-                            backgroundColor: '#1890ff',
-                            color: '#ffffff',
-                            fontSize: '10px',
-                            fontWeight: '500',
-                            cursor: 'pointer',
-                            position: 'relative',
-                            transition: 'all 0.2s ease',
-                            border: '1px solid transparent'
-                          }}
-                        >
-                          <span>{selectedWork.owner}</span>
-                        </div>
-                      ) : (
-                        <Button
-                          type="text"
-                          icon={<PlusOutlined />}
-                          size="small"
-                          style={{
-                            color: '#1890ff',
-                            padding: '3px 6px',
-                            height: 'auto',
-                            fontSize: '10px',
-                            fontWeight: '500'
-                          }}
-                        >
-                          + Add
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Text strong>Due Date: </Text>
-                    <Text>{selectedWork.scheduledDate}</Text>
-                  </div>
-                </Space>
-              </div>
-
-              {/* Work Details Checklist Items */}
-              <div style={{ flex: 1, overflowY: 'auto' }}>
-                <Form layout="vertical">
-                  {/* Work ID */}
-                  <div style={{
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '6px',
-                    padding: '12px',
-                    marginBottom: '8px',
-                    backgroundColor: '#f6ffed',
-                    borderColor: '#b7eb8f'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                      <Checkbox checked={true} />
-                      <Text strong style={{ fontSize: '12px' }}>Work ID</Text>
-                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>STRING</Tag>
-                    </div>
-                    <div style={{ marginLeft: '24px' }}>
-                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
-                        {selectedWork.workId}
-                      </Text>
-                    </div>
-                  </div>
-
-                  {/* Template */}
-                  <div style={{
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '6px',
-                    padding: '12px',
-                    marginBottom: '8px',
-                    backgroundColor: '#f6ffed',
-                    borderColor: '#b7eb8f'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                      <Checkbox checked={true} />
-                      <Text strong style={{ fontSize: '12px' }}>Template</Text>
-                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>SELECT</Tag>
-                    </div>
-                    <div style={{ marginLeft: '24px' }}>
-                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
-                        {selectedWork.template}
-                      </Text>
-                    </div>
-                  </div>
-
-                  {/* Priority */}
-                  <div style={{
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '6px',
-                    padding: '12px',
-                    marginBottom: '8px',
-                    backgroundColor: '#f6ffed',
-                    borderColor: '#b7eb8f'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                      <Checkbox checked={true} />
-                      <Text strong style={{ fontSize: '12px' }}>Priority</Text>
-                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>SELECT</Tag>
-                    </div>
-                    <div style={{ marginLeft: '24px' }}>
-                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
-                        {selectedWork.priority}
-                      </Text>
-                    </div>
-                  </div>
-
-                  {/* Location */}
-                  <div style={{
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '6px',
-                    padding: '12px',
-                    marginBottom: '8px',
-                    backgroundColor: '#f6ffed',
-                    borderColor: '#b7eb8f'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                      <Checkbox checked={true} />
-                      <Text strong style={{ fontSize: '12px' }}>Location</Text>
-                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>STRING</Tag>
-                    </div>
-                    <div style={{ marginLeft: '24px' }}>
-                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
-                        {selectedWork.location}
-                      </Text>
-                    </div>
-                  </div>
-
-                  {/* Progress */}
-                  <div style={{
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '6px',
-                    padding: '12px',
-                    marginBottom: '8px',
-                    backgroundColor: '#f6ffed',
-                    borderColor: '#b7eb8f'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                      <Checkbox checked={true} />
-                      <Text strong style={{ fontSize: '12px' }}>Progress</Text>
-                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>NUMBER</Tag>
-                    </div>
-                    <div style={{ marginLeft: '24px' }}>
-                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
-                        {selectedWork.progress}%
-                      </Text>
-                    </div>
-                  </div>
-
-                  {/* Add Checklist Item Button */}
-                  <div style={{ marginTop: '8px' }}>
-                    <Button
-                      type="dashed"
-                      size="small"
-                      icon={<PlusOutlined />}
-                      style={{
-                        width: '100%',
-                        fontSize: '11px',
-                        height: '28px',
-                        border: '1px dashed #d9d9d9',
-                        color: '#666666'
-                      }}
-                    >
-                      Add Checklist Item
-                    </Button>
-                  </div>
-                </Form>
-              </div>
-            </div>
-
-            {/* Right Panel - Comments */}
-            <div style={{ 
-              width: '300px', 
-              display: 'flex', 
-              flexDirection: 'column',
-              borderLeft: '1px solid #e1e5e9',
-              paddingLeft: '16px'
-            }}>
-              <div style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'space-between',
-                marginBottom: '12px',
-                paddingBottom: '8px',
-                borderBottom: '1px solid #e1e5e9'
-              }}>
-                <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
-                  Comments (3)
-                </Text>
-              </div>
-
-              <div style={{ 
-                flex: 1, 
-                overflowY: 'auto',
-                maxHeight: '400px',
-                paddingRight: '4px'
-              }}>
-                {/* Sample Comments */}
-                <div style={{ marginBottom: '12px' }}>
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
-                    <Avatar 
-                      size={20}
-                      style={{ backgroundColor: '#52c41a', flexShrink: 0, fontSize: '8px' }}
-                    >
-                      JS
-                    </Avatar>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
-                        <Text strong style={{ fontSize: '10px', color: '#172b4d' }}>John Smith</Text>
-                        <Text style={{ fontSize: '9px', color: '#6b778c' }}>2 hours ago</Text>
-                      </div>
-                      <Text style={{ 
-                        fontSize: '11px', 
-                        color: '#172b4d',
-                        lineHeight: '1.3'
-                      }}>
-                        Work progress looks good. All tasks are on track.
-                      </Text>
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
-                    <Avatar 
-                      size={20}
-                      style={{ backgroundColor: '#1890ff', flexShrink: 0, fontSize: '8px' }}
-                    >
-                      MW
-                    </Avatar>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
-                        <Text strong style={{ fontSize: '10px', color: '#172b4d' }}>Mike Wilson</Text>
-                        <Text style={{ fontSize: '9px', color: '#6b778c' }}>4 hours ago</Text>
-                      </div>
-                      <Text style={{ 
-                        fontSize: '11px', 
-                        color: '#172b4d',
-                        lineHeight: '1.3'
-                      }}>
-                        Equipment delivery confirmed for tomorrow morning.
-                      </Text>
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ marginBottom: '12px' }}>
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
-                    <Avatar 
-                      size={20}
-                      style={{ backgroundColor: '#722ed1', flexShrink: 0, fontSize: '8px' }}
-                    >
-                      LC
-                    </Avatar>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
-                        <Text strong style={{ fontSize: '10px', color: '#172b4d' }}>Lisa Chen</Text>
-                        <Text style={{ fontSize: '9px', color: '#6b778c' }}>6 hours ago</Text>
-                      </div>
-                      <Text style={{ 
-                        fontSize: '11px', 
-                        color: '#172b4d',
-                        lineHeight: '1.3'
-                      }}>
-                        Documentation uploaded to the system.
-                      </Text>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Comment Input */}
-              <div style={{ 
-                padding: '4px 0',
-                borderTop: '1px solid #e1e5e9',
-                backgroundColor: '#f5f5f5',
-                flexShrink: 0,
-                marginTop: '8px'
-              }}>
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-end' }}>
-                  <Avatar 
-                    size={24}
-                    style={{ backgroundColor: '#0052cc', flexShrink: 0, fontSize: '10px' }}
-                  >
-                    TIM
-                  </Avatar>
-                  
-                  <div style={{ flex: 1, position: 'relative' }}>
-                    <Input.TextArea
-                      placeholder="Add a comment..."
-                      autoSize={{ minRows: 1, maxRows: 3 }}
-                      style={{
-                        border: '1px solid #e1e5e9',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        resize: 'none',
-                        backgroundColor: '#ffffff',
-                        color: '#172b4d',
-                        paddingRight: '32px',
-                        paddingBottom: '20px'
-                      }}
-                    />
-                    
-                    <div style={{
-                      position: 'absolute',
-                      top: '6px',
-                      right: '6px',
-                      display: 'flex',
-                      gap: '4px'
-                    }}>
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<PaperClipOutlined style={{ fontSize: '11px' }} />}
-                        style={{
-                          width: '20px',
-                          height: '20px',
-                          padding: '0',
-                          border: 'none',
-                          backgroundColor: 'transparent',
-                          color: '#6b778c',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}
-                      />
-                    </div>
-                    
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<SendOutlined style={{ fontSize: '10px' }} />}
-                      style={{
-                        position: 'absolute',
-                        bottom: '6px',
-                        right: '6px',
-                        width: '20px',
-                        height: '20px',
-                        padding: '0',
-                        border: 'none',
-                        backgroundColor: '#E23151',
-                        color: '#ffffff',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        borderRadius: '4px'
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </Modal>
+      {/* ChecklistModal - Same as ProjectDetail */}
+      <ChecklistModal
+        visible={isChecklistModalVisible}
+        onClose={() => setIsChecklistModalVisible(false)}
+        task={selectedTask}
+        checklist={selectedChecklist}
+        onSave={handleChecklistSave}
+        onTaskUpdate={handleTaskUpdate}
+        reducedMargins={true}
+        hideSaveButton={true}
+      />
     </div>
   );
 };
