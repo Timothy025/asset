@@ -18,6 +18,8 @@ import {
   Dropdown,
   Avatar,
   Progress,
+  Radio,
+  Upload,
   Row,
   Col,
   Checkbox,
@@ -893,24 +895,30 @@ const WorkManagementPage: React.FC = () => {
     message.success('Service work created successfully.');
     setIsCreateWorkModalOpen(false);
     createWorkForm.resetFields();
+    
+    // Generate a new work ID
+    const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')}`;
+    
     // Navigate to work details page
-    navigate('/work-details/SW005', {
+    navigate('/work-details/' + newWorkId, {
       state: {
         workData: {
-          workId: 'SW005',
+          workId: newWorkId,
           title: values.title,
           description: values.description,
           template: values.template,
           status: 'Unassigned',
           priority: values.priority,
-          owner: '',
-          members: [],
-          scheduledDate: values.scheduledDate,
+          owner: values.teamLead || '',
+          members: values.teamMembers || [],
+          scheduledDate: values.dateRange?.[0]?.format('YYYY-MM-DD'),
+          endDate: values.dateRange?.[1]?.format('YYYY-MM-DD'),
           createdDate: new Date().toISOString().split('T')[0],
-          location: values.location,
+          location: `${values.chargingStation} - ${values.chargePoint}`,
           progress: 0,
-          estimatedHours: values.estimatedHours,
-          actualHours: 0
+          serviceType: values.serviceType || 'Internal',
+          attachments: [],
+          checklist: []
         }
       }
     });
@@ -1440,7 +1448,7 @@ const WorkManagementPage: React.FC = () => {
           createWorkForm.resetFields();
         }}
         footer={null}
-        width={600}
+        width={800}
         destroyOnClose
       >
         <Form
@@ -1449,49 +1457,97 @@ const WorkManagementPage: React.FC = () => {
           onFinish={handleCreateWork}
           style={{ marginTop: 16 }}
         >
-          <Form.Item
-            name="title"
-            label="Work Title"
-            rules={[
-              { required: true, message: 'Please enter the work title.' }
-            ]}
-          >
-            <Input placeholder="Enter work title" />
-          </Form.Item>
-
-          <Form.Item
-            name="description"
-            label="Description"
-            rules={[
-              { required: true, message: 'Please enter the work description.' }
-            ]}
-          >
-            <Input.TextArea rows={3} placeholder="Enter work description" />
-          </Form.Item>
-
+          {/* Template Selection */}
           <Form.Item
             name="template"
-            label="Template"
+            label="Choose Template"
             rules={[
               { required: true, message: 'Please select a template.' }
             ]}
           >
-            <Select placeholder="Select template">
+            <Select placeholder="Choose template">
               <Option value="Standard Service Template">Standard Service Template</Option>
               <Option value="Connector Service Template">Connector Service Template</Option>
               <Option value="Software Update Template">Software Update Template</Option>
               <Option value="Emergency Service Template">Emergency Service Template</Option>
+              <Option value="Preventive Maintenance Template">Preventive Maintenance Template</Option>
             </Select>
           </Form.Item>
 
+          {/* Title */}
+          <Form.Item
+            name="title"
+            label={<span>Title <span style={{ color: 'red' }}>*</span></span>}
+            rules={[
+              { required: true, message: 'Please enter the title.' },
+              { max: 100, message: 'Title cannot exceed 100 characters.' }
+            ]}
+          >
+            <Input 
+              placeholder="maxLength is 100" 
+              maxLength={100}
+              suffix={<span style={{ color: '#999', fontSize: '12px' }}>
+                {createWorkForm.getFieldValue('title')?.length || 0} / 100
+              </span>}
+            />
+          </Form.Item>
+
+          {/* Description */}
+          <Form.Item
+            name="description"
+            label="Description"
+          >
+            <Input.TextArea 
+              rows={3} 
+              placeholder="maxLength is 250"
+              maxLength={250}
+              showCount={{ formatter: (info) => `${info.value.length} / 250` }}
+            />
+          </Form.Item>
+
+          {/* Charging Station */}
+          <Form.Item
+            name="chargingStation"
+            label={<span>Charging Station <span style={{ color: 'red' }}>*</span></span>}
+            rules={[
+              { required: true, message: 'Please select a charging station.' }
+            ]}
+          >
+            <Select placeholder="Choose charge station">
+              <Option value="Station A">Station A</Option>
+              <Option value="Station B">Station B</Option>
+              <Option value="Station C">Station C</Option>
+              <Option value="Station D">Station D</Option>
+              <Option value="Station E">Station E</Option>
+            </Select>
+          </Form.Item>
+
+          {/* Charge Point */}
+          <Form.Item
+            name="chargePoint"
+            label={<span>Charge Point <span style={{ color: 'red' }}>*</span></span>}
+            rules={[
+              { required: true, message: 'Please select a charge point.' }
+            ]}
+          >
+            <Select placeholder="Choose CPID">
+              <Option value="CP001">CP001</Option>
+              <Option value="CP002">CP002</Option>
+              <Option value="CP003">CP003</Option>
+              <Option value="CP004">CP004</Option>
+              <Option value="CP005">CP005</Option>
+            </Select>
+          </Form.Item>
+
+          {/* Priority */}
           <Form.Item
             name="priority"
-            label="Priority"
+            label={<span>Priority <span style={{ color: 'red' }}>*</span></span>}
             rules={[
               { required: true, message: 'Please select priority.' }
             ]}
           >
-            <Select placeholder="Select priority">
+            <Select placeholder="Choose priority">
               <Option value="Low">Low</Option>
               <Option value="Medium">Medium</Option>
               <Option value="High">High</Option>
@@ -1499,36 +1555,119 @@ const WorkManagementPage: React.FC = () => {
             </Select>
           </Form.Item>
 
+          {/* Date Range */}
           <Form.Item
-            name="scheduledDate"
-            label="Scheduled Date"
+            name="dateRange"
+            label={<span>Date Range <span style={{ color: 'red' }}>*</span></span>}
             rules={[
-              { required: true, message: 'Please select scheduled date.' }
+              { required: true, message: 'Please select date range.' }
             ]}
           >
-            <DatePicker style={{ width: '100%' }} />
+            <DatePicker.RangePicker 
+              style={{ width: '100%' }}
+              placeholder={['Start date', 'End date']}
+            />
           </Form.Item>
 
+          {/* Checklist */}
+          <Form.Item label="Checklist">
+            <div style={{
+              border: '2px dashed #d9d9d9',
+              borderRadius: '6px',
+              padding: '20px',
+              textAlign: 'center',
+              backgroundColor: '#fafafa'
+            }}>
+              <Button 
+                type="dashed" 
+                icon={<span style={{ marginRight: '8px' }}>+</span>}
+                onClick={() => {
+                  // Handle add checklist item
+                  message.info('Add checklist item functionality');
+                }}
+              >
+                Add Checklist Item
+              </Button>
+            </div>
+          </Form.Item>
+
+          {/* Service Type */}
           <Form.Item
-            name="location"
-            label="Location"
+            name="serviceType"
+            label="Service Type"
+            initialValue="Internal"
+          >
+            <Radio.Group>
+              <Radio value="Internal">Internal</Radio>
+              <Radio value="External">External</Radio>
+            </Radio.Group>
+          </Form.Item>
+
+          {/* Team Lead */}
+          <Form.Item
+            name="teamLead"
+            label={<span>Team Lead <span style={{ color: 'red' }}>*</span></span>}
             rules={[
-              { required: true, message: 'Please enter the location.' }
+              { required: true, message: 'Please select a team lead.' }
             ]}
           >
-            <Input placeholder="Enter location" />
+            <Select placeholder="Choose lead">
+              <Option value="John Smith">John Smith</Option>
+              <Option value="Sarah Johnson">Sarah Johnson</Option>
+              <Option value="Mike Wilson">Mike Wilson</Option>
+              <Option value="Lisa Brown">Lisa Brown</Option>
+            </Select>
           </Form.Item>
 
+          {/* Team Members */}
           <Form.Item
-            name="estimatedHours"
-            label="Estimated Hours"
+            name="teamMembers"
+            label={<span>Team Members <span style={{ color: 'red' }}>*</span></span>}
             rules={[
-              { required: true, message: 'Please enter estimated hours.' }
+              { required: true, message: 'Please select team members.' }
             ]}
           >
-            <Input type="number" placeholder="Enter estimated hours" />
+            <Select 
+              mode="multiple" 
+              placeholder="Choose team members"
+              style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
+            >
+              <Option value="Alice Cooper">Alice Cooper</Option>
+              <Option value="Bob Davis">Bob Davis</Option>
+              <Option value="Carol Evans">Carol Evans</Option>
+              <Option value="David Foster">David Foster</Option>
+              <Option value="Emma Green">Emma Green</Option>
+            </Select>
           </Form.Item>
 
+          {/* Attachments */}
+          <Form.Item label="Attachments">
+            <Upload.Dragger
+              name="files"
+              multiple
+              beforeUpload={() => false}
+              style={{
+                border: '2px dashed #d9d9d9',
+                borderRadius: '6px',
+                backgroundColor: '#fafafa'
+              }}
+            >
+              <div style={{ padding: '20px' }}>
+                <div style={{ 
+                  fontSize: '24px', 
+                  color: '#ff4d4f', 
+                  marginBottom: '8px' 
+                }}>
+                  📁
+                </div>
+                <p style={{ margin: 0, color: '#666' }}>
+                  Click or drag file to this area to upload
+                </p>
+              </div>
+            </Upload.Dragger>
+          </Form.Item>
+
+          {/* Footer */}
           <div style={{
             display: 'flex',
             justifyContent: 'flex-end',
@@ -1537,14 +1676,28 @@ const WorkManagementPage: React.FC = () => {
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
           }}>
-            <Button onClick={() => {
-              setIsCreateWorkModalOpen(false);
-              createWorkForm.resetFields();
-            }}>
+            <Button 
+              onClick={() => {
+                setIsCreateWorkModalOpen(false);
+                createWorkForm.resetFields();
+              }}
+              style={{
+                border: '1px solid #d9d9d9',
+                backgroundColor: 'white',
+                color: '#262626'
+              }}
+            >
               Cancel
             </Button>
-            <Button type="primary" htmlType="submit">
-              Create Work
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              style={{
+                backgroundColor: '#ff4d4f',
+                borderColor: '#ff4d4f'
+              }}
+            >
+              OK
             </Button>
           </div>
         </Form>
