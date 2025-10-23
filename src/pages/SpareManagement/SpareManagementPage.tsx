@@ -1682,17 +1682,6 @@ function SpareManagementPage() {
       ),
     },
     {
-      title: 'Part Number',
-      dataIndex: 'partNumber',
-      key: 'partNumber',
-      width: 150,
-      ellipsis: true,
-      sorter: (a: any, b: any) => a.partNumber.localeCompare(b.partNumber),
-      render: (text: string) => (
-        <span style={{ fontWeight: 500 }}>{text}</span>
-      ),
-    },
-    {
       title: 'Category',
       dataIndex: 'category',
       key: 'category',
@@ -1885,31 +1874,6 @@ function SpareManagementPage() {
       sorter: (a: any, b: any) => a.category.localeCompare(b.category),
       render: (text: string) => (
         <Tag color="blue">{text}</Tag>
-      ),
-    },
-    {
-      title: 'Current Stock',
-      dataIndex: 'currentStock',
-      key: 'currentStock',
-      width: 100,
-      ellipsis: true,
-      sorter: (a: any, b: any) => a.currentStock - b.currentStock,
-      render: (stock: number, record: any) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ fontWeight: 500 }}>{stock}</span>
-          {record.detailedParts && record.detailedParts.length > 1 && (
-            <Tooltip title={`${record.detailedParts.length} instances`}>
-              <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>
-                {record.detailedParts.length}
-              </Tag>
-            </Tooltip>
-          )}
-          {stock < record.minStock && (
-            <Tooltip title="Stock is less than minimum quantity">
-              <WarningOutlined style={{ color: '#ff4d4f' }} />
-            </Tooltip>
-          )}
-        </div>
       ),
     },
     {

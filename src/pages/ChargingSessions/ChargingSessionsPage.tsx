@@ -1199,20 +1199,37 @@ function ChargingSessionsPage() {
             onFilter: (value, record) => {
                 if (value === 'no_error') return record.errors.length === 0
                 if (value === 'has_error') return record.errors.length > 0
-                return true
+                // Check for specific error code
+                return record.errors.some(e => e.code === value)
             },
             filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
-                const options = [
-                    { label: 'No Error', value: 'no_error' },
-                    { label: 'Has Error', value: 'has_error' }
+                // Get unique error codes from all sessions
+                const uniqueErrorCodes = React.useMemo(() => {
+                    const codes = new Set<string>()
+                    sessions.forEach(s => s.errors.forEach(e => codes.add(e.code)))
+                    return Array.from(codes).sort()
+                }, [sessions])
+
+                const treeData = [
+                    { title: 'No Error', key: 'no_error' },
+                    {
+                        title: 'Has Error',
+                        key: 'has_error',
+                        selectable: false,
+                        children: uniqueErrorCodes.map(code => ({ title: code, key: code }))
+                    }
                 ]
+
                 return (
-                    <div style={{ padding: 8, minWidth: 200 }}>
-                        <div style={{ marginBottom: 8 }}>
-                            <Checkbox.Group
-                                options={options}
-                                value={(selectedKeys as string[]) || []}
-                                onChange={(vals) => setSelectedKeys(vals as string[])}
+                    <div style={{ padding: 8, minWidth: 220 }}>
+                        <div style={{ maxHeight: 240, overflow: 'auto', marginBottom: 8 }}>
+                            <Tree
+                                checkable
+                                selectable={false}
+                                defaultExpandAll
+                                checkedKeys={(selectedKeys as string[]) || []}
+                                onCheck={(keys) => setSelectedKeys(keys as string[])}
+                                treeData={treeData}
                             />
                         </div>
                         <div className="filter-dropdown-actions" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
