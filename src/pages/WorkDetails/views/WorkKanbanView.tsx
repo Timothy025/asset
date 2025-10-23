@@ -299,10 +299,6 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   
-  // New modal state for Add Checklist
-  const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
-  const [checklistTitle, setChecklistTitle] = useState('');
-  const [selectedStageForChecklist, setSelectedStageForChecklist] = useState<WorkStage | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -396,11 +392,6 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
     }
   };
 
-  const handleAddChecklistClick = (stage: WorkStage) => {
-    setSelectedStageForChecklist(stage);
-    setChecklistTitle('');
-    setIsAddChecklistModalVisible(true);
-  };
 
   const handleAttachmentClick = (task: Task, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -608,23 +599,6 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
                       />
                     ))}
                   </SortableContext>
-                </div>
-                
-                {/* Add Checklist Button */}
-                <div style={{ marginTop: '8px', flexShrink: 0 }}>
-                  <Button
-                    type="dashed"
-                    size="small"
-                    icon={<PlusOutlined />}
-                    onClick={() => handleAddChecklistClick(status as WorkStage)}
-                    style={{ 
-                      width: '100%',
-                      fontSize: '11px',
-                      height: '28px'
-                    }}
-                  >
-                    + Add Checklist
-                  </Button>
                 </div>
               </div>
             );
