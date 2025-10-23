@@ -587,18 +587,14 @@ const WorkManagementPage: React.FC = () => {
              work.stage === 'working' ? 'installation-planning' :
              work.stage === 'completed' ? 'operational' : 'executive-project',
       priority: work.priority,
-      status: work.status,
       assignee: work.owner,
       dueDate: work.scheduledDate,
       completed: work.stage === 'completed',
       createdAt: work.createdDate,
       updatedAt: work.createdDate,
       actualHours: work.actualHours,
-      progress: work.progress,
       estimatedHours: work.estimatedHours,
-      dependencies: [],
-      tags: [],
-      attachments: []
+      tags: []
     };
     
     // Find checklist for this work
