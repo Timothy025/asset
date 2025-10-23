@@ -91,6 +91,7 @@ const WorkManagementPage: React.FC = () => {
 
   // Debug logging
   console.log('Modal state - isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork);
+  console.log('ChecklistModal state - isChecklistModalVisible:', isChecklistModalVisible, 'selectedTask:', selectedTask);
 
   // Mock data for service works
   const serviceWorksData: ServiceWork[] = [
@@ -597,13 +598,67 @@ const WorkManagementPage: React.FC = () => {
       tags: []
     };
     
-    // Find checklist for this work
-    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === work.workId);
+    // Find checklist for this work, or create a default one if not found
+    let checklist = mockChecklists.find((cl: Checklist) => cl.taskId === work.workId);
+    
+    // If no checklist found, create a default one for this work
+    if (!checklist) {
+      checklist = {
+        taskId: work.workId,
+        items: [
+          {
+            id: 'wl-work-1',
+            type: 'string',
+            label: 'Work ID',
+            value: work.workId,
+            required: true,
+            placeholder: 'Enter work ID'
+          },
+          {
+            id: 'wl-work-2',
+            type: 'string',
+            label: 'Work Title',
+            value: work.title,
+            required: true,
+            placeholder: 'Enter work title'
+          },
+          {
+            id: 'wl-work-3',
+            type: 'select',
+            label: 'Priority',
+            value: work.priority,
+            required: true,
+            options: ['low', 'medium', 'high', 'urgent']
+          },
+          {
+            id: 'wl-work-4',
+            type: 'string',
+            label: 'Location',
+            value: work.location,
+            required: true,
+            placeholder: 'Enter location'
+          },
+          {
+            id: 'wl-work-5',
+            type: 'number',
+            label: 'Progress (%)',
+            value: work.progress,
+            required: true,
+            placeholder: 'Enter progress percentage'
+          }
+        ]
+      };
+    }
     
     setSelectedTask(task);
     setSelectedChecklist(checklist || null);
     setIsChecklistModalVisible(true);
     console.log('ChecklistModal should be open now');
+    console.log('State after setting:', { 
+      isChecklistModalVisible: true, 
+      selectedTask: task, 
+      selectedChecklist: checklist 
+    });
   };
 
   const handleTaskCardClick = (task: WorkTask) => {
