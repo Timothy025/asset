@@ -18,7 +18,9 @@ import {
   Avatar,
   Progress,
   Row,
-  Col
+  Col,
+  Checkbox,
+  Card
 } from 'antd';
 import {
   HomeOutlined,
@@ -29,6 +31,8 @@ import {
   DeleteOutlined,
   MoreOutlined,
   UserOutlined,
+  PaperClipOutlined,
+  SendOutlined
 } from '@ant-design/icons';
 import { colors } from '../../styles/theme';
 import { WorkKanbanView } from '../WorkDetails/views';
@@ -1108,151 +1112,416 @@ const WorkManagementPage: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* Work Detail Modal */}
+      {/* Work Detail Modal - Checklist Style */}
       <Modal
-        title="Work Details"
+        title={
+          <div>
+            <Title level={5} style={{ margin: 0 }}>
+              Checklist: {selectedWork?.title || 'Work Details'}
+            </Title>
+          </div>
+        }
         open={isWorkDetailModalOpen}
         onCancel={() => {
           setIsWorkDetailModalOpen(false);
           setSelectedWork(null);
         }}
-        footer={null}
-        width={1200}
-        style={{ top: 20 }}
+        maskClosable={true}
+        width={900}
+        className="worklist-modal"
+        style={{ top: 0 }}
+        bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
+        footer={[
+          <Button key="cancel" onClick={() => {
+            setIsWorkDetailModalOpen(false);
+            setSelectedWork(null);
+          }} style={{ margin: '2px 0' }}>
+            Cancel
+          </Button>,
+          <Button 
+            key="moveToReview" 
+            type="primary" 
+            onClick={() => {
+              navigate('/work-details/' + selectedWork?.workId, { state: { workData: selectedWork } });
+              setIsWorkDetailModalOpen(false);
+              setSelectedWork(null);
+            }}
+            style={{ color: '#666666', margin: '2px 0' }}
+          >
+            Move to Review
+          </Button>
+        ]}
+        destroyOnClose
       >
         {selectedWork && (
-          <div style={{ padding: '20px 0' }}>
-            {/* Work Header */}
-            <div style={{ marginBottom: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-                <Title level={4} style={{ margin: 0, color: '#262626' }}>
-                  {selectedWork.title}
-                </Title>
-                <Tag color={getPriorityColor(selectedWork.priority)}>{selectedWork.priority}</Tag>
-                <Tag color={getStageColor(selectedWork.stage)}>{selectedWork.stage}</Tag>
+          <div style={{ 
+            display: 'flex', 
+            padding: '12px', 
+            gap: '20px' 
+          }}>
+            {/* Left Panel - Work Details */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              {/* Work Info */}
+              <div style={{ marginBottom: '16px', flexShrink: 0 }}>
+                <Space size="middle" wrap>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <Text strong>Assignee: </Text>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      {selectedWork.owner ? (
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            padding: '4px 8px',
+                            borderRadius: '16px',
+                            backgroundColor: '#1890ff',
+                            color: '#ffffff',
+                            fontSize: '10px',
+                            fontWeight: '500',
+                            cursor: 'pointer',
+                            position: 'relative',
+                            transition: 'all 0.2s ease',
+                            border: '1px solid transparent'
+                          }}
+                        >
+                          <span>{selectedWork.owner}</span>
+                        </div>
+                      ) : (
+                        <Button
+                          type="text"
+                          icon={<PlusOutlined />}
+                          size="small"
+                          style={{
+                            color: '#1890ff',
+                            padding: '3px 6px',
+                            height: 'auto',
+                            fontSize: '10px',
+                            fontWeight: '500'
+                          }}
+                        >
+                          + Add
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Text strong>Due Date: </Text>
+                    <Text>{selectedWork.scheduledDate}</Text>
+                  </div>
+                </Space>
               </div>
-              <Text type="secondary">{selectedWork.description}</Text>
+
+              {/* Work Details Checklist Items */}
+              <div style={{ flex: 1, overflowY: 'auto' }}>
+                <Form layout="vertical">
+                  {/* Work ID */}
+                  <div style={{
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    padding: '12px',
+                    marginBottom: '8px',
+                    backgroundColor: '#f6ffed',
+                    borderColor: '#b7eb8f'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <Checkbox checked={true} />
+                      <Text strong style={{ fontSize: '12px' }}>Work ID</Text>
+                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>STRING</Tag>
+                    </div>
+                    <div style={{ marginLeft: '24px' }}>
+                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
+                        {selectedWork.workId}
+                      </Text>
+                    </div>
+                  </div>
+
+                  {/* Template */}
+                  <div style={{
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    padding: '12px',
+                    marginBottom: '8px',
+                    backgroundColor: '#f6ffed',
+                    borderColor: '#b7eb8f'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <Checkbox checked={true} />
+                      <Text strong style={{ fontSize: '12px' }}>Template</Text>
+                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>SELECT</Tag>
+                    </div>
+                    <div style={{ marginLeft: '24px' }}>
+                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
+                        {selectedWork.template}
+                      </Text>
+                    </div>
+                  </div>
+
+                  {/* Priority */}
+                  <div style={{
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    padding: '12px',
+                    marginBottom: '8px',
+                    backgroundColor: '#f6ffed',
+                    borderColor: '#b7eb8f'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <Checkbox checked={true} />
+                      <Text strong style={{ fontSize: '12px' }}>Priority</Text>
+                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>SELECT</Tag>
+                    </div>
+                    <div style={{ marginLeft: '24px' }}>
+                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
+                        {selectedWork.priority}
+                      </Text>
+                    </div>
+                  </div>
+
+                  {/* Location */}
+                  <div style={{
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    padding: '12px',
+                    marginBottom: '8px',
+                    backgroundColor: '#f6ffed',
+                    borderColor: '#b7eb8f'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <Checkbox checked={true} />
+                      <Text strong style={{ fontSize: '12px' }}>Location</Text>
+                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>STRING</Tag>
+                    </div>
+                    <div style={{ marginLeft: '24px' }}>
+                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
+                        {selectedWork.location}
+                      </Text>
+                    </div>
+                  </div>
+
+                  {/* Progress */}
+                  <div style={{
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    padding: '12px',
+                    marginBottom: '8px',
+                    backgroundColor: '#f6ffed',
+                    borderColor: '#b7eb8f'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <Checkbox checked={true} />
+                      <Text strong style={{ fontSize: '12px' }}>Progress</Text>
+                      <Tag color="blue" style={{ fontSize: '10px', padding: '0 4px' }}>NUMBER</Tag>
+                    </div>
+                    <div style={{ marginLeft: '24px' }}>
+                      <Text style={{ fontSize: '11px', color: '#52c41a' }}>
+                        {selectedWork.progress}%
+                      </Text>
+                    </div>
+                  </div>
+
+                  {/* Add Checklist Item Button */}
+                  <div style={{ marginTop: '8px' }}>
+                    <Button
+                      type="dashed"
+                      size="small"
+                      icon={<PlusOutlined />}
+                      style={{
+                        width: '100%',
+                        fontSize: '11px',
+                        height: '28px',
+                        border: '1px dashed #d9d9d9',
+                        color: '#666666'
+                      }}
+                    >
+                      Add Checklist Item
+                    </Button>
+                  </div>
+                </Form>
+              </div>
             </div>
 
-            {/* Work Information Grid */}
-            <Row gutter={[24, 16]} style={{ marginBottom: '24px' }}>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Work ID:</Text>
-                  <div style={{ marginTop: 4, fontFamily: 'monospace', color: '#E23151' }}>
-                    {selectedWork.workId}
-                  </div>
-                </div>
-              </Col>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Template:</Text>
-                  <div style={{ marginTop: 4 }}>
-                    <Tag color="blue">{selectedWork.template}</Tag>
-                  </div>
-                </div>
-              </Col>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Status:</Text>
-                  <div style={{ marginTop: 4 }}>
-                    <Tag color={getStageColor(selectedWork.stage)}>{selectedWork.stage}</Tag>
-                  </div>
-                </div>
-              </Col>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Priority:</Text>
-                  <div style={{ marginTop: 4 }}>
-                    <Tag color={getPriorityColor(selectedWork.priority)}>{selectedWork.priority}</Tag>
-                  </div>
-                </div>
-              </Col>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Owner:</Text>
-                  <div style={{ marginTop: 4 }}>
-                    {selectedWork.owner || 'Unassigned'}
-                  </div>
-                </div>
-              </Col>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Location:</Text>
-                  <div style={{ marginTop: 4 }}>
-                    {selectedWork.location}
-                  </div>
-                </div>
-              </Col>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Progress:</Text>
-                  <div style={{ marginTop: 4 }}>
-                    <Progress 
-                      percent={selectedWork.progress} 
-                      size="small" 
-                      strokeColor="#1890ff"
-                    />
-                    <Text style={{ marginLeft: 8 }}>{selectedWork.progress}%</Text>
-                  </div>
-                </div>
-              </Col>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Scheduled Date:</Text>
-                  <div style={{ marginTop: 4 }}>
-                    {selectedWork.scheduledDate ? new Date(selectedWork.scheduledDate).toLocaleDateString('en-GB', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric'
-                    }) : 'Not scheduled'}
-                  </div>
-                </div>
-              </Col>
-              <Col xs={24} sm={12} md={8}>
-                <div>
-                  <Text strong>Estimated Hours:</Text>
-                  <div style={{ marginTop: 4 }}>
-                    {selectedWork.estimatedHours} hours
-                  </div>
-                </div>
-              </Col>
-            </Row>
+            {/* Right Panel - Comments */}
+            <div style={{ 
+              width: '300px', 
+              display: 'flex', 
+              flexDirection: 'column',
+              borderLeft: '1px solid #e1e5e9',
+              paddingLeft: '16px'
+            }}>
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'space-between',
+                marginBottom: '12px',
+                paddingBottom: '8px',
+                borderBottom: '1px solid #e1e5e9'
+              }}>
+                <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                  Comments (3)
+                </Text>
+              </div>
 
-            {/* Work Members */}
-            {selectedWork.members && selectedWork.members.length > 0 && (
-              <div style={{ marginBottom: '24px' }}>
-                <Text strong style={{ display: 'block', marginBottom: '8px' }}>Team Members:</Text>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {selectedWork.members.map((member, index) => (
-                    <Tag key={index} color="blue">
-                      <UserOutlined style={{ marginRight: '4px' }} />
-                      {member}
-                    </Tag>
-                  ))}
+              <div style={{ 
+                flex: 1, 
+                overflowY: 'auto',
+                maxHeight: '400px',
+                paddingRight: '4px'
+              }}>
+                {/* Sample Comments */}
+                <div style={{ marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+                    <Avatar 
+                      size={20}
+                      style={{ backgroundColor: '#52c41a', flexShrink: 0, fontSize: '8px' }}
+                    >
+                      JS
+                    </Avatar>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
+                        <Text strong style={{ fontSize: '10px', color: '#172b4d' }}>John Smith</Text>
+                        <Text style={{ fontSize: '9px', color: '#6b778c' }}>2 hours ago</Text>
+                      </div>
+                      <Text style={{ 
+                        fontSize: '11px', 
+                        color: '#172b4d',
+                        lineHeight: '1.3'
+                      }}>
+                        Work progress looks good. All tasks are on track.
+                      </Text>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+                    <Avatar 
+                      size={20}
+                      style={{ backgroundColor: '#1890ff', flexShrink: 0, fontSize: '8px' }}
+                    >
+                      MW
+                    </Avatar>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
+                        <Text strong style={{ fontSize: '10px', color: '#172b4d' }}>Mike Wilson</Text>
+                        <Text style={{ fontSize: '9px', color: '#6b778c' }}>4 hours ago</Text>
+                      </div>
+                      <Text style={{ 
+                        fontSize: '11px', 
+                        color: '#172b4d',
+                        lineHeight: '1.3'
+                      }}>
+                        Equipment delivery confirmed for tomorrow morning.
+                      </Text>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+                    <Avatar 
+                      size={20}
+                      style={{ backgroundColor: '#722ed1', flexShrink: 0, fontSize: '8px' }}
+                    >
+                      LC
+                    </Avatar>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
+                        <Text strong style={{ fontSize: '10px', color: '#172b4d' }}>Lisa Chen</Text>
+                        <Text style={{ fontSize: '9px', color: '#6b778c' }}>6 hours ago</Text>
+                      </div>
+                      <Text style={{ 
+                        fontSize: '11px', 
+                        color: '#172b4d',
+                        lineHeight: '1.3'
+                      }}>
+                        Documentation uploaded to the system.
+                      </Text>
+                    </div>
+                  </div>
                 </div>
               </div>
-            )}
 
-            {/* Action Buttons */}
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'flex-end', 
-              gap: '12px',
-              paddingTop: '16px',
-              borderTop: '1px solid #f0f0f0'
-            }}>
-              <Button onClick={() => setIsWorkDetailModalOpen(false)}>
-                Close
-              </Button>
-              <Button type="primary" onClick={() => {
-                setIsWorkDetailModalOpen(false);
-                navigate('/work-details/' + selectedWork.workId, { 
-                  state: { workData: selectedWork } 
-                });
+              {/* Comment Input */}
+              <div style={{ 
+                padding: '4px 0',
+                borderTop: '1px solid #e1e5e9',
+                backgroundColor: '#f5f5f5',
+                flexShrink: 0,
+                marginTop: '8px'
               }}>
-                Open Full Details
-              </Button>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'flex-end' }}>
+                  <Avatar 
+                    size={24}
+                    style={{ backgroundColor: '#0052cc', flexShrink: 0, fontSize: '10px' }}
+                  >
+                    TIM
+                  </Avatar>
+                  
+                  <div style={{ flex: 1, position: 'relative' }}>
+                    <Input.TextArea
+                      placeholder="Add a comment..."
+                      autoSize={{ minRows: 1, maxRows: 3 }}
+                      style={{
+                        border: '1px solid #e1e5e9',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        resize: 'none',
+                        backgroundColor: '#ffffff',
+                        color: '#172b4d',
+                        paddingRight: '32px',
+                        paddingBottom: '20px'
+                      }}
+                    />
+                    
+                    <div style={{
+                      position: 'absolute',
+                      top: '6px',
+                      right: '6px',
+                      display: 'flex',
+                      gap: '4px'
+                    }}>
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<PaperClipOutlined style={{ fontSize: '11px' }} />}
+                        style={{
+                          width: '20px',
+                          height: '20px',
+                          padding: '0',
+                          border: 'none',
+                          backgroundColor: 'transparent',
+                          color: '#6b778c',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      />
+                    </div>
+                    
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<SendOutlined style={{ fontSize: '10px' }} />}
+                      style={{
+                        position: 'absolute',
+                        bottom: '6px',
+                        right: '6px',
+                        width: '20px',
+                        height: '20px',
+                        padding: '0',
+                        border: 'none',
+                        backgroundColor: '#E23151',
+                        color: '#ffffff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        borderRadius: '4px'
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}
