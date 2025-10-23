@@ -4326,6 +4326,7 @@ function AlertsPage() {
                     dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
                     rowKey="key"
                     rowSelection={{
+                      type: 'checkbox',
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
                       onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
@@ -4882,6 +4883,7 @@ function AlertsPage() {
                     dataSource={filteredAlerts.filter(alert => alert && alert.key && alert.alertId)}
                     rowKey="key"
                     rowSelection={{
+                      type: 'checkbox',
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
                       onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
