@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Task } from '../WorkDetails/WorkDetailsPage';
 import {
   Breadcrumb,
   Button,
@@ -77,6 +78,9 @@ const WorkManagementPage: React.FC = () => {
   const [createWorkForm] = Form.useForm();
   const [isWorkDetailModalOpen, setIsWorkDetailModalOpen] = useState(false);
   const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
+
+  // Debug logging
+  console.log('Modal state - isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork);
 
   // Mock data for service works
   const serviceWorksData: ServiceWork[] = [
@@ -1105,7 +1109,6 @@ const WorkManagementPage: React.FC = () => {
       </Modal>
 
       {/* Work Detail Modal */}
-      {console.log('Modal state - isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork)}
       <Modal
         title="Work Details"
         open={isWorkDetailModalOpen}
