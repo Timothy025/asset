@@ -3168,7 +3168,7 @@ function AlertsPage() {
       fixed: 'right' as const,
       render: (_: any, record: any) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {activeTab === 'active' && (
+          {(activeTab === 'active' || activeTab === 'acknowledged') && (
             <Tooltip title="Create Work">
               <Button
                 type="default"
