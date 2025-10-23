@@ -384,9 +384,13 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   };
 
   const handleCardClick = (task: Task) => {
+    console.log('Card clicked in WorkKanbanView:', task);
+    console.log('onCardClick prop exists:', !!onCardClick);
     if (onCardClick) {
+      console.log('Calling onCardClick');
       onCardClick(task);
     } else {
+      console.log('No onCardClick prop, opening checklist modal');
       setSelectedTask(task);
       setIsChecklistModalVisible(true);
     }
