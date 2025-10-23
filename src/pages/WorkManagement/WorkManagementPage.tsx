@@ -1105,6 +1105,7 @@ const WorkManagementPage: React.FC = () => {
       </Modal>
 
       {/* Work Detail Modal */}
+      {console.log('Modal state - isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork)}
       <Modal
         title="Work Details"
         open={isWorkDetailModalOpen}
