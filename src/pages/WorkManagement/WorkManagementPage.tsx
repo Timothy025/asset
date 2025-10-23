@@ -47,7 +47,7 @@ const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 // Work Management Interfaces
-export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'completed';
+export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
 
 export interface ServiceWork {
   key: string;
@@ -695,6 +695,103 @@ const WorkManagementPage: React.FC = () => {
       updatedAt: '2024-01-22 12:00:00',
       assignee: 'Emily Davis',
       dueDate: '2024-01-26'
+    },
+    // In-Review status mock data
+    {
+      key: '26',
+      id: '26',
+      workId: 'SW026',
+      title: 'Final Inspection - Station Z',
+      description: 'Conduct final inspection and quality check for Station Z',
+      template: 'Inspection Service Template',
+      stage: 'in-review',
+      priority: 'high',
+      status: 'in-progress',
+      owner: 'Lisa Chen',
+      members: ['Lisa Chen', 'Robert Kim'],
+      scheduledDate: '2024-01-21',
+      createdDate: '2024-01-19',
+      location: 'Station Z - Corporate Office',
+      progress: 90,
+      estimatedHours: 3,
+      actualHours: 2.7,
+      completed: false,
+      createdAt: '2024-01-19 14:30:00',
+      updatedAt: '2024-01-21 10:15:00',
+      assignee: 'Lisa Chen',
+      dueDate: '2024-01-21'
+    },
+    {
+      key: '27',
+      id: '27',
+      workId: 'SW027',
+      title: 'Documentation Review - Station AA',
+      description: 'Review and approve all documentation for Station AA installation',
+      template: 'Documentation Service Template',
+      stage: 'in-review',
+      priority: 'medium',
+      status: 'in-progress',
+      owner: 'Alex Turner',
+      members: ['Alex Turner'],
+      scheduledDate: '2024-01-23',
+      createdDate: '2024-01-20',
+      location: 'Station AA - Research Center',
+      progress: 85,
+      estimatedHours: 2,
+      actualHours: 1.7,
+      completed: false,
+      createdAt: '2024-01-20 09:45:00',
+      updatedAt: '2024-01-22 16:20:00',
+      assignee: 'Alex Turner',
+      dueDate: '2024-01-23'
+    },
+    {
+      key: '28',
+      id: '28',
+      workId: 'SW028',
+      title: 'Safety Compliance Check - Station BB',
+      description: 'Verify safety compliance and regulatory requirements for Station BB',
+      template: 'Safety Compliance Template',
+      stage: 'in-review',
+      priority: 'urgent',
+      status: 'in-progress',
+      owner: 'Mike Wilson',
+      members: ['Mike Wilson', 'Sarah Johnson'],
+      scheduledDate: '2024-01-22',
+      createdDate: '2024-01-21',
+      location: 'Station BB - Manufacturing Plant',
+      progress: 95,
+      estimatedHours: 4,
+      actualHours: 3.8,
+      completed: false,
+      createdAt: '2024-01-21 11:00:00',
+      updatedAt: '2024-01-22 14:30:00',
+      assignee: 'Mike Wilson',
+      dueDate: '2024-01-22'
+    },
+    {
+      key: '29',
+      id: '29',
+      workId: 'SW029',
+      title: 'Performance Testing - Station CC',
+      description: 'Complete performance testing and validation for Station CC',
+      template: 'Performance Test Template',
+      stage: 'in-review',
+      priority: 'medium',
+      status: 'in-progress',
+      owner: 'John Smith',
+      members: ['John Smith', 'David Brown'],
+      scheduledDate: '2024-01-24',
+      createdDate: '2024-01-22',
+      location: 'Station CC - Distribution Center',
+      progress: 88,
+      estimatedHours: 3.5,
+      actualHours: 3.1,
+      completed: false,
+      createdAt: '2024-01-22 08:30:00',
+      updatedAt: '2024-01-23 12:45:00',
+      assignee: 'John Smith',
+      dueDate: '2024-01-24'
     }
   ];
 
@@ -716,11 +813,12 @@ const WorkManagementPage: React.FC = () => {
   }, [searchValue]);
 
   // Stage configuration for Kanban view
-  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'completed'];
+  const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
   const stageLabels: Record<WorkStage, string> = {
     unassigned: 'Unassigned',
     assigned: 'Assigned',
     working: 'Working',
+    'in-review': 'In Review',
     completed: 'Completed'
   };
 
@@ -741,6 +839,7 @@ const WorkManagementPage: React.FC = () => {
       case 'unassigned': return '#f0f0f0';
       case 'assigned': return '#e6f7ff';
       case 'working': return '#fff7e6';
+      case 'in-review': return '#f9f0ff';
       case 'completed': return '#f6ffed';
       default: return '#f0f0f0';
     }

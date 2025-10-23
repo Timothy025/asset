@@ -28,7 +28,7 @@ import AttachmentModal from '../../../components/AttachmentModal';
 
 const { Text } = Typography;
 
-type TaskStatus = 'unassigned' | 'assigned' | 'working' | 'completed';
+type TaskStatus = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
 
 interface WorkKanbanViewProps {
   tasks: Task[];
@@ -328,11 +328,12 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   );
 
   // Define status columns for the Kanban board
-  const statusOrder = ['unassigned', 'assigned', 'working', 'completed'];
+  const statusOrder = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
   const statusLabels: Record<string, string> = {
     'unassigned': 'Unassigned',
     'assigned': 'Assigned',
     'working': 'Working',
+    'in-review': 'In Review',
     'completed': 'Completed'
   };
   
@@ -340,6 +341,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
     'unassigned': '#666666',
     'assigned': '#52c41a',
     'working': '#1890ff',
+    'in-review': '#faad14',
     'completed': '#722ed1'
   };
 
