@@ -555,14 +555,14 @@ const WorkManagementPage: React.FC = () => {
   };
 
   const handleWorkCardClick = (work: ServiceWork) => {
-    console.log('Opening modal for work:', work);
+    console.log('handleWorkCardClick called with work:', work);
     setSelectedWork(work);
     setIsWorkDetailModalOpen(true);
-    console.log('Modal state set to true');
+    console.log('Modal should be open now');
   };
 
   const handleTaskCardClick = (task: Task) => {
-    console.log('Task clicked:', task);
+    console.log('handleTaskCardClick called with task:', task);
     // Convert Task to ServiceWork format
     const work: ServiceWork = {
       key: task.id,
@@ -588,7 +588,7 @@ const WorkManagementPage: React.FC = () => {
       assignee: task.assignee || '',
       dueDate: task.dueDate || ''
     };
-    console.log('Converted work:', work);
+    console.log('Converted work object:', work);
     handleWorkCardClick(work);
   };
 
@@ -1109,7 +1109,6 @@ const WorkManagementPage: React.FC = () => {
         title="Work Details"
         open={isWorkDetailModalOpen}
         onCancel={() => {
-          console.log('Modal cancelled');
           setIsWorkDetailModalOpen(false);
           setSelectedWork(null);
         }}
