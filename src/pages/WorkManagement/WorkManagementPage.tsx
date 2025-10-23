@@ -524,11 +524,18 @@ const WorkManagementPage: React.FC = () => {
     }
   };
 
-  // Task update handler
+  // Task update handler for ChecklistModal (ProjectDetail.Task)
   const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
     // In a real app, this would update the backend
     console.log('Update task:', taskId, updates);
     message.success('Task updated successfully');
+  };
+
+  // Task update handler for WorkKanbanView (WorkDetails.Task)
+  const handleWorkTaskUpdate = (taskId: string, updates: Partial<WorkTask>) => {
+    // In a real app, this would update the backend
+    console.log('Update work task:', taskId, updates);
+    message.success('Work task updated successfully');
   };
 
   // Task move handler
@@ -573,7 +580,6 @@ const WorkManagementPage: React.FC = () => {
     // Convert ServiceWork to Task format for ChecklistModal
     const task: Task = {
       id: work.workId,
-      key: work.workId,
       title: work.title,
       description: work.description,
       stage: work.stage === 'unassigned' ? 'executive-project' : 
@@ -1028,7 +1034,7 @@ const WorkManagementPage: React.FC = () => {
           stageLabels={stageLabels}
           getStageColor={getStageColor}
           getPriorityColor={getPriorityColor}
-          onTaskUpdate={handleTaskUpdate}
+          onTaskUpdate={handleWorkTaskUpdate}
           onTaskMove={handleTaskMove}
           onCardClick={handleTaskCardClick}
         />
