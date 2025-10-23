@@ -1050,51 +1050,35 @@ const Dashboard: React.FC = () => {
         };
     };
 
-    const serviceStatusTimeOptions = () => {
-        // Use the same color palette as Work Status Distribution
-        const statusColors = [
-            '#5470c6', // Unassigned
-            '#91cc75', // Assigned
-            '#fac858', // Accepted
-            '#ee6666', // En-route
-            '#73c0de', // Working
-            '#3ba272', // Forwarded
-            '#fc8452', // In-review
-            '#9a60b4', // Completed in-review
-            '#ea7ccc'  // Completed
-        ];
-        
-        return {
-            tooltip: { trigger: 'axis' },
-            grid: { left: 32, right: 16, top: 16, bottom: 100 },
-            xAxis: { type: 'category', data: generateTimeData(timeGrain) },
-            yAxis: { 
-                type: 'value',
-                name: 'Count',
-                nameLocation: 'middle',
-                nameGap: 50,
-                nameTextStyle: {
-                    color: '#262626',
-                    fontSize: 12,
-                    fontWeight: 'bold'
-                },
-                axisLabel: { show: false }
+    const serviceStatusTimeOptions = () => ({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        yAxis: { 
+            type: 'value',
+            name: 'Count',
+            nameLocation: 'middle',
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
             },
-            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
-            color: statusColors, // Set the color palette
-            series: [
-                { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-                { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
-                { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
-                { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
-                { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
-                { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
-                { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-                { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
-                { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
-            ]
-        };
-    };
+            axisLabel: { show: false }
+        },
+        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        series: [
+            { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
+            { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
+            { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
+            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
+            { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
+            { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
+            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
+        ]
+    });
 
 
     const jobDurationOptions = () => ({
