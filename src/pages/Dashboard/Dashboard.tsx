@@ -2993,6 +2993,7 @@ const Dashboard: React.FC = () => {
                                     <Col xs={24}>
                                         <div style={{ height: '420px' }}>
                                             <Card
+                                                style={{ marginBottom: 0 }}
                                                 title={
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                                         <span>Network Charger Performance</span>
