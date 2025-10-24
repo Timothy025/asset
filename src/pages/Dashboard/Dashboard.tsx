@@ -675,7 +675,7 @@ const Dashboard: React.FC = () => {
         series: [
             {
                 name: 'AC Chargers',
-                type: 'bar',
+            type: 'bar', 
                 stack: 'chargerType',
                 data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
                 itemStyle: { color: COLORS.PRIMARY }, // Blue for AC
@@ -1031,20 +1031,20 @@ const Dashboard: React.FC = () => {
         ];
         
         return {
-            tooltip: { trigger: 'item' },
-            grid: { left: 16, right: 16, top: 16, bottom: 100 },
-            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'item' },
+        grid: { left: 16, right: 16, top: 16, bottom: 100 },
+        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
-            series: [{
-                name: 'Work Status',
-                type: 'pie',
-                radius: ['40%', '70%'],
-                center: ['50%', '35%'],
-                avoidLabelOverlap: false,
-                itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
-                label: { show: false },
-                emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
-                data: [
+        series: [{
+            name: 'Work Status',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            center: ['50%', '35%'],
+            avoidLabelOverlap: false,
+            itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+            label: { show: false },
+            emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
+            data: [
                     { value: 12, name: 'Unassigned' },
                     { value: 18, name: 'Assigned' },
                     { value: 15, name: 'Accepted' },
@@ -1074,9 +1074,9 @@ const Dashboard: React.FC = () => {
         ];
         
         return {
-            tooltip: { trigger: 'axis' },
-            grid: { left: 32, right: 16, top: 16, bottom: 100 },
-            xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        tooltip: { trigger: 'axis' },
+        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
             yAxis: { 
                 type: 'value',
                 name: 'Count',
@@ -1089,19 +1089,19 @@ const Dashboard: React.FC = () => {
                 },
                 axisLabel: { show: false }
             },
-            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
-            series: [
-                { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-                { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
-                { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
-                { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
-                { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
-                { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
-                { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-                { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
-                { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
-            ]
+        series: [
+            { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
+            { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
+            { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
+            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
+            { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
+            { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
+            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
+        ]
         };
     };
 
@@ -1731,15 +1731,15 @@ const Dashboard: React.FC = () => {
         }
         
         return {
-            tooltip: { 
-                trigger: 'axis',
+        tooltip: { 
+            trigger: 'axis',
                 backgroundColor: '#2c2c2c',
                 borderColor: '#2c2c2c',
                 textStyle: {
                     color: '#ffffff',
                     fontSize: 12
                 },
-                formatter: function(params: any) {
+            formatter: function(params: any) {
                     const category = params[0].name;
                     let result = `
                         <div style="color: #ffffff; font-size: 12px;">
@@ -1748,7 +1748,7 @@ const Dashboard: React.FC = () => {
                             </div>
                     `;
                     
-                    params.forEach((param: any) => {
+                params.forEach((param: any) => {
                         const value = param.value;
                         const seriesName = param.seriesName;
                         const color = param.color;
@@ -1777,53 +1777,53 @@ const Dashboard: React.FC = () => {
                         </div>
                     `;
                     
-                    return result;
-                }
-            },
-            grid: { left: 32, right: 16, top: 16, bottom: 100 },
-            xAxis: {
-                type: 'category',
+                return result;
+            }
+        },
+        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        xAxis: {
+            type: 'category',
                 data: xAxisData,
                 name: xAxisName,
-                nameLocation: 'middle',
+            nameLocation: 'middle',
                 nameGap: 50,
-                axisLabel: { 
+            axisLabel: { 
                     rotate: xAxisPerspective === 'month' ? 45 : 0,
-                    interval: 0
-                }
-            },
-            yAxis: { 
-                type: 'value', 
-                name: 'Transaction Count',
-                nameLocation: 'middle',
+                interval: 0
+            }
+        },
+        yAxis: { 
+            type: 'value', 
+            name: 'Transaction Count',
+            nameLocation: 'middle',
                 nameGap: 50,
                 nameTextStyle: {
                     color: '#262626',
                     fontSize: 12,
                     fontWeight: 'bold'
                 },
-                min: 0,
-                max: 100,
+            min: 0,
+            max: 100,
                 axisLabel: { show: false }
-            },
-            legend: { 
-                bottom: 20, 
-                itemGap: 20, 
-                textStyle: { fontSize: 11 } 
-            },
-            series: [
-                {
-                    name: 'Positive Stop %',
-                    type: 'bar',
-                    stack: 'total',
+        },
+        legend: { 
+            bottom: 20, 
+            itemGap: 20, 
+            textStyle: { fontSize: 11 } 
+        },
+        series: [
+            {
+                name: 'Positive Stop %',
+                type: 'bar',
+                stack: 'total',
                     data: xAxisData.map(() => Math.floor(Math.random() * 30 + 70)), // 70-100% range
                     itemStyle: { color: COLORS.SUCCESS },
                     label: { show: false }
-                },
-                {
-                    name: 'Negative Stop %',
-                    type: 'bar',
-                    stack: 'total',
+            },
+            {
+                name: 'Negative Stop %',
+                type: 'bar',
+                stack: 'total',
                     data: xAxisData.map(() => Math.floor(Math.random() * 30 + 0)), // 0-30% range
                     itemStyle: { color: COLORS.WARNING },
                     label: { show: false }
@@ -2988,7 +2988,23 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Sixth row: Network Performance Table */}
+                                {/* Month Wise Report Chart */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24}>
+                                        <ChartCard
+                                            title="Month Wise Report 2021-2024"
+                                            onDownload={() => handleDownloadChart('Month Wise Report 2021-2024', 'png')}
+                                        >
+                                            <ReactECharts 
+                                                key={`month-wise-report-${chartKey}`} 
+                                                option={monthWiseReportOptions()} 
+                                                style={{ height: '100%' }} 
+                                            />
+                                        </ChartCard>
+                                    </Col>
+                                </Row>
+
+                                {/* Network Performance Table */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <div style={{ height: '420px' }}>
@@ -3016,7 +3032,7 @@ const Dashboard: React.FC = () => {
                                                     </Space>
                                                 }
                                             >
-                                                <Table
+                                                    <Table
                                                     columns={[
                                                         { title: 'OEM', dataIndex: 'oem', key: 'oem' },
                                                         { title: 'Positive Stop %', dataIndex: 'positiveStop', key: 'positiveStop' },
@@ -3030,10 +3046,10 @@ const Dashboard: React.FC = () => {
                                                         { key: '4', oem: 'Exicom', positiveStop: '64.90%', negativeStop: '35.10%', totalTransactions: '600' },
                                                         { key: '5', oem: 'Kempower', positiveStop: '86.54%', negativeStop: '13.46%', totalTransactions: '900' }
                                                     ]}
-                                                    pagination={false}
-                                                    size="small"
+                                                        pagination={false}
+                                                        size="small"
                                                     scroll={{ y: 300 }}
-                                                    style={{
+                                                        style={{
                                                         backgroundColor: '#fff'
                                                     }}
                                                     components={{
@@ -3060,21 +3076,6 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Month Wise Report Chart */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
-                                    <Col xs={24}>
-                                        <ChartCard
-                                            title="Month Wise Report 2021-2024"
-                                            onDownload={() => handleDownloadChart('Month Wise Report 2021-2024', 'png')}
-                                        >
-                                            <ReactECharts 
-                                                key={`month-wise-report-${chartKey}`} 
-                                                option={monthWiseReportOptions()} 
-                                                style={{ height: '100%' }} 
-                                            />
-                                        </ChartCard>
-                                    </Col>
-                                </Row>
 
                             </div>
                         )
