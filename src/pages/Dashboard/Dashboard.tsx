@@ -2033,9 +2033,9 @@ const Dashboard: React.FC = () => {
             },
             legend: {
                 data: ['Units', '24kW Chargers', '30kW Chargers', '50kW Chargers', '60kW Chargers', '120kW Chargers', '200kW Chargers', '240kW Chargers'],
-                top: 10
+                bottom: 10
             },
-            grid: { left: 32, right: 16, top: 60, bottom: 80 },
+            grid: { left: 32, right: 16, top: 16, bottom: 100 },
             xAxis: { 
                 type: 'category', 
                 data: dates,
