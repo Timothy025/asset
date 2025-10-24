@@ -58,6 +58,7 @@ const Dashboard: React.FC = () => {
     const [lowUptimeView, setLowUptimeView] = useState<boolean>(false); // false = Date, true = Month
     const [selectedCPs, setSelectedCPs] = useState<string[]>([]);
     const [xAxisPerspective, setXAxisPerspective] = useState<string>('month');
+    const [sortOrder, setSortOrder] = useState<string>('high-to-low');
 
     // Available CPs for low uptime chart
     const availableCPs = [
@@ -2017,12 +2018,24 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Sort:</Text>
+                                                <Select
+                                                    value={sortOrder}
+                                                    onChange={setSortOrder}
+                                                    style={{ width: 140 }}
+                                                >
+                                                    <Option value="high-to-low">High to Low</Option>
+                                                    <Option value="low-to-high">Low to High</Option>
+                                                </Select>
+                                            </div>
+
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType, xAxisPerspective });
+                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType, xAxisPerspective, sortOrder });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2036,6 +2049,7 @@ const Dashboard: React.FC = () => {
                                                     setAssignee(undefined);
                                                     setChargerType(undefined);
                                                     setXAxisPerspective('month');
+                                                    setSortOrder('high-to-low');
                                                 }}
                                             >
                                                 Clear All
@@ -2206,12 +2220,24 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Sort:</Text>
+                                                <Select
+                                                    value={sortOrder}
+                                                    onChange={setSortOrder}
+                                                    style={{ width: 140 }}
+                                                >
+                                                    <Option value="high-to-low">High to Low</Option>
+                                                    <Option value="low-to-high">Low to High</Option>
+                                                </Select>
+                                            </div>
+
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying preventive and service filters:', { dateRange, assignee, chargerType, xAxisPerspective });
+                                                    console.log('Applying preventive and service filters:', { dateRange, assignee, chargerType, xAxisPerspective, sortOrder });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2225,6 +2251,7 @@ const Dashboard: React.FC = () => {
                                                     setAssignee(undefined);
                                                     setChargerType(undefined);
                                                     setXAxisPerspective('month');
+                                                    setSortOrder('high-to-low');
                                                 }}
                                             >
                                                 Clear All
@@ -2398,6 +2425,18 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Sort:</Text>
+                                                <Select
+                                                    value={sortOrder}
+                                                    onChange={setSortOrder}
+                                                    style={{ width: 140 }}
+                                                >
+                                                    <Option value="high-to-low">High to Low</Option>
+                                                    <Option value="low-to-high">Low to High</Option>
+                                                </Select>
+                                            </div>
+
                                             <Button
                                                 type="primary"
                                                 size="small"
@@ -2405,7 +2444,7 @@ const Dashboard: React.FC = () => {
                                                 onClick={() => {
                                                     console.log('Applying asset filters:', { 
                                                         dateRange, stationCpidHierarchy, serialNumber, 
-                                                        connectorType, makeModelHierarchy, stateName, xAxisPerspective
+                                                        connectorType, makeModelHierarchy, stateName, xAxisPerspective, sortOrder
                                                     });
                                                     setChartKey(prev => prev + 1);
                                                 }}
