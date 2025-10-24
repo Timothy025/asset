@@ -646,7 +646,7 @@ const Dashboard: React.FC = () => {
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
         xAxis: { 
             type: 'category', 
-            data: generateTimeData(timeGrain),
+            data: generateTimeData('monthly'), // Use default monthly view instead of timeGrain
             axisLabel: {
                 rotate: 45
             }
@@ -669,7 +669,7 @@ const Dashboard: React.FC = () => {
                 name: 'AC Chargers',
             type: 'bar', 
                 stack: 'chargerType',
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
+                data: generateTimeData('monthly').map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
                 itemStyle: { color: COLORS.PRIMARY }, // Blue for AC
                 label: { show: false }
             },
@@ -677,7 +677,7 @@ const Dashboard: React.FC = () => {
                 name: 'DC Chargers',
                 type: 'bar',
                 stack: 'chargerType',
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 5)), // 5-25 DC chargers
+                data: generateTimeData('monthly').map(() => Math.floor(Math.random() * 20 + 5)), // 5-25 DC chargers
                 itemStyle: { color: COLORS.SUCCESS }, // Green for DC
                 label: { show: false }
             }
