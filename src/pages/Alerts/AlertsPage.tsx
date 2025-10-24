@@ -4333,35 +4333,8 @@ function AlertsPage() {
                     size="middle"
                     rowKey="key"
                     rowSelection={{
-                      type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => {
-                        console.log('Row selection changed:', keys);
-                        setSelectedRowKeys(keys);
-                      },
-                      preserveSelectedRowKeys: true,
-                      onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
-                        if (selected) {
-                          // Select all visible rows
-                          const allKeys = filteredAlerts
-                            .filter(alert => alert && alert.key && alert.alertId)
-                            .map(alert => alert.key);
-                          setSelectedRowKeys(allKeys);
-                        } else {
-                          // Deselect all
-                          setSelectedRowKeys([]);
-                        }
-                      },
-                      onSelect: (record: any, selected: boolean, selectedRows: any[], nativeEvent: Event) => {
-                        if (selected) {
-                          setSelectedRowKeys(prev => [...prev, record.key]);
-                        } else {
-                          setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
-                        }
-                      },
-                      getCheckboxProps: (record: any) => ({
-                        name: record.alertId,
-                      }),
+                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4599,35 +4572,8 @@ function AlertsPage() {
                     size="middle"
                     rowKey="key"
                     rowSelection={{
-                      type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => {
-                        console.log('Row selection changed:', keys);
-                        setSelectedRowKeys(keys);
-                      },
-                      preserveSelectedRowKeys: true,
-                      onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
-                        if (selected) {
-                          // Select all visible rows
-                          const allKeys = filteredAlerts
-                            .filter(alert => alert && alert.key && alert.alertId)
-                            .map(alert => alert.key);
-                          setSelectedRowKeys(allKeys);
-                        } else {
-                          // Deselect all
-                          setSelectedRowKeys([]);
-                        }
-                      },
-                      onSelect: (record: any, selected: boolean, selectedRows: any[], nativeEvent: Event) => {
-                        if (selected) {
-                          setSelectedRowKeys(prev => [...prev, record.key]);
-                        } else {
-                          setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
-                        }
-                      },
-                      getCheckboxProps: (record: any) => ({
-                        name: record.alertId,
-                      }),
+                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4944,35 +4890,8 @@ function AlertsPage() {
                     size="middle"
                     rowKey="key"
                     rowSelection={{
-                      type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => {
-                        console.log('Row selection changed:', keys);
-                        setSelectedRowKeys(keys);
-                      },
-                      preserveSelectedRowKeys: true,
-                      onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
-                        if (selected) {
-                          // Select all visible rows
-                          const allKeys = filteredAlerts
-                            .filter(alert => alert && alert.key && alert.alertId)
-                            .map(alert => alert.key);
-                          setSelectedRowKeys(allKeys);
-                        } else {
-                          // Deselect all
-                          setSelectedRowKeys([]);
-                        }
-                      },
-                      onSelect: (record: any, selected: boolean, selectedRows: any[], nativeEvent: Event) => {
-                        if (selected) {
-                          setSelectedRowKeys(prev => [...prev, record.key]);
-                        } else {
-                          setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
-                        }
-                      },
-                      getCheckboxProps: (record: any) => ({
-                        name: record.alertId,
-                      }),
+                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
                     }}
                     pagination={{
                       pageSize: 20,
