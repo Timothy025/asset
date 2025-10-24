@@ -1932,6 +1932,151 @@ const Dashboard: React.FC = () => {
         };
     };
 
+    // Failed Transaction Analysis Chart Options
+    const failedTransactionTypesOptions = () => ({
+        tooltip: {
+            trigger: 'item',
+            formatter: '{a} <br/>{b}: {c} ({d}%)'
+        },
+        series: [{
+            name: 'Failed Transaction Types',
+            type: 'wordCloud',
+            sizeRange: [12, 50],
+            rotationRange: [-90, 90],
+            rotationStep: 45,
+            gridSize: 8,
+            shape: 'pentagon',
+            width: '100%',
+            height: '100%',
+            textStyle: {
+                fontFamily: 'sans-serif',
+                fontWeight: 'normal'
+            },
+            emphasis: {
+                focus: 'self',
+                textStyle: {
+                    shadowBlur: 10,
+                    shadowColor: '#333'
+                }
+            },
+            data: [
+                { name: 'GUNALM_ELOCKFAIL', value: 45, textStyle: { color: '#ff7f0e' } },
+                { name: 'PLC_LOW_LEVEL_COMM_FAIL', value: 35, textStyle: { color: '#9467bd' } },
+                { name: 'EV_REQ_S1', value: 30, textStyle: { color: '#1f77b4' } },
+                { name: 'EVDisconnected', value: 25, textStyle: { color: '#2ca02c' } },
+                { name: 'PARAM_CFG_FAILED', value: 20, textStyle: { color: '#d62728' } },
+                { name: 'COMM_WITH_EV', value: 18, textStyle: { color: '#17becf' } },
+                { name: 'Wrong CP Level', value: 15, textStyle: { color: '#8c564b' } },
+                { name: 'INSULATE_INSPECT', value: 12, textStyle: { color: '#e377c2' } },
+                { name: 'Error at Authentication stage', value: 10, textStyle: { color: '#7f7f7f' } }
+            ]
+        }]
+    });
+
+    const failedTransactionsTimeOptions = () => ({
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow'
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
+            axisLabel: {
+                fontSize: 12
+            }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'No. of Failed Transactions',
+            nameLocation: 'middle',
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#666',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
+            axisLabel: { show: false },
+            axisLine: {
+                lineStyle: { color: '#e8e8e8' }
+            },
+            splitLine: {
+                lineStyle: { 
+                    color: '#f0f0f0',
+                    type: 'dashed'
+                }
+            }
+        },
+        series: [{
+            name: 'Failed Transactions',
+            type: 'bar',
+            data: [60, 100, 110, 165, 100, 115, 120],
+            itemStyle: {
+                color: '#17becf'
+            },
+            label: { show: false }
+        }]
+    });
+
+    // Month Wise Report Data
+    const monthWiseReportData = [
+        { key: '1', month: 'Jan-21', units: 70, value: '1,602', valuePerUnit: 23, occupancy: 0, power24: 1, power30: 0, power50: 1, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '2', month: 'Feb-21', units: 1088, value: '23,189', valuePerUnit: 21, occupancy: 3, power24: 1, power30: 0, power50: 2, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '3', month: 'Mar-21', units: 2353, value: '39,001', valuePerUnit: 17, occupancy: 5, power24: 3, power30: 0, power50: 2, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '4', month: 'Apr-21', units: 2423, value: '43,239', valuePerUnit: 18, occupancy: 4, power24: 3, power30: 0, power50: 3, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '5', month: 'May-21', units: 407, value: '8,061', valuePerUnit: 20, occupancy: 0, power24: 3, power30: 0, power50: 4, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '6', month: 'Jun-21', units: 1087, value: '20,164', valuePerUnit: 19, occupancy: 1, power24: 3, power30: 0, power50: 5, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '7', month: 'Jul-21', units: 6485, value: '1,47,932', valuePerUnit: 23, occupancy: 5, power24: 3, power30: 0, power50: 7, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '8', month: 'Aug-21', units: 9547, value: '2,18,893', valuePerUnit: 23, occupancy: 8, power24: 3, power30: 0, power50: 7, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '9', month: 'Sep-21', units: 11526, value: '2,63,213', valuePerUnit: 23, occupancy: 7, power24: 5, power30: 0, power50: 8, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '10', month: 'Oct-21', units: 15700, value: '3,51,965', valuePerUnit: 22, occupancy: 10, power24: 6, power30: 0, power50: 8, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '11', month: 'Nov-21', units: 18887, value: '3,58,148', valuePerUnit: 19, occupancy: 9, power24: 10, power30: 0, power50: 10, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '12', month: 'Dec-21', units: 26320, value: '5,10,889', valuePerUnit: 19, occupancy: 10, power24: 14, power30: 0, power50: 11, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '13', month: 'Jan-22', units: 22261, value: '4,43,710', valuePerUnit: 20, occupancy: 8, power24: 16, power30: 0, power50: 11, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '14', month: 'Feb-22', units: 29986, value: '5,92,767', valuePerUnit: 20, occupancy: 9, power24: 17, power30: 0, power50: 13, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '15', month: 'Mar-22', units: 44601, value: '8,82,232', valuePerUnit: 20, occupancy: 11, power24: 24, power30: 0, power50: 15, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '16', month: 'Apr-22', units: 55716, value: '11,18,606', valuePerUnit: 20, occupancy: 14, power24: 24, power30: 0, power50: 15, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '17', month: 'May-22', units: 63211, value: '13,41,475', valuePerUnit: 21, occupancy: 15, power24: 29, power30: 0, power50: 15, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '18', month: 'Jun-22', units: 64827, value: '13,47,218', valuePerUnit: 21, occupancy: 13, power24: 30, power30: 1, power50: 18, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '19', month: 'Jul-22', units: 64757, value: '12,97,670', valuePerUnit: 20, occupancy: 12, power24: 32, power30: 2, power50: 20, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '20', month: 'Aug-22', units: 76674, value: '15,76,483', valuePerUnit: 21, occupancy: 13, power24: 36, power30: 2, power50: 21, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '21', month: 'Sep-22', units: 79470, value: '16,88,624', valuePerUnit: 21, occupancy: 13, power24: 36, power30: 2, power50: 23, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '22', month: 'Oct-22', units: 94055, value: '20,89,903', valuePerUnit: 22, occupancy: 15, power24: 39, power30: 2, power50: 23, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '23', month: 'Nov-22', units: 90384, value: '20,26,964', valuePerUnit: 22, occupancy: 14, power24: 40, power30: 2, power50: 23, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '24', month: 'Dec-22', units: 127827, value: '29,39,460', valuePerUnit: 23, occupancy: 18, power24: 46, power30: 2, power50: 24, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '25', month: 'Jan-23', units: 142779, value: '32,47,204', valuePerUnit: 23, occupancy: 19, power24: 49, power30: 2, power50: 25, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '26', month: 'Feb-23', units: 156369, value: '35,75,750', valuePerUnit: 23, occupancy: 21, power24: 50, power30: 2, power50: 25, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '27', month: 'Mar-23', units: 140975, value: '32,02,869', valuePerUnit: 23, occupancy: 17, power24: 56, power30: 3, power50: 26, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '28', month: 'Apr-23', units: 162542, value: '36,05,045', valuePerUnit: 22, occupancy: 19, power24: 56, power30: 3, power50: 29, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '29', month: 'May-23', units: 182991, value: '40,84,842', valuePerUnit: 22, occupancy: 20, power24: 56, power30: 3, power50: 31, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '30', month: 'Jun-23', units: 167481, value: '37,48,154', valuePerUnit: 22, occupancy: 18, power24: 59, power30: 3, power50: 32, power60: 0, power120: 0, power200: 0, power240: 0 },
+        { key: '31', month: 'Jul-23', units: 175149, value: '39,24,825', valuePerUnit: 22, occupancy: 18, power24: 60, power30: 4, power50: 32, power60: 1, power120: 0, power200: 0, power240: 0 },
+        { key: '32', month: 'Aug-23', units: 197818, value: '44,37,264', valuePerUnit: 22, occupancy: 20, power24: 60, power30: 4, power50: 32, power60: 1, power120: 0, power200: 0, power240: 0 },
+        { key: '33', month: 'Sep-23', units: 168544, value: '38,49,361', valuePerUnit: 23, occupancy: 16, power24: 57, power30: 7, power50: 34, power60: 3, power120: 0, power200: 0, power240: 0 },
+        { key: '34', month: 'Oct-23', units: 206562, value: '46,49,460', valuePerUnit: 23, occupancy: 18, power24: 56, power30: 12, power50: 35, power60: 5, power120: 0, power200: 0, power240: 0 },
+        { key: '35', month: 'Nov-23', units: 193657, value: '42,95,088', valuePerUnit: 22, occupancy: 16, power24: 60, power30: 12, power50: 33, power60: 8, power120: 0, power200: 0, power240: 0 },
+        { key: '36', month: 'Dec-23', units: 236155, value: '52,91,992', valuePerUnit: 22, occupancy: 20, power24: 60, power30: 12, power50: 34, power60: 8, power120: 0, power200: 0, power240: 0 },
+        { key: '37', month: 'Jan-24', units: 241910, value: '54,23,741', valuePerUnit: 22, occupancy: 19, power24: 62, power30: 13, power50: 36, power60: 10, power120: 0, power200: 0, power240: 0 },
+        { key: '38', month: 'Feb-24', units: 219271, value: '49,29,459', valuePerUnit: 22, occupancy: 17, power24: 61, power30: 12, power50: 36, power60: 11, power120: 0, power200: 0, power240: 0 },
+        { key: '39', month: 'Mar-24', units: 235565, value: '53,10,438', valuePerUnit: 23, occupancy: 17, power24: 61, power30: 12, power50: 37, power60: 12, power120: 1, power200: 0, power240: 0 },
+        { key: '40', month: 'Apr-24', units: 266658, value: '60,16,886', valuePerUnit: 23, occupancy: 19, power24: 58, power30: 11, power50: 37, power60: 16, power120: 2, power200: 0, power240: 0 },
+        { key: '41', month: 'May-24', units: 284476, value: '64,18,966', valuePerUnit: 23, occupancy: 18, power24: 59, power30: 12, power50: 36, power60: 20, power120: 3, power200: 0, power240: 1 },
+        { key: '42', month: 'Jun-24', units: 255122, value: '57,78,043', valuePerUnit: 23, occupancy: 16, power24: 59, power30: 12, power50: 36, power60: 21, power120: 3, power200: 0, power240: 1 },
+        { key: '43', month: 'Jul-24', units: 248387, value: '56,27,173', valuePerUnit: 23, occupancy: 15, power24: 58, power30: 13, power50: 36, power60: 25, power120: 3, power200: 0, power240: 1 },
+        { key: '44', month: 'Aug-24', units: 264399, value: '60,12,276', valuePerUnit: 23, occupancy: 14, power24: 58, power30: 15, power50: 36, power60: 31, power120: 3, power200: 0, power240: 1 },
+        { key: '45', month: 'Sep-24', units: 279696, value: '62,85,834', valuePerUnit: 22, occupancy: 14, power24: 58, power30: 14, power50: 35, power60: 37, power120: 5, power200: 1, power240: 1 },
+        { key: '46', month: 'Oct-24', units: 292260, value: '65,68,392', valuePerUnit: 22, occupancy: 13, power24: 60, power30: 13, power50: 34, power60: 41, power120: 6, power200: 2, power240: 1 },
+        { key: '47', month: 'Nov-24', units: 307703, value: '68,58,759', valuePerUnit: 22, occupancy: 13, power24: 61, power30: 14, power50: 33, power60: 48, power120: 8, power200: 2, power240: 1 },
+        { key: '48', month: 'TOTAL', units: 5936131, value: '13,24,73,229', valuePerUnit: 22, occupancy: 16, power24: 61, power30: 14, power50: 33, power60: 48, power120: 8, power200: 2, power240: 1 }
+    ];
+
     return (
         <div className="dashboard-page" style={{ height: '100vh', overflow: 'hidden' }}>
             <PageHeader
@@ -2791,6 +2936,93 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
+                                {/* Failed Transaction Analysis */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24} lg={12}>
+                                        <ChartCard
+                                            title="Failed Transaction Types"
+                                            onDownload={() => handleDownloadChart('Failed Transaction Types', 'png')}
+                                        >
+                                            <ReactECharts 
+                                                key={`failed-transaction-types-${chartKey}`} 
+                                                option={failedTransactionTypesOptions()} 
+                                                style={{ height: '100%' }} 
+                                            />
+                                        </ChartCard>
+                                    </Col>
+                                    <Col xs={24} lg={12}>
+                                        <ChartCard
+                                            title="Number of Failed Transactions Over Time"
+                                            onDownload={() => handleDownloadChart('Failed Transactions Over Time', 'png')}
+                                        >
+                                            <ReactECharts 
+                                                key={`failed-transactions-time-${chartKey}`} 
+                                                option={failedTransactionsTimeOptions()} 
+                                                style={{ height: '100%' }} 
+                                            />
+                                        </ChartCard>
+                                    </Col>
+                                </Row>
+
+                                {/* Month Wise Report */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24}>
+                                        <Card 
+                                            title="Month Wise Report 2021-2024"
+                                            style={{ marginBottom: 16 }}
+                                            extra={
+                                                <Button 
+                                                    type="primary" 
+                                                    size="small"
+                                                    icon={<DownloadOutlined />}
+                                                    onClick={() => handleDownloadChart('Month Wise Report', 'png')}
+                                                >
+                                                    Export
+                                                </Button>
+                                            }
+                                        >
+                                            <Table
+                                                columns={[
+                                                    { title: 'Month', dataIndex: 'month', key: 'month', width: 120, fixed: 'left' },
+                                                    { title: 'Units', dataIndex: 'units', key: 'units', width: 100, align: 'right' },
+                                                    { title: 'Value', dataIndex: 'value', key: 'value', width: 120, align: 'right' },
+                                                    { title: 'Value/units', dataIndex: 'valuePerUnit', key: 'valuePerUnit', width: 120, align: 'right' },
+                                                    { title: 'Occupancy %', dataIndex: 'occupancy', key: 'occupancy', width: 120, align: 'right' },
+                                                    { title: '24kW', dataIndex: 'power24', key: 'power24', width: 80, align: 'right' },
+                                                    { title: '30kW', dataIndex: 'power30', key: 'power30', width: 80, align: 'right' },
+                                                    { title: '50kW', dataIndex: 'power50', key: 'power50', width: 80, align: 'right' },
+                                                    { title: '60kW', dataIndex: 'power60', key: 'power60', width: 80, align: 'right' },
+                                                    { title: '120kW', dataIndex: 'power120', key: 'power120', width: 80, align: 'right' },
+                                                    { title: '200kW', dataIndex: 'power200', key: 'power200', width: 80, align: 'right' },
+                                                    { title: '240kW', dataIndex: 'power240', key: 'power240', width: 80, align: 'right' }
+                                                ]}
+                                                dataSource={monthWiseReportData}
+                                                pagination={{ pageSize: 20, showSizeChanger: true }}
+                                                size="small"
+                                                scroll={{ x: 1200, y: 400 }}
+                                                style={{ backgroundColor: '#fff' }}
+                                                components={{
+                                                    header: {
+                                                        cell: (props: any) => (
+                                                            <th {...props} style={{
+                                                                ...props.style,
+                                                                backgroundColor: '#fafafa',
+                                                                color: '#262626',
+                                                                fontWeight: 600,
+                                                                fontSize: '12px',
+                                                                borderBottom: '1px solid #f0f0f0',
+                                                                padding: '8px 12px',
+                                                                position: 'sticky',
+                                                                top: 0,
+                                                                zIndex: 1
+                                                            }} />
+                                                        )
+                                                    }
+                                                }}
+                                            />
+                                        </Card>
+                                    </Col>
+                                </Row>
 
                             </div>
                         )
