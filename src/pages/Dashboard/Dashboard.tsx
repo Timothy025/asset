@@ -28,8 +28,6 @@ const Dashboard: React.FC = () => {
         return [sevenDaysAgo, today.subtract(1, 'day')]; // Exclude today
     };
     const [dateRange, setDateRange] = useState<[any, any] | null>(getDefaultDateRange());
-    const [xAxisPerspective, setXAxisPerspective] = useState<string>('month');
-    const [sortOrder, setSortOrder] = useState<string>('high-to-low');
     const [chargerType, setChargerType] = useState<string | undefined>(undefined);
     const [powerRating, setPowerRating] = useState<string | undefined>(undefined);
     const [assignee, setAssignee] = useState<string | undefined>(undefined);
@@ -1932,53 +1930,6 @@ const Dashboard: React.FC = () => {
         };
     };
 
-    const failedTransactionAnalysisOptions = () => ({
-        title: { show: false },
-        tooltip: { 
-            trigger: 'axis',
-            formatter: function(params: any) {
-                return `${params[0].name}<br/>${params[0].marker}Failed Transactions: ${params[0].value}`;
-            }
-        },
-        grid: { left: 60, right: 20, top: 20, bottom: 60 },
-        xAxis: { 
-            type: 'category', 
-            data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
-            axisLabel: {
-                rotate: 0,
-                fontSize: 11,
-                color: '#666'
-            }
-        },
-        yAxis: {
-            type: 'value',
-            name: 'No. of Failed Transactions',
-            nameLocation: 'middle',
-            nameGap: 40,
-            nameTextStyle: {
-                color: '#262626',
-                fontSize: 12,
-                fontWeight: 'bold'
-            },
-            min: 0,
-            max: 200,
-            interval: 50,
-            axisLabel: { 
-                show: true,
-                fontSize: 11,
-                color: '#666'
-            }
-        },
-        series: [{
-            name: 'Failed Transactions',
-            type: 'bar',
-            data: [60, 100, 110, 170, 100, 120, 130],
-            itemStyle: { color: '#17a2b8' },
-            label: { show: false },
-            barWidth: '60%'
-        }]
-    });
-
     return (
         <div className="dashboard-page">
             <PageHeader
@@ -1997,15 +1948,7 @@ const Dashboard: React.FC = () => {
                         children: (
                             <div className="dashboard-content">
                                 {/* Global Filters Bar */}
-                                <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
-                                    zIndex: 100,
-                                    backgroundColor: '#fff',
-                                    borderBottom: '1px solid #f0f0f0',
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-                                }}>
+                                <Card className="filters-bar" style={{ marginBottom: 16 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <FilterOutlined style={{ color: '#666' }} />
@@ -2020,19 +1963,6 @@ const Dashboard: React.FC = () => {
                                                     onChange={setDateRange}
                                                     style={{ width: 240 }}
                                                 />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>X-Axis Perspective:</Text>
-                                                <Select
-                                                    value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
-                                                    style={{ width: 120 }}
-                                                >
-                                                    <Option value="month">Month</Option>
-                                                    <Option value="quarter">Quarter</Option>
-                                                    <Option value="year">Year</Option>
-                                                </Select>
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2065,24 +1995,12 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Sort Order:</Text>
-                                                <Select
-                                                    value={sortOrder}
-                                                    onChange={setSortOrder}
-                                                    style={{ width: 140 }}
-                                                >
-                                                    <Option value="high-to-low">High to Low</Option>
-                                                    <Option value="low-to-high">Low to High</Option>
-                                                </Select>
-                                            </div>
-
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType, sortOrder });
+                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2095,7 +2013,6 @@ const Dashboard: React.FC = () => {
                                                     setDateRange(null);
                                                     setAssignee(undefined);
                                                     setChargerType(undefined);
-                                                    setSortOrder('high-to-low');
                                                 }}
                                             >
                                                 Clear All
@@ -2200,15 +2117,7 @@ const Dashboard: React.FC = () => {
                         children: (
                             <div className="dashboard-content">
                                 {/* Global Filters */}
-                                <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
-                                    zIndex: 100,
-                                    backgroundColor: '#fff',
-                                    borderBottom: '1px solid #f0f0f0',
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-                                }}>
+                                <Card className="filters-bar" style={{ marginBottom: 16 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <FilterOutlined style={{ color: '#666' }} />
@@ -2223,19 +2132,6 @@ const Dashboard: React.FC = () => {
                                                     onChange={setDateRange}
                                                     style={{ width: 240 }}
                                                 />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>X-Axis Perspective:</Text>
-                                                <Select
-                                                    value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
-                                                    style={{ width: 120 }}
-                                                >
-                                                    <Option value="month">Month</Option>
-                                                    <Option value="quarter">Quarter</Option>
-                                                    <Option value="year">Year</Option>
-                                                </Select>
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2267,24 +2163,12 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Sort Order:</Text>
-                                                <Select
-                                                    value={sortOrder}
-                                                    onChange={setSortOrder}
-                                                    style={{ width: 140 }}
-                                                >
-                                                    <Option value="high-to-low">High to Low</Option>
-                                                    <Option value="low-to-high">Low to High</Option>
-                                                </Select>
-                                            </div>
-
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying preventive and service filters:', { dateRange, assignee, chargerType, sortOrder });
+                                                    console.log('Applying preventive and service filters:', { dateRange, assignee, chargerType });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2297,7 +2181,6 @@ const Dashboard: React.FC = () => {
                                                     setDateRange(null);
                                                     setAssignee(undefined);
                                                     setChargerType(undefined);
-                                                    setSortOrder('high-to-low');
                                                 }}
                                             >
                                                 Clear All
@@ -2359,92 +2242,6 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Technician Assignment Details */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24} lg={12}>
-                                        <Card title="Individual Assignment - Technician Details" style={{ height: '100%' }}>
-                                            <div style={{ padding: '16px 0' }}>
-                                                <div style={{ marginBottom: 16 }}>
-                                                    <Text strong style={{ fontSize: 16, color: '#262626' }}>Active Individual Assignments</Text>
-                                                </div>
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
-                                                        <div>
-                                                            <Text strong>John Smith</Text>
-                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>Senior Technician</div>
-                                                        </div>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#52c41a' }}>3 Active Jobs</div>
-                                                            <div style={{ fontSize: 12, color: '#666' }}>2 Preventive, 1 Service</div>
-                                                        </div>
-                                                    </div>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
-                                                        <div>
-                                                            <Text strong>Sarah Johnson</Text>
-                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>Technician</div>
-                                                        </div>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#1890ff' }}>2 Active Jobs</div>
-                                                            <div style={{ fontSize: 12, color: '#666' }}>1 Preventive, 1 Service</div>
-                                                        </div>
-                                                    </div>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
-                                                        <div>
-                                                            <Text strong>Mike Wilson</Text>
-                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>Junior Technician</div>
-                                                        </div>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#faad14' }}>1 Active Job</div>
-                                                            <div style={{ fontSize: 12, color: '#666' }}>1 Service</div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </Card>
-                                    </Col>
-                                    <Col xs={24} lg={12}>
-                                        <Card title="Combined Assignment - Team Details" style={{ height: '100%' }}>
-                                            <div style={{ padding: '16px 0' }}>
-                                                <div style={{ marginBottom: 16 }}>
-                                                    <Text strong style={{ fontSize: 16, color: '#262626' }}>Active Team Assignments</Text>
-                                                </div>
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
-                                                        <div>
-                                                            <Text strong>Team Alpha</Text>
-                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>John Smith, Sarah Johnson</div>
-                                                        </div>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#52c41a' }}>5 Active Jobs</div>
-                                                            <div style={{ fontSize: 12, color: '#666' }}>3 Preventive, 2 Service</div>
-                                                        </div>
-                                                    </div>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
-                                                        <div>
-                                                            <Text strong>Team Beta</Text>
-                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>Mike Wilson, Lisa Brown</div>
-                                                        </div>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#1890ff' }}>3 Active Jobs</div>
-                                                            <div style={{ fontSize: 12, color: '#666' }}>2 Preventive, 1 Service</div>
-                                                        </div>
-                                                    </div>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
-                                                        <div>
-                                                            <Text strong>Emergency Team</Text>
-                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>David Foster, Emma Green</div>
-                                                        </div>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#ff4d4f' }}>2 Active Jobs</div>
-                                                            <div style={{ fontSize: 12, color: '#666' }}>2 Service (Emergency)</div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </Card>
-                                    </Col>
-                                </Row>
-
                             </div>
                         )
                     },
@@ -2454,15 +2251,7 @@ const Dashboard: React.FC = () => {
                         children: (
                             <div className="dashboard-content">
                                 {/* Global Filters */}
-                                <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
-                                    zIndex: 100,
-                                    backgroundColor: '#fff',
-                                    borderBottom: '1px solid #f0f0f0',
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-                                }}>
+                                <Card className="filters-bar" style={{ marginBottom: 16 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <Space size="middle" wrap>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2472,19 +2261,6 @@ const Dashboard: React.FC = () => {
                                                     onChange={setDateRange}
                                                     style={{ width: 240 }}
                                                 />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>X-Axis Perspective:</Text>
-                                                <Select
-                                                    value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
-                                                    style={{ width: 120 }}
-                                                >
-                                                    <Option value="month">Month</Option>
-                                                    <Option value="quarter">Quarter</Option>
-                                                    <Option value="year">Year</Option>
-                                                </Select>
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2558,17 +2334,7 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Sort Order:</Text>
-                                                <Select
-                                                    value={sortOrder}
-                                                    onChange={setSortOrder}
-                                                    style={{ width: 140 }}
-                                                >
-                                                    <Option value="high-to-low">High to Low</Option>
-                                                    <Option value="low-to-high">Low to High</Option>
-                                                </Select>
-                                            </div>
+
 
                                             <Button
                                                 type="primary"
@@ -2577,7 +2343,7 @@ const Dashboard: React.FC = () => {
                                                 onClick={() => {
                                                     console.log('Applying asset filters:', { 
                                                         dateRange, stationCpidHierarchy, serialNumber, 
-                                                        connectorType, makeModelHierarchy, stateName, sortOrder
+                                                        connectorType, makeModelHierarchy, stateName 
                                                     });
                                                     setChartKey(prev => prev + 1);
                                                 }}
@@ -2594,7 +2360,6 @@ const Dashboard: React.FC = () => {
                                                     setConnectorType(undefined);
                                                     setMakeModelHierarchy([]);
                                                     setStateName(undefined);
-                                                    setSortOrder('high-to-low');
                                                 }}
                                             >
                                                 Clear All
@@ -2925,48 +2690,6 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Seventh row: Failed Transaction Analysis */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24}>
-                                        <ChartCard
-                                            title="Failed Transaction Analysis"
-                                            onDownload={() => handleDownloadChart('Failed Transaction Analysis', 'png')}
-                                            actions={
-                                                <Space size={8} style={{ marginRight: 8 }}>
-                                                    <Button size="small" icon={<FilterOutlined />}>
-                                                        Filters (1)
-                                                    </Button>
-                                                </Space>
-                                            }
-                                        >
-                                            <div style={{ height: '500px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                                                {/* Word Cloud Section */}
-                                                <div style={{ height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f8f9fa', borderRadius: '8px', padding: '20px' }}>
-                                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'center' }}>
-                                                        <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#ff6b35', margin: '4px' }}>GUNALM_ELOCKFAIL</span>
-                                                        <span style={{ fontSize: '18px', fontWeight: '600', color: '#8b5cf6', margin: '4px' }}>PLC_LOW_LEVEL_COMM_FAIL</span>
-                                                        <span style={{ fontSize: '16px', fontWeight: '500', color: '#3b82f6', margin: '4px' }}>EV_REQ_ST</span>
-                                                        <span style={{ fontSize: '14px', fontWeight: '500', color: '#10b981', margin: '4px' }}>EVDisconnected</span>
-                                                        <span style={{ fontSize: '12px', fontWeight: '500', color: '#f59e0b', margin: '4px' }}>PARAM_CFG_FAILED</span>
-                                                        <span style={{ fontSize: '10px', fontWeight: '400', color: '#06b6d4', margin: '4px' }}>COMM_WITH_EV</span>
-                                                        <span style={{ fontSize: '10px', fontWeight: '400', color: '#6b7280', margin: '4px' }}>Wrong CP Level</span>
-                                                        <span style={{ fontSize: '10px', fontWeight: '400', color: '#ec4899', margin: '4px' }}>INSULATE_INSPECT</span>
-                                                        <span style={{ fontSize: '10px', fontWeight: '400', color: '#1e40af', margin: '4px' }}>Error at Authentication stage</span>
-                                                    </div>
-                                                </div>
-                                                
-                                                {/* Bar Chart Section */}
-                                                <div style={{ height: '280px' }}>
-                                                    <ReactECharts 
-                                                        key={`failed-transactions-${chartKey}`} 
-                                                        option={failedTransactionAnalysisOptions()} 
-                                                        style={{ height: '100%' }} 
-                                                    />
-                                                </div>
-                                            </div>
-                                        </ChartCard>
-                                    </Col>
-                                </Row>
 
                             </div>
                         )
