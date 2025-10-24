@@ -4340,7 +4340,6 @@ function AlertsPage() {
                         setSelectedRowKeys(keys);
                       },
                       preserveSelectedRowKeys: true,
-                      hideSelectAll: false,
                       onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
                         if (selected) {
                           // Select all visible rows
@@ -4360,6 +4359,9 @@ function AlertsPage() {
                           setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
                         }
                       },
+                      getCheckboxProps: (record: any) => ({
+                        name: record.alertId,
+                      }),
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4604,7 +4606,6 @@ function AlertsPage() {
                         setSelectedRowKeys(keys);
                       },
                       preserveSelectedRowKeys: true,
-                      hideSelectAll: false,
                       onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
                         if (selected) {
                           // Select all visible rows
@@ -4624,6 +4625,9 @@ function AlertsPage() {
                           setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
                         }
                       },
+                      getCheckboxProps: (record: any) => ({
+                        name: record.alertId,
+                      }),
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4947,7 +4951,6 @@ function AlertsPage() {
                         setSelectedRowKeys(keys);
                       },
                       preserveSelectedRowKeys: true,
-                      hideSelectAll: false,
                       onSelectAll: (selected: boolean, selectedRows: any[], changeRows: any[]) => {
                         if (selected) {
                           // Select all visible rows
@@ -4967,6 +4970,9 @@ function AlertsPage() {
                           setSelectedRowKeys(prev => prev.filter(key => key !== record.key));
                         }
                       },
+                      getCheckboxProps: (record: any) => ({
+                        name: record.alertId,
+                      }),
                     }}
                     pagination={{
                       pageSize: 20,
