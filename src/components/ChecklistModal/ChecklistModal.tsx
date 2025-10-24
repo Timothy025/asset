@@ -446,8 +446,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         <PictureOutlined />
                         <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
                       </div>
-                    </Upload>
-                  )}
+                    </Button>
+                  </Upload>
                 )}
                 
                 {type === 'video' && (
@@ -461,8 +461,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         <VideoCameraOutlined />
                         <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
                       </div>
-                    </Upload>
-                  )}
+                    </Button>
+                  </Upload>
                 )}
                 
                 {type === 'document' && (
@@ -476,8 +476,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         <FileOutlined />
                         <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
                       </div>
-                    </Upload>
-                  )}
+                    </Button>
+                  </Upload>
                 )}
               </div>
             )}
