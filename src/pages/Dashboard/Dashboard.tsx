@@ -1996,8 +1996,10 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters Bar */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
+                                    position: 'fixed',
+                                    top: 120,
+                                    left: 24,
+                                    right: 24,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2203,8 +2205,10 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
+                                    position: 'fixed',
+                                    top: 120,
+                                    left: 24,
+                                    right: 24,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2376,8 +2380,10 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
+                                    position: 'fixed',
+                                    top: 120,
+                                    left: 24,
+                                    right: 24,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
