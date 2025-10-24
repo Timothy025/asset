@@ -809,248 +809,140 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </div>
               </div>
 
-              {/* Activity Timeline */}
+              {/* Comments List */}
               <div style={{ 
-                maxHeight: '500px', 
-                overflowY: 'auto',
-                paddingRight: '8px'
+                flex: 1, 
+                overflowY: 'auto', 
+                marginBottom: '12px',
+                maxHeight: '400px'
               }}>
-                {/* Activity Item 1 */}
-                <div style={{ 
-                  display: 'flex', 
-                  alignItems: 'flex-start', 
-                  marginBottom: '20px',
-                  position: 'relative'
-                }}>
+                {currentComments.length === 0 ? (
                   <div style={{ 
-                    position: 'relative',
-                    marginRight: '12px'
+                    display: 'flex', 
+                    flexDirection: 'column', 
+                    alignItems: 'center', 
+                    justifyContent: 'center', 
+                    height: '200px',
+                    textAlign: 'center'
                   }}>
-                    <Avatar 
-                      size="small" 
-                      style={{ 
-                        backgroundColor: '#1890ff',
-                        position: 'relative'
-                      }}
-                    >
-                      T
-                    </Avatar>
-                    <div style={{
-                      position: 'absolute',
-                      top: '-2px',
-                      right: '-2px',
-                      width: '8px',
-                      height: '8px',
-                      backgroundColor: '#ff4d4f',
-                      borderRadius: '50%',
-                      border: '2px solid white'
-                    }} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: '8px',
-                      marginBottom: '4px'
-                    }}>
-                      <Text strong style={{ fontSize: '13px', color: '#262626' }}>
-                        Tim kannapan
-                      </Text>
-                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                        added a comment
-                      </Text>
-                      <div style={{ 
-                        width: '4px', 
-                        height: '4px', 
-                        backgroundColor: '#8c8c8c', 
-                        borderRadius: '50%' 
-                      }} />
-                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                        now
-                      </Text>
+                    <Text style={{ fontSize: '20px', marginBottom: '4px', color: '#c1c7d0' }}>💬</Text>
+                    <div style={{ fontSize: '13px', color: '#6b778c', fontWeight: 500 }}>
+                      No comments yet
                     </div>
-                    <div style={{ 
-                      fontSize: '13px', 
-                      color: '#262626',
-                      lineHeight: '1.4',
-                      backgroundColor: '#f8f9fa',
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      border: '1px solid #e1e5e9'
-                    }}>
-                      Charger software updating complete! <Text style={{ color: '#E23151' }}>@Tim</Text> go ahead with data validation
+                    <div style={{ fontSize: '11px', color: '#97a0af', marginTop: '1px' }}>
+                      Be the first to comment
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    {currentComments.map((comment: any) => (
+                      <div key={comment.id} style={{ 
+                        padding: '8px 12px', 
+                        backgroundColor: '#f8f9fa', 
+                        borderRadius: '8px',
+                        border: '1px solid #e1e5e9'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                          <Avatar size="small" style={{ backgroundColor: '#1890ff' }}>
+                            {comment.avatar}
+                          </Avatar>
+                          <div style={{ flex: 1 }}>
+                            <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                              {comment.user}
+                            </Text>
+                            <Text style={{ 
+                              fontSize: '10px', 
+                              color: '#6b778c', 
+                              marginLeft: '6px'
+                            }}>
+                              {formatTimestamp(comment.timestamp)}
+                            </Text>
+                          </div>
 
-                {/* Activity Item 2 */}
-                <div style={{ 
-                  display: 'flex', 
-                  alignItems: 'flex-start', 
-                  marginBottom: '20px',
-                  position: 'relative'
-                }}>
-                  <div style={{ 
-                    position: 'relative',
-                    marginRight: '12px'
-                  }}>
-                    <Avatar 
-                      size="small" 
-                      style={{ 
-                        backgroundColor: '#ff85c0'
-                      }}
-                    >
-                      R
-                    </Avatar>
+                          <Text style={{ 
+                            fontSize: '12px', 
+                            color: '#172b4d',
+                            lineHeight: '1.4'
+                          }}>
+                            {comment.content}
+                          </Text>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: '8px',
-                      marginBottom: '4px'
-                    }}>
-                      <Text strong style={{ fontSize: '13px', color: '#262626' }}>
-                        Rahul kannapan
-                      </Text>
-                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                        added a comment
-                      </Text>
-                      <div style={{ 
-                        width: '4px', 
-                        height: '4px', 
-                        backgroundColor: '#8c8c8c', 
-                        borderRadius: '50%' 
-                      }} />
-                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                        1 week ago
-                      </Text>
-                    </div>
-                    <div style={{ 
-                      fontSize: '13px', 
-                      color: '#262626',
-                      lineHeight: '1.4',
-                      backgroundColor: '#f8f9fa',
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      border: '1px solid #e1e5e9'
-                    }}>
-                      Charger software updating complete!
-                    </div>
-                  </div>
-                </div>
+                )}
+              </div>
 
-                {/* Activity Item 3 */}
-                <div style={{ 
-                  display: 'flex', 
-                  alignItems: 'flex-start', 
-                  marginBottom: '20px',
-                  position: 'relative'
-                }}>
-                  <div style={{ 
-                    position: 'relative',
-                    marginRight: '12px'
-                  }}>
-                    <Avatar 
-                      size="small" 
+              {/* Sticky Comment Input Section */}
+              <div style={{ 
+                borderTop: '1px solid #e1e5e9', 
+                paddingTop: '12px',
+                flexShrink: 0
+              }}>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  {quickActions.map((action, index) => (
+                    <Button
+                      key={index}
+                      size="small"
+                      type="text"
+                      onClick={() => handleQuickAction(action.text)}
                       style={{ 
-                        backgroundColor: '#ff4d4f'
+                        fontSize: '11px', 
+                        padding: '2px 6px',
+                        height: 'auto',
+                        color: '#6b778c'
                       }}
                     >
-                      K
-                    </Avatar>
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: '8px',
-                      marginBottom: '4px'
-                    }}>
-                      <Text strong style={{ fontSize: '13px', color: '#262626' }}>
-                        kannapan
-                      </Text>
-                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                        added a comment
-                      </Text>
-                      <div style={{ 
-                        width: '4px', 
-                        height: '4px', 
-                        backgroundColor: '#8c8c8c', 
-                        borderRadius: '50%' 
-                      }} />
-                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                        1 week ago
-                      </Text>
-                    </div>
-                    <div style={{ 
-                      fontSize: '13px', 
-                      color: '#262626',
-                      lineHeight: '1.4',
-                      backgroundColor: '#f8f9fa',
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      border: '1px solid #e1e5e9'
-                    }}>
-                      Charger software updating complete!
-                    </div>
-                  </div>
+                      {action.emoji} {action.text}
+                    </Button>
+                  ))}
                 </div>
-
-                {/* Activity Item 4 */}
-                <div style={{ 
-                  display: 'flex', 
-                  alignItems: 'flex-start', 
-                  marginBottom: '20px',
-                  position: 'relative'
-                }}>
-                  <div style={{ 
-                    position: 'relative',
-                    marginRight: '12px'
-                  }}>
-                    <Avatar 
-                      size="small" 
+                
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
+                  <div style={{ flex: 1, position: 'relative' }}>
+                    <TextArea
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      placeholder="Add a comment..."
+                      autoSize={{ minRows: 1, maxRows: 4 }}
                       style={{ 
-                        backgroundColor: '#52c41a'
+                        fontSize: '12px',
+                        border: '1px solid #e1e5e9',
+                        borderRadius: '6px',
+                        resize: 'none'
                       }}
-                    >
-                      P
-                    </Avatar>
-                  </div>
-                  <div style={{ flex: 1 }}>
+                    />
+                    
                     <div style={{ 
+                      position: 'absolute', 
+                      right: '8px', 
+                      bottom: '8px', 
                       display: 'flex', 
-                      alignItems: 'center', 
-                      gap: '8px',
-                      marginBottom: '4px'
+                      gap: '4px' 
                     }}>
-                      <Text strong style={{ fontSize: '13px', color: '#262626' }}>
-                        Pranav
-                      </Text>
-                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                        has given the following reason for Forward request rejection
-                      </Text>
-                      <div style={{ 
-                        width: '4px', 
-                        height: '4px', 
-                        backgroundColor: '#8c8c8c', 
-                        borderRadius: '50%' 
-                      }} />
-                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                        1 week ago
-                      </Text>
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<PaperClipOutlined />}
+                        onClick={() => {
+                          console.log('Attachment button clicked')
+                        }}
+                      />
                     </div>
-                    <div style={{ 
-                      fontSize: '13px', 
-                      color: '#262626',
-                      lineHeight: '1.4',
-                      backgroundColor: '#f8f9fa',
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      border: '1px solid #e1e5e9'
-                    }}>
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.
-                    </div>
+                    
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<SendOutlined />}
+                      onClick={handleSendComment}
+                      disabled={!commentText.trim()}
+                      style={{ 
+                        position: 'absolute', 
+                        right: '8px', 
+                        top: '8px',
+                        color: commentText.trim() ? '#1890ff' : '#c1c7d0'
+                      }}
+                    />
                   </div>
                 </div>
               </div>
