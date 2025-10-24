@@ -2992,8 +2992,8 @@ const Dashboard: React.FC = () => {
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <ChartCard
-                                            title="Month Wise Report 2021-2024"
-                                            onDownload={() => handleDownloadChart('Month Wise Report 2021-2024', 'png')}
+                                            title="Network Growth"
+                                            onDownload={() => handleDownloadChart('Network Growth', 'png')}
                                         >
                                             <ReactECharts 
                                                 key={`month-wise-report-${chartKey}`} 

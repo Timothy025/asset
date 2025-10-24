@@ -4335,6 +4335,9 @@ function AlertsPage() {
                     rowSelection={{
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      getCheckboxProps: (record: any) => ({
+                        name: record.alertId,
+                      }),
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4574,6 +4577,9 @@ function AlertsPage() {
                     rowSelection={{
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      getCheckboxProps: (record: any) => ({
+                        name: record.alertId,
+                      }),
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4892,6 +4898,9 @@ function AlertsPage() {
                     rowSelection={{
                       selectedRowKeys,
                       onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+                      getCheckboxProps: (record: any) => ({
+                        name: record.alertId,
+                      }),
                     }}
                     pagination={{
                       pageSize: 20,
