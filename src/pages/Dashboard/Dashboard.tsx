@@ -673,7 +673,7 @@ const Dashboard: React.FC = () => {
         series: [
             {
                 name: 'AC Chargers',
-            type: 'bar', 
+                type: 'bar',
                 stack: 'chargerType',
                 data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
                 itemStyle: { color: COLORS.PRIMARY }, // Blue for AC
@@ -1029,20 +1029,20 @@ const Dashboard: React.FC = () => {
         ];
         
         return {
-        tooltip: { trigger: 'item' },
-        grid: { left: 16, right: 16, top: 16, bottom: 100 },
-        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+            tooltip: { trigger: 'item' },
+            grid: { left: 16, right: 16, top: 16, bottom: 100 },
+            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
-        series: [{
-            name: 'Work Status',
-            type: 'pie',
-            radius: ['40%', '70%'],
-            center: ['50%', '35%'],
-            avoidLabelOverlap: false,
-            itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
-            label: { show: false },
-            emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
-            data: [
+            series: [{
+                name: 'Work Status',
+                type: 'pie',
+                radius: ['40%', '70%'],
+                center: ['50%', '35%'],
+                avoidLabelOverlap: false,
+                itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+                label: { show: false },
+                emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
+                data: [
                     { value: 12, name: 'Unassigned' },
                     { value: 18, name: 'Assigned' },
                     { value: 15, name: 'Accepted' },
@@ -1072,9 +1072,9 @@ const Dashboard: React.FC = () => {
         ];
         
         return {
-        tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+            tooltip: { trigger: 'axis' },
+            grid: { left: 32, right: 16, top: 16, bottom: 100 },
+            xAxis: { type: 'category', data: generateTimeData(timeGrain) },
             yAxis: { 
                 type: 'value',
                 name: 'Count',
@@ -1087,19 +1087,19 @@ const Dashboard: React.FC = () => {
                 },
                 axisLabel: { show: false }
             },
-        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
-        series: [
-            { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
-            { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
-            { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
-            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
-            { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
-            { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-            { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
-            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
-        ]
+            series: [
+                { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+                { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
+                { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
+                { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
+                { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
+                { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
+                { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+                { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
+                { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
+            ]
         };
     };
 
@@ -1996,10 +1996,8 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters Bar */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'fixed',
-                                    top: 120,
-                                    left: 24,
-                                    right: 24,
+                                    position: 'sticky',
+                                    top: 0,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2205,10 +2203,8 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'fixed',
-                                    top: 120,
-                                    left: 24,
-                                    right: 24,
+                                    position: 'sticky',
+                                    top: 0,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2380,10 +2376,8 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'fixed',
-                                    top: 120,
-                                    left: 24,
-                                    right: 24,
+                                    position: 'sticky',
+                                    top: 0,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2795,7 +2789,7 @@ const Dashboard: React.FC = () => {
                                                     </Space>
                                                 }
                                             >
-                                                    <Table
+                                                <Table
                                                     columns={[
                                                         { title: 'OEM', dataIndex: 'oem', key: 'oem' },
                                                         { title: 'Positive Stop %', dataIndex: 'positiveStop', key: 'positiveStop' },
@@ -2809,10 +2803,10 @@ const Dashboard: React.FC = () => {
                                                         { key: '4', oem: 'Exicom', positiveStop: '64.90%', negativeStop: '35.10%', totalTransactions: '600' },
                                                         { key: '5', oem: 'Kempower', positiveStop: '86.54%', negativeStop: '13.46%', totalTransactions: '900' }
                                                     ]}
-                                                        pagination={false}
-                                                        size="small"
+                                                    pagination={false}
+                                                    size="small"
                                                     scroll={{ y: 300 }}
-                                                        style={{
+                                                    style={{
                                                         backgroundColor: '#fff'
                                                     }}
                                                     components={{
