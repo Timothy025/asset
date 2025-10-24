@@ -1946,7 +1946,7 @@ const Dashboard: React.FC = () => {
                 const data = params[0];
                 return `<div style="padding: 8px;">
                     <div style="font-weight: 600; color: #333; margin-bottom: 4px;">${data.axisValue}</div>
-                    <div style="color: #666;">Failed Transactions: <span style="font-weight: 600; color: #e74c3c;">${data.value}</span></div>
+                    <div style="color: #666;">Failed Transactions: <span style="font-weight: 600; color: ${data.value >= 150 ? COLORS.ERROR : data.value >= 100 ? COLORS.WARNING : COLORS.PRIMARY};">${data.value}</span></div>
                     <div style="color: #999; font-size: 11px;">Peak day: 19 Oct (165 failures)</div>
                 </div>`;
             },
@@ -2008,13 +2008,13 @@ const Dashboard: React.FC = () => {
             name: 'Failed Transactions',
             type: 'bar',
             data: [
-                { value: 60, itemStyle: { color: '#3498db' } },
-                { value: 100, itemStyle: { color: '#3498db' } },
-                { value: 110, itemStyle: { color: '#f39c12' } },
-                { value: 165, itemStyle: { color: '#e74c3c' } },
-                { value: 100, itemStyle: { color: '#3498db' } },
-                { value: 115, itemStyle: { color: '#f39c12' } },
-                { value: 120, itemStyle: { color: '#f39c12' } }
+                { value: 60, itemStyle: { color: COLORS.PRIMARY } },
+                { value: 100, itemStyle: { color: COLORS.PRIMARY } },
+                { value: 110, itemStyle: { color: COLORS.WARNING } },
+                { value: 165, itemStyle: { color: COLORS.ERROR } },
+                { value: 100, itemStyle: { color: COLORS.PRIMARY } },
+                { value: 115, itemStyle: { color: COLORS.WARNING } },
+                { value: 120, itemStyle: { color: COLORS.WARNING } }
             ],
             barWidth: '60%',
             label: {
