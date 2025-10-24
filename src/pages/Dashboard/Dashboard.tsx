@@ -2056,7 +2056,13 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Technicians"
                                                     style={{ width: 150 }}
                                                     allowClear
+                                                    showSearch
+                                                    filterOption={(input, option) =>
+                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                                                    }
                                                 >
+                                                    <Option value="sort-high-low">High to Low</Option>
+                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {assignees.map(person => (
                                                         <Option key={person} value={person}>{person}</Option>
                                                     ))}
@@ -2071,7 +2077,13 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Types"
                                                     style={{ width: 150 }}
                                                     allowClear
+                                                    showSearch
+                                                    filterOption={(input, option) =>
+                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                                                    }
                                                 >
+                                                    <Option value="sort-high-low">High to Low</Option>
+                                                    <Option value="sort-low-high">Low to High</Option>
                                                     <Option value="ac">AC Chargers</Option>
                                                     <Option value="dc">DC Chargers</Option>
                                                     <Option value="both">Both Types</Option>
@@ -2086,7 +2098,13 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Clients"
                                                     style={{ width: 150 }}
                                                     allowClear
+                                                    showSearch
+                                                    filterOption={(input, option) =>
+                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                                                    }
                                                 >
+                                                    <Option value="sort-high-low">High to Low</Option>
+                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {clients.map(client => (
                                                         <Option key={client} value={client}>{client}</Option>
                                                     ))}
@@ -2263,7 +2281,13 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Technicians"
                                                     style={{ width: 150 }}
                                                     allowClear
+                                                    showSearch
+                                                    filterOption={(input, option) =>
+                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                                                    }
                                                 >
+                                                    <Option value="sort-high-low">High to Low</Option>
+                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {assignees.map(assignee => (
                                                         <Option key={assignee} value={assignee}>{assignee}</Option>
                                                     ))}
@@ -2278,7 +2302,13 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Types"
                                                     style={{ width: 120 }}
                                                     allowClear
+                                                    showSearch
+                                                    filterOption={(input, option) =>
+                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                                                    }
                                                 >
+                                                    <Option value="sort-high-low">High to Low</Option>
+                                                    <Option value="sort-low-high">Low to High</Option>
                                                     <Option value="ac">AC</Option>
                                                     <Option value="dc">DC</Option>
                                                 </Select>
@@ -2292,7 +2322,13 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Priorities"
                                                     style={{ width: 120 }}
                                                     allowClear
+                                                    showSearch
+                                                    filterOption={(input, option) =>
+                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                                                    }
                                                 >
+                                                    <Option value="sort-high-low">High to Low</Option>
+                                                    <Option value="sort-low-high">Low to High</Option>
                                                     <Option value="low">Low</Option>
                                                     <Option value="medium">Medium</Option>
                                                     <Option value="high">High</Option>
@@ -2457,7 +2493,13 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Types"
                                                     style={{ width: 150 }}
                                                     allowClear
+                                                    showSearch
+                                                    filterOption={(input, option) =>
+                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                                                    }
                                                 >
+                                                    <Option value="sort-high-low">High to Low</Option>
+                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {connectorTypes.map(type => (
                                                         <Option key={type} value={type}>{type}</Option>
                                                     ))}
@@ -2487,7 +2529,13 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All States"
                                                     style={{ width: 120 }}
                                                     allowClear
+                                                    showSearch
+                                                    filterOption={(input, option) =>
+                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                                                    }
                                                 >
+                                                    <Option value="sort-high-low">High to Low</Option>
+                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {stateNames.map(state => (
                                                         <Option key={state} value={state}>{state}</Option>
                                                     ))}
