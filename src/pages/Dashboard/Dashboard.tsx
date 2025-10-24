@@ -28,6 +28,7 @@ const Dashboard: React.FC = () => {
         return [sevenDaysAgo, today.subtract(1, 'day')]; // Exclude today
     };
     const [dateRange, setDateRange] = useState<[any, any] | null>(getDefaultDateRange());
+    const [xAxisPerspective, setXAxisPerspective] = useState<string>('month');
     const [chargerType, setChargerType] = useState<string | undefined>(undefined);
     const [powerRating, setPowerRating] = useState<string | undefined>(undefined);
     const [assignee, setAssignee] = useState<string | undefined>(undefined);
@@ -1966,6 +1967,19 @@ const Dashboard: React.FC = () => {
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>X-Axis Perspective:</Text>
+                                                <Select
+                                                    value={xAxisPerspective}
+                                                    onChange={setXAxisPerspective}
+                                                    style={{ width: 120 }}
+                                                >
+                                                    <Option value="month">Month</Option>
+                                                    <Option value="quarter">Quarter</Option>
+                                                    <Option value="year">Year</Option>
+                                                </Select>
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Assignee:</Text>
                                                 <Select
                                                     value={assignee}
@@ -2135,6 +2149,19 @@ const Dashboard: React.FC = () => {
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>X-Axis Perspective:</Text>
+                                                <Select
+                                                    value={xAxisPerspective}
+                                                    onChange={setXAxisPerspective}
+                                                    style={{ width: 120 }}
+                                                >
+                                                    <Option value="month">Month</Option>
+                                                    <Option value="quarter">Quarter</Option>
+                                                    <Option value="year">Year</Option>
+                                                </Select>
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Assignee:</Text>
                                                 <Select
                                                     value={assignee}
@@ -2261,6 +2288,19 @@ const Dashboard: React.FC = () => {
                                                     onChange={setDateRange}
                                                     style={{ width: 240 }}
                                                 />
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>X-Axis Perspective:</Text>
+                                                <Select
+                                                    value={xAxisPerspective}
+                                                    onChange={setXAxisPerspective}
+                                                    style={{ width: 120 }}
+                                                >
+                                                    <Option value="month">Month</Option>
+                                                    <Option value="quarter">Quarter</Option>
+                                                    <Option value="year">Year</Option>
+                                                </Select>
                                             </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
