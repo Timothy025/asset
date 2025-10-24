@@ -1991,7 +1991,7 @@ const Dashboard: React.FC = () => {
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
                                     position: 'fixed',
-                                    top: 80,
+                                    top: 120,
                                     left: 24,
                                     right: 24,
                                     zIndex: 1000,
@@ -2184,7 +2184,7 @@ const Dashboard: React.FC = () => {
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
                                     position: 'fixed',
-                                    top: 80,
+                                    top: 120,
                                     left: 24,
                                     right: 24,
                                     zIndex: 1000,
@@ -2342,7 +2342,7 @@ const Dashboard: React.FC = () => {
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
                                     position: 'fixed',
-                                    top: 80,
+                                    top: 120,
                                     left: 24,
                                     right: 24,
                                     zIndex: 1000,
