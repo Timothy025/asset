@@ -1992,9 +1992,10 @@ const Dashboard: React.FC = () => {
                                     marginBottom: 16,
                                     position: 'sticky',
                                     top: 0,
-                                    zIndex: 100,
+                                    zIndex: 1000,
                                     backgroundColor: '#ffffff',
-                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                                    border: '1px solid #f0f0f0'
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2182,9 +2183,10 @@ const Dashboard: React.FC = () => {
                                     marginBottom: 16,
                                     position: 'sticky',
                                     top: 0,
-                                    zIndex: 100,
+                                    zIndex: 1000,
                                     backgroundColor: '#ffffff',
-                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                                    border: '1px solid #f0f0f0'
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2337,9 +2339,10 @@ const Dashboard: React.FC = () => {
                                     marginBottom: 16,
                                     position: 'sticky',
                                     top: 0,
-                                    zIndex: 100,
+                                    zIndex: 1000,
                                     backgroundColor: '#ffffff',
-                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                                    border: '1px solid #f0f0f0'
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <Space size="middle" wrap>
