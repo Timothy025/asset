@@ -1979,11 +1979,13 @@ const Dashboard: React.FC = () => {
                 ]}
             />
 
-            {/* Global Filters Bar - Outside Tabs */}
+            {/* Global Filters Bar - Fixed at Top */}
             <Card className="filters-bar" style={{ 
                 marginBottom: 16,
-                position: 'sticky',
-                top: 0,
+                position: 'fixed',
+                top: 80,
+                left: 24,
+                right: 24,
                 zIndex: 1000,
                 backgroundColor: '#ffffff',
                 boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2152,13 +2154,14 @@ const Dashboard: React.FC = () => {
             </Card>
 
             {/* Dashboard Content */}
-            <Tabs
-                items={[
-                    {
-                        key: 'installation',
-                        label: 'Installation',
-                        children: (
-                            <div className="dashboard-content">
+            <div style={{ marginTop: '120px' }}>
+                <Tabs
+                    items={[
+                        {
+                            key: 'installation',
+                            label: 'Installation',
+                            children: (
+                                <div className="dashboard-content">
 
                                 {/* Top row: Project Pipeline Funnel - Full width */}
                                 <Row gutter={[16, 16]}>
@@ -2660,7 +2663,8 @@ const Dashboard: React.FC = () => {
                         )
                     }
                 ]}
-            />
+                />
+            </div>
         </div>
     );
 };
