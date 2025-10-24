@@ -2025,7 +2025,7 @@ const Dashboard: React.FC = () => {
                             <div className="dashboard-content">
                                 {/* Global Filters Bar */}
                                 <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
+                                    marginBottom: 8,
                                     position: 'sticky',
                                     top: 0,
                                     zIndex: 9999,
@@ -2163,7 +2163,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Second row: 2 charts */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Chargers Commissioned"
@@ -2183,7 +2183,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Third row: 2 charts */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Projects by Status"
@@ -2203,7 +2203,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Fourth row: Delay Analysis */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Delay Analysis (Trend)"
@@ -2215,7 +2215,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Fifth row: 2 charts */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Project Efficiency Benchmarks"
@@ -2247,7 +2247,7 @@ const Dashboard: React.FC = () => {
                             <div className="dashboard-content">
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
+                                    marginBottom: 8,
                                     position: 'sticky',
                                     top: 0,
                                     zIndex: 9999,
@@ -2394,7 +2394,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Middle row: Technician Productivity */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Jobs Completed per Day per Technician"
@@ -2414,7 +2414,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Third row: Preventive Maintenance */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Overdue Preventive Maintenance"
@@ -2435,7 +2435,7 @@ const Dashboard: React.FC = () => {
                             <div className="dashboard-content">
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
+                                    marginBottom: 8,
                                     position: 'sticky',
                                     top: 0,
                                     zIndex: 9999,
@@ -2656,7 +2656,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Second row: Sessions and Error Events */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Normal vs Failed Sessions"
@@ -2718,7 +2718,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Third row: Network Performance */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Network Charger Performance"
@@ -2747,7 +2747,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Fourth row: Reliability & Repair */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title={
@@ -2815,7 +2815,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Fifth row: Low Uptime CPs */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24}>
                                         <div style={{ height: '420px' }}>
                                             <ChartCard
@@ -2842,7 +2842,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Sixth row: Network Performance Table */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24}>
                                         <div style={{ height: '420px' }}>
                                             <Card
@@ -2913,7 +2913,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Failed Transaction Analysis */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Failed Transaction Analysis"
