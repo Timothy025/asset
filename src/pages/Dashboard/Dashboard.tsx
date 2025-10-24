@@ -66,6 +66,7 @@ const Dashboard: React.FC = () => {
     const [selectedCPs, setSelectedCPs] = useState<string[]>([]);
     const [xAxisPerspective, setXAxisPerspective] = useState<string>('month');
     const [networkPerformanceTarget, setNetworkPerformanceTarget] = useState<number>(80);
+    const [sortOrder, setSortOrder] = useState<string | undefined>(undefined);
 
     // Available CPs for low uptime chart
     const availableCPs = [
@@ -2056,13 +2057,7 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Technicians"
                                                     style={{ width: 150 }}
                                                     allowClear
-                                                    showSearch
-                                                    filterOption={(input, option) =>
-                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                                                    }
                                                 >
-                                                    <Option value="sort-high-low">High to Low</Option>
-                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {assignees.map(person => (
                                                         <Option key={person} value={person}>{person}</Option>
                                                     ))}
@@ -2077,13 +2072,7 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Types"
                                                     style={{ width: 150 }}
                                                     allowClear
-                                                    showSearch
-                                                    filterOption={(input, option) =>
-                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                                                    }
                                                 >
-                                                    <Option value="sort-high-low">High to Low</Option>
-                                                    <Option value="sort-low-high">Low to High</Option>
                                                     <Option value="ac">AC Chargers</Option>
                                                     <Option value="dc">DC Chargers</Option>
                                                     <Option value="both">Both Types</Option>
@@ -2098,13 +2087,7 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Clients"
                                                     style={{ width: 150 }}
                                                     allowClear
-                                                    showSearch
-                                                    filterOption={(input, option) =>
-                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                                                    }
                                                 >
-                                                    <Option value="sort-high-low">High to Low</Option>
-                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {clients.map(client => (
                                                         <Option key={client} value={client}>{client}</Option>
                                                     ))}
@@ -2124,12 +2107,26 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Sort Order:</Text>
+                                                <Select
+                                                    value={sortOrder}
+                                                    onChange={setSortOrder}
+                                                    placeholder="Default"
+                                                    style={{ width: 120 }}
+                                                    allowClear
+                                                >
+                                                    <Option value="high-low">High to Low</Option>
+                                                    <Option value="low-high">Low to High</Option>
+                                                </Select>
+                                            </div>
+
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying installation filters:', { installationDateRange, installationAssignee, installationChargerType, installationClient, xAxisPerspective });
+                                                    console.log('Applying installation filters:', { installationDateRange, installationAssignee, installationChargerType, installationClient, xAxisPerspective, sortOrder });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2144,6 +2141,7 @@ const Dashboard: React.FC = () => {
                                                     setInstallationChargerType(undefined);
                                                     setInstallationClient(undefined);
                                                     setXAxisPerspective('month');
+                                                    setSortOrder(undefined);
                                                 }}
                                             >
                                                 Clear All
@@ -2281,13 +2279,7 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Technicians"
                                                     style={{ width: 150 }}
                                                     allowClear
-                                                    showSearch
-                                                    filterOption={(input, option) =>
-                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                                                    }
                                                 >
-                                                    <Option value="sort-high-low">High to Low</Option>
-                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {assignees.map(assignee => (
                                                         <Option key={assignee} value={assignee}>{assignee}</Option>
                                                     ))}
@@ -2302,13 +2294,7 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Types"
                                                     style={{ width: 120 }}
                                                     allowClear
-                                                    showSearch
-                                                    filterOption={(input, option) =>
-                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                                                    }
                                                 >
-                                                    <Option value="sort-high-low">High to Low</Option>
-                                                    <Option value="sort-low-high">Low to High</Option>
                                                     <Option value="ac">AC</Option>
                                                     <Option value="dc">DC</Option>
                                                 </Select>
@@ -2322,13 +2308,7 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Priorities"
                                                     style={{ width: 120 }}
                                                     allowClear
-                                                    showSearch
-                                                    filterOption={(input, option) =>
-                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                                                    }
                                                 >
-                                                    <Option value="sort-high-low">High to Low</Option>
-                                                    <Option value="sort-low-high">Low to High</Option>
                                                     <Option value="low">Low</Option>
                                                     <Option value="medium">Medium</Option>
                                                     <Option value="high">High</Option>
@@ -2349,12 +2329,26 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Sort Order:</Text>
+                                                <Select
+                                                    value={sortOrder}
+                                                    onChange={setSortOrder}
+                                                    placeholder="Default"
+                                                    style={{ width: 120 }}
+                                                    allowClear
+                                                >
+                                                    <Option value="high-low">High to Low</Option>
+                                                    <Option value="low-high">Low to High</Option>
+                                                </Select>
+                                            </div>
+
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying preventive and service filters:', { serviceDateRange, serviceAssignee, serviceChargerType, servicePriority, xAxisPerspective });
+                                                    console.log('Applying preventive and service filters:', { serviceDateRange, serviceAssignee, serviceChargerType, servicePriority, xAxisPerspective, sortOrder });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2369,6 +2363,7 @@ const Dashboard: React.FC = () => {
                                                     setServiceChargerType(undefined);
                                                     setServicePriority(undefined);
                                                     setXAxisPerspective('month');
+                                                    setSortOrder(undefined);
                                                 }}
                                             >
                                                 Clear All
@@ -2493,13 +2488,7 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All Types"
                                                     style={{ width: 150 }}
                                                     allowClear
-                                                    showSearch
-                                                    filterOption={(input, option) =>
-                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                                                    }
                                                 >
-                                                    <Option value="sort-high-low">High to Low</Option>
-                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {connectorTypes.map(type => (
                                                         <Option key={type} value={type}>{type}</Option>
                                                     ))}
@@ -2529,13 +2518,7 @@ const Dashboard: React.FC = () => {
                                                     placeholder="All States"
                                                     style={{ width: 120 }}
                                                     allowClear
-                                                    showSearch
-                                                    filterOption={(input, option) =>
-                                                        (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                                                    }
                                                 >
-                                                    <Option value="sort-high-low">High to Low</Option>
-                                                    <Option value="sort-low-high">Low to High</Option>
                                                     {stateNames.map(state => (
                                                         <Option key={state} value={state}>{state}</Option>
                                                     ))}
@@ -2555,6 +2538,20 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Sort Order:</Text>
+                                                <Select
+                                                    value={sortOrder}
+                                                    onChange={setSortOrder}
+                                                    placeholder="Default"
+                                                    style={{ width: 120 }}
+                                                    allowClear
+                                                >
+                                                    <Option value="high-low">High to Low</Option>
+                                                    <Option value="low-high">Low to High</Option>
+                                                </Select>
+                                            </div>
+
                                             <Button
                                                 type="primary"
                                                 size="small"
@@ -2562,7 +2559,7 @@ const Dashboard: React.FC = () => {
                                                 onClick={() => {
                                                     console.log('Applying asset filters:', { 
                                                         assetsDateRange, stationCpidHierarchy, serialNumber, 
-                                                        connectorType, makeModelHierarchy, stateName, xAxisPerspective
+                                                        connectorType, makeModelHierarchy, stateName, xAxisPerspective, sortOrder
                                                     });
                                                     setChartKey(prev => prev + 1);
                                                 }}
@@ -2580,6 +2577,7 @@ const Dashboard: React.FC = () => {
                                                     setMakeModelHierarchy([]);
                                                     setStateName(undefined);
                                                     setXAxisPerspective('month');
+                                                    setSortOrder(undefined);
                                                 }}
                                             >
                                                 Clear All
