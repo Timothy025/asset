@@ -873,76 +873,99 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
               </div>
 
-              {/* Sticky Comment Input Section */}
+              {/* Comment Input Section - Project Detail Modal Style */}
               <div style={{ 
-                borderTop: '1px solid #e1e5e9', 
-                paddingTop: '12px',
+                backgroundColor: '#ffffff',
+                borderTop: '1px solid #e1e5e9',
+                padding: '12px 0',
                 flexShrink: 0
               }}>
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-                  {quickActions.map((action, index) => (
-                    <Button
-                      key={index}
-                      size="small"
-                      type="text"
-                      onClick={() => handleQuickAction(action.text)}
-                      style={{ 
-                        fontSize: '11px', 
-                        padding: '2px 6px',
-                        height: 'auto',
-                        color: '#6b778c'
-                      }}
-                    >
-                      {action.emoji} {action.text}
-                    </Button>
-                  ))}
-                </div>
-                
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
+                <div style={{ display: 'flex', gap: '12px' }}>
+                  <Avatar 
+                    size={32}
+                    style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
+                  >
+                    TIM
+                  </Avatar>
+                  
                   <div style={{ flex: 1, position: 'relative' }}>
                     <TextArea
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
                       placeholder="Add a comment..."
-                      autoSize={{ minRows: 1, maxRows: 4 }}
-                      style={{ 
-                        fontSize: '12px',
+                      autoSize={{ minRows: 3, maxRows: 6 }}
+                      style={{
                         border: '1px solid #e1e5e9',
                         borderRadius: '6px',
-                        resize: 'none'
+                        fontSize: '13px',
+                        resize: 'none',
+                        backgroundColor: '#ffffff',
+                        color: '#172b4d',
+                        paddingRight: '40px'
                       }}
                     />
-                    
-                    <div style={{ 
-                      position: 'absolute', 
-                      right: '8px', 
-                      bottom: '8px', 
-                      display: 'flex', 
-                      gap: '4px' 
-                    }}>
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<PaperClipOutlined />}
-                        onClick={() => {
-                          console.log('Attachment button clicked')
-                        }}
-                      />
-                    </div>
                     
                     <Button
                       type="text"
                       size="small"
-                      icon={<SendOutlined />}
-                      onClick={handleSendComment}
-                      disabled={!commentText.trim()}
-                      style={{ 
-                        position: 'absolute', 
-                        right: '8px', 
+                      icon={<PaperClipOutlined />}
+                      style={{
+                        position: 'absolute',
                         top: '8px',
-                        color: commentText.trim() ? '#1890ff' : '#c1c7d0'
+                        right: '8px',
+                        width: '24px',
+                        height: '24px',
+                        padding: '0',
+                        border: 'none',
+                        backgroundColor: 'transparent',
+                        color: '#6b778c',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                      onClick={() => {
+                        console.log('Attachment button clicked')
                       }}
                     />
+                    
+                    <div style={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: '8px', 
+                      marginTop: '6px',
+                      flexWrap: 'wrap'
+                    }}>
+                      {quickActions.map((action, index) => (
+                        <Button
+                          key={index}
+                          type="text"
+                          size="small"
+                          onClick={() => handleQuickAction(action.text)}
+                          style={{
+                            fontSize: '12px',
+                            color: '#6b778c',
+                            padding: '4px 8px',
+                            height: 'auto',
+                            border: '1px solid #e1e5e9',
+                            borderRadius: '4px'
+                          }}
+                        >
+                          <span style={{ marginRight: '4px' }}>{action.emoji}</span>
+                          {action.text}
+                        </Button>
+                      ))}
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<DownOutlined />}
+                        style={{
+                          fontSize: '12px',
+                          color: '#6b778c',
+                          padding: '4px 8px',
+                          height: 'auto'
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
