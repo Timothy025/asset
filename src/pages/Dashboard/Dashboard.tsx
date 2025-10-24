@@ -2814,9 +2814,9 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Fifth row: Low Uptime CPs */}
+                                {/* Fifth row: Low Uptime CPs and Failed Transaction Analysis */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
-                                    <Col xs={24}>
+                                    <Col xs={24} lg={12}>
                                         <div style={{ height: '420px' }}>
                                             <ChartCard
                                                 title="CP's With Less than 40% Uptime"
@@ -2838,6 +2838,18 @@ const Dashboard: React.FC = () => {
                                                 <ReactECharts key={`low-uptime-${chartKey}`} option={lowUptimeOptions()} style={{ height: 'calc(100% - 60px)' }} />
                                         </ChartCard>
                                         </div>
+                                    </Col>
+                                    <Col xs={24} lg={12}>
+                                        <ChartCard
+                                            title="Failed Transaction Analysis"
+                                            onDownload={() => handleDownloadChart('Failed Transaction Analysis', 'png')}
+                                        >
+                                            <ReactECharts 
+                                                key={`failed-transactions-${chartKey}`} 
+                                                option={failedTransactionsTimeOptions()} 
+                                                style={{ height: '100%' }} 
+                                            />
+                                        </ChartCard>
                                     </Col>
                                 </Row>
 
@@ -2912,21 +2924,6 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Failed Transaction Analysis */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
-                                    <Col xs={24}>
-                                        <ChartCard
-                                            title="Failed Transaction Analysis"
-                                            onDownload={() => handleDownloadChart('Failed Transaction Analysis', 'png')}
-                                        >
-                                            <ReactECharts 
-                                                key={`failed-transactions-${chartKey}`} 
-                                                option={failedTransactionsTimeOptions()} 
-                                                style={{ height: '100%' }} 
-                                            />
-                                        </ChartCard>
-                                    </Col>
-                                </Row>
 
                             </div>
                         )
