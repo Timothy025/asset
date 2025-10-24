@@ -1986,7 +1986,7 @@ const Dashboard: React.FC = () => {
                         key: 'installation',
                         label: 'Installation',
                         children: (
-                            <div className="dashboard-content" style={{ marginTop: '120px' }}>
+                            <div className="dashboard-content">
                                 {/* Global Filters Bar */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
@@ -2179,7 +2179,7 @@ const Dashboard: React.FC = () => {
                         key: 'service',
                         label: 'Preventive and Service',
                         children: (
-                            <div className="dashboard-content" style={{ marginTop: '120px' }}>
+                            <div className="dashboard-content">
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
@@ -2337,7 +2337,7 @@ const Dashboard: React.FC = () => {
                         key: 'assets',
                         label: 'Assets',
                         children: (
-                            <div className="dashboard-content" style={{ marginTop: '120px' }}>
+                            <div className="dashboard-content">
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
