@@ -1932,6 +1932,53 @@ const Dashboard: React.FC = () => {
         };
     };
 
+    const failedTransactionAnalysisOptions = () => ({
+        title: { show: false },
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                return `${params[0].name}<br/>${params[0].marker}Failed Transactions: ${params[0].value}`;
+            }
+        },
+        grid: { left: 60, right: 20, top: 20, bottom: 60 },
+        xAxis: { 
+            type: 'category', 
+            data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
+            axisLabel: {
+                rotate: 0,
+                fontSize: 11,
+                color: '#666'
+            }
+        },
+        yAxis: {
+            type: 'value',
+            name: 'No. of Failed Transactions',
+            nameLocation: 'middle',
+            nameGap: 40,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
+            min: 0,
+            max: 200,
+            interval: 50,
+            axisLabel: { 
+                show: true,
+                fontSize: 11,
+                color: '#666'
+            }
+        },
+        series: [{
+            name: 'Failed Transactions',
+            type: 'bar',
+            data: [60, 100, 110, 170, 100, 120, 130],
+            itemStyle: { color: '#17a2b8' },
+            label: { show: false },
+            barWidth: '60%'
+        }]
+    });
+
     return (
         <div className="dashboard-page">
             <PageHeader
@@ -2878,6 +2925,48 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
+                                {/* Seventh row: Failed Transaction Analysis */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24}>
+                                        <ChartCard
+                                            title="Failed Transaction Analysis"
+                                            onDownload={() => handleDownloadChart('Failed Transaction Analysis', 'png')}
+                                            actions={
+                                                <Space size={8} style={{ marginRight: 8 }}>
+                                                    <Button size="small" icon={<FilterOutlined />}>
+                                                        Filters (1)
+                                                    </Button>
+                                                </Space>
+                                            }
+                                        >
+                                            <div style={{ height: '500px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                                {/* Word Cloud Section */}
+                                                <div style={{ height: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f8f9fa', borderRadius: '8px', padding: '20px' }}>
+                                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'center' }}>
+                                                        <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#ff6b35', margin: '4px' }}>GUNALM_ELOCKFAIL</span>
+                                                        <span style={{ fontSize: '18px', fontWeight: '600', color: '#8b5cf6', margin: '4px' }}>PLC_LOW_LEVEL_COMM_FAIL</span>
+                                                        <span style={{ fontSize: '16px', fontWeight: '500', color: '#3b82f6', margin: '4px' }}>EV_REQ_ST</span>
+                                                        <span style={{ fontSize: '14px', fontWeight: '500', color: '#10b981', margin: '4px' }}>EVDisconnected</span>
+                                                        <span style={{ fontSize: '12px', fontWeight: '500', color: '#f59e0b', margin: '4px' }}>PARAM_CFG_FAILED</span>
+                                                        <span style={{ fontSize: '10px', fontWeight: '400', color: '#06b6d4', margin: '4px' }}>COMM_WITH_EV</span>
+                                                        <span style={{ fontSize: '10px', fontWeight: '400', color: '#6b7280', margin: '4px' }}>Wrong CP Level</span>
+                                                        <span style={{ fontSize: '10px', fontWeight: '400', color: '#ec4899', margin: '4px' }}>INSULATE_INSPECT</span>
+                                                        <span style={{ fontSize: '10px', fontWeight: '400', color: '#1e40af', margin: '4px' }}>Error at Authentication stage</span>
+                                                    </div>
+                                                </div>
+                                                
+                                                {/* Bar Chart Section */}
+                                                <div style={{ height: '280px' }}>
+                                                    <ReactECharts 
+                                                        key={`failed-transactions-${chartKey}`} 
+                                                        option={failedTransactionAnalysisOptions()} 
+                                                        style={{ height: '100%' }} 
+                                                    />
+                                                </div>
+                                            </div>
+                                        </ChartCard>
+                                    </Col>
+                                </Row>
 
                             </div>
                         )
