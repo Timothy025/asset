@@ -1932,7 +1932,7 @@ const Dashboard: React.FC = () => {
     };
 
     return (
-        <div className="dashboard-page">
+        <div className="dashboard-page" style={{ height: '100vh', overflow: 'hidden' }}>
             <PageHeader
                 title="Dashboard"
                 breadcrumbs={[
@@ -1941,7 +1941,8 @@ const Dashboard: React.FC = () => {
             />
 
             {/* Dashboard Content */}
-            <Tabs
+            <div style={{ height: 'calc(100vh - 120px)', overflow: 'auto' }}>
+                <Tabs
                 items={[
                     {
                         key: 'installation',
@@ -2757,6 +2758,7 @@ const Dashboard: React.FC = () => {
                     }
                 ]}
             />
+            </div>
         </div>
     );
 };
