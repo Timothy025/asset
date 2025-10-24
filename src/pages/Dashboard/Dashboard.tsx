@@ -1967,6 +1967,45 @@ const Dashboard: React.FC = () => {
         };
     };
 
+    // Failed Transaction Analysis Chart Options
+    const failedTransactionsTimeOptions = () => ({
+        tooltip: { 
+            trigger: 'axis',
+            formatter: function(params: any) {
+                const data = params[0];
+                return data.name + '<br/>' + 
+                       data.marker + 'Failed Transactions: ' + data.value;
+            }
+        },
+        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        xAxis: { 
+            type: 'category', 
+            data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
+            axisLabel: {
+                rotate: 45
+            }
+        },
+        yAxis: { 
+            type: 'value',
+            name: 'Failed Transactions',
+            nameLocation: 'middle',
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
+            },
+            axisLabel: { show: false }
+        },
+        series: [{
+            name: 'Failed Transactions',
+            type: 'bar',
+            data: [60, 100, 110, 165, 100, 115, 120],
+            itemStyle: { color: COLORS.PRIMARY },
+            label: { show: false }
+        }]
+    });
+
     // Month Wise Report Chart Options
     const monthWiseReportOptions = () => {
         const dates = ['Jan-21', 'Feb-21', 'Mar-21', 'Apr-21', 'May-21', 'Jun-21', 'Jul-21', 'Aug-21', 'Sep-21', 'Oct-21', 'Nov-21', 'Dec-21', 'Jan-22', 'Feb-22', 'Mar-22', 'Apr-22', 'May-22', 'Jun-22', 'Jul-22', 'Aug-22', 'Sep-22', 'Oct-22', 'Nov-22', 'Dec-22', 'Jan-23', 'Feb-23', 'Mar-23', 'Apr-23', 'May-23', 'Jun-23', 'Jul-23', 'Aug-23', 'Sep-23', 'Oct-23', 'Nov-23', 'Dec-23', 'Jan-24', 'Feb-24', 'Mar-24', 'Apr-24', 'May-24', 'Jun-24', 'Jul-24', 'Aug-24', 'Sep-24', 'Oct-24', 'Nov-24'];
@@ -1976,7 +2015,7 @@ const Dashboard: React.FC = () => {
         const chargers24kW = [1, 1, 3, 3, 3, 3, 3, 3, 5, 6, 10, 14, 16, 17, 24, 24, 29, 30, 32, 36, 36, 39, 40, 46, 49, 50, 56, 56, 56, 59, 60, 60, 57, 56, 60, 60, 62, 61, 61, 58, 59, 59, 58, 58, 58, 60, 61];
         const chargers30kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 7, 12, 12, 12, 13, 12, 12, 11, 12, 12, 13, 15, 14, 13, 14];
         const chargers50kW = [1, 2, 2, 3, 4, 5, 7, 7, 8, 8, 10, 11, 11, 13, 15, 15, 15, 18, 20, 21, 23, 23, 23, 24, 25, 25, 26, 29, 31, 32, 32, 32, 34, 35, 33, 34, 36, 36, 37, 37, 36, 36, 36, 36, 35, 34, 33];
-        const chargers60kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 5, 8, 8, 10, 11, 12, 16, 20, 21, 25, 31, 37, 41, 48];
+        const chargers60kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 5, 8, 8, 10, 11, 12, 16, 20, 21, 25, 31, 37, 41, 48];
         const chargers120kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 3, 3, 5, 6, 8];
         const chargers200kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2];
         const chargers240kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1];
@@ -2101,45 +2140,6 @@ const Dashboard: React.FC = () => {
             ]
         };
     };
-
-    // Failed Transaction Analysis Chart Options
-    const failedTransactionsTimeOptions = () => ({
-        tooltip: { 
-            trigger: 'axis',
-            formatter: function(params: any) {
-                const data = params[0];
-                return data.name + '<br/>' + 
-                       data.marker + 'Failed Transactions: ' + data.value;
-            }
-        },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
-        xAxis: { 
-            type: 'category', 
-            data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
-            axisLabel: {
-                rotate: 45
-            }
-        },
-        yAxis: { 
-            type: 'value',
-            name: 'Failed Transactions',
-            nameLocation: 'middle',
-            nameGap: 50,
-            nameTextStyle: {
-                color: '#262626',
-                fontSize: 12,
-                fontWeight: 'bold'
-            },
-            axisLabel: { show: false }
-        },
-        series: [{
-            name: 'Failed Transactions',
-            type: 'bar',
-            data: [60, 100, 110, 165, 100, 115, 120],
-            itemStyle: { color: COLORS.PRIMARY },
-            label: { show: false }
-        }]
-    });
 
     return (
         <div className="dashboard-page">
