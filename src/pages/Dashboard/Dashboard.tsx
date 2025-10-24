@@ -1964,15 +1964,8 @@ const Dashboard: React.FC = () => {
         series: [{
             name: 'Failed Transactions',
             type: 'bar',
-            data: [
-                { value: 60, itemStyle: { color: COLORS.PRIMARY } },
-                { value: 100, itemStyle: { color: COLORS.PRIMARY } },
-                { value: 110, itemStyle: { color: COLORS.WARNING } },
-                { value: 165, itemStyle: { color: COLORS.ERROR } },
-                { value: 100, itemStyle: { color: COLORS.PRIMARY } },
-                { value: 115, itemStyle: { color: COLORS.WARNING } },
-                { value: 120, itemStyle: { color: COLORS.WARNING } }
-            ],
+            data: [60, 100, 110, 165, 100, 115, 120],
+            itemStyle: { color: COLORS.PRIMARY },
             label: { show: false }
         }]
     });
