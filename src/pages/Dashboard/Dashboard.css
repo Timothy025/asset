@@ -5,8 +5,10 @@
 .filters-bar {
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    position: sticky !important;
-    top: 0 !important;
+    position: fixed !important;
+    top: 80px !important;
+    left: 24px !important;
+    right: 24px !important;
     z-index: 1000 !important;
     background-color: #ffffff !important;
 }
