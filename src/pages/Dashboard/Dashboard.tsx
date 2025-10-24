@@ -2285,6 +2285,92 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
+                                {/* Technician Assignment Details */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24} lg={12}>
+                                        <Card title="Individual Assignment - Technician Details" style={{ height: '100%' }}>
+                                            <div style={{ padding: '16px 0' }}>
+                                                <div style={{ marginBottom: 16 }}>
+                                                    <Text strong style={{ fontSize: 16, color: '#262626' }}>Active Individual Assignments</Text>
+                                                </div>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
+                                                        <div>
+                                                            <Text strong>John Smith</Text>
+                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>Senior Technician</div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#52c41a' }}>3 Active Jobs</div>
+                                                            <div style={{ fontSize: 12, color: '#666' }}>2 Preventive, 1 Service</div>
+                                                        </div>
+                                                    </div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
+                                                        <div>
+                                                            <Text strong>Sarah Johnson</Text>
+                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>Technician</div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#1890ff' }}>2 Active Jobs</div>
+                                                            <div style={{ fontSize: 12, color: '#666' }}>1 Preventive, 1 Service</div>
+                                                        </div>
+                                                    </div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
+                                                        <div>
+                                                            <Text strong>Mike Wilson</Text>
+                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>Junior Technician</div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#faad14' }}>1 Active Job</div>
+                                                            <div style={{ fontSize: 12, color: '#666' }}>1 Service</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </Card>
+                                    </Col>
+                                    <Col xs={24} lg={12}>
+                                        <Card title="Combined Assignment - Team Details" style={{ height: '100%' }}>
+                                            <div style={{ padding: '16px 0' }}>
+                                                <div style={{ marginBottom: 16 }}>
+                                                    <Text strong style={{ fontSize: 16, color: '#262626' }}>Active Team Assignments</Text>
+                                                </div>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
+                                                        <div>
+                                                            <Text strong>Team Alpha</Text>
+                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>John Smith, Sarah Johnson</div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#52c41a' }}>5 Active Jobs</div>
+                                                            <div style={{ fontSize: 12, color: '#666' }}>3 Preventive, 2 Service</div>
+                                                        </div>
+                                                    </div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
+                                                        <div>
+                                                            <Text strong>Team Beta</Text>
+                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>Mike Wilson, Lisa Brown</div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#1890ff' }}>3 Active Jobs</div>
+                                                            <div style={{ fontSize: 12, color: '#666' }}>2 Preventive, 1 Service</div>
+                                                        </div>
+                                                    </div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#f8f9fa', borderRadius: 6 }}>
+                                                        <div>
+                                                            <Text strong>Emergency Team</Text>
+                                                            <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>David Foster, Emma Green</div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <div style={{ fontSize: 14, fontWeight: 600, color: '#ff4d4f' }}>2 Active Jobs</div>
+                                                            <div style={{ fontSize: 12, color: '#666' }}>2 Service (Emergency)</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </Card>
+                                    </Col>
+                                </Row>
+
                             </div>
                         )
                     },
