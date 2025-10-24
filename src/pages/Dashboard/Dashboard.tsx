@@ -57,6 +57,7 @@ const Dashboard: React.FC = () => {
     const [networkPerformanceView, setNetworkPerformanceView] = useState<boolean>(false); // false = Date, true = Month
     const [lowUptimeView, setLowUptimeView] = useState<boolean>(false); // false = Date, true = Month
     const [selectedCPs, setSelectedCPs] = useState<string[]>([]);
+    const [xAxisPerspective, setXAxisPerspective] = useState<string>('month');
 
     // Available CPs for low uptime chart
     const availableCPs = [
@@ -1995,12 +1996,25 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>X-Axis View:</Text>
+                                                <Select
+                                                    value={xAxisPerspective}
+                                                    onChange={setXAxisPerspective}
+                                                    style={{ width: 120 }}
+                                                >
+                                                    <Option value="month">Month</Option>
+                                                    <Option value="quarter">Quarter</Option>
+                                                    <Option value="year">Year</Option>
+                                                </Select>
+                                            </div>
+
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType });
+                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType, xAxisPerspective });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2013,6 +2027,7 @@ const Dashboard: React.FC = () => {
                                                     setDateRange(null);
                                                     setAssignee(undefined);
                                                     setChargerType(undefined);
+                                                    setXAxisPerspective('month');
                                                 }}
                                             >
                                                 Clear All
@@ -2163,12 +2178,25 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>X-Axis View:</Text>
+                                                <Select
+                                                    value={xAxisPerspective}
+                                                    onChange={setXAxisPerspective}
+                                                    style={{ width: 120 }}
+                                                >
+                                                    <Option value="month">Month</Option>
+                                                    <Option value="quarter">Quarter</Option>
+                                                    <Option value="year">Year</Option>
+                                                </Select>
+                                            </div>
+
                                             <Button
                                                 type="primary"
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying preventive and service filters:', { dateRange, assignee, chargerType });
+                                                    console.log('Applying preventive and service filters:', { dateRange, assignee, chargerType, xAxisPerspective });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2181,6 +2209,7 @@ const Dashboard: React.FC = () => {
                                                     setDateRange(null);
                                                     setAssignee(undefined);
                                                     setChargerType(undefined);
+                                                    setXAxisPerspective('month');
                                                 }}
                                             >
                                                 Clear All
@@ -2334,7 +2363,18 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
-
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>X-Axis View:</Text>
+                                                <Select
+                                                    value={xAxisPerspective}
+                                                    onChange={setXAxisPerspective}
+                                                    style={{ width: 120 }}
+                                                >
+                                                    <Option value="month">Month</Option>
+                                                    <Option value="quarter">Quarter</Option>
+                                                    <Option value="year">Year</Option>
+                                                </Select>
+                                            </div>
 
                                             <Button
                                                 type="primary"
@@ -2343,7 +2383,7 @@ const Dashboard: React.FC = () => {
                                                 onClick={() => {
                                                     console.log('Applying asset filters:', { 
                                                         dateRange, stationCpidHierarchy, serialNumber, 
-                                                        connectorType, makeModelHierarchy, stateName 
+                                                        connectorType, makeModelHierarchy, stateName, xAxisPerspective
                                                     });
                                                     setChartKey(prev => prev + 1);
                                                 }}
