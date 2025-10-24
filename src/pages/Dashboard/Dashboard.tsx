@@ -65,6 +65,7 @@ const Dashboard: React.FC = () => {
     const [lowUptimeView, setLowUptimeView] = useState<boolean>(false); // false = Date, true = Month
     const [selectedCPs, setSelectedCPs] = useState<string[]>([]);
     const [xAxisPerspective, setXAxisPerspective] = useState<string>('month');
+    const [networkPerformanceTarget, setNetworkPerformanceTarget] = useState<number>(80);
 
     // Available CPs for low uptime chart
     const availableCPs = [
@@ -1825,6 +1826,14 @@ const Dashboard: React.FC = () => {
                     data: xAxisData.map(() => Math.floor(Math.random() * 30 + 0)), // 0-30% range
                     itemStyle: { color: COLORS.WARNING },
                     label: { show: false }
+                },
+                {
+                    name: `Target (${networkPerformanceTarget}%)`,
+                    type: 'line',
+                    data: xAxisData.map(() => networkPerformanceTarget),
+                    lineStyle: { color: COLORS.ERROR, type: 'dashed', width: 2 },
+                    symbol: 'none',
+                    yAxisIndex: 0
                 }
             ]
         };
@@ -2668,6 +2677,23 @@ const Dashboard: React.FC = () => {
                                         <ChartCard
                                             title="Network Charger Performance"
                                             onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
+                                            actions={
+                                                <Space size={8} style={{ marginRight: 8 }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                        <Text style={{ fontSize: 12, color: '#666' }}>Target (%):</Text>
+                                                        <InputNumber
+                                                            value={networkPerformanceTarget}
+                                                            onChange={(value) => setNetworkPerformanceTarget(value || 80)}
+                                                            min={0}
+                                                            max={100}
+                                                            size="small"
+                                                            style={{ width: 80 }}
+                                                            formatter={value => `${value}%`}
+                                                            parser={value => Number(value!.replace('%', ''))}
+                                                        />
+                                                    </div>
+                                                </Space>
+                                            }
                                         >
                                             <ReactECharts key={`network-performance-${chartKey}`} option={networkChargerPerformanceOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
