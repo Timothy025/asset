@@ -2096,7 +2096,7 @@ const Dashboard: React.FC = () => {
             />
 
             {/* Dashboard Content */}
-            <div style={{ height: 'calc(100vh - 120px)', overflow: 'auto' }}>
+            <div style={{ height: 'calc(100vh - 120px)', overflow: 'auto', marginLeft: '24px' }}>
             <Tabs
                 items={[
                     {
