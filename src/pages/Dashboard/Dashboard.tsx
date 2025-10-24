@@ -1967,6 +1967,141 @@ const Dashboard: React.FC = () => {
         };
     };
 
+    // Month Wise Report Chart Options
+    const monthWiseReportOptions = () => {
+        const dates = ['Jan-21', 'Feb-21', 'Mar-21', 'Apr-21', 'May-21', 'Jun-21', 'Jul-21', 'Aug-21', 'Sep-21', 'Oct-21', 'Nov-21', 'Dec-21', 'Jan-22', 'Feb-22', 'Mar-22', 'Apr-22', 'May-22', 'Jun-22', 'Jul-22', 'Aug-22', 'Sep-22', 'Oct-22', 'Nov-22', 'Dec-22', 'Jan-23', 'Feb-23', 'Mar-23', 'Apr-23', 'May-23', 'Jun-23', 'Jul-23', 'Aug-23', 'Sep-23', 'Oct-23', 'Nov-23', 'Dec-23', 'Jan-24', 'Feb-24', 'Mar-24', 'Apr-24', 'May-24', 'Jun-24', 'Jul-24', 'Aug-24', 'Sep-24', 'Oct-24', 'Nov-24'];
+        
+        const units = [70, 1088, 2353, 2423, 407, 1087, 6485, 9547, 11526, 15700, 18887, 26320, 22261, 29986, 44601, 55716, 63211, 64827, 64757, 76674, 79470, 94055, 90384, 127827, 142779, 156369, 140975, 162542, 182991, 167481, 175149, 197818, 168544, 206562, 193657, 236155, 241910, 219271, 235565, 266658, 284476, 255122, 248387, 264399, 279696, 292260, 307703];
+        
+        const chargers24kW = [1, 1, 3, 3, 3, 3, 3, 3, 5, 6, 10, 14, 16, 17, 24, 24, 29, 30, 32, 36, 36, 39, 40, 46, 49, 50, 56, 56, 56, 59, 60, 60, 57, 56, 60, 60, 62, 61, 61, 58, 59, 59, 58, 58, 58, 60, 61];
+        const chargers30kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 7, 12, 12, 12, 13, 12, 12, 11, 12, 12, 13, 15, 14, 13, 14];
+        const chargers50kW = [1, 2, 2, 3, 4, 5, 7, 7, 8, 8, 10, 11, 11, 13, 15, 15, 15, 18, 20, 21, 23, 23, 23, 24, 25, 25, 26, 29, 31, 32, 32, 32, 34, 35, 33, 34, 36, 36, 37, 37, 36, 36, 36, 36, 35, 34, 33];
+        const chargers60kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 5, 8, 8, 10, 11, 12, 16, 20, 21, 25, 31, 37, 41, 48];
+        const chargers120kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 3, 3, 5, 6, 8];
+        const chargers200kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2];
+        const chargers240kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1];
+
+        return {
+            tooltip: { 
+                trigger: 'axis',
+                formatter: function(params: any) {
+                    let result = params[0].name + '<br/>';
+                    params.forEach((param: any) => {
+                        result += param.marker + param.seriesName + ': ' + param.value + '<br/>';
+                    });
+                    return result;
+                }
+            },
+            legend: {
+                data: ['Units', '24kW Chargers', '30kW Chargers', '50kW Chargers', '60kW Chargers', '120kW Chargers', '200kW Chargers', '240kW Chargers'],
+                top: 10
+            },
+            grid: { left: 32, right: 16, top: 60, bottom: 80 },
+            xAxis: { 
+                type: 'category', 
+                data: dates,
+                axisLabel: {
+                    rotate: 45,
+                    interval: 2 // Show every 2nd label to avoid overcrowding
+                }
+            },
+            yAxis: [
+                {
+                    type: 'value',
+                    name: 'Units',
+                    nameLocation: 'middle',
+                    nameGap: 50,
+                    nameTextStyle: {
+                        color: '#262626',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    },
+                    axisLabel: { show: false }
+                },
+                {
+                    type: 'value',
+                    name: 'Chargers',
+                    nameLocation: 'middle',
+                    nameGap: 50,
+                    nameTextStyle: {
+                        color: '#262626',
+                        fontSize: 12,
+                        fontWeight: 'bold'
+                    },
+                    axisLabel: { show: false }
+                }
+            ],
+            series: [
+                {
+                    name: 'Units',
+                    type: 'line',
+                    yAxisIndex: 0,
+                    data: units,
+                    itemStyle: { color: COLORS.PRIMARY },
+                    lineStyle: { width: 3 },
+                    symbol: 'circle',
+                    symbolSize: 4
+                },
+                {
+                    name: '24kW Chargers',
+                    type: 'bar',
+                    yAxisIndex: 1,
+                    data: chargers24kW,
+                    itemStyle: { color: '#5470c6' },
+                    stack: 'chargers'
+                },
+                {
+                    name: '30kW Chargers',
+                    type: 'bar',
+                    yAxisIndex: 1,
+                    data: chargers30kW,
+                    itemStyle: { color: '#91cc75' },
+                    stack: 'chargers'
+                },
+                {
+                    name: '50kW Chargers',
+                    type: 'bar',
+                    yAxisIndex: 1,
+                    data: chargers50kW,
+                    itemStyle: { color: '#fac858' },
+                    stack: 'chargers'
+                },
+                {
+                    name: '60kW Chargers',
+                    type: 'bar',
+                    yAxisIndex: 1,
+                    data: chargers60kW,
+                    itemStyle: { color: '#ee6666' },
+                    stack: 'chargers'
+                },
+                {
+                    name: '120kW Chargers',
+                    type: 'bar',
+                    yAxisIndex: 1,
+                    data: chargers120kW,
+                    itemStyle: { color: '#73c0de' },
+                    stack: 'chargers'
+                },
+                {
+                    name: '200kW Chargers',
+                    type: 'bar',
+                    yAxisIndex: 1,
+                    data: chargers200kW,
+                    itemStyle: { color: '#3ba272' },
+                    stack: 'chargers'
+                },
+                {
+                    name: '240kW Chargers',
+                    type: 'bar',
+                    yAxisIndex: 1,
+                    data: chargers240kW,
+                    itemStyle: { color: '#fc8452' },
+                    stack: 'chargers'
+                }
+            ]
+        };
+    };
+
     // Failed Transaction Analysis Chart Options
     const failedTransactionsTimeOptions = () => ({
         tooltip: { 
@@ -2924,6 +3059,21 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
+                                {/* Month Wise Report Chart */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24}>
+                                        <ChartCard
+                                            title="Month Wise Report 2021-2024"
+                                            onDownload={() => handleDownloadChart('Month Wise Report 2021-2024', 'png')}
+                                        >
+                                            <ReactECharts 
+                                                key={`month-wise-report-${chartKey}`} 
+                                                option={monthWiseReportOptions()} 
+                                                style={{ height: '100%' }} 
+                                            />
+                                        </ChartCard>
+                                    </Col>
+                                </Row>
 
                             </div>
                         )
