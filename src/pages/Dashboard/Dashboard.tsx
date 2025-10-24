@@ -1933,76 +1933,33 @@ const Dashboard: React.FC = () => {
 
     // Failed Transaction Analysis Chart Options
     const failedTransactionsTimeOptions = () => ({
-        tooltip: {
+        tooltip: { 
             trigger: 'axis',
-            backgroundColor: '#fff',
-            borderColor: '#ccc',
-            borderWidth: 1,
-            textStyle: {
-                color: '#333',
-                fontSize: 12
-            },
             formatter: function(params: any) {
                 const data = params[0];
-                return `<div style="padding: 8px;">
-                    <div style="font-weight: 600; color: #333; margin-bottom: 4px;">${data.axisValue}</div>
-                    <div style="color: #666;">Failed Transactions: <span style="font-weight: 600; color: ${data.value >= 150 ? COLORS.ERROR : data.value >= 100 ? COLORS.WARNING : COLORS.PRIMARY};">${data.value}</span></div>
-                    <div style="color: #999; font-size: 11px;">Peak day: 19 Oct (165 failures)</div>
-                </div>`;
-            },
-            axisPointer: {
-                type: 'shadow',
-                shadowStyle: {
-                    color: 'rgba(0, 0, 0, 0.1)'
-                }
+                return data.name + '<br/>' + 
+                       data.marker + 'Failed Transactions: ' + data.value;
             }
         },
-        grid: {
-            left: '8%',
-            right: '8%',
-            bottom: '15%',
-            top: '15%',
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
+        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        xAxis: { 
+            type: 'category', 
             data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
             axisLabel: {
-                fontSize: 11,
-                color: '#666',
-                fontWeight: '500'
-            },
-            axisLine: {
-                lineStyle: { color: '#e8e8e8' }
-            },
-            axisTick: {
-                lineStyle: { color: '#e8e8e8' }
+                rotate: 45
             }
         },
-        yAxis: {
+        yAxis: { 
             type: 'value',
             name: 'Failed Transactions',
             nameLocation: 'middle',
-            nameGap: 40,
+            nameGap: 50,
             nameTextStyle: {
-                color: '#666',
-                fontSize: 11,
-                fontWeight: '600'
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
             },
-            axisLabel: { 
-                show: true,
-                fontSize: 10,
-                color: '#666'
-            },
-            axisLine: {
-                lineStyle: { color: '#e8e8e8' }
-            },
-            splitLine: {
-                lineStyle: { 
-                    color: '#f5f5f5',
-                    type: 'solid'
-                }
-            }
+            axisLabel: { show: false }
         },
         series: [{
             name: 'Failed Transactions',
@@ -2016,20 +1973,7 @@ const Dashboard: React.FC = () => {
                 { value: 115, itemStyle: { color: COLORS.WARNING } },
                 { value: 120, itemStyle: { color: COLORS.WARNING } }
             ],
-            barWidth: '60%',
-            label: {
-                show: true,
-                position: 'top',
-                fontSize: 10,
-                color: '#666',
-                fontWeight: '600'
-            },
-            emphasis: {
-                itemStyle: {
-                    shadowBlur: 10,
-                    shadowColor: 'rgba(0, 0, 0, 0.3)'
-                }
-            }
+            label: { show: false }
         }]
     });
 
