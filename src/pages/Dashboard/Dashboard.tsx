@@ -3060,7 +3060,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Month Wise Report Chart */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Month Wise Report 2021-2024"
