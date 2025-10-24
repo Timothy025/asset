@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Row, Col, Tabs, DatePicker, Select, Space, Button, Typography, InputNumber, Input, Tooltip, Table, Switch, TreeSelect, Tag } from 'antd';
+import { Card, Row, Col, Tabs, DatePicker, Select, Space, Button, Typography, InputNumber, Input, Tooltip, Table, Switch, TreeSelect } from 'antd';
 import { BarChartOutlined, FilterOutlined, InfoCircleOutlined, DownloadOutlined } from '@ant-design/icons';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import ReactECharts from 'echarts-for-react';
@@ -1933,60 +1933,6 @@ const Dashboard: React.FC = () => {
     };
 
     // Failed Transaction Analysis Chart Options
-    const failedTransactionTypesOptions = () => ({
-        tooltip: {
-            trigger: 'item',
-            backgroundColor: '#fff',
-            borderColor: '#ccc',
-            borderWidth: 1,
-            textStyle: {
-                color: '#333',
-                fontSize: 12
-            },
-            formatter: function(params: any) {
-                return `<div style="padding: 8px;">
-                    <div style="font-weight: 600; color: #333; margin-bottom: 4px;">${params.name}</div>
-                    <div style="color: #666;">Frequency: ${params.value}</div>
-                    <div style="color: #666;">Percentage: ${params.percent}%</div>
-                </div>`;
-            }
-        },
-        series: [{
-            name: 'Failed Transaction Types',
-            type: 'wordCloud',
-            sizeRange: [14, 60],
-            rotationRange: [-45, 45],
-            rotationStep: 15,
-            gridSize: 6,
-            shape: 'circle',
-            width: '100%',
-            height: '100%',
-            textStyle: {
-                fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
-                fontWeight: '600'
-            },
-            emphasis: {
-                focus: 'self',
-                textStyle: {
-                    shadowBlur: 15,
-                    shadowColor: '#333',
-                    fontWeight: 'bold'
-                }
-            },
-            data: [
-                { name: 'GUNALM_ELOCKFAIL', value: 45, textStyle: { color: '#ff6b35', fontSize: 24 } },
-                { name: 'PLC_LOW_LEVEL_COMM_FAIL', value: 35, textStyle: { color: '#8e44ad', fontSize: 20 } },
-                { name: 'EV_REQ_S1', value: 30, textStyle: { color: '#3498db', fontSize: 18 } },
-                { name: 'EVDisconnected', value: 25, textStyle: { color: '#27ae60', fontSize: 16 } },
-                { name: 'PARAM_CFG_FAILED', value: 20, textStyle: { color: '#e74c3c', fontSize: 14 } },
-                { name: 'COMM_WITH_EV', value: 18, textStyle: { color: '#1abc9c', fontSize: 13 } },
-                { name: 'Wrong CP Level', value: 15, textStyle: { color: '#f39c12', fontSize: 12 } },
-                { name: 'INSULATE_INSPECT', value: 12, textStyle: { color: '#e67e22', fontSize: 11 } },
-                { name: 'Error at Authentication stage', value: 10, textStyle: { color: '#95a5a6', fontSize: 10 } }
-            ]
-        }]
-    });
-
     const failedTransactionsTimeOptions = () => ({
         tooltip: {
             trigger: 'axis',
@@ -3002,91 +2948,16 @@ const Dashboard: React.FC = () => {
                                 {/* Failed Transaction Analysis */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
-                                        <Card 
-                                            title="Failed Transaction Analysis"
-                                            style={{ marginBottom: 16 }}
-                                            extra={
-                                                <Space>
-                                                    <Button 
-                                                        type="primary" 
-                                                        size="small"
-                                                        icon={<DownloadOutlined />}
-                                                        onClick={() => handleDownloadChart('Failed Transaction Analysis', 'png')}
-                                                    >
-                                                        Export Analysis
-                                                    </Button>
-                                                </Space>
-                                            }
+                                        <ChartCard
+                                            title="Number of Failed Transactions Over Time"
+                                            onDownload={() => handleDownloadChart('Failed Transactions Over Time', 'png')}
                                         >
-                                            <Row gutter={[24, 24]}>
-                                                <Col xs={24} lg={12}>
-                                                    <div style={{ 
-                                                        backgroundColor: '#f8f9fa', 
-                                                        borderRadius: '8px', 
-                                                        padding: '20px',
-                                                        border: '1px solid #e9ecef',
-                                                        height: '400px'
-                                                    }}>
-                                                        <div style={{ 
-                                                            marginBottom: '16px',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'space-between'
-                                                        }}>
-                                                            <h4 style={{ 
-                                                                margin: 0, 
-                                                                color: '#495057',
-                                                                fontSize: '16px',
-                                                                fontWeight: 600
-                                                            }}>
-                                                                Failed Transaction Types
-                                                            </h4>
-                                                            <Tag color="orange" style={{ fontSize: '12px' }}>
-                                                                Word Cloud
-                                                            </Tag>
-                                                        </div>
-                                                        <ReactECharts 
-                                                            key={`failed-transaction-types-${chartKey}`} 
-                                                            option={failedTransactionTypesOptions()} 
-                                                            style={{ height: '320px' }} 
-                                                        />
-                                                    </div>
-                                                </Col>
-                                                <Col xs={24} lg={12}>
-                                                    <div style={{ 
-                                                        backgroundColor: '#f8f9fa', 
-                                                        borderRadius: '8px', 
-                                                        padding: '20px',
-                                                        border: '1px solid #e9ecef',
-                                                        height: '400px'
-                                                    }}>
-                                                        <div style={{ 
-                                                            marginBottom: '16px',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'space-between'
-                                                        }}>
-                                                            <h4 style={{ 
-                                                                margin: 0, 
-                                                                color: '#495057',
-                                                                fontSize: '16px',
-                                                                fontWeight: 600
-                                                            }}>
-                                                                Failed Transactions Over Time
-                                                            </h4>
-                                                            <Tag color="blue" style={{ fontSize: '12px' }}>
-                                                                Bar Chart
-                                                            </Tag>
-                                                        </div>
-                                                        <ReactECharts 
-                                                            key={`failed-transactions-time-${chartKey}`} 
-                                                            option={failedTransactionsTimeOptions()} 
-                                                            style={{ height: '320px' }} 
-                                                        />
-                                                    </div>
-                                                </Col>
-                                            </Row>
-                                        </Card>
+                                            <ReactECharts 
+                                                key={`failed-transactions-time-${chartKey}`} 
+                                                option={failedTransactionsTimeOptions()} 
+                                                style={{ height: '100%' }} 
+                                            />
+                                        </ChartCard>
                                     </Col>
                                 </Row>
 
