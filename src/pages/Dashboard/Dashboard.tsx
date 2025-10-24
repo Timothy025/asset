@@ -1979,6 +1979,178 @@ const Dashboard: React.FC = () => {
                 ]}
             />
 
+            {/* Global Filters Bar - Outside Tabs */}
+            <Card className="filters-bar" style={{ 
+                marginBottom: 16,
+                position: 'sticky',
+                top: 0,
+                zIndex: 1000,
+                backgroundColor: '#ffffff',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                border: '1px solid #f0f0f0'
+            }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <FilterOutlined style={{ color: '#666' }} />
+                        <Text strong>Filters:</Text>
+                    </div>
+
+                    <Space size="middle" wrap>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>Date Range:</Text>
+                            <RangePicker
+                                value={dateRange}
+                                onChange={setDateRange}
+                                style={{ width: 240 }}
+                            />
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>Assignee:</Text>
+                            <Select
+                                value={assignee}
+                                onChange={setAssignee}
+                                placeholder="All Technicians"
+                                style={{ width: 150 }}
+                                allowClear
+                            >
+                                {assignees.map(person => (
+                                    <Option key={person} value={person}>{person}</Option>
+                                ))}
+                            </Select>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>Charger Type:</Text>
+                            <Select
+                                value={chargerType}
+                                onChange={setChargerType}
+                                placeholder="All Types"
+                                style={{ width: 150 }}
+                                allowClear
+                            >
+                                <Option value="ac">AC Chargers</Option>
+                                <Option value="dc">DC Chargers</Option>
+                                <Option value="both">Both Types</Option>
+                            </Select>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>Station/CPID:</Text>
+                            <TreeSelect
+                                value={stationCpidHierarchy}
+                                onChange={setStationCpidHierarchy}
+                                placeholder="Select Station/CPID"
+                                style={{ width: 200 }}
+                                allowClear
+                                treeData={stationCpidOptions}
+                                treeDefaultExpandAll
+                                showSearch
+                                treeNodeFilterProp="label"
+                            />
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>Serial Number:</Text>
+                            <Input
+                                value={serialNumber}
+                                onChange={(e) => setSerialNumber(e.target.value)}
+                                placeholder="Enter serial number"
+                                style={{ width: 150 }}
+                                allowClear
+                            />
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>Connector Type:</Text>
+                            <Select
+                                value={connectorType}
+                                onChange={setConnectorType}
+                                placeholder="All Types"
+                                style={{ width: 150 }}
+                                allowClear
+                            >
+                                {connectorTypes.map(type => (
+                                    <Option key={type} value={type}>{type}</Option>
+                                ))}
+                            </Select>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>Make/Model:</Text>
+                            <TreeSelect
+                                value={makeModelHierarchy}
+                                onChange={setMakeModelHierarchy}
+                                placeholder="Select Make/Model"
+                                style={{ width: 180 }}
+                                allowClear
+                                treeData={makeModelOptions}
+                                treeDefaultExpandAll
+                                showSearch
+                                treeNodeFilterProp="label"
+                            />
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>State Name:</Text>
+                            <Select
+                                value={stateName}
+                                onChange={setStateName}
+                                placeholder="All States"
+                                style={{ width: 120 }}
+                                allowClear
+                            >
+                                {stateNames.map(state => (
+                                    <Option key={state} value={state}>{state}</Option>
+                                ))}
+                            </Select>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Text>X-Axis View:</Text>
+                            <Select
+                                value={xAxisPerspective}
+                                onChange={setXAxisPerspective}
+                                style={{ width: 120 }}
+                            >
+                                <Option value="month">Month</Option>
+                                <Option value="quarter">Quarter</Option>
+                                <Option value="year">Year</Option>
+                            </Select>
+                        </div>
+
+                        <Button
+                            type="primary"
+                            size="small"
+                            style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+                            onClick={() => {
+                                console.log('Applying filters:', { dateRange, assignee, chargerType, xAxisPerspective });
+                                setChartKey(prev => prev + 1);
+                            }}
+                        >
+                            Apply Filters
+                        </Button>
+
+                        <Button
+                            size="small"
+                            onClick={() => {
+                                setDateRange(null);
+                                setAssignee(undefined);
+                                setChargerType(undefined);
+                                setStationCpidHierarchy([]);
+                                setSerialNumber(undefined);
+                                setConnectorType(undefined);
+                                setMakeModelHierarchy([]);
+                                setStateName(undefined);
+                                setXAxisPerspective('month');
+                            }}
+                        >
+                            Clear All
+                        </Button>
+                    </Space>
+                </div>
+            </Card>
+
             {/* Dashboard Content */}
             <Tabs
                 items={[
@@ -1987,101 +2159,6 @@ const Dashboard: React.FC = () => {
                         label: 'Installation',
                         children: (
                             <div className="dashboard-content">
-                                {/* Global Filters Bar */}
-                                <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
-                                    zIndex: 1000,
-                                    backgroundColor: '#ffffff',
-                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                                    border: '1px solid #f0f0f0'
-                                }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                            <FilterOutlined style={{ color: '#666' }} />
-                                            <Text strong>Filters:</Text>
-                                        </div>
-
-                                        <Space size="middle" wrap>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Date Range:</Text>
-                                                <RangePicker
-                                                    value={dateRange}
-                                                    onChange={setDateRange}
-                                                    style={{ width: 240 }}
-                                                />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Assignee:</Text>
-                                                <Select
-                                                    value={assignee}
-                                                    onChange={setAssignee}
-                                                    placeholder="All Technicians"
-                                                    style={{ width: 150 }}
-                                                    allowClear
-                                                >
-                                                    {assignees.map(person => (
-                                                        <Option key={person} value={person}>{person}</Option>
-                                                    ))}
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Charger Type:</Text>
-                                                <Select
-                                                    value={chargerType}
-                                                    onChange={setChargerType}
-                                                    placeholder="All Types"
-                                                    style={{ width: 150 }}
-                                                    allowClear
-                                                >
-                                                    <Option value="ac">AC Chargers</Option>
-                                                    <Option value="dc">DC Chargers</Option>
-                                                    <Option value="both">Both Types</Option>
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>X-Axis View:</Text>
-                                                <Select
-                                                    value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
-                                                    style={{ width: 120 }}
-                                                >
-                                                    <Option value="month">Month</Option>
-                                                    <Option value="quarter">Quarter</Option>
-                                                    <Option value="year">Year</Option>
-                                                </Select>
-                                            </div>
-
-                                            <Button
-                                                type="primary"
-                                                size="small"
-                                                style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
-                                                onClick={() => {
-                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType, xAxisPerspective });
-                                                    setChartKey(prev => prev + 1);
-                                                }}
-                                            >
-                                                Apply Filters
-                                            </Button>
-
-                                            <Button
-                                                size="small"
-                                                onClick={() => {
-                                                    setDateRange(null);
-                                                    setAssignee(undefined);
-                                                    setChargerType(undefined);
-                                                    setXAxisPerspective('month');
-                                                }}
-                                            >
-                                                Clear All
-                                            </Button>
-                                        </Space>
-                                    </div>
-                                </Card>
 
                                 {/* Top row: Project Pipeline Funnel - Full width */}
                                 <Row gutter={[16, 16]}>
@@ -2178,100 +2255,6 @@ const Dashboard: React.FC = () => {
                         label: 'Preventive and Service',
                         children: (
                             <div className="dashboard-content">
-                                {/* Global Filters */}
-                                <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
-                                    zIndex: 1000,
-                                    backgroundColor: '#ffffff',
-                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                                    border: '1px solid #f0f0f0'
-                                }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                            <FilterOutlined style={{ color: '#666' }} />
-                                            <Text strong>Filters:</Text>
-                                        </div>
-
-                                        <Space size="middle" wrap>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Date Range:</Text>
-                                                <RangePicker
-                                                    value={dateRange}
-                                                    onChange={setDateRange}
-                                                    style={{ width: 240 }}
-                                                />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Assignee:</Text>
-                                                <Select
-                                                    value={assignee}
-                                                    onChange={setAssignee}
-                                                    placeholder="All Technicians"
-                                                    style={{ width: 150 }}
-                                                    allowClear
-                                                >
-                                                    {assignees.map(assignee => (
-                                                        <Option key={assignee} value={assignee}>{assignee}</Option>
-                                                    ))}
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Charger Type:</Text>
-                                                <Select
-                                                    value={chargerType}
-                                                    onChange={setChargerType}
-                                                    placeholder="All Types"
-                                                    style={{ width: 120 }}
-                                                    allowClear
-                                                >
-                                                    <Option value="ac">AC</Option>
-                                                    <Option value="dc">DC</Option>
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>X-Axis View:</Text>
-                                                <Select
-                                                    value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
-                                                    style={{ width: 120 }}
-                                                >
-                                                    <Option value="month">Month</Option>
-                                                    <Option value="quarter">Quarter</Option>
-                                                    <Option value="year">Year</Option>
-                                                </Select>
-                                            </div>
-
-                                            <Button
-                                                type="primary"
-                                                size="small"
-                                                style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
-                                                onClick={() => {
-                                                    console.log('Applying preventive and service filters:', { dateRange, assignee, chargerType, xAxisPerspective });
-                                                    setChartKey(prev => prev + 1);
-                                                }}
-                                            >
-                                                Apply Filters
-                                            </Button>
-
-                                            <Button
-                                                size="small"
-                                                onClick={() => {
-                                                    setDateRange(null);
-                                                    setAssignee(undefined);
-                                                    setChargerType(undefined);
-                                                    setXAxisPerspective('month');
-                                                }}
-                                            >
-                                                Clear All
-                                            </Button>
-                                        </Space>
-                                    </div>
-                                </Card>
 
                                 {/* Service & Maintenance Charts */}
                                 {/* Top row: Status Distribution */}
@@ -2334,142 +2317,6 @@ const Dashboard: React.FC = () => {
                         label: 'Assets',
                         children: (
                             <div className="dashboard-content">
-                                {/* Global Filters */}
-                                <Card className="filters-bar" style={{ 
-                                    marginBottom: 16,
-                                    position: 'sticky',
-                                    top: 0,
-                                    zIndex: 1000,
-                                    backgroundColor: '#ffffff',
-                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                                    border: '1px solid #f0f0f0'
-                                }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                                        <Space size="middle" wrap>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Date Range:</Text>
-                                                <RangePicker
-                                                    value={dateRange}
-                                                    onChange={setDateRange}
-                                                    style={{ width: 240 }}
-                                                />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Station/CPID:</Text>
-                                                <TreeSelect
-                                                    value={stationCpidHierarchy}
-                                                    onChange={setStationCpidHierarchy}
-                                                    placeholder="Select Station/CPID"
-                                                    style={{ width: 200 }}
-                                                    allowClear
-                                                    treeData={stationCpidOptions}
-                                                    treeDefaultExpandAll
-                                                    showSearch
-                                                    treeNodeFilterProp="label"
-                                                />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Serial Number:</Text>
-                                                <Input
-                                                    value={serialNumber}
-                                                    onChange={(e) => setSerialNumber(e.target.value)}
-                                                    placeholder="Enter serial number"
-                                                    style={{ width: 150 }}
-                                                    allowClear
-                                                />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Connector Type:</Text>
-                                                <Select
-                                                    value={connectorType}
-                                                    onChange={setConnectorType}
-                                                    placeholder="All Types"
-                                                    style={{ width: 150 }}
-                                                    allowClear
-                                                >
-                                                    {connectorTypes.map(type => (
-                                                        <Option key={type} value={type}>{type}</Option>
-                                                    ))}
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Make/Model:</Text>
-                                                <TreeSelect
-                                                    value={makeModelHierarchy}
-                                                    onChange={setMakeModelHierarchy}
-                                                    placeholder="Select Make/Model"
-                                                    style={{ width: 180 }}
-                                                    allowClear
-                                                    treeData={makeModelOptions}
-                                                    treeDefaultExpandAll
-                                                    showSearch
-                                                    treeNodeFilterProp="label"
-                                                />
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>State Name:</Text>
-                                                <Select
-                                                    value={stateName}
-                                                    onChange={setStateName}
-                                                    placeholder="All States"
-                                                    style={{ width: 120 }}
-                                                    allowClear
-                                                >
-                                                    {stateNames.map(state => (
-                                                        <Option key={state} value={state}>{state}</Option>
-                                                    ))}
-                                                </Select>
-                                            </div>
-
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>X-Axis View:</Text>
-                                                <Select
-                                                    value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
-                                                    style={{ width: 120 }}
-                                                >
-                                                    <Option value="month">Month</Option>
-                                                    <Option value="quarter">Quarter</Option>
-                                                    <Option value="year">Year</Option>
-                                                </Select>
-                                            </div>
-
-                                            <Button
-                                                type="primary"
-                                                size="small"
-                                                style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
-                                                onClick={() => {
-                                                    console.log('Applying asset filters:', { 
-                                                        dateRange, stationCpidHierarchy, serialNumber, 
-                                                        connectorType, makeModelHierarchy, stateName, xAxisPerspective
-                                                    });
-                                                    setChartKey(prev => prev + 1);
-                                                }}
-                                            >
-                                                Apply Filters
-                                            </Button>
-
-                                            <Button
-                                                size="small"
-                                                onClick={() => {
-                                                    setDateRange(null);
-                                                    setStationCpidHierarchy([]);
-                                                    setSerialNumber(undefined);
-                                                    setConnectorType(undefined);
-                                                    setMakeModelHierarchy([]);
-                                                    setStateName(undefined);
-                                                }}
-                                            >
-                                                Clear All
-                                            </Button>
-                                        </Space>
-                                    </div>
-                                </Card>
 
                                 {/* Assets Dashboard Charts */}
                                 {/* Top row: Availability & Performance */}
