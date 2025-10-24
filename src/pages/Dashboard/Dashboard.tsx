@@ -556,7 +556,7 @@ const Dashboard: React.FC = () => {
     const timeSeriesOptions = (title: string) => ({
         title: { show: false },
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
         yAxis: { 
             type: 'value',
@@ -590,7 +590,7 @@ const Dashboard: React.FC = () => {
                 return result;
             }
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: { 
             type: 'category', 
             data: generateTimeData(timeGrain),
@@ -643,7 +643,7 @@ const Dashboard: React.FC = () => {
                 return result;
             }
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: { 
             type: 'category', 
             data: generateTimeData('monthly'), // Use default monthly view instead of timeGrain
@@ -693,7 +693,7 @@ const Dashboard: React.FC = () => {
                        params[0].marker + 'Projects Completed: ' + params[0].value;
             }
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 32 },
+        grid: { left: 32, right: 24, top: 16, bottom: 32 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
         yAxis: { 
             type: 'value',
@@ -717,7 +717,7 @@ const Dashboard: React.FC = () => {
 
     const groupedBarOptions = (categories: string[]) => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
         yAxis: { 
             type: 'value',
@@ -740,7 +740,7 @@ const Dashboard: React.FC = () => {
 
     const stackedBarOptions = (categories: string[], seriesNames: string[]) => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: categories },
         yAxis: { 
             type: 'value',
@@ -766,7 +766,7 @@ const Dashboard: React.FC = () => {
     // Projects by Status chart options
     const projectsByStatusOptions = () => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: { 
             type: 'category', 
             data: ['Unassigned', 'Assigned', 'Working', 'Under Review', 'Completed'] 
@@ -822,7 +822,7 @@ const Dashboard: React.FC = () => {
             trigger: 'axis',
             formatter: '{b}: {c} days'
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: {
             type: 'value',
             name: 'Days',
@@ -869,7 +869,7 @@ const Dashboard: React.FC = () => {
 
     const stackedColumnOptions = (categories: string[], seriesNames: string[]) => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
         yAxis: { 
             type: 'value',
@@ -902,7 +902,7 @@ const Dashboard: React.FC = () => {
                        params[0].marker + 'Jobs Completed: ' + params[0].value + ' per day';
             }
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: {
             type: 'category',
             data: ['John Smith', 'Sarah Johnson', 'Mike Wilson', 'Lisa Brown', 'David Lee', 'Emma Davis'],
@@ -1025,7 +1025,7 @@ const Dashboard: React.FC = () => {
         
         return {
         tooltip: { trigger: 'item' },
-        grid: { left: 16, right: 16, top: 16, bottom: 100 },
+        grid: { left: 16, right: 24, top: 16, bottom: 100 },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
         series: [{
@@ -1068,7 +1068,7 @@ const Dashboard: React.FC = () => {
         
         return {
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        grid: { left: 32, right: 24, top: 16, bottom: 100 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
             yAxis: { 
                 type: 'value',
@@ -1110,7 +1110,7 @@ const Dashboard: React.FC = () => {
                 return result;
             }
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: { type: 'category', data: ['Installation', 'Maintenance', 'Repair'] },
         yAxis: { 
             type: 'value', 
@@ -1153,7 +1153,7 @@ const Dashboard: React.FC = () => {
 
     const firstTimeFixOptions = () => ({
         tooltip: { trigger: 'item' },
-        grid: { left: 16, right: 16, top: 16, bottom: 100 },
+        grid: { left: 16, right: 24, top: 16, bottom: 100 },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [{
             name: 'Fix Rate',
@@ -1173,7 +1173,7 @@ const Dashboard: React.FC = () => {
 
     const slaComplianceOptions = () => ({
         tooltip: { trigger: 'item' },
-        grid: { left: 16, right: 16, top: 16, bottom: 100 },
+        grid: { left: 16, right: 24, top: 16, bottom: 100 },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [{
             name: 'SLA Compliance',
@@ -1193,7 +1193,7 @@ const Dashboard: React.FC = () => {
 
     const slaActualsOptions = () => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        grid: { left: 32, right: 24, top: 16, bottom: 100 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
         yAxis: { 
             type: 'value', 
@@ -1311,7 +1311,7 @@ const Dashboard: React.FC = () => {
                 `;
             }
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        grid: { left: 32, right: 24, top: 16, bottom: 100 },
         xAxis: { 
             type: 'category', 
             data: filteredLabels,
@@ -1426,7 +1426,7 @@ const Dashboard: React.FC = () => {
                     return result;
                 }
             },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        grid: { left: 32, right: 24, top: 16, bottom: 100 },
             xAxis: { 
                 type: 'category', 
                 data: filteredLabels,
@@ -1477,7 +1477,7 @@ const Dashboard: React.FC = () => {
 
     const mtbfOptions = () => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: {
             type: 'category',
             data: ['Charger-001', 'Charger-002', 'Charger-003', 'Charger-004', 'Charger-005'],
@@ -1520,7 +1520,7 @@ const Dashboard: React.FC = () => {
 
     const mttrOptions = () => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        grid: { left: 32, right: 24, top: 16, bottom: 100 },
         xAxis: { 
             type: 'category', 
             data: generateTimeData(timeGrain),
@@ -1565,7 +1565,7 @@ const Dashboard: React.FC = () => {
 
     const capacityOptions = () => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        grid: { left: 32, right: 24, top: 16, bottom: 100 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
         yAxis: { 
             type: 'value', 
@@ -1601,7 +1601,7 @@ const Dashboard: React.FC = () => {
         
         return {
         tooltip: { trigger: 'item' },
-        grid: { left: 16, right: 16, top: 16, bottom: 100 },
+        grid: { left: 16, right: 24, top: 16, bottom: 100 },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [{
                 name: 'Preventive Maintenance Status',
@@ -1622,7 +1622,7 @@ const Dashboard: React.FC = () => {
 
     const maintenanceComplianceOptions = () => ({
         tooltip: { trigger: 'axis' },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        grid: { left: 32, right: 24, top: 16, bottom: 100 },
         xAxis: { type: 'category', data: generateTimeData(timeGrain) },
         yAxis: { 
             type: 'value', 
@@ -1656,7 +1656,7 @@ const Dashboard: React.FC = () => {
                 return result;
             }
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
+        grid: { left: 32, right: 24, top: 16, bottom: 80 },
         xAxis: {
             type: 'category',
             data: ['Aug 26, 2025', 'Aug 27, 2025', 'Aug 28, 2025', 'Aug 29, 2025'],
@@ -1754,7 +1754,7 @@ const Dashboard: React.FC = () => {
                 return result;
             }
         },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        grid: { left: 32, right: 24, top: 16, bottom: 100 },
         xAxis: {
             type: 'category',
             data: ['UFC', 'ABB', 'Mindra', 'Exicom', 'Kempower', 'ADORDigatron', 'Chatura Energies', 'BrightBlu', 'Flextron', 'Siemens Masstech', 'Plugzmart', 'TellusPower', 'Amara Raja', 'Delta'],
@@ -1870,7 +1870,7 @@ const Dashboard: React.FC = () => {
                     `;
                 }
             },
-            grid: { left: 16, right: 16, top: 16, bottom: 16, containLabel: true },
+            grid: { left: 16, right: 24, top: 16, bottom: 16, containLabel: true },
             xAxis: {
                 type: 'category',
                 data: filteredCPs.map(cp => cp.name),
