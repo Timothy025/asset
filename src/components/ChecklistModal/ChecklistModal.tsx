@@ -658,11 +658,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                                   height: '16px',
                                   minWidth: '16px',
                                   fontSize: '10px'
-                            }}
-                          />
-                        )}
-                      </div>
-                    ))}
+                                }}
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </>
+                    ) : null}
                     {!readOnly && (
                       <div style={{ position: 'relative' }} className="assignee-dropdown-container">
                         <Button
