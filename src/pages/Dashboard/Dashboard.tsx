@@ -20,18 +20,25 @@ const Dashboard: React.FC = () => {
         ERROR: '#ff4d4f'         // Red - Errors, failures, overdue
     };
 
-    // Filter state
-    // Set default date range to last 7 days (excluding today)
+    // Filter state - Installation Tab
     const getDefaultDateRange = (): [any, any] => {
         const today = dayjs();
         const sevenDaysAgo = today.subtract(7, 'day');
         return [sevenDaysAgo, today.subtract(1, 'day')]; // Exclude today
     };
-    const [dateRange, setDateRange] = useState<[any, any] | null>(getDefaultDateRange());
-    const [chargerType, setChargerType] = useState<string | undefined>(undefined);
-    const [powerRating, setPowerRating] = useState<string | undefined>(undefined);
-    const [assignee, setAssignee] = useState<string | undefined>(undefined);
-    const [client, setClient] = useState<string | undefined>(undefined);
+    const [installationDateRange, setInstallationDateRange] = useState<[any, any] | null>(getDefaultDateRange());
+    const [installationAssignee, setInstallationAssignee] = useState<string | undefined>(undefined);
+    const [installationChargerType, setInstallationChargerType] = useState<string | undefined>(undefined);
+    const [installationClient, setInstallationClient] = useState<string | undefined>(undefined);
+    
+    // Filter state - Service Tab
+    const [serviceDateRange, setServiceDateRange] = useState<[any, any] | null>(getDefaultDateRange());
+    const [serviceAssignee, setServiceAssignee] = useState<string | undefined>(undefined);
+    const [serviceChargerType, setServiceChargerType] = useState<string | undefined>(undefined);
+    const [servicePriority, setServicePriority] = useState<string | undefined>(undefined);
+    
+    // Filter state - Assets Tab
+    const [assetsDateRange, setAssetsDateRange] = useState<[any, any] | null>(getDefaultDateRange());
     const [uptimeTarget, setUptimeTarget] = useState<number>(95);
     
     // Assets tab specific filters
@@ -432,9 +439,9 @@ const Dashboard: React.FC = () => {
         let startDate: Date;
         let endDate: Date;
 
-        if (dateRange && dateRange[0] && dateRange[1]) {
-            startDate = dateRange[0].toDate();
-            endDate = dateRange[1].toDate();
+        if (installationDateRange && installationDateRange[0] && installationDateRange[1]) {
+            startDate = installationDateRange[0].toDate();
+            endDate = installationDateRange[1].toDate();
             console.log('Using date range:', { startDate, endDate, grain });
         } else {
             // Default to last 6 months if no date range selected
@@ -666,7 +673,7 @@ const Dashboard: React.FC = () => {
         series: [
             {
                 name: 'AC Chargers',
-                type: 'bar',
+            type: 'bar', 
                 stack: 'chargerType',
                 data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
                 itemStyle: { color: COLORS.PRIMARY }, // Blue for AC
@@ -938,17 +945,16 @@ const Dashboard: React.FC = () => {
         let totalProjects = 150; // Base number of projects
 
         // Adjust based on date range
-        if (dateRange && dateRange[0] && dateRange[1]) {
-            const daysDiff = Math.ceil((dateRange[1].toDate().getTime() - dateRange[0].toDate().getTime()) / (1000 * 60 * 60 * 24));
+        if (installationDateRange && installationDateRange[0] && installationDateRange[1]) {
+            const daysDiff = Math.ceil((installationDateRange[1].toDate().getTime() - installationDateRange[0].toDate().getTime()) / (1000 * 60 * 60 * 24));
             totalProjects = Math.max(50, Math.min(300, Math.floor(daysDiff * 2))); // Scale based on date range
         }
 
         // Adjust based on other filters
         let filterMultiplier = 1;
-        if (chargerType) filterMultiplier *= 0.8; // Fewer projects when filtering by type
-        if (powerRating) filterMultiplier *= 0.9; // Fewer projects when filtering by power
-        if (assignee) filterMultiplier *= 0.6; // Much fewer when filtering by assignee
-        if (client) filterMultiplier *= 0.7; // Fewer when filtering by client
+        if (installationChargerType) filterMultiplier *= 0.8; // Fewer projects when filtering by type
+        if (installationAssignee) filterMultiplier *= 0.6; // Much fewer when filtering by assignee
+        if (installationClient) filterMultiplier *= 0.7; // Fewer when filtering by client
 
         const adjustedTotal = Math.floor(totalProjects * filterMultiplier);
 
@@ -1023,20 +1029,20 @@ const Dashboard: React.FC = () => {
         ];
         
         return {
-            tooltip: { trigger: 'item' },
-            grid: { left: 16, right: 16, top: 16, bottom: 100 },
-            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'item' },
+        grid: { left: 16, right: 16, top: 16, bottom: 100 },
+        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
-            series: [{
-                name: 'Work Status',
-                type: 'pie',
-                radius: ['40%', '70%'],
-                center: ['50%', '35%'],
-                avoidLabelOverlap: false,
-                itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
-                label: { show: false },
-                emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
-                data: [
+        series: [{
+            name: 'Work Status',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            center: ['50%', '35%'],
+            avoidLabelOverlap: false,
+            itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+            label: { show: false },
+            emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
+            data: [
                     { value: 12, name: 'Unassigned' },
                     { value: 18, name: 'Assigned' },
                     { value: 15, name: 'Accepted' },
@@ -1066,9 +1072,9 @@ const Dashboard: React.FC = () => {
         ];
         
         return {
-            tooltip: { trigger: 'axis' },
-            grid: { left: 32, right: 16, top: 16, bottom: 100 },
-            xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        tooltip: { trigger: 'axis' },
+        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
             yAxis: { 
                 type: 'value',
                 name: 'Count',
@@ -1081,19 +1087,19 @@ const Dashboard: React.FC = () => {
                 },
                 axisLabel: { show: false }
             },
-            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
-            series: [
-                { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-                { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
-                { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
-                { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
-                { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
-                { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
-                { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-                { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
-                { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
-            ]
+        series: [
+            { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
+            { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
+            { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
+            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
+            { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
+            { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
+            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
+        ]
         };
     };
 
@@ -1590,10 +1596,10 @@ const Dashboard: React.FC = () => {
         let overdueCount = 12;
         let onScheduleCount = 88;
         
-        if (chargerType === 'ac') {
+        if (serviceChargerType === 'ac') {
             overdueCount = 8;
             onScheduleCount = 65;
-        } else if (chargerType === 'dc') {
+        } else if (serviceChargerType === 'dc') {
             overdueCount = 4;
             onScheduleCount = 23;
         }
@@ -2009,8 +2015,8 @@ const Dashboard: React.FC = () => {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Date Range:</Text>
                                                 <RangePicker
-                                                    value={dateRange}
-                                                    onChange={setDateRange}
+                                                    value={installationDateRange}
+                                                    onChange={setInstallationDateRange}
                                                     style={{ width: 240 }}
                                                 />
                                             </div>
@@ -2018,8 +2024,8 @@ const Dashboard: React.FC = () => {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Assignee:</Text>
                                                 <Select
-                                                    value={assignee}
-                                                    onChange={setAssignee}
+                                                    value={installationAssignee}
+                                                    onChange={setInstallationAssignee}
                                                     placeholder="All Technicians"
                                                     style={{ width: 150 }}
                                                     allowClear
@@ -2033,8 +2039,8 @@ const Dashboard: React.FC = () => {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Charger Type:</Text>
                                                 <Select
-                                                    value={chargerType}
-                                                    onChange={setChargerType}
+                                                    value={installationChargerType}
+                                                    onChange={setInstallationChargerType}
                                                     placeholder="All Types"
                                                     style={{ width: 150 }}
                                                     allowClear
@@ -2042,6 +2048,21 @@ const Dashboard: React.FC = () => {
                                                     <Option value="ac">AC Chargers</Option>
                                                     <Option value="dc">DC Chargers</Option>
                                                     <Option value="both">Both Types</Option>
+                                                </Select>
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Client:</Text>
+                                                <Select
+                                                    value={installationClient}
+                                                    onChange={setInstallationClient}
+                                                    placeholder="All Clients"
+                                                    style={{ width: 150 }}
+                                                    allowClear
+                                                >
+                                                    {clients.map(client => (
+                                                        <Option key={client} value={client}>{client}</Option>
+                                                    ))}
                                                 </Select>
                                             </div>
 
@@ -2063,7 +2084,7 @@ const Dashboard: React.FC = () => {
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying installation filters:', { dateRange, assignee, chargerType, xAxisPerspective });
+                                                    console.log('Applying installation filters:', { installationDateRange, installationAssignee, installationChargerType, installationClient, xAxisPerspective });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2073,9 +2094,10 @@ const Dashboard: React.FC = () => {
                                             <Button
                                                 size="small"
                                                 onClick={() => {
-                                                    setDateRange(null);
-                                                    setAssignee(undefined);
-                                                    setChargerType(undefined);
+                                                    setInstallationDateRange(null);
+                                                    setInstallationAssignee(undefined);
+                                                    setInstallationChargerType(undefined);
+                                                    setInstallationClient(undefined);
                                                     setXAxisPerspective('month');
                                                 }}
                                             >
@@ -2202,8 +2224,8 @@ const Dashboard: React.FC = () => {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Date Range:</Text>
                                                 <RangePicker
-                                                    value={dateRange}
-                                                    onChange={setDateRange}
+                                                    value={serviceDateRange}
+                                                    onChange={setServiceDateRange}
                                                     style={{ width: 240 }}
                                                 />
                                             </div>
@@ -2211,8 +2233,8 @@ const Dashboard: React.FC = () => {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Assignee:</Text>
                                                 <Select
-                                                    value={assignee}
-                                                    onChange={setAssignee}
+                                                    value={serviceAssignee}
+                                                    onChange={setServiceAssignee}
                                                     placeholder="All Technicians"
                                                     style={{ width: 150 }}
                                                     allowClear
@@ -2226,14 +2248,30 @@ const Dashboard: React.FC = () => {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Charger Type:</Text>
                                                 <Select
-                                                    value={chargerType}
-                                                    onChange={setChargerType}
+                                                    value={serviceChargerType}
+                                                    onChange={setServiceChargerType}
                                                     placeholder="All Types"
                                                     style={{ width: 120 }}
                                                     allowClear
                                                 >
                                                     <Option value="ac">AC</Option>
                                                     <Option value="dc">DC</Option>
+                                                </Select>
+                                            </div>
+
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                <Text>Priority:</Text>
+                                                <Select
+                                                    value={servicePriority}
+                                                    onChange={setServicePriority}
+                                                    placeholder="All Priorities"
+                                                    style={{ width: 120 }}
+                                                    allowClear
+                                                >
+                                                    <Option value="low">Low</Option>
+                                                    <Option value="medium">Medium</Option>
+                                                    <Option value="high">High</Option>
+                                                    <Option value="critical">Critical</Option>
                                                 </Select>
                                             </div>
 
@@ -2255,7 +2293,7 @@ const Dashboard: React.FC = () => {
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying preventive and service filters:', { dateRange, assignee, chargerType, xAxisPerspective });
+                                                    console.log('Applying preventive and service filters:', { serviceDateRange, serviceAssignee, serviceChargerType, servicePriority, xAxisPerspective });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2265,9 +2303,10 @@ const Dashboard: React.FC = () => {
                                             <Button
                                                 size="small"
                                                 onClick={() => {
-                                                    setDateRange(null);
-                                                    setAssignee(undefined);
-                                                    setChargerType(undefined);
+                                                    setServiceDateRange(null);
+                                                    setServiceAssignee(undefined);
+                                                    setServiceChargerType(undefined);
+                                                    setServicePriority(undefined);
                                                     setXAxisPerspective('month');
                                                 }}
                                             >
@@ -2355,8 +2394,8 @@ const Dashboard: React.FC = () => {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>Date Range:</Text>
                                                 <RangePicker
-                                                    value={dateRange}
-                                                    onChange={setDateRange}
+                                                    value={assetsDateRange}
+                                                    onChange={setAssetsDateRange}
                                                     style={{ width: 240 }}
                                                 />
                                             </div>
@@ -2451,7 +2490,7 @@ const Dashboard: React.FC = () => {
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
                                                     console.log('Applying asset filters:', { 
-                                                        dateRange, stationCpidHierarchy, serialNumber, 
+                                                        assetsDateRange, stationCpidHierarchy, serialNumber, 
                                                         connectorType, makeModelHierarchy, stateName, xAxisPerspective
                                                     });
                                                     setChartKey(prev => prev + 1);
@@ -2463,12 +2502,13 @@ const Dashboard: React.FC = () => {
                                             <Button
                                                 size="small"
                                                 onClick={() => {
-                                                    setDateRange(null);
+                                                    setAssetsDateRange(null);
                                                     setStationCpidHierarchy([]);
                                                     setSerialNumber(undefined);
                                                     setConnectorType(undefined);
                                                     setMakeModelHierarchy([]);
                                                     setStateName(undefined);
+                                                    setXAxisPerspective('month');
                                                 }}
                                             >
                                                 Clear All
@@ -2755,7 +2795,7 @@ const Dashboard: React.FC = () => {
                                                     </Space>
                                                 }
                                             >
-                                                <Table
+                                                    <Table
                                                     columns={[
                                                         { title: 'OEM', dataIndex: 'oem', key: 'oem' },
                                                         { title: 'Positive Stop %', dataIndex: 'positiveStop', key: 'positiveStop' },
@@ -2769,10 +2809,10 @@ const Dashboard: React.FC = () => {
                                                         { key: '4', oem: 'Exicom', positiveStop: '64.90%', negativeStop: '35.10%', totalTransactions: '600' },
                                                         { key: '5', oem: 'Kempower', positiveStop: '86.54%', negativeStop: '13.46%', totalTransactions: '900' }
                                                     ]}
-                                                    pagination={false}
-                                                    size="small"
+                                                        pagination={false}
+                                                        size="small"
                                                     scroll={{ y: 300 }}
-                                                    style={{
+                                                        style={{
                                                         backgroundColor: '#fff'
                                                     }}
                                                     components={{
