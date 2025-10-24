@@ -28,7 +28,9 @@ import {
   SendOutlined,
   DownOutlined,
   PlusOutlined,
-  CloseOutlined
+  CloseOutlined,
+  CommentOutlined,
+  HistoryOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperPlane, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
@@ -133,6 +135,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [assignees, setAssignees] = useState<string[]>(task?.assignee ? [task.assignee] : []);
   const [hoveredAssignee, setHoveredAssignee] = useState<string | null>(null);
   const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
+  const [activeTab, setActiveTab] = useState('comments');
 
 
   // Close dropdown when clicking outside
@@ -765,110 +768,270 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
           {/* Right Panel - Activities and Timeline */}
           <div style={{ width: '400px', display: 'flex', flexDirection: 'column', borderLeft: '1px solid #f0f0f0', paddingLeft: '20px' }}>
-            {/* Activities and Timeline Panel */}
-            <div style={{ marginBottom: '20px' }}>
-              <Title level={4} style={{ margin: '0 0 16px 0', color: '#262626' }}>
-                Activity
-              </Title>
-              
-              {/* Filter Tabs */}
-              <div style={{ marginBottom: '16px' }}>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <Button 
-                    size="small" 
-                    type="default"
-                    style={{ 
-                      backgroundColor: '#f5f5f5', 
-                      borderColor: '#d9d9d9',
-                      color: '#666'
+            {/* Activities and Timeline Panel - ActivityModal Style */}
+            <div style={{ 
+              backgroundColor: '#ffffff',
+              borderRadius: '8px',
+              border: '1px solid #e1e5e9',
+              overflow: 'hidden'
+            }}>
+              {/* Tabs Header */}
+              <div style={{
+                backgroundColor: '#ffffff',
+                borderBottom: '1px solid #e1e5e9',
+                padding: '0 16px'
+              }}>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  borderBottom: '1px solid #e1e5e9'
+                }}>
+                  <div style={{ display: 'flex', gap: '24px' }}>
+                    <Button
+                      type="text"
+                      size="small"
+                      onClick={() => setActiveTab('all')}
+                      style={{
+                        fontSize: '13px',
+                        fontWeight: 500,
+                        color: activeTab === 'all' ? '#172b4d' : '#6b778c',
+                        padding: '8px 0',
+                        borderBottom: activeTab === 'all' ? '2px solid #E23151' : 'none',
+                        borderRadius: '0'
+                      }}
+                    >
+                      All ({currentComments.length})
+                    </Button>
+                    <Button
+                      type="text"
+                      size="small"
+                      onClick={() => setActiveTab('comments')}
+                      style={{
+                        fontSize: '13px',
+                        fontWeight: 500,
+                        color: activeTab === 'comments' ? '#172b4d' : '#6b778c',
+                        padding: '8px 0',
+                        borderBottom: activeTab === 'comments' ? '2px solid #E23151' : 'none',
+                        borderRadius: '0'
+                      }}
+                    >
+                      Comments ({currentComments.length})
+                    </Button>
+                    <Button
+                      type="text"
+                      size="small"
+                      onClick={() => setActiveTab('timeline')}
+                      style={{
+                        fontSize: '13px',
+                        fontWeight: 500,
+                        color: activeTab === 'timeline' ? '#172b4d' : '#6b778c',
+                        padding: '8px 0',
+                        borderBottom: activeTab === 'timeline' ? '2px solid #E23151' : 'none',
+                        borderRadius: '0'
+                      }}
+                    >
+                      Activity ({currentComments.length})
+                    </Button>
+                  </div>
+
+                  <Dropdown
+                    menu={{
+                      items: [
+                        { key: 'newest', label: 'Newest first' },
+                        { key: 'oldest', label: 'Oldest first' }
+                      ]
                     }}
+                    trigger={['click']}
                   >
-                    All
-                  </Button>
-                  <Button 
-                    size="small" 
-                    type="primary"
-                    style={{ 
-                      backgroundColor: '#E23151', 
-                      borderColor: '#E23151'
-                    }}
-                  >
-                    Comments
-                  </Button>
-                  <Button 
-                    size="small" 
-                    type="default"
-                    style={{ 
-                      backgroundColor: '#f5f5f5', 
-                      borderColor: '#d9d9d9',
-                      color: '#666'
-                    }}
-                  >
-                    Timeline
-                  </Button>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<DownOutlined />}
+                      style={{ color: '#6b778c' }}
+                    >
+                      Sort
+                    </Button>
+                  </Dropdown>
                 </div>
               </div>
 
-              {/* Comments List */}
+              {/* Content Area */}
               <div style={{ 
                 flex: 1, 
                 overflowY: 'auto', 
-                marginBottom: '12px',
-                maxHeight: '400px'
+                maxHeight: '400px',
+                padding: '0 16px'
               }}>
-                {currentComments.length === 0 ? (
-                  <div style={{ 
-                    display: 'flex', 
-                    flexDirection: 'column', 
-                    alignItems: 'center', 
-                    justifyContent: 'center', 
-                    height: '200px',
-                    textAlign: 'center'
-                  }}>
-                    <Text style={{ fontSize: '20px', marginBottom: '4px', color: '#c1c7d0' }}>💬</Text>
-                    <div style={{ fontSize: '13px', color: '#6b778c', fontWeight: 500 }}>
-                      No comments yet
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#97a0af', marginTop: '1px' }}>
-                      Be the first to comment
-                    </div>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    {currentComments.map((comment: any) => (
-                      <div key={comment.id} style={{ 
-                        padding: '8px 12px', 
-                        backgroundColor: '#f8f9fa', 
-                        borderRadius: '8px',
-                        border: '1px solid #e1e5e9'
+                {activeTab === 'comments' && (
+                  <>
+                    {currentComments.length === 0 ? (
+                      <div style={{
+                        textAlign: 'center',
+                        padding: '30px 20px',
+                        color: '#6b778c',
+                        backgroundColor: '#f4f5f7',
+                        borderRadius: '6px',
+                        margin: '6px 0'
                       }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                          <Avatar size="small" style={{ backgroundColor: '#1890ff' }}>
-                            {comment.avatar}
-                          </Avatar>
-                          <div style={{ flex: 1 }}>
-                            <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
-                              {comment.user}
-                            </Text>
-                            <Text style={{ 
-                              fontSize: '10px', 
-                              color: '#6b778c', 
-                              marginLeft: '6px'
+                        <CommentOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                        <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                          No comments found
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                          Comments will appear here
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        {currentComments.map((comment: any) => (
+                          <div
+                            key={comment.id}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'flex-start',
+                              gap: '12px',
+                              padding: '12px 0',
+                              borderBottom: '1px solid #e1e5e9',
+                              color: '#172b4d'
+                            }}
+                          >
+                            <Avatar
+                              size={32}
+                              style={{
+                                backgroundColor: '#27ae60',
+                                color: '#ffffff',
+                                flexShrink: 0,
+                                fontWeight: 600
+                              }}
+                            >
+                              {comment.avatar}
+                            </Avatar>
+
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <Text strong style={{
+                                    fontSize: '14px',
+                                    color: '#172b4d',
+                                    textTransform: 'uppercase'
+                                  }}>
+                                    {comment.user}
+                                  </Text>
+                                  <Text style={{
+                                    fontSize: '13px',
+                                    color: '#6b778c',
+                                    textTransform: 'lowercase'
+                                  }}>
+                                    added a comment
+                                  </Text>
+                                </div>
+                                <Text style={{
+                                  fontSize: '12px',
+                                  color: '#6b778c'
+                                }}>
+                                  {formatTimestamp(comment.timestamp)}
+                                </Text>
+                              </div>
+
+                              <Text style={{
+                                fontSize: '14px',
+                                color: '#172b4d',
+                                lineHeight: '1.4',
+                                marginBottom: '8px'
+                              }}>
+                                {comment.content}
+                              </Text>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {activeTab === 'all' && (
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    {currentComments.map((comment: any) => (
+                      <div
+                        key={comment.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '12px',
+                          padding: '12px 0',
+                          borderBottom: '1px solid #e1e5e9',
+                          color: '#172b4d'
+                        }}
+                      >
+                        <Avatar
+                          size={32}
+                          style={{
+                            backgroundColor: '#27ae60',
+                            color: '#ffffff',
+                            flexShrink: 0,
+                            fontWeight: 600
+                          }}
+                        >
+                          {comment.avatar}
+                        </Avatar>
+
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <Text strong style={{
+                                fontSize: '14px',
+                                color: '#172b4d',
+                                textTransform: 'uppercase'
+                              }}>
+                                {comment.user}
+                              </Text>
+                              <Text style={{
+                                fontSize: '13px',
+                                color: '#6b778c',
+                                textTransform: 'lowercase'
+                              }}>
+                                added a comment
+                              </Text>
+                            </div>
+                            <Text style={{
+                              fontSize: '12px',
+                              color: '#6b778c'
                             }}>
                               {formatTimestamp(comment.timestamp)}
                             </Text>
                           </div>
 
-                          <Text style={{ 
-                            fontSize: '12px', 
+                          <Text style={{
+                            fontSize: '14px',
                             color: '#172b4d',
-                            lineHeight: '1.4'
+                            lineHeight: '1.4',
+                            marginBottom: '8px'
                           }}>
                             {comment.content}
                           </Text>
                         </div>
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {activeTab === 'timeline' && (
+                  <div style={{
+                    textAlign: 'center',
+                    padding: '30px 20px',
+                    color: '#6b778c',
+                    backgroundColor: '#f4f5f7',
+                    borderRadius: '6px',
+                    margin: '6px 0'
+                  }}>
+                    <HistoryOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                    <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                      No timeline activities found
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                      Timeline updates will appear here
+                    </div>
                   </div>
                 )}
               </div>
