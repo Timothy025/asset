@@ -1709,106 +1709,126 @@ const Dashboard: React.FC = () => {
         ]
     });
 
-    const networkChargerPerformanceOptions = () => ({
-        tooltip: { 
-            trigger: 'axis',
-            backgroundColor: '#2c2c2c',
-            borderColor: '#2c2c2c',
-            textStyle: {
-                color: '#ffffff',
-                fontSize: 12
-            },
-            formatter: function(params: any) {
-                const oem = params[0].name;
-                let result = `
-                    <div style="color: #ffffff; font-size: 12px;">
-                        <div style="font-weight: bold; margin-bottom: 8px; color: #ffffff;">
-                            ${oem} - Network Performance
-                        </div>
-                `;
-                
-                params.forEach((param: any) => {
-                    const value = param.value;
-                    const seriesName = param.seriesName;
-                    const color = param.color;
+    const networkChargerPerformanceOptions = () => {
+        // Use global X-axis perspective to determine data
+        let xAxisData: string[];
+        let xAxisName: string;
+        
+        if (xAxisPerspective === 'month') {
+            // Default: Show OEM data
+            xAxisData = ['UFC', 'ABB', 'Mindra', 'Exicom', 'Kempower', 'ADORDigatron', 'Chatura Energies', 'BrightBlu', 'Flextron', 'Siemens Masstech', 'Plugzmart', 'TellusPower', 'Amara Raja', 'Delta'];
+            xAxisName = 'OEM';
+        } else if (xAxisPerspective === 'quarter') {
+            // Show quarterly data
+            xAxisData = ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'];
+            xAxisName = 'Quarter';
+        } else {
+            // Show yearly data
+            xAxisData = ['2022', '2023', '2024'];
+            xAxisName = 'Year';
+        }
+        
+        return {
+            tooltip: { 
+                trigger: 'axis',
+                backgroundColor: '#2c2c2c',
+                borderColor: '#2c2c2c',
+                textStyle: {
+                    color: '#ffffff',
+                    fontSize: 12
+                },
+                formatter: function(params: any) {
+                    const category = params[0].name;
+                    let result = `
+                        <div style="color: #ffffff; font-size: 12px;">
+                            <div style="font-weight: bold; margin-bottom: 8px; color: #ffffff;">
+                                ${category} - Network Performance
+                            </div>
+                    `;
                     
+                    params.forEach((param: any) => {
+                        const value = param.value;
+                        const seriesName = param.seriesName;
+                        const color = param.color;
+                        
+                        result += `
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span style="color: #ffffff;">${seriesName}:</span>
+                                <span style="font-weight: bold; color: ${color};">${value}%</span>
+                            </div>
+                        `;
+                    });
+                    
+                    // Add total transactions calculation
+                    const totalTransactions = params.reduce((sum: number, param: any) => sum + param.value, 0);
                     result += `
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                            <span style="color: #ffffff;">${seriesName}:</span>
-                            <span style="font-weight: bold; color: ${color};">${value}%</span>
+                            <div style="border-top: 1px solid #444; margin-top: 8px; padding-top: 8px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                    <span style="color: #ffffff;">Total Performance:</span>
+                                    <span style="font-weight: bold; color: #ffffff;">${totalTransactions.toFixed(1)}%</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: #ffffff;">Status:</span>
+                                    <span style="font-weight: bold; color: ${totalTransactions >= 80 ? '#52c41a' : totalTransactions >= 60 ? '#faad14' : '#ff4d4f'};">${totalTransactions >= 80 ? 'Good' : totalTransactions >= 60 ? 'Fair' : 'Poor'}</span>
+                                </div>
+                            </div>
                         </div>
                     `;
-                });
-                
-                // Add total transactions calculation
-                const totalTransactions = params.reduce((sum: number, param: any) => sum + param.value, 0);
-                result += `
-                        <div style="border-top: 1px solid #444; margin-top: 8px; padding-top: 8px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                                <span style="color: #ffffff;">Total Performance:</span>
-                                <span style="font-weight: bold; color: #ffffff;">${totalTransactions.toFixed(1)}%</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between;">
-                                <span style="color: #ffffff;">Status:</span>
-                                <span style="font-weight: bold; color: ${totalTransactions >= 80 ? '#52c41a' : totalTransactions >= 60 ? '#faad14' : '#ff4d4f'};">${totalTransactions >= 80 ? 'Good' : totalTransactions >= 60 ? 'Fair' : 'Poor'}</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                
-                return result;
-            }
-        },
-        grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: {
-            type: 'category',
-            data: ['UFC', 'ABB', 'Mindra', 'Exicom', 'Kempower', 'ADORDigatron', 'Chatura Energies', 'BrightBlu', 'Flextron', 'Siemens Masstech', 'Plugzmart', 'TellusPower', 'Amara Raja', 'Delta'],
-            name: 'OEM',
-            nameLocation: 'middle',
-            nameGap: 50,
-            axisLabel: { 
-                rotate: 45,
-                interval: 0
-            }
-        },
-        yAxis: { 
-            type: 'value', 
-            name: 'Transaction Count',
-            nameLocation: 'middle',
-            nameGap: 50,
-            nameTextStyle: {
-                color: '#262626',
-                fontSize: 12,
-                fontWeight: 'bold'
+                    
+                    return result;
+                }
             },
-            min: 0,
-            max: 100,
-            axisLabel: { show: false }
-        },
-        legend: { 
-            bottom: 20, 
-            itemGap: 20, 
-            textStyle: { fontSize: 11 } 
-        },
-        series: [
-            {
-                name: 'Positive Stop %',
-                type: 'bar',
-                stack: 'total',
-                data: [91.23, 85.74, 81.52, 64.9, 86.54, 100, 100, 100, 90, 66.67, 100, 64.62, 25, 80.95],
-                itemStyle: { color: COLORS.SUCCESS },
-                label: { show: false }
+            grid: { left: 32, right: 16, top: 16, bottom: 100 },
+            xAxis: {
+                type: 'category',
+                data: xAxisData,
+                name: xAxisName,
+                nameLocation: 'middle',
+                nameGap: 50,
+                axisLabel: { 
+                    rotate: xAxisPerspective === 'month' ? 45 : 0,
+                    interval: 0
+                }
             },
-            {
-                name: 'Negative Stop %',
-                type: 'bar',
-                stack: 'total',
-                data: [8.77, 14.26, 18.48, 35.1, 13.46, 0, 0, 0, 10, 33.33, 0, 35.38, 75, 19.05],
-                itemStyle: { color: COLORS.WARNING },
-                label: { show: false }
-            }
-        ]
-    });
+            yAxis: { 
+                type: 'value', 
+                name: 'Transaction Count',
+                nameLocation: 'middle',
+                nameGap: 50,
+                nameTextStyle: {
+                    color: '#262626',
+                    fontSize: 12,
+                    fontWeight: 'bold'
+                },
+                min: 0,
+                max: 100,
+                axisLabel: { show: false }
+            },
+            legend: { 
+                bottom: 20, 
+                itemGap: 20, 
+                textStyle: { fontSize: 11 } 
+            },
+            series: [
+                {
+                    name: 'Positive Stop %',
+                    type: 'bar',
+                    stack: 'total',
+                    data: xAxisData.map(() => Math.floor(Math.random() * 30 + 70)), // 70-100% range
+                    itemStyle: { color: COLORS.SUCCESS },
+                    label: { show: false }
+                },
+                {
+                    name: 'Negative Stop %',
+                    type: 'bar',
+                    stack: 'total',
+                    data: xAxisData.map(() => Math.floor(Math.random() * 30 + 0)), // 0-30% range
+                    itemStyle: { color: COLORS.WARNING },
+                    label: { show: false }
+                }
+            ]
+        };
+    };
 
     const lowUptimeOptions = () => {
         // Show top 5 lowest uptime CPs (original data from image)
@@ -1996,10 +2016,8 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters Bar */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'fixed',
-                                    top: 120,
-                                    left: 24,
-                                    right: 24,
+                                    position: 'sticky',
+                                    top: 0,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2205,10 +2223,8 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'fixed',
-                                    top: 120,
-                                    left: 24,
-                                    right: 24,
+                                    position: 'sticky',
+                                    top: 0,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2380,10 +2396,8 @@ const Dashboard: React.FC = () => {
                                 {/* Global Filters */}
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
-                                    position: 'fixed',
-                                    top: 120,
-                                    left: 24,
-                                    right: 24,
+                                    position: 'sticky',
+                                    top: 0,
                                     zIndex: 1000,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2654,19 +2668,6 @@ const Dashboard: React.FC = () => {
                                         <ChartCard
                                             title="Network Charger Performance"
                                             onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
-                                            actions={
-                                                <Space size={8} style={{ marginRight: 8 }}>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                                        <Text style={{ fontSize: 12, color: '#666' }}>Date</Text>
-                                                        <Switch
-                                                            size="small"
-                                                            checked={networkPerformanceView}
-                                                            onChange={setNetworkPerformanceView}
-                                                        />
-                                                        <Text style={{ fontSize: 12, color: '#666' }}>Month</Text>
-                                                    </div>
-                                                </Space>
-                                            }
                                         >
                                             <ReactECharts key={`network-performance-${chartKey}`} option={networkChargerPerformanceOptions()} style={{ height: '100%' }} />
                                         </ChartCard>
