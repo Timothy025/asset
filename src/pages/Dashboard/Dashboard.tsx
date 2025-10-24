@@ -2151,7 +2151,7 @@ const Dashboard: React.FC = () => {
                                 </Card>
 
                                 {/* Top row: Project Pipeline Funnel - Full width */}
-                                <Row gutter={[16, 16]}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Project Pipeline Funnel"
@@ -2374,7 +2374,7 @@ const Dashboard: React.FC = () => {
 
                                 {/* Service & Maintenance Charts */}
                                 {/* Top row: Status Distribution */}
-                                <Row gutter={[16, 16]}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Work Status Distribution"
@@ -2588,7 +2588,7 @@ const Dashboard: React.FC = () => {
 
                                 {/* Assets Dashboard Charts */}
                                 {/* Top row: Availability & Performance */}
-                                <Row gutter={[16, 16]}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Uptime (%) Over Time"
