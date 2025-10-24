@@ -1988,7 +1988,14 @@ const Dashboard: React.FC = () => {
                         children: (
                             <div className="dashboard-content">
                                 {/* Global Filters Bar */}
-                                <Card className="filters-bar" style={{ marginBottom: 16 }}>
+                                <Card className="filters-bar" style={{ 
+                                    marginBottom: 16,
+                                    position: 'sticky',
+                                    top: 0,
+                                    zIndex: 100,
+                                    backgroundColor: '#ffffff',
+                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                                }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <FilterOutlined style={{ color: '#666' }} />
@@ -2171,7 +2178,14 @@ const Dashboard: React.FC = () => {
                         children: (
                             <div className="dashboard-content">
                                 {/* Global Filters */}
-                                <Card className="filters-bar" style={{ marginBottom: 16 }}>
+                                <Card className="filters-bar" style={{ 
+                                    marginBottom: 16,
+                                    position: 'sticky',
+                                    top: 0,
+                                    zIndex: 100,
+                                    backgroundColor: '#ffffff',
+                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                                }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <FilterOutlined style={{ color: '#666' }} />
@@ -2319,7 +2333,14 @@ const Dashboard: React.FC = () => {
                         children: (
                             <div className="dashboard-content">
                                 {/* Global Filters */}
-                                <Card className="filters-bar" style={{ marginBottom: 16 }}>
+                                <Card className="filters-bar" style={{ 
+                                    marginBottom: 16,
+                                    position: 'sticky',
+                                    top: 0,
+                                    zIndex: 100,
+                                    backgroundColor: '#ffffff',
+                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                                }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <Space size="middle" wrap>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
