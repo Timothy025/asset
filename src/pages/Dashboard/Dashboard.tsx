@@ -667,7 +667,7 @@ const Dashboard: React.FC = () => {
         series: [
             {
                 name: 'AC Chargers',
-                type: 'bar',
+            type: 'bar', 
                 stack: 'chargerType',
                 data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
                 itemStyle: { color: COLORS.PRIMARY }, // Blue for AC
@@ -1024,20 +1024,20 @@ const Dashboard: React.FC = () => {
         ];
         
         return {
-            tooltip: { trigger: 'item' },
-            grid: { left: 16, right: 16, top: 16, bottom: 100 },
-            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'item' },
+        grid: { left: 16, right: 16, top: 16, bottom: 100 },
+        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
-            series: [{
-                name: 'Work Status',
-                type: 'pie',
-                radius: ['40%', '70%'],
-                center: ['50%', '35%'],
-                avoidLabelOverlap: false,
-                itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
-                label: { show: false },
-                emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
-                data: [
+        series: [{
+            name: 'Work Status',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            center: ['50%', '35%'],
+            avoidLabelOverlap: false,
+            itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+            label: { show: false },
+            emphasis: { label: { show: true, fontSize: 14, fontWeight: 'bold' } },
+            data: [
                     { value: 12, name: 'Unassigned' },
                     { value: 18, name: 'Assigned' },
                     { value: 15, name: 'Accepted' },
@@ -1067,9 +1067,9 @@ const Dashboard: React.FC = () => {
         ];
         
         return {
-            tooltip: { trigger: 'axis' },
-            grid: { left: 32, right: 16, top: 16, bottom: 100 },
-            xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        tooltip: { trigger: 'axis' },
+        grid: { left: 32, right: 16, top: 16, bottom: 100 },
+        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
             yAxis: { 
                 type: 'value',
                 name: 'Count',
@@ -1082,19 +1082,19 @@ const Dashboard: React.FC = () => {
                 },
                 axisLabel: { show: false }
             },
-            legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
+        legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
-            series: [
-                { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-                { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
-                { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
-                { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
-                { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
-                { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
-                { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-                { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
-                { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
-            ]
+        series: [
+            { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
+            { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
+            { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
+            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
+            { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
+            { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
+            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
+        ]
         };
     };
 
@@ -2018,9 +2018,9 @@ const Dashboard: React.FC = () => {
                 { value: 120, itemStyle: { color: '#f39c12' } }
             ],
             barWidth: '60%',
-            label: { 
-                show: true,
-                position: 'top',
+                label: {
+                    show: true,
+                    position: 'top',
                 fontSize: 10,
                 color: '#666',
                 fontWeight: '600'
@@ -2097,7 +2097,7 @@ const Dashboard: React.FC = () => {
 
             {/* Dashboard Content */}
             <div style={{ height: 'calc(100vh - 120px)', overflow: 'auto' }}>
-                <Tabs
+            <Tabs
                 items={[
                     {
                         key: 'installation',
@@ -2225,7 +2225,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Second row: 2 charts */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Chargers Commissioned"
@@ -2245,7 +2245,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Third row: 2 charts */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Projects by Status"
@@ -2265,7 +2265,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Fourth row: Delay Analysis */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Delay Analysis (Trend)"
@@ -2277,7 +2277,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Fifth row: 2 charts */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Project Efficiency Benchmarks"
@@ -2436,7 +2436,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Middle row: Technician Productivity */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Jobs Completed per Day per Technician"
@@ -2456,7 +2456,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Third row: Preventive Maintenance */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Overdue Preventive Maintenance"
@@ -2693,7 +2693,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Second row: Sessions and Error Events */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title="Normal vs Failed Sessions"
@@ -2755,7 +2755,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Third row: Network Performance */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Network Charger Performance"
@@ -2780,7 +2780,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Fourth row: Reliability & Repair */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
                                             title={
@@ -2848,7 +2848,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Fifth row: Low Uptime CPs */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <div style={{ height: '420px' }}>
                                             <ChartCard
@@ -2875,7 +2875,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Sixth row: Network Performance Table */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <div style={{ height: '420px' }}>
                                             <Card
@@ -2901,7 +2901,7 @@ const Dashboard: React.FC = () => {
                                                     </Space>
                                                 }
                                             >
-                                                <Table
+                                                    <Table
                                                     columns={[
                                                         { title: 'OEM', dataIndex: 'oem', key: 'oem' },
                                                         { title: 'Positive Stop %', dataIndex: 'positiveStop', key: 'positiveStop' },
@@ -2915,10 +2915,10 @@ const Dashboard: React.FC = () => {
                                                         { key: '4', oem: 'Exicom', positiveStop: '64.90%', negativeStop: '35.10%', totalTransactions: '600' },
                                                         { key: '5', oem: 'Kempower', positiveStop: '86.54%', negativeStop: '13.46%', totalTransactions: '900' }
                                                     ]}
-                                                    pagination={false}
-                                                    size="small"
+                                                        pagination={false}
+                                                        size="small"
                                                     scroll={{ y: 300 }}
-                                                    style={{
+                                                        style={{
                                                         backgroundColor: '#fff'
                                                     }}
                                                     components={{
@@ -2941,12 +2941,12 @@ const Dashboard: React.FC = () => {
                                                     }}
                                                 />
                                             </Card>
-                                        </div>
+                                                </div>
                                     </Col>
                                 </Row>
 
                                 {/* Failed Transaction Analysis */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <ChartCard
                                             title="Number of Failed Transactions Over Time"
@@ -2962,7 +2962,7 @@ const Dashboard: React.FC = () => {
                                 </Row>
 
                                 {/* Month Wise Report */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <Card 
                                             title="Month Wise Report 2021-2024"
@@ -2978,7 +2978,7 @@ const Dashboard: React.FC = () => {
                                                 </Button>
                                             }
                                         >
-                                            <Table
+                                                    <Table
                                                 columns={[
                                                     { title: 'Month', dataIndex: 'month', key: 'month', width: 120, fixed: 'left' },
                                                     { title: 'Units', dataIndex: 'units', key: 'units', width: 100, align: 'right' },
@@ -2995,7 +2995,7 @@ const Dashboard: React.FC = () => {
                                                 ]}
                                                 dataSource={monthWiseReportData}
                                                 pagination={{ pageSize: 20, showSizeChanger: true }}
-                                                size="small"
+                                                        size="small"
                                                 scroll={{ x: 1200, y: 400 }}
                                                 style={{ backgroundColor: '#fff' }}
                                                 components={{
@@ -3017,7 +3017,7 @@ const Dashboard: React.FC = () => {
                                                     }
                                                 }}
                                             />
-                                        </Card>
+                                            </Card>
                                     </Col>
                                 </Row>
 
