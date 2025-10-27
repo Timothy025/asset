@@ -21,8 +21,8 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Card, Typography, Button, message, Modal } from 'antd';
-import { PaperClipOutlined, PlusOutlined } from '@ant-design/icons';
+import { Card, Typography, Button, message, Modal, Select } from 'antd';
+import { PaperClipOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons';
 import { Task, WorkStage } from '../WorkDetailsPage';
 import AttachmentModal from '../../../components/AttachmentModal';
 
@@ -318,6 +318,10 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
+  const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
+  const [isInReviewModalVisible, setIsInReviewModalVisible] = useState(false);
+  const [isCompletedModalVisible, setIsCompletedModalVisible] = useState(false);
   
 
   const sensors = useSensors(
@@ -575,6 +579,29 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
               }}>
                 {statusLabels[status]} <span style={{ color: statusColors[status], fontWeight: 'bold', marginLeft: '8px' }}>{tasksByStatus[status]?.length || 0}</span>
               </Text>
+              
+              {/* Mock Data Button for In-Review and Completed */}
+              {(status === 'in-review' || status === 'completed') && (
+                <Button 
+                  type="default" 
+                  size="small"
+                  onClick={() => {
+                    if (status === 'in-review') {
+                      setIsInReviewModalVisible(true);
+                    } else {
+                      setIsCompletedModalVisible(true);
+                    }
+                  }}
+                  style={{
+                    fontSize: '10px',
+                    height: '24px',
+                    padding: '0 6px',
+                    marginLeft: '8px'
+                  }}
+                >
+                  View
+                </Button>
+              )}
             </div>
           ))}
         </div>
@@ -654,7 +681,26 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
 
       {/* Modals */}
       <Modal
-        title="Task Details"
+        title={
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>Task Details</span>
+            {selectedTask && (selectedTask.stage === 'unassigned' || selectedTask.stage === 'assigned' || selectedTask.stage === 'working') && (
+              <Button 
+                type="primary" 
+                size="small"
+                icon={<SwapOutlined />}
+                onClick={() => setIsTemplateModalVisible(true)}
+                style={{
+                  backgroundColor: '#E23151',
+                  borderColor: '#E23151',
+                  color: '#fff',
+                }}
+              >
+                Swap Template
+              </Button>
+            )}
+          </div>
+        }
         open={isChecklistModalVisible}
         onCancel={() => setIsChecklistModalVisible(false)}
         footer={null}
@@ -697,6 +743,127 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
         attachments={selectedTaskForAttachments?.attachments || []}
         taskName={selectedTaskForAttachments?.title}
       />
+
+      {/* Template Selection Modal */}
+      <Modal
+        title="Choose Template"
+        open={isTemplateModalVisible}
+        onCancel={() => {
+          setIsTemplateModalVisible(false);
+          setSelectedTemplate('');
+        }}
+        footer={[
+          <Button key="cancel" onClick={() => {
+            setIsTemplateModalVisible(false);
+            setSelectedTemplate('');
+          }}>
+            Cancel
+          </Button>,
+          <Button 
+            key="apply" 
+            type="primary" 
+            disabled={!selectedTemplate}
+            onClick={() => {
+              message.success(`Template "${selectedTemplate}" applied successfully!`);
+              setIsTemplateModalVisible(false);
+              setSelectedTemplate('');
+            }}
+            style={{
+              backgroundColor: '#E23151',
+              borderColor: '#E23151',
+              color: '#fff',
+            }}
+          >
+            Apply Template
+          </Button>
+        ]}
+        width={500}
+      >
+        <div style={{ marginTop: 16 }}>
+          <div style={{ marginBottom: 16 }}>
+            <Text>Select a template to apply to this task:</Text>
+          </div>
+          <Select
+            placeholder="Choose a template"
+            value={selectedTemplate}
+            onChange={setSelectedTemplate}
+            style={{ width: '100%' }}
+            size="large"
+          >
+            <Select.Option value="Standard Service Template">Standard Service Template</Select.Option>
+            <Select.Option value="Connector Service Template">Connector Service Template</Select.Option>
+            <Select.Option value="Software Update Template">Software Update Template</Select.Option>
+            <Select.Option value="Emergency Service Template">Emergency Service Template</Select.Option>
+            <Select.Option value="Preventive Maintenance Template">Preventive Maintenance Template</Select.Option>
+          </Select>
+        </div>
+      </Modal>
+
+      {/* In-Review Mock Data Modal */}
+      <Modal
+        title="Tasks Under Review"
+        open={isInReviewModalVisible}
+        onCancel={() => setIsInReviewModalVisible(false)}
+        footer={[
+          <Button key="close" onClick={() => setIsInReviewModalVisible(false)}>
+            Close
+          </Button>
+        ]}
+        width={800}
+      >
+        <div style={{ padding: '16px 0' }}>
+          <Text>This is a mock data modal for tasks under review.</Text>
+          <div style={{ marginTop: 16 }}>
+            <Text strong>Sample Review Tasks:</Text>
+            <ul style={{ marginTop: 8 }}>
+              <li>Task #001 - Connector Installation Review</li>
+              <li>Task #002 - Software Update Verification</li>
+              <li>Task #003 - Maintenance Checklist Review</li>
+              <li>Task #004 - Safety Protocol Compliance Check</li>
+              <li>Task #005 - Documentation Review</li>
+            </ul>
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <Text type="secondary">
+              In a real implementation, this would show actual tasks that are pending review 
+              with options to approve, reject, or request changes.
+            </Text>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Completed Mock Data Modal */}
+      <Modal
+        title="Completed Tasks"
+        open={isCompletedModalVisible}
+        onCancel={() => setIsCompletedModalVisible(false)}
+        footer={[
+          <Button key="close" onClick={() => setIsCompletedModalVisible(false)}>
+            Close
+          </Button>
+        ]}
+        width={800}
+      >
+        <div style={{ padding: '16px 0' }}>
+          <Text>This is a mock data modal for completed tasks.</Text>
+          <div style={{ marginTop: 16 }}>
+            <Text strong>Recently Completed Tasks:</Text>
+            <ul style={{ marginTop: 8 }}>
+              <li>Task #101 - Charging Station Setup ✅</li>
+              <li>Task #102 - Network Configuration ✅</li>
+              <li>Task #103 - User Training Session ✅</li>
+              <li>Task #104 - System Testing ✅</li>
+              <li>Task #105 - Final Documentation ✅</li>
+            </ul>
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <Text type="secondary">
+              In a real implementation, this would show completed tasks with 
+              completion dates, final reports, and performance metrics.
+            </Text>
+          </div>
+        </div>
+      </Modal>
     </>
   );
 };

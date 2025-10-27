@@ -31,7 +31,8 @@ import {
   PlusOutlined,
   CloseOutlined,
   CommentOutlined,
-  HistoryOutlined
+  HistoryOutlined,
+  SwapOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperPlane, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
@@ -127,6 +128,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
+  const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const [newItem, setNewItem] = useState({
     label: '',
     assignee: '',
@@ -498,10 +501,25 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     <>
       <Modal
         title={
-          <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Title level={5} style={{ margin: 0 }}>
               {isCompletedState ? 'Completed Checklist: ' : 'Checklist: '}{task.title}
             </Title>
+            {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
+              <Button 
+                type="primary" 
+                size="small"
+                icon={<SwapOutlined />}
+                onClick={() => setIsTemplateModalVisible(true)}
+                style={{
+                  backgroundColor: '#E23151',
+                  borderColor: '#E23151',
+                  color: '#fff',
+                }}
+              >
+                Swap Template
+              </Button>
+            )}
           </div>
         }
         open={visible}
@@ -590,7 +608,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             Approve
           </Button>
         ] : [
-          <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
+          <Button key="cancel" onClick={onClose} style={{ margin: '0 8px 0 0' }}>
             Cancel
           </Button>,
           onTaskUpdate && (
@@ -599,7 +617,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               type="primary" 
               disabled={!isAllRequiredCompleted()}
               onClick={handleMoveToReview}
-              style={{ color: '#666666', margin: '2px 0' }}
+              style={{ 
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                color: '#fff',
+                margin: '0' 
+              }}
             >
               Move to Review
             </Button>
@@ -1163,6 +1186,61 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             />
           </Form.Item>
         </Form>
+      </Modal>
+
+      {/* Template Selection Modal */}
+      <Modal
+        title="Choose Template"
+        open={isTemplateModalVisible}
+        onCancel={() => {
+          setIsTemplateModalVisible(false);
+          setSelectedTemplate('');
+        }}
+        footer={[
+          <Button key="cancel" onClick={() => {
+            setIsTemplateModalVisible(false);
+            setSelectedTemplate('');
+          }}>
+            Cancel
+          </Button>,
+          <Button 
+            key="apply" 
+            type="primary" 
+            disabled={!selectedTemplate}
+            onClick={() => {
+              message.success(`Template "${selectedTemplate}" applied successfully!`);
+              setIsTemplateModalVisible(false);
+              setSelectedTemplate('');
+            }}
+            style={{
+              backgroundColor: '#E23151',
+              borderColor: '#E23151',
+              color: '#fff',
+            }}
+          >
+            Apply Template
+          </Button>
+        ]}
+        width={500}
+      >
+        <div style={{ marginTop: 16 }}>
+          <div style={{ marginBottom: 16 }}>
+            <Text>Select a template to apply to this task:</Text>
+          </div>
+          <Select
+            placeholder="Choose a template"
+            value={selectedTemplate}
+            onChange={setSelectedTemplate}
+            style={{ width: '100%' }}
+            size="large"
+          >
+            <Option value="Standard Service Template">Standard Service Template</Option>
+            <Option value="Connector Service Template">Connector Service Template</Option>
+            <Option value="Software Update Template">Software Update Template</Option>
+            <Option value="Emergency Service Template">Emergency Service Template</Option>
+            <Option value="Preventive Maintenance Template">Preventive Maintenance Template</Option>
+          </Select>
+        </div>
       </Modal>
     </>
   );

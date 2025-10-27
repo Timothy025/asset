@@ -48,6 +48,18 @@ function AlertsPage() {
   const [acknowledgeModalVisible, setAcknowledgeModalVisible] = useState(false)
   const [alertsToAcknowledge, setAlertsToAcknowledge] = useState<any[]>([])
 
+  // rowSelection object indicates the need for row selection
+  const rowSelection = {
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
+      console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows);
+      setSelectedRowKeys(selectedRowKeys);
+    },
+    getCheckboxProps: (record: any) => ({
+      disabled: record.status === 'acknowledged', // Don't allow selection of already acknowledged alerts
+      name: record.alertId,
+    }),
+  };
+
   // Risk matrix data with charger counts - using actual CPIDs from alerts data
   const riskMatrixData = [
     {
@@ -4295,13 +4307,14 @@ function AlertsPage() {
 
                     {/* Action buttons for active alerts */}
                     {selectedRowKeys.length > 0 && (
-                      <div style={{ display: 'flex', gap: 8 }}>
+                      <div className="action-buttons" style={{ display: 'flex', gap: 8 }}>
                         <Button
                           type="primary"
                           onClick={() => handleAcknowledge(selectedRowKeys)}
                           style={{
-                            backgroundColor: '#1890ff',
-                            borderColor: '#1890ff',
+                            backgroundColor: '#E23151',
+                            borderColor: '#E23151',
+                            color: '#fff',
                           }}
                         >
                           Acknowledge ({selectedRowKeys.length})
@@ -4312,6 +4325,7 @@ function AlertsPage() {
                           style={{
                             backgroundColor: '#E23151',
                             borderColor: '#E23151',
+                            color: '#fff',
                           }}
                         >
                           Create Work ({selectedRowKeys.length})
@@ -4333,11 +4347,9 @@ function AlertsPage() {
                     size="middle"
                     rowKey="key"
                     rowSelection={{
+                      type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
-                      getCheckboxProps: (record: any) => ({
-                        name: record.alertId,
-                      }),
+                      ...rowSelection,
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4575,11 +4587,9 @@ function AlertsPage() {
                     size="middle"
                     rowKey="key"
                     rowSelection={{
+                      type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
-                      getCheckboxProps: (record: any) => ({
-                        name: record.alertId,
-                      }),
+                      ...rowSelection,
                     }}
                     pagination={{
                       pageSize: 20,
@@ -4868,13 +4878,14 @@ function AlertsPage() {
 
                     {/* Action buttons for acknowledged alerts */}
                     {selectedRowKeys.length > 0 && (
-                      <div style={{ display: 'flex', gap: 8 }}>
+                      <div className="action-buttons" style={{ display: 'flex', gap: 8 }}>
                         <Button
                           type="primary"
                           onClick={() => handlePromote(selectedRowKeys)}
                           style={{
-                            backgroundColor: '#52c41a',
-                            borderColor: '#52c41a',
+                            backgroundColor: '#E23151',
+                            borderColor: '#E23151',
+                            color: '#fff',
                           }}
                         >
                           Promote ({selectedRowKeys.length})
@@ -4896,11 +4907,9 @@ function AlertsPage() {
                     size="middle"
                     rowKey="key"
                     rowSelection={{
+                      type: 'checkbox',
                       selectedRowKeys,
-                      onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
-                      getCheckboxProps: (record: any) => ({
-                        name: record.alertId,
-                      }),
+                      ...rowSelection,
                     }}
                     pagination={{
                       pageSize: 20,

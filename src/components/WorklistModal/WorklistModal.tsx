@@ -502,7 +502,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         style={{ top: 0 }}
         bodyStyle={{ maxHeight: '90vh', overflow: 'visible', padding: 0 }}
         footer={[
-          <Button key="cancel" onClick={onClose} style={{ margin: '4px 0' }}>
+          <Button key="cancel" onClick={onClose} style={{ margin: '0 8px 0 0' }}>
             Cancel
           </Button>,
           onTaskUpdate && (
@@ -511,7 +511,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               type="primary" 
               disabled={!isAllRequiredCompleted()}
               onClick={handleMoveToReview}
-              style={{ color: '#666666', margin: '4px 0' }}
+              style={{ 
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                color: '#fff',
+                margin: '0' 
+              }}
             >
               Move to Review
             </Button>

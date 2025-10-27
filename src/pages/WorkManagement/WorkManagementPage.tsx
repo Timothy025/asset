@@ -931,10 +931,7 @@ const WorkManagementPage: React.FC = () => {
       id: work.workId,
       title: work.title,
       description: work.description,
-      stage: work.stage === 'unassigned' ? 'executive-project' : 
-             work.stage === 'assigned' ? 'permitting' :
-             work.stage === 'working' ? 'installation-planning' :
-             work.stage === 'completed' ? 'operational' : 'executive-project',
+      stage: work.stage as any, // Keep original work management stage
       priority: work.priority,
       assignee: work.owner,
       dueDate: work.scheduledDate,
@@ -1448,15 +1445,35 @@ const WorkManagementPage: React.FC = () => {
           createWorkForm.resetFields();
         }}
         footer={null}
-        width={800}
+        width={700}
         destroyOnClose
+        bodyStyle={{ padding: '16px' }}
       >
         <Form
           form={createWorkForm}
           layout="vertical"
           onFinish={handleCreateWork}
-          style={{ marginTop: 16 }}
+          style={{ marginTop: 8 }}
         >
+          {/* Work Title */}
+          <Form.Item
+            name="title"
+            label="Work Title"
+            rules={[
+              { required: true, message: 'Please enter the work title.' },
+              { max: 100, message: 'Title cannot exceed 100 characters.' }
+            ]}
+            style={{ marginBottom: 16 }}
+          >
+            <Input 
+              placeholder="Enter work title (max 100 characters)" 
+              maxLength={100}
+              suffix={<span style={{ color: '#999', fontSize: '12px' }}>
+                {createWorkForm.getFieldValue('title')?.length || 0} / 100
+              </span>}
+            />
+          </Form.Item>
+
           {/* Template Selection */}
           <Form.Item
             name="template"
@@ -1464,6 +1481,7 @@ const WorkManagementPage: React.FC = () => {
             rules={[
               { required: true, message: 'Please select a template.' }
             ]}
+            style={{ marginBottom: 16 }}
           >
             <Select placeholder="Choose template">
               <Option value="Standard Service Template">Standard Service Template</Option>
@@ -1474,78 +1492,14 @@ const WorkManagementPage: React.FC = () => {
             </Select>
           </Form.Item>
 
-          {/* Title */}
-          <Form.Item
-            name="title"
-            label={<span>Title <span style={{ color: 'red' }}>*</span></span>}
-            rules={[
-              { required: true, message: 'Please enter the title.' },
-              { max: 100, message: 'Title cannot exceed 100 characters.' }
-            ]}
-          >
-            <Input 
-              placeholder="maxLength is 100" 
-              maxLength={100}
-              suffix={<span style={{ color: '#999', fontSize: '12px' }}>
-                {createWorkForm.getFieldValue('title')?.length || 0} / 100
-              </span>}
-            />
-          </Form.Item>
-
-          {/* Description */}
-          <Form.Item
-            name="description"
-            label="Description"
-          >
-            <Input.TextArea 
-              rows={3} 
-              placeholder="maxLength is 250"
-              maxLength={250}
-              showCount={{ formatter: (info) => `${info.value.length} / 250` }}
-            />
-          </Form.Item>
-
-          {/* Charging Station */}
-          <Form.Item
-            name="chargingStation"
-            label={<span>Charging Station <span style={{ color: 'red' }}>*</span></span>}
-            rules={[
-              { required: true, message: 'Please select a charging station.' }
-            ]}
-          >
-            <Select placeholder="Choose charge station">
-              <Option value="Station A">Station A</Option>
-              <Option value="Station B">Station B</Option>
-              <Option value="Station C">Station C</Option>
-              <Option value="Station D">Station D</Option>
-              <Option value="Station E">Station E</Option>
-            </Select>
-          </Form.Item>
-
-          {/* Charge Point */}
-          <Form.Item
-            name="chargePoint"
-            label={<span>Charge Point <span style={{ color: 'red' }}>*</span></span>}
-            rules={[
-              { required: true, message: 'Please select a charge point.' }
-            ]}
-          >
-            <Select placeholder="Choose CPID">
-              <Option value="CP001">CP001</Option>
-              <Option value="CP002">CP002</Option>
-              <Option value="CP003">CP003</Option>
-              <Option value="CP004">CP004</Option>
-              <Option value="CP005">CP005</Option>
-            </Select>
-          </Form.Item>
-
           {/* Priority */}
           <Form.Item
             name="priority"
-            label={<span>Priority <span style={{ color: 'red' }}>*</span></span>}
+            label="Priority"
             rules={[
               { required: true, message: 'Please select priority.' }
             ]}
+            style={{ marginBottom: 16 }}
           >
             <Select placeholder="Choose priority">
               <Option value="Low">Low</Option>
@@ -1555,13 +1509,54 @@ const WorkManagementPage: React.FC = () => {
             </Select>
           </Form.Item>
 
+          {/* Charging Station and Charge Point Row */}
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="chargingStation"
+                label="Charging Station"
+                rules={[
+                  { required: true, message: 'Please select a charging station.' }
+                ]}
+                style={{ marginBottom: 16 }}
+              >
+                <Select placeholder="Choose charge station">
+                  <Option value="Station A">Station A</Option>
+                  <Option value="Station B">Station B</Option>
+                  <Option value="Station C">Station C</Option>
+                  <Option value="Station D">Station D</Option>
+                  <Option value="Station E">Station E</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="chargePoint"
+                label="Charge Point"
+                rules={[
+                  { required: true, message: 'Please select a charge point.' }
+                ]}
+                style={{ marginBottom: 16 }}
+              >
+                <Select placeholder="Choose CPID">
+                  <Option value="CP001">CP001</Option>
+                  <Option value="CP002">CP002</Option>
+                  <Option value="CP003">CP003</Option>
+                  <Option value="CP004">CP004</Option>
+                  <Option value="CP005">CP005</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
           {/* Date Range */}
           <Form.Item
             name="dateRange"
-            label={<span>Date Range <span style={{ color: 'red' }}>*</span></span>}
+            label="Date Range"
             rules={[
               { required: true, message: 'Please select date range.' }
             ]}
+            style={{ marginBottom: 16 }}
           >
             <DatePicker.RangePicker 
               style={{ width: '100%' }}
@@ -1569,12 +1564,12 @@ const WorkManagementPage: React.FC = () => {
             />
           </Form.Item>
 
-
           {/* Service Type */}
           <Form.Item
             name="serviceType"
             label="Service Type"
             initialValue="Internal"
+            style={{ marginBottom: 16 }}
           >
             <Radio.Group>
               <Radio value="Internal">Internal</Radio>
@@ -1582,45 +1577,51 @@ const WorkManagementPage: React.FC = () => {
             </Radio.Group>
           </Form.Item>
 
-          {/* Team Lead */}
-          <Form.Item
-            name="teamLead"
-            label={<span>Team Lead <span style={{ color: 'red' }}>*</span></span>}
-            rules={[
-              { required: true, message: 'Please select a team lead.' }
-            ]}
-          >
-            <Select placeholder="Choose lead">
-              <Option value="John Smith">John Smith</Option>
-              <Option value="Sarah Johnson">Sarah Johnson</Option>
-              <Option value="Mike Wilson">Mike Wilson</Option>
-              <Option value="Lisa Brown">Lisa Brown</Option>
-            </Select>
-          </Form.Item>
-
-          {/* Team Members */}
-          <Form.Item
-            name="teamMembers"
-            label={<span>Team Members <span style={{ color: 'red' }}>*</span></span>}
-            rules={[
-              { required: true, message: 'Please select team members.' }
-            ]}
-          >
-            <Select 
-              mode="multiple" 
-              placeholder="Choose team members"
-              style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
-            >
-              <Option value="Alice Cooper">Alice Cooper</Option>
-              <Option value="Bob Davis">Bob Davis</Option>
-              <Option value="Carol Evans">Carol Evans</Option>
-              <Option value="David Foster">David Foster</Option>
-              <Option value="Emma Green">Emma Green</Option>
-            </Select>
-          </Form.Item>
+          {/* Team Lead and Team Members Row */}
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="teamLead"
+                label="Team Lead"
+                rules={[
+                  { required: true, message: 'Please select a team lead.' }
+                ]}
+                style={{ marginBottom: 16 }}
+              >
+                <Select placeholder="Choose lead">
+                  <Option value="John Smith">John Smith</Option>
+                  <Option value="Sarah Johnson">Sarah Johnson</Option>
+                  <Option value="Mike Wilson">Mike Wilson</Option>
+                  <Option value="Lisa Brown">Lisa Brown</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="teamMembers"
+                label="Team Members"
+                rules={[
+                  { required: true, message: 'Please select team members.' }
+                ]}
+                style={{ marginBottom: 16 }}
+              >
+                <Select 
+                  mode="multiple" 
+                  placeholder="Choose team members"
+                  style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
+                >
+                  <Option value="Alice Cooper">Alice Cooper</Option>
+                  <Option value="Bob Davis">Bob Davis</Option>
+                  <Option value="Carol Evans">Carol Evans</Option>
+                  <Option value="David Foster">David Foster</Option>
+                  <Option value="Emma Green">Emma Green</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
 
           {/* Attachments */}
-          <Form.Item label="Attachments">
+          <Form.Item label="Attachments" style={{ marginBottom: 16 }}>
             <Upload.Dragger
               name="files"
               multiple
@@ -1628,18 +1629,17 @@ const WorkManagementPage: React.FC = () => {
               style={{
                 border: '2px dashed #d9d9d9',
                 borderRadius: '6px',
-                backgroundColor: '#fafafa'
+                backgroundColor: '#fafafa',
+                padding: '12px'
               }}
             >
-              <div style={{ padding: '20px' }}>
-                <div style={{ 
+              <div style={{ padding: '8px' }}>
+                <PaperClipOutlined style={{ 
                   fontSize: '24px', 
                   color: '#ff4d4f', 
                   marginBottom: '8px' 
-                }}>
-                  📁
-                </div>
-                <p style={{ margin: 0, color: '#666' }}>
+                }} />
+                <p style={{ margin: 0, color: '#666', fontSize: '14px' }}>
                   Click or drag file to this area to upload
                 </p>
               </div>
@@ -1651,8 +1651,8 @@ const WorkManagementPage: React.FC = () => {
             display: 'flex',
             justifyContent: 'flex-end',
             gap: '12px',
-            marginTop: '24px',
-            paddingTop: '16px',
+            marginTop: '16px',
+            paddingTop: '12px',
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button 
