@@ -968,7 +968,11 @@ const PreventiveMaintenance: React.FC = () => {
   };
 
   const handleViewWork = (taskId: string) => {
-    navigate(`/work/${taskId}`);
+    const task = maintenanceTasks.find(t => t.id === taskId);
+    if (task) {
+      setSelectedTask(task);
+      setIsIssueWorkModalVisible(true);
+    }
   };
 
   // Filter tasks based on global search and maintenance due filter
