@@ -179,6 +179,20 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             {task.title}
           </div>
           
+          {/* Work ID */}
+          <div style={{
+            color: '#E23151',
+            fontSize: '11px',
+            fontFamily: 'monospace',
+            fontWeight: 'bold',
+            lineHeight: '14px',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+            marginLeft: '4px'
+          }}>
+            {(task as any).workId || (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id)}
+          </div>
+          
           {/* Assignee */}
           <div style={{
             color: 'black',
@@ -320,8 +334,6 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
-  const [isInReviewModalVisible, setIsInReviewModalVisible] = useState(false);
-  const [isCompletedModalVisible, setIsCompletedModalVisible] = useState(false);
   
 
   const sensors = useSensors(
@@ -579,29 +591,6 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
               }}>
                 {statusLabels[status]} <span style={{ color: statusColors[status], fontWeight: 'bold', marginLeft: '8px' }}>{tasksByStatus[status]?.length || 0}</span>
               </Text>
-              
-              {/* Mock Data Button for In-Review and Completed */}
-              {(status === 'in-review' || status === 'completed') && (
-                <Button 
-                  type="default" 
-                  size="small"
-                  onClick={() => {
-                    if (status === 'in-review') {
-                      setIsInReviewModalVisible(true);
-                    } else {
-                      setIsCompletedModalVisible(true);
-                    }
-                  }}
-                  style={{
-                    fontSize: '10px',
-                    height: '24px',
-                    padding: '0 6px',
-                    marginLeft: '8px'
-                  }}
-                >
-                  View
-                </Button>
-              )}
             </div>
           ))}
         </div>
@@ -799,71 +788,6 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
         </div>
       </Modal>
 
-      {/* In-Review Mock Data Modal */}
-      <Modal
-        title="Tasks Under Review"
-        open={isInReviewModalVisible}
-        onCancel={() => setIsInReviewModalVisible(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsInReviewModalVisible(false)}>
-            Close
-          </Button>
-        ]}
-        width={800}
-      >
-        <div style={{ padding: '16px 0' }}>
-          <Text>This is a mock data modal for tasks under review.</Text>
-          <div style={{ marginTop: 16 }}>
-            <Text strong>Sample Review Tasks:</Text>
-            <ul style={{ marginTop: 8 }}>
-              <li>Task #001 - Connector Installation Review</li>
-              <li>Task #002 - Software Update Verification</li>
-              <li>Task #003 - Maintenance Checklist Review</li>
-              <li>Task #004 - Safety Protocol Compliance Check</li>
-              <li>Task #005 - Documentation Review</li>
-            </ul>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <Text type="secondary">
-              In a real implementation, this would show actual tasks that are pending review 
-              with options to approve, reject, or request changes.
-            </Text>
-          </div>
-        </div>
-      </Modal>
-
-      {/* Completed Mock Data Modal */}
-      <Modal
-        title="Completed Tasks"
-        open={isCompletedModalVisible}
-        onCancel={() => setIsCompletedModalVisible(false)}
-        footer={[
-          <Button key="close" onClick={() => setIsCompletedModalVisible(false)}>
-            Close
-          </Button>
-        ]}
-        width={800}
-      >
-        <div style={{ padding: '16px 0' }}>
-          <Text>This is a mock data modal for completed tasks.</Text>
-          <div style={{ marginTop: 16 }}>
-            <Text strong>Recently Completed Tasks:</Text>
-            <ul style={{ marginTop: 8 }}>
-              <li>Task #101 - Charging Station Setup ✅</li>
-              <li>Task #102 - Network Configuration ✅</li>
-              <li>Task #103 - User Training Session ✅</li>
-              <li>Task #104 - System Testing ✅</li>
-              <li>Task #105 - Final Documentation ✅</li>
-            </ul>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <Text type="secondary">
-              In a real implementation, this would show completed tasks with 
-              completion dates, final reports, and performance metrics.
-            </Text>
-          </div>
-        </div>
-      </Modal>
     </>
   );
 };

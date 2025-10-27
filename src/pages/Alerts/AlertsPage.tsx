@@ -4319,17 +4319,19 @@ function AlertsPage() {
                         >
                           Acknowledge ({selectedRowKeys.length})
                         </Button>
-                        <Button
-                          type="primary"
-                          onClick={() => handleCreateWork(selectedRowKeys)}
-                          style={{
-                            backgroundColor: '#E23151',
-                            borderColor: '#E23151',
-                            color: '#fff',
-                          }}
-                        >
-                          Create Work ({selectedRowKeys.length})
-                        </Button>
+                        {selectedRowKeys.length === 1 && (
+                          <Button
+                            type="primary"
+                            onClick={() => handleCreateWork(selectedRowKeys)}
+                            style={{
+                              backgroundColor: '#E23151',
+                              borderColor: '#E23151',
+                              color: '#fff',
+                            }}
+                          >
+                            Create Work
+                          </Button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -5576,6 +5578,23 @@ function AlertsPage() {
                 >
                   Close
                 </Button>
+                {detailsModal.alert?.status !== 'acknowledged' && (
+                  <Button
+                    type="primary"
+                    size="small"
+                    style={{ 
+                      background: '#E23151', 
+                      borderColor: '#E23151',
+                      color: '#ffffff',
+                      height: 32, 
+                      fontSize: '12px',
+                      padding: '0 16px'
+                    }}
+                    onClick={() => handleAcknowledge([detailsModal.alert.key])}
+                  >
+                    Acknowledged
+                  </Button>
+                )}
                 <Button
                   type="primary"
                   size="small"

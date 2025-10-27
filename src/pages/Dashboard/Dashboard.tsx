@@ -58,6 +58,41 @@ const Dashboard: React.FC = () => {
     const [sessionsXAxisView, setSessionsXAxisView] = useState<string>('time');
     const [minSoc, setMinSoc] = useState<number | undefined>(undefined);
     const [maxSoc, setMaxSoc] = useState<number | undefined>(undefined);
+    
+    // Alerts filter state
+    const [alertsFilter, setAlertsFilter] = useState<string>('all');
+    
+    // Network Growth view state
+    const [networkGrowthView, setNetworkGrowthView] = useState<boolean>(false); // false = Chart, true = Table
+    
+    // Network Growth table data
+    const getNetworkGrowthTableData = () => {
+        const dates = ['Jan-21', 'Feb-21', 'Mar-21', 'Apr-21', 'May-21', 'Jun-21', 'Jul-21', 'Aug-21', 'Sep-21', 'Oct-21', 'Nov-21', 'Dec-21', 'Jan-22', 'Feb-22', 'Mar-22', 'Apr-22', 'May-22', 'Jun-22', 'Jul-22', 'Aug-22', 'Sep-22', 'Oct-22', 'Nov-22', 'Dec-22', 'Jan-23', 'Feb-23', 'Mar-23', 'Apr-23', 'May-23', 'Jun-23', 'Jul-23', 'Aug-23', 'Sep-23', 'Oct-23', 'Nov-23', 'Dec-23', 'Jan-24', 'Feb-24', 'Mar-24', 'Apr-24', 'May-24', 'Jun-24', 'Jul-24', 'Aug-24', 'Sep-24', 'Oct-24', 'Nov-24'];
+        
+        const units = [70, 1088, 2353, 2423, 407, 1087, 6485, 9547, 11526, 15700, 18887, 26320, 22261, 29986, 44601, 55716, 63211, 64827, 64757, 76674, 79470, 94055, 90384, 127827, 142779, 156369, 140975, 162542, 182991, 167481, 175149, 197818, 168544, 206562, 193657, 236155, 241910, 219271, 235565, 266658, 284476, 255122, 248387, 264399, 279696, 292260, 307703];
+        
+        const chargers24kW = [1, 1, 3, 3, 3, 3, 3, 3, 5, 6, 10, 14, 16, 17, 24, 24, 29, 30, 32, 36, 36, 39, 40, 46, 49, 50, 56, 56, 56, 59, 60, 60, 57, 56, 60, 60, 62, 61, 61, 58, 59, 59, 58, 58, 58, 60, 61];
+        const chargers30kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 7, 12, 12, 12, 13, 12, 12, 11, 12, 12, 13, 15, 14, 13, 14];
+        const chargers50kW = [1, 2, 2, 3, 4, 5, 7, 7, 8, 8, 10, 11, 11, 13, 15, 15, 15, 18, 20, 21, 23, 23, 23, 24, 25, 25, 26, 29, 31, 32, 32, 32, 34, 35, 33, 34, 36, 36, 37, 37, 36, 36, 36, 36, 35, 34, 33];
+        const chargers60kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 5, 8, 8, 10, 11, 12, 16, 20, 21, 25, 31, 37, 41, 48];
+        const chargers120kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 3, 3, 5, 6, 8];
+        const chargers200kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2];
+        const chargers240kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1];
+
+        return dates.map((date, index) => ({
+            key: index,
+            period: date,
+            units: units[index]?.toLocaleString() || '0',
+            chargers24kW: chargers24kW[index] || 0,
+            chargers30kW: chargers30kW[index] || 0,
+            chargers50kW: chargers50kW[index] || 0,
+            chargers60kW: chargers60kW[index] || 0,
+            chargers120kW: chargers120kW[index] || 0,
+            chargers200kW: chargers200kW[index] || 0,
+            chargers240kW: chargers240kW[index] || 0,
+            totalChargers: (chargers24kW[index] || 0) + (chargers30kW[index] || 0) + (chargers50kW[index] || 0) + (chargers60kW[index] || 0) + (chargers120kW[index] || 0) + (chargers200kW[index] || 0) + (chargers240kW[index] || 0)
+        }));
+    };
     const [mtbfTarget, setMtbfTarget] = useState<number>(1000);
     const [mttrTarget, setMttrTarget] = useState<number>(4);
     const [makeTableView, setMakeTableView] = useState<boolean>(false); // false = Date, true = Month
@@ -1967,44 +2002,107 @@ const Dashboard: React.FC = () => {
         };
     };
 
-    // Failed Transaction Analysis Chart Options
-    const failedTransactionsTimeOptions = () => ({
-        tooltip: { 
-            trigger: 'axis',
-            formatter: function(params: any) {
-                const data = params[0];
-                return data.name + '<br/>' + 
-                       data.marker + 'Failed Transactions: ' + data.value;
-            }
-        },
-        grid: { left: 32, right: 16, top: 16, bottom: 80 },
-        xAxis: { 
-            type: 'category', 
-            data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
-            axisLabel: {
-                rotate: 45
-            }
-        },
-        yAxis: { 
-            type: 'value',
-            name: 'Failed Transactions',
-            nameLocation: 'middle',
-            nameGap: 50,
-            nameTextStyle: {
-                color: '#262626',
-                fontSize: 12,
-                fontWeight: 'bold'
-            },
-            axisLabel: { show: false }
-        },
-        series: [{
-            name: 'Failed Transactions',
+    // Failed Transaction Analysis Chart Options - Stacked Bar Chart
+    const failedTransactionsTimeOptions = (filter: string = 'all') => {
+        // Mock data for different error types across time periods
+        const errorTypesData = {
+            'GUNALM_ELOCKFAIL': [15, 25, 20, 35, 20, 25, 30],
+            'PLC_LOW_LEVEL_COMM_FAIL': [12, 20, 18, 30, 18, 22, 25],
+            'EV_REQ_ST': [10, 18, 15, 25, 15, 18, 20],
+            'EVDisconnected': [8, 15, 12, 20, 12, 15, 18],
+            'PARAM_CFG_FAILED': [6, 12, 10, 18, 10, 12, 15],
+            'COMM_WITH_EV': [5, 10, 8, 15, 8, 10, 12],
+            'Wrong CP Level': [4, 8, 6, 12, 6, 8, 10],
+            'INSULATE_INSPECT': [3, 6, 5, 10, 5, 6, 8],
+            'Error at Authentication stage': [2, 4, 3, 8, 3, 4, 6],
+            'CABLE_FAULT': [1, 3, 2, 6, 2, 3, 5],
+            'OVER_CURRENT': [1, 2, 1, 4, 1, 2, 3],
+            'UNDER_VOLTAGE': [1, 1, 1, 3, 1, 1, 2]
+        };
+
+        const errorTypeColors = {
+            'GUNALM_ELOCKFAIL': '#fa8c16',
+            'PLC_LOW_LEVEL_COMM_FAIL': '#722ed1',
+            'EV_REQ_ST': '#1890ff',
+            'EVDisconnected': '#52c41a',
+            'PARAM_CFG_FAILED': '#ff4d4f',
+            'COMM_WITH_EV': '#13c2c2',
+            'Wrong CP Level': '#8c8c8c',
+            'INSULATE_INSPECT': '#eb2f96',
+            'Error at Authentication stage': '#2f54eb',
+            'CABLE_FAULT': '#fa541c',
+            'OVER_CURRENT': '#f5222d',
+            'UNDER_VOLTAGE': '#faad14'
+        };
+
+        // Filter data based on selected filter
+        let filteredErrorTypes = Object.keys(errorTypesData);
+        if (filter === 'high-frequency') {
+            filteredErrorTypes = ['GUNALM_ELOCKFAIL', 'PLC_LOW_LEVEL_COMM_FAIL', 'EV_REQ_ST', 'EVDisconnected', 'PARAM_CFG_FAILED'];
+        } else if (filter === 'medium-frequency') {
+            filteredErrorTypes = ['COMM_WITH_EV', 'Wrong CP Level', 'INSULATE_INSPECT', 'Error at Authentication stage', 'CABLE_FAULT'];
+        } else if (filter === 'low-frequency') {
+            filteredErrorTypes = ['OVER_CURRENT', 'UNDER_VOLTAGE'];
+        }
+
+        // Create series data for filtered error types
+        const series = filteredErrorTypes.map(errorType => ({
+            name: errorType,
             type: 'bar',
-            data: [60, 100, 110, 165, 100, 115, 120],
-            itemStyle: { color: COLORS.PRIMARY },
-            label: { show: false }
-        }]
-    });
+            stack: 'total',
+            data: errorTypesData[errorType as keyof typeof errorTypesData],
+            itemStyle: { color: errorTypeColors[errorType as keyof typeof errorTypeColors] },
+            emphasis: {
+                focus: 'series'
+            }
+        }));
+
+        return {
+            tooltip: { 
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                },
+                formatter: function(params: any) {
+                    let result = params[0].name + '<br/>';
+                    let total = 0;
+                    params.forEach((param: any) => {
+                        result += param.marker + param.seriesName + ': ' + param.value + '<br/>';
+                        total += param.value;
+                    });
+                    result += '<br/>Total: ' + total;
+                    return result;
+                }
+            },
+            legend: {
+                data: filteredErrorTypes,
+                bottom: 10,
+                type: 'scroll',
+                orient: 'horizontal'
+            },
+            grid: { left: 32, right: 16, top: 16, bottom: 100 },
+            xAxis: { 
+                type: 'category', 
+                data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
+                axisLabel: {
+                    rotate: 45
+                }
+            },
+            yAxis: { 
+                type: 'value',
+                name: 'Failed Transactions',
+                nameLocation: 'middle',
+                nameGap: 50,
+                nameTextStyle: {
+                    color: '#262626',
+                    fontSize: 12,
+                    fontWeight: 'bold'
+                },
+                axisLabel: { show: false }
+            },
+            series: series
+        };
+    };
 
     // Month Wise Report Chart Options
     const monthWiseReportOptions = () => {
@@ -2976,12 +3074,27 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                     <Col xs={24} lg={12}>
                                         <ChartCard
-                                            title="Failed Transaction Analysis"
+                                            title="Alerts Time Trend"
                                             onDownload={() => handleDownloadChart('Failed Transaction Analysis', 'png')}
+                                            actions={
+                                                <Space>
+                                                    <Select
+                                                        value={alertsFilter}
+                                                        onChange={setAlertsFilter}
+                                                        style={{ width: 200 }}
+                                                        placeholder="Filter by Frequency"
+                                                    >
+                                                        <Option value="all">All Error Types</Option>
+                                                        <Option value="high-frequency">High Frequency (≥20)</Option>
+                                                        <Option value="medium-frequency">Medium Frequency (10-19)</Option>
+                                                        <Option value="low-frequency">Low Frequency (&lt;10)</Option>
+                                                    </Select>
+                                                </Space>
+                                            }
                                         >
                                             <ReactECharts 
-                                                key={`failed-transactions-${chartKey}`} 
-                                                option={failedTransactionsTimeOptions()} 
+                                                key={`failed-transactions-${chartKey}-${alertsFilter}`} 
+                                                option={failedTransactionsTimeOptions(alertsFilter)} 
                                                 style={{ height: '100%' }} 
                                             />
                                         </ChartCard>
@@ -2994,12 +3107,115 @@ const Dashboard: React.FC = () => {
                                         <ChartCard
                                             title="Network Growth"
                                             onDownload={() => handleDownloadChart('Network Growth', 'png')}
+                                            actions={
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                    <Text style={{ fontSize: 12, color: '#666' }}>Chart</Text>
+                                                    <Switch
+                                                        size="small"
+                                                        checked={networkGrowthView}
+                                                        onChange={setNetworkGrowthView}
+                                                    />
+                                                    <Text style={{ fontSize: 12, color: '#666' }}>Table</Text>
+                                                </div>
+                                            }
                                         >
+                                            {networkGrowthView ? (
+                                                <Table
+                                                    dataSource={getNetworkGrowthTableData()}
+                                                    columns={[
+                                                        {
+                                                            title: 'Period',
+                                                            dataIndex: 'period',
+                                                            key: 'period',
+                                                            width: 100,
+                                                            fixed: 'left'
+                                                        },
+                                                        {
+                                                            title: 'Units',
+                                                            dataIndex: 'units',
+                                                            key: 'units',
+                                                            width: 120,
+                                                            align: 'right'
+                                                        },
+                                                        {
+                                                            title: '24kW',
+                                                            dataIndex: 'chargers24kW',
+                                                            key: 'chargers24kW',
+                                                            width: 80,
+                                                            align: 'center'
+                                                        },
+                                                        {
+                                                            title: '30kW',
+                                                            dataIndex: 'chargers30kW',
+                                                            key: 'chargers30kW',
+                                                            width: 80,
+                                                            align: 'center'
+                                                        },
+                                                        {
+                                                            title: '50kW',
+                                                            dataIndex: 'chargers50kW',
+                                                            key: 'chargers50kW',
+                                                            width: 80,
+                                                            align: 'center'
+                                                        },
+                                                        {
+                                                            title: '60kW',
+                                                            dataIndex: 'chargers60kW',
+                                                            key: 'chargers60kW',
+                                                            width: 80,
+                                                            align: 'center'
+                                                        },
+                                                        {
+                                                            title: '120kW',
+                                                            dataIndex: 'chargers120kW',
+                                                            key: 'chargers120kW',
+                                                            width: 80,
+                                                            align: 'center'
+                                                        },
+                                                        {
+                                                            title: '200kW',
+                                                            dataIndex: 'chargers200kW',
+                                                            key: 'chargers200kW',
+                                                            width: 80,
+                                                            align: 'center'
+                                                        },
+                                                        {
+                                                            title: '240kW',
+                                                            dataIndex: 'chargers240kW',
+                                                            key: 'chargers240kW',
+                                                            width: 80,
+                                                            align: 'center'
+                                                        },
+                                                        {
+                                                            title: 'Total',
+                                                            dataIndex: 'totalChargers',
+                                                            key: 'totalChargers',
+                                                            width: 80,
+                                                            align: 'center',
+                                                            render: (value: number) => (
+                                                                <Text strong style={{ color: COLORS.PRIMARY }}>
+                                                                    {value}
+                                                                </Text>
+                                                            )
+                                                        }
+                                                    ]}
+                                                    pagination={{
+                                                        pageSize: 20,
+                                                        showSizeChanger: true,
+                                                        showQuickJumper: true,
+                                                        showTotal: (total, range) => 
+                                                            `${range[0]}-${range[1]} of ${total} items`
+                                                    }}
+                                                    scroll={{ x: 800, y: 400 }}
+                                                    size="small"
+                                                />
+                                            ) : (
                                             <ReactECharts 
                                                 key={`month-wise-report-${chartKey}`} 
                                                 option={monthWiseReportOptions()} 
                                                 style={{ height: '100%' }} 
                                             />
+                                            )}
                                         </ChartCard>
                                     </Col>
                                 </Row>

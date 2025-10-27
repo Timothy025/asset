@@ -14,14 +14,17 @@ import {
   Divider,
   Upload,
   message,
-  Breadcrumb
+  Breadcrumb,
+  Tooltip
 } from 'antd';
 import {
   EditOutlined,
   UploadOutlined,
   PlusOutlined,
   DeleteOutlined,
-  HomeOutlined
+  HomeOutlined,
+  InfoCircleOutlined,
+  PaperClipOutlined
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import './WorkDetail.css';
@@ -191,6 +194,82 @@ const WorkDetail: React.FC = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Item>{workDetail.id}</Breadcrumb.Item>
         </Breadcrumb>
+        
+        {/* Icon Buttons Section */}
+        <div style={{ marginBottom: '16px' }}>
+          <Space size="middle">
+            <Tooltip title="Work Details">
+              <Button
+                type="text"
+                icon={<InfoCircleOutlined style={{ fontSize: '16px' }} />}
+                onClick={() => {
+                  // Scroll to work details card
+                  const workDetailsCard = document.querySelector('.work-details-card');
+                  if (workDetailsCard) {
+                    workDetailsCard.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  padding: '0',
+                  border: '1px solid #d9d9d9',
+                  borderRadius: '8px',
+                  backgroundColor: '#ffffff',
+                  color: '#666666',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.border = '1px solid #1890ff';
+                  e.currentTarget.style.backgroundColor = '#f0f8ff';
+                  e.currentTarget.style.color = '#1890ff';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.border = '1px solid #d9d9d9';
+                  e.currentTarget.style.backgroundColor = '#ffffff';
+                  e.currentTarget.style.color = '#666666';
+                }}
+              />
+            </Tooltip>
+            <Tooltip title="Attachments">
+              <Button
+                type="text"
+                icon={<PaperClipOutlined style={{ fontSize: '16px' }} />}
+                onClick={() => {
+                  // Scroll to attachments card
+                  const attachmentsCard = document.querySelector('.attachments-card');
+                  if (attachmentsCard) {
+                    attachmentsCard.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  padding: '0',
+                  border: '1px solid #d9d9d9',
+                  borderRadius: '8px',
+                  backgroundColor: '#ffffff',
+                  color: '#666666',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.border = '1px solid #fa8c16';
+                  e.currentTarget.style.backgroundColor = '#fff7e6';
+                  e.currentTarget.style.color = '#fa8c16';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.border = '1px solid #d9d9d9';
+                  e.currentTarget.style.backgroundColor = '#ffffff';
+                  e.currentTarget.style.color = '#666666';
+                }}
+              />
+            </Tooltip>
+          </Space>
+        </div>
         
         <div className="work-title-section">
           <div className="title-row">

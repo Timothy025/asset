@@ -955,7 +955,7 @@ const WorkManagementPage: React.FC = () => {
             id: 'wl-work-1',
             type: 'string',
             label: 'Work ID',
-            value: work.workId,
+            value: work.workId || `WID${work.id.padStart(3, '0')}`,
             required: true,
             placeholder: 'Enter work ID'
           },
