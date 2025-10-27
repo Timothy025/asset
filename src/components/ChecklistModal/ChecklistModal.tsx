@@ -16,8 +16,10 @@ import {
   Checkbox,
   Avatar,
   Card,
-  Dropdown
-
+  Dropdown,
+  Tooltip,
+  Row,
+  Col
 } from 'antd';
 import {
   UploadOutlined,
@@ -32,12 +34,14 @@ import {
   CloseOutlined,
   CommentOutlined,
   HistoryOutlined,
-  SwapOutlined
+  SwapOutlined,
+  InfoCircleOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperPlane, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
+import { faPaperPlane, faCheckCircle, faTimesCircle, faInfoCircle, faPaperclip } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
+import AttachmentModal from '../AttachmentModal';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -140,6 +144,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [hoveredAssignee, setHoveredAssignee] = useState<string | null>(null);
   const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('comments');
+  const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
+  const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
 
 
   // Close dropdown when clicking outside
@@ -178,7 +184,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const mockComments = [
     {
       id: '1',
-      user: 'Tim kannapan',
+      user: 'Tim Jerry',
       avatar: 'T',
       content: 'Charger software updating complete! @Tim go ahead with data validation',
       timestamp: new Date().toISOString()
@@ -502,9 +508,98 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       <Modal
         title={
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Title level={5} style={{ margin: 0 }}>
-              {isCompletedState ? 'Completed Checklist: ' : 'Checklist: '}{task.title}
-            </Title>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <Title level={5} style={{ margin: 0 }}>
+                {isCompletedState ? 'Completed Checklist: ' : 'Checklist: '}
+                <a 
+                  href="#" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    console.log('Work ID clicked:', task?.id);
+                  }}
+                  style={{ 
+                    fontFamily: 'monospace',
+                    color: '#E23151',
+                    textDecoration: 'none',
+                    fontWeight: 'bold',
+                    margin: '0 4px'
+                  }}
+                >
+                  {(task as any)?.workId || (task?.id ? (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id) : 'WID001')}
+                </a>
+                {task.title} - Station C
+              </Title>
+              <Space size="small">
+                <Tooltip title="Work Details">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
+                    onClick={() => {
+                      setIsWorkDetailsModalVisible(true);
+                    }}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '6px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #1890ff';
+                      e.currentTarget.style.backgroundColor = '#f0f8ff';
+                      e.currentTarget.style.color = '#1890ff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="Attachments">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '16px' }} />}
+                    onClick={() => {
+                      setIsAttachmentModalVisible(true);
+                    }}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '6px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #fa8c16';
+                      e.currentTarget.style.backgroundColor = '#fff7e6';
+                      e.currentTarget.style.color = '#fa8c16';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tag 
+                  color={task?.priority === 'urgent' ? 'red' : task?.priority === 'high' ? 'orange' : task?.priority === 'medium' ? 'blue' : 'green'}
+                  style={{ marginLeft: '8px' }}
+                >
+                  {task?.priority?.toUpperCase() || 'MEDIUM'}
+                </Tag>
+              </Space>
+            </div>
             {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
               <Button 
                 type="primary" 
@@ -515,6 +610,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   backgroundColor: '#E23151',
                   borderColor: '#E23151',
                   color: '#fff',
+                  marginLeft: '16px'
                 }}
               >
                 Swap Template
@@ -755,6 +851,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 <div>
                   <Text strong>Due Date: </Text>
                   <Text>{dayjs(task.dueDate).format('DD MMM YYYY')}</Text>
+                </div>
+                <div>
+                  <Text strong>Work Age: </Text>
+                  <Text>{dayjs().diff(dayjs(task.createdAt), 'day')} days</Text>
                 </div>
               </Space>
             </div>
@@ -1208,9 +1308,28 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             type="primary" 
             disabled={!selectedTemplate}
             onClick={() => {
-              message.success(`Template "${selectedTemplate}" applied successfully!`);
-              setIsTemplateModalVisible(false);
-              setSelectedTemplate('');
+              Modal.confirm({
+                title: 'Confirm Template Application',
+                content: (
+                  <div>
+                    <p>Are you sure you want to apply the template "{selectedTemplate}"?</p>
+                    <p style={{ color: '#ff4d4f', fontWeight: 'bold' }}>
+                      ⚠️ Warning: This will replace all existing checklist data and cannot be undone.
+                    </p>
+                  </div>
+                ),
+                okText: 'Yes, Apply Template',
+                cancelText: 'Cancel',
+                okType: 'danger',
+                onOk() {
+                  message.success(`Template "${selectedTemplate}" applied successfully!`);
+                  setIsTemplateModalVisible(false);
+                  setSelectedTemplate('');
+                },
+                onCancel() {
+                  console.log('Template application cancelled');
+                },
+              });
             }}
             style={{
               backgroundColor: '#E23151',
@@ -1241,6 +1360,158 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <Option value="Preventive Maintenance Template">Preventive Maintenance Template</Option>
           </Select>
         </div>
+      </Modal>
+
+      {/* Attachment Modal */}
+      <AttachmentModal
+        visible={isAttachmentModalVisible}
+        onClose={() => setIsAttachmentModalVisible(false)}
+        attachments={[]}
+        taskName={task?.title || ''}
+      />
+
+      {/* Work Details Modal */}
+      <Modal
+        title={`${(task as any)?.workId || (task?.id ? (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id) : 'WID001')} ${task?.title || 'Software Update'} - Station C`}
+        open={isWorkDetailsModalVisible}
+        onCancel={() => setIsWorkDetailsModalVisible(false)}
+        footer={null}
+        width={800}
+        zIndex={2000}
+        maskStyle={{ zIndex: 2000 }}
+      >
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Work ID:</Text>
+              <div style={{ marginTop: 4 }}>
+                <a 
+                  href="#" 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    console.log('Work ID clicked:', task?.id);
+                  }}
+                  style={{ 
+                    fontFamily: 'monospace',
+                    color: '#1890ff',
+                    textDecoration: 'underline',
+                    fontWeight: 'bold'
+                  }}
+                >
+                  {task?.id || 'N/A'}
+                </a>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Status:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Tag color={task?.completed ? 'green' : task?.stage === 'in-installation' ? 'blue' : 'orange'}>
+                  {task?.completed ? 'Completed' : task?.stage || 'N/A'}
+                </Tag>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>SLA:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>24 Hours</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Priority:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Tag color={task?.priority === 'urgent' ? 'red' : task?.priority === 'high' ? 'orange' : task?.priority === 'medium' ? 'blue' : 'green'}>
+                  {task?.priority || 'N/A'}
+                </Tag>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Station Name:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>Station A - Downtown</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Charge Point:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>CP-001</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Station Contact:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>+1 (555) 123-4567</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Scheduled Date:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>{task?.dueDate ? dayjs(task.dueDate).format('MMM DD, YYYY') : 'N/A'}</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Created By:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>John Smith</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Assigned By:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>Sarah Johnson</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Assigned To:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>{task?.assignee || 'N/A'}</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24} sm={12}>
+            <div>
+              <Text strong>Work Age:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>2 days</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24}>
+            <div>
+              <Text strong>Description:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>{task?.description || 'No description available'}</Text>
+              </div>
+            </div>
+          </Col>
+          <Col xs={24}>
+            <div>
+              <Text strong>SLA Details:</Text>
+              <div style={{ marginTop: 4 }}>
+                <Text>Response time: 2 hours, Resolution time: 24 hours</Text>
+              </div>
+            </div>
+          </Col>
+        </Row>
       </Modal>
     </>
   );

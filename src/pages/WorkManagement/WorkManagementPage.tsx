@@ -16,27 +16,35 @@ import {
   message,
   Tooltip,
   Dropdown,
+  Avatar,
   Progress,
   Radio,
   Upload,
   Row,
-  Col
+  Col,
+  Checkbox,
+  Card
 } from 'antd';
 import {
   HomeOutlined,
   PlusOutlined,
+  SearchOutlined,
   EyeOutlined,
   EditOutlined,
   DeleteOutlined,
   MoreOutlined,
-  PaperClipOutlined
+  UserOutlined,
+  PaperClipOutlined,
+  SendOutlined
 } from '@ant-design/icons';
+import { colors } from '../../styles/theme';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
+const { Title, Text } = Typography;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 
@@ -804,7 +812,7 @@ const WorkManagementPage: React.FC = () => {
     }
 
     return filtered;
-  }, [searchValue, serviceWorksData]);
+  }, [searchValue]);
 
   // Stage configuration for Kanban view
   const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
@@ -947,7 +955,7 @@ const WorkManagementPage: React.FC = () => {
             id: 'wl-work-1',
             type: 'string',
             label: 'Work ID',
-            value: work.workId,
+            value: work.workId || `WID${work.id.padStart(3, '0')}`,
             required: true,
             placeholder: 'Enter work ID'
           },

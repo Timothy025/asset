@@ -23,7 +23,9 @@ import {
   StopOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import IssueWorkModal from '../../components/IssueWorkModal';
+import ChecklistModal from '../../components/ChecklistModal';
+import { Task } from '../ProjectDetail/ProjectDetail';
+import { Checklist } from '../ProjectDetail/data/mockData';
 import { primaryButtonStyle } from '../../styles/theme';
 import './PreventiveMaintenance.css';
 
@@ -53,8 +55,9 @@ const PreventiveMaintenance: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('summary');
   const [globalSearch, setGlobalSearch] = useState('');
-  const [isIssueWorkModalVisible, setIsIssueWorkModalVisible] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<MaintenanceTask | null>(null);
+  const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [currentYear, setCurrentYear] = useState<number>(2025);
   const [maintenanceDueFilter, setMaintenanceDueFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
@@ -905,7 +908,7 @@ const PreventiveMaintenance: React.FC = () => {
                   height: '24px',
                   padding: '0 8px'
                 }}
-                onClick={() => handleIssueWork(record.id)}
+                onClick={() => handleViewWork(record.id)}
               >
                 + Issue work
               </Button>
@@ -939,23 +942,24 @@ const PreventiveMaintenance: React.FC = () => {
     },
   ];
 
-  const handleIssueWork = (taskId: string) => {
-    const task = maintenanceTasks.find(t => t.id === taskId);
-    if (task) {
-      setSelectedTask(task);
-      setIsIssueWorkModalVisible(true);
-    }
-  };
-
-  const handleIssueWorkModalOk = (data: any) => {
-    console.log('Work issued with data:', data);
-    // Here you would typically make an API call to create the work order
-    message.success('Work order created successfully!');
-  };
-
-  const handleIssueWorkModalClose = () => {
-    setIsIssueWorkModalVisible(false);
+  const handleChecklistSave = (checklist: Checklist) => {
+    console.log('Checklist saved:', checklist);
+    message.success('Maintenance checklist updated successfully!');
+    setIsChecklistModalVisible(false);
     setSelectedTask(null);
+    setSelectedChecklist(null);
+  };
+
+  const handleChecklistModalClose = () => {
+    setIsChecklistModalVisible(false);
+    setSelectedTask(null);
+    setSelectedChecklist(null);
+  };
+
+  const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
+    console.log('Task updated:', taskId, updates);
+    // Here you would typically update the maintenance task in your backend
+    message.success('Task updated successfully!');
   };
 
   const handleYearChange = (date: any) => {
@@ -967,7 +971,72 @@ const PreventiveMaintenance: React.FC = () => {
   };
 
   const handleViewWork = (taskId: string) => {
-    navigate(`/work/${taskId}`);
+    const maintenanceTask = maintenanceTasks.find(t => t.id === taskId);
+    if (maintenanceTask) {
+      // Convert MaintenanceTask to Task format for ChecklistModal
+      const task: Task = {
+        id: maintenanceTask.id,
+        title: maintenanceTask.workTitle,
+        description: `Maintenance task for ${maintenanceTask.stationName} - ${maintenanceTask.serialNumber}`,
+        stage: 'executive-project' as any,
+        priority: maintenanceTask.priority === 1 ? 'urgent' : maintenanceTask.priority === 2 ? 'high' : maintenanceTask.priority === 3 ? 'medium' : 'low',
+        assignee: maintenanceTask.assignee || 'Unassigned',
+        dueDate: maintenanceTask.maintenanceDue,
+        completed: maintenanceTask.status === 'Completed',
+        createdAt: maintenanceTask.commissionedOn,
+        updatedAt: maintenanceTask.lastService,
+        actualHours: 0,
+        estimatedHours: 8,
+        tags: [maintenanceTask.status, maintenanceTask.location]
+      };
+
+      // Create a sample checklist for maintenance tasks
+      const checklist: Checklist = {
+        taskId: maintenanceTask.id,
+        items: [
+          {
+            id: '1',
+            type: 'string',
+            label: 'Inspect charging station hardware',
+            required: true
+          },
+          {
+            id: '2',
+            type: 'string',
+            label: 'Check electrical connections',
+            required: true
+          },
+          {
+            id: '3',
+            type: 'string',
+            label: 'Test charging functionality',
+            required: true
+          },
+          {
+            id: '4',
+            type: 'string',
+            label: 'Update firmware if needed',
+            required: false
+          },
+          {
+            id: '5',
+            type: 'string',
+            label: 'Clean station components',
+            required: false
+          },
+          {
+            id: '6',
+            type: 'string',
+            label: 'Document maintenance activities',
+            required: true
+          }
+        ]
+      };
+
+      setSelectedTask(task);
+      setSelectedChecklist(checklist);
+      setIsChecklistModalVisible(true);
+    }
   };
 
   // Filter tasks based on global search and maintenance due filter
@@ -1728,7 +1797,7 @@ const PreventiveMaintenance: React.FC = () => {
                                 height: '24px',
                                 padding: '0 8px'
                               }}
-                              onClick={() => handleIssueWork(record.id)}
+                              onClick={() => handleViewWork(record.id)}
                             >
                               + Issue work
                             </Button>
@@ -2103,20 +2172,18 @@ const PreventiveMaintenance: React.FC = () => {
       </div>
 
 
-      {/* Issue Work Modal */}
-      <IssueWorkModal
-        visible={isIssueWorkModalVisible}
-        onClose={handleIssueWorkModalClose}
-        onOk={handleIssueWorkModalOk}
-        initialData={selectedTask ? {
-          id: selectedTask.id,
-          serialNumber: selectedTask.serialNumber,
-          workTitle: selectedTask.workTitle,
-          stationName: selectedTask.stationName,
-          location: selectedTask.location,
-          cpId: selectedTask.cpId,
-          priority: selectedTask.priority
-        } : undefined}
+      {/* Checklist Modal */}
+      <ChecklistModal
+        visible={isChecklistModalVisible}
+        onClose={handleChecklistModalClose}
+        task={selectedTask}
+        checklist={selectedChecklist}
+        onSave={handleChecklistSave}
+        onTaskUpdate={handleTaskUpdate}
+        reducedMargins={false}
+        hideSaveButton={false}
+        readOnly={false}
+        isCompletedState={false}
       />
     </div>
   );

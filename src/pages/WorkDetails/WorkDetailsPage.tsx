@@ -382,7 +382,7 @@ const WorkDetailsPage: React.FC = () => {
   // Initialize tasks
   useEffect(() => {
     setTasks(mockTasksData);
-  }, [mockTasksData]);
+  }, []);
 
   // Get status color
   const getStatusColor = (status: string) => {
@@ -1156,7 +1156,73 @@ const WorkDetailsPage: React.FC = () => {
 
       {/* Info Modal */}
       <Modal
-        title="Work Details"
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span>Work Details</span>
+            <Space size="small">
+              <Tooltip title="Work Details">
+                <Button
+                  type="text"
+                  icon={<InfoCircleOutlined style={{ fontSize: '16px' }} />}
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    padding: '0',
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    color: '#666666',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.border = '1px solid #1890ff';
+                    e.currentTarget.style.backgroundColor = '#f0f8ff';
+                    e.currentTarget.style.color = '#1890ff';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.border = '1px solid #d9d9d9';
+                    e.currentTarget.style.backgroundColor = '#ffffff';
+                    e.currentTarget.style.color = '#666666';
+                  }}
+                />
+              </Tooltip>
+              <Tooltip title="Attachments">
+                <Button
+                  type="text"
+                  icon={<PaperClipOutlined style={{ fontSize: '16px' }} />}
+                  onClick={() => {
+                    // Open attachment modal or scroll to attachments
+                    console.log('Open attachments');
+                  }}
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    padding: '0',
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    color: '#666666',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.border = '1px solid #fa8c16';
+                    e.currentTarget.style.backgroundColor = '#fff7e6';
+                    e.currentTarget.style.color = '#fa8c16';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.border = '1px solid #d9d9d9';
+                    e.currentTarget.style.backgroundColor = '#ffffff';
+                    e.currentTarget.style.color = '#666666';
+                  }}
+                />
+              </Tooltip>
+            </Space>
+          </div>
+        }
         open={isInfoModalVisible}
         onCancel={() => setIsInfoModalVisible(false)}
         footer={null}

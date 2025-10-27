@@ -109,8 +109,8 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         style={{
           marginBottom: 8,
           cursor: 'pointer',
-          border: isSelected ? '2px solid #E23151' : '1px solid #f0f0f0',
-          backgroundColor: isSelected ? '#fff2f0' : '#ffffff',
+          border: isSelected ? '2px solid #1890ff' : '1px solid #f0f0f0',
+          backgroundColor: isSelected ? '#f6ffed' : '#ffffff',
           boxShadow: isHovered ? '0 2px 8px rgba(0,0,0,0.15)' : '0 1px 2px rgba(0,0,0,0.1)',
           transition: 'all 0.2s ease',
           borderRadius: '8px'
@@ -137,9 +137,9 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             style={{
               width: 16,
               height: 16,
-              background: isSelected ? '#E23151' : 'white',
+              background: isSelected ? '#1890ff' : 'white',
               borderRadius: 4,
-              border: `1px solid ${isSelected ? '#E23151' : '#D9D9D9'}`,
+              border: `1px solid ${isSelected ? '#1890ff' : '#D9D9D9'}`,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -177,6 +177,20 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             minWidth: 0
           }}>
             {task.title}
+          </div>
+          
+          {/* Work ID */}
+          <div style={{
+            color: '#E23151',
+            fontSize: '11px',
+            fontFamily: 'monospace',
+            fontWeight: 'bold',
+            lineHeight: '14px',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+            marginLeft: '4px'
+          }}>
+            {(task as any).workId || (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id)}
           </div>
           
           {/* Assignee */}
@@ -773,6 +787,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
           </Select>
         </div>
       </Modal>
+
     </>
   );
 };
