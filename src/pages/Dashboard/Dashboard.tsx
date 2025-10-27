@@ -61,6 +61,7 @@ const Dashboard: React.FC = () => {
     
     // Alerts filter state
     const [alertsFilter, setAlertsFilter] = useState<string>('all');
+    const [legendFilter, setLegendFilter] = useState<string[]>([]);
     
     // Network Growth view state
     const [networkGrowthView, setNetworkGrowthView] = useState<boolean>(false); // false = Chart, true = Table
@@ -2003,7 +2004,7 @@ const Dashboard: React.FC = () => {
     };
 
     // Failed Transaction Analysis Chart Options - Stacked Bar Chart
-    const failedTransactionsTimeOptions = (filter: string = 'all') => {
+    const failedTransactionsTimeOptions = (filter: string = 'all', legendFiltered: string[] = []) => {
         // Mock data for different error types across time periods
         const errorTypesData = {
             'GUNALM_ELOCKFAIL': [15, 25, 20, 35, 20, 25, 30],
@@ -2037,12 +2038,23 @@ const Dashboard: React.FC = () => {
 
         // Filter data based on selected filter
         let filteredErrorTypes = Object.keys(errorTypesData);
-        if (filter === 'high-frequency') {
-            filteredErrorTypes = ['GUNALM_ELOCKFAIL', 'PLC_LOW_LEVEL_COMM_FAIL', 'EV_REQ_ST', 'EVDisconnected', 'PARAM_CFG_FAILED'];
-        } else if (filter === 'medium-frequency') {
-            filteredErrorTypes = ['COMM_WITH_EV', 'Wrong CP Level', 'INSULATE_INSPECT', 'Error at Authentication stage', 'CABLE_FAULT'];
-        } else if (filter === 'low-frequency') {
-            filteredErrorTypes = ['OVER_CURRENT', 'UNDER_VOLTAGE'];
+        if (filter === 'session-failure') {
+            // Session-related failures
+            filteredErrorTypes = ['GUNALM_ELOCKFAIL', 'PLC_LOW_LEVEL_COMM_FAIL', 'EV_REQ_ST', 'EVDisconnected', 'COMM_WITH_EV'];
+        } else if (filter === 'non-session-failure') {
+            // Non-session related failures
+            filteredErrorTypes = ['PARAM_CFG_FAILED', 'Wrong CP Level', 'INSULATE_INSPECT', 'CABLE_FAULT', 'OVER_CURRENT', 'UNDER_VOLTAGE'];
+        } else if (filter === 'pre-charging-failure') {
+            // Pre-charging failures with error codes
+            filteredErrorTypes = ['Error at Authentication stage', 'GUNALM_ELOCKFAIL', 'PLC_LOW_LEVEL_COMM_FAIL', 'PARAM_CFG_FAILED'];
+        } else if (filter !== 'all' && errorTypesData.hasOwnProperty(filter)) {
+            // Individual error type selected
+            filteredErrorTypes = [filter];
+        }
+
+        // Apply legend filter (hide specific error types)
+        if (legendFiltered.length > 0) {
+            filteredErrorTypes = filteredErrorTypes.filter(errorType => !legendFiltered.includes(errorType));
         }
 
         // Create series data for filtered error types
@@ -2078,7 +2090,11 @@ const Dashboard: React.FC = () => {
                 data: filteredErrorTypes,
                 bottom: 10,
                 type: 'scroll',
-                orient: 'horizontal'
+                orient: 'horizontal',
+                selected: Object.keys(errorTypesData).reduce((acc, errorType) => {
+                    acc[errorType] = !legendFiltered.includes(errorType);
+                    return acc;
+                }, {} as Record<string, boolean>)
             },
             grid: { left: 32, right: 16, top: 16, bottom: 100 },
             xAxis: { 
@@ -2103,6 +2119,7 @@ const Dashboard: React.FC = () => {
             series: series
         };
     };
+
 
     // Month Wise Report Chart Options
     const monthWiseReportOptions = () => {
@@ -2950,34 +2967,6 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Third row: Network Performance */}
-                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-                                    <Col xs={24}>
-                                        <ChartCard
-                                            title="Network Charger Performance"
-                                            onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
-                                            actions={
-                                                <Space size={8} style={{ marginRight: 8 }}>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                                        <Text style={{ fontSize: 12, color: '#666' }}>Target (%):</Text>
-                                                        <InputNumber
-                                                            value={networkPerformanceTarget}
-                                                            onChange={(value) => setNetworkPerformanceTarget(value || 80)}
-                                                            min={0}
-                                                            max={100}
-                                                            size="small"
-                                                            style={{ width: 80 }}
-                                                            formatter={value => `${value}%`}
-                                                            parser={value => Number(value!.replace('%', ''))}
-                                                        />
-                                                    </div>
-                                                </Space>
-                                            }
-                                        >
-                                            <ReactECharts key={`network-performance-${chartKey}`} option={networkChargerPerformanceOptions()} style={{ height: '100%' }} />
-                                        </ChartCard>
-                                    </Col>
-                                </Row>
 
                                 {/* Fourth row: Reliability & Repair */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
@@ -3047,7 +3036,63 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Fifth row: Low Uptime CPs and Failed Transaction Analysis */}
+                                {/* Fifth row: Alerts Time Trend - Single Row */}
+                                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                                    <Col xs={24}>
+                                        <ChartCard
+                                            title="Alerts Time Trend"
+                                            onDownload={() => handleDownloadChart('Failed Transaction Analysis', 'png')}
+                                            actions={
+                                                <Space>
+                                                    <Select
+                                                        value={alertsFilter}
+                                                        onChange={setAlertsFilter}
+                                                        style={{ width: 250 }}
+                                                        placeholder="Filter by Error Category"
+                                                    >
+                                                        <Option value="all">All Error Types</Option>
+                                                        <Option value="session-failure">Session Failure</Option>
+                                                        <Option value="non-session-failure">Non-Session Failure</Option>
+                                                        <Option value="pre-charging-failure">Pre-Charging Failure with ErrorCode</Option>
+                                                    </Select>
+                                                    <Select
+                                                        mode="multiple"
+                                                        value={legendFilter}
+                                                        onChange={setLegendFilter}
+                                                        style={{ width: 200 }}
+                                                        placeholder="Hide Error Types"
+                                                        showSearch
+                                                        maxTagCount="responsive"
+                                                        filterOption={(input, option) =>
+                                                            String(option?.children || '').toLowerCase().includes(input.toLowerCase())
+                                                        }
+                                                    >
+                                                        <Option value="GUNALM_ELOCKFAIL">GUNALM_ELOCKFAIL</Option>
+                                                        <Option value="PLC_LOW_LEVEL_COMM_FAIL">PLC_LOW_LEVEL_COMM_FAIL</Option>
+                                                        <Option value="EV_REQ_ST">EV_REQ_ST</Option>
+                                                        <Option value="EVDisconnected">EVDisconnected</Option>
+                                                        <Option value="PARAM_CFG_FAILED">PARAM_CFG_FAILED</Option>
+                                                        <Option value="COMM_WITH_EV">COMM_WITH_EV</Option>
+                                                        <Option value="Wrong CP Level">Wrong CP Level</Option>
+                                                        <Option value="INSULATE_INSPECT">INSULATE_INSPECT</Option>
+                                                        <Option value="Error at Authentication stage">Error at Authentication stage</Option>
+                                                        <Option value="CABLE_FAULT">CABLE_FAULT</Option>
+                                                        <Option value="OVER_CURRENT">OVER_CURRENT</Option>
+                                                        <Option value="UNDER_VOLTAGE">UNDER_VOLTAGE</Option>
+                                                    </Select>
+                                                </Space>
+                                            }
+                                        >
+                                            <ReactECharts 
+                                                key={`failed-transactions-${chartKey}-${alertsFilter}-${legendFilter.join(',')}`} 
+                                                option={failedTransactionsTimeOptions(alertsFilter, legendFilter)} 
+                                                style={{ height: '100%' }} 
+                                            />
+                                        </ChartCard>
+                                    </Col>
+                                </Row>
+
+                                {/* Sixth row: Low Uptime CPs and Charger Performance Charts */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24} lg={12}>
                                         <div style={{ height: '420px' }}>
@@ -3073,33 +3118,34 @@ const Dashboard: React.FC = () => {
                                         </div>
                                     </Col>
                                     <Col xs={24} lg={12}>
-                                        <ChartCard
-                                            title="Alerts Time Trend"
-                                            onDownload={() => handleDownloadChart('Failed Transaction Analysis', 'png')}
-                                            actions={
-                                                <Space>
-                                                    <Select
-                                                        value={alertsFilter}
-                                                        onChange={setAlertsFilter}
-                                                        style={{ width: 200 }}
-                                                        placeholder="Filter by Frequency"
-                                                    >
-                                                        <Option value="all">All Error Types</Option>
-                                                        <Option value="high-frequency">High Frequency (≥20)</Option>
-                                                        <Option value="medium-frequency">Medium Frequency (10-19)</Option>
-                                                        <Option value="low-frequency">Low Frequency (&lt;10)</Option>
-                                                    </Select>
-                                                </Space>
-                                            }
-                                        >
-                                            <ReactECharts 
-                                                key={`failed-transactions-${chartKey}-${alertsFilter}`} 
-                                                option={failedTransactionsTimeOptions(alertsFilter)} 
-                                                style={{ height: '100%' }} 
-                                            />
+                                        <div style={{ height: '420px' }}>
+                                            <ChartCard
+                                                title="Charger Performance"
+                                                onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
+                                                actions={
+                                                    <Space size={8} style={{ marginRight: 8 }}>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                                            <Text style={{ fontSize: 12, color: '#666' }}>Target (%):</Text>
+                                                            <InputNumber
+                                                                value={networkPerformanceTarget}
+                                                                onChange={(value) => setNetworkPerformanceTarget(value || 80)}
+                                                                min={0}
+                                                                max={100}
+                                                                size="small"
+                                                                style={{ width: 80 }}
+                                                                formatter={value => `${value}%`}
+                                                                parser={value => Number(value!.replace('%', ''))}
+                                                            />
+                                                        </div>
+                                                    </Space>
+                                                }
+                                            >
+                                                <ReactECharts key={`network-performance-${chartKey}`} option={networkChargerPerformanceOptions()} style={{ height: 'calc(100% - 60px)' }} />
                                         </ChartCard>
+                                        </div>
                                     </Col>
                                 </Row>
+
 
                                 {/* Month Wise Report Chart */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
@@ -3220,7 +3266,7 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                 </Row>
 
-                                {/* Network Performance Table */}
+                                {/* Last row: Network Charger Performance Table */}
                                 <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
                                     <Col xs={24}>
                                         <div style={{ height: '420px' }}>
@@ -3248,7 +3294,7 @@ const Dashboard: React.FC = () => {
                                                     </Space>
                                                 }
                                             >
-                                                    <Table
+                                                <Table
                                                     columns={[
                                                         { title: 'OEM', dataIndex: 'oem', key: 'oem' },
                                                         { title: 'Positive Stop %', dataIndex: 'positiveStop', key: 'positiveStop' },
@@ -3262,10 +3308,10 @@ const Dashboard: React.FC = () => {
                                                         { key: '4', oem: 'Exicom', positiveStop: '64.90%', negativeStop: '35.10%', totalTransactions: '600' },
                                                         { key: '5', oem: 'Kempower', positiveStop: '86.54%', negativeStop: '13.46%', totalTransactions: '900' }
                                                     ]}
-                                                        pagination={false}
-                                                        size="small"
+                                                    pagination={false}
+                                                    size="small"
                                                     scroll={{ y: 300 }}
-                                                        style={{
+                                                    style={{
                                                         backgroundColor: '#fff'
                                                     }}
                                                     components={{
@@ -3291,7 +3337,6 @@ const Dashboard: React.FC = () => {
                                         </div>
                                     </Col>
                                 </Row>
-
 
                             </div>
                         )
