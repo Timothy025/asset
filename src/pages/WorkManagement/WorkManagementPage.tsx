@@ -16,35 +16,27 @@ import {
   message,
   Tooltip,
   Dropdown,
-  Avatar,
   Progress,
   Radio,
   Upload,
   Row,
-  Col,
-  Checkbox,
-  Card
+  Col
 } from 'antd';
 import {
   HomeOutlined,
   PlusOutlined,
-  SearchOutlined,
   EyeOutlined,
   EditOutlined,
   DeleteOutlined,
   MoreOutlined,
-  UserOutlined,
-  PaperClipOutlined,
-  SendOutlined
+  PaperClipOutlined
 } from '@ant-design/icons';
-import { colors } from '../../styles/theme';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
-const { Title, Text } = Typography;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 
