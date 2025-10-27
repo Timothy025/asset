@@ -208,7 +208,7 @@ const DraftProjectDetail: React.FC = () => {
       acc[stage] = tasks.filter(task => task.stage === stage);
       return acc;
     }, {} as Record<ProjectStage, Task[]>);
-  }, [tasks]);
+  }, [tasks, stageOrder]);
 
   // Filter tasks based on current filters
   const filteredTasks = useMemo(() => {
@@ -221,7 +221,7 @@ const DraftProjectDetail: React.FC = () => {
       acc[stage] = filteredTasks.filter(task => task.stage === stage);
       return acc;
     }, {} as Record<ProjectStage, Task[]>);
-  }, [filteredTasks]);
+  }, [filteredTasks, stageOrder]);
 
   if (!project) {
     return <div>Project not found</div>;

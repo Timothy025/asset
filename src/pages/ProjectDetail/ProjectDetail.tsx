@@ -550,7 +550,7 @@ const ProjectDetail: React.FC = () => {
       acc[stage] = tasks.filter(task => task.stage === stage);
       return acc;
     }, {} as Record<ProjectStage, Task[]>);
-  }, [tasks]);
+  }, [tasks, stageOrder]);
 
   // Filter tasks based on current filters
   const filteredTasks = useMemo(() => {
@@ -593,7 +593,7 @@ const ProjectDetail: React.FC = () => {
       acc[stage] = filteredTasks.filter(task => task.stage === stage);
       return acc;
     }, {} as Record<ProjectStage, Task[]>);
-  }, [filteredTasks]);
+  }, [filteredTasks, stageOrder]);
 
   // Get stage date range (using the original logic)
   const getStageDateRange = (stage: ProjectStage) => {
@@ -2532,6 +2532,7 @@ const ProjectDetail: React.FC = () => {
             width="100%"
             height="100%"
             style={{ border: 0, borderRadius: '8px' }}
+            title="Project Location Map"
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

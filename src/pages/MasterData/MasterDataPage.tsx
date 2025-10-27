@@ -552,7 +552,7 @@ const MasterDataPage: React.FC = () => {
       supplier.email.toLowerCase().includes(searchValue.toLowerCase()) ||
       supplier.city.toLowerCase().includes(searchValue.toLowerCase())
     )
-  }, [searchValue])
+  }, [searchValue, suppliersData])
 
   const filteredSpareParts = useMemo(() => {
     let filtered = sparePartsData
@@ -578,7 +578,7 @@ const MasterDataPage: React.FC = () => {
     }
 
     return filtered
-  }, [searchValue, categoryFilter, skuFilter])
+  }, [searchValue, categoryFilter, skuFilter, sparePartsData])
 
   const filteredTemplates = useMemo(() => {
     let filtered = templatesData
@@ -598,7 +598,7 @@ const MasterDataPage: React.FC = () => {
     }
 
     return filtered
-  }, [searchValue, templateTypeFilter])
+  }, [searchValue, templateTypeFilter, templatesData])
 
   // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [

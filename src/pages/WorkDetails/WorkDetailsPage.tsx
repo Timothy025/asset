@@ -382,7 +382,7 @@ const WorkDetailsPage: React.FC = () => {
   // Initialize tasks
   useEffect(() => {
     setTasks(mockTasksData);
-  }, []);
+  }, [mockTasksData]);
 
   // Get status color
   const getStatusColor = (status: string) => {

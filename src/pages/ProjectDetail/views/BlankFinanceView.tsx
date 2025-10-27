@@ -339,7 +339,7 @@ const BlankFinanceView: React.FC = () => {
             actualByCategory,
             costAreaBreakdown
         };
-    }, [expenseData]);
+    }, [expenseData, budgetData]);
 
     const handleDeleteItem = (itemId: string) => {
         setExpenseData(prev => prev.filter(item => item.id !== itemId));
