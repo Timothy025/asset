@@ -178,7 +178,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const mockComments = [
     {
       id: '1',
-      user: 'Tim kannapan',
+      user: 'Tim Jerry',
       avatar: 'T',
       content: 'Charger software updating complete! @Tim go ahead with data validation',
       timestamp: new Date().toISOString()
