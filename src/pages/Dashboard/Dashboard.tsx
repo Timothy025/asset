@@ -29,7 +29,6 @@ const Dashboard: React.FC = () => {
     const [installationDateRange, setInstallationDateRange] = useState<[any, any] | null>(getDefaultDateRange());
     const [installationAssignee, setInstallationAssignee] = useState<string | undefined>(undefined);
     const [installationChargerType, setInstallationChargerType] = useState<string | undefined>(undefined);
-    const [installationClient, setInstallationClient] = useState<string | undefined>(undefined);
     
     // Filter state - Service Tab
     const [serviceDateRange, setServiceDateRange] = useState<[any, any] | null>(getDefaultDateRange());
@@ -992,7 +991,6 @@ const Dashboard: React.FC = () => {
         let filterMultiplier = 1;
         if (installationChargerType) filterMultiplier *= 0.8; // Fewer projects when filtering by type
         if (installationAssignee) filterMultiplier *= 0.6; // Much fewer when filtering by assignee
-        if (installationClient) filterMultiplier *= 0.7; // Fewer when filtering by client
 
         const adjustedTotal = Math.floor(totalProjects * filterMultiplier);
 
@@ -2329,20 +2327,6 @@ const Dashboard: React.FC = () => {
                                                 </Select>
                                             </div>
 
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                <Text>Client:</Text>
-                                                <Select
-                                                    value={installationClient}
-                                                    onChange={setInstallationClient}
-                                                    placeholder="All Clients"
-                                                    style={{ width: 150 }}
-                                                    allowClear
-                                                >
-                                                    {clients.map(client => (
-                                                        <Option key={client} value={client}>{client}</Option>
-                                                    ))}
-                                                </Select>
-                                            </div>
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <Text>X-Axis View:</Text>
@@ -2376,7 +2360,7 @@ const Dashboard: React.FC = () => {
                                                 size="small"
                                                 style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                                                 onClick={() => {
-                                                    console.log('Applying installation filters:', { installationDateRange, installationAssignee, installationChargerType, installationClient, xAxisPerspective, sortOrder });
+                                                    console.log('Applying installation filters:', { installationDateRange, installationAssignee, installationChargerType, xAxisPerspective, sortOrder });
                                                     setChartKey(prev => prev + 1);
                                                 }}
                                             >
@@ -2389,7 +2373,6 @@ const Dashboard: React.FC = () => {
                                                     setInstallationDateRange(null);
                                                     setInstallationAssignee(undefined);
                                                     setInstallationChargerType(undefined);
-                                                    setInstallationClient(undefined);
                                                     setXAxisPerspective('month');
                                                     setSortOrder(undefined);
                                                 }}
