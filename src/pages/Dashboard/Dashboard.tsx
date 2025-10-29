@@ -62,42 +62,8 @@ const Dashboard: React.FC = () => {
     const [alertsFilter, setAlertsFilter] = useState<string>('all');
     const [legendFilter, setLegendFilter] = useState<string[]>([]);
     
-    // Network Growth view state
-    const [networkGrowthView, setNetworkGrowthView] = useState<boolean>(false); // false = Chart, true = Table
-    
-    // Network Growth table data
-    const getNetworkGrowthTableData = () => {
-        const dates = ['Jan-21', 'Feb-21', 'Mar-21', 'Apr-21', 'May-21', 'Jun-21', 'Jul-21', 'Aug-21', 'Sep-21', 'Oct-21', 'Nov-21', 'Dec-21', 'Jan-22', 'Feb-22', 'Mar-22', 'Apr-22', 'May-22', 'Jun-22', 'Jul-22', 'Aug-22', 'Sep-22', 'Oct-22', 'Nov-22', 'Dec-22', 'Jan-23', 'Feb-23', 'Mar-23', 'Apr-23', 'May-23', 'Jun-23', 'Jul-23', 'Aug-23', 'Sep-23', 'Oct-23', 'Nov-23', 'Dec-23', 'Jan-24', 'Feb-24', 'Mar-24', 'Apr-24', 'May-24', 'Jun-24', 'Jul-24', 'Aug-24', 'Sep-24', 'Oct-24', 'Nov-24'];
-        
-        const units = [70, 1088, 2353, 2423, 407, 1087, 6485, 9547, 11526, 15700, 18887, 26320, 22261, 29986, 44601, 55716, 63211, 64827, 64757, 76674, 79470, 94055, 90384, 127827, 142779, 156369, 140975, 162542, 182991, 167481, 175149, 197818, 168544, 206562, 193657, 236155, 241910, 219271, 235565, 266658, 284476, 255122, 248387, 264399, 279696, 292260, 307703];
-        
-        const chargers24kW = [1, 1, 3, 3, 3, 3, 3, 3, 5, 6, 10, 14, 16, 17, 24, 24, 29, 30, 32, 36, 36, 39, 40, 46, 49, 50, 56, 56, 56, 59, 60, 60, 57, 56, 60, 60, 62, 61, 61, 58, 59, 59, 58, 58, 58, 60, 61];
-        const chargers30kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 7, 12, 12, 12, 13, 12, 12, 11, 12, 12, 13, 15, 14, 13, 14];
-        const chargers50kW = [1, 2, 2, 3, 4, 5, 7, 7, 8, 8, 10, 11, 11, 13, 15, 15, 15, 18, 20, 21, 23, 23, 23, 24, 25, 25, 26, 29, 31, 32, 32, 32, 34, 35, 33, 34, 36, 36, 37, 37, 36, 36, 36, 36, 35, 34, 33];
-        const chargers60kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 5, 8, 8, 10, 11, 12, 16, 20, 21, 25, 31, 37, 41, 48];
-        const chargers120kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 3, 3, 5, 6, 8];
-        const chargers200kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2];
-        const chargers240kW = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1];
-
-        return dates.map((date, index) => ({
-            key: index,
-            period: date,
-            units: units[index]?.toLocaleString() || '0',
-            chargers24kW: chargers24kW[index] || 0,
-            chargers30kW: chargers30kW[index] || 0,
-            chargers50kW: chargers50kW[index] || 0,
-            chargers60kW: chargers60kW[index] || 0,
-            chargers120kW: chargers120kW[index] || 0,
-            chargers200kW: chargers200kW[index] || 0,
-            chargers240kW: chargers240kW[index] || 0,
-            totalChargers: (chargers24kW[index] || 0) + (chargers30kW[index] || 0) + (chargers50kW[index] || 0) + (chargers60kW[index] || 0) + (chargers120kW[index] || 0) + (chargers200kW[index] || 0) + (chargers240kW[index] || 0)
-        }));
-    };
     const [mtbfTarget, setMtbfTarget] = useState<number>(1000);
     const [mttrTarget, setMttrTarget] = useState<number>(4);
-    const [makeTableView, setMakeTableView] = useState<boolean>(false); // false = Date, true = Month
-    const [networkPerformanceView, setNetworkPerformanceView] = useState<boolean>(false); // false = Date, true = Month
-    const [lowUptimeView, setLowUptimeView] = useState<boolean>(false); // false = Date, true = Month
     const [selectedCPs, setSelectedCPs] = useState<string[]>([]);
     const [xAxisPerspective, setXAxisPerspective] = useState<string>('month');
     const [networkPerformanceTarget, setNetworkPerformanceTarget] = useState<number>(80);
@@ -1496,7 +1462,7 @@ const Dashboard: React.FC = () => {
                     type: 'bar', 
                     stack: 'sessions', 
                     data: filteredNegativeStopData,
-                    itemStyle: { color: COLORS.SUCCESS }
+                    itemStyle: { color: COLORS.ERROR }
                 },
                 { 
                     name: 'Positive Stop with Issues', 
@@ -2068,12 +2034,12 @@ const Dashboard: React.FC = () => {
         }));
 
         return {
-            tooltip: { 
-                trigger: 'axis',
+        tooltip: { 
+            trigger: 'axis',
                 axisPointer: {
                     type: 'shadow'
                 },
-                formatter: function(params: any) {
+            formatter: function(params: any) {
                     let result = params[0].name + '<br/>';
                     let total = 0;
                     params.forEach((param: any) => {
@@ -2095,25 +2061,25 @@ const Dashboard: React.FC = () => {
                 }, {} as Record<string, boolean>)
             },
             grid: { left: 32, right: 16, top: 16, bottom: 100 },
-            xAxis: { 
-                type: 'category', 
-                data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
-                axisLabel: {
-                    rotate: 45
-                }
+        xAxis: { 
+            type: 'category', 
+            data: ['16 Oct', '17 Oct', '18 Oct', '19 Oct', '20 Oct', '21 Oct', '22 Oct'],
+            axisLabel: {
+                rotate: 45
+            }
+        },
+        yAxis: { 
+            type: 'value',
+            name: 'Failed Transactions',
+            nameLocation: 'middle',
+            nameGap: 50,
+            nameTextStyle: {
+                color: '#262626',
+                fontSize: 12,
+                fontWeight: 'bold'
             },
-            yAxis: { 
-                type: 'value',
-                name: 'Failed Transactions',
-                nameLocation: 'middle',
-                nameGap: 50,
-                nameTextStyle: {
-                    color: '#262626',
-                    fontSize: 12,
-                    fontWeight: 'bold'
-                },
-                axisLabel: { show: false }
-            },
+            axisLabel: { show: false }
+        },
             series: series
         };
     };
@@ -3082,19 +3048,6 @@ const Dashboard: React.FC = () => {
                                             <ChartCard
                                                 title="CP's With Less than 40% Uptime"
                                                 onDownload={() => handleDownloadChart('CPs With Less than 40% Uptime', 'png')}
-                                                actions={
-                                                    <Space size={8} style={{ marginRight: 8 }}>
-                                                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                                            <Text style={{ fontSize: 12, color: '#666' }}>Date</Text>
-                                                            <Switch
-                                                                size="small"
-                                                                checked={lowUptimeView}
-                                                                onChange={setLowUptimeView}
-                                                            />
-                                                            <Text style={{ fontSize: 12, color: '#666' }}>Month</Text>
-                                                        </div>
-                                                    </Space>
-                                                }
                                             >
                                                 <ReactECharts key={`low-uptime-${chartKey}`} option={lowUptimeOptions()} style={{ height: 'calc(100% - 60px)' }} />
                                         </ChartCard>
@@ -3102,7 +3055,7 @@ const Dashboard: React.FC = () => {
                                     </Col>
                                     <Col xs={24} lg={12}>
                                         <div style={{ height: '420px' }}>
-                                            <ChartCard
+                                        <ChartCard
                                                 title="Charger Performance"
                                                 onDownload={() => handleDownloadChart('Network Charger Performance', 'png')}
                                                 actions={
@@ -3136,115 +3089,12 @@ const Dashboard: React.FC = () => {
                                         <ChartCard
                                             title="Network Growth"
                                             onDownload={() => handleDownloadChart('Network Growth', 'png')}
-                                            actions={
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                    <Text style={{ fontSize: 12, color: '#666' }}>Chart</Text>
-                                                    <Switch
-                                                        size="small"
-                                                        checked={networkGrowthView}
-                                                        onChange={setNetworkGrowthView}
-                                                    />
-                                                    <Text style={{ fontSize: 12, color: '#666' }}>Table</Text>
-                                                </div>
-                                            }
                                         >
-                                            {networkGrowthView ? (
-                                                <Table
-                                                    dataSource={getNetworkGrowthTableData()}
-                                                    columns={[
-                                                        {
-                                                            title: 'Period',
-                                                            dataIndex: 'period',
-                                                            key: 'period',
-                                                            width: 100,
-                                                            fixed: 'left'
-                                                        },
-                                                        {
-                                                            title: 'Units',
-                                                            dataIndex: 'units',
-                                                            key: 'units',
-                                                            width: 120,
-                                                            align: 'right'
-                                                        },
-                                                        {
-                                                            title: '24kW',
-                                                            dataIndex: 'chargers24kW',
-                                                            key: 'chargers24kW',
-                                                            width: 80,
-                                                            align: 'center'
-                                                        },
-                                                        {
-                                                            title: '30kW',
-                                                            dataIndex: 'chargers30kW',
-                                                            key: 'chargers30kW',
-                                                            width: 80,
-                                                            align: 'center'
-                                                        },
-                                                        {
-                                                            title: '50kW',
-                                                            dataIndex: 'chargers50kW',
-                                                            key: 'chargers50kW',
-                                                            width: 80,
-                                                            align: 'center'
-                                                        },
-                                                        {
-                                                            title: '60kW',
-                                                            dataIndex: 'chargers60kW',
-                                                            key: 'chargers60kW',
-                                                            width: 80,
-                                                            align: 'center'
-                                                        },
-                                                        {
-                                                            title: '120kW',
-                                                            dataIndex: 'chargers120kW',
-                                                            key: 'chargers120kW',
-                                                            width: 80,
-                                                            align: 'center'
-                                                        },
-                                                        {
-                                                            title: '200kW',
-                                                            dataIndex: 'chargers200kW',
-                                                            key: 'chargers200kW',
-                                                            width: 80,
-                                                            align: 'center'
-                                                        },
-                                                        {
-                                                            title: '240kW',
-                                                            dataIndex: 'chargers240kW',
-                                                            key: 'chargers240kW',
-                                                            width: 80,
-                                                            align: 'center'
-                                                        },
-                                                        {
-                                                            title: 'Total',
-                                                            dataIndex: 'totalChargers',
-                                                            key: 'totalChargers',
-                                                            width: 80,
-                                                            align: 'center',
-                                                            render: (value: number) => (
-                                                                <Text strong style={{ color: COLORS.PRIMARY }}>
-                                                                    {value}
-                                                                </Text>
-                                                            )
-                                                        }
-                                                    ]}
-                                                    pagination={{
-                                                        pageSize: 20,
-                                                        showSizeChanger: true,
-                                                        showQuickJumper: true,
-                                                        showTotal: (total, range) => 
-                                                            `${range[0]}-${range[1]} of ${total} items`
-                                                    }}
-                                                    scroll={{ x: 800, y: 400 }}
-                                                    size="small"
-                                                />
-                                            ) : (
                                             <ReactECharts 
                                                 key={`month-wise-report-${chartKey}`} 
                                                 option={monthWiseReportOptions()} 
                                                 style={{ height: '100%' }} 
                                             />
-                                            )}
                                         </ChartCard>
                                     </Col>
                                 </Row>
@@ -3255,20 +3105,7 @@ const Dashboard: React.FC = () => {
                                         <div style={{ height: '420px' }}>
                                             <Card
                                                 style={{ marginBottom: 0 }}
-                                                title={
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                        <span>Network Charger Performance</span>
-                                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                            <Text style={{ fontSize: 12, color: '#666' }}>Date</Text>
-                                                            <Switch
-                                                                size="small"
-                                                                checked={makeTableView}
-                                                                onChange={setMakeTableView}
-                                                            />
-                                                            <Text style={{ fontSize: 12, color: '#666' }}>Month</Text>
-                                                        </div>
-                                                    </div>
-                                                }
+                                                title="Network Charger Performance"
                                                 extra={
                                                     <Space>
                                                         <Button size="small" icon={<DownloadOutlined />}>
@@ -3277,7 +3114,7 @@ const Dashboard: React.FC = () => {
                                                     </Space>
                                                 }
                                             >
-                                                <Table
+                                                    <Table
                                                     columns={[
                                                         { title: 'OEM', dataIndex: 'oem', key: 'oem' },
                                                         { title: 'Positive Stop %', dataIndex: 'positiveStop', key: 'positiveStop' },
@@ -3291,10 +3128,10 @@ const Dashboard: React.FC = () => {
                                                         { key: '4', oem: 'Exicom', positiveStop: '64.90%', negativeStop: '35.10%', totalTransactions: '600' },
                                                         { key: '5', oem: 'Kempower', positiveStop: '86.54%', negativeStop: '13.46%', totalTransactions: '900' }
                                                     ]}
-                                                    pagination={false}
-                                                    size="small"
+                                                        pagination={false}
+                                                        size="small"
                                                     scroll={{ y: 300 }}
-                                                    style={{
+                                                        style={{
                                                         backgroundColor: '#fff'
                                                     }}
                                                     components={{
