@@ -258,6 +258,37 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             <span style={{ fontSize: '12px' }}>⋮⋮</span>
           </div>
         </div>
+        
+        {/* Station and CPID row */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          marginTop: 4,
+          marginBottom: 8,
+          color: '#595959'
+        }}>
+          <div style={{
+            fontSize: '12px',
+            lineHeight: '14px',
+            maxWidth: '60%',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis'
+          }}>
+            {`Station: ${((task as any).stationName || (task as any).station || (task as any).siteName || 'Station A - Downtown')}`}
+          </div>
+          <div style={{
+            fontSize: '12px',
+            lineHeight: '14px',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            color: '#8c8c8c'
+          }}>
+            {`CPID: ${((task as any).cpId || (task as any).cpID || (task as any).chargePointId || (task as any).cpSerial || (task as any).serialNumber || 'CP-001')}`}
+          </div>
+        </div>
 
         {/* Bottom Row: Date Range, Progress Bar, Progress Fraction */}
         <div style={{

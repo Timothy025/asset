@@ -2241,7 +2241,7 @@ const Dashboard: React.FC = () => {
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
                                     position: 'sticky',
-                                    top: 0,
+                                    top: 64,
                                     zIndex: 9999,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2448,7 +2448,7 @@ const Dashboard: React.FC = () => {
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
                                     position: 'sticky',
-                                    top: 0,
+                                    top: 64,
                                     zIndex: 9999,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
@@ -2636,7 +2636,7 @@ const Dashboard: React.FC = () => {
                                 <Card className="filters-bar" style={{ 
                                     marginBottom: 16,
                                     position: 'sticky',
-                                    top: 0,
+                                    top: 64,
                                     zIndex: 9999,
                                     backgroundColor: '#ffffff',
                                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
