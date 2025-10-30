@@ -320,7 +320,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             <div style={{
               width: `${task.progress || 0}%`,
               height: '100%',
-              backgroundColor: '#E23151',
+              backgroundColor: '#1890ff',
               borderRadius: '3px',
               transition: 'width 0.3s ease'
             }} />
