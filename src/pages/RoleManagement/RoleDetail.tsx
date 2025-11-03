@@ -858,7 +858,7 @@ const RoleDetail: React.FC = () => {
               <Button onClick={() => navigate('/role-management')}>
                 Cancel
               </Button>
-              <Button type="primary" htmlType="submit" style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}>
+              <Button type="primary" htmlType="submit">
                 Save
               </Button>
             </div>

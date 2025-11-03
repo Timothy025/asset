@@ -59,6 +59,9 @@ const App = () => {
         components: {
           Button: {
             primaryColor: colors.primary.main,
+            colorPrimary: colors.primary.main,
+            colorPrimaryHover: colors.primary.hover,
+            colorPrimaryActive: colors.primary.active,
           },
           Input: {
             activeBorderColor: colors.primary.main,

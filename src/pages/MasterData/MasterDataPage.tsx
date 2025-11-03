@@ -27,6 +27,7 @@ import {
   DeleteOutlined,
   FilterFilled
 } from '@ant-design/icons'
+import { colors } from '../../styles/theme'
 import './MasterDataPage.css'
 
 const { Text } = Typography
@@ -112,7 +113,6 @@ const MasterDataPage: React.FC = () => {
   
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
-  const [quantity, setQuantity] = useState<number>(1)
   
   // Mock data
   const suppliersData: Supplier[] = [
@@ -679,12 +679,12 @@ const MasterDataPage: React.FC = () => {
     {
       title: (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>SKU Unit</span>
+          <span>Stock Keeping Unit</span>
           <Popover
             content={
               <div style={{ width: 150 }}>
                 <Select
-                  placeholder="Filter by SKU Unit"
+                  placeholder="Filter by Stock Keeping Unit"
                   value={skuFilter}
                   onChange={setSkuFilter}
                   style={{ width: '100%' }}
@@ -703,7 +703,7 @@ const MasterDataPage: React.FC = () => {
                 </Select>
               </div>
             }
-            title="Filter by SKU Unit"
+            title="Filter by Stock Keeping Unit"
             trigger="click"
             placement="bottomRight"
           >
@@ -1210,12 +1210,6 @@ const MasterDataPage: React.FC = () => {
     // Just update the sequence number, don't set part number
   }
 
-  // Handle quantity change
-  const handleQuantityChange = (qty: number) => {
-    setQuantity(qty)
-    // Just update the quantity, don't set part number
-  }
-
   // Clear all filters
   const clearAllFilters = () => {
     setSearchValue('')
@@ -1470,7 +1464,7 @@ const MasterDataPage: React.FC = () => {
                 }
               ]}
             >
-              <Input placeholder="Enter GST number (e.g., 22ABCDE1234F1Z5)" />
+              <Input placeholder="Enter GST number" />
             </Form.Item>
           </div>
 
@@ -1488,7 +1482,14 @@ const MasterDataPage: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              style={{ 
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
+            >
               Add Supplier
             </Button>
           </div>
@@ -1569,10 +1570,10 @@ const MasterDataPage: React.FC = () => {
 
               <Form.Item
                 name="skuUnits"
-                label="SKU Unit"
-                rules={[{ required: true, message: 'Please enter SKU unit' }]}
+                label="Stock Keeping Units"
+                rules={[{ required: true, message: 'Please select stock keeping units' }]}
               >
-                <Select placeholder="Select SKU unit">
+                <Select placeholder="Select stock keeping units">
                   <Select.Option value="Nos">Nos</Select.Option>
                   <Select.Option value="mts">Meters</Select.Option>
                   <Select.Option value="units">Units</Select.Option>
@@ -1586,33 +1587,17 @@ const MasterDataPage: React.FC = () => {
               </Form.Item>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item
-                name="quantity"
-                label="Quantity"
-                rules={[{ required: true, message: 'Please enter quantity' }]}
-              >
-                <InputNumber
-                  placeholder="Enter quantity"
-                  min={1}
-                  value={quantity}
-                  onChange={(value) => handleQuantityChange(value || 1)}
-                  style={{ width: '100%' }}
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="minStock"
-                label="Min Quantity"
-                rules={[{ required: true, message: 'Please enter minimum quantity' }]}
-              >
-                <InputNumber
-                  placeholder="Enter minimum quantity"
-                  min={0}
-                  style={{ width: '100%' }}
-                />
-              </Form.Item>
-            </div>
+            <Form.Item
+              name="minStock"
+              label="Min Quantity"
+              rules={[{ required: true, message: 'Please enter minimum quantity' }]}
+            >
+              <InputNumber
+                placeholder="Enter minimum quantity"
+                min={0}
+                style={{ width: '100%' }}
+              />
+            </Form.Item>
 
           <div style={{ 
             display: 'flex', 
@@ -1628,7 +1613,14 @@ const MasterDataPage: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              style={{ 
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
+            >
               Add Spare Part
             </Button>
           </div>

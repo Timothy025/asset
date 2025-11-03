@@ -530,26 +530,26 @@
 
 /* Button Styles */
 .ant-btn-primary {
-  background-color: #E23151;
-  border-color: #E23151;
+  background-color: var(--primary-color, #E23151);
+  border-color: var(--primary-color, #E23151);
   color: #fff !important;
 }
 
 .ant-btn-primary:hover {
-  background-color: #d42a47;
-  border-color: #d42a47;
+  background-color: var(--primary-hover, #F04161);
+  border-color: var(--primary-hover, #F04161);
   color: #fff !important;
 }
 
 .ant-btn-primary:focus {
-  background-color: #E23151;
-  border-color: #E23151;
+  background-color: var(--primary-color, #E23151);
+  border-color: var(--primary-color, #E23151);
   color: #fff !important;
 }
 
 .ant-btn-primary:active {
-  background-color: #c0233f;
-  border-color: #c0233f;
+  background-color: var(--primary-active, #D12141);
+  border-color: var(--primary-active, #D12141);
   color: #fff !important;
 }
 
