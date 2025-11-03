@@ -312,7 +312,6 @@ function ChargingStationsPage() {
       title: 'Status',
       dataIndex: 'projectStatus',
       key: 'projectStatus',
-      sorter: (a: any, b: any) => a.projectStatus.localeCompare(b.projectStatus),
       render: (text: string) => (
         <span
           style={{

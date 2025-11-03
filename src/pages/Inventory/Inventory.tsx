@@ -1626,7 +1626,6 @@ const Inventory: React.FC = () => {
       title: 'Status',
       key: 'status',
       width: 140,
-      sorter: (a, b) => a.status.localeCompare(b.status),
       filters: [
         { text: 'Operational', value: 'Operational' },
         { text: 'Faulted', value: 'Faulted' },
@@ -1793,7 +1792,6 @@ const Inventory: React.FC = () => {
       title: 'Status',
       key: 'status',
       width: 140,
-      sorter: (a, b) => a.status.localeCompare(b.status),
       filters: [
         { text: 'New', value: 'New' },
         { text: 'Operational', value: 'Operational' },
@@ -2078,7 +2076,6 @@ const Inventory: React.FC = () => {
       title: 'Status',
       key: 'status',
       width: 140,
-      sorter: (a, b) => a.status.localeCompare(b.status),
       filters: statusTreeData,
       filterMode: 'tree' as const,
       filterSearch: true,

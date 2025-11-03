@@ -901,7 +901,6 @@ function ChargePointsPage() {
       key: 'connectorStatus',
       width: 120,
       ellipsis: true,
-      sorter: (a: ChargePoint, b: ChargePoint) => a.connectorStatus.localeCompare(b.connectorStatus),
       filters: [
         { text: 'Available', value: 'Available' },
         { text: 'Occupied', value: 'Occupied' },

@@ -1723,7 +1723,6 @@ function SpareManagementPage() {
       key: 'status',
       width: 120,
       ellipsis: true,
-      sorter: (a: any, b: any) => a.status.localeCompare(b.status),
       render: (status: string) => {
         const color = getStatusColor(status)
         return <Tag color={color}>{status}</Tag>
@@ -1882,7 +1881,6 @@ function SpareManagementPage() {
       key: 'status',
       width: 120,
       ellipsis: true,
-      sorter: (a: any, b: any) => a.status.localeCompare(b.status),
       filters: [
         { text: 'New', value: 'New' },
         { text: 'Assigned', value: 'Assigned' },

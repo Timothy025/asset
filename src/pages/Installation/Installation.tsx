@@ -2556,8 +2556,6 @@ const Installation: React.FC = () => {
                                                     width: 120,
                                                     align: 'left' as const,
                                                     ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => (a.archivedType || '').localeCompare(b.archivedType || ''),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (archivedType: string) => {
                                                         if (!archivedType) return <span style={{ textAlign: 'left', display: 'block' }}>-</span>;
 

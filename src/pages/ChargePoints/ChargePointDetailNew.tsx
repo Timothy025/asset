@@ -2604,7 +2604,6 @@ function ChargePointDetailNew() {
                         dataIndex: 'status',
                         key: 'status',
                         width: 150,
-                        sorter: (a: any, b: any) => a.status.localeCompare(b.status),
                         filters: [
                           { text: 'Completed', value: 'Completed' },
                           { text: 'In Progress', value: 'In Progress' },
