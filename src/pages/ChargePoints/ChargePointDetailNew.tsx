@@ -315,8 +315,11 @@ function ChargePointDetailNew() {
   const availableSpares = useMemo(() => (
     [
       { partNumber: 'SP001-01', partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, location: 'A-12-3', batch: 'B-2024-01' },
+      { partNumber: 'SP001-02', partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 12, location: 'A-12-4', batch: 'B-2024-01' },
       { partNumber: 'SP002-01', partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, location: 'B-03-7', batch: 'B-2024-02' },
-      { partNumber: 'SP003-01', partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' }
+      { partNumber: 'SP003-01', partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' },
+      { partNumber: 'SP004-01', partName: 'Communication Board', category: 'Communication', supplier: 'Phoenix Contact', currentStock: 6, location: 'D-05-1', batch: 'B-2024-04' },
+      { partNumber: 'SP005-01', partName: 'Display Screen 7"', category: 'Display Components', supplier: 'TechCorp', currentStock: 9, location: 'E-08-4', batch: 'B-2024-05' }
     ]
   ), []);
   const [isGlobalUnassignModalOpen, setIsGlobalUnassignModalOpen] = useState(false);
@@ -968,6 +971,18 @@ function ChargePointDetailNew() {
       { start: 1320, end: 1440, status: 'Available' } // 22:00-24:00
     ]}
   ];
+
+  // Mock alert data for timeline - maps day index and hour to alert details
+  const timelineAlerts: Record<string, Array<{ hour: number; alertId: string; alertName: string; errorCode: string }>> = {
+    '1': [ // Tuesday (dayIndex 1)
+      { hour: 2, alertId: 'ALERT001', alertName: 'High temperature detected', errorCode: 'ERR-001' },
+      { hour: 8, alertId: 'ALERT002', alertName: 'Communication timeout', errorCode: 'ERR-002' }
+    ],
+    '4': [ // Friday (dayIndex 4)
+      { hour: 6, alertId: 'ALERT003', alertName: 'Power module failure', errorCode: 'ERR-003' },
+      { hour: 18, alertId: 'ALERT004', alertName: 'Connector fault detected', errorCode: 'ERR-004' }
+    ]
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -2062,82 +2077,79 @@ function ChargePointDetailNew() {
                           })}
                           
                           {/* Alert markers for this day */}
-                          {dayIndex === 1 && [2, 8].map((hour, alertIndex) => {
-                            const leftPct = (hour * 60 / 1440) * 100
-                            return (
-                              <div key={alertIndex} style={{
-                                position: 'absolute',
-                                left: `calc(${leftPct}% - 1px)`,
-                                top: 0,
-                                width: 2,
-                                height: '100%',
-                                background: '#ff4d4f',
-                                zIndex: 3,
-                                cursor: 'pointer',
-                                boxShadow: '0 0 4px #ff4d4f',
-                                borderRadius: '1px'
-                              }}>
-                                <div style={{
-                                  position: 'absolute',
-                                  top: '50%',
-                                  left: '50%',
-                                  transform: 'translate(-50%, -50%)',
-                                  width: '10px',
-                                  height: '10px',
-                                  background: '#ff4d4f',
-                                  borderRadius: '50%',
-                                  border: '1px solid #fff',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontSize: '7px',
-                                  fontWeight: 'bold',
-                                  color: '#fff',
-                                  boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
-                                  zIndex: 4
+                          {timelineAlerts[dayIndex.toString()]?.map((alertData, alertIndex) => {
+                            const leftPct = (alertData.hour * 60 / 1440) * 100
+                            const tooltipContent = (
+                              <div style={{ maxWidth: '320px' }}>
+                                <div style={{ 
+                                  color: '#666', 
+                                  fontSize: '13px',
+                                  padding: '8px',
+                                  backgroundColor: '#f8f9fa',
+                                  borderRadius: '4px',
+                                  border: '1px solid #e9ecef'
                                 }}>
-                                  {alertIndex + 1}
+                                  <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                    Alert Details
+                                  </div>
+                                  <div style={{
+                                    padding: '4px',
+                                    backgroundColor: 'white',
+                                    borderRadius: '3px',
+                                    border: '1px solid #e9ecef'
+                                  }}>
+                                    <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                                      <div><strong>Alert Name:</strong> {alertData.alertName}</div>
+                                      <div><strong>Alert ID:</strong> <span style={{ color: '#E23151', fontWeight: 600 }}>{alertData.alertId}</span></div>
+                                      <div><strong>Error Code:</strong> {alertData.errorCode}</div>
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                             )
-                          })}
-                          {dayIndex === 4 && [6, 18].map((hour, alertIndex) => {
-                            const leftPct = (hour * 60 / 1440) * 100
+                            
                             return (
-                              <div key={alertIndex} style={{
-                                position: 'absolute',
-                                left: `calc(${leftPct}% - 1px)`,
-                                top: 0,
-                                width: 2,
-                                height: '100%',
-                                background: '#ff4d4f',
-                                zIndex: 3,
-                                cursor: 'pointer',
-                                boxShadow: '0 0 4px #ff4d4f',
-                                borderRadius: '1px'
-                              }}>
+                              <Tooltip
+                                key={alertIndex}
+                                title={tooltipContent}
+                                placement="top"
+                                overlayStyle={{ maxWidth: '320px' }}
+                              >
                                 <div style={{
                                   position: 'absolute',
-                                  top: '50%',
-                                  left: '50%',
-                                  transform: 'translate(-50%, -50%)',
-                                  width: '10px',
-                                  height: '10px',
+                                  left: `calc(${leftPct}% - 1px)`,
+                                  top: 0,
+                                  width: 2,
+                                  height: '100%',
                                   background: '#ff4d4f',
-                                  borderRadius: '50%',
-                                  border: '1px solid #fff',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontSize: '7px',
-                                  fontWeight: 'bold',
-                                  color: '#fff',
-                                  boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
-                                  zIndex: 4
+                                  zIndex: 3,
+                                  cursor: 'pointer',
+                                  boxShadow: '0 0 4px #ff4d4f',
+                                  borderRadius: '1px'
                                 }}>
-                                  {alertIndex + 3}
+                                  <div style={{
+                                    position: 'absolute',
+                                    top: '50%',
+                                    left: '50%',
+                                    transform: 'translate(-50%, -50%)',
+                                    width: '10px',
+                                    height: '10px',
+                                    background: '#ff4d4f',
+                                    borderRadius: '50%',
+                                    border: '1px solid #fff',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: '7px',
+                                    fontWeight: 'bold',
+                                    color: '#fff',
+                                    boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+                                    zIndex: 4
+                                  }}>
+                                    {alertIndex + 1}
+                                  </div>
                                 </div>
-                              </div>
+                              </Tooltip>
                             )
                           })}
                         </div>
@@ -3055,7 +3067,7 @@ function ChargePointDetailNew() {
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: 600, color: '#E23151' }}>{spare.partNumber}</span>
+                      <span style={{ fontWeight: 600, color: '#E23151' }}>{option.data.value}</span>
                       <span style={{ fontSize: 12, color: '#666' }}>Stock: {spare.currentStock}</span>
                     </div>
                     <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>

@@ -30,6 +30,7 @@ import {
   PlusOutlined
 } from '@ant-design/icons';
 import './ChargingStationsPage.css';
+import dayjs from 'dayjs';
 
 // Google Maps API configuration
 const GOOGLE_MAPS_API_KEY = 'AIzaSyAOcbvs0MtHhAiHevyu63o1kkp7OXHfVRY';
@@ -211,7 +212,9 @@ function ChargingStationDetail() {
 
   const handleAssignSpareSubmit = (values: any) => {
     console.log('Assign spare part:', values);
-    message.success('Spare part assigned successfully');
+    const assignmentDate = values.assignmentDate ? dayjs(values.assignmentDate).format('DD MMM YYYY') : 'N/A';
+    const chargePoint = values.chargePoint || 'N/A';
+    message.success(`Spare part assigned successfully to ${chargePoint} on ${assignmentDate}`);
     setIsAssignSpareModalOpen(false);
     assignSpareForm.resetFields();
   };
@@ -688,12 +691,12 @@ function ChargingStationDetail() {
           >
             <Form.Item
               name="selectedPartNumbers"
-              label="Part Number(s)"
+              label="* Part Number"
               rules={[{ required: true, message: 'Please select at least one part number' }]}
             >
             <Select
               mode="multiple"
-              placeholder="Search and select part numbers from spare inventory"
+              placeholder="Search and select part numbers"
               showSearch
               optionFilterProp="label"
               maxTagCount="responsive"
@@ -733,12 +736,48 @@ function ChargingStationDetail() {
             </Form.Item>
 
             <Form.Item
-              name="reason"
-              label="Assignment Reason (Optional)"
+              name="chargePoint"
+              label="Select charge point (optional)"
             >
-              <Input.TextArea
-                placeholder="Enter reason for assignment"
-                rows={3}
+              <Select
+                placeholder="Select charge point (optional)"
+                showSearch
+                optionFilterProp="label"
+                allowClear
+                options={chargerData.map(charger => ({
+                  value: charger.cpid,
+                  label: `${charger.cpid} - ${charger.make} ${charger.model}`
+                }))}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="assignmentDate"
+              label="* Date of Assigning"
+              rules={[{ required: true, message: 'Please select assignment date' }]}
+            >
+              <DatePicker
+                style={{ width: '100%' }}
+                placeholder="Select date of assigning"
+                format="DD MMM YYYY"
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="reason"
+              label="Assignment Reason (optional)"
+            >
+              <Select
+                placeholder="Select assignment reason"
+                allowClear
+                options={[
+                  { value: 'maintenance', label: 'Maintenance' },
+                  { value: 'repair', label: 'Repair' },
+                  { value: 'replacement', label: 'Replacement' },
+                  { value: 'upgrade', label: 'Upgrade' },
+                  { value: 'preventive', label: 'Preventive Maintenance' },
+                  { value: 'other', label: 'Other' }
+                ]}
               />
             </Form.Item>
 
@@ -764,7 +803,7 @@ function ChargingStationDetail() {
                   borderColor: '#E23151'
                 }}
               >
-                Assign Parts
+                Assign Part
               </Button>
             </div>
           </Form>

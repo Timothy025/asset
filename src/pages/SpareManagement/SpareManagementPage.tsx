@@ -2833,7 +2833,7 @@ function SpareManagementPage() {
         >
           <Form.Item
             name="partNumbers"
-            label="Part Number"
+            label="* Part Number"
             rules={[{ required: true, message: 'Please select at least one part number' }]}
           >
             <Select
@@ -2882,9 +2882,9 @@ function SpareManagementPage() {
 
               <Form.Item
                 name="chargePoint"
-                label="Select Charge Point"
+                label="Select charge point (optional)"
               >
-                <Select placeholder="Select charge point (optional)" showSearch>
+                <Select placeholder="Select charge point (optional)" showSearch allowClear>
                   <Select.Option value="CP001">CP001</Select.Option>
                   <Select.Option value="CP002">CP002</Select.Option>
                   <Select.Option value="CP003">CP003</Select.Option>
@@ -2922,13 +2922,13 @@ function SpareManagementPage() {
 
           <Form.Item
             name="dateOfAssigning"
-            label="Date of Assigning"
+            label="* Date of Assigning"
             rules={[{ required: true, message: 'Please select date of assigning' }]}
           >
             <DatePicker
               style={{ width: '100%' }}
               placeholder="Select date of assigning"
-              format="YYYY-MM-DD"
+              format="DD MMM YYYY"
             />
           </Form.Item>
 
