@@ -2833,22 +2833,37 @@ function SpareManagementPage() {
         >
           <Form.Item
             name="partNumbers"
-            label="* Part Number"
+            label="Part Number"
             rules={[{ required: true, message: 'Please select at least one part number' }]}
           >
             <Select
               mode="multiple"
               placeholder="Search and select part numbers"
               showSearch
-              filterOption={(input, option) =>
-                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-              }
+              optionFilterProp="label"
+              maxTagCount="responsive"
               options={sparePartsData
                 .filter(part => part.status === 'New' || part.status === 'Unassigned')
                 .map(part => ({
                   value: part.partNumber,
-                  label: `${part.partNumber} - ${part.partName} (Stock: ${part.currentStock})`
+                  label: part.partNumber
                 }))}
+              optionRender={(option) => {
+                const spare = sparePartsData.find(s => s.partNumber === option.data.value)
+                if (!spare) return option.label
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ fontWeight: 600, color: '#E23151' }}>{option.data.value}</span>
+                      <span style={{ fontSize: 12, color: '#666' }}>Stock: {spare.currentStock}</span>
+                    </div>
+                    <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
+                    <div style={{ fontSize: 11, color: '#777' }}>
+                      {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                    </div>
+                  </div>
+                )
+              }}
             />
           </Form.Item>
 
