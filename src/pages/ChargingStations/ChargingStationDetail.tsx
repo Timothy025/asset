@@ -691,7 +691,7 @@ function ChargingStationDetail() {
           >
             <Form.Item
               name="selectedPartNumbers"
-              label="* Part Number"
+              label="Part Number"
               rules={[{ required: true, message: 'Please select at least one part number' }]}
             >
             <Select
@@ -753,7 +753,7 @@ function ChargingStationDetail() {
 
             <Form.Item
               name="assignmentDate"
-              label="* Date of Assigning"
+              label="Date of Assigning"
               rules={[{ required: true, message: 'Please select assignment date' }]}
             >
               <DatePicker
