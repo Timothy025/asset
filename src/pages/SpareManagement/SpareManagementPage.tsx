@@ -127,6 +127,7 @@ function SpareManagementPage() {
   const [selectedPart, setSelectedPart] = useState<SparePart | null>(null)
   const [showDamageWarning, setShowDamageWarning] = useState(false)
   const [selectedPartNumbers, setSelectedPartNumbers] = useState<string[]>([])
+  const [attachmentFileList, setAttachmentFileList] = useState<any[]>([])
   
   // Watch part number changes in edit form
   const watchedPartNumbers = Form.useWatch('partNumber', editForm)
@@ -553,6 +554,28 @@ function SpareManagementPage() {
     setSelectedPart(part)
     setIsEditModalOpen(true)
     setShowDamageWarning(false)
+    
+    // Mock attachment data for parts with attachments
+    const mockAttachments = part.invoiceNumber ? [
+      {
+        uid: '1',
+        name: `Invoice_${part.invoiceNumber}.pdf`,
+        status: 'done',
+        url: `/attachments/invoice-${part.invoiceNumber}.pdf`,
+        size: 856000
+      },
+      {
+        uid: '2',
+        name: `Spec_${part.partNumber}.docx`,
+        status: 'done',
+        url: `/attachments/spec-${part.partNumber}.docx`,
+        size: 342000
+      }
+    ] : []
+    
+    // Set attachment file list
+    setAttachmentFileList(mockAttachments)
+    
     // Pre-populate form with current values
     editForm.setFieldsValue({
       partNumber: [part.partNumber], // Changed to array for multiple select
@@ -564,8 +587,8 @@ function SpareManagementPage() {
       sizeValue: part.sizeValue,
       sizeUnit: part.sizeUnit,
       // Set default values for new fields if not available
-      invoiceNumber: '',
-      purchaseDate: null,
+      invoiceNumber: part.invoiceNumber || '',
+      purchaseDate: part.purchaseDate ? dayjs(part.purchaseDate) : null,
       warehouse: part.location
     })
   }
@@ -2466,37 +2489,6 @@ function SpareManagementPage() {
               />
             </Form.Item>
             
-            {/* Attachments - inline beside Warehouse */}
-            <Form.Item
-              name="attachments"
-              label="Attachments"
-            >
-              <Upload
-                name="files"
-                multiple
-                action="/api/upload"
-                showUploadList
-                style={{ width: '100%' }}
-                beforeUpload={(file) => {
-                  const isLt10M = file.size / 1024 / 1024 < 10;
-                  if (!isLt10M) {
-                    message.error('File must be smaller than 10MB!');
-                    return Upload.LIST_IGNORE;
-                  }
-                  return true;
-                }}
-                onChange={(info) => {
-                  const { status } = info.file;
-                  if (status === 'done') {
-                    message.success(`${info.file.name} uploaded`);
-                  } else if (status === 'error') {
-                    message.error(`${info.file.name} upload failed`);
-                  }
-                }}
-              >
-                <Button block size="middle" icon={<UploadOutlined />}>Add Attachment</Button>
-              </Upload>
-            </Form.Item>
           </div>
 
           {/* Parts Table Section */}
@@ -3371,6 +3363,7 @@ function SpareManagementPage() {
           setIsEditModalOpen(false)
           editForm.resetFields()
           setShowDamageWarning(false)
+          setAttachmentFileList([])
         }}
         footer={null}
         width={1800}
@@ -3450,7 +3443,12 @@ function SpareManagementPage() {
                 name="files"
                 multiple
                 action="/api/upload"
-                showUploadList
+                fileList={attachmentFileList}
+                showUploadList={{
+                  showPreviewIcon: true,
+                  showRemoveIcon: true,
+                  showDownloadIcon: true
+                }}
                 style={{ width: '100%' }}
                 beforeUpload={(file) => {
                   const isLt10M = file.size / 1024 / 1024 < 10;
@@ -3467,6 +3465,16 @@ function SpareManagementPage() {
                   } else if (status === 'error') {
                     message.error(`${info.file.name} upload failed`);
                   }
+                  // Update file list state
+                  setAttachmentFileList(info.fileList)
+                  // Update form field with current file list
+                  editForm.setFieldsValue({ attachments: info.fileList })
+                }}
+                onRemove={(file) => {
+                  const newList = attachmentFileList.filter((f: any) => f.uid !== file.uid)
+                  setAttachmentFileList(newList)
+                  editForm.setFieldsValue({ attachments: newList })
+                  return true
                 }}
               >
                 <Button block size="middle" icon={<UploadOutlined />}>Add Attachment</Button>
