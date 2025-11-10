@@ -2429,7 +2429,7 @@ function SpareManagementPage() {
           }}
           style={{ marginTop: 16 }}
         >
-          {/* Header Fields - Invoice, Purchase Date, Batch, Warehouse */}
+          {/* Header Fields - Invoice, Purchase Date, Batch, Supplier, Warehouse, Attachments */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '24px' }}>
             <Form.Item
               name="invoiceNumber"
@@ -2487,6 +2487,41 @@ function SpareManagementPage() {
                 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
                 options={locationOptions}
               />
+            </Form.Item>
+
+            <Form.Item
+              name="attachments"
+              label="Attachments"
+            >
+              <Upload
+                name="files"
+                multiple
+                action="/api/upload"
+                showUploadList={{
+                  showPreviewIcon: true,
+                  showRemoveIcon: true,
+                  showDownloadIcon: true
+                }}
+                style={{ width: '100%' }}
+                beforeUpload={(file) => {
+                  const isLt10M = file.size / 1024 / 1024 < 10;
+                  if (!isLt10M) {
+                    message.error('File must be smaller than 10MB!');
+                    return Upload.LIST_IGNORE;
+                  }
+                  return true;
+                }}
+                onChange={(info) => {
+                  const { status } = info.file;
+                  if (status === 'done') {
+                    message.success(`${info.file.name} uploaded`);
+                  } else if (status === 'error') {
+                    message.error(`${info.file.name} upload failed`);
+                  }
+                }}
+              >
+                <Button block size="middle" icon={<UploadOutlined />}>Add Attachment</Button>
+              </Upload>
             </Form.Item>
             
           </div>
