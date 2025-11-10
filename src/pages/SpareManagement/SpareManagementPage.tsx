@@ -1741,17 +1741,6 @@ function SpareManagementPage() {
       ),
     },
     {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 120,
-      ellipsis: true,
-      render: (status: string) => {
-        const color = getStatusColor(status)
-        return <Tag color={color}>{status}</Tag>
-      },
-    },
-    {
       title: 'Last Updated',
       dataIndex: 'lastUpdated',
       key: 'lastUpdated',
