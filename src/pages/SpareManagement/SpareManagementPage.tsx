@@ -1752,17 +1752,6 @@ function SpareManagementPage() {
       },
     },
     {
-      title: 'Location',
-      dataIndex: 'location',
-      key: 'location',
-      width: 120,
-      ellipsis: true,
-      sorter: (a: any, b: any) => a.location.localeCompare(b.location),
-      render: (text: string) => (
-        <span style={{ fontWeight: 500 }}>{text}</span>
-      ),
-    },
-    {
       title: 'Last Updated',
       dataIndex: 'lastUpdated',
       key: 'lastUpdated',
