@@ -3495,104 +3495,27 @@ function SpareManagementPage() {
             </Form.Item>
           </div>
 
-          {/* Part Details Section */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="partNumber"
-              label="Part Number"
-            >
-              <Select
-                mode="multiple"
-                placeholder="Select part numbers"
-                showSearch
-                filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-                options={partNumberOptions}
-                allowClear
-              />
+          {/* Mark as Damaged Section */}
+          <div style={{ 
+            marginTop: '24px',
+            padding: '16px',
+            background: '#fff2e8',
+            border: '1px solid #ffd591',
+            borderRadius: '8px'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+              <WarningOutlined style={{ color: '#fa8c16' }} />
+              <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
+            </div>
+            
+            <Form.Item name="markAsDamaged" valuePropName="checked">
+              <Checkbox 
+                onChange={(e: any) => setShowDamageWarning(e.target.checked)}
+                style={{ color: '#d46b08' }}
+              >
+                Mark this part as damaged and remove from stock
+              </Checkbox>
             </Form.Item>
-
-            <Form.Item
-              name="partName"
-              label="Part Name"
-            >
-              <Input placeholder="Enter part name" />
-            </Form.Item>
-
-            <Form.Item
-              name="category"
-              label="Category"
-            >
-              <Select placeholder="Select category">
-                {categoryOptions.map(option => (
-                  <Select.Option key={option.value} value={option.value}>
-                    {option.label}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-
-            <Form.Item
-              name="minStock"
-              label="Min Quantity"
-            >
-              <InputNumber
-                placeholder="Enter min quantity"
-                style={{ width: '100%' }}
-                min={0}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="sizeValue"
-              label="Size Value"
-            >
-              <InputNumber
-                placeholder="Enter size value"
-                style={{ width: '100%' }}
-                min={0}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="sizeUnit"
-              label="Size Unit"
-            >
-              <Input 
-                placeholder="Size unit" 
-                readOnly 
-                style={{ 
-                  backgroundColor: '#f5f5f5', 
-                  color: '#666',
-                  cursor: 'not-allowed'
-                }}
-              />
-            </Form.Item>
-          </div>
-
-          
-
-          {/* Mark as Damaged Section - Only show when part numbers are selected */}
-          {selectedPartNumbers.length > 0 && (
-            <div style={{ 
-              marginTop: '24px',
-              padding: '16px',
-              background: '#fff2e8',
-              border: '1px solid #ffd591',
-              borderRadius: '8px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                <WarningOutlined style={{ color: '#fa8c16' }} />
-                <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
-              </div>
-              
-              <Form.Item name="markAsDamaged" valuePropName="checked">
-                <Checkbox 
-                  onChange={(e: any) => setShowDamageWarning(e.target.checked)}
-                  style={{ color: '#d46b08' }}
-                >
-                  Mark this part as damaged and remove from stock
-                </Checkbox>
-              </Form.Item>
 
             {showDamageWarning && (
               <div style={{ 
@@ -3642,7 +3565,6 @@ function SpareManagementPage() {
               </div>
             )}
           </div>
-          )}
 
           <div style={{ 
             display: 'flex', 

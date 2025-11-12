@@ -58,7 +58,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Downtown Station',
-      commissionedDate: '2024-01-15'
+      commissionedDate: '2024-01-15',
+      connectorStatus: 'Available',
+      energyDelivered: 15420,
+      sessions: 342
     },
     {
       key: '2',
@@ -72,7 +75,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Downtown Station',
-      commissionedDate: '2024-01-20'
+      commissionedDate: '2024-01-20',
+      connectorStatus: 'Charging',
+      energyDelivered: 12850,
+      sessions: 289
     },
     {
       key: '3',
@@ -86,7 +92,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Business Park Station',
-      commissionedDate: '2024-02-10'
+      commissionedDate: '2024-02-10',
+      connectorStatus: 'Available',
+      energyDelivered: 9870,
+      sessions: 198
     },
     {
       key: '4',
@@ -100,7 +109,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Business Park Station',
-      commissionedDate: '2024-02-15'
+      commissionedDate: '2024-02-15',
+      connectorStatus: 'Faulted',
+      energyDelivered: 5430,
+      sessions: 112
     },
     {
       key: '5',
@@ -114,7 +126,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Business Park Station',
-      commissionedDate: '2024-02-20'
+      commissionedDate: '2024-02-20',
+      connectorStatus: 'Unavailable',
+      energyDelivered: 3210,
+      sessions: 67
     },
     {
       key: '6',
@@ -128,7 +143,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Airport Station',
-      commissionedDate: '2024-03-05'
+      commissionedDate: '2024-03-05',
+      connectorStatus: 'Available',
+      energyDelivered: 8760,
+      sessions: 201
     },
     {
       key: '7',
@@ -142,7 +160,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Airport Station',
-      commissionedDate: '2024-03-10'
+      commissionedDate: '2024-03-10',
+      connectorStatus: 'Charging',
+      energyDelivered: 11240,
+      sessions: 256
     },
     {
       key: '8',
@@ -156,7 +177,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Airport Station',
-      commissionedDate: '2024-03-15'
+      commissionedDate: '2024-03-15',
+      connectorStatus: 'Preparing',
+      energyDelivered: 4520,
+      sessions: 98
     },
     {
       key: '9',
@@ -170,7 +194,10 @@ function ChargingStationDetail() {
       operatedBy: 'Company',
       isNew: false,
       station: 'Downtown Station',
-      commissionedDate: '2024-01-10'
+      commissionedDate: '2024-01-10',
+      connectorStatus: 'Available',
+      energyDelivered: 18950,
+      sessions: 421
     }
   ];
 
@@ -363,6 +390,38 @@ function ChargingStationDetail() {
       dataIndex: 'numberOfConnectors',
       key: 'numberOfConnectors',
       sorter: (a: any, b: any) => a.numberOfConnectors - b.numberOfConnectors,
+    },
+    {
+      title: 'Connector Status',
+      dataIndex: 'connectorStatus',
+      key: 'connectorStatus',
+      sorter: (a: any, b: any) => a.connectorStatus.localeCompare(b.connectorStatus),
+      render: (status: string) => {
+        const statusConfig: { [key: string]: { color: string; text: string } } = {
+          'Available': { color: 'green', text: 'Available' },
+          'Charging': { color: 'blue', text: 'Charging' },
+          'Faulted': { color: 'red', text: 'Faulted' },
+          'Unavailable': { color: 'orange', text: 'Unavailable' },
+          'Preparing': { color: 'cyan', text: 'Preparing' },
+          'Finishing': { color: 'purple', text: 'Finishing' }
+        };
+        const config = statusConfig[status] || { color: 'default', text: status };
+        return <Tag color={config.color}>{config.text}</Tag>;
+      },
+    },
+    {
+      title: 'Energy Delivered',
+      dataIndex: 'energyDelivered',
+      key: 'energyDelivered',
+      sorter: (a: any, b: any) => a.energyDelivered - b.energyDelivered,
+      render: (energy: number) => `${energy.toLocaleString()} kWh`,
+    },
+    {
+      title: 'Sessions',
+      dataIndex: 'sessions',
+      key: 'sessions',
+      sorter: (a: any, b: any) => a.sessions - b.sessions,
+      render: (sessions: number) => sessions.toLocaleString(),
     },
     {
       title: 'Actions',

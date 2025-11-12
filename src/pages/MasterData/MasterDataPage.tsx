@@ -550,7 +550,8 @@ const MasterDataPage: React.FC = () => {
       supplier.supplierName.toLowerCase().includes(searchValue.toLowerCase()) ||
       supplier.contactPerson.toLowerCase().includes(searchValue.toLowerCase()) ||
       supplier.email.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.city.toLowerCase().includes(searchValue.toLowerCase())
+      supplier.city.toLowerCase().includes(searchValue.toLowerCase()) ||
+      supplier.gstNumber.toLowerCase().includes(searchValue.toLowerCase())
     )
   }, [searchValue, suppliersData])
 
@@ -800,6 +801,15 @@ const MasterDataPage: React.FC = () => {
           <div style={{ fontSize: '13px' }}>{text}</div>
           <div style={{ fontSize: '12px', color: '#666' }}>{record.country}</div>
         </div>
+      )
+    },
+    {
+      title: 'GST Number',
+      dataIndex: 'gstNumber',
+      key: 'gstNumber',
+      sorter: (a, b) => a.gstNumber.localeCompare(b.gstNumber),
+      render: (text: string) => (
+        <div style={{ fontSize: '13px', fontFamily: 'monospace' }}>{text || '-'}</div>
       )
     },
     {
