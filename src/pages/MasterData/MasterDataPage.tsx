@@ -1382,11 +1382,12 @@ const MasterDataPage: React.FC = () => {
           onFinish={handleAddSupplier}
           style={{ marginTop: 16 }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '8px' }}>
             <Form.Item
               name="supplierName"
               label="Supplier Name"
               rules={[{ required: true, message: 'Please enter supplier name' }]}
+              style={{ marginBottom: '8px' }}
             >
               <Input placeholder="Enter supplier name" />
             </Form.Item>
@@ -1395,6 +1396,7 @@ const MasterDataPage: React.FC = () => {
               name="contactPerson"
               label="Contact Person"
               rules={[{ required: true, message: 'Please enter contact person' }]}
+              style={{ marginBottom: '8px' }}
             >
               <Input placeholder="Enter contact person name" />
             </Form.Item>
@@ -1406,6 +1408,7 @@ const MasterDataPage: React.FC = () => {
                 { required: true, message: 'Please enter email' },
                 { type: 'email', message: 'Please enter valid email' }
               ]}
+              style={{ marginBottom: '8px' }}
             >
               <Input placeholder="Enter email address" />
             </Form.Item>
@@ -1414,6 +1417,7 @@ const MasterDataPage: React.FC = () => {
               name="phone"
               label="Phone"
               rules={[{ required: true, message: 'Please enter phone number' }]}
+              style={{ marginBottom: '8px' }}
             >
               <Input placeholder="Enter phone number" />
             </Form.Item>
