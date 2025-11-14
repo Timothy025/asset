@@ -367,7 +367,7 @@ function ChargingStationDetail() {
       dataIndex: 'commissionedDate',
       key: 'commissionedDate',
       sorter: (a: any, b: any) => new Date(a.commissionedDate).getTime() - new Date(b.commissionedDate).getTime(),
-      render: (date: string) => new Date(date).toLocaleDateString('en-GB'),
+      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
     },
     {
       title: 'Type',
@@ -528,6 +528,7 @@ function ChargingStationDetail() {
       key: 'assignmentDate',
       width: 160,
       ellipsis: true,
+      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
     },
     {
       title: 'Actions',
@@ -618,7 +619,7 @@ function ChargingStationDetail() {
                   </Space>
                 </Descriptions.Item>
                 <Descriptions.Item label="Created On">
-                  <span style={{ fontSize: '12px' }}>{new Date(stationDetails.createdOn).toLocaleDateString('en-GB')}</span>
+                  <span style={{ fontSize: '12px' }}>{dayjs(stationDetails.createdOn).format('DD MMM YYYY')}</span>
                 </Descriptions.Item>
                 <Descriptions.Item label="Business Unit">
                   <span style={{ fontSize: '12px' }}>{stationDetails.businessUnit}</span>
