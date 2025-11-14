@@ -605,7 +605,6 @@ function ChargingStationDetail() {
                 <Descriptions.Item label="Contact" span={2}>
                   <Space size={16} wrap>
                     <Space size={4}>
-                      <span style={{ fontSize: '12px', fontWeight: 500 }}>Contact:</span>
                       <span style={{ fontSize: '12px' }}>{stationDetails.contactPerson}</span>
                     </Space>
                     <Space size={4}>
