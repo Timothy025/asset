@@ -19,7 +19,9 @@ import {
   Radio,
   Tabs,
   Upload,
-  AutoComplete
+  AutoComplete,
+  Dropdown,
+  Popover
 } from 'antd'
 import type { SortOrder, Key } from 'antd/es/table/interface'
 import {
@@ -39,7 +41,8 @@ import {
   UploadOutlined,
   FileOutlined,
   PictureOutlined,
-  VideoCameraOutlined
+  VideoCameraOutlined,
+  ExportOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
@@ -154,6 +157,10 @@ function SpareManagementPage() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState('all')
+  
+  // Export Stock date picker state
+  const [isExportDatePickerOpen, setIsExportDatePickerOpen] = useState(false)
+  const [exportDateRange, setExportDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null)
   
   // Auto-filter state for navigation from Stock tab
   const [autoFilters, setAutoFilters] = useState<{
@@ -2241,6 +2248,56 @@ function SpareManagementPage() {
             >
               Assign Spare
             </Button>
+            {activeTab === 'spare-parts' && (
+              <Popover
+                content={
+                  <div style={{ padding: 8 }}>
+                    <RangePicker
+                      open={isExportDatePickerOpen}
+                      value={exportDateRange}
+                      onChange={(dates) => {
+                        setExportDateRange(dates)
+                        if (dates && dates[0] && dates[1]) {
+                          console.log('Export date range selected:', dates[0].format('YYYY-MM-DD'), 'to', dates[1].format('YYYY-MM-DD'))
+                          // Here you can add the export logic
+                          message.success(`Exporting stock data from ${dates[0].format('YYYY-MM-DD')} to ${dates[1].format('YYYY-MM-DD')}`)
+                          setIsExportDatePickerOpen(false)
+                        }
+                      }}
+                      format="YYYY-MM-DD"
+                      style={{ width: '100%' }}
+                      onOpenChange={(open) => {
+                        setIsExportDatePickerOpen(open)
+                      }}
+                      getPopupContainer={(trigger) => trigger.parentElement || document.body}
+                    />
+                  </div>
+                }
+                open={isExportDatePickerOpen}
+                onOpenChange={setIsExportDatePickerOpen}
+                trigger="click"
+                placement="bottomRight"
+              >
+                <Button
+                  type="default"
+                  size="large"
+                  icon={<ExportOutlined />}
+                  onClick={() => setIsExportDatePickerOpen(true)}
+                  style={{
+                    height: 40,
+                    borderRadius: 6,
+                    fontWeight: 600,
+                    fontSize: 14,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '0 16px'
+                  }}
+                >
+                  Export Stock
+                </Button>
+              </Popover>
+            )}
           </div>
         </div>
       </div>
