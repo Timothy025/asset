@@ -321,6 +321,19 @@ const RoleDetail: React.FC = () => {
       ]
     },
     {
+      key: 'spare_parts',
+      label: 'Spare Parts',
+      description: 'Manage spare parts inventory, stock levels, assignments, and movement history.',
+      items: [
+        { key: 'spare_parts_management', label: 'Spare Parts Management', permissions: ['View', 'Create', 'Edit', 'Delete'] },
+        { key: 'stock_management', label: 'Stock Management', permissions: ['View', 'Create', 'Edit'] },
+        { key: 'spare_assignment', label: 'Spare Assignment', permissions: ['View', 'Create', 'Edit', 'Delete'] },
+        { key: 'spare_movement', label: 'Spare Movement', permissions: ['View', 'Create', 'Edit'] },
+        { key: 'spare_history', label: 'Movement History', permissions: ['View'] },
+        { key: 'stock_export', label: 'Stock Export', permissions: ['View', 'Export'] }
+      ]
+    },
+    {
       key: 'role_management',
       label: 'Role Management',
       items: [
@@ -393,6 +406,13 @@ const RoleDetail: React.FC = () => {
         charge_points: { view: true, create: false, modify: false, delete: false },
         clients: { view: true, create: false, modify: false, delete: false },
         inventory: { view: true, create: false, modify: false, delete: false },
+        spare_parts: { view: true, create: false, modify: false, delete: false },
+        spare_parts_management: { view: true, create: false, modify: false, delete: false },
+        stock_management: { view: true, create: false, modify: false, delete: false },
+        spare_assignment: { view: true, create: false, modify: false, delete: false },
+        spare_movement: { view: true, create: false, modify: false, delete: false },
+        spare_history: { view: true, create: false, modify: false, delete: false },
+        stock_export: { view: true, create: false, modify: false, delete: false },
         role_management: { view: true, create: false, modify: false, delete: false },
         master_data: { view: true, create: false, modify: false, delete: false },
         system_actions: { view: true, create: false, modify: false, delete: false },
@@ -420,6 +440,13 @@ const RoleDetail: React.FC = () => {
         charge_points: { view: true, create: true, modify: true, delete: false },
         clients: { view: true, create: true, modify: true, delete: false },
         inventory: { view: true, create: true, modify: true, delete: false },
+        spare_parts: { view: true, create: true, modify: true, delete: false },
+        spare_parts_management: { view: true, create: true, modify: true, delete: false },
+        stock_management: { view: true, create: true, modify: true, delete: false },
+        spare_assignment: { view: true, create: true, modify: true, delete: false },
+        spare_movement: { view: true, create: true, modify: true, delete: false },
+        spare_history: { view: true, create: false, modify: false, delete: false },
+        stock_export: { view: true, create: false, modify: false, delete: false },
         role_management: { view: true, create: true, modify: true, delete: false },
         master_data: { view: true, create: true, modify: true, delete: false },
         system_actions: { view: true, create: true, modify: true, delete: false },
@@ -676,7 +703,7 @@ const RoleDetail: React.FC = () => {
                         key: 'create',
                         width: 80,
                         render: (_: any, record: any) => {
-                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
+                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
                           return (
                             <Checkbox
                               checked={role.accessControl[record.key]?.create || false}
@@ -704,7 +731,7 @@ const RoleDetail: React.FC = () => {
                         key: 'edit',
                         width: 80,
                         render: (_: any, record: any) => {
-                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
+                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
                           return (
                             <Checkbox
                               checked={role.accessControl[record.key]?.modify || false}
@@ -732,7 +759,7 @@ const RoleDetail: React.FC = () => {
                         key: 'delete',
                         width: 80,
                         render: (_: any, record: any) => {
-                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
+                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
                           return (
                             <Checkbox
                               checked={role.accessControl[record.key]?.delete || false}
@@ -832,10 +859,11 @@ const RoleDetail: React.FC = () => {
                               { key: 'configure_stations', action: 'Configure Stations' },
                               { key: 'monitor_sessions', action: 'Monitor Sessions' },
                               { key: 'manage_inventory', action: 'Manage Inventory' },
-                              { key: 'process_payments', action: 'Process Payments' },
-                              { key: 'export_data', action: 'Export Data' },
-                              { key: 'backup_system', action: 'Backup System' },
-                              { key: 'system_config', action: 'System Configuration' },
+                              { key: 'assign_spare_parts', action: 'Assign Spare Parts' },
+                              { key: 'unassign_spare_parts', action: 'Unassign Spare Parts' },
+                              { key: 'move_spare_parts', action: 'Move Spare Parts' },
+                              { key: 'mark_spare_damaged', action: 'Mark Spare as Damaged' },
+                              { key: 'export_stock', action: 'Export Stock Data' },
                             ]}
                             pagination={false}
                             rowKey="key"

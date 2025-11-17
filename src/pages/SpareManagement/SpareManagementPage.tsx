@@ -12,7 +12,6 @@ import {
   Modal, 
   DatePicker, 
   Typography,
-  Badge,
   Form,
   Checkbox,
   Tooltip,
@@ -20,14 +19,11 @@ import {
   Tabs,
   Upload,
   AutoComplete,
-  Dropdown,
   Popover
 } from 'antd'
-import type { SortOrder, Key } from 'antd/es/table/interface'
+import type { Key } from 'antd/es/table/interface'
 import {
   HomeOutlined,
-  DownloadOutlined,
-  SettingOutlined,
   WarningOutlined,
   PlusOutlined,
   EyeOutlined,
