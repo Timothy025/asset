@@ -38,7 +38,8 @@ import {
   FileOutlined,
   PictureOutlined,
   VideoCameraOutlined,
-  ExportOutlined
+  ExportOutlined,
+  DownloadOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
@@ -155,10 +156,9 @@ function SpareManagementPage() {
   const [activeTab, setActiveTab] = useState('all')
   
   // Export Stock date picker state
-  const [isExportDatePickerOpen, setIsExportDatePickerOpen] = useState(false)
+  const [isExportStockModalOpen, setIsExportStockModalOpen] = useState(false)
   const [exportDateRange, setExportDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null)
   const [tempExportDateRange, setTempExportDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null)
-  const [rangePickerOpen, setRangePickerOpen] = useState(false)
   
   // Auto-filter state for navigation from Stock tab
   const [autoFilters, setAutoFilters] = useState<{
@@ -2247,102 +2247,27 @@ function SpareManagementPage() {
               Assign Spare
             </Button>
             {activeTab === 'spare-parts' && (
-              <Popover
-                content={
-                  <div style={{ padding: 8 }}>
-                    <RangePicker
-                      value={tempExportDateRange}
-                      open={rangePickerOpen}
-                      onChange={(dates) => {
-                        setTempExportDateRange(dates)
-                        // Don't auto-close when both dates are selected - let user click OK
-                      }}
-                      onOpenChange={(open) => {
-                        setRangePickerOpen(open)
-                      }}
-                      format="YYYY-MM-DD"
-                      style={{ width: '100%' }}
-                      getPopupContainer={(trigger) => trigger.parentElement || document.body}
-                      renderExtraFooter={() => (
-                        <div style={{ 
-                          display: 'flex', 
-                          justifyContent: 'flex-end', 
-                          gap: 8, 
-                          padding: '8px 0',
-                          borderTop: '1px solid #f0f0f0',
-                          marginTop: 8
-                        }}>
-                          <Button 
-                            size="small"
-                            onClick={() => {
-                              setTempExportDateRange(null)
-                              setRangePickerOpen(false)
-                              setIsExportDatePickerOpen(false)
-                            }}
-                          >
-                            Cancel
-                          </Button>
-                          <Button 
-                            type="primary"
-                            size="small"
-                            onClick={() => {
-                              if (tempExportDateRange && tempExportDateRange[0] && tempExportDateRange[1]) {
-                                setExportDateRange(tempExportDateRange)
-                                console.log('Export date range selected:', tempExportDateRange[0].format('YYYY-MM-DD'), 'to', tempExportDateRange[1].format('YYYY-MM-DD'))
-                                // Here you can add the export logic
-                                message.success(`Exporting stock data from ${tempExportDateRange[0].format('YYYY-MM-DD')} to ${tempExportDateRange[1].format('YYYY-MM-DD')}`)
-                                setRangePickerOpen(false)
-                                setIsExportDatePickerOpen(false)
-                              } else {
-                                message.warning('Please select both start and end dates')
-                              }
-                            }}
-                            style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
-                          >
-                            OK
-                          </Button>
-                        </div>
-                      )}
-                    />
-                  </div>
-                }
-                open={isExportDatePickerOpen}
-                onOpenChange={(open) => {
-                  setIsExportDatePickerOpen(open)
-                  if (open) {
-                    setTempExportDateRange(exportDateRange)
-                    setRangePickerOpen(true)
-                  } else {
-                    setTempExportDateRange(null)
-                    setRangePickerOpen(false)
-                  }
+              <Button
+                type="default"
+                size="large"
+                icon={<DownloadOutlined />}
+                onClick={() => {
+                  setIsExportStockModalOpen(true)
+                  setTempExportDateRange(exportDateRange)
                 }}
-                trigger="click"
-                placement="bottomRight"
+                style={{
+                  height: 40,
+                  borderRadius: 6,
+                  fontWeight: 600,
+                  fontSize: 14,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '0 16px'
+                }}
               >
-                <Button
-                  type="default"
-                  size="large"
-                  icon={<ExportOutlined />}
-                  onClick={() => {
-                    setIsExportDatePickerOpen(true)
-                    setTempExportDateRange(exportDateRange)
-                    setRangePickerOpen(true)
-                  }}
-                  style={{
-                    height: 40,
-                    borderRadius: 6,
-                    fontWeight: 600,
-                    fontSize: 14,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '0 16px'
-                  }}
-                >
-                  Export Stock
-                </Button>
-              </Popover>
+                Export Stock
+              </Button>
             )}
           </div>
         </div>
@@ -4182,6 +4107,74 @@ function SpareManagementPage() {
             />
           </Form.Item>
         </Form>
+      </Modal>
+
+      {/* Export Stock Modal */}
+      <Modal
+        open={isExportStockModalOpen}
+        title={<span style={{ fontWeight: 700, fontSize: 20 }}>Export Stock</span>}
+        onCancel={() => {
+          setIsExportStockModalOpen(false)
+          setTempExportDateRange(null)
+        }}
+        footer={[
+          <Button
+            key="cancel"
+            onClick={() => {
+              setIsExportStockModalOpen(false)
+              setTempExportDateRange(null)
+            }}
+          >
+            Cancel
+          </Button>,
+          <Button
+            key="ok"
+            type="primary"
+            onClick={() => {
+              if (tempExportDateRange && tempExportDateRange[0] && tempExportDateRange[1]) {
+                setExportDateRange(tempExportDateRange)
+                console.log('Export date range selected:', tempExportDateRange[0].format('YYYY-MM-DD'), 'to', tempExportDateRange[1].format('YYYY-MM-DD'))
+                // Here you can add the export logic
+                message.success(`Exporting stock data from ${tempExportDateRange[0].format('YYYY-MM-DD')} to ${tempExportDateRange[1].format('YYYY-MM-DD')}`)
+                setIsExportStockModalOpen(false)
+              } else {
+                message.warning('Please select both start and end dates')
+              }
+            }}
+            style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+          >
+            OK
+          </Button>
+        ]}
+        width={480}
+        zIndex={1005}
+        maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+        destroyOnClose={false}
+        centered={true}
+      >
+        <div style={{ padding: '0' }}>
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8, color: '#222' }}>Start date & end date</div>
+            <RangePicker
+              value={tempExportDateRange}
+              onChange={(dates) => {
+                setTempExportDateRange(dates)
+                // Don't auto-close when both dates are selected - let user click OK
+              }}
+            style={{
+              width: '100%',
+              height: 40,
+              border: '1.5px solid #d72660',
+              borderRadius: 8,
+              background: '#fff',
+              color: '#222',
+              padding: '4px 12px',
+              fontWeight: 600
+            }}
+            placeholder={['Start date', 'End date'] as any}
+            format="YYYY-MM-DD"
+            size="large"
+          />
+        </div>
       </Modal>
 
     </div>

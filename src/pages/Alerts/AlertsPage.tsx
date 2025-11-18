@@ -1937,7 +1937,6 @@ function AlertsPage() {
   // Add state for download report modal
   const [downloadModal, setDownloadModal] = useState<{ open: boolean, dateRange: [any, any] | null }>({ open: false, dateRange: null })
   const [tempDownloadDateRange, setTempDownloadDateRange] = useState<[any, any] | null>(null)
-  const [downloadRangePickerOpen, setDownloadRangePickerOpen] = useState(false)
   const [blinkState, setBlinkState] = useState(false)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [expandedAccordionKey, setExpandedAccordionKey] = useState<string | null>(null)
@@ -2150,23 +2149,22 @@ function AlertsPage() {
 
   // Download report modal handlers
   function openDownloadModal() {
-    setDownloadModal({ open: true, dateRange: null })
-    setTempDownloadDateRange(null)
-    setDownloadRangePickerOpen(true)
+    setDownloadModal(prev => {
+      setTempDownloadDateRange(prev.dateRange)
+      return { open: true, dateRange: prev.dateRange }
+    })
   }
 
   function closeDownloadModal() {
     setDownloadModal({ open: false, dateRange: null })
     setTempDownloadDateRange(null)
-    setDownloadRangePickerOpen(false)
   }
 
   function handleDownloadReport() {
     if (tempDownloadDateRange && tempDownloadDateRange[0] && tempDownloadDateRange[1]) {
       setDownloadModal(prev => ({ ...prev, dateRange: tempDownloadDateRange }))
       message.success('Alert report downloaded successfully!')
-      setDownloadRangePickerOpen(false)
-      setDownloadModal({ open: false, dateRange: tempDownloadDateRange })
+      closeDownloadModal()
     } else {
       message.warning('Please select both start and end dates')
     }
@@ -3958,71 +3956,9 @@ function AlertsPage() {
             >
               View OCPP Logs
             </Button>
-            <Popover
-              content={
-                <div style={{ padding: 8 }}>
-                  <RangePicker
-                    value={tempDownloadDateRange}
-                    open={downloadRangePickerOpen}
-                    onChange={(dates) => {
-                      setTempDownloadDateRange(dates)
-                    }}
-                    onOpenChange={(open) => {
-                      setDownloadRangePickerOpen(open)
-                    }}
-                    format="YYYY-MM-DD"
-                    style={{ width: '100%' }}
-                    getPopupContainer={(trigger) => trigger.parentElement || document.body}
-                    renderExtraFooter={() => (
-                      <div style={{ 
-                        display: 'flex', 
-                        justifyContent: 'flex-end', 
-                        gap: 8, 
-                        padding: '8px 0',
-                        borderTop: '1px solid #f0f0f0',
-                        marginTop: 8
-                      }}>
-                        <Button 
-                          size="small"
-                          onClick={() => {
-                            setTempDownloadDateRange(null)
-                            setDownloadRangePickerOpen(false)
-                            setDownloadModal({ open: false, dateRange: null })
-                          }}
-                        >
-                          Cancel
-                        </Button>
-                        <Button 
-                          type="primary"
-                          size="small"
-                          onClick={handleDownloadReport}
-                          style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
-                        >
-                          OK
-                        </Button>
-                      </div>
-                    )}
-                  />
-                </div>
-              }
-              open={downloadModal.open}
-              onOpenChange={(open) => {
-                setDownloadModal({ open, dateRange: null })
-                if (open) {
-                  setTempDownloadDateRange(downloadModal.dateRange)
-                  setDownloadRangePickerOpen(true)
-                } else {
-                  setTempDownloadDateRange(null)
-                  setDownloadRangePickerOpen(false)
-                }
-              }}
-              trigger="click"
-              placement="bottomRight"
-            >
-              <Button type="default" size="large" icon={<DownloadOutlined />}>
-                Download Alert report
-              </Button>
-            </Popover>
+            <Button type="default" size="large" icon={<DownloadOutlined />} onClick={openDownloadModal}>
+              Download Alert report
+            </Button>
           </div>
         </div>
       </div>
@@ -5835,6 +5771,63 @@ function AlertsPage() {
           </div>
         </Modal>
 
+        {/* Download Alert Report Modal */}
+        <Modal
+          open={downloadModal.open}
+          title={<span style={{ fontWeight: 700, fontSize: 20 }}>Download Alert report</span>}
+          onCancel={closeDownloadModal}
+          footer={[
+            <Button
+              key="cancel"
+              onClick={closeDownloadModal}
+            >
+              Cancel
+            </Button>,
+            <Button
+              key="ok"
+              type="primary"
+              onClick={() => {
+                if (tempDownloadDateRange && tempDownloadDateRange[0] && tempDownloadDateRange[1]) {
+                  handleDownloadReport()
+                } else {
+                  message.warning('Please select both start and end dates')
+                }
+              }}
+              style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
+            >
+              OK
+            </Button>
+          ]}
+          width={480}
+          zIndex={1005}
+          maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+          destroyOnClose={false}
+          centered={true}
+        >
+          <div style={{ padding: '0' }}>
+            <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8, color: '#222' }}>Start date & end date</div>
+            <RangePicker
+              value={tempDownloadDateRange}
+              onChange={(dates: any) => {
+                setTempDownloadDateRange(dates)
+                // Don't auto-close when both dates are selected - let user click OK
+              }}
+              style={{
+                width: '100%',
+                height: 40,
+                border: '1.5px solid #d72660',
+                borderRadius: 8,
+                background: '#fff',
+                color: '#222',
+                padding: '4px 12px',
+                fontWeight: 600
+              }}
+              placeholder={['Start date', 'End date'] as any}
+              format="YYYY-MM-DD"
+              size="large"
+            />
+          </div>
+        </Modal>
 
         {/* Acknowledge Confirmation Modal */}
         <Modal
