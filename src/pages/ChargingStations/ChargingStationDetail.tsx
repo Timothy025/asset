@@ -43,6 +43,7 @@ function ChargingStationDetail() {
   const [activeTab, setActiveTab] = useState('chargers');
   const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
   const [assignSpareForm] = Form.useForm();
+  const selectedPartNumbers = Form.useWatch('selectedPartNumbers', assignSpareForm);
 
   // Mock charger data based on the image
   const chargerData = [
@@ -748,51 +749,94 @@ function ChargingStationDetail() {
             onFinish={handleAssignSpareSubmit}
             style={{ marginTop: 16 }}
           >
-            <Form.Item
-              name="selectedPartNumbers"
-              label="Part Number"
-              rules={[{ required: true, message: 'Please select at least one part number' }]}
-            >
-            <Select
-              mode="multiple"
-              placeholder="Search and select part numbers"
-              showSearch
-              optionFilterProp="label"
-              maxTagCount="responsive"
-              options={[
-                { value: 'SP001-01', label: 'SP001-01' },
-                { value: 'SP001-02', label: 'SP001-02' },
-                { value: 'SP002-01', label: 'SP002-01' },
-                { value: 'SP003-01', label: 'SP003-01' },
-                { value: 'SP004-01', label: 'SP004-01' },
-                { value: 'SP005-01', label: 'SP005-01' }
-              ]}
-              optionRender={(option) => {
-                const spareData = {
-                  'SP001-01': { partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, location: 'A-12-3', batch: 'B-2024-01' },
-                  'SP001-02': { partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 12, location: 'A-12-4', batch: 'B-2024-01' },
-                  'SP002-01': { partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, location: 'B-03-7', batch: 'B-2024-02' },
-                  'SP003-01': { partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' },
-                  'SP004-01': { partName: 'Communication Board', category: 'Communication', supplier: 'Phoenix Contact', currentStock: 6, location: 'D-05-1', batch: 'B-2024-04' },
-                  'SP005-01': { partName: 'Display Screen 7"', category: 'Display Components', supplier: 'TechCorp', currentStock: 9, location: 'E-08-4', batch: 'B-2024-05' }
-                };
-                const spare = spareData[option.data.value as keyof typeof spareData];
-                if (!spare) return option.label;
-                return (
-                  <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: 600, color: '#E23151' }}>{option.data.value}</span>
-                      <span style={{ fontSize: 12, color: '#666' }}>Stock: {spare.currentStock}</span>
-                    </div>
-                    <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
-                    <div style={{ fontSize: 11, color: '#777' }}>
-                      {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
-                    </div>
-                  </div>
-                );
-              }}
-            />
-            </Form.Item>
+            {(() => {
+              // Shared spare parts data with stock and minimum quantity information
+              const spareData = {
+                'SP001-01': { partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, minimumQuantity: 10, location: 'A-12-3', batch: 'B-2024-01' },
+                'SP001-02': { partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 12, minimumQuantity: 10, location: 'A-12-4', batch: 'B-2024-01' },
+                'SP002-01': { partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, minimumQuantity: 10, location: 'B-03-7', batch: 'B-2024-02' },
+                'SP003-01': { partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, minimumQuantity: 5, location: 'C-09-2', batch: 'B-2024-03' },
+                'SP004-01': { partName: 'Communication Board', category: 'Communication', supplier: 'Phoenix Contact', currentStock: 6, minimumQuantity: 8, location: 'D-05-1', batch: 'B-2024-04' },
+                'SP005-01': { partName: 'Display Screen 7"', category: 'Display Components', supplier: 'TechCorp', currentStock: 9, minimumQuantity: 10, location: 'E-08-4', batch: 'B-2024-05' }
+              };
+
+              // Spare parts data for stock validation
+              const validationSpareData: Record<string, { partName: string; currentStock: number; minimumQuantity: number }> = {
+                'SP001-01': { partName: 'DC Connector Type 2', currentStock: 15, minimumQuantity: 10 },
+                'SP001-02': { partName: 'DC Connector Type 2', currentStock: 12, minimumQuantity: 10 },
+                'SP002-01': { partName: 'AC Wallbox Controller', currentStock: 8, minimumQuantity: 10 },
+                'SP003-01': { partName: 'Power Module 50kW', currentStock: 4, minimumQuantity: 5 },
+                'SP004-01': { partName: 'Communication Board', currentStock: 6, minimumQuantity: 8 },
+                'SP005-01': { partName: 'Display Screen 7"', currentStock: 9, minimumQuantity: 10 }
+              };
+
+              // Check for low stock parts
+              const lowStockParts = selectedPartNumbers && selectedPartNumbers.length > 0
+                ? selectedPartNumbers.filter((partNumber: string) => {
+                    const spare = validationSpareData[partNumber];
+                    return spare && spare.currentStock <= spare.minimumQuantity;
+                  })
+                : [];
+
+              return (
+                <Form.Item
+                  name="selectedPartNumbers"
+                  label="Part Number"
+                  rules={[{ required: true, message: 'Please select at least one part number' }]}
+                  extra={
+                    lowStockParts.length > 0 ? (
+                      <div style={{
+                        marginTop: 8,
+                        padding: '8px 12px',
+                        backgroundColor: '#fff7e6',
+                        border: '1px solid #ffd591',
+                        borderRadius: 4,
+                        color: '#d46b08',
+                        fontSize: 13,
+                        lineHeight: '1.5'
+                      }}>
+                        Warning - Stock of the selected item "{lowStockParts.map((partNumber: string) => {
+                          const spare = validationSpareData[partNumber];
+                          return spare?.partName || partNumber;
+                        }).join(', ')}" is lesser than minimum quantity.
+                      </div>
+                    ) : undefined
+                  }
+                >
+                  <Select
+                    mode="multiple"
+                    placeholder="Search and select part numbers"
+                    showSearch
+                    optionFilterProp="label"
+                    maxTagCount="responsive"
+                    options={[
+                      { value: 'SP001-01', label: 'SP001-01' },
+                      { value: 'SP001-02', label: 'SP001-02' },
+                      { value: 'SP002-01', label: 'SP002-01' },
+                      { value: 'SP003-01', label: 'SP003-01' },
+                      { value: 'SP004-01', label: 'SP004-01' },
+                      { value: 'SP005-01', label: 'SP005-01' }
+                    ]}
+                    optionRender={(option) => {
+                      const spare = spareData[option.data.value as keyof typeof spareData];
+                      if (!spare) return option.label;
+                      return (
+                        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <span style={{ fontWeight: 600, color: '#E23151' }}>{option.data.value}</span>
+                            <span style={{ fontSize: 12, color: '#666' }}>Stock: {spare.currentStock}</span>
+                          </div>
+                          <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
+                          <div style={{ fontSize: 11, color: '#777' }}>
+                            {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+                </Form.Item>
+              );
+            })()}
 
             <Form.Item
               name="chargePoint"

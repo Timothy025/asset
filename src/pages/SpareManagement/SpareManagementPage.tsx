@@ -122,6 +122,7 @@ function SpareManagementPage() {
   const [replaceForm] = Form.useForm()
   const [editForm] = Form.useForm()
   const [unassignForm] = Form.useForm()
+  const selectedPartNumbersForAssign = Form.useWatch('partNumbers', moveForm)
   const [loading, setLoading] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<string>('')
   const [selectedPart, setSelectedPart] = useState<SparePart | null>(null)
@@ -2868,6 +2869,34 @@ function SpareManagementPage() {
             name="partNumbers"
             label="Part Number"
             rules={[{ required: true, message: 'Please select at least one part number' }]}
+            extra={
+              selectedPartNumbersForAssign && selectedPartNumbersForAssign.length > 0 ? (() => {
+                const lowStockParts = selectedPartNumbersForAssign.filter((partNumber: string) => {
+                  const spare = sparePartsData.find(s => s.partNumber === partNumber)
+                  return spare && spare.currentStock <= spare.minStock
+                })
+
+                if (lowStockParts.length === 0) return undefined
+
+                return (
+                  <div style={{
+                    marginTop: 8,
+                    padding: '8px 12px',
+                    backgroundColor: '#fff7e6',
+                    border: '1px solid #ffd591',
+                    borderRadius: 4,
+                    color: '#d46b08',
+                    fontSize: 13,
+                    lineHeight: '1.5'
+                  }}>
+                    Warning - Stock of the selected item "{lowStockParts.map((partNumber: string) => {
+                      const spare = sparePartsData.find(s => s.partNumber === partNumber)
+                      return spare?.partName || partNumber
+                    }).join(', ')}" is lesser than minimum quantity.
+                  </div>
+                )
+              })() : undefined
+            }
           >
             <Select
               mode="multiple"
