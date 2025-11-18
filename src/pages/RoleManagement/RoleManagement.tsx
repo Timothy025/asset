@@ -398,15 +398,11 @@ const RoleManagement: React.FC = () => {
   }, [searchText]);
 
   const handleCreateRole = () => {
-    setEditingRole(null);
-    setIsRoleModalVisible(true);
-    form.resetFields();
+    navigate('/role-management/new');
   };
 
   const handleEditRole = (role: Role) => {
-    setEditingRole(role);
-    setIsRoleModalVisible(true);
-    form.setFieldsValue(role);
+    navigate(`/role-management/${role.id}`);
   };
 
   const handleSelectRole = (role: Role) => {

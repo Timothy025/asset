@@ -58,6 +58,7 @@ const RoleDetail: React.FC = () => {
   const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('installation');
+  const isCreateMode = id === 'new';
 
   // Mock hierarchy data matching actual product structure
   const hierarchyData: HierarchyNode[] = [
@@ -483,8 +484,23 @@ const RoleDetail: React.FC = () => {
       }
     };
 
-    if (id) {
+    if (id && id !== 'new') {
       fetchRole();
+    } else if (id === 'new') {
+      // Create mode - initialize empty role
+      setRole({
+        id: 'new',
+        name: '',
+        hierarchy: [],
+        accessControl: {},
+        userCount: 0,
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: 'Current User'
+      });
+      form.resetFields();
+      setLoading(false);
     }
   }, [id, form, navigate]);
 
@@ -492,10 +508,18 @@ const RoleDetail: React.FC = () => {
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
-      message.success('Role updated successfully');
+      if (isCreateMode) {
+        message.success('Role created successfully');
+      } else {
+        message.success('Role updated successfully');
+      }
       navigate('/role-management');
     } catch (error) {
-      message.error('Failed to update role');
+      if (isCreateMode) {
+        message.error('Failed to create role');
+      } else {
+        message.error('Failed to update role');
+      }
     }
   };
 
@@ -503,7 +527,7 @@ const RoleDetail: React.FC = () => {
     return <div>Loading...</div>;
   }
 
-  if (!role) {
+  if (!role && !isCreateMode) {
     return <div>Role not found</div>;
   }
 
@@ -522,11 +546,11 @@ const RoleDetail: React.FC = () => {
                 Back to Role Management
               </Button>
             },
-            { title: `Edit Role: ${role.name}` }
+            { title: isCreateMode ? 'Create New Role' : `Edit Role: ${role?.name || ''}` }
           ]}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-          <Title level={2} style={{ margin: 0 }}>Edit Role: {role.name}</Title>
+          <Title level={2} style={{ margin: 0 }}>{isCreateMode ? 'Create New Role' : `Edit Role: ${role?.name || ''}`}</Title>
         </div>
       </div>
 
@@ -535,7 +559,12 @@ const RoleDetail: React.FC = () => {
           form={form}
           layout="vertical"
           onFinish={handleSave}
-          initialValues={role}
+          initialValues={role || {
+            name: '',
+            hierarchy: [],
+            accessControl: {},
+            status: 'active'
+          }}
         >
           {/* Role Name Section */}
           <div className="role-name-section">
@@ -558,7 +587,7 @@ const RoleDetail: React.FC = () => {
               >
                 <HierarchicalCheckbox
                   data={hierarchyData}
-                  selectedItems={role.hierarchy}
+                  selectedItems={role?.hierarchy || []}
                   onSelectionChange={handleHierarchyChange}
                   searchable={true}
                   placeholder="Search locations..."
@@ -582,7 +611,7 @@ const RoleDetail: React.FC = () => {
                       onClick={() => setSelectedCategory(category.key)}
                     >
                       <Checkbox
-                        checked={role.accessControl[category.key]?.view || false}
+                        checked={role?.accessControl?.[category.key]?.view || false}
                         onChange={(e) => {
                           const checked = e.target.checked;
                           form.setFieldValue(['accessControl', category.key, 'view'], checked);
@@ -638,9 +667,9 @@ const RoleDetail: React.FC = () => {
                         key: 'all',
                         width: 80,
                         render: (_: any, record: any) => {
-                          const allChecked = record.permissions ? 
+                          const allChecked = record.permissions && role?.accessControl?.[record.key] ? 
                             record.permissions.every((perm: string) => 
-                              role.accessControl[record.key]?.[perm.toLowerCase().replace(' ', '_') as keyof typeof role.accessControl[string]]
+                              role.accessControl[record.key][perm.toLowerCase().replace(' ', '_') as keyof typeof role.accessControl[string]]
                             ) : false;
                           
                           return (
@@ -680,7 +709,7 @@ const RoleDetail: React.FC = () => {
                         width: 80,
                         render: (_: any, record: any) => (
                           <Checkbox
-                            checked={role.accessControl[record.key]?.view || false}
+                            checked={role?.accessControl?.[record.key]?.view || false}
                             onChange={(e) => {
                               const newValue = e.target.checked;
                               form.setFieldValue(['accessControl', record.key, 'view'], newValue);
@@ -706,7 +735,7 @@ const RoleDetail: React.FC = () => {
                           const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
                           return (
                             <Checkbox
-                              checked={role.accessControl[record.key]?.create || false}
+                              checked={role?.accessControl?.[record.key]?.create || false}
                               disabled={isDisabled}
                               onChange={(e) => {
                                 const newValue = e.target.checked;
@@ -734,7 +763,7 @@ const RoleDetail: React.FC = () => {
                           const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
                           return (
                             <Checkbox
-                              checked={role.accessControl[record.key]?.modify || false}
+                              checked={role?.accessControl?.[record.key]?.modify || false}
                               disabled={isDisabled}
                               onChange={(e) => {
                                 const newValue = e.target.checked;
@@ -762,7 +791,7 @@ const RoleDetail: React.FC = () => {
                           const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
                           return (
                             <Checkbox
-                              checked={role.accessControl[record.key]?.delete || false}
+                              checked={role?.accessControl?.[record.key]?.delete || false}
                               disabled={isDisabled}
                               onChange={(e) => {
                                 const newValue = e.target.checked;
@@ -825,7 +854,7 @@ const RoleDetail: React.FC = () => {
                                 width: '20%',
                                 render: (_: any, record: any) => (
                                   <Checkbox
-                                    checked={role.actions?.[record.key] || false}
+                                    checked={role?.actions?.[record.key] || false}
                                     onChange={(e) => {
                                       const newValue = e.target.checked;
                                       const currentActions = form.getFieldValue('actions') || {};
