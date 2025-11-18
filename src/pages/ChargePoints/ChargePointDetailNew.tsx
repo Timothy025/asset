@@ -2188,6 +2188,7 @@ function ChargePointDetailNew() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <Button 
+                      type="default"
                       size="small" 
                       icon={<DownloadOutlined />}
                       onClick={handleExportAlerts}
@@ -2196,6 +2197,7 @@ function ChargePointDetailNew() {
                       Export CSV
                     </Button>
                     <Button 
+                      type="default"
                       size="small" 
                       icon={<FilePdfOutlined />}
                       onClick={exportToPDF}
@@ -2237,6 +2239,7 @@ function ChargePointDetailNew() {
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <Button 
+                        type="default"
                         size="small" 
                         icon={<DownloadOutlined />}
                         onClick={handleExportSessions}
@@ -2245,6 +2248,7 @@ function ChargePointDetailNew() {
                         Export CSV
                       </Button>
                       <Button 
+                        type="default"
                         size="small" 
                         icon={<FilePdfOutlined />}
                         onClick={exportToPDF}
@@ -2498,6 +2502,7 @@ function ChargePointDetailNew() {
                     </Title>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <Button 
+                        type="default"
                         size="small" 
                         icon={<DownloadOutlined />}
                         onClick={handleExportWorkOrders}
@@ -2506,6 +2511,7 @@ function ChargePointDetailNew() {
                         Export CSV
                       </Button>
                       <Button 
+                        type="default"
                         size="small" 
                         icon={<FilePdfOutlined />}
                         onClick={exportToPDF}

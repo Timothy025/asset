@@ -1296,7 +1296,7 @@ function ChargingSessionsPage() {
                     { title: 'Charging Sessions' }
                 ]}
             >
-                <Button type="primary" size="large" style={primaryButtonStyle} icon={<DownloadOutlined />}>
+                <Button type="default" size="large" icon={<DownloadOutlined />}>
                     Download Report
                 </Button>
             </PageHeader>

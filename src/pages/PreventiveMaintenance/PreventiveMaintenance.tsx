@@ -26,7 +26,6 @@ import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
 import { Checklist } from '../ProjectDetail/data/mockData';
-import { primaryButtonStyle } from '../../styles/theme';
 import './PreventiveMaintenance.css';
 
 const { RangePicker } = DatePicker;
@@ -1153,9 +1152,8 @@ const PreventiveMaintenance: React.FC = () => {
           
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <Button
-              type="primary"
+              type="default"
               size="large"
-              style={primaryButtonStyle}
               icon={<DownloadOutlined />}
             >
               Export

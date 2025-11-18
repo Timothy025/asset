@@ -2417,7 +2417,7 @@ const Inventory: React.FC = () => {
                 Add Charger
               </Button>
             )}
-            <Button icon={<DownloadOutlined />}>
+            <Button type="default" icon={<DownloadOutlined />}>
               Export
             </Button>
           </div>

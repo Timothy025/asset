@@ -5797,7 +5797,7 @@ function AlertsPage() {
             />
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
               <Button size="large" style={{ height: 40, width: 120 }} onClick={closeDownloadModal}>Cancel</Button>
-              <Button type="primary" size="large" style={{ ...primaryButtonStyle, height: 40, width: 120 }} onClick={handleDownloadReport}>
+              <Button type="default" size="large" style={{ height: 40, width: 120 }} onClick={handleDownloadReport}>
                 Download
               </Button>
             </div>

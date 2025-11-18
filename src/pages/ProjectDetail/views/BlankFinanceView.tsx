@@ -1,13 +1,8 @@
-import React, { useState, useMemo, useContext, useEffect, useRef } from 'react';
-import { Card, Typography, Tabs, Table, Button, Popconfirm, Select, message, Input, InputNumber, DatePicker, Row, Col, Statistic, Radio } from 'antd';
-import type { GetRef, InputRef } from 'antd';
+import React, { useState, useMemo } from 'react';
+import { Card, Typography, Tabs, Table, Button, Popconfirm, Select, message, Input, InputNumber, DatePicker, Row, Col, Radio } from 'antd';
 import { PlusOutlined, DeleteOutlined, CheckOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCaretDown, faCaretRight } from '@fortawesome/free-solid-svg-icons';
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import ReactECharts from 'echarts-for-react';
-
-const { Title, Text } = Typography;
 const { TabPane } = Tabs;
 
 interface ExpenseItem {
@@ -1122,11 +1117,11 @@ const BlankFinanceView: React.FC = () => {
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span>Expense Category Breakdown</span>
                                             <Button
-                                                type="link"
+                                                type="default"
                                                 icon={<DownloadOutlined />}
                                                 size="small"
                                                 onClick={handleExportTable}
-                                                style={{ marginLeft: '16px', color: '#E23151' }}
+                                                style={{ marginLeft: '16px' }}
                                             >
                                                 Export
                                             </Button>

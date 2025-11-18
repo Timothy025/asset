@@ -412,7 +412,7 @@ function ChargePointDetail() {
             <Button icon={<ReloadOutlined />} onClick={handleClearCache}>
               Clear Cache
             </Button>
-            <Button icon={<DownloadOutlined />} onClick={handleDownloadReport}>
+            <Button type="default" icon={<DownloadOutlined />} onClick={handleDownloadReport}>
               Download Report
             </Button>
             <Button type="primary" danger onClick={handleUnlink}>

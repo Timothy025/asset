@@ -3105,7 +3105,7 @@ const Dashboard: React.FC = () => {
                                                 title="Network Charger Performance"
                                                 extra={
                                                     <Space>
-                                                        <Button size="small" icon={<DownloadOutlined />}>
+                                                        <Button type="default" size="small" icon={<DownloadOutlined />}>
                                                             Export
                                                         </Button>
                                                     </Space>
