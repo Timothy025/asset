@@ -1722,6 +1722,18 @@ function SpareManagementPage() {
       ),
     },
     {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      ellipsis: true,
+      sorter: (a: any, b: any) => a.status.localeCompare(b.status),
+      render: (status: string) => {
+        const color = getStatusColor(status)
+        return <Tag color={color}>{status}</Tag>
+      },
+    },
+    {
       title: 'Current Stock',
       dataIndex: 'currentStock',
       key: 'currentStock',
@@ -3212,6 +3224,25 @@ function SpareManagementPage() {
               <Table
                 columns={[
                   {
+                    title: 'Part Number',
+                    dataIndex: 'partNumber',
+                    key: 'partNumber',
+                    width: 150,
+                    render: (text: string) => (
+                      <div style={{
+                        height: '32px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        fontWeight: 500
+                      }}>
+                        {text}
+                      </div>
+                    )
+                  },
+                  {
                     title: 'Date',
                     dataIndex: 'date',
                     key: 'date',
@@ -3378,8 +3409,8 @@ function SpareManagementPage() {
                 dataSource={historyData}
                 pagination={false}
                 size="small"
-                // Sum of column widths: 150 + 220 + 250 + 120 + 150 + 150 + 150 + 200 = 1390
-                scroll={{ y: 500, x: 1390 }}
+                // Sum of column widths: 150 + 220 + 250 + 120 + 150 + 150 + 150 + 150 + 200 = 1540
+                scroll={{ y: 500, x: 1540 }}
                 tableLayout="fixed"
                 style={{ 
                   width: '100%',

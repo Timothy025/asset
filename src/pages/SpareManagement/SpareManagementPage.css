@@ -776,37 +776,37 @@
 /* Specific column width enforcement */
 .movement-history-table .ant-table-thead > tr > th:nth-child(1),
 .movement-history-table .ant-table-tbody > tr > td:nth-child(1) {
-  width: 220px !important;
-  min-width: 220px !important;
-  max-width: 220px !important;
-}
-
-.movement-history-table .ant-table-thead > tr > th:nth-child(2),
-.movement-history-table .ant-table-tbody > tr > td:nth-child(2) {
-  width: 250px !important;
-  min-width: 250px !important;
-  max-width: 250px !important;
-}
-
-.movement-history-table .ant-table-thead > tr > th:nth-child(3),
-.movement-history-table .ant-table-tbody > tr > td:nth-child(3) {
-  width: 120px !important;
-  min-width: 120px !important;
-  max-width: 120px !important;
-}
-
-.movement-history-table .ant-table-thead > tr > th:nth-child(4),
-.movement-history-table .ant-table-tbody > tr > td:nth-child(4) {
   width: 150px !important;
   min-width: 150px !important;
   max-width: 150px !important;
 }
 
+.movement-history-table .ant-table-thead > tr > th:nth-child(2),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(2) {
+  width: 220px !important;
+  min-width: 220px !important;
+  max-width: 220px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(3),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(3) {
+  width: 250px !important;
+  min-width: 250px !important;
+  max-width: 250px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(4),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(4) {
+  width: 120px !important;
+  min-width: 120px !important;
+  max-width: 120px !important;
+}
+
 .movement-history-table .ant-table-thead > tr > th:nth-child(5),
 .movement-history-table .ant-table-tbody > tr > td:nth-child(5) {
-  width: 180px !important;
-  min-width: 180px !important;
-  max-width: 180px !important;
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
 }
 
 .movement-history-table .ant-table-thead > tr > th:nth-child(6),
@@ -825,6 +825,13 @@
 
 .movement-history-table .ant-table-thead > tr > th:nth-child(8),
 .movement-history-table .ant-table-tbody > tr > td:nth-child(8) {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+}
+
+.movement-history-table .ant-table-thead > tr > th:nth-child(9),
+.movement-history-table .ant-table-tbody > tr > td:nth-child(9) {
   width: 200px !important;
   min-width: 200px !important;
   max-width: 200px !important;
