@@ -43,6 +43,7 @@ import {
   SearchOutlined
 } from '@ant-design/icons';
 import AttachmentModal from '../../components/AttachmentModal';
+import AttachmentGallery from '../../components/AttachmentGallery';
 
 import CompanyOperatedModal from '../../components/CompanyOperatedModal/CompanyOperatedModal';
 import ClientOperatedModal from '../../components/ClientOperatedModal/ClientOperatedModal';
@@ -2147,222 +2148,95 @@ const ClientDetail: React.FC = () => {
                   </span>
                 </div>
 
-                <div style={{
-                  padding: '0 12px',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-                  gap: '8px'
-                }}>
-                  {/* Mock attachments - in real app this would come from API */}
-                  {[
-                    {
-                      id: '1',
-                      name: 'Service Agreement - TechCorp Solutions.pdf',
-                      type: 'document',
-                      size: '2.4 MB',
-                      uploadedBy: 'Legal Team',
-                      uploadedAt: '2024-01-15',
-                      url: '#'
-                    },
-                    {
-                      id: '2',
-                      name: 'Warranty Certificate.pdf',
-                      type: 'document',
-                      size: '1.8 MB',
-                      uploadedBy: 'Technical Team',
-                      uploadedAt: '2024-01-15',
-                      url: '#'
-                    },
-                    {
-                      id: '3',
-                      name: 'Installation Photos',
-                      type: 'image',
-                      size: '4.2 MB',
-                      uploadedBy: 'Installation Team',
-                      uploadedAt: '2024-01-16',
-                      url: '#'
-                    },
-                    {
-                      id: '4',
-                      name: 'Maintenance Schedule.xlsx',
-                      type: 'document',
-                      size: '0.8 MB',
-                      uploadedBy: 'Operations Team',
-                      uploadedAt: '2024-01-17',
-                      url: '#'
-                    },
-                    {
-                      id: '5',
-                      name: 'Contract Terms & Conditions.pdf',
-                      type: 'document',
-                      size: '3.1 MB',
-                      uploadedBy: 'Legal Team',
-                      uploadedAt: '2024-01-18',
-                      url: '#'
-                    },
-                    {
-                      id: '6',
-                      name: 'Site Survey Report.pdf',
-                      type: 'document',
-                      size: '1.5 MB',
-                      uploadedBy: 'Engineering Team',
-                      uploadedAt: '2024-01-19',
-                      url: '#'
-                    },
-                    {
-                      id: '7',
-                      name: 'Installation Progress Video.mp4',
-                      type: 'video',
-                      size: '15.7 MB',
-                      uploadedBy: 'Installation Team',
-                      uploadedAt: '2024-01-20',
-                      url: '#'
-                    },
-                    {
-                      id: '8',
-                      name: 'Equipment Specifications.pdf',
-                      type: 'document',
-                      size: '2.1 MB',
-                      uploadedBy: 'Engineering Team',
-                      uploadedAt: '2024-01-21',
-                      url: '#'
-                    }
-                  ].map((attachment) => (
-                    <div
-                      key={attachment.id}
-                      style={{
-                        backgroundColor: 'white',
-                        borderRadius: '6px',
-                        border: '1px solid #f0f0f0',
-                        overflow: 'hidden',
-                        transition: 'all 0.2s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                        e.currentTarget.style.transform = 'translateY(-2px)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.boxShadow = 'none';
-                        e.currentTarget.style.transform = 'translateY(0)';
-                      }}
-                    >
-                      {/* Thumbnail/Preview */}
-                      <div style={{
-                        height: '80px',
-                        backgroundColor: '#fafafa',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        position: 'relative'
-                      }}>
-                        <div style={{
-                          fontSize: '24px',
-                          color: (attachment.type === 'image' ? '#52c41a' : attachment.type === 'video' ? '#1890ff' : '#faad14') + '40'
-                        }}>
-                          {attachment.type === 'image' ? <PictureOutlined /> : attachment.type === 'video' ? <VideoCameraOutlined /> : <FileOutlined />}
-                        </div>
-
-                        {/* Type badge */}
-                        <div style={{
-                          position: 'absolute',
-                          top: '4px',
-                          right: '4px',
-                          backgroundColor: (attachment.type === 'image' ? '#52c41a' : attachment.type === 'video' ? '#1890ff' : '#faad14') + '20',
-                          borderRadius: '3px',
-                          padding: '1px 4px'
-                        }}>
-                          <Text style={{
-                            fontSize: '8px',
-                            color: attachment.type === 'image' ? '#52c41a' : attachment.type === 'video' ? '#1890ff' : '#faad14',
-                            fontWeight: '500'
-                          }}>
-                            {attachment.type.toUpperCase()}
-                          </Text>
-                        </div>
-                      </div>
-
-                      {/* Content */}
-                      <div style={{ padding: '8px' }}>
-                        <Text strong style={{
-                          fontSize: '11px',
-                          color: '#262626',
-                          display: 'block',
-                          marginBottom: '3px',
-                          lineHeight: '1.2',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap'
-                        }}>
-                          {attachment.name}
-                        </Text>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '3px' }}>
-                          <Text style={{
-                            fontSize: '9px',
-                            color: '#8c8c8c'
-                          }}>
-                            {attachment.size}
-                          </Text>
-                          <Text style={{
-                            fontSize: '9px',
-                            color: '#bfbfbf'
-                          }}>
-                            {dayjs(attachment.uploadedAt).format('DD MMM YYYY')}
-                          </Text>
-                        </div>
-
-                        <Text style={{
-                          fontSize: '9px',
-                          color: '#8c8c8c',
-                          display: 'block',
-                          marginBottom: '4px',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap'
-                        }}>
-                          by {attachment.uploadedBy}
-                        </Text>
-
-                        {/* Action buttons */}
-                        <div style={{ display: 'flex', gap: '4px' }}>
-                          <Button
-
-                            icon={<EyeOutlined />}
-                            onClick={() => console.log('Preview:', attachment.name)}
-                            style={{
-                              fontSize: '9px',
-                              height: '20px',
-                              width: '20px',
-                              padding: '0',
-                              backgroundColor: 'rgba(245, 245, 245, 0.8)',
-                              border: '1px solid #f0f0f0',
-                              color: '#666',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center'
-                            }}
-                          />
-                          <Button
-
-                            icon={<DownloadOutlined />}
-                            onClick={() => console.log('Download:', attachment.name)}
-                            style={{
-                              fontSize: '9px',
-                              height: '20px',
-                              width: '20px',
-                              padding: '0',
-                              backgroundColor: 'rgba(245, 245, 245, 0.8)',
-                              border: '1px solid #f0f0f0',
-                              color: '#666',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center'
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                <div style={{ padding: '0 12px' }}>
+                  <AttachmentGallery
+                    attachments={[
+                      {
+                        id: '1',
+                        url: '#',
+                        fileName: 'Service Agreement - TechCorp Solutions.pdf',
+                        name: 'Service Agreement - TechCorp Solutions.pdf',
+                        fileType: 'document',
+                        fileSize: 2.4 * 1024 * 1024,
+                        createdAt: '2024-01-15',
+                        updatedBy: 'Legal Team',
+                      },
+                      {
+                        id: '2',
+                        url: '#',
+                        fileName: 'Warranty Certificate.pdf',
+                        name: 'Warranty Certificate.pdf',
+                        fileType: 'document',
+                        fileSize: 1.8 * 1024 * 1024,
+                        createdAt: '2024-01-15',
+                        updatedBy: 'Technical Team',
+                      },
+                      {
+                        id: '3',
+                        url: '#',
+                        fileName: 'Installation Photos',
+                        name: 'Installation Photos',
+                        fileType: 'image',
+                        fileSize: 4.2 * 1024 * 1024,
+                        createdAt: '2024-01-16',
+                        updatedBy: 'Installation Team',
+                      },
+                      {
+                        id: '4',
+                        url: '#',
+                        fileName: 'Maintenance Schedule.xlsx',
+                        name: 'Maintenance Schedule.xlsx',
+                        fileType: 'document',
+                        fileSize: 0.8 * 1024 * 1024,
+                        createdAt: '2024-01-17',
+                        updatedBy: 'Operations Team',
+                      },
+                      {
+                        id: '5',
+                        url: '#',
+                        fileName: 'Contract Terms & Conditions.pdf',
+                        name: 'Contract Terms & Conditions.pdf',
+                        fileType: 'document',
+                        fileSize: 3.1 * 1024 * 1024,
+                        createdAt: '2024-01-18',
+                        updatedBy: 'Legal Team',
+                      },
+                      {
+                        id: '6',
+                        url: '#',
+                        fileName: 'Site Survey Report.pdf',
+                        name: 'Site Survey Report.pdf',
+                        fileType: 'document',
+                        fileSize: 1.5 * 1024 * 1024,
+                        createdAt: '2024-01-19',
+                        updatedBy: 'Engineering Team',
+                      },
+                      {
+                        id: '7',
+                        url: '#',
+                        fileName: 'Installation Progress Video.mp4',
+                        name: 'Installation Progress Video.mp4',
+                        fileType: 'video',
+                        fileSize: 15.7 * 1024 * 1024,
+                        createdAt: '2024-01-20',
+                        updatedBy: 'Installation Team',
+                      },
+                      {
+                        id: '8',
+                        url: '#',
+                        fileName: 'Equipment Specifications.pdf',
+                        name: 'Equipment Specifications.pdf',
+                        fileType: 'document',
+                        fileSize: 2.1 * 1024 * 1024,
+                        createdAt: '2024-01-21',
+                        updatedBy: 'Engineering Team',
+                      },
+                    ]}
+                    title=""
+                    emptyMessage="No attachments available"
+                    simpleMode={false}
+                    showDetails={true}
+                  />
                 </div>
               </div>
 

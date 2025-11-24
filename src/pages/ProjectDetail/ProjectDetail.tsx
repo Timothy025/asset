@@ -28,6 +28,7 @@ import {
   Form,
   Radio
 } from 'antd';
+import AttachmentGallery from '../../components/AttachmentGallery';
 import {
   ArrowLeftOutlined,
   SettingOutlined,
@@ -223,7 +224,6 @@ const ProjectDetail: React.FC = () => {
     }
   ]);
 
-  const [hoveredAttachment, setHoveredAttachment] = useState<string | null>(null);
 
   // Draft list view state variables
   const [showAddTaskForm, setShowAddTaskForm] = useState<Record<ProjectStage, boolean>>({
@@ -318,6 +318,18 @@ const ProjectDetail: React.FC = () => {
       uploadedAt: '2024-01-17T12:00:00Z'
     }
   ];
+
+  // Convert projectAttachments to AttachmentGallery format
+  const convertedProjectAttachments = projectAttachments.map(att => ({
+    id: att.id,
+    url: att.url,
+    fileName: att.name,
+    name: att.name,
+    fileType: att.type,
+    fileSize: parseFloat(att.size.replace(/[^\d.]/g, '')) * (att.size.includes('MB') ? 1024 * 1024 : att.size.includes('KB') ? 1024 : 1),
+    createdAt: att.uploadedAt,
+    updatedBy: att.uploadedBy,
+  }));
 
   const stageLabels: Record<ProjectStage, string> = {
     'executive-project': 'Executive Project',
@@ -1312,7 +1324,7 @@ const ProjectDetail: React.FC = () => {
         centered={true}
         closeIcon={null}
       >
-        <div style={{ background: '#fff', borderRadius: 8, padding: '4px', width: '100%', boxSizing: 'border-box' }}>
+        <div style={{ background: '#fff', borderRadius: 8, padding: '4px', width: '100%', boxSizing: 'border-box', overflow: 'hidden', maxWidth: '100%' }}>
           {/* Compact Header */}
           <div style={{ padding: '2px 0 2px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 2 }}>
@@ -1352,7 +1364,9 @@ const ProjectDetail: React.FC = () => {
           {/* Split Content */}
           <div style={{
             display: 'flex',
-            height: 'auto'
+            height: 'auto',
+            overflow: 'hidden',
+            maxWidth: '100%'
           }}>
             {/* Left Side - Project Details */}
             <div style={{
@@ -1647,9 +1661,19 @@ const ProjectDetail: React.FC = () => {
             {/* Right Side - Attachments */}
             <div style={{
               flex: '0.6',
-              padding: '8px 0'
+              padding: '8px 0',
+              minWidth: 0,
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column'
             }}>
-              <div style={{ padding: '0 12px' }}>
+              <div style={{ 
+                padding: '0 12px',
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+                overflow: 'hidden'
+              }}>
                 <div style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -1658,7 +1682,8 @@ const ProjectDetail: React.FC = () => {
                   background: '#f8f9fa',
                   borderRadius: '6px',
                   marginBottom: '12px',
-                  border: '1px solid #e9ecef'
+                  border: '1px solid #e9ecef',
+                  flexShrink: 0
                 }}>
                   <span style={{ fontSize: '14px', color: '#333', fontWeight: 500 }}>
                     Attachments
@@ -1672,218 +1697,24 @@ const ProjectDetail: React.FC = () => {
                 </div>
 
                 <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, 1fr)',
-                  gap: '8px'
+                  flex: 1,
+                  overflow: 'hidden',
+                  minHeight: 0,
+                  maxWidth: '100%',
+                  width: '100%'
                 }}>
-                  {projectAttachments.map((attachment) => (
-                    <div
-                      key={attachment.id}
-                      style={{
-                        border: '1px solid #e9ecef',
-                        borderRadius: '8px',
-                        overflow: 'hidden',
-                        backgroundColor: '#fff',
-                        position: 'relative',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease'
-                      }}
-                      onMouseEnter={() => setHoveredAttachment(attachment.id)}
-                      onMouseLeave={() => setHoveredAttachment(null)}
-                    >
-                      {/* Hover Overlay */}
-                      {hoveredAttachment === attachment.id && (
-                        <div style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          backgroundColor: 'rgba(0, 0, 0, 0.3)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '8px',
-                          zIndex: 10
-                        }}>
-                          <Button
-                            size="small"
-                            icon={<EyeOutlined />}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              message.info('Preview functionality would open here');
-                            }}
-                            style={{
-                              fontSize: '10px',
-                              height: '24px',
-                              width: '24px',
-                              padding: '0',
-                              backgroundColor: '#f5f5f5',
-                              border: '1px solid #f0f0f0',
-                              color: '#666',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center'
-                            }}
-                          />
-                          <Button
-                            size="small"
-                            icon={<DeleteOutlined />}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              message.success('Attachment deleted successfully');
-                            }}
-                            style={{
-                              fontSize: '10px',
-                              height: '24px',
-                              width: '24px',
-                              padding: '0',
-                              backgroundColor: '#f5f5f5',
-                              border: '1px solid #f0f0f0',
-                              color: '#666',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center'
-                            }}
-                          />
-                        </div>
-                      )}
-
-                      {/* Thumbnail/Preview */}
-                      <div style={{
-                        height: '80px',
-                        backgroundColor: '#fafafa',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        position: 'relative'
-                      }}>
-                        {attachment.type === 'image' && attachment.thumbnail ? (
-                          <img
-                            src={attachment.thumbnail}
-                            alt={attachment.name}
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'cover'
-                            }}
-                          />
-                        ) : (
-                          <div style={{
-                            fontSize: '24px',
-                            color: attachment.type === 'image' ? '#52c41a' :
-                              attachment.type === 'video' ? '#1890ff' : '#faad14'
-                          }}>
-                            {attachment.type === 'image' ? '🖼️' :
-                              attachment.type === 'video' ? '🎥' : '📄'}
-                          </div>
-                        )}
-
-                        {/* Type badge */}
-                        <div style={{
-                          position: 'absolute',
-                          top: '4px',
-                          right: '4px',
-                          backgroundColor: attachment.type === 'image' ? '#52c41a20' :
-                            attachment.type === 'video' ? '#1890ff20' : '#faad1420',
-                          borderRadius: '3px',
-                          padding: '1px 4px'
-                        }}>
-                          <Text style={{
-                            fontSize: '8px',
-                            color: attachment.type === 'image' ? '#52c41a' :
-                              attachment.type === 'video' ? '#1890ff' : '#faad14',
-                            fontWeight: '500'
-                          }}>
-                            {attachment.type.toUpperCase()}
-                          </Text>
-                        </div>
-                      </div>
-
-                      {/* Content */}
-                      <div style={{ padding: '8px' }}>
-                        <Text style={{
-                          fontSize: '10px',
-                          fontWeight: '500',
-                          color: '#262626',
-                          display: 'block',
-                          marginBottom: '2px',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap'
-                        }}>
-                          {attachment.name}
-                        </Text>
-                        <Text style={{
-                          fontSize: '9px',
-                          color: '#8c8c8c',
-                          display: 'block',
-                          marginBottom: '1px'
-                        }}>
-                          {attachment.size}
-                        </Text>
-                        <Text style={{
-                          fontSize: '9px',
-                          color: '#8c8c8c'
-                        }}>
-                          by {attachment.uploadedBy}
-                        </Text>
-                      </div>
-                    </div>
-                  ))}
-
-                  {/* Add Attachment Button */}
-                  <div
-                    style={{
-                      border: '2px dashed #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#fafafa',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      height: '140px'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '2px dashed #E23151';
-                      e.currentTarget.style.backgroundColor = '#fff2f0';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '2px dashed #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#fafafa';
-                    }}
-                    onClick={() => document.getElementById('attachment-input')?.click()}
-                  >
-                    <input
-                      type="file"
-                      multiple
-                      style={{ display: 'none' }}
-                      id="attachment-input"
-                      onChange={(e) => {
-                        const files = e.target.files;
-                        if (files && files.length > 0) {
-                          // Handle file upload logic here
-                          message.success(`${files.length} file(s) selected for upload`);
-                          // You can add your file upload logic here
-                          console.log('Selected files:', files);
-                        }
-                        // Reset the input
-                        e.target.value = '';
+                  <div style={{ width: '100%', maxWidth: '100%', overflow: 'hidden' }}>
+                    <AttachmentGallery
+                      attachments={convertedProjectAttachments}
+                      title=""
+                      emptyMessage="No attachments available"
+                      simpleMode={true}
+                      showDetails={false}
+                      wrap={true}
+                      onDelete={(url) => {
+                        message.success('Attachment deleted successfully');
                       }}
                     />
-                    <div style={{ textAlign: 'center' }}>
-                      <div style={{ fontSize: '24px', color: '#E23151', marginBottom: '4px' }}>
-                        📎
-                      </div>
-                      <Text style={{
-                        fontSize: '10px',
-                        color: '#666',
-                        display: 'block'
-                      }}>
-                        Add File
-                      </Text>
-                    </div>
                   </div>
                 </div>
               </div>

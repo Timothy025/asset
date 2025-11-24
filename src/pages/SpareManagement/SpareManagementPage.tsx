@@ -39,10 +39,13 @@ import {
   PictureOutlined,
   VideoCameraOutlined,
   ExportOutlined,
-  DownloadOutlined
+  DownloadOutlined,
+  LeftOutlined,
+  RightOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
+import AttachmentGallery from '../../components/AttachmentGallery'
 
 import { primaryButtonStyle } from '../../styles/theme'
 
@@ -188,6 +191,7 @@ function SpareManagementPage() {
 
   // Keep attachments section height aligned with left info card height
   const leftInfoRef = useRef<HTMLDivElement | null>(null)
+  const attachmentCarouselRef = useRef<HTMLDivElement | null>(null)
   const [attachmentsMaxHeight, setAttachmentsMaxHeight] = useState<number>(0)
 
   useEffect(() => {
@@ -304,7 +308,7 @@ function SpareManagementPage() {
     const defaultAttachments = [
       {
         id: '1',
-        name: 'Invoice_#INV-2024-001.pdf',
+        name: 'invoice.pdf',
         type: 'document' as const,
         url: '/attachments/invoice-2024-001.pdf',
         size: '856 KB',
@@ -313,6 +317,51 @@ function SpareManagementPage() {
       },
       {
         id: '2',
+        name: 'receipt.pdf',
+        type: 'document' as const,
+        url: '/attachments/receipt-2024-001.pdf',
+        size: '342 KB',
+        uploadedBy: 'Accounts Team',
+        uploadedAt: '2024-08-12T10:15:00Z'
+      },
+      {
+        id: '3',
+        name: 'invoice.pdf',
+        type: 'document' as const,
+        url: '/attachments/invoice-2024-002.pdf',
+        size: '1.1 MB',
+        uploadedBy: 'Accounts Team',
+        uploadedAt: '2024-08-13T09:20:00Z'
+      },
+      {
+        id: '4',
+        name: 'receipt.pdf',
+        type: 'document' as const,
+        url: '/attachments/receipt-2024-002.pdf',
+        size: '456 KB',
+        uploadedBy: 'Accounts Team',
+        uploadedAt: '2024-08-13T11:30:00Z'
+      },
+      {
+        id: '5',
+        name: 'invoice.pdf',
+        type: 'document' as const,
+        url: '/attachments/invoice-2024-003.pdf',
+        size: '892 KB',
+        uploadedBy: 'Accounts Team',
+        uploadedAt: '2024-08-14T14:45:00Z'
+      },
+      {
+        id: '6',
+        name: 'receipt.pdf',
+        type: 'document' as const,
+        url: '/attachments/receipt-2024-003.pdf',
+        size: '378 KB',
+        uploadedBy: 'Accounts Team',
+        uploadedAt: '2024-08-14T15:20:00Z'
+      },
+      {
+        id: '7',
         name: 'Installation_Photo.jpg',
         type: 'image' as const,
         url: '/attachments/installation-photo.jpg',
@@ -322,13 +371,31 @@ function SpareManagementPage() {
         thumbnail: '/attachments/installation-photo-thumb.jpg'
       },
       {
-        id: '3',
+        id: '8',
         name: 'Spec_Sheet.docx',
         type: 'document' as const,
         url: '/attachments/spec-sheet.docx',
         size: '342 KB',
         uploadedBy: 'Supplier',
         uploadedAt: '2024-08-10T15:45:00Z'
+      },
+      {
+        id: '9',
+        name: 'Warranty_Certificate.pdf',
+        type: 'document' as const,
+        url: '/attachments/warranty-cert.pdf',
+        size: '567 KB',
+        uploadedBy: 'Supplier',
+        uploadedAt: '2024-08-11T09:30:00Z'
+      },
+      {
+        id: '10',
+        name: 'Quality_Report.pdf',
+        type: 'document' as const,
+        url: '/attachments/quality-report.pdf',
+        size: '723 KB',
+        uploadedBy: 'Quality Team',
+        uploadedAt: '2024-08-15T10:00:00Z'
       }
     ]
 
@@ -3915,15 +3982,16 @@ function SpareManagementPage() {
         footer={null}
         width={1400}
         destroyOnClose
+        style={{ overflow: 'hidden' }}
       >
         {selectedGroupedPart && (
-          <div>
+          <div style={{ overflow: 'hidden', maxWidth: '100%' }}>
             <div style={{ marginBottom: '24px' }}>
               {/* Single Section: Left details, right attachments */}
               <div ref={leftInfoRef} style={{ padding: '16px', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
                   {/* Left details */}
-                  <div style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <h3 style={{ margin: 0, marginBottom: '8px' }}>{selectedGroupedPart.partName}</h3>
                     <p style={{ margin: 0, color: '#666' }}>
                       <strong>Category:</strong> {selectedGroupedPart.category} | 
@@ -3931,25 +3999,93 @@ function SpareManagementPage() {
                     </p>
                   </div>
 
-                  {/* Right attachments (icons + count) */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                    <span style={{ fontSize: '12px', color: '#262626', fontWeight: 600 }}>Attachment</span>
+                  {/* Right attachments - Gallery */}
+                  <div style={{ 
+                    flex: '0 0 auto',
+                    minWidth: 0,
+                    maxWidth: '60%',
+                    width: '60%',
+                    overflow: 'visible',
+                    position: 'relative',
+                    display: 'flex',
+                    alignItems: 'center'
+                  }}>
                     {selectedGroupedPart.attachments && selectedGroupedPart.attachments.length > 0 ? (
-                      selectedGroupedPart.attachments.map((attachment: any, index: number) => (
-                        <span 
-                          key={index} 
-                          title={attachment.name}
-                        style={{ display: 'inline-flex', alignItems: 'center' }}
-                        >
-                          {attachment.type === 'document' ? (
-                            <FileOutlined style={{ color: '#faad14', fontSize: 20 }} />
-                          ) : attachment.type === 'video' ? (
-                            <VideoCameraOutlined style={{ color: '#1890ff', fontSize: 20 }} />
-                          ) : (
-                            <PictureOutlined style={{ color: '#52c41a', fontSize: 20 }} />
-                          )}
-                        </span>
-                      ))
+                      <>
+                        {/* Left Arrow */}
+                        <Button
+                          type="text"
+                          icon={<LeftOutlined />}
+                          onClick={() => {
+                            const container = attachmentCarouselRef.current?.querySelector('[class*="AttachmentGalleryScroll"]') as HTMLElement;
+                            if (container) {
+                              container.scrollBy({ left: -200, behavior: 'smooth' });
+                            }
+                          }}
+                          style={{
+                            flexShrink: 0,
+                            width: '32px',
+                            height: '32px',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #E23151',
+                            borderRadius: '4px',
+                            color: '#E23151',
+                            marginRight: '8px'
+                          }}
+                        />
+                        <div style={{ 
+                          flex: 1,
+                          overflow: 'hidden',
+                          position: 'relative'
+                        }} ref={attachmentCarouselRef}>
+                          <AttachmentGallery
+                            attachments={selectedGroupedPart.attachments.map((att: any) => ({
+                              id: att.id || att.name,
+                              url: att.url || '#',
+                              fileName: att.name,
+                              name: att.name,
+                              fileType: att.type || 'document',
+                              fileSize: parseFloat(att.size?.replace(/[^\d.]/g, '') || '0') * (att.size?.includes('MB') ? 1024 * 1024 : att.size?.includes('KB') ? 1024 : 1),
+                              createdAt: att.uploadedAt,
+                              updatedBy: att.uploadedBy || 'System',
+                            }))}
+                            title=""
+                            emptyMessage=""
+                            simpleMode={true}
+                            showDetails={false}
+                            wrap={false}
+                          />
+                        </div>
+                        {/* Right Arrow - Outside the frame */}
+                        <Button
+                          type="text"
+                          icon={<RightOutlined />}
+                          onClick={() => {
+                            const container = attachmentCarouselRef.current?.querySelector('[class*="AttachmentGalleryScroll"]') as HTMLElement;
+                            if (container) {
+                              container.scrollBy({ left: 200, behavior: 'smooth' });
+                            }
+                          }}
+                          style={{
+                            flexShrink: 0,
+                            width: '32px',
+                            height: '32px',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #E23151',
+                            borderRadius: '4px',
+                            color: '#E23151',
+                            marginLeft: '8px'
+                          }}
+                        />
+                      </>
                     ) : (
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#8c8c8c' }}>
                         <UploadOutlined style={{ fontSize: '16px', color: '#bfbfbf' }} />

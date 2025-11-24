@@ -20,6 +20,7 @@ import { faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal/ChecklistModal'
 import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail'
+import AttachmentGallery from '../AttachmentGallery'
 
 const { Text } = Typography
 const { TabPane } = Tabs
@@ -1710,63 +1711,22 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           </div>
         )}
 
-        {/* Attachments Section - Gallery View Only */}
+        {/* Attachments Section */}
         {activity.attachments && activity.attachments.length > 0 && (
           <div style={{ marginTop: '8px' }}>
-            {/* Image Gallery for Image Attachments */}
-            {activity.attachments.some(att => att.type === 'image') && (
-              <div style={{
-                display: 'flex',
-                gap: '8px',
-                marginTop: '8px',
-                flexWrap: 'wrap'
-              }}>
-                {activity.attachments
-                  .filter(att => att.type === 'image')
-                  .map((attachment) => (
-                    <div
-                      key={attachment.id}
-                      style={{
-                        position: 'relative',
-                        cursor: 'pointer'
-                      }}
-                      onClick={() => {
-                        // TODO: Implement image preview modal
-                        console.log('Opening image:', attachment.name)
-                      }}
-                    >
-                      <img
-                        src={attachment.thumbnail || attachment.url}
-                        alt={attachment.name}
-                        style={{
-                          width: '80px',
-                          height: '60px',
-                          borderRadius: '6px',
-                          objectFit: 'cover',
-                          border: '1px solid #e1e5e9'
-                        }}
-                      />
-                      <div style={{
-                        position: 'absolute',
-                        bottom: '2px',
-                        left: '2px',
-                        right: '2px',
-                        background: 'rgba(0, 0, 0, 0.7)',
-                        color: 'white',
-                        fontSize: '9px',
-                        padding: '1px 4px',
-                        borderRadius: '2px',
-                        textAlign: 'center',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {attachment.name}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            )}
+            <AttachmentGallery
+              attachments={activity.attachments.map(att => ({
+                id: att.id,
+                url: att.url,
+                fileName: att.name,
+                name: att.name,
+                fileType: att.type,
+              }))}
+              title=""
+              emptyMessage=""
+              simpleMode={true}
+              showDetails={false}
+            />
           </div>
         )}
 

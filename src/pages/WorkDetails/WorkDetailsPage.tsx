@@ -29,6 +29,7 @@ import {
   List,
   Upload
 } from 'antd';
+import AttachmentGallery from '../../components/AttachmentGallery';
 import {
   ArrowLeftOutlined,
   SettingOutlined,
@@ -1367,38 +1368,27 @@ const WorkDetailsPage: React.FC = () => {
             <Button icon={<UploadOutlined />}>Upload Files</Button>
           </Upload>
         </div>
-        <List
-          dataSource={workData.attachments}
-          renderItem={(attachment) => (
-            <List.Item
-              actions={[
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<EyeOutlined />}
-                  onClick={() => message.info('View attachment')}
-                />,
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<DownloadOutlined />}
-                  onClick={() => message.info('Download attachment')}
-                />,
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<DeleteOutlined />}
-                  onClick={() => handleDeleteAttachment(attachment.id)}
-                />
-              ]}
-            >
-              <List.Item.Meta
-                avatar={<PaperClipOutlined />}
-                title={attachment.name}
-                description={`${attachment.size} • ${attachment.uploadedBy} • ${new Date(attachment.uploadedAt).toLocaleDateString()}`}
-              />
-            </List.Item>
-          )}
+        <AttachmentGallery
+          attachments={workData.attachments?.map(att => ({
+            id: att.id,
+            url: att.url || '#',
+            fileName: att.name,
+            name: att.name,
+            fileType: att.type || 'document',
+            fileSize: parseFloat(att.size?.replace(/[^\d.]/g, '') || '0') * (att.size?.includes('MB') ? 1024 * 1024 : att.size?.includes('KB') ? 1024 : 1),
+            createdAt: att.uploadedAt,
+            updatedBy: att.uploadedBy,
+          })) || []}
+          title=""
+          emptyMessage="No attachments available"
+          simpleMode={false}
+          showDetails={true}
+          onDelete={(url) => {
+            const attachment = workData.attachments?.find(att => att.url === url);
+            if (attachment) {
+              handleDeleteAttachment(attachment.id);
+            }
+          }}
         />
       </Modal>
 
