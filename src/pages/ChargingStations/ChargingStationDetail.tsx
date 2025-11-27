@@ -22,12 +22,14 @@ import {
   DatePicker,
   Checkbox
 } from 'antd';
+import type { Key } from 'antd/es/table/interface';
 import {
   HomeOutlined,
   EnvironmentOutlined,
   PhoneOutlined,
   MailOutlined,
-  PlusOutlined
+  PlusOutlined,
+  SearchOutlined
 } from '@ant-design/icons';
 import './ChargingStationsPage.css';
 import dayjs from 'dayjs';
@@ -298,6 +300,17 @@ function ChargingStationDetail() {
 
   const [selectedSparesForUnassign, setSelectedSparesForUnassign] = useState<any[]>([]);
 
+  // Get unique values for filters
+  const uniqueSerialNumbers = Array.from(new Set(chargerData.map(c => c.serialNumber))).sort();
+  const uniqueCpIds = Array.from(new Set(chargerData.map(c => c.cpid))).sort();
+  const uniqueMakes = Array.from(new Set(chargerData.map(c => c.make))).sort();
+  const uniqueModels = Array.from(new Set(chargerData.map(c => `${c.make} ${c.model}`))).sort();
+  const uniqueConnectorStatuses = Array.from(new Set(chargerData.map(c => c.connectorStatus))).sort();
+
+  // Get unique values for spare parts filters
+  const uniqueSpareCategories = Array.from(new Set(sparePartsData.map(s => s.category))).sort();
+  const uniqueSpareSuppliers = Array.from(new Set(sparePartsData.map(s => s.supplier))).sort();
+
   // Table columns
   const columns = [
     {
@@ -305,6 +318,9 @@ function ChargingStationDetail() {
       dataIndex: 'serialNumber',
       key: 'serialNumber',
       sorter: (a: any, b: any) => a.serialNumber.localeCompare(b.serialNumber),
+      filters: uniqueSerialNumbers.map(sn => ({ text: sn, value: sn })),
+      onFilter: (value: boolean | Key, record: any) => record.serialNumber === value,
+      filterSearch: true,
       render: (text: string, record: any) => (
         <a
           href="#"
@@ -333,6 +349,9 @@ function ChargingStationDetail() {
       dataIndex: 'cpid',
       key: 'cpid',
       sorter: (a: any, b: any) => a.cpid.localeCompare(b.cpid),
+      filters: uniqueCpIds.map(cpid => ({ text: cpid, value: cpid })),
+      onFilter: (value: boolean | Key, record: any) => record.cpid === value,
+      filterSearch: true,
       render: (text: string, record: any) => (
         <a
           href="#"
@@ -361,6 +380,9 @@ function ChargingStationDetail() {
       dataIndex: 'model',
       key: 'model',
       sorter: (a: any, b: any) => a.model.localeCompare(b.model),
+      filters: uniqueMakes.map(make => ({ text: make, value: make })),
+      onFilter: (value: boolean | Key, record: any) => record.make === value,
+      filterSearch: true,
       render: (text: string, record: any) => `${record.make} ${text}`,
     },
     {
@@ -375,6 +397,11 @@ function ChargingStationDetail() {
       dataIndex: 'type',
       key: 'type',
       sorter: (a: any, b: any) => a.type.localeCompare(b.type),
+      filters: [
+        { text: 'AC', value: 'AC' },
+        { text: 'DC', value: 'DC' },
+      ],
+      onFilter: (value: boolean | Key, record: any) => record.type === value,
       render: (text: string) => (
         <Tag color="blue">{text}</Tag>
       ),
@@ -397,6 +424,8 @@ function ChargingStationDetail() {
       dataIndex: 'connectorStatus',
       key: 'connectorStatus',
       sorter: (a: any, b: any) => a.connectorStatus.localeCompare(b.connectorStatus),
+      filters: uniqueConnectorStatuses.map(status => ({ text: status, value: status })),
+      onFilter: (value: boolean | Key, record: any) => record.connectorStatus === value,
       render: (status: string) => {
         const statusConfig: { [key: string]: { color: string; text: string } } = {
           'Available': { color: 'green', text: 'Available' },
@@ -415,6 +444,27 @@ function ChargingStationDetail() {
       dataIndex: 'energyDelivered',
       key: 'energyDelivered',
       sorter: (a: any, b: any) => a.energyDelivered - b.energyDelivered,
+      filters: [
+        { text: '0-100 kWh', value: '0-100' },
+        { text: '100-500 kWh', value: '100-500' },
+        { text: '500-1000 kWh', value: '500-1000' },
+        { text: '1000+ kWh', value: '1000+' },
+      ],
+      onFilter: (value: boolean | Key, record: any) => {
+        const energy = record.energyDelivered;
+        switch (value) {
+          case '0-100':
+            return energy >= 0 && energy <= 100;
+          case '100-500':
+            return energy > 100 && energy <= 500;
+          case '500-1000':
+            return energy > 500 && energy <= 1000;
+          case '1000+':
+            return energy > 1000;
+          default:
+            return true;
+        }
+      },
       render: (energy: number) => `${energy.toLocaleString()} kWh`,
     },
     {
@@ -422,6 +472,27 @@ function ChargingStationDetail() {
       dataIndex: 'sessions',
       key: 'sessions',
       sorter: (a: any, b: any) => a.sessions - b.sessions,
+      filters: [
+        { text: '0', value: 0 },
+        { text: '1-10', value: '1-10' },
+        { text: '11-50', value: '11-50' },
+        { text: '50+', value: '50+' },
+      ],
+      onFilter: (value: boolean | Key, record: any) => {
+        const sessions = record.sessions;
+        switch (value) {
+          case 0:
+            return sessions === 0;
+          case '1-10':
+            return sessions >= 1 && sessions <= 10;
+          case '11-50':
+            return sessions >= 11 && sessions <= 50;
+          case '50+':
+            return sessions > 50;
+          default:
+            return true;
+        }
+      },
       render: (sessions: number) => sessions.toLocaleString(),
     },
     {
@@ -495,6 +566,42 @@ function ChargingStationDetail() {
       width: 180,
       ellipsis: true,
       fixed: 'left' as const,
+      sorter: (a: any, b: any) => a.partId.localeCompare(b.partId),
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search part number"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: any) =>
+        record.partId.toLowerCase().includes(String(value).toLowerCase()),
       render: (text: string, record: any) => (
         <div style={{ whiteSpace: 'nowrap' }}>
           <div style={{ fontWeight: 500, color: '#E23151', fontSize: '13px' }}>{text}</div>
@@ -508,6 +615,9 @@ function ChargingStationDetail() {
       key: 'category',
       width: 180,
       ellipsis: true,
+      sorter: (a: any, b: any) => a.category.localeCompare(b.category),
+      filters: uniqueSpareCategories.map(cat => ({ text: cat, value: cat })),
+      onFilter: (value: boolean | Key, record: any) => record.category === value,
     },
     {
       title: 'Supplier',
@@ -515,6 +625,9 @@ function ChargingStationDetail() {
       key: 'supplier',
       width: 180,
       ellipsis: true,
+      sorter: (a: any, b: any) => a.supplier.localeCompare(b.supplier),
+      filters: uniqueSpareSuppliers.map(sup => ({ text: sup, value: sup })),
+      onFilter: (value: boolean | Key, record: any) => record.supplier === value,
     },
     {
       title: 'Batch',
@@ -522,6 +635,41 @@ function ChargingStationDetail() {
       key: 'batch',
       width: 160,
       ellipsis: true,
+      sorter: (a: any, b: any) => a.batch.localeCompare(b.batch),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search batch"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: any) =>
+        record.batch.toLowerCase().includes(String(value).toLowerCase()),
     },
     {
       title: 'Assignment Date',
@@ -529,6 +677,40 @@ function ChargingStationDetail() {
       key: 'assignmentDate',
       width: 160,
       ellipsis: true,
+      sorter: (a: any, b: any) => new Date(a.assignmentDate).getTime() - new Date(b.assignmentDate).getTime(),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            placeholder="Filter by date"
+            value={selectedKeys[0] ? dayjs(selectedKeys[0]) : null}
+            onChange={(date) => setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Filter
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: any) => 
+        dayjs(record.assignmentDate).format('YYYY-MM-DD') === String(value),
       render: (date: string) => dayjs(date).format('DD MMM YYYY'),
     },
     {
