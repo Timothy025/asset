@@ -4594,11 +4594,6 @@ function AlertsPage() {
                     })()}
                     size="middle"
                     rowKey="key"
-                    rowSelection={{
-                      type: 'checkbox',
-                      selectedRowKeys,
-                      ...rowSelection,
-                    }}
                     pagination={{
                       pageSize: 20,
                       showSizeChanger: true,
@@ -4884,22 +4879,6 @@ function AlertsPage() {
                       </div>
                     </div>
 
-                    {/* Action buttons for acknowledged alerts */}
-                    {selectedRowKeys.length > 0 && (
-                      <div className="action-buttons" style={{ display: 'flex', gap: 8 }}>
-                        <Button
-                          type="primary"
-                          onClick={() => handlePromote(selectedRowKeys)}
-                          style={{
-                            backgroundColor: '#E23151',
-                            borderColor: '#E23151',
-                            color: '#fff',
-                          }}
-                        >
-                          Promote ({selectedRowKeys.length})
-                        </Button>
-                      </div>
-                    )}
                   </div>
 
                   <Table
@@ -4914,11 +4893,6 @@ function AlertsPage() {
                     })()}
                     size="middle"
                     rowKey="key"
-                    rowSelection={{
-                      type: 'checkbox',
-                      selectedRowKeys,
-                      ...rowSelection,
-                    }}
                     pagination={{
                       pageSize: 20,
                       showSizeChanger: true,

@@ -79,43 +79,43 @@ const App = () => {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="*" element={
-            <Layout className="app-layout" style={rootStyle}>
-              <Sidebar />
-              <Layout className="main-layout">
-                <Header />
-                <Content className="app-content">
-                  <Routes>
+        <Layout className="app-layout" style={rootStyle}>
+          <Sidebar />
+          <Layout className="main-layout">
+            <Header />
+            <Content className="app-content">
+              <Routes>
                     <Route path="/" element={<Navigate to="/login" replace />} />
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/installation" element={<Installation />} />
-                    <Route path="/installation/project/:projectId" element={<Installation />} />
-                    <Route path="/clients" element={<Clients />} />
-                    <Route path="/clients/:clientId" element={<ClientDetail />} />
-                    <Route path="/inventory" element={<Inventory />} />
-                    <Route path="/spare-management" element={<SpareManagementPage />} />
-                    <Route path="/master-data" element={<MasterDataPage />} />
-                    <Route path="/template-builder" element={<TemplateBuilderPage />} />
-                    <Route path="/role-management" element={<RoleManagement />} />
-                    <Route path="/role-management/:id" element={<RoleDetail />} />
-                    <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
-                    <Route path="/work-management" element={<WorkManagementPage />} />
-                    <Route path="/work-details/:workId" element={<WorkDetailsPage />} />
-                    <Route path="/work/:workId" element={<WorkDetail />} />
-                    <Route path="/alerts" element={<AlertsPage />} />
-                    <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
-                    <Route path="/charging-sessions" element={<ChargingSessionsPage />} />
-                    <Route path="/charging-stations" element={<ChargingStationsPage />} />
-                    <Route path="/charging-stations/add" element={<AddChargingStationPage />} />
-                    <Route path="/charging-stations/:stationId" element={<ChargingStationDetail />} />
-                    <Route path="/charge-points" element={<ChargePointsPage />} />
-                    <Route path="/charge-points/:cpid" element={<ChargePointDetailNew />} />
-                    <Route path="/serial-numbers/:serialNumber" element={<ChargePointDetailNew />} />
-                    <Route path="/client-operated/:serialNumber" element={<ClientOperatedSerial />} />
-                    <Route path="/activity-demo" element={<ActivityModalDemo />} />
-                  </Routes>
-                </Content>
-              </Layout>
-            </Layout>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/installation" element={<Installation />} />
+                <Route path="/installation/project/:projectId" element={<Installation />} />
+                <Route path="/clients" element={<Clients />} />
+                <Route path="/clients/:clientId" element={<ClientDetail />} />
+                <Route path="/inventory" element={<Inventory />} />
+                <Route path="/spare-management" element={<SpareManagementPage />} />
+                <Route path="/master-data" element={<MasterDataPage />} />
+                <Route path="/template-builder" element={<TemplateBuilderPage />} />
+                <Route path="/role-management" element={<RoleManagement />} />
+                <Route path="/role-management/:id" element={<RoleDetail />} />
+                <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
+                <Route path="/work-management" element={<WorkManagementPage />} />
+                <Route path="/work-details/:workId" element={<WorkDetailsPage />} />
+                <Route path="/work/:workId" element={<WorkDetail />} />
+                <Route path="/alerts" element={<AlertsPage />} />
+                <Route path="/alerts/ocpp" element={<OcppAlertsPage />} />
+                <Route path="/charging-sessions" element={<ChargingSessionsPage />} />
+                <Route path="/charging-stations" element={<ChargingStationsPage />} />
+                <Route path="/charging-stations/add" element={<AddChargingStationPage />} />
+                <Route path="/charging-stations/:stationId" element={<ChargingStationDetail />} />
+                <Route path="/charge-points" element={<ChargePointsPage />} />
+                <Route path="/charge-points/:cpid" element={<ChargePointDetailNew />} />
+                <Route path="/serial-numbers/:serialNumber" element={<ChargePointDetailNew />} />
+                <Route path="/client-operated/:serialNumber" element={<ClientOperatedSerial />} />
+                <Route path="/activity-demo" element={<ActivityModalDemo />} />
+              </Routes>
+            </Content>
+          </Layout>
+        </Layout>
           } />
         </Routes>
       </Router>

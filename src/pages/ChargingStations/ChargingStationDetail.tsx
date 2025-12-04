@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Button,
@@ -42,6 +42,7 @@ function ChargingStationDetail() {
   const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
   const [assignSpareForm] = Form.useForm();
   const selectedPartNumbers = Form.useWatch('selectedPartNumbers', assignSpareForm);
+  const [searchText, setSearchText] = useState('');
 
   // Mock charger data based on the image
   const chargerData = [
@@ -295,6 +296,19 @@ function ChargingStationDetail() {
 
   const [selectedSparesForUnassign, setSelectedSparesForUnassign] = useState<any[]>([]);
 
+  // Filter charger data based on search text
+  const filteredChargerData = useMemo(() => {
+    if (!searchText) return chargerData;
+    const searchLower = searchText.toLowerCase();
+    return chargerData.filter(charger => 
+      charger.serialNumber.toLowerCase().includes(searchLower) ||
+      charger.cpid.toLowerCase().includes(searchLower) ||
+      charger.model.toLowerCase().includes(searchLower) ||
+      charger.make.toLowerCase().includes(searchLower) ||
+      dayjs(charger.commissionedDate).format('DD MMM YYYY').toLowerCase().includes(searchLower)
+    );
+  }, [searchText, chargerData]);
+
   // Range boundaries for numeric filters
   const minEnergyDelivered = Math.min(...chargerData.map(c => c.energyDelivered));
   const maxEnergyDelivered = Math.max(...chargerData.map(c => c.energyDelivered));
@@ -316,41 +330,6 @@ function ChargingStationDetail() {
       dataIndex: 'serialNumber',
       key: 'serialNumber',
       sorter: (a: any, b: any) => a.serialNumber.localeCompare(b.serialNumber),
-      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            placeholder="Search serial number"
-            value={selectedKeys[0]}
-            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => confirm()}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button
-              type="primary"
-              onClick={() => confirm()}
-              icon={<SearchOutlined />}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Search
-            </Button>
-            <Button
-              onClick={() => {
-                clearFilters()
-                confirm()
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Reset
-            </Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value: boolean | Key, record: any) =>
-        record.serialNumber.toLowerCase().includes(String(value).toLowerCase()),
       render: (text: string) => (
         <Button
           type="link"
@@ -371,41 +350,6 @@ function ChargingStationDetail() {
       dataIndex: 'cpid',
       key: 'cpid',
       sorter: (a: any, b: any) => a.cpid.localeCompare(b.cpid),
-      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            placeholder="Search CP ID"
-            value={selectedKeys[0]}
-            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => confirm()}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button
-              type="primary"
-              onClick={() => confirm()}
-              icon={<SearchOutlined />}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Search
-            </Button>
-            <Button
-              onClick={() => {
-                clearFilters()
-                confirm()
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Reset
-            </Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value: boolean | Key, record: any) =>
-        record.cpid.toLowerCase().includes(String(value).toLowerCase()),
       render: (text: string) => (
         <Button
           type="link"
@@ -426,42 +370,14 @@ function ChargingStationDetail() {
       dataIndex: 'model',
       key: 'model',
       sorter: (a: any, b: any) => a.model.localeCompare(b.model),
-      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            placeholder="Search charger"
-            value={selectedKeys[0]}
-            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => confirm()}
-            style={{ width: 220, marginBottom: 8, display: 'block' }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button
-              type="primary"
-              onClick={() => confirm()}
-              icon={<SearchOutlined />}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Search
-            </Button>
-            <Button
-              onClick={() => {
-                clearFilters()
-                confirm()
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Reset
-            </Button>
-          </div>
-        </div>
-      ),
+      filters: Array.from(new Set(chargerData.map(c => `${c.make} ${c.model}`))).map(charger => ({
+        text: charger,
+        value: charger
+      })),
+      filterSearch: true,
       onFilter: (value: boolean | Key, record: any) => {
-        const target = `${record.make} ${record.model}`.toLowerCase();
-        return target.includes(String(value).toLowerCase());
+        const target = `${record.make} ${record.model}`;
+        return target === String(value);
       },
       render: (text: string, record: any) => `${record.make} ${text}`,
     },
@@ -470,40 +386,6 @@ function ChargingStationDetail() {
       dataIndex: 'commissionedDate',
       key: 'commissionedDate',
       sorter: (a: any, b: any) => new Date(a.commissionedDate).getTime() - new Date(b.commissionedDate).getTime(),
-      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <DatePicker
-            placeholder="Search by date"
-            value={selectedKeys[0] ? dayjs(selectedKeys[0]) : null}
-            onChange={(date) => setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button
-              type="primary"
-              onClick={() => confirm()}
-              icon={<SearchOutlined />}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Search
-            </Button>
-            <Button
-              onClick={() => {
-                clearFilters()
-                confirm()
-              }}
-              size="small"
-              style={{ width: 90 }}
-            >
-              Reset
-            </Button>
-          </div>
-        </div>
-      ),
-      onFilter: (value: boolean | Key, record: any) =>
-        dayjs(record.commissionedDate).format('YYYY-MM-DD') === String(value),
       render: (date: string) => dayjs(date).format('DD MMM YYYY'),
     },
     {
@@ -1013,27 +895,39 @@ function ChargingStationDetail() {
               key: 'chargers',
               label: `Chargers (${chargerData.length})`,
               children: (
-                <Table
-                  columns={columns}
-                  dataSource={chargerData}
-                  rowKey="key"
-                  pagination={{
-                    pageSize: 20,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    style: { padding: '16px 24px 16px 0' },
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  style={{ borderRadius: 4, overflow: 'hidden' }}
-                  locale={{
-                    emptyText: (
-                      <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                        No charger data found
-                      </div>
-                    )
-                  }}
-                />
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+                    <Input
+                      placeholder="Search by serial number, CP ID, charger..."
+                      prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                      value={searchText}
+                      onChange={(e) => setSearchText(e.target.value)}
+                      style={{ width: 320 }}
+                      allowClear
+                    />
+                  </div>
+                  <Table
+                    columns={columns}
+                    dataSource={filteredChargerData}
+                    rowKey="key"
+                    pagination={{
+                      pageSize: 20,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      style: { padding: '16px 24px 16px 0' },
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    locale={{
+                      emptyText: (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                          No charger data found
+                        </div>
+                      )
+                    }}
+                  />
+                </div>
               )
             },
             {

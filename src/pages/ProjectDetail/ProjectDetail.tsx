@@ -144,6 +144,7 @@ const ProjectDetail: React.FC = () => {
   const contextTab = urlParams.get('tab');
   const contextArchivedType = urlParams.get('archivedType');
   const isArchivedOnHoldContext = contextTab === 'archived' && contextArchivedType === 'on-hold';
+  const isArchived = contextTab === 'archived';
 
   console.log('URL params:', location.search);
   console.log('expandAll from URL:', expandAll);
@@ -154,9 +155,9 @@ const ProjectDetail: React.FC = () => {
 
   const [project] = useState<ProjectDetailData>({
     ...mockProjectData,
-    isLive: true,
-    liveFromDate: '2024-01-15',
-    avgEnergySold: 245.6
+    isLive: !isArchived, // Archived projects cannot be live
+    liveFromDate: isArchived ? undefined : '2024-01-15',
+    avgEnergySold: isArchived ? undefined : 245.6
   });
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
   const [isFCModalVisible, setIsFCModalVisible] = useState(false);
@@ -838,7 +839,7 @@ const ProjectDetail: React.FC = () => {
                 <Title level={4} style={{ margin: 0, color: colors.text.primary }}>
                   {project.name}
                 </Title>
-                {project.isLive && (
+                {project.isLive && !isArchived && (
                   <Tooltip
                     title={
                       <div>
@@ -1105,11 +1106,11 @@ const ProjectDetail: React.FC = () => {
                 <Dropdown
                   menu={{
                     items: [
-                      {
+                      ...(isArchived ? [] : [{
                         key: 'take-live',
                         label: 'Take Live',
                         icon: <ArrowUpOutlined style={{ transform: 'rotate(45deg)' }} />
-                      },
+                      }]),
                       {
                         key: 'complete',
                         label: 'Complete',
@@ -1122,7 +1123,7 @@ const ProjectDetail: React.FC = () => {
                       },
                       {
                         key: 'archive',
-                        label: 'Archive',
+                        label: isArchived ? 'Unarchive' : 'Archive',
                         icon: <InboxOutlined />
                       }
                     ],

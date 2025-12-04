@@ -688,29 +688,23 @@
   }
 } 
 
-/* Show selection columns */
-.alerts-page .ant-table-thead > tr > th:first-child,
-.alerts-page .ant-table-tbody > tr > td:first-child {
+/* Show selection columns - only when selection column exists */
+.alerts-page .ant-table-selection-column {
   display: table-cell !important;
   width: 50px !important;
   padding: 8px !important;
   border: 1px solid #f0f0f0 !important;
 }
 
-/* Show selection column */
-.alerts-page .ant-table-selection-column {
-  display: table-cell !important;
-  width: 50px !important;
-}
-
 .alerts-page .ant-table-selection-column .ant-table-selection {
   display: block !important;
 }
 
-/* Ensure first visible column starts from the beginning */
-.alerts-page .ant-table-thead > tr > th:first-child,
-.alerts-page .ant-table-tbody > tr > td:first-child {
-  padding-left: 12px !important;
+/* Remove border from first column when it's not a selection column */
+.alerts-page .ant-table-thead > tr > th:first-child:not(.ant-table-selection-column),
+.alerts-page .ant-table-tbody > tr > td:first-child:not(.ant-table-selection-column) {
+  border-left: none !important;
+  border-right: none !important;
 }
 
 /* Show selection styling */

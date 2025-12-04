@@ -2877,7 +2877,7 @@ const Installation: React.FC = () => {
                                                         }
                                                     ]
                                                 }] : []),
-                                                // Live Charger column - only for in-progress and completed tabs
+                                                // Live Charger column - only for in-progress and completed tabs (not archived)
                                                 ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
                                                     title: (
                                                         <Dropdown
@@ -2929,6 +2929,11 @@ const Installation: React.FC = () => {
 
                                                     render: (chargers: any[], record: any) => {
                                                         if (!chargers || chargers.length === 0) {
+                                                            return <span style={{ fontSize: '12px', color: '#999' }}>-</span>;
+                                                        }
+
+                                                        // Archived projects cannot have live chargers
+                                                        if (record.lifecycleStatus === 'archived') {
                                                             return <span style={{ fontSize: '12px', color: '#999' }}>-</span>;
                                                         }
 

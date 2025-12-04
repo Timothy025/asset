@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Table, Button, Tag, Space, Input } from 'antd';
-import { CheckOutlined } from '@ant-design/icons';
+import { CheckOutlined, SearchOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faImage, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
 import AttachmentModal from '../AttachmentModal';
@@ -441,16 +441,45 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                 <div style={{ 
                     marginBottom: 8, 
                     display: 'flex', 
-                    justifyContent: 'space-between', 
+                    justifyContent: 'flex-end', 
                     alignItems: 'center' 
                 }}>
-                    <Input
-                        placeholder="Search by ID, Checklist, Project, Assignee"
-                        value={searchText}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchText(e.target.value)}
-                        allowClear
-                        style={{ width: 320, fontSize: '12px' }}
-                    />
+                    <div style={{ display: 'flex', width: 320, borderRadius: '6px', overflow: 'hidden', border: '1px solid #d9d9d9' }}>
+                        <Input
+                            placeholder="Search by ID, Checklist, Project, Assignee"
+                            value={searchText}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchText(e.target.value)}
+                            style={{ 
+                                flex: 1,
+                                fontSize: '12px',
+                                border: 'none',
+                                borderRadius: 0,
+                                boxShadow: 'none'
+                            }}
+                            onPressEnter={() => {
+                                // Handle search on enter
+                            }}
+                        />
+                        <Button
+                            type="primary"
+                            icon={<SearchOutlined style={{ color: '#fff', fontSize: '16px' }} />}
+                            onClick={() => {
+                                // Handle search button click
+                            }}
+                            style={{
+                                backgroundColor: '#E23151',
+                                borderColor: '#E23151',
+                                borderRadius: 0,
+                                height: '32px',
+                                width: '40px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: 0,
+                                minWidth: '40px'
+                            }}
+                        />
+                    </div>
                 </div>
                 <Table
                     columns={columns}
