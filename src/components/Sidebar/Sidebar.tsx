@@ -112,8 +112,13 @@ const Sidebar: React.FC = () => {
     ];
 
     const handleLogout = () => {
-        // Logout functionality would go here
-        console.log('Logout clicked');
+        // Clear any stored authentication data
+        localStorage.removeItem('isAuthenticated');
+        localStorage.removeItem('rememberMe');
+        localStorage.removeItem('userEmail');
+        
+        // Navigate to login page
+        navigate('/login');
     };
 
     return (

@@ -1,0 +1,161 @@
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf0 100%);
+  padding: 20px;
+}
+
+.login-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+.login-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.login-logo {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+}
+
+.login-title-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.login-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.5px;
+}
+
+.login-subtitle {
+  font-size: 14px;
+  color: #666666;
+  font-weight: 400;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.login-form {
+  margin-top: 8px;
+}
+
+.login-input {
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  font-size: 14px;
+}
+
+.login-input:hover {
+  border-color: #E23151;
+}
+
+.login-input:focus,
+.login-input-focused {
+  border-color: #E23151;
+  box-shadow: 0 0 0 2px rgba(226, 49, 81, 0.1);
+}
+
+.login-input .ant-input-prefix {
+  color: #999999;
+  margin-right: 12px;
+}
+
+.login-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.login-remember {
+  margin: 0;
+}
+
+.login-remember .ant-checkbox-wrapper {
+  font-size: 14px;
+  color: #666666;
+}
+
+.login-remember .ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #E23151;
+  border-color: #E23151;
+}
+
+.login-forgot-password {
+  font-size: 14px;
+  color: #E23151;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.login-forgot-password:hover {
+  color: #F04161;
+  text-decoration: underline;
+}
+
+.login-submit-button {
+  height: 48px !important;
+  border-radius: 8px !important;
+  background-color: #E23151 !important;
+  border: none !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  transition: all 0.2s;
+}
+
+.login-submit-button:hover,
+.login-submit-button.ant-btn-primary:hover {
+  background-color: #F04161 !important;
+  border-color: #F04161 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(226, 49, 81, 0.3) !important;
+}
+
+.login-submit-button:active,
+.login-submit-button.ant-btn-primary:active {
+  background-color: #D12141 !important;
+  border-color: #D12141 !important;
+  transform: translateY(0);
+}
+
+.login-submit-button.ant-btn-primary {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 32px 24px;
+  }
+
+  .login-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .login-title {
+    font-size: 24px;
+  }
+}
+
