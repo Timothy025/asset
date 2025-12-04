@@ -141,12 +141,17 @@ const ProjectDetail: React.FC = () => {
   const urlParams = new URLSearchParams(location.search);
   const initialView = urlParams.get('view') || 'board';
   const expandAll = urlParams.get('expandAll') === 'true';
+  const contextTab = urlParams.get('tab');
+  const contextArchivedType = urlParams.get('archivedType');
+  const isArchivedOnHoldContext = contextTab === 'archived' && contextArchivedType === 'on-hold';
 
   console.log('URL params:', location.search);
   console.log('expandAll from URL:', expandAll);
 
   const [activeTab, setActiveTab] = useState(initialView);
   const [tasks, setTasks] = useState<Task[]>(mockTasksData);
+  const currentUserName = 'Sarah Johnson';
+
   const [project] = useState<ProjectDetailData>({
     ...mockProjectData,
     isLive: true,
@@ -158,7 +163,9 @@ const ProjectDetail: React.FC = () => {
   const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
   const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
-  const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate'>('on-hold');
+  const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate' | 'reactivate'>(
+    isArchivedOnHoldContext ? 'reactivate' : 'on-hold'
+  );
   const [archiveReason, setArchiveReason] = useState<string>('');
   const [isTakeLiveModalVisible, setIsTakeLiveModalVisible] = useState(false);
   const [isLiveEditModalVisible, setIsLiveEditModalVisible] = useState(false);
@@ -464,16 +471,54 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleArchiveConfirm = () => {
-    if (archiveStatus) {
-      message.success(`Project archived with status: ${archiveStatus}`);
-      setIsArchiveModalVisible(false);
-      setArchiveStatus('on-hold');
-      setArchiveReason('');
-      // Here you would typically navigate to archived projects or update project status
-      navigate('/installation');
-    } else {
+    if (!archiveStatus) {
       message.error('Please select a status');
+      return;
     }
+
+    // Archived On-Hold context: allow Reactivate / Deactivate flows
+    if (isArchivedOnHoldContext) {
+      if (archiveStatus === 'reactivate') {
+        message.success('Project re-activated successfully.');
+        console.log(
+          `Project ${project.name} re-activated by ${currentUserName}. Reason: ${
+            archiveReason || 'No reason provided'
+          }`
+        );
+        setIsArchiveModalVisible(false);
+        setArchiveReason('');
+        // In a real app, update project lifecycleStatus to in-progress and log activity
+        navigate('/installation'); // In-progress is the default tab
+        return;
+      }
+
+      if (archiveStatus === 'deactivate') {
+        message.success('Project de-activated successfully.');
+        console.log(
+          `Project ${project.name} de-activated by ${currentUserName}. Reason: ${
+            archiveReason || 'No reason provided'
+          }`
+        );
+        setIsArchiveModalVisible(false);
+        setArchiveReason('');
+        // In a real app, keep project in archived tab with deactivated status and log activity
+        navigate('/installation');
+        return;
+      }
+    }
+
+    // Default archive flow (from non-archived tabs)
+    message.success(`Project archived with status: ${archiveStatus}`);
+    console.log(
+      `Project ${project.name} archived with status "${archiveStatus}" by ${currentUserName}. Reason: ${
+        archiveReason || 'No reason provided'
+      }`
+    );
+    setIsArchiveModalVisible(false);
+    setArchiveStatus('on-hold');
+    setArchiveReason('');
+    // Here you would typically navigate to archived projects or update project status
+    navigate('/installation');
   };
 
   const handleArchiveCancel = () => {
@@ -980,16 +1025,16 @@ const ProjectDetail: React.FC = () => {
                 <div style={{ position: 'relative', zIndex: 10000 }}>
                   <Button
                     type="primary"
-                    icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '16px' }} />}
+                    icon={<FilterOutlined style={{ fontSize: 16 }} />}
                     onClick={() => setIsFilterModalVisible(!isFilterModalVisible)}
                     style={{
                       width: '40px',
                       height: '40px',
                       padding: '0',
-                      border: '1px solid #d9d9d9',
+                      border: '1px solid #722ed1',
                       borderRadius: '8px',
                       backgroundColor: '#ffffff',
-                      color: '#666666',
+                      color: '#722ed1',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center'
@@ -2048,12 +2093,12 @@ const ProjectDetail: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Archive Confirmation Modal */}
+      {/* Archive / Reactivation Confirmation Modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <InboxOutlined style={{ color: '#E23151' }} />
-            <span>Archive Project</span>
+            <span>{isArchivedOnHoldContext ? 'Update Project Status' : 'Archive Project'}</span>
           </div>
         }
         open={isArchiveModalVisible}
@@ -2072,16 +2117,17 @@ const ProjectDetail: React.FC = () => {
             textAlign: 'left',
             margin: '8px 0 16px 0'
           }}>
-            <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>Are you sure you want to archive this project?</div>
-            <div style={{ fontSize: '11px', color: '#595959' }}>
-              This action will move the project to archived status
+            <div style={{ fontSize: '13px', color: '#262626', marginBottom: '4px', fontWeight: 'bold' }}>
+              {isArchivedOnHoldContext
+                ? 'Are you sure you want to update the status of this project?'
+                : 'Are you sure you want to archive this project?'}
             </div>
           </div>
 
           <div style={{ marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
               <Text strong style={{ fontSize: '12px', color: '#262626' }}>
-                Status
+                {isArchivedOnHoldContext ? 'New Status' : 'Status'}
               </Text>
               <span style={{ color: '#ff4d4f', fontSize: '12px' }}>*</span>
             </div>
@@ -2094,11 +2140,20 @@ const ProjectDetail: React.FC = () => {
                 borderRadius: '6px',
                 border: '1px solid #f0f0f0'
               }}
-              placeholder="Select status"
+              placeholder={isArchivedOnHoldContext ? 'Select new status' : 'Select status'}
               bordered={false}
             >
-              <Select.Option value="on-hold">On-hold</Select.Option>
-              <Select.Option value="deactivate">Deactivate</Select.Option>
+              {isArchivedOnHoldContext ? (
+                <>
+                  <Select.Option value="reactivate">Re-Activated</Select.Option>
+                  <Select.Option value="deactivate">Deactivated</Select.Option>
+                </>
+              ) : (
+                <>
+                  <Select.Option value="on-hold">On-hold</Select.Option>
+                  <Select.Option value="deactivate">Deactivate</Select.Option>
+                </>
+              )}
             </Select>
           </div>
 

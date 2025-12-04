@@ -5584,7 +5584,7 @@ function AlertsPage() {
                 >
                   Close
                 </Button>
-                {detailsModal.alert?.status !== 'acknowledged' && (
+                {detailsModal.alert?.state === 'active' && (
                   <Button
                     type="primary"
                     size="small"
@@ -5598,7 +5598,7 @@ function AlertsPage() {
                     }}
                     onClick={() => handleAcknowledge([detailsModal.alert.key])}
                   >
-                    Acknowledged
+                    Acknowledge
                   </Button>
                 )}
                 <Button

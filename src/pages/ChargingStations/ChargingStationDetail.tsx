@@ -20,6 +20,7 @@ import {
   Input,
   Select,
   DatePicker,
+  Slider,
   Checkbox
 } from 'antd';
 import type { Key } from 'antd/es/table/interface';
@@ -300,12 +301,19 @@ function ChargingStationDetail() {
 
   const [selectedSparesForUnassign, setSelectedSparesForUnassign] = useState<any[]>([]);
 
+  // Range boundaries for numeric filters
+  const minEnergyDelivered = Math.min(...chargerData.map(c => c.energyDelivered));
+  const maxEnergyDelivered = Math.max(...chargerData.map(c => c.energyDelivered));
+  const minSessions = Math.min(...chargerData.map(c => c.sessions));
+  const maxSessions = Math.max(...chargerData.map(c => c.sessions));
+
   // Get unique values for filters
   const uniqueSerialNumbers = Array.from(new Set(chargerData.map(c => c.serialNumber))).sort();
   const uniqueCpIds = Array.from(new Set(chargerData.map(c => c.cpid))).sort();
   const uniqueMakes = Array.from(new Set(chargerData.map(c => c.make))).sort();
   const uniqueModels = Array.from(new Set(chargerData.map(c => `${c.make} ${c.model}`))).sort();
   const uniqueConnectorStatuses = Array.from(new Set(chargerData.map(c => c.connectorStatus))).sort();
+  const uniquePowerValues = Array.from(new Set(chargerData.map(c => c.power))).sort((a, b) => a - b);
 
   // Get unique values for spare parts filters
   const uniqueSpareCategories = Array.from(new Set(sparePartsData.map(s => s.category))).sort();
@@ -318,9 +326,41 @@ function ChargingStationDetail() {
       dataIndex: 'serialNumber',
       key: 'serialNumber',
       sorter: (a: any, b: any) => a.serialNumber.localeCompare(b.serialNumber),
-      filters: uniqueSerialNumbers.map(sn => ({ text: sn, value: sn })),
-      onFilter: (value: boolean | Key, record: any) => record.serialNumber === value,
-      filterSearch: true,
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search serial number"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: any) =>
+        record.serialNumber.toLowerCase().includes(String(value).toLowerCase()),
       render: (text: string, record: any) => (
         <a
           href="#"
@@ -349,9 +389,41 @@ function ChargingStationDetail() {
       dataIndex: 'cpid',
       key: 'cpid',
       sorter: (a: any, b: any) => a.cpid.localeCompare(b.cpid),
-      filters: uniqueCpIds.map(cpid => ({ text: cpid, value: cpid })),
-      onFilter: (value: boolean | Key, record: any) => record.cpid === value,
-      filterSearch: true,
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search CP ID"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: any) =>
+        record.cpid.toLowerCase().includes(String(value).toLowerCase()),
       render: (text: string, record: any) => (
         <a
           href="#"
@@ -380,9 +452,43 @@ function ChargingStationDetail() {
       dataIndex: 'model',
       key: 'model',
       sorter: (a: any, b: any) => a.model.localeCompare(b.model),
-      filters: uniqueMakes.map(make => ({ text: make, value: make })),
-      onFilter: (value: boolean | Key, record: any) => record.make === value,
-      filterSearch: true,
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search charger"
+            value={selectedKeys[0]}
+            onChange={(e) => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 220, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: any) => {
+        const target = `${record.make} ${record.model}`.toLowerCase();
+        return target.includes(String(value).toLowerCase());
+      },
       render: (text: string, record: any) => `${record.make} ${text}`,
     },
     {
@@ -390,6 +496,40 @@ function ChargingStationDetail() {
       dataIndex: 'commissionedDate',
       key: 'commissionedDate',
       sorter: (a: any, b: any) => new Date(a.commissionedDate).getTime() - new Date(b.commissionedDate).getTime(),
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker
+            placeholder="Search by date"
+            value={selectedKeys[0] ? dayjs(selectedKeys[0]) : null}
+            onChange={(date) => setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={() => {
+                clearFilters()
+                confirm()
+              }}
+              size="small"
+              style={{ width: 90 }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      ),
+      onFilter: (value: boolean | Key, record: any) =>
+        dayjs(record.commissionedDate).format('YYYY-MM-DD') === String(value),
       render: (date: string) => dayjs(date).format('DD MMM YYYY'),
     },
     {
@@ -411,6 +551,8 @@ function ChargingStationDetail() {
       dataIndex: 'power',
       key: 'power',
       sorter: (a: any, b: any) => a.power - b.power,
+      filters: uniquePowerValues.map(power => ({ text: `${power} kW`, value: power })),
+      onFilter: (value: boolean | Key, record: any) => record.power === value,
       render: (power: number) => `${power}kW`,
     },
     {
@@ -444,26 +586,50 @@ function ChargingStationDetail() {
       dataIndex: 'energyDelivered',
       key: 'energyDelivered',
       sorter: (a: any, b: any) => a.energyDelivered - b.energyDelivered,
-      filters: [
-        { text: '0-100 kWh', value: '0-100' },
-        { text: '100-500 kWh', value: '100-500' },
-        { text: '500-1000 kWh', value: '500-1000' },
-        { text: '1000+ kWh', value: '1000+' },
-      ],
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const [min, max] = (selectedKeys[0] as [number, number]) || [minEnergyDelivered, maxEnergyDelivered];
+        return (
+          <div style={{ padding: 12, width: 260 }}>
+            <div style={{ marginBottom: 8, fontSize: 12 }}>Energy delivered range (kWh)</div>
+            <Slider
+              range
+              min={minEnergyDelivered}
+              max={maxEnergyDelivered}
+              value={[min, max]}
+              onChange={(value: number | number[]) => {
+                if (Array.isArray(value) && value.length === 2) setSelectedKeys([value as [number, number]])
+              }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 12 }}>
+              <span>{min.toLocaleString()} kWh</span>
+              <span>{max.toLocaleString()} kWh</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
+              <Button
+                type="primary"
+                onClick={() => confirm()}
+                size="small"
+                style={{ width: 90 }}
+              >
+                Apply
+              </Button>
+              <Button
+                onClick={() => {
+                  clearFilters()
+                  confirm()
+                }}
+                size="small"
+                style={{ width: 90 }}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        );
+      },
       onFilter: (value: boolean | Key, record: any) => {
-        const energy = record.energyDelivered;
-        switch (value) {
-          case '0-100':
-            return energy >= 0 && energy <= 100;
-          case '100-500':
-            return energy > 100 && energy <= 500;
-          case '500-1000':
-            return energy > 500 && energy <= 1000;
-          case '1000+':
-            return energy > 1000;
-          default:
-            return true;
-        }
+        const [min, max] = value as unknown as [number, number];
+        return record.energyDelivered >= min && record.energyDelivered <= max;
       },
       render: (energy: number) => `${energy.toLocaleString()} kWh`,
     },
@@ -472,26 +638,50 @@ function ChargingStationDetail() {
       dataIndex: 'sessions',
       key: 'sessions',
       sorter: (a: any, b: any) => a.sessions - b.sessions,
-      filters: [
-        { text: '0', value: 0 },
-        { text: '1-10', value: '1-10' },
-        { text: '11-50', value: '11-50' },
-        { text: '50+', value: '50+' },
-      ],
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const [min, max] = (selectedKeys[0] as [number, number]) || [minSessions, maxSessions];
+        return (
+          <div style={{ padding: 12, width: 260 }}>
+            <div style={{ marginBottom: 8, fontSize: 12 }}>Sessions range</div>
+            <Slider
+              range
+              min={minSessions}
+              max={maxSessions}
+              value={[min, max]}
+              onChange={(value: number | number[]) => {
+                if (Array.isArray(value) && value.length === 2) setSelectedKeys([value as [number, number]])
+              }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 12 }}>
+              <span>{min.toLocaleString()}</span>
+              <span>{max.toLocaleString()}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
+              <Button
+                type="primary"
+                onClick={() => confirm()}
+                size="small"
+                style={{ width: 90 }}
+              >
+                Apply
+              </Button>
+              <Button
+                onClick={() => {
+                  clearFilters()
+                  confirm()
+                }}
+                size="small"
+                style={{ width: 90 }}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        );
+      },
       onFilter: (value: boolean | Key, record: any) => {
-        const sessions = record.sessions;
-        switch (value) {
-          case 0:
-            return sessions === 0;
-          case '1-10':
-            return sessions >= 1 && sessions <= 10;
-          case '11-50':
-            return sessions >= 11 && sessions <= 50;
-          case '50+':
-            return sessions > 50;
-          default:
-            return true;
-        }
+        const [min, max] = value as unknown as [number, number];
+        return record.sessions >= min && record.sessions <= max;
       },
       render: (sessions: number) => sessions.toLocaleString(),
     },

@@ -336,11 +336,21 @@ const Installation: React.FC = () => {
     };
 
     const handleProjectClick = (project: ProjectData) => {
+        let url: string;
+
         if (project.lifecycleStatus === 'draft') {
-            navigate(`/installation/project/${project.key}?view=list`);
+            url = `/installation/project/${project.key}?view=list`;
         } else {
-            navigate(`/installation/project/${project.key}?view=kanban&expandAll=true`);
+            url = `/installation/project/${project.key}?view=kanban&expandAll=true`;
         }
+
+        // Preserve context when navigating from Archived tab for On-Hold projects
+        if (project.lifecycleStatus === 'archived' && project.archivedType === 'on-hold') {
+            const separator = url.includes('?') ? '&' : '?';
+            url = `${url}${separator}tab=archived&archivedType=on-hold`;
+        }
+
+        navigate(url);
     };
 
     const [timelineMode, setTimelineMode] = useLocalStorage<'day' | 'month'>('installation-timeline-mode', 'day');
@@ -2256,6 +2266,12 @@ const Installation: React.FC = () => {
                                                     key: 'stationName',
                                                     width: selectedTab === 'draft' ? 400 : 240,
                                                     ellipsis: { showTitle: false },
+                                                    filters: Array.from(new Set(tabFilteredProjects.map(project => project.stationName))).map(name => ({
+                                                        text: name,
+                                                        value: name
+                                                    })),
+                                                    filterSearch: true,
+                                                    onFilter: (value: boolean | React.Key, record: any) => record.stationName === value,
                                                     fixed: 'left' as const,
                                                     sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
                                                     sortDirections: ['ascend', 'descend'] as any[],
@@ -2268,7 +2284,8 @@ const Installation: React.FC = () => {
                                                         </span>
                                                     )
                                                 },
-                                                {
+                                                ...(selectedTab !== 'archived'
+                                                    ? [{
                                                     title: 'Charger',
                                                     dataIndex: 'chargers',
                                                     key: 'chargers',
@@ -2300,30 +2317,22 @@ const Installation: React.FC = () => {
                                                         if (value === 'Mixed') return hasAC && hasDC;
                                                         return false;
                                                     },
-                                                    render: (chargers: any[], record: any) => {
+                                                        render: (chargers: any[]) => {
                                                         if (!chargers || chargers.length === 0) {
                                                             return <span>-</span>;
                                                         }
 
-                                                        // Group chargers by type (AC, DC only) and sum their counts
                                                         const groupedByType = chargers.reduce((acc, charger) => {
                                                             const type = charger.type.toUpperCase();
-                                                            // Only include AC and DC types
                                                             if (type === 'AC' || type === 'DC') {
-                                                                if (!acc[type]) {
-                                                                    acc[type] = 0;
-                                                                }
+                                                                    if (!acc[type]) acc[type] = 0;
                                                                 acc[type] += charger.count;
                                                             }
                                                             return acc;
                                                         }, {} as Record<string, number>);
 
-                                                        // If no AC or DC chargers found, show hyphen
-                                                        if (Object.keys(groupedByType).length === 0) {
-                                                            return <span>-</span>;
-                                                        }
+                                                            if (Object.keys(groupedByType).length === 0) return <span>-</span>;
 
-                                                        // Group chargers by unique combination of make, model, and capacity for tooltip
                                                         const groupedChargers = chargers.reduce((acc, charger) => {
                                                             const key = `${charger.make}-${charger.model}-${charger.capacity}`;
                                                             if (!acc[key]) {
@@ -2339,14 +2348,12 @@ const Installation: React.FC = () => {
                                                             return acc;
                                                         }, {} as Record<string, any>);
 
-                                                        // Convert to array and sort by make, then model
                                                         const uniqueChargers = Object.values(groupedChargers).sort((a: any, b: any) => {
                                                             if (a.make !== b.make) return a.make.localeCompare(b.make);
                                                             if (a.model !== b.model) return a.model.localeCompare(b.model);
                                                             return a.capacity.localeCompare(b.capacity);
                                                         });
 
-                                                        // Create detailed tooltip content
                                                         const tooltipContent = (
                                                             <div style={{ maxWidth: '320px' }}>
                                                                 <div style={{
@@ -2437,9 +2444,153 @@ const Installation: React.FC = () => {
                                                                     </span>
                                                                 </Tooltip>
                                                             </span>
+                                                            );
+                                                        }
+                                                    }]
+                                                    : []),
+                                                ...(selectedTab === 'archived'
+                                                    ? [
+                                                        {
+                                                            title: 'Team Lead',
+                                                            dataIndex: 'assignees',
+                                                            key: 'teamLead',
+                                                            width: 160,
+                                                            ellipsis: { showTitle: false },
+                                                            sorter: (a: any, b: any) => {
+                                                                const leadA = a.assignees?.[0] || '';
+                                                                const leadB = b.assignees?.[0] || '';
+                                                                return leadA.localeCompare(leadB);
+                                                            },
+                                                            sortDirections: ['ascend', 'descend'] as any[],
+                                                            filters: Array.from(
+                                                                new Set(
+                                                                    tabFilteredProjects
+                                                                        .map(project => (project.assignees && project.assignees[0]) || null)
+                                                                        .filter(Boolean) as string[]
+                                                                )
+                                                            ).map(name => ({
+                                                                text: name,
+                                                                value: name
+                                                            })),
+                                                            filterSearch: true,
+                                                            onFilter: (value: boolean | React.Key, record: any) => {
+                                                                const lead = record.assignees?.[0];
+                                                                return !!lead && lead === value;
+                                                            },
+                                                            render: (assignees: string[]) => {
+                                                                const lead = assignees && assignees.length > 0 ? assignees[0] : null;
+                                                                if (!lead) return <span>-</span>;
+                                                                return (
+                                                                    <Tag
+                                                                        style={{
+                                                                            margin: 0,
+                                                                            fontSize: '13px',
+                                                                            padding: '2px 6px',
+                                                                            height: '20px',
+                                                                            lineHeight: '16px',
+                                                                            backgroundColor: '#1890ff',
+                                                                            color: '#ffffff',
+                                                                            border: '1px solid #1890ff',
+                                                                            whiteSpace: 'nowrap',
+                                                                            maxWidth: '120px',
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis'
+                                                                        }}
+                                                                    >
+                                                                        {lead}
+                                                                    </Tag>
                                                         );
                                                     }
                                                 },
+                                                        {
+                                                            title: 'Assignees',
+                                                            dataIndex: 'assignees',
+                                                            key: 'assignees',
+                                                            width: 200,
+                                                            ellipsis: { showTitle: false },
+                                                            sorter: (a: any, b: any) => (a.assignees?.length || 0) - (b.assignees?.length || 0),
+                                                            sortDirections: ['ascend', 'descend'] as any[],
+                                                            filters: Array.from(
+                                                                new Set(
+                                                                    tabFilteredProjects.flatMap(project => project.assignees || [])
+                                                                )
+                                                            ).map(name => ({
+                                                                text: name,
+                                                                value: name
+                                                            })),
+                                                            filterSearch: true,
+                                                            onFilter: (value: boolean | React.Key, record: any) => {
+                                                                return record.assignees?.includes(value.toString()) || false;
+                                                            },
+                                                            render: (assignees: string[]) => {
+                                                                if (!assignees || assignees.length <= 1) return <span>-</span>;
+
+                                                                const remainingAssignees = assignees.slice(1);
+                                                                const displayAssignees = remainingAssignees.slice(0, 3);
+                                                                const remainingCount = remainingAssignees.length - displayAssignees.length;
+
+                                                                return (
+                                                                    <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                                        {displayAssignees.map((assignee, index) => (
+                                                                            <Tag
+                                                                                key={index}
+                                                                                style={{
+                                                                                    margin: 0,
+                                                                                    fontSize: '13px',
+                                                                                    padding: '2px 6px',
+                                                                                    height: '20px',
+                                                                                    lineHeight: '16px',
+                                                                                    backgroundColor: '#e6f7ff',
+                                                                                    color: '#1890ff',
+                                                                                    border: '1px solid #91d5ff',
+                                                                                    flexShrink: 0,
+                                                                                    whiteSpace: 'nowrap',
+                                                                                    overflow: 'hidden',
+                                                                                    textOverflow: 'ellipsis',
+                                                                                    maxWidth: '80px'
+                                                                                }}
+                                                                            >
+                                                                                {assignee}
+                                                                            </Tag>
+                                                                        ))}
+                                                                        {remainingCount > 0 && (
+                                                                            <Tooltip
+                                                                                title={
+                                                                                    <div>
+                                                                                        {remainingAssignees.slice(3).map((assignee, index) => (
+                                                                                            <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                                                                                                {assignee}
+                                                                                            </div>
+                                                                                        ))}
+                                                                                    </div>
+                                                                                }
+                                                                                placement="top"
+                                                                            >
+                                                                                <Tag
+                                                                                    style={{
+                                                                                        margin: 0,
+                                                                                        fontSize: '13px',
+                                                                                        padding: '2px 6px',
+                                                                                        height: '20px',
+                                                                                        lineHeight: '16px',
+                                                                                        cursor: 'pointer',
+                                                                                        backgroundColor: '#f0f0f0',
+                                                                                        color: '#666666',
+                                                                                        border: '1px solid #d9d9d9',
+                                                                                        flexShrink: 0,
+                                                                                        whiteSpace: 'nowrap'
+                                                                                    }}
+                                                                                >
+                                                                                    +{remainingCount}
+                                                                                </Tag>
+                                                                            </Tooltip>
+                                                                        )}
+                                                                    </span>
+                                                                );
+                                                            }
+                                                        }
+                                                    ]
+                                                    : [
                                                 {
                                                     title: 'Assignees',
                                                     dataIndex: 'assignees',
@@ -2477,6 +2628,7 @@ const Installation: React.FC = () => {
                                                         { text: 'Steve Wilson', value: 'Steve Wilson' },
                                                         { text: 'Karen Brown', value: 'Karen Brown' }
                                                     ],
+                                                            filterSearch: true,
                                                     onFilter: (value: boolean | React.Key, record: any) => {
                                                         return record.assignees?.includes(value.toString()) || false;
                                                     },
@@ -2547,7 +2699,8 @@ const Installation: React.FC = () => {
                                                             </span>
                                                         );
                                                     }
-                                                },
+                                                        }
+                                                    ]),
                                                 // Status column for archived tab
                                                 ...(selectedTab === 'archived' ? [{
                                                     title: 'Status',
@@ -2556,6 +2709,12 @@ const Installation: React.FC = () => {
                                                     width: 120,
                                                     align: 'left' as const,
                                                     ellipsis: { showTitle: false },
+                                                    filters: [
+                                                        { text: 'On-Hold', value: 'on-hold' },
+                                                        { text: 'Deactivated', value: 'deactivated' }
+                                                    ],
+                                                    filterSearch: true,
+                                                    onFilter: (value: boolean | React.Key, record: any) => record.archivedType === value,
                                                     render: (archivedType: string) => {
                                                         if (!archivedType) return <span style={{ textAlign: 'left', display: 'block' }}>-</span>;
 
@@ -2941,6 +3100,62 @@ const Installation: React.FC = () => {
                                                     ellipsis: { showTitle: false },
                                                     sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
                                                     sortDirections: ['ascend', 'descend'] as any[],
+                                                    filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                        <div style={{ padding: 8 }}>
+                                                            <DatePicker.RangePicker
+                                                                style={{ marginBottom: 8, display: 'block' }}
+                                                                onChange={(dates) => {
+                                                                    if (!dates) {
+                                                                        setSelectedKeys([]);
+                                                                        confirm({ closeDropdown: false });
+                                                                        return;
+                                                                    }
+                                                                    const [start, end] = dates;
+                                                                    if (!start || !end) {
+                                                                        setSelectedKeys([]);
+                                                                        confirm({ closeDropdown: false });
+                                                                        return;
+                                                                    }
+                                                                    setSelectedKeys([JSON.stringify({
+                                                                        start: start.startOf('day').toISOString(),
+                                                                        end: end.endOf('day').toISOString()
+                                                                    })]);
+                                                                    confirm({ closeDropdown: false });
+                                                                }}
+                                                            />
+                                                            <Space>
+                                                                <Button
+                                                                    type="link"
+                                                                    size="small"
+                                                                    onClick={() => {
+                                                                        clearFilters?.();
+                                                                        confirm();
+                                                                    }}
+                                                                >
+                                                                    Reset
+                                                                </Button>
+                                                            </Space>
+                                                        </div>
+                                                    ),
+                                                    filterIcon: (filtered: boolean) => (
+                                                        <CalendarOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                    ),
+                                                    onFilter: (value: boolean | React.Key, record: any) => {
+                                                        if (!value) return true;
+                                                        const raw = String(value);
+                                                        let range: { start: string; end: string } | null = null;
+                                                        try {
+                                                            range = JSON.parse(raw);
+                                                        } catch {
+                                                            return true;
+                                                        }
+                                                        if (!range || !record.fcDate) return false;
+                                                        const time = new Date(record.fcDate).getTime();
+                                                        const startTime = new Date(range.start).getTime();
+                                                        const endTime = new Date(range.end).getTime();
+                                                        if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                        return time >= startTime && time <= endTime;
+                                                    },
                                                     render: (_: any, record: any) => {
                                                         const fcDate = record.fcDate || '2020-11-08';
                                                         const fcVersion = record.fcVersion || 1;
@@ -3009,7 +3224,97 @@ const Installation: React.FC = () => {
                                                             </span>
                                                         );
                                                     }
-                                                }
+                                                },
+                                                ...(selectedTab === 'archived'
+                                                    ? [{
+                                                        title: 'Archived Date',
+                                                        dataIndex: 'archivedDate',
+                                                        key: 'archivedDate',
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) => {
+                                                            const getDate = (record: any) => {
+                                                                const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                                if (!baseDate) return 0;
+                                                                const time = new Date(baseDate).getTime();
+                                                                return Number.isNaN(time) ? 0 : time;
+                                                            };
+                                                            return getDate(a) - getDate(b);
+                                                        },
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'block' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
+                                                        filterIcon: (filtered: boolean) => (
+                                                            <CalendarOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                        ),
+                                                        onFilter: (value: boolean | React.Key, record: any) => {
+                                                            if (!value) return true;
+                                                            const raw = String(value);
+                                                            let range: { start: string; end: string } | null = null;
+                                                            try {
+                                                                range = JSON.parse(raw);
+                                                            } catch {
+                                                                return true;
+                                                            }
+                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                            if (!range || !baseDate) return false;
+                                                            const time = new Date(baseDate).getTime();
+                                                            const startTime = new Date(range.start).getTime();
+                                                            const endTime = new Date(range.end).getTime();
+                                                            if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                            return time >= startTime && time <= endTime;
+                                                        },
+                                                        render: (_: any, record: any) => {
+                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                            if (!baseDate) return <span>-</span>;
+                                                            const date = new Date(baseDate);
+                                                            if (Number.isNaN(date.getTime())) return <span>-</span>;
+                                                            const formatted = date.toLocaleDateString('en-GB', {
+                                                                day: '2-digit',
+                                                                month: 'short',
+                                                                year: 'numeric'
+                                                            });
+                                                            return (
+                                                                <span>{formatted}</span>
+                                                            );
+                                                        }
+                                                    }]
+                                                    : [])
                                             ];
 
                                             // Filter columns based on selected tab - hide Stage, Progress, and FC columns for draft tab

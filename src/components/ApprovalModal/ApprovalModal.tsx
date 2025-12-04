@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, Table, Button, Tag, Space } from 'antd';
+import { Modal, Table, Button, Tag, Space, Input } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faImage, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
@@ -232,6 +232,14 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
         setChecklistModalVisible(true);
     };
 
+    const hasMediaMap: Record<string, 'Has Media' | 'No Media'> = approvalData.reduce((acc, item) => {
+        const hasMedia = item.attachments && item.attachments.length > 0;
+        acc[item.key] = hasMedia ? 'Has Media' : 'No Media';
+        return acc;
+    }, {} as Record<string, 'Has Media' | 'No Media'>);
+
+    const [searchText, setSearchText] = React.useState('');
+
     const columns = [
         {
             title: '#',
@@ -239,6 +247,8 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             key: 'id',
             width: 60,
             align: 'center' as const,
+            sorter: (a: ApprovalItem, b: ApprovalItem) => a.id - b.id,
+            sortDirections: ['ascend', 'descend'] as any[],
             render: (id: number) => (
                 <span style={{ fontWeight: 'bold', color: '#666', fontSize: '12px' }}>{id}</span>
             )
@@ -248,6 +258,8 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             dataIndex: 'checkList',
             key: 'checkList',
             width: 200,
+            sorter: (a: ApprovalItem, b: ApprovalItem) => a.checkList.localeCompare(b.checkList),
+            sortDirections: ['ascend', 'descend'] as any[],
             filters: Array.from(new Set(approvalData.map(item => item.checkList))).map(checkList => ({
                 text: checkList,
                 value: checkList
@@ -278,6 +290,8 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             dataIndex: 'project',
             key: 'project',
             width: 180,
+            sorter: (a: ApprovalItem, b: ApprovalItem) => a.project.localeCompare(b.project),
+            sortDirections: ['ascend', 'descend'] as any[],
             filters: Array.from(new Set(approvalData.map(item => item.project))).map(project => ({
                 text: project,
                 value: project
@@ -313,6 +327,14 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
             key: 'gallery',
             width: 100,
             align: 'center' as const,
+            filters: [
+                { text: 'Has Media', value: 'Has Media' },
+                { text: 'No Media', value: 'No Media' }
+            ],
+            onFilter: (value: boolean | React.Key, record: ApprovalItem) => {
+                const status = hasMediaMap[record.key];
+                return status === String(value);
+            },
             render: (text: string, record: ApprovalItem) => (
                 <div style={{ 
                     display: 'flex', 
@@ -416,9 +438,31 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                 borderRadius: '6px',
                 border: '1px solid #f0f0f0'
             }}>
+                <div style={{ 
+                    marginBottom: 8, 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center' 
+                }}>
+                    <Input
+                        placeholder="Search by ID, Checklist, Project, Assignee"
+                        value={searchText}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchText(e.target.value)}
+                        allowClear
+                        style={{ width: 320, fontSize: '12px' }}
+                    />
+                </div>
                 <Table
                     columns={columns}
-                    dataSource={approvalData}
+                    dataSource={approvalData.filter(item => {
+                        if (!searchText) return true;
+                        const query = searchText.toLowerCase();
+                        const idMatch = String(item.id).toLowerCase().includes(query);
+                        const checklistMatch = item.checkList.toLowerCase().includes(query);
+                        const projectMatch = item.project.toLowerCase().includes(query);
+                        const assigneeMatch = item.assignee.toLowerCase().includes(query);
+                        return idMatch || checklistMatch || projectMatch || assigneeMatch;
+                    })}
                     pagination={false}
                     size="small"
                     style={{ 

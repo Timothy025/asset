@@ -101,6 +101,7 @@ const DraftProjectDetail: React.FC = () => {
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
   const [isFCConfirmModalVisible, setIsFCConfirmModalVisible] = useState(false);
+  const [isDeleteDraftModalVisible, setIsDeleteDraftModalVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editableData, setEditableData] = useState({
     name: project.name,
@@ -169,12 +170,21 @@ const DraftProjectDetail: React.FC = () => {
         setIsRebaselineModalVisible(true);
         break;
       case 'delete':
-        message.success('Project deleted successfully!');
-        navigate('/installation');
+        setIsDeleteDraftModalVisible(true);
         break;
       default:
         message.info('Action executed successfully!');
     }
+  };
+
+  const handleConfirmDeleteDraft = () => {
+    message.success('Draft project deleted successfully');
+    setIsDeleteDraftModalVisible(false);
+    navigate('/installation');
+  };
+
+  const handleCancelDeleteDraft = () => {
+    setIsDeleteDraftModalVisible(false);
   };
 
   const handleEditDetails = () => {
@@ -447,6 +457,72 @@ const DraftProjectDetail: React.FC = () => {
           </TabPane>
         </Tabs>
       </div>
+
+      {/* Delete Draft Confirmation Modal */}
+      <Modal
+        title={(
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                backgroundColor: '#fff1f3',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <DeleteOutlined style={{ color: '#E23151' }} />
+            </div>
+            <Text style={{ fontSize: 16, fontWeight: 600, color: '#172b4d' }}>
+              Delete Draft Project
+            </Text>
+          </div>
+        )}
+        open={isDeleteDraftModalVisible}
+        onCancel={handleCancelDeleteDraft}
+        footer={null}
+        centered={false}
+        style={{ top: 80 }}
+      >
+        <div style={{ paddingTop: 4 }}>
+          <Text style={{ display: 'block', marginBottom: 16, fontSize: 13, color: '#595959' }}>
+            Are you sure you want to delete this draft project?
+          </Text>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <Button
+              onClick={handleCancelDeleteDraft}
+              style={{
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #d9d9d9',
+                borderRadius: 6,
+                color: '#595959',
+                fontSize: 12,
+                padding: '4px 16px',
+                height: 32,
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              onClick={handleConfirmDeleteDraft}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                borderRadius: 6,
+                color: '#ffffff',
+                fontSize: 12,
+                padding: '4px 16px',
+                height: 32,
+              }}
+            >
+              Confirm
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Filter Tags Display */}
       {(filters.keyword || filters.stage.length > 0 || filters.assignee.length > 0 || filters.priority.length > 0 || filters.status.length > 0) && (
