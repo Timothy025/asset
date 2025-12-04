@@ -1093,6 +1093,18 @@ const Inventory: React.FC = () => {
     return result
   }, [networkChargersData, warehouseData, clientChargersData])
 
+  const makeModelFilterGroups: SearchableFilterGroup[] = useMemo(
+    () =>
+      makeModelTreeData.map(makeNode => ({
+        label: String(makeNode.text),
+        options: (makeNode.children || []).map((child: any) => ({
+          label: String(child.text),
+          value: String(child.value)
+        }))
+      })),
+    [makeModelTreeData]
+  )
+
   // Build tree data for type/power filter
   const typePowerTreeData = useMemo(() => {
     const typeMap = new Map()
@@ -1368,25 +1380,6 @@ const Inventory: React.FC = () => {
   };
 
 
-  const cpIdFilterGroups: SearchableFilterGroup[] = [
-    {
-      label: 'CP IDs',
-      options: [
-        { label: 'CP001', value: 'CP001' },
-        { label: 'CP002', value: 'CP002' },
-        { label: 'CP003', value: 'CP003' }
-      ]
-    },
-    {
-      label: 'Stations',
-      options: [
-        { label: 'Station A', value: 'Station A' },
-        { label: 'Station B', value: 'Station B' },
-        { label: 'Station C', value: 'Station C' }
-      ]
-    }
-  ];
-
   // Network Chargers columns
   const networkChargersColumns: ColumnsType<ChargerData> = [
     {
@@ -1416,9 +1409,39 @@ const Inventory: React.FC = () => {
     },
     {
       title: 'CPID | Station',
-      key: 'cpStation',
+      key: 'station',
       width: 150,
       sorter: (a, b) => a.cpId.localeCompare(b.cpId),
+      filters: stationTreeData,
+      filterMode: 'tree' as const,
+      filterSearch: true,
+      filterMultiple: true,
+      onFilter: (value, record) => {
+        const selectedValues = Array.isArray(value) ? value : [value];
+
+        return selectedValues.some(selectedValue => {
+          if (selectedValue === record.station) return true;
+
+          if (typeof selectedValue === 'string' && selectedValue.includes('-')) {
+            const [station, cpId] = selectedValue.split('-');
+            return record.station === station && record.cpId === cpId;
+          }
+
+          return false;
+        });
+      },
+      render: (_, record) => (
+        <div>
+          <div className="cp-id">{record.cpId}</div>
+          <div className="station-name">{record.station}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Chargers',
+      key: 'oemModel',
+      width: 150,
+      sorter: (a, b) => a.make.localeCompare(b.make),
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
         const selectedValues = (selectedKeys as React.Key[] | undefined)?.map(String) || [];
 
@@ -1429,8 +1452,8 @@ const Inventory: React.FC = () => {
               onChange={(next) => {
                 setSelectedKeys(next);
               }}
-              groups={cpIdFilterGroups}
-              placeholder="Search in filters"
+              groups={makeModelFilterGroups}
+              placeholder="Search make / model"
             />
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
               <Button
@@ -1455,28 +1478,6 @@ const Inventory: React.FC = () => {
           </div>
         );
       },
-      onFilter: (value, record) => {
-        if (Array.isArray(value)) {
-          return value.some((v) => record.cpId === v || record.station === v);
-        }
-        return record.cpId === value || record.station === value;
-      },
-      render: (_, record) => (
-        <div>
-          <div className="cp-id">{record.cpId}</div>
-          <div className="station-name">{record.station}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'Chargers',
-      key: 'oemModel',
-      width: 150,
-      sorter: (a, b) => a.make.localeCompare(b.make),
-      filters: makeModelTreeData,
-      filterMode: 'tree' as const,
-      filterSearch: true,
-      filterMultiple: true,
       onFilter: (value, record) => {
         const selectedValues = Array.isArray(value) ? value : [value]
         return selectedValues.some(selectedValue => {
@@ -1704,10 +1705,42 @@ const Inventory: React.FC = () => {
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
-      filters: makeModelTreeData,
-      filterMode: 'tree' as const,
-      filterSearch: true,
-      filterMultiple: true,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const selectedValues = (selectedKeys as React.Key[] | undefined)?.map(String) || [];
+
+        return (
+          <div style={{ padding: 8 }}>
+            <SearchableFilter
+              value={selectedValues}
+              onChange={(next) => {
+                setSelectedKeys(next);
+              }}
+              groups={makeModelFilterGroups}
+              placeholder="Search make / model"
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+              <Button
+                type="primary"
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => confirm()}
+              >
+                OK
+              </Button>
+              <Button
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => {
+                  clearFilters?.();
+                  confirm();
+                }}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        );
+      },
       onFilter: (value, record) => {
         const selectedValues = Array.isArray(value) ? value : [value]
         return selectedValues.some(selectedValue => {
@@ -1880,10 +1913,42 @@ const Inventory: React.FC = () => {
       key: 'oemModel',
       width: 150,
       sorter: (a, b) => a.make.localeCompare(b.make),
-      filters: makeModelTreeData,
-      filterMode: 'tree' as const,
-      filterSearch: true,
-      filterMultiple: true,
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const selectedValues = (selectedKeys as React.Key[] | undefined)?.map(String) || [];
+
+        return (
+          <div style={{ padding: 8 }}>
+            <SearchableFilter
+              value={selectedValues}
+              onChange={(next) => {
+                setSelectedKeys(next);
+              }}
+              groups={makeModelFilterGroups}
+              placeholder="Search make / model"
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+              <Button
+                type="primary"
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => confirm()}
+              >
+                OK
+              </Button>
+              <Button
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => {
+                  clearFilters?.();
+                  confirm();
+                }}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        );
+      },
       onFilter: (value, record) => {
         const selectedValues = Array.isArray(value) ? value : [value]
         return selectedValues.some(selectedValue => {

@@ -697,6 +697,47 @@ function ChargingSessionsPage() {
         return Array.from(codes).sort()
     }, [sessions])
 
+    const reasonTreeFilters = [
+        {
+            text: 'Negative',
+            value: 'negative',
+            children: [
+                { text: 'Emergency Stop', value: 'emergency_stop' },
+                { text: 'Power Loss', value: 'power_loss' },
+                { text: 'EV Disconnected', value: 'ev_disconnected' },
+                { text: 'Reboot', value: 'reboot' },
+                { text: 'De-authorized', value: 'de_authorized' },
+                { text: 'Time Limit', value: 'time_limit_reached' },
+                { text: 'Error', value: 'error' }
+            ]
+        },
+        {
+            text: 'Positive',
+            value: 'positive',
+            children: [
+                { text: 'User Stop', value: 'user_stop' },
+                { text: 'Energy Limit', value: 'energy_limit_reached' },
+                { text: 'Remote', value: 'remote' },
+                { text: 'Unlock Command', value: 'unlock_command' }
+            ]
+        }
+    ]
+
+    const errorTreeFilters = React.useMemo(
+        () => [
+            { text: 'No Error', value: 'no_error' },
+            {
+                text: 'Has Error',
+                value: 'has_error',
+                children: uniqueErrorCodes.map(code => ({
+                    text: code,
+                    value: code
+                }))
+            }
+        ],
+        [uniqueErrorCodes]
+    )
+
     // Table columns with filters
     const columns: ColumnsType<ChargingSession> = [
         {
@@ -1080,6 +1121,8 @@ function ChargingSessionsPage() {
             },
             filterMode: 'tree' as const,
             filterSearch: true,
+            filterMultiple: true,
+            filters: reasonTreeFilters,
             onFilter: (value, record) => {
                 // Check if the value matches a category or specific reason
                 if (value === 'negative') {
@@ -1092,75 +1135,6 @@ function ChargingSessionsPage() {
                     // Check for specific reason match
                     return record.stopReason === value
                 }
-            },
-            filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
-                const treeData = [
-                    {
-                        title: 'Negative', key: 'negative', selectable: false, children: [
-                            { title: 'Emergency Stop', key: 'emergency_stop' },
-                            { title: 'Power Loss', key: 'power_loss' },
-                            { title: 'EV Disconnected', key: 'ev_disconnected' },
-                            { title: 'Reboot', key: 'reboot' },
-                            { title: 'De-authorized', key: 'de_authorized' },
-                            { title: 'Time Limit', key: 'time_limit_reached' },
-                            { title: 'Error', key: 'error' }
-                        ]
-                    },
-                    {
-                        title: 'Positive', key: 'positive', selectable: false, children: [
-                            { title: 'User Stop', key: 'user_stop' },
-                            { title: 'Energy Limit', key: 'energy_limit_reached' },
-                            { title: 'Remote', key: 'remote' },
-                            { title: 'Unlock Command', key: 'unlock_command' }
-                        ]
-                    }
-                ]
-                return (
-                    <div style={{ padding: 8, minWidth: 220 }}>
-                        <div style={{ maxHeight: 240, overflow: 'auto', marginBottom: 8 }}>
-                            <Tree
-                                checkable
-                                selectable={false}
-                                defaultExpandAll
-                                checkedKeys={(selectedKeys as string[]) || []}
-                                onCheck={(keys) => setSelectedKeys(keys as string[])}
-                                treeData={treeData}
-                            />
-                        </div>
-                        <div className="filter-dropdown-actions" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
-                            <Button
-                                type="primary"
-                                size="small"
-                                icon={<SettingOutlined />}
-                                onClick={() => {
-                                    setAsDefaultFilter('reason', (selectedKeys as string[]) || [])
-                                    confirm()
-                                }}
-                            >
-                                Set as Default
-                            </Button>
-                            <Button
-                                size="small"
-                                onClick={() => {
-                                    resetToDefault()
-                                    confirm()
-                                }}
-                            >
-                                Reset
-                            </Button>
-                            <Button
-                                size="small"
-                                onClick={() => {
-                                    clearAllFilters()
-                                    clearFilters?.()
-                                    confirm()
-                                }}
-                            >
-                                Clear
-                            </Button>
-                        </div>
-                    </div>
-                )
             }
         },
         {
@@ -1203,69 +1177,15 @@ function ChargingSessionsPage() {
                     </Tooltip>
                 )
             },
+            filterMode: 'tree' as const,
+            filterSearch: true,
+            filterMultiple: true,
+            filters: errorTreeFilters,
             onFilter: (value, record) => {
                 if (value === 'no_error') return record.errors.length === 0
                 if (value === 'has_error') return record.errors.length > 0
                 // Check for specific error code
                 return record.errors.some(e => e.code === value)
-            },
-            filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
-                const treeData = [
-                    { title: 'No Error', key: 'no_error' },
-                    {
-                        title: 'Has Error',
-                        key: 'has_error',
-                        selectable: false,
-                        children: uniqueErrorCodes.map(code => ({ title: code, key: code }))
-                    }
-                ]
-
-                return (
-                    <div style={{ padding: 8, minWidth: 220 }}>
-                        <div style={{ maxHeight: 240, overflow: 'auto', marginBottom: 8 }}>
-                            <Tree
-                                checkable
-                                selectable={false}
-                                defaultExpandAll
-                                checkedKeys={(selectedKeys as string[]) || []}
-                                onCheck={(keys) => setSelectedKeys(keys as string[])}
-                                treeData={treeData}
-                            />
-                        </div>
-                        <div className="filter-dropdown-actions" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 }}>
-                            <Button
-                                type="primary"
-                                size="small"
-                                icon={<SettingOutlined />}
-                                onClick={() => {
-                                    setAsDefaultFilter('error', (selectedKeys as string[]) || [])
-                                    confirm()
-                                }}
-                            >
-                                Set as Default
-                            </Button>
-                            <Button
-                                size="small"
-                                onClick={() => {
-                                    resetToDefault()
-                                    confirm()
-                                }}
-                            >
-                                Reset
-                            </Button>
-                            <Button
-                                size="small"
-                                onClick={() => {
-                                    clearAllFilters()
-                                    clearFilters?.()
-                                    confirm()
-                                }}
-                            >
-                                Clear
-                            </Button>
-                        </div>
-                    </div>
-                )
             }
         },
         {
