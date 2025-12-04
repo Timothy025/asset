@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload } from 'antd';
+import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
 import { SearchOutlined, PlusOutlined, DownloadOutlined, HomeOutlined, EditOutlined, ClearOutlined, CloseOutlined, InboxOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
@@ -1367,6 +1368,25 @@ const Inventory: React.FC = () => {
   };
 
 
+  const cpIdFilterGroups: SearchableFilterGroup[] = [
+    {
+      label: 'CP IDs',
+      options: [
+        { label: 'CP001', value: 'CP001' },
+        { label: 'CP002', value: 'CP002' },
+        { label: 'CP003', value: 'CP003' }
+      ]
+    },
+    {
+      label: 'Stations',
+      options: [
+        { label: 'Station A', value: 'Station A' },
+        { label: 'Station B', value: 'Station B' },
+        { label: 'Station C', value: 'Station C' }
+      ]
+    }
+  ];
+
   // Network Chargers columns
   const networkChargersColumns: ColumnsType<ChargerData> = [
     {
@@ -1399,56 +1419,45 @@ const Inventory: React.FC = () => {
       key: 'cpStation',
       width: 150,
       sorter: (a, b) => a.cpId.localeCompare(b.cpId),
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <TreeSelect
-            treeData={[
-              {
-                title: 'CP IDs',
-                value: 'cpids',
-                children: [
-                  { title: 'CP001', value: 'CP001' },
-                  { title: 'CP002', value: 'CP002' },
-                  { title: 'CP003', value: 'CP003' }
-                ]
-              },
-              {
-                title: 'Stations',
-                value: 'stations',
-                children: [
-                  { title: 'Station A', value: 'Station A' },
-                  { title: 'Station B', value: 'Station B' },
-                  { title: 'Station C', value: 'Station C' }
-                ]
-              }
-            ]}
-            value={selectedKeys}
-            onChange={(value) => setSelectedKeys(value)}
-            treeCheckable
-            showCheckedStrategy={TreeSelect.SHOW_PARENT}
-            placeholder="Please select"
-            style={{ width: 200 }}
-          />
-          <div style={{ marginTop: 8, textAlign: 'right' }}>
-            <Button
-              type="primary"
-              onClick={() => confirm()}
-              size="small"
-              style={{ marginRight: 8 }}
-            >
-              OK
-            </Button>
-            <Button onClick={() => clearFilters?.()} size="small">
-              Reset
-            </Button>
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => {
+        const selectedValues = (selectedKeys as React.Key[] | undefined)?.map(String) || [];
+
+        return (
+          <div style={{ padding: 8 }}>
+            <SearchableFilter
+              value={selectedValues}
+              onChange={(next) => {
+                setSelectedKeys(next);
+              }}
+              groups={cpIdFilterGroups}
+              placeholder="Search in filters"
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+              <Button
+                type="primary"
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => confirm()}
+              >
+                OK
+              </Button>
+              <Button
+                size="small"
+                style={{ width: 90 }}
+                onClick={() => {
+                  clearFilters?.();
+                  confirm();
+                }}
+              >
+                Reset
+              </Button>
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
       onFilter: (value, record) => {
         if (Array.isArray(value)) {
-          return value.some(v =>
-            record.cpId === v || record.station === v
-          );
+          return value.some((v) => record.cpId === v || record.station === v);
         }
         return record.cpId === value || record.station === value;
       },

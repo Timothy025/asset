@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Typography,
   Button,
   Breadcrumb,
   message,
@@ -13,8 +12,6 @@ import {
   Col,
   Descriptions,
   Tabs,
-  Tooltip,
-  Popconfirm,
   Modal,
   Form,
   Input,
@@ -37,8 +34,6 @@ import dayjs from 'dayjs';
 
 // Google Maps API configuration
 const GOOGLE_MAPS_API_KEY = 'AIzaSyAOcbvs0MtHhAiHevyu63o1kkp7OXHfVRY';
-
-const { Title } = Typography;
 
 function ChargingStationDetail() {
   const { stationId } = useParams<{ stationId: string }>();
@@ -223,7 +218,6 @@ function ChargingStationDetail() {
 
   // Map coordinates (example coordinates for downtown area)
   const mapCenter = [40.7128, -74.0060]; // New York City coordinates
-  const stationLocation = [40.7128, -74.0060];
 
   const handleClearCache = (record: any) => {
     message.success(`Cache cleared for charger ${record.cpid}`);
@@ -308,10 +302,6 @@ function ChargingStationDetail() {
   const maxSessions = Math.max(...chargerData.map(c => c.sessions));
 
   // Get unique values for filters
-  const uniqueSerialNumbers = Array.from(new Set(chargerData.map(c => c.serialNumber))).sort();
-  const uniqueCpIds = Array.from(new Set(chargerData.map(c => c.cpid))).sort();
-  const uniqueMakes = Array.from(new Set(chargerData.map(c => c.make))).sort();
-  const uniqueModels = Array.from(new Set(chargerData.map(c => `${c.make} ${c.model}`))).sort();
   const uniqueConnectorStatuses = Array.from(new Set(chargerData.map(c => c.connectorStatus))).sort();
   const uniquePowerValues = Array.from(new Set(chargerData.map(c => c.power))).sort((a, b) => a - b);
 
@@ -361,27 +351,19 @@ function ChargingStationDetail() {
       ),
       onFilter: (value: boolean | Key, record: any) =>
         record.serialNumber.toLowerCase().includes(String(value).toLowerCase()),
-      render: (text: string, record: any) => (
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate(`/serial-numbers/${text}`);
-          }}
+      render: (text: string) => (
+        <Button
+          type="link"
+          onClick={() => navigate(`/serial-numbers/${text}`)}
           style={{
+            padding: 0,
+            height: 'auto',
             color: '#E23151',
-            textDecoration: 'none',
             fontWeight: 500
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.textDecoration = 'underline'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.textDecoration = 'none'
           }}
         >
           {text}
-        </a>
+        </Button>
       ),
     },
     {
@@ -424,27 +406,19 @@ function ChargingStationDetail() {
       ),
       onFilter: (value: boolean | Key, record: any) =>
         record.cpid.toLowerCase().includes(String(value).toLowerCase()),
-      render: (text: string, record: any) => (
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            message.info(`Viewing details for CP ID: ${text}`);
-          }}
+      render: (text: string) => (
+        <Button
+          type="link"
+          onClick={() => message.info(`Viewing details for CP ID: ${text}`)}
           style={{
+            padding: 0,
+            height: 'auto',
             color: '#E23151',
-            textDecoration: 'none',
             fontWeight: 500
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.textDecoration = 'underline'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.textDecoration = 'none'
           }}
         >
           {text}
-        </a>
+        </Button>
       ),
     },
     {
@@ -1017,6 +991,7 @@ function ChargingStationDetail() {
             >
               <div style={{ height: '120px', width: '100%' }}>
                 <iframe
+                  title="Charging station location map"
                   width="100%"
                   height="100%"
                   style={{ border: 0, borderRadius: '4px' }}
