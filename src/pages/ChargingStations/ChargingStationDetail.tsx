@@ -331,7 +331,7 @@ function ChargingStationDetail() {
       key: 'serialNumber',
       sorter: (a: any, b: any) => a.serialNumber.localeCompare(b.serialNumber),
       render: (text: string) => (
-        <Button
+            <Button
           type="link"
           onClick={() => navigate(`/serial-numbers/${text}`)}
           style={{
@@ -351,7 +351,7 @@ function ChargingStationDetail() {
       key: 'cpid',
       sorter: (a: any, b: any) => a.cpid.localeCompare(b.cpid),
       render: (text: string) => (
-        <Button
+            <Button
           type="link"
           onClick={() => message.info(`Viewing details for CP ID: ${text}`)}
           style={{
@@ -906,27 +906,27 @@ function ChargingStationDetail() {
                       allowClear
                     />
                   </div>
-                  <Table
-                    columns={columns}
+                <Table
+                  columns={columns}
                     dataSource={filteredChargerData}
-                    rowKey="key"
-                    pagination={{
-                      pageSize: 20,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      style: { padding: '16px 24px 16px 0' },
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    style={{ borderRadius: 4, overflow: 'hidden' }}
-                    locale={{
-                      emptyText: (
-                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                          No charger data found
-                        </div>
-                      )
-                    }}
-                  />
+                  rowKey="key"
+                  pagination={{
+                    pageSize: 20,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    style: { padding: '16px 24px 16px 0' },
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  style={{ borderRadius: 4, overflow: 'hidden' }}
+                  locale={{
+                    emptyText: (
+                      <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                        No charger data found
+                      </div>
+                    )
+                  }}
+                />
                 </div>
               )
             },

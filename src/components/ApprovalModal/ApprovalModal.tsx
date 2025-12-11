@@ -445,10 +445,10 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                     alignItems: 'center' 
                 }}>
                     <div style={{ display: 'flex', width: 320, borderRadius: '6px', overflow: 'hidden', border: '1px solid #d9d9d9' }}>
-                        <Input
-                            placeholder="Search by ID, Checklist, Project, Assignee"
-                            value={searchText}
-                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchText(e.target.value)}
+                    <Input
+                        placeholder="Search by ID, Checklist, Project, Assignee"
+                        value={searchText}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchText(e.target.value)}
                             style={{ 
                                 flex: 1,
                                 fontSize: '12px',
@@ -478,7 +478,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                                 padding: 0,
                                 minWidth: '40px'
                             }}
-                        />
+                    />
                     </div>
                 </div>
                 <Table

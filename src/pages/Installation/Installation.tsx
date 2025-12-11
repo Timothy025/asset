@@ -2,7 +2,10 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
 import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown } from 'antd';
-import { RightOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ClockCircleOutlined, FolderAddOutlined, InfoCircleOutlined, DownOutlined, CaretUpOutlined, CaretDownOutlined } from '@ant-design/icons';
+import { DndProvider, useDrag, useDrop } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+import update from 'immutability-helper';
+import { RightOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ClockCircleOutlined, FolderAddOutlined, InfoCircleOutlined, DownOutlined, CaretUpOutlined, CaretDownOutlined, MenuOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
@@ -27,6 +30,81 @@ import useLocalStorage from '../../hooks/useLocalStorage';
 dayjs.extend(isoWeek);
 
 const { Text } = Typography;
+
+const type = 'DraggableBodyRow';
+const PROGRAM_DROP_TYPE = 'ProgramDrop';
+
+// Draggable Body Row Component - Ant Design Official Pattern
+const DraggableBodyRow = ({ index, moveRow, programName, projectKey, className, style, ...restProps }: any) => {
+    const ref = React.useRef<HTMLTableRowElement>(null);
+    const [{ isOver, dropClassName }, drop] = useDrop({
+        accept: type,
+        collect: (monitor) => {
+            const { index: dragIndex, programName: dragProgramName } = monitor.getItem() || {};
+            if (dragIndex === index && dragProgramName === programName) {
+                return {};
+            }
+            return {
+                isOver: monitor.isOver(),
+                dropClassName: dragIndex < index ? ' drop-over-downward' : ' drop-over-upward',
+            };
+        },
+        drop: (item: any) => {
+            // Only move within same program
+            if (item.programName === programName) {
+                moveRow(item.index, index);
+            }
+        },
+    });
+    const [, drag] = useDrag({
+        type,
+        item: { index, programName, projectKey },
+        collect: (monitor) => ({
+            isDragging: monitor.isDragging(),
+        }),
+    });
+    drop(drag(ref));
+
+    return (
+        <tr
+            ref={ref}
+            className={`${className}${isOver ? dropClassName : ''}`}
+            style={{ cursor: 'move', ...style }}
+            {...restProps}
+        />
+    );
+};
+
+// Droppable Program Panel Component
+const DroppableProgramPanel = ({ children, programName, onDrop, ...props }: any) => {
+    const [{ isOver }, drop] = useDrop({
+        accept: [type, PROGRAM_DROP_TYPE],
+        collect: (monitor) => ({
+            isOver: monitor.isOver(),
+        }),
+        drop: (item: any) => {
+            if (onDrop && item.programName !== programName) {
+                onDrop(item, programName);
+            }
+        },
+    });
+
+    const style = {
+        ...props.style,
+        backgroundColor: isOver ? '#f0f7ff' : 'transparent',
+        border: isOver ? '2px dashed #1890ff' : 'none',
+        borderRadius: isOver ? '4px' : '0',
+        padding: isOver ? '8px' : '0',
+        transition: 'all 0.2s',
+        minHeight: '50px',
+    };
+
+    return (
+        <div ref={drop} style={style} {...props}>
+            {children}
+        </div>
+    );
+};
 
 // Progress Ring Component
 const ProgressRing = ({
@@ -335,6 +413,39 @@ const Installation: React.FC = () => {
         );
     };
 
+    const handleConfirmMove = () => {
+        if (!moveProjectData) return;
+
+        // Update programsData state
+        setProgramsData(prev => prev.map((program) => {
+            if (program.name === moveProjectData.fromProgram) {
+                // Remove project from source program
+                return {
+                    ...program,
+                    projects: program.projects.filter((p) => p.key !== moveProjectData.project.key),
+                };
+            }
+            if (program.name === moveProjectData.toProgram) {
+                // Add project to target program
+                return {
+                    ...program,
+                    projects: [...program.projects, moveProjectData.project],
+                };
+            }
+            return program;
+        }));
+
+        // Update the programsData (this would need to be stored in state or passed to parent)
+        // For now, we'll just show a message
+        Modal.success({
+            title: 'Project Moved',
+            content: `Project "${moveProjectData.project.stationName}" has been moved from "${moveProjectData.fromProgram}" to "${moveProjectData.toProgram}"`,
+        });
+
+        setIsMoveConfirmModalVisible(false);
+        setMoveProjectData(null);
+    };
+
     const handleProjectClick = (project: ProjectData) => {
         let url: string;
 
@@ -363,8 +474,8 @@ const Installation: React.FC = () => {
         setExpandedPrograms(Array.from(programs));
     };
 
-    // Example grouped data for demonstration
-    const programsData: ProgramData[] = useMemo(() => [
+    // Example grouped data for demonstration - using state to allow drag and drop updates
+    const [programsData, setProgramsData] = useState<ProgramData[]>([
         {
             name: 'Metro Expansion',
             projects: projectsData.slice(0, 2),
@@ -377,7 +488,34 @@ const Installation: React.FC = () => {
             name: 'Industrial Upgrades',
             projects: projectsData.slice(4),
         },
-    ], [projectsData]);
+    ]);
+
+    // Update programsData when projectsData changes (but preserve manual moves)
+    useEffect(() => {
+        // Only update if we haven't made manual changes
+        // This is a simplified approach - in production you'd track which projects were manually moved
+        setProgramsData(prev => {
+            const totalProjects = prev.reduce((sum, p) => sum + p.projects.length, 0);
+            if (totalProjects === projectsData.length) {
+                // Projects count matches, likely no manual changes, so update
+                return [
+                    {
+                        name: 'Metro Expansion',
+                        projects: projectsData.slice(0, 2),
+                    },
+                    {
+                        name: 'Bus Stand Upgrades',
+                        projects: projectsData.slice(2, 4),
+                    },
+                    {
+                        name: 'Industrial Upgrades',
+                        projects: projectsData.slice(4),
+                    },
+                ];
+            }
+            return prev; // Keep existing state if projects were manually moved
+        });
+    }, [projectsData.length]); // Only react to length changes, not content
 
     const [statusFilter, setStatusFilter] = useState('all');
     const [stageFilter, setStageFilter] = useState('all'); // for legacy reset
@@ -396,6 +534,10 @@ const Installation: React.FC = () => {
     const [newFCDate, setNewFCDate] = useState<string>('');
     const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
     const [tempSelectedFCDate, setTempSelectedFCDate] = useState<string>('');
+    
+    // Drag and drop state
+    const [isMoveConfirmModalVisible, setIsMoveConfirmModalVisible] = useState(false);
+    const [moveProjectData, setMoveProjectData] = useState<{ project: ProjectData; fromProgram: string; toProgram: string } | null>(null);
 
     // Inline FC editing state
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
@@ -587,6 +729,54 @@ const Installation: React.FC = () => {
             })
         })).filter(program => program.projects.length > 0);
     }, [filteredProgramsData, selectedTab]);
+
+    // Move row function for each program - Ant Design pattern
+    const createMoveRow = useCallback((programName: string, programProjects: ProjectData[]) => {
+        return (dragIndex: number, hoverIndex: number) => {
+            if (dragIndex === hoverIndex) return;
+
+            const dragRow = programProjects[dragIndex];
+            if (!dragRow) return;
+
+            // Update programsData
+            setProgramsData(prev => prev.map(p => {
+                if (p.name === programName) {
+                    const newProjects = [...programProjects];
+                    newProjects.splice(dragIndex, 1);
+                    newProjects.splice(hoverIndex, 0, dragRow);
+                    return {
+                        ...p,
+                        projects: newProjects
+                    };
+                }
+                return p;
+            }));
+        };
+    }, []);
+
+    // Handle drop between programs
+    const handleDropBetweenPrograms = useCallback((item: any, targetProgramName: string) => {
+        const project = tabFilteredProjects.find((p: ProjectData) => p.key === item.projectKey);
+        if (!project) return;
+
+        const sourceProgram = tabFilteredProgramsData.find((program) =>
+            program.projects.some((p) => p.key === item.projectKey)
+        );
+        if (!sourceProgram) return;
+
+        // Don't show confirmation if moving to same program
+        if (sourceProgram.name === targetProgramName) {
+            return;
+        }
+
+        // Show confirmation modal
+        setMoveProjectData({
+            project,
+            fromProgram: sourceProgram.name,
+            toProgram: targetProgramName,
+        });
+        setIsMoveConfirmModalVisible(true);
+    }, [tabFilteredProjects, tabFilteredProgramsData]);
 
     // Initialize expanded programs only once (so collapsing all won't re-expand them)
     const hasInitializedExpandedPrograms = useRef(false);
@@ -2243,6 +2433,22 @@ const Installation: React.FC = () => {
                                         {(() => {
                                             // Define all columns with conditional widths for draft tab
                                             const allColumns = [
+                                                // Drag handle column - only show when groupByProgram is enabled
+                                                ...(groupByProgram ? [{
+                                                    title: '',
+                                                    key: 'dragHandle',
+                                                    width: 40,
+                                                    fixed: 'left' as const,
+                                                    render: () => (
+                                                        <MenuOutlined 
+                                                            style={{ 
+                                                                cursor: 'grab',
+                                                                color: '#8c8c8c',
+                                                                fontSize: '16px'
+                                                            }} 
+                                                        />
+                                                    )
+                                                }] : []),
                                                 {
                                                     title: 'ID',
                                                     dataIndex: 'key',
@@ -3333,91 +3539,107 @@ const Installation: React.FC = () => {
 
                                             return (
                                                 groupByProgram ? (
-                                                    <Collapse
-                                                        className="installation-collapse"
-                                                        activeKey={expandedPrograms}
-                                                        onChange={(keys) => {
-                                                            const nextKeys = Array.isArray(keys) ? keys as string[] : [String(keys)];
-                                                            setExpandedPrograms(nextKeys);
-                                                        }}
-                                                        expandIconPosition="start"
-                                                        style={{ background: 'transparent' }}
-                                                    >
-                                                        {tabFilteredProgramsData.map((program) => {
-                                                            const programProjects = tabFilteredProjects.filter(project =>
-                                                                program.projects.some(p => p.key === project.key)
-                                                            );
+                                                    <DndProvider backend={HTML5Backend}>
+                                                        <Collapse
+                                                            className="installation-collapse"
+                                                            activeKey={expandedPrograms}
+                                                            onChange={(keys) => {
+                                                                const nextKeys = Array.isArray(keys) ? keys as string[] : [String(keys)];
+                                                                setExpandedPrograms(nextKeys);
+                                                            }}
+                                                            expandIconPosition="start"
+                                                            style={{ background: 'transparent' }}
+                                                        >
+                                                            {tabFilteredProgramsData.map((program) => {
+                                                                const programProjects = tabFilteredProjects.filter(project =>
+                                                                    program.projects.some(p => p.key === project.key)
+                                                                );
 
-                                                            return (
-                                                                <Collapse.Panel
-                                                                    header={
-                                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                                                <span style={{ fontSize: 12, fontWeight: 600, color: '#262626' }}>{program.name}</span>
-                                                                                <Badge
-                                                                                    count={programProjects.length}
-                                                                                    style={{ backgroundColor: '#1890ff' }}
-                                                                                />
-                                                                            </div>
-                                                                            <div>
-                                                                                <Button
-                                                                                    type="link"
-                                                                                    size="small"
-                                                                                    icon={<PlusOutlined />}
-                                                                                    style={{ color: colors.primary.main }}
-                                                                                    onClick={(e) => {
-                                                                                        e.stopPropagation();
-                                                                                        setCreateProjectModalVisible(true);
-                                                                                        // Prefill program in modal via defaultProgram prop
-                                                                                        setPrefillProgram(program.name);
-                                                                                    }}
-                                                                                >
-                                                                                    Create Project
-                                                                                </Button>
-                                                                            </div>
-                                                                        </div>
-                                                                    }
-                                                                    key={program.name}
-                                                                >
-                                                                    <Table
-                                                                        className="projects-table"
-                                                                        columns={visibleColumns}
-                                                                        dataSource={programProjects}
-                                                                        rowKey="key"
-                                                                        pagination={{
-                                                                            pageSize: 10,
-                                                                            showSizeChanger: true,
-                                                                            showQuickJumper: true,
-                                                                            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                                                                        }}
-                                                                        scroll={{ x: 'max-content' }}
-                                                                        style={{ borderRadius: 4 }}
-                                                                        size="small"
-                                                                        sortDirections={['ascend', 'descend']}
-                                                                        components={{
-                                                                            body: {
-                                                                                row: (props: any) => (
-                                                                                    <tr {...props} style={{ height: '32px' }} />
-                                                                                )
-                                                                            }
-                                                                        }}
-                                                                        locale={{
-                                                                            emptyText: (
-                                                                                <div style={{ textAlign: 'center', padding: '24px 12px', color: '#666' }}>
-                                                                                    No projects in this program
+                                                                return (
+                                                                    <Collapse.Panel
+                                                                        header={
+                                                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                                                    <span style={{ fontSize: 12, fontWeight: 600, color: '#262626' }}>{program.name}</span>
+                                                                                    <Badge
+                                                                                        count={programProjects.length}
+                                                                                        style={{ backgroundColor: '#1890ff' }}
+                                                                                    />
                                                                                 </div>
-                                                                            )
-                                                                        }}
-                                                                        onRow={(record) => ({
-                                                                            onClick: () => handleProjectClick(record),
-                                                                            style: { cursor: 'pointer' },
-                                                                            className: 'clickable-row'
-                                                                        })}
-                                                                    />
-                                                                </Collapse.Panel>
-                                                            );
-                                                        })}
-                                                    </Collapse>
+                                                                                <div>
+                                                                                    <Button
+                                                                                        type="link"
+                                                                                        size="small"
+                                                                                        icon={<PlusOutlined />}
+                                                                                        style={{ color: colors.primary.main }}
+                                                                                        onClick={(e) => {
+                                                                                            e.stopPropagation();
+                                                                                            setCreateProjectModalVisible(true);
+                                                                                            // Prefill program in modal via defaultProgram prop
+                                                                                            setPrefillProgram(program.name);
+                                                                                        }}
+                                                                                    >
+                                                                                        Create Project
+                                                                                    </Button>
+                                                                                </div>
+                                                                            </div>
+                                                                        }
+                                                                        key={program.name}
+                                                                    >
+                                                                        <DroppableProgramPanel
+                                                                            programName={program.name}
+                                                                            onDrop={handleDropBetweenPrograms}
+                                                                            style={{ minHeight: '50px' }}
+                                                                        >
+                                                                            <Table
+                                                                                    className="projects-table"
+                                                                                    columns={visibleColumns}
+                                                                                    dataSource={programProjects}
+                                                                                    rowKey="key"
+                                                                                    pagination={{
+                                                                                        pageSize: 10,
+                                                                                        showSizeChanger: true,
+                                                                                        showQuickJumper: true,
+                                                                                        showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                                                                                    }}
+                                                                                    scroll={{ x: 'max-content' }}
+                                                                                    style={{ borderRadius: 4 }}
+                                                                                    size="small"
+                                                                                    sortDirections={['ascend', 'descend']}
+                                                                                    components={{
+                                                                                        body: {
+                                                                                            row: DraggableBodyRow,
+                                                                                        }
+                                                                                    }}
+                                                                                    locale={{
+                                                                                        emptyText: (
+                                                                                            <div style={{ textAlign: 'center', padding: '24px 12px', color: '#666' }}>
+                                                                                                No projects in this program
+                                                                                            </div>
+                                                                                        )
+                                                                                    }}
+                                                                                    onRow={(record, index) => ({
+                                                                                        index,
+                                                                                        programName: program.name,
+                                                                                        projectKey: record.key,
+                                                                                        moveRow: createMoveRow(program.name, programProjects),
+                                                                                        onClick: (e: any) => {
+                                                                                            // Don't navigate if clicking on drag handle
+                                                                                            const target = e.target as HTMLElement;
+                                                                                            if (target.closest('.anticon-menu')) {
+                                                                                                return;
+                                                                                            }
+                                                                                            handleProjectClick(record);
+                                                                                        },
+                                                                                        className: 'clickable-row'
+                                                                                    })}
+                                                                                />
+                                                                        </DroppableProgramPanel>
+                                                                    </Collapse.Panel>
+                                                                );
+                                                            })}
+                                                        </Collapse>
+                                                    </DndProvider>
                                                 ) : (
                                                     <Table
                                                         className="projects-table"
@@ -3894,6 +4116,30 @@ const Installation: React.FC = () => {
                         onChange={(e) => setNewProgramName(e.target.value)}
                     />
                 </div>
+            </Modal>
+
+            {/* Move Project Confirmation Modal */}
+            <Modal
+                title="Move Project"
+                open={isMoveConfirmModalVisible}
+                onOk={handleConfirmMove}
+                onCancel={() => {
+                    setIsMoveConfirmModalVisible(false);
+                    setMoveProjectData(null);
+                }}
+                okText="Move"
+                cancelText="Cancel"
+                okButtonProps={{ style: { backgroundColor: '#E23151', borderColor: '#E23151' } }}
+            >
+                {moveProjectData && (
+                    <div>
+                        <p>Are you sure you want to move the project <strong>"{moveProjectData.project.stationName}"</strong>?</p>
+                        <p>
+                            From: <strong>{moveProjectData.fromProgram}</strong><br />
+                            To: <strong>{moveProjectData.toProgram}</strong>
+                        </p>
+                    </div>
+                )}
             </Modal>
 
             {/* FC Edit Modal */}
