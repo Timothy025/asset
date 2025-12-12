@@ -501,9 +501,12 @@ const Dashboard: React.FC = () => {
             case 'quarterly':
                 const currentQuarter = new Date(startDate.getFullYear(), Math.floor(startDate.getMonth() / 3) * 3, 1);
                 while (currentQuarter <= endDate) {
-                    const quarter = Math.floor(currentQuarter.getMonth() / 3) + 1;
+                    const quarter = Math.floor(currentQuarter.getMonth() / 3);
                     const year = currentQuarter.getFullYear();
-                    dates.push(`Q${quarter} ${year}`);
+                    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    const startMonth = monthNames[quarter * 3];
+                    const endMonth = monthNames[quarter * 3 + 2];
+                    dates.push(`${startMonth} to ${endMonth} ${year}`);
                     currentQuarter.setMonth(currentQuarter.getMonth() + 3);
                 }
                 break;
