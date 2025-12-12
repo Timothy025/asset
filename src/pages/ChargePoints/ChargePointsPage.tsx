@@ -1595,7 +1595,7 @@ function ChargePointsPage() {
             showHeader={true}
             tableLayout="fixed"
             onRow={(record) => ({
-              onClick: () => navigate(`/charge-points/${record.cpid}`),
+              onClick: () => navigate(`/serial-numbers/${record.serialNumber}`),
               style: { cursor: 'pointer' }
             })}
           />

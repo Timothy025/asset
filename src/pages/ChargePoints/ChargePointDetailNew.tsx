@@ -100,6 +100,8 @@ import '../ChargingSessions/ChargingSessionsPage.css';
 import ReactECharts from 'echarts-for-react';
 import dayjs from 'dayjs';
 import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const { Title, Text } = Typography;
 const { Panel } = Collapse;
@@ -1379,6 +1381,149 @@ function ChargePointDetailNew() {
     return { sessions: filteredSessions, alerts: filteredAlerts, workOrders: filteredWorkOrders };
   };
 
+  // Generate PDF for preview
+  const generatePDF = (dateRange: [dayjs.Dayjs, dayjs.Dayjs]) => {
+    const filtered = getFilteredData(dateRange);
+    const startDate = dateRange[0];
+    const endDate = dateRange[1];
+
+    // Calculate metrics
+    const totalSessions = filtered.sessions.length;
+    const failedSessions = filtered.sessions.filter((session: any) => {
+      const hasErrors = session.errors && session.errors.length > 0;
+      const isFailedStopReason = ['emergency_stop', 'ev_disconnected', 'power_loss', 'reboot', 'error'].includes(session.stopReason);
+      return hasErrors || isFailedStopReason;
+    });
+    const sessionFailures = failedSessions.length;
+    const successfulSessions = totalSessions - sessionFailures;
+    const averageUptime = totalSessions > 0 ? ((successfulSessions / totalSessions) * 100).toFixed(1) : '0.0';
+
+    // Get failed transaction details
+    const failedTransactions = failedSessions.map((session: any) => {
+      const errorCode = session.errors && session.errors.length > 0 
+        ? (typeof session.errors[0] === 'string' ? session.errors[0] : session.errors[0].code)
+        : '';
+      const errorInfo = session.errors && session.errors.length > 0 
+        ? (typeof session.errors[0] === 'string' ? '' : session.errors[0].info)
+        : '';
+      
+      // Map stop reason to OCPP error
+      const ocppErrorMap: Record<string, string> = {
+        'emergency_stop': 'EVCommunicationError',
+        'ev_disconnected': 'EVCommunicationError',
+        'power_loss': 'OtherError',
+        'reboot': 'OtherError',
+        'error': 'OtherError'
+      };
+      const ocppError = ocppErrorMap[session.stopReason] || errorCode || 'OtherError';
+
+      // Map to status notification
+      const statusMap: Record<string, string> = {
+        'emergency_stop': 'Faulted',
+        'ev_disconnected': 'Faulted',
+        'power_loss': 'Unavailable',
+        'reboot': 'Faulted',
+        'error': 'Faulted'
+      };
+      const statusNotificationStatus = statusMap[session.stopReason] || 'Faulted';
+
+      const statusErrorMap: Record<string, string> = {
+        'emergency_stop': 'ConnectorLockFailure',
+        'ev_disconnected': 'ConnectorLockFailure',
+        'power_loss': 'PowerLoss',
+        'reboot': 'OverCurrent',
+        'error': 'OverCurrent'
+      };
+      const statusNotificationError = statusErrorMap[session.stopReason] || errorCode || 'ConnectorLockFailure';
+
+      return {
+        tid: session.transactionId,
+        receivedOn: dayjs(session.date).format('DD MMM YYYY\nhh:mm:ss A'),
+        ocppStopError: ocppError,
+        statusNotificationStatus: statusNotificationStatus,
+        statusNotificationError: statusNotificationError,
+        statusNotificationInfo: errorInfo || (session.stopReason === 'power_loss' ? 'Grid interruption' : session.stopReason === 'reboot' ? 'Current exceeded limit' : 'Lock mechanism stuck')
+      };
+    });
+
+    // Create PDF
+    const doc = new jsPDF();
+    
+    // Header
+    doc.setFontSize(18);
+    doc.setFont(undefined, 'bold');
+    doc.text('Charger Health Report - Serial Number: ' + chargePointData.serialNumber, 14, 20);
+    
+    // Date Range
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Date Range: ${startDate.format('DD MMM YYYY')} - ${endDate.format('DD MMM YYYY')}`, 14, 30);
+    
+    // Summary Table
+    doc.setFontSize(11);
+    doc.setFont(undefined, 'bold');
+    doc.text('Data for the selected date range', 14, 45);
+    
+    const summaryData = [
+      ['Average Uptime %', 'Total Sessions', 'Session Failures'],
+      [`${averageUptime}%`, totalSessions.toString(), sessionFailures.toString()]
+    ];
+    
+    autoTable(doc, {
+      startY: 50,
+      head: [summaryData[0]],
+      body: [summaryData[1]],
+      theme: 'grid',
+      headStyles: { fillColor: [226, 49, 81], textColor: 255, fontStyle: 'bold' },
+      styles: { fontSize: 10, cellPadding: 3 },
+      columnStyles: {
+        0: { cellWidth: 60 },
+        1: { cellWidth: 60 },
+        2: { cellWidth: 60 }
+      }
+    });
+
+    // Failed Transaction Details
+    if (failedTransactions.length > 0) {
+      doc.setFontSize(11);
+      doc.setFont(undefined, 'bold');
+      const finalY = (doc as any).lastAutoTable?.finalY || 70;
+      doc.text('Details of Failed Transaction IDs', 14, finalY + 15);
+
+      const failedTableData = failedTransactions.map(ft => [
+        ft.tid,
+        ft.receivedOn,
+        ft.ocppStopError,
+        ft.statusNotificationStatus,
+        ft.statusNotificationError,
+        ft.statusNotificationInfo
+      ]);
+
+      autoTable(doc, {
+        startY: finalY + 20,
+        head: [['TID', 'Received\nOn', 'OCPP Stop\nError', 'Status Notification\nStatus', 'Status Notification\nError', 'Status Notification\nInfo']],
+        body: failedTableData,
+        theme: 'grid',
+        headStyles: { fillColor: [226, 49, 81], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        bodyStyles: { fontSize: 8, cellPadding: 2 },
+        styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', cellWidth: 'wrap' },
+        columnStyles: {
+          0: { cellWidth: 30 },
+          1: { cellWidth: 35 },
+          2: { cellWidth: 30 },
+          3: { cellWidth: 30 },
+          4: { cellWidth: 30 },
+          5: { cellWidth: 35 }
+        }
+      });
+    }
+
+    // Generate blob for download
+    const pdfBlob = doc.output('blob');
+    
+    return { filtered, pdfBlob };
+  };
+
   // Show preview modal
   const handleShowPreview = () => {
     if (!exportDateRange || !exportDateRange[0] || !exportDateRange[1]) {
@@ -1398,91 +1543,28 @@ function ChargePointDetailNew() {
     setIsPreviewModalOpen(true);
   };
 
-  // Export charger health report to XLSX
+  // Export charger health report to PDF
   const handleExportChargerHealthReport = () => {
     if (!exportDateRange || !exportDateRange[0] || !exportDateRange[1]) {
       return;
     }
 
-    const { sessions: filteredSessions, alerts: filteredAlerts, workOrders: filteredWorkOrders } = previewData;
+    const { pdfBlob } = generatePDF(exportDateRange);
     const startDate = exportDateRange[0].startOf('day');
     const endDate = exportDateRange[1].startOf('day');
 
-    // Prepare data for export
-    const workbook = XLSX.utils.book_new();
-
-    // Sessions sheet
-    const sessionsData = filteredSessions.map((session: any) => ({
-      'Session ID': session.sessionId,
-      'Date': dayjs(session.date).format('YYYY-MM-DD HH:mm:ss'),
-      'Transaction ID': session.transactionId,
-      'ID Tag': session.idTag,
-      'Mode': session.transactionMode,
-      'Charging Station': session.chargingStation,
-      'CPID': session.cpid,
-      'Charger Serial Number': session.chargerSerialNumber,
-      'Charger Make': session.chargerMake,
-      'Charger Model': session.chargerModel,
-      'Charger Type': session.chargerType,
-      'Capacity (kW)': session.capacity,
-      'Duration (min)': session.sessionDuration,
-      'Start SoC (%)': session.startSoC,
-      'End SoC (%)': session.endSoC,
-      'Units Consumed (kWh)': session.unitsConsumed,
-      'Stop Reason': session.stopReason,
-      'Errors': session.errors.join('; ') || 'No errors',
-      'Vehicle Make': session.vehicleMake,
-      'Vehicle Model': session.vehicleModel
-    }));
-
-    // Alerts sheet
-    const alertsData = filteredAlerts.map((alert: any) => ({
-      'Alert ID': alert.alertId,
-      'Received On': dayjs(alert.receivedOn).format('YYYY-MM-DD HH:mm:ss'),
-      'Charging Station': alert.chargingStation,
-      'CPID': alert.cpid,
-      'Charger Serial Number': alert.chargerSerialNumber,
-      'Charger Make': alert.chargerMake,
-      'Charger Model': alert.chargerModel,
-      'CP Type': alert.cpType,
-      'Alert': alert.alert,
-      'Occurrences': alert.occurrences,
-      'Priority': alert.priority
-    }));
-
-    // Work Orders sheet
-    const workOrdersData = filteredWorkOrders.map((work: any) => ({
-      'Work ID': work.id,
-      'Charger Station': work.chargerStation,
-      'CPID': work.cpid,
-      'Work Title': work.workTitle,
-      'Priority': work.priority,
-      'Status': work.status,
-      'Age': work.age,
-      'Scheduled For': dayjs(work.scheduledFor).format('YYYY-MM-DD')
-    }));
-
-    // Create worksheets
-    if (sessionsData.length > 0) {
-      const sessionsSheet = XLSX.utils.json_to_sheet(sessionsData);
-      XLSX.utils.book_append_sheet(workbook, sessionsSheet, 'Sessions');
-    }
-
-    if (alertsData.length > 0) {
-      const alertsSheet = XLSX.utils.json_to_sheet(alertsData);
-      XLSX.utils.book_append_sheet(workbook, alertsSheet, 'Alerts');
-    }
-
-    if (workOrdersData.length > 0) {
-      const workOrdersSheet = XLSX.utils.json_to_sheet(workOrdersData);
-      XLSX.utils.book_append_sheet(workbook, workOrdersSheet, 'Work Orders');
-    }
-
     // Generate filename
-    const filename = `Charger_Health_Report_${chargePointData.serialNumber}_${startDate.format('YYYY-MM-DD')}_to_${endDate.format('YYYY-MM-DD')}.xlsx`;
+    const filename = `Charger_Health_Report_${chargePointData.serialNumber}_${startDate.format('YYYY-MM-DD')}_to_${endDate.format('YYYY-MM-DD')}.pdf`;
 
-    // Write file
-    XLSX.writeFile(workbook, filename);
+    // Download PDF
+    const url = URL.createObjectURL(pdfBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 
     // Show success message
     message.success('Report downloaded successfully');
@@ -3791,7 +3873,7 @@ function ChargePointDetailNew() {
       {/* Preview Modal */}
       <Modal
         open={isPreviewModalOpen}
-        title={<span style={{ fontWeight: 700, fontSize: 20 }}>Preview Report Data</span>}
+        title={<span style={{ fontWeight: 700, fontSize: 20 }}>Preview Charger Health Report</span>}
         onCancel={() => {
           setIsPreviewModalOpen(false);
           setIsExportModalOpen(true);
@@ -3815,464 +3897,22 @@ function ChargePointDetailNew() {
             Download
           </Button>
         ]}
-        width={1200}
+        width={900}
         zIndex={1006}
         maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
-        destroyOnClose={false}
+        destroyOnClose={true}
         centered={true}
       >
-        <div style={{ padding: '0', maxHeight: '70vh', overflowY: 'auto' }}>
-          {exportDateRange && exportDateRange[0] && exportDateRange[1] && (
-            <div style={{ marginBottom: 16, padding: '12px', background: '#f5f5f5', borderRadius: 6 }}>
-              <Text strong style={{ fontSize: 14 }}>
-                Date Range: {exportDateRange[0].format('YYYY-MM-DD')} to {exportDateRange[1].format('YYYY-MM-DD')}
-              </Text>
-            </div>
-          )}
-
-          <Tabs
-            defaultActiveKey="sessions"
-            items={[
-              {
-                key: 'sessions',
-                label: `Sessions (${previewData.sessions.length})`,
-                children: (
-                  <div>
-                    {previewData.sessions.length > 0 ? (
-                      <Table
-                        columns={[
-                          {
-                            title: 'Session',
-                            dataIndex: 'sessionId',
-                            key: 'sessionId',
-                            width: 120,
-                            render: (text: string) => <span className="session-id">{text}</span>,
-                          },
-                          {
-                            title: 'Date',
-                            dataIndex: 'date',
-                            key: 'date',
-                            width: 150,
-                            render: (text: string) => new Date(text).toLocaleDateString(),
-                          },
-                          {
-                            title: 'Txn ID',
-                            dataIndex: 'transactionId',
-                            key: 'transactionId',
-                            width: 120,
-                            render: (text: string) => <span className="transaction-id">{text}</span>
-                          },
-                          {
-                            title: 'ID Tag',
-                            dataIndex: 'idTag',
-                            key: 'idTag',
-                            width: 100,
-                            render: (text: string) => <span className="id-tag">{text}</span>
-                          },
-                          {
-                            title: 'Mode',
-                            dataIndex: 'transactionMode',
-                            key: 'transactionMode',
-                            width: 120,
-                            render: (text: string) => {
-                              const modeConfig = {
-                                auto_charge: { color: 'blue', text: 'Auto Charge' },
-                                rfid: { color: 'green', text: 'RFID' },
-                                mobile: { color: 'orange', text: 'Mobile' },
-                                cms: { color: 'purple', text: 'CMS' }
-                              }
-                              const config = modeConfig[text as keyof typeof modeConfig]
-                              return <Tag color={config.color}>{config.text}</Tag>
-                            }
-                          },
-                          {
-                            title: 'Station / CPID',
-                            key: 'station',
-                            width: 180,
-                            render: (_: any, record: any) => (
-                              <div>
-                                <div className="station-name">{record.chargingStation}</div>
-                                <div className="cpid">{record.cpid}</div>
-                              </div>
-                            )
-                          },
-                          {
-                            title: 'Charger',
-                            key: 'charger',
-                            width: 180,
-                            render: (_: any, record: any) => (
-                              <div>
-                                <div className="serial-number">{record.chargerSerialNumber}</div>
-                                <div className="make-model">{record.chargerMake} {record.chargerModel}</div>
-                              </div>
-                            )
-                          },
-                          {
-                            title: 'Type / kW',
-                            key: 'typeCapacity',
-                            width: 120,
-                            render: (_: any, record: any) => (
-                              <div>
-                                <div className="charger-type">{record.chargerType}</div>
-                                <div className="capacity">{record.capacity} kW</div>
-                              </div>
-                            )
-                          },
-                          {
-                            title: 'Duration',
-                            dataIndex: 'sessionDuration',
-                            key: 'sessionDuration',
-                            width: 120,
-                            render: (duration: number, record: any) => {
-                              const startTime = new Date(record.date)
-                              const endTime = new Date(startTime.getTime() + (duration * 60 * 1000))
-                              return (
-                                <Tooltip title={
-                                  <div style={{ textAlign: 'left' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', marginBottom: '4px' }}>
-                                      <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#52c41a', marginRight: '8px' }}></div>
-                                      <span>Start: {startTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}</span>
-                                    </div>
-                                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                                      <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ff4d4f', marginRight: '8px' }}></div>
-                                      <span>End: {endTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}</span>
-                                    </div>
-                                  </div>
-                                } placement="top">
-                                  <span style={{ cursor: 'pointer' }}>{duration} min</span>
-                                </Tooltip>
-                              )
-                            }
-                          },
-                          {
-                            title: 'SoC',
-                            key: 'soc',
-                            width: 120,
-                            render: (_: any, record: any) => (
-                              <div>
-                                <div className="soc-range">{record.startSoC}% → {record.endSoC}%</div>
-                                <div className="soc-gain">+{record.endSoC - record.startSoC}%</div>
-                              </div>
-                            )
-                          },
-                          {
-                            title: 'kWh',
-                            dataIndex: 'unitsConsumed',
-                            key: 'unitsConsumed',
-                            width: 100,
-                            render: (units: number) => `${units.toFixed(1)} kWh`
-                          },
-                          {
-                            title: 'Reason',
-                            dataIndex: 'stopReason',
-                            key: 'stopReason',
-                            width: 150,
-                            render: (reason: string) => {
-                              const reasonConfig: Record<string, { color: string; icon: JSX.Element; text: string }> = {
-                                user_stop: { color: 'success', icon: <CheckCircleOutlined />, text: 'User Stop' },
-                                emergency_stop: { color: 'error', icon: <CloseCircleOutlined />, text: 'Emergency Stop' },
-                                ev_disconnected: { color: 'error', icon: <CloseCircleOutlined />, text: 'EV Disconnected' },
-                                power_loss: { color: 'error', icon: <CloseCircleOutlined />, text: 'Power Loss' },
-                                reboot: { color: 'error', icon: <CloseCircleOutlined />, text: 'Reboot' },
-                                remote: { color: 'success', icon: <CheckCircleOutlined />, text: 'Remote' },
-                                unlock_command: { color: 'success', icon: <CheckCircleOutlined />, text: 'Unlock Command' },
-                                de_authorized: { color: 'error', icon: <CloseCircleOutlined />, text: 'De-authorized' },
-                                energy_limit_reached: { color: 'success', icon: <CheckCircleOutlined />, text: 'Energy Limit' },
-                                time_limit_reached: { color: 'error', icon: <CloseCircleOutlined />, text: 'Time Limit' },
-                                error: { color: 'error', icon: <CloseCircleOutlined />, text: 'Error' }
-                              }
-                              const config = reasonConfig[reason] || { color: 'default', icon: <InfoCircleOutlined />, text: reason }
-                              return (
-                                <Tag color={config.color} icon={config.icon}>
-                                  {config.text}
-                                </Tag>
-                              )
-                            }
-                          },
-                          {
-                            title: 'Errors',
-                            dataIndex: 'errors',
-                            key: 'errors',
-                            width: 150,
-                            render: (errors: any[]) => {
-                              if (!errors || errors.length === 0) {
-                                return <span className="no-errors">No Error</span>
-                              }
-                              const first = errors[0]
-                              const tooltipContent = (
-                                <div style={{ textAlign: 'left' }}>
-                                  <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>Error Details:</div>
-                                  {errors.map((err: any, index: number) => (
-                                    <div key={index} style={{ display: 'flex', alignItems: 'flex-start', marginBottom: '4px', fontSize: '12px' }}>
-                                      <span style={{ color: '#ff4d4f', marginRight: '6px', fontSize: '10px', lineHeight: '1.2' }}>•</span>
-                                      <span>{typeof err === 'string' ? err : `[${err.code}]: ${err.info}`}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              )
-                              return (
-                                <Tooltip title={tooltipContent} placement="top">
-                                  <span style={{ cursor: 'pointer', color: '#ff4d4f' }}>
-                                    {typeof first === 'string' ? first : `[${first.code}]: ${first.info}`}
-                                  </span>
-                                </Tooltip>
-                              )
-                            }
-                          },
-                          {
-                            title: 'Vehicle',
-                            key: 'vehicle',
-                            width: 150,
-                            render: (_: any, record: any) => (
-                              <div>
-                                <div className="vehicle-make">{record.vehicleMake}</div>
-                                <div className="vehicle-model">{record.vehicleModel}</div>
-                              </div>
-                            )
-                          }
-                        ]}
-                        dataSource={previewData.sessions}
-                        rowKey="id"
-                        pagination={{ pageSize: 5, showSizeChanger: false }}
-                        size="small"
-                        scroll={{ x: 1500 }}
-                      />
-                    ) : (
-                      <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
-                        No sessions found in the selected date range
-                      </div>
-                    )}
-                  </div>
-                ),
-              },
-              {
-                key: 'alerts',
-                label: `Alerts (${previewData.alerts.length})`,
-                children: (
-                  <div>
-                    {previewData.alerts.length > 0 ? (
-                      <Table
-                        columns={[
-                          {
-                            title: 'Alert ID',
-                            dataIndex: 'alertId',
-                            key: 'alertId',
-                            width: 120,
-                            ellipsis: true,
-                            render: (text: string) => (
-                              <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{text}</span>
-                            )
-                          },
-                          {
-                            title: 'Received On',
-                            dataIndex: 'receivedOn',
-                            key: 'received',
-                            width: 150,
-                            ellipsis: true,
-                            render: (val: string) => {
-                              const date = new Date(val)
-                              const dateStr = dayjs(val).format('DD MMM YYYY')
-                              const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-                              return (
-                                <div>
-                                  <div>{dateStr}</div>
-                                  <div style={{ fontSize: '12px', color: '#666' }}>{timeStr}</div>
-                                </div>
-                              )
-                            }
-                          },
-                          {
-                            title: 'Charging Station',
-                            dataIndex: 'charger',
-                            key: 'station',
-                            width: 180,
-                            ellipsis: true,
-                            render: (charger: any, record: any) => (
-                              <div>
-                                <div>{charger?.station || record.chargingStation || effectiveDetails.chargeStation}</div>
-                                <div>
-                                  <Typography.Link
-                                    style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
-                                    onClick={() => navigate(`/charge-points/${charger?.cpid || record.cpid || selectedCpid}`)}
-                                  >
-                                    {charger?.cpid || record.cpid || selectedCpid}
-                                  </Typography.Link>
-                                </div>
-                              </div>
-                            ),
-                          },
-                          {
-                            title: 'Charger Details',
-                            dataIndex: 'charger',
-                            key: 'charger',
-                            width: 200,
-                            ellipsis: true,
-                            render: (charger: any, record: any) => {
-                              const serialId = record.chargerSerialNumber || record.serialId || effectiveDetails.serialNumber
-                              return (
-                                <div>
-                                  <div 
-                                    style={{ 
-                                      fontSize: '13px', 
-                                      color: '#E23151', 
-                                      fontWeight: 400,
-                                      cursor: 'pointer',
-                                      textDecoration: 'underline',
-                                      marginBottom: '4px'
-                                    }}
-                                    onClick={() => navigate(`/serial-numbers/${serialId}`)}
-                                  >
-                                    {serialId}
-                                  </div>
-                                  <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>
-                                    {charger?.make || record.chargerMake || effectiveDetails.oem} {charger?.model || record.chargerModel || effectiveDetails.model}
-                                  </div>
-                                </div>
-                              )
-                            },
-                          },
-                          {
-                            title: 'CP Type',
-                            dataIndex: 'charger',
-                            key: 'chargerType',
-                            width: 120,
-                            ellipsis: true,
-                            render: (charger: any, record: any) => (
-                              <div>
-                                <div style={{ fontSize: '13px', fontWeight: 500, color: '#333' }}>
-                                  {charger?.type || record.cpType || effectiveDetails.type}
-                                </div>
-                                <div style={{ fontSize: '12px', color: '#666' }}>
-                                  {charger?.capacity || `${effectiveDetails.technicalSpecs.maxPowerOutput} kW`}
-                                </div>
-                              </div>
-                            ),
-                          },
-                          {
-                            title: 'Alert',
-                            dataIndex: 'alert',
-                            key: 'alert',
-                            width: 200,
-                            ellipsis: true,
-                            render: (text: string) => (
-                              <span style={{ fontSize: '13px', color: '#262626' }}>{text}</span>
-                            )
-                          },
-                          {
-                            title: 'Occurrences',
-                            dataIndex: 'occurrences',
-                            key: 'occurrences',
-                            width: 120,
-                            render: (occurrences: number) => occurrences || 1
-                          },
-                          {
-                            title: 'Priority',
-                            dataIndex: 'priority',
-                            key: 'priority',
-                            width: 120,
-                            render: (priority: string) => {
-                              const colorMap: Record<string, string> = {
-                                'High': 'red',
-                                'Medium': 'orange',
-                                'Low': 'blue',
-                                'Highest': 'red',
-                              };
-                              return <Tag color={colorMap[priority] || 'default'}>{priority}</Tag>;
-                            },
-                          },
-                        ]}
-                        dataSource={previewData.alerts}
-                        rowKey="alertId"
-                        pagination={{ pageSize: 5, showSizeChanger: false }}
-                        size="small"
-                        scroll={{ x: 1200 }}
-                      />
-                    ) : (
-                      <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
-                        No alerts found in the selected date range
-                      </div>
-                    )}
-                  </div>
-                ),
-              },
-              {
-                key: 'workOrders',
-                label: `Work Orders (${previewData.workOrders.length})`,
-                children: (
-                  <div>
-                    {previewData.workOrders.length > 0 ? (
-                      <Table
-                        columns={[
-                          {
-                            title: 'Work ID',
-                            dataIndex: 'id',
-                            key: 'id',
-                            width: 120,
-                          },
-                          {
-                            title: 'Work Title',
-                            dataIndex: 'workTitle',
-                            key: 'workTitle',
-                            width: 200,
-                          },
-                          {
-                            title: 'Priority',
-                            dataIndex: 'priority',
-                            key: 'priority',
-                            width: 100,
-                            render: (priority: string) => {
-                              const colorMap: Record<string, string> = {
-                                'High': 'red',
-                                'Medium': 'orange',
-                                'Low': 'blue',
-                              };
-                              return <Tag color={colorMap[priority] || 'default'}>{priority}</Tag>;
-                            },
-                          },
-                          {
-                            title: 'Status',
-                            dataIndex: 'status',
-                            key: 'status',
-                            width: 120,
-                            render: (status: string) => {
-                              const colorMap: Record<string, string> = {
-                                'Open': 'blue',
-                                'In Progress': 'orange',
-                                'Completed': 'green',
-                                'Closed': 'default',
-                              };
-                              return <Tag color={colorMap[status] || 'default'}>{status}</Tag>;
-                            },
-                          },
-                          {
-                            title: 'Scheduled For',
-                            dataIndex: 'scheduledFor',
-                            key: 'scheduledFor',
-                            width: 150,
-                            render: (text: string) => dayjs(text).format('YYYY-MM-DD'),
-                          },
-                          {
-                            title: 'Age',
-                            dataIndex: 'age',
-                            key: 'age',
-                            width: 100,
-                          },
-                        ]}
-                        dataSource={previewData.workOrders}
-                        rowKey="id"
-                        pagination={{ pageSize: 5, showSizeChanger: false }}
-                        size="small"
-                        scroll={{ x: 900 }}
-                      />
-                    ) : (
-                      <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
-                        No work orders found in the selected date range
-                      </div>
-                    )}
-                  </div>
-                ),
-              },
-            ]}
+        <div style={{ padding: '0', height: '75vh', display: 'flex', flexDirection: 'column' }}>
+          <iframe
+            src="/charger_health_report.pdf"
+            style={{
+              width: '100%',
+              height: '100%',
+              border: 'none',
+              borderRadius: '4px'
+            }}
+            title="Charger Health Report Preview"
           />
         </div>
       </Modal>

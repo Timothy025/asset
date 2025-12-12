@@ -248,6 +248,7 @@ interface TableFilters {
     program?: string;
     stage?: string;
     chargerType?: string;
+    financeStatus?: string;
 }
 
 const ProjectChart = React.memo(({
@@ -348,13 +349,25 @@ const ProjectChart = React.memo(({
 
 // Helper to cast project data from JSON to correct types
 function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
-    return rawProjects.map((p) => ({
-        ...p,
-        status: p.status as StatusType,
-        stages: p.stages, // Keep the original stages object as it has the correct stage names
-        lifecycleStatus: p.lifecycleStatus as ProjectData['lifecycleStatus'],
-        archivedType: p.archivedType as ProjectData['archivedType'] | undefined,
-    }));
+    return rawProjects.map((p, index) => {
+        // Generate mock budget and spent values based on project key for consistency
+        const projectKeyHash = p.key ? p.key.split('').reduce((a: number, b: string) => a + b.charCodeAt(0), 0) : index;
+        const baseBudget = 5000000 + (projectKeyHash % 10) * 500000; // Budget between 5M and 9.5M
+        const budgetVariance = (projectKeyHash % 3) - 1; // -1, 0, or 1
+        const spentPercentage = 0.7 + (projectKeyHash % 4) * 0.1; // 70% to 100%
+        const totalBudget = baseBudget;
+        const actualSpent = Math.round(totalBudget * spentPercentage);
+        
+        return {
+            ...p,
+            status: p.status as StatusType,
+            stages: p.stages, // Keep the original stages object as it has the correct stage names
+            lifecycleStatus: p.lifecycleStatus as ProjectData['lifecycleStatus'],
+            archivedType: p.archivedType as ProjectData['archivedType'] | undefined,
+            totalBudget,
+            actualSpent,
+        };
+    });
 }
 
 
@@ -416,6 +429,14 @@ const Installation: React.FC = () => {
     const handleConfirmMove = () => {
         if (!moveProjectData) return;
 
+        // Find the full project object from projectsData to ensure we have the complete data
+        const fullProject = projectsData.find(p => p.key === moveProjectData.project.key);
+        if (!fullProject) {
+            setIsMoveConfirmModalVisible(false);
+            setMoveProjectData(null);
+            return;
+        }
+
         // Update programsData state
         setProgramsData(prev => prev.map((program) => {
             if (program.name === moveProjectData.fromProgram) {
@@ -426,21 +447,18 @@ const Installation: React.FC = () => {
                 };
             }
             if (program.name === moveProjectData.toProgram) {
-                // Add project to target program
-                return {
-                    ...program,
-                    projects: [...program.projects, moveProjectData.project],
-                };
+                // Add project to target program using the full project object
+                // Check if project already exists to avoid duplicates
+                const projectExists = program.projects.some(p => p.key === fullProject.key);
+                if (!projectExists) {
+                    return {
+                        ...program,
+                        projects: [...program.projects, fullProject],
+                    };
+                }
             }
             return program;
         }));
-
-        // Update the programsData (this would need to be stored in state or passed to parent)
-        // For now, we'll just show a message
-        Modal.success({
-            title: 'Project Moved',
-            content: `Project "${moveProjectData.project.stationName}" has been moved from "${moveProjectData.fromProgram}" to "${moveProjectData.toProgram}"`,
-        });
 
         setIsMoveConfirmModalVisible(false);
         setMoveProjectData(null);
@@ -682,12 +700,20 @@ const Installation: React.FC = () => {
                 if (!project.charger) return false;
                 return project.charger.toLowerCase().includes(tableFilters.chargerType?.toLowerCase() || '');
             })();
+            const financeStatusMatch = !tableFilters.financeStatus || (() => {
+                const totalBudget = (project as any).totalBudget || 0;
+                const actualSpent = (project as any).actualSpent || 0;
+                const isOverBudget = actualSpent > totalBudget;
+                if (tableFilters.financeStatus === 'on-budget') return !isOverBudget;
+                if (tableFilters.financeStatus === 'over-budget') return isOverBudget;
+                return true;
+            })();
             // Priority filter removed since ProjectData doesn't have a priority property
             const priorityMatch = true;
 
             return statusMatch && stageMatch && programMatch && searchMatch && stageProcessMatch &&
                 projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch &&
-                stageFilterMatch && chargerTypeMatch && priorityMatch;
+                stageFilterMatch && chargerTypeMatch && priorityMatch && financeStatusMatch;
         });
     }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters]);
 
@@ -3287,6 +3313,202 @@ const Installation: React.FC = () => {
                                                         );
                                                     }
                                                 },
+                                                // Finance Status column - only for in-progress and completed tabs
+                                                ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
+                                                    title: 'Finance Status',
+                                                    dataIndex: 'financeStatus',
+                                                    key: 'financeStatus',
+                                                    width: 140,
+                                                    ellipsis: { showTitle: false },
+                                                    filters: [
+                                                        { text: 'On Budget', value: 'on-budget' },
+                                                        { text: 'Over Budget', value: 'over-budget' }
+                                                    ],
+                                                    filterSearch: false,
+                                                    filteredValue: tableFilters.financeStatus ? [tableFilters.financeStatus] : null,
+                                                    onFilter: (value: boolean | React.Key, record: any) => {
+                                                        const totalBudget = record.totalBudget || 0;
+                                                        const actualSpent = record.actualSpent || 0;
+                                                        const isOverBudget = actualSpent > totalBudget;
+                                                        if (value === 'on-budget') return !isOverBudget;
+                                                        if (value === 'over-budget') return isOverBudget;
+                                                        return true;
+                                                    },
+                                                    render: (_: any, record: any) => {
+                                                        const totalBudget = record.totalBudget || 0;
+                                                        const actualSpent = record.actualSpent || 0;
+                                                        const isOverBudget = actualSpent > totalBudget;
+                                                        const formatCurrency = (amount: number) => {
+                                                            return new Intl.NumberFormat('en-IN', {
+                                                                style: 'currency',
+                                                                currency: 'INR',
+                                                                maximumFractionDigits: 0
+                                                            }).format(amount);
+                                                        };
+
+                                                        return (
+                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
+                                                                <Tag
+                                                                    style={{
+                                                                        margin: 0,
+                                                                        fontSize: '13px',
+                                                                        padding: '2px 8px',
+                                                                        height: '22px',
+                                                                        lineHeight: '18px',
+                                                                        backgroundColor: isOverBudget ? '#fff1f0' : '#f6ffed',
+                                                                        color: isOverBudget ? '#cf1322' : '#389e0d',
+                                                                        border: `1px solid ${isOverBudget ? '#ffccc7' : '#b7eb8f'}`,
+                                                                        cursor: 'pointer'
+                                                                    }}
+                                                                >
+                                                                    {isOverBudget ? 'Over Budget' : 'On Budget'}
+                                                                </Tag>
+                                                                <Tooltip
+                                                                    title={
+                                                                        <div style={{ maxWidth: '320px' }}>
+                                                                            <div style={{
+                                                                                color: '#666',
+                                                                                fontSize: '13px',
+                                                                                padding: '8px',
+                                                                                backgroundColor: '#f8f9fa',
+                                                                                borderRadius: '4px',
+                                                                                border: '1px solid #e9ecef'
+                                                                            }}>
+                                                                                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                                                                    Budget Details
+                                                                                </div>
+                                                                                <div style={{
+                                                                                    marginBottom: '4px',
+                                                                                    padding: '4px',
+                                                                                    backgroundColor: 'white',
+                                                                                    borderRadius: '3px',
+                                                                                    border: '1px solid #e9ecef'
+                                                                                }}>
+                                                                                    <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                                                                                        <div><strong>Total Budget:</strong> {formatCurrency(totalBudget)}</div>
+                                                                                        <div><strong>Actual Spent:</strong> {formatCurrency(actualSpent)}</div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                    placement="right"
+                                                                    overlayStyle={{ maxWidth: '320px' }}
+                                                                >
+                                                                    <span
+                                                                        style={{
+                                                                            display: 'inline-block',
+                                                                            width: '14px',
+                                                                            height: '14px',
+                                                                            borderRadius: '50%',
+                                                                            border: '1px solid #d9d9d9',
+                                                                            backgroundColor: '#f5f5f5',
+                                                                            fontSize: '9px',
+                                                                            color: '#666666',
+                                                                            cursor: 'pointer',
+                                                                            textAlign: 'center',
+                                                                            lineHeight: '14px',
+                                                                            fontWeight: 'bold',
+                                                                            flexShrink: 0
+                                                                        }}
+                                                                    >
+                                                                        i
+                                                                    </span>
+                                                                </Tooltip>
+                                                            </span>
+                                                        );
+                                                    }
+                                                }] : []),
+                                                ...(selectedTab === 'archived'
+                                                    ? [{
+                                                        title: 'Archived Date',
+                                                        dataIndex: 'archivedDate',
+                                                        key: 'archivedDate',
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) => {
+                                                            const getDate = (record: any) => {
+                                                                const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                                if (!baseDate) return 0;
+                                                                const time = new Date(baseDate).getTime();
+                                                                return Number.isNaN(time) ? 0 : time;
+                                                            };
+                                                            return getDate(a) - getDate(b);
+                                                        },
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'block' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
+                                                        filterIcon: (filtered: boolean) => (
+                                                            <CalendarOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                        ),
+                                                        onFilter: (value: boolean | React.Key, record: any) => {
+                                                            if (!value) return true;
+                                                            const raw = String(value);
+                                                            let range: { start: string; end: string } | null = null;
+                                                            try {
+                                                                range = JSON.parse(raw);
+                                                            } catch {
+                                                                return true;
+                                                            }
+                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                            if (!range || !baseDate) return false;
+                                                            const time = new Date(baseDate).getTime();
+                                                            const startTime = new Date(range.start).getTime();
+                                                            const endTime = new Date(range.end).getTime();
+                                                            if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                            return time >= startTime && time <= endTime;
+                                                        },
+                                                        render: (_: any, record: any) => {
+                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                            if (!baseDate) return <span>-</span>;
+                                                            const date = new Date(baseDate);
+                                                            if (Number.isNaN(date.getTime())) return <span>-</span>;
+                                                            const formatted = date.toLocaleDateString('en-GB', {
+                                                                day: '2-digit',
+                                                                month: 'short',
+                                                                year: 'numeric'
+                                                            });
+                                                            return (
+                                                                <span>{formatted}</span>
+                                                            );
+                                                        }
+                                                    }]
+                                                    : []),
                                                 {
                                                     title: (
                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -3309,6 +3531,7 @@ const Installation: React.FC = () => {
                                                     key: 'fc',
                                                     width: 180,
                                                     ellipsis: { showTitle: false },
+                                                    fixed: 'right' as const,
                                                     sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
@@ -3435,97 +3658,7 @@ const Installation: React.FC = () => {
                                                             </span>
                                                         );
                                                     }
-                                                },
-                                                ...(selectedTab === 'archived'
-                                                    ? [{
-                                                        title: 'Archived Date',
-                                                        dataIndex: 'archivedDate',
-                                                        key: 'archivedDate',
-                                                        width: 160,
-                                                        ellipsis: { showTitle: false },
-                                                        sorter: (a: any, b: any) => {
-                                                            const getDate = (record: any) => {
-                                                                const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                                if (!baseDate) return 0;
-                                                                const time = new Date(baseDate).getTime();
-                                                                return Number.isNaN(time) ? 0 : time;
-                                                            };
-                                                            return getDate(a) - getDate(b);
-                                                        },
-                                                        sortDirections: ['ascend', 'descend'] as any[],
-                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-                                                            <div style={{ padding: 8 }}>
-                                                                <DatePicker.RangePicker
-                                                                    style={{ marginBottom: 8, display: 'block' }}
-                                                                    onChange={(dates) => {
-                                                                        if (!dates) {
-                                                                            setSelectedKeys([]);
-                                                                            confirm({ closeDropdown: false });
-                                                                            return;
-                                                                        }
-                                                                        const [start, end] = dates;
-                                                                        if (!start || !end) {
-                                                                            setSelectedKeys([]);
-                                                                            confirm({ closeDropdown: false });
-                                                                            return;
-                                                                        }
-                                                                        setSelectedKeys([JSON.stringify({
-                                                                            start: start.startOf('day').toISOString(),
-                                                                            end: end.endOf('day').toISOString()
-                                                                        })]);
-                                                                        confirm({ closeDropdown: false });
-                                                                    }}
-                                                                />
-                                                                <Space>
-                                                                    <Button
-                                                                        type="link"
-                                                                        size="small"
-                                                                        onClick={() => {
-                                                                            clearFilters?.();
-                                                                            confirm();
-                                                                        }}
-                                                                    >
-                                                                        Reset
-                                                                    </Button>
-                                                                </Space>
-                                                            </div>
-                                                        ),
-                                                        filterIcon: (filtered: boolean) => (
-                                                            <CalendarOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
-                                                        ),
-                                                        onFilter: (value: boolean | React.Key, record: any) => {
-                                                            if (!value) return true;
-                                                            const raw = String(value);
-                                                            let range: { start: string; end: string } | null = null;
-                                                            try {
-                                                                range = JSON.parse(raw);
-                                                            } catch {
-                                                                return true;
-                                                            }
-                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                            if (!range || !baseDate) return false;
-                                                            const time = new Date(baseDate).getTime();
-                                                            const startTime = new Date(range.start).getTime();
-                                                            const endTime = new Date(range.end).getTime();
-                                                            if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
-                                                            return time >= startTime && time <= endTime;
-                                                        },
-                                                        render: (_: any, record: any) => {
-                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                            if (!baseDate) return <span>-</span>;
-                                                            const date = new Date(baseDate);
-                                                            if (Number.isNaN(date.getTime())) return <span>-</span>;
-                                                            const formatted = date.toLocaleDateString('en-GB', {
-                                                                day: '2-digit',
-                                                                month: 'short',
-                                                                year: 'numeric'
-                                                            });
-                                                            return (
-                                                                <span>{formatted}</span>
-                                                            );
-                                                        }
-                                                    }]
-                                                    : [])
+                                                }
                                             ];
 
                                             // Filter columns based on selected tab - hide Stage, Progress, and FC columns for draft tab
@@ -3551,9 +3684,10 @@ const Installation: React.FC = () => {
                                                             style={{ background: 'transparent' }}
                                                         >
                                                             {tabFilteredProgramsData.map((program) => {
-                                                                const programProjects = tabFilteredProjects.filter(project =>
-                                                                    program.projects.some(p => p.key === project.key)
-                                                                );
+                                                                // Get projects from program.projects and match with tabFilteredProjects to get full project data
+                                                                const programProjects = program.projects
+                                                                    .map(p => tabFilteredProjects.find(tp => tp.key === p.key))
+                                                                    .filter((p): p is ProjectData => p !== undefined);
 
                                                                 return (
                                                                     <Collapse.Panel
@@ -3596,6 +3730,9 @@ const Installation: React.FC = () => {
                                                                                     columns={visibleColumns}
                                                                                     dataSource={programProjects}
                                                                                     rowKey="key"
+                                                                                    onChange={(pagination, filters, sorter) => {
+                                                                                        handleTableFilterChange(filters);
+                                                                                    }}
                                                                                     pagination={{
                                                                                         pageSize: 10,
                                                                                         showSizeChanger: true,
@@ -3646,6 +3783,9 @@ const Installation: React.FC = () => {
                                                         columns={visibleColumns}
                                                         dataSource={tabFilteredProjects}
                                                         rowKey="key"
+                                                        onChange={(pagination, filters, sorter) => {
+                                                            handleTableFilterChange(filters);
+                                                        }}
                                                         pagination={{
                                                             pageSize: 20,
                                                             showSizeChanger: true,

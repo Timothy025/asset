@@ -26,7 +26,8 @@ import {
   Calendar,
   Collapse,
   Form,
-  Radio
+  Radio,
+  Table
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import {
@@ -50,7 +51,9 @@ import {
   PlusOutlined,
   DeleteOutlined,
   EyeOutlined,
-  ArrowUpOutlined
+  ArrowUpOutlined,
+  FlagOutlined,
+  FlagFilled
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
@@ -121,6 +124,14 @@ export interface ProjectDetailData {
     changedAt: string;
     changedBy: string;
   }>;
+  milestoneHistory?: Array<{
+    id: string;
+    name: string;
+    condition: string;
+    date: string;
+    changedAt: string;
+    changedBy: string;
+  }>;
   stages: {
     [key in ProjectStage]: {
       status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
@@ -161,9 +172,17 @@ const ProjectDetail: React.FC = () => {
   });
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
   const [isFCModalVisible, setIsFCModalVisible] = useState(false);
+  const [isMilestoneModalVisible, setIsMilestoneModalVisible] = useState(false);
+  const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false);
+  const [isMilestoneCalendarModalVisible, setIsMilestoneCalendarModalVisible] = useState(false);
   const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
   const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
+  const [selectedMilestoneDate, setSelectedMilestoneDate] = useState<string>('');
+  const [tempSelectedMilestoneDate, setTempSelectedMilestoneDate] = useState<string>('');
+  const [newMilestoneDescription, setNewMilestoneDescription] = useState<string>('');
+  const [newMilestoneDate, setNewMilestoneDate] = useState<string>('');
+  const milestoneModalRef = useRef<HTMLDivElement>(null);
   const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate' | 'reactivate'>(
     isArchivedOnHoldContext ? 'reactivate' : 'on-hold'
   );
@@ -406,6 +425,42 @@ const ProjectDetail: React.FC = () => {
     setIsFCModalVisible(true);
   };
 
+  const handleMilestoneClick = () => {
+    setIsMilestoneModalVisible(true);
+  };
+
+  const handleAddMilestoneClick = () => {
+    setNewMilestoneDescription('');
+    setNewMilestoneDate('');
+    setIsAddMilestoneModalVisible(true);
+  };
+
+  const handleAddMilestoneSave = () => {
+    if (!newMilestoneDescription.trim()) {
+      message.warning('Please enter a description');
+      return;
+    }
+    if (!newMilestoneDate) {
+      message.warning('Please select a date');
+      return;
+    }
+    message.success('Milestone added successfully');
+    setIsAddMilestoneModalVisible(false);
+    setNewMilestoneDescription('');
+    setNewMilestoneDate('');
+  };
+
+  const getNextMilestoneNumber = () => {
+    const milestones = project.milestoneHistory || [];
+    if (milestones.length === 0) return 1;
+    const numbers = milestones.map(m => {
+      const match = m.name.match(/Milestone (\d+)/);
+      return match ? parseInt(match[1]) : 0;
+    });
+    const maxNumber = Math.max(...numbers);
+    return maxNumber + 1;
+  };
+
   const handleFCChange = (date: any) => {
     if (date) {
       const newDate = date.format('YYYY-MM-DD');
@@ -449,6 +504,13 @@ const ProjectDetail: React.FC = () => {
       setIsCalendarModalVisible(false);
     }
   }, [isFCModalVisible]);
+
+  // Ensure calendar modal closes when Milestone modal closes
+  useEffect(() => {
+    if (!isMilestoneModalVisible) {
+      setIsMilestoneCalendarModalVisible(false);
+    }
+  }, [isMilestoneModalVisible]);
 
   // Handle click outside calendar modal
   useEffect(() => {
@@ -1023,6 +1085,35 @@ const ProjectDetail: React.FC = () => {
                     onClick={handleNotificationClick}
                   />
                 </Badge>
+                <Tooltip title="Milestone">
+                  <Button
+                    type="text"
+                    icon={<FlagFilled style={{ fontSize: '16px' }} />}
+                    onClick={handleMilestoneClick}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #1890ff';
+                      e.currentTarget.style.backgroundColor = '#e6f7ff';
+                      e.currentTarget.style.color = '#1890ff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
                 <div style={{ position: 'relative', zIndex: 10000 }}>
                   <Button
                     type="primary"
@@ -2019,6 +2110,218 @@ const ProjectDetail: React.FC = () => {
           </div>
 
 
+        </div>
+      </Modal>
+
+      {/* Milestone Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FlagFilled style={{ color: '#1890ff' }} />
+            <span>Milestone</span>
+          </div>
+        }
+        open={isMilestoneModalVisible}
+        onCancel={() => {
+          setIsMilestoneModalVisible(false);
+          setSelectedMilestoneDate('');
+        }}
+        footer={null}
+        width={700}
+      >
+        <div style={{ padding: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleAddMilestoneClick}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                fontSize: '12px',
+                height: '32px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              Add Milestone
+            </Button>
+          </div>
+          <Table
+            dataSource={(project.milestoneHistory || []).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())}
+            columns={[
+              {
+                title: 'Milestone',
+                dataIndex: 'name',
+                key: 'name',
+                width: 150,
+                render: (text: string) => (
+                  <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
+                    {text}
+                  </Text>
+                )
+              },
+              {
+                title: 'Description',
+                dataIndex: 'condition',
+                key: 'condition',
+                render: (text: string) => (
+                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                    {text}
+                  </Text>
+                )
+              },
+              {
+                title: 'Updated By',
+                dataIndex: 'changedBy',
+                key: 'changedBy',
+                width: 150,
+                render: (text: string) => (
+                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                    {text}
+                  </Text>
+                )
+              },
+              {
+                title: 'Date',
+                dataIndex: 'date',
+                key: 'date',
+                width: 150,
+                render: (text: string) => (
+                  <Text style={{ fontSize: '12px', color: '#1890ff', fontWeight: '500' }}>
+                    {dayjs(text).format('DD MMM YYYY')}
+                  </Text>
+                ),
+                sorter: (a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime()
+              }
+            ]}
+            pagination={false}
+            size="small"
+            rowKey="id"
+            style={{ marginTop: '8px' }}
+          />
+        </div>
+      </Modal>
+
+      {/* Add Milestone Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FlagFilled style={{ color: '#1890ff' }} />
+            <span>Add Milestone</span>
+          </div>
+        }
+        open={isAddMilestoneModalVisible}
+        onCancel={() => {
+          setIsAddMilestoneModalVisible(false);
+          setNewMilestoneDescription('');
+          setNewMilestoneDate('');
+        }}
+        footer={null}
+        width={500}
+      >
+        <div style={{ padding: '8px' }}>
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+              <Text strong style={{ fontSize: '12px', color: '#262626' }}>
+                Milestone
+              </Text>
+            </div>
+            <Text style={{ fontSize: '13px', color: '#172b4d', fontWeight: '600' }}>
+              Milestone {getNextMilestoneNumber()}
+            </Text>
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+              <Text strong style={{ fontSize: '12px', color: '#262626' }}>
+                Description
+              </Text>
+              <span style={{ color: '#ff4d4f', fontSize: '12px' }}>*</span>
+            </div>
+            <Input.TextArea
+              value={newMilestoneDescription}
+              onChange={(e) => setNewMilestoneDescription(e.target.value)}
+              placeholder="Enter description..."
+              rows={3}
+              style={{
+                resize: 'vertical',
+                backgroundColor: 'white',
+                borderRadius: '6px',
+                border: '1px solid #f0f0f0',
+                fontSize: '12px'
+              }}
+              bordered={false}
+            />
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+              <Text strong style={{ fontSize: '12px', color: '#262626' }}>
+                Date
+              </Text>
+              <span style={{ color: '#ff4d4f', fontSize: '12px' }}>*</span>
+            </div>
+            <DatePicker
+              value={newMilestoneDate ? dayjs(newMilestoneDate) : null}
+              onChange={(date) => {
+                if (date) {
+                  setNewMilestoneDate(date.format('YYYY-MM-DD'));
+                } else {
+                  setNewMilestoneDate('');
+                }
+              }}
+              format="DD MMM YYYY"
+              style={{
+                width: '100%',
+                borderRadius: '6px',
+                border: '1px solid #f0f0f0'
+              }}
+              placeholder="Select date"
+            />
+          </div>
+
+          <div style={{
+            display: 'flex',
+            gap: '8px',
+            justifyContent: 'flex-end',
+            paddingTop: '8px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button
+              onClick={() => {
+                setIsAddMilestoneModalVisible(false);
+                setNewMilestoneDescription('');
+                setNewMilestoneDate('');
+              }}
+              style={{
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #f0f0f0',
+                borderRadius: '6px',
+                color: '#666',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleAddMilestoneSave}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                borderRadius: '6px',
+                color: 'white',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Add Milestone
+            </Button>
+          </div>
         </div>
       </Modal>
 

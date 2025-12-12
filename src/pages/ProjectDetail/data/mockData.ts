@@ -57,6 +57,32 @@ export const mockProjectData: ProjectDetailData = {
       changedBy: 'Alex Rodriguez'
     }
   ],
+  milestoneHistory: [
+    {
+      id: 'milestone-1',
+      name: 'Milestone 1',
+      condition: 'All stakeholders approved',
+      date: '2024-01-15',
+      changedAt: '2024-01-15',
+      changedBy: 'Sarah Johnson'
+    },
+    {
+      id: 'milestone-2',
+      name: 'Milestone 2',
+      condition: 'All permits obtained',
+      date: '2024-05-15',
+      changedAt: '2024-05-10',
+      changedBy: 'Mike Chen'
+    },
+    {
+      id: 'milestone-3',
+      name: 'Milestone 3',
+      condition: 'All chargers installed and tested',
+      date: '2024-11-30',
+      changedAt: '2024-09-20',
+      changedBy: 'Alex Rodriguez'
+    }
+  ],
   stages: {
     'executive-project': {
       status: 'completed',

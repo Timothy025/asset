@@ -591,7 +591,8 @@
   visibility: visible !important;
   opacity: 1 !important;
   height: auto !important;
-  overflow: visible !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
 }
 
 /* Hide empty rows and measure rows */
@@ -687,6 +688,38 @@
   flex: 1 !important;
   overflow-y: auto !important;
   overflow-x: auto !important;
+}
+
+/* Fix table header and body scroll synchronization */
+.installation-page .projects-table .ant-table-header {
+  overflow-x: hidden !important;
+}
+
+.installation-page .projects-table .ant-table-body {
+  overflow-x: auto !important;
+}
+
+.installation-page .projects-table .ant-table-content {
+  overflow-x: auto !important;
+}
+
+/* Ensure fixed columns align properly */
+.installation-page .projects-table .ant-table-fixed-left,
+.installation-page .projects-table .ant-table-fixed-right {
+  box-shadow: none !important;
+}
+
+.installation-page .projects-table .ant-table-thead > tr > th.ant-table-cell-fix-left,
+.installation-page .projects-table .ant-table-thead > tr > th.ant-table-cell-fix-right,
+.installation-page .projects-table .ant-table-tbody > tr > td.ant-table-cell-fix-left,
+.installation-page .projects-table .ant-table-tbody > tr > td.ant-table-cell-fix-right {
+  position: sticky !important;
+  z-index: 1 !important;
+}
+
+.installation-page .projects-table .ant-table-thead > tr > th.ant-table-cell-fix-left,
+.installation-page .projects-table .ant-table-thead > tr > th.ant-table-cell-fix-right {
+  z-index: 2 !important;
 }
 
 /* Gantt content removed */
