@@ -53,10 +53,14 @@ import {
   EyeOutlined,
   ArrowUpOutlined,
   FlagOutlined,
-  FlagFilled
+  FlagFilled,
+  MenuOutlined
 } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage } from '@fortawesome/free-solid-svg-icons';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { colors, spacing, typography } from '../../styles/theme';
 import BoardView from './views/BoardView';
 import KanbanView from './views/KanbanView';
@@ -79,6 +83,36 @@ const { TextArea } = Input;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
+
+// Sortable Row Component for Milestone Table
+interface SortableRowProps {
+  children: React.ReactNode;
+  id: string;
+}
+
+const SortableRow: React.FC<SortableRowProps> = ({ children, id }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    cursor: 'move',
+    ...(isDragging ? { position: 'relative', zIndex: 9999 } : {}),
+  };
+
+  return (
+    <tr ref={setNodeRef} style={style} {...attributes} {...listeners}>
+      {children}
+    </tr>
+  );
+};
 
 export interface Task {
   id: string;
@@ -164,7 +198,7 @@ const ProjectDetail: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>(mockTasksData);
   const currentUserName = 'Sarah Johnson';
 
-  const [project] = useState<ProjectDetailData>({
+  const [project, setProject] = useState<ProjectDetailData>({
     ...mockProjectData,
     isLive: !isArchived, // Archived projects cannot be live
     liveFromDate: isArchived ? undefined : '2024-01-15',
@@ -182,7 +216,43 @@ const ProjectDetail: React.FC = () => {
   const [tempSelectedMilestoneDate, setTempSelectedMilestoneDate] = useState<string>('');
   const [newMilestoneDescription, setNewMilestoneDescription] = useState<string>('');
   const [newMilestoneDate, setNewMilestoneDate] = useState<string>('');
+  const [milestoneData, setMilestoneData] = useState<any[]>([]);
   const milestoneModalRef = useRef<HTMLDivElement>(null);
+  
+  // Initialize milestone data when modal opens
+  useEffect(() => {
+    if (isMilestoneModalVisible && project.milestoneHistory) {
+      setMilestoneData([...project.milestoneHistory].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    }
+  }, [isMilestoneModalVisible, project.milestoneHistory]);
+  
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+  
+  // Handle drag end
+  const handleMilestoneDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      setMilestoneData((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id);
+        const newIndex = items.findIndex((item) => item.id === over.id);
+        const reordered = arrayMove(items, oldIndex, newIndex);
+        
+        // Update project milestone history with reordered milestones
+        setProject((prevProject) => ({
+          ...prevProject,
+          milestoneHistory: reordered
+        }));
+        
+        return reordered;
+      });
+    }
+  };
   const [archiveStatus, setArchiveStatus] = useState<'on-hold' | 'deactivate' | 'reactivate'>(
     isArchivedOnHoldContext ? 'reactivate' : 'on-hold'
   );
@@ -444,22 +514,33 @@ const ProjectDetail: React.FC = () => {
       message.warning('Please select a date');
       return;
     }
+    
+    // Add new milestone to project data
+    const newMilestone = {
+      id: `milestone-${Date.now()}`,
+      name: `Milestone ${(project.milestoneHistory?.length || 0) + 1}`,
+      condition: newMilestoneDescription.trim(),
+      date: newMilestoneDate,
+      changedAt: dayjs().format('YYYY-MM-DD'),
+      changedBy: currentUserName
+    };
+    
+    // Update project milestone history
+    const updatedMilestones = [...(project.milestoneHistory || []), newMilestone];
+    setProject((prevProject) => ({
+      ...prevProject,
+      milestoneHistory: updatedMilestones
+    }));
+    
+    // Update milestone data state
+    setMilestoneData([...updatedMilestones].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    
     message.success('Milestone added successfully');
     setIsAddMilestoneModalVisible(false);
     setNewMilestoneDescription('');
     setNewMilestoneDate('');
   };
 
-  const getNextMilestoneNumber = () => {
-    const milestones = project.milestoneHistory || [];
-    if (milestones.length === 0) return 1;
-    const numbers = milestones.map(m => {
-      const match = m.name.match(/Milestone (\d+)/);
-      return match ? parseInt(match[1]) : 0;
-    });
-    const maxNumber = Math.max(...numbers);
-    return maxNumber + 1;
-  };
 
   const handleFCChange = (date: any) => {
     if (date) {
@@ -2148,59 +2229,74 @@ const ProjectDetail: React.FC = () => {
               Add Milestone
             </Button>
           </div>
-          <Table
-            dataSource={(project.milestoneHistory || []).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())}
-            columns={[
-              {
-                title: 'Milestone',
-                dataIndex: 'name',
-                key: 'name',
-                width: 150,
-                render: (text: string) => (
-                  <Text strong style={{ fontSize: '12px', color: '#172b4d' }}>
-                    {text}
-                  </Text>
-                )
-              },
-              {
-                title: 'Description',
-                dataIndex: 'condition',
-                key: 'condition',
-                render: (text: string) => (
-                  <Text style={{ fontSize: '12px', color: '#262626' }}>
-                    {text}
-                  </Text>
-                )
-              },
-              {
-                title: 'Updated By',
-                dataIndex: 'changedBy',
-                key: 'changedBy',
-                width: 150,
-                render: (text: string) => (
-                  <Text style={{ fontSize: '12px', color: '#262626' }}>
-                    {text}
-                  </Text>
-                )
-              },
-              {
-                title: 'Date',
-                dataIndex: 'date',
-                key: 'date',
-                width: 150,
-                render: (text: string) => (
-                  <Text style={{ fontSize: '12px', color: '#262626' }}>
-                    {dayjs(text).format('DD MMM YYYY')}
-                  </Text>
-                ),
-                sorter: (a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime()
-              }
-            ]}
-            pagination={false}
-            size="small"
-            rowKey="id"
-            style={{ marginTop: '8px' }}
-          />
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleMilestoneDragEnd}
+          >
+            <SortableContext
+              items={milestoneData.map((item) => item.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <Table
+                dataSource={milestoneData}
+                columns={[
+                  {
+                    title: '',
+                    key: 'drag',
+                    width: 40,
+                    render: () => (
+                      <MenuOutlined style={{ cursor: 'move', color: '#999' }} />
+                    )
+                  },
+                  {
+                    title: 'Milestone',
+                    dataIndex: 'condition',
+                    key: 'condition',
+                    render: (text: string) => (
+                      <Text style={{ fontSize: '12px', color: '#262626' }}>
+                        {text}
+                      </Text>
+                    )
+                  },
+                  {
+                    title: 'Updated By',
+                    dataIndex: 'changedBy',
+                    key: 'changedBy',
+                    width: 150,
+                    render: (text: string) => (
+                      <Text style={{ fontSize: '12px', color: '#262626' }}>
+                        {text}
+                      </Text>
+                    )
+                  },
+                  {
+                    title: 'Date',
+                    dataIndex: 'date',
+                    key: 'date',
+                    width: 150,
+                    render: (text: string) => (
+                      <Text style={{ fontSize: '12px', color: '#262626' }}>
+                        {dayjs(text).format('DD MMM YYYY')}
+                      </Text>
+                    )
+                  }
+                ]}
+                pagination={false}
+                size="small"
+                rowKey="id"
+                style={{ marginTop: '8px' }}
+                components={{
+                  body: {
+                    row: (props: any) => {
+                      const { 'data-row-key': rowKey, ...restProps } = props;
+                      return <SortableRow id={rowKey} {...restProps} />;
+                    },
+                  },
+                }}
+              />
+            </SortableContext>
+          </DndContext>
         </div>
       </Modal>
 
@@ -2227,26 +2323,13 @@ const ProjectDetail: React.FC = () => {
               <Text strong style={{ fontSize: '12px', color: '#262626' }}>
                 Milestone
               </Text>
-            </div>
-            <Text style={{ fontSize: '13px', color: '#172b4d', fontWeight: '600' }}>
-              Milestone {getNextMilestoneNumber()}
-            </Text>
-          </div>
-
-          <div style={{ marginBottom: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-              <Text strong style={{ fontSize: '12px', color: '#262626' }}>
-                Description
-              </Text>
               <span style={{ color: '#ff4d4f', fontSize: '12px' }}>*</span>
             </div>
-            <Input.TextArea
+            <Input
               value={newMilestoneDescription}
               onChange={(e) => setNewMilestoneDescription(e.target.value)}
-              placeholder="Enter description..."
-              rows={3}
+              placeholder="Enter milestone..."
               style={{
-                resize: 'vertical',
                 backgroundColor: 'white',
                 borderRadius: '6px',
                 border: '1px solid #f0f0f0',
@@ -2286,8 +2369,7 @@ const ProjectDetail: React.FC = () => {
             display: 'flex',
             gap: '8px',
             justifyContent: 'flex-end',
-            paddingTop: '8px',
-            borderTop: '1px solid #f0f0f0'
+            paddingTop: '8px'
           }}>
             <Button
               onClick={() => {

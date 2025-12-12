@@ -24,6 +24,14 @@ export interface ProjectData {
     progress: number;
     fcDate?: string;
     fcVersion?: number;
+    milestoneHistory?: Array<{
+        id: string;
+        name: string;
+        condition: string;
+        date: string;
+        changedAt: string;
+        changedBy: string;
+    }>;
     stages: {
         'executive-project': StageStatusType;
         'permitting': StageStatusType;

@@ -23,6 +23,24 @@
       "actualStart": "2025-06-18",
       "actualEnd": null,
       "lifecycleStatus": "in-progress",
+      "milestoneHistory": [
+        {
+          "id": "milestone-1",
+          "name": "Milestone 1",
+          "condition": "All stakeholders approved",
+          "date": "2025-06-20",
+          "changedAt": "2025-06-20",
+          "changedBy": "Sarah Johnson"
+        },
+        {
+          "id": "milestone-2",
+          "name": "Milestone 2",
+          "condition": "All permits obtained",
+          "date": "2025-07-15",
+          "changedAt": "2025-07-10",
+          "changedBy": "Mike Chen"
+        }
+      ],
       "chargers": [
         { "type": "dc", "count": 4, "make": "ABB", "model": "Terra 184", "capacity": "150kW" },
         { "type": "hpc", "count": 2, "make": "Tesla", "model": "Supercharger V3", "capacity": "250kW" }
@@ -49,6 +67,16 @@
       "actualStart": "2025-07-05",
       "actualEnd": null,
       "lifecycleStatus": "in-progress",
+      "milestoneHistory": [
+        {
+          "id": "milestone-1",
+          "name": "Milestone 1",
+          "condition": "Site preparation completed",
+          "date": "2025-07-10",
+          "changedAt": "2025-07-10",
+          "changedBy": "David Wilson"
+        }
+      ],
       "chargers": [
         { "type": "hpc", "count": 6, "make": "Tesla", "model": "Supercharger V3", "capacity": "250kW" }
       ]

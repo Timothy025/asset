@@ -141,8 +141,81 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
     return Math.max(0, Math.min(100, Math.round((elapsedDuration / totalDuration) * 100)));
   };
 
+  // Calculate milestone positions on timeline (using mock data)
+  const getMilestonePositions = () => {
+    if (!project.plannedStart || !project.plannedEnd) return [];
+
+    const projectStart = new Date(project.plannedStart);
+    const projectEnd = new Date(project.plannedEnd);
+    const today = new Date();
+
+    const totalDays = Math.max(1, (projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24));
+
+    // Mock milestone names
+    const milestoneNames = [
+      'Site Preparation Complete',
+      'Installation Started',
+      'Testing & Commissioning'
+    ];
+
+    // Generate mock milestone data - 3 milestones per project
+    const mockMilestones = [
+      {
+        name: milestoneNames[0],
+        date: new Date(projectStart.getTime() + (totalDays * 0.3 * 24 * 60 * 60 * 1000)) // 30% through timeline
+      },
+      {
+        name: milestoneNames[1],
+        date: new Date(projectStart.getTime() + (totalDays * 0.6 * 24 * 60 * 60 * 1000)) // 60% through timeline
+      },
+      {
+        name: milestoneNames[2],
+        date: new Date(projectStart.getTime() + (totalDays * 0.85 * 24 * 60 * 60 * 1000)) // 85% through timeline
+      }
+    ];
+
+    return mockMilestones.map((milestone, index) => {
+      const milestoneDate = milestone.date;
+      
+      // Check if milestone date is within project timeline
+      if (milestoneDate < projectStart || milestoneDate > projectEnd) return null;
+
+      const leftDays = Math.max(0, (milestoneDate.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24));
+      const milestonePercent = (leftDays / totalDays) * 100;
+
+      // Determine if milestone is crossed (past) or future
+      const isCrossed = milestoneDate <= today;
+
+      return {
+        left: `${milestonePercent}%`,
+        milestoneName: milestone.name,
+        milestoneDate: milestoneDate.toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }),
+        color: '#52c41a', // Always green for milestones
+        isCrossed: isCrossed,
+        index: index
+      };
+    }).filter(Boolean) as Array<{
+      left: string;
+      milestoneName: string;
+      milestoneDate: string;
+      color: string;
+      isCrossed: boolean;
+      index: number;
+    }>;
+  };
+
   const actualProgress = calculateOverallProgress();
   const baselineProgress = calculateBaselineProgress();
+  const milestonePositions = getMilestonePositions();
+  
+  // Debug: Log milestone positions
+  if (milestonePositions.length > 0) {
+    console.log('Project:', project.stationName, 'Milestones:', milestonePositions);
+  }
 
   // Get project status color
   const getStatusColor = () => {
@@ -227,7 +300,8 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
         display: 'flex',
         flexDirection: 'column',
         gap: '2px',
-        height: '20px'
+        height: '20px',
+        position: 'relative'
       }}>
         {/* Actual progress bar (top) */}
         <div style={{
@@ -235,7 +309,7 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
           height: '8px',
           backgroundColor: '#f0f0f0',
           borderRadius: '4px',
-          overflow: 'hidden'
+          overflow: 'visible'
         }}>
           <div style={{
             position: 'absolute',
@@ -268,6 +342,31 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
             transition: 'width 0.3s ease'
           }} />
         </div>
+        
+        {/* Milestone markers - Diamond symbols positioned on the bar (like FC markers) */}
+        {milestonePositions.map((pos, idx) => (
+          <Tooltip
+            key={idx}
+            title={`Milestone: ${pos.milestoneName} - ${pos.milestoneDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
+            placement="top"
+          >
+            <div
+              style={{
+                position: 'absolute',
+                left: `calc(${pos.left} - 6px)`, // Center the diamond
+                width: '12px',
+                height: '12px',
+                backgroundColor: '#52c41a', // Green color for milestones
+                top: '2px', // Position on the top bar (same as FC markers)
+                transform: 'rotate(45deg)', // Create diamond shape
+                border: '1px solid white',
+                zIndex: 10,
+                cursor: 'pointer',
+                boxShadow: '0 0 2px rgba(0,0,0,0.2)'
+              }}
+            />
+          </Tooltip>
+        ))}
       </div>
 
       {/* Project dates */}

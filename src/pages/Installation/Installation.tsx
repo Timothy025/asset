@@ -995,6 +995,53 @@ const Installation: React.FC = () => {
         return result;
     };
 
+    // Main timeline milestone positions calculation
+    const getMainTimelineMilestonePositions = (project: any, barStyle: any) => {
+        // Generate mock milestone data based on actual bar position
+        const actualBarLeft = parseFloat(barStyle.actualLeft);
+        const actualBarWidth = parseFloat(barStyle.actualWidth);
+        
+        // If bar is too small or doesn't exist, return empty
+        if (actualBarWidth < 5) return [];
+        
+        // Mock milestone names
+        const milestoneNames = [
+            'Site Preparation Complete',
+            'Installation Started',
+            'Testing & Commissioning'
+        ];
+        
+        // Generate 3 milestones at 30%, 60%, and 85% of the actual bar
+        const milestonePercentages = [
+            actualBarLeft + (actualBarWidth * 0.3),
+            actualBarLeft + (actualBarWidth * 0.6),
+            actualBarLeft + (actualBarWidth * 0.85)
+        ];
+
+        const today = new Date();
+        const timelineStart = timelineRangeStart;
+        const timelineEnd = timelineRangeEnd;
+        const totalTimelineDays = Math.max(1, (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+        
+        return milestonePercentages.map((percent, index) => {
+            // Calculate the date for this milestone
+            const leftDays = (percent / 100) * totalTimelineDays;
+            const milestoneDate = new Date(timelineStart.getTime() + (leftDays * 24 * 60 * 60 * 1000));
+            
+            return {
+                left: `${percent}%`,
+                milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
+                milestoneDate: milestoneDate.toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                }),
+                color: '#52c41a', // Green color for milestones
+                isCrossed: milestoneDate <= today
+            };
+        });
+    };
+
     // Main timeline FC positions calculation (relative to actual bar)
     const getMainTimelineFCPositions = (project: any, barStyle: any) => {
         // Use the actual FC date from the project data
@@ -1600,6 +1647,50 @@ const Installation: React.FC = () => {
             }];
         };
 
+        const getMilestonePositions = (project: any, actualStart: number, actualWidth: number) => {
+            // Generate mock milestone data for all projects - use actual bar position
+            // Calculate milestones based on the actual bar position and width
+            const totalTimelineDays = Math.max(1, (timelineRangeEnd.getTime() - timelineRangeStart.getTime()) / 86400000);
+            
+            // Use actual bar start and width to position milestones
+            const barStartPercent = actualStart;
+            const barEndPercent = actualStart + actualWidth;
+            
+            // Mock milestone names
+            const milestoneNames = [
+                'Site Preparation Complete',
+                'Installation Started',
+                'Testing & Commissioning'
+            ];
+            
+            // Generate 3 milestones at 30%, 60%, and 85% of the actual bar
+            const milestonePercentages = [
+                barStartPercent + (actualWidth * 0.3),
+                barStartPercent + (actualWidth * 0.6),
+                barStartPercent + (actualWidth * 0.85)
+            ];
+
+            const today = new Date();
+            
+            return milestonePercentages.map((percent, index) => {
+                // Calculate the date for this milestone
+                const leftDays = (percent / 100) * totalTimelineDays;
+                const milestoneDate = new Date(timelineRangeStart.getTime() + (leftDays * 24 * 60 * 60 * 1000));
+                
+                return {
+                    left: `${percent}%`,
+                    milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
+                    milestoneDate: milestoneDate.toLocaleDateString('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    }),
+                    color: '#52c41a', // Green color for milestones
+                    isCrossed: milestoneDate <= today
+                };
+            });
+        };
+
         return (
             <div style={{ padding: '0px' }}>
 
@@ -1768,6 +1859,7 @@ const Installation: React.FC = () => {
                                         const baselineStart = mockStart;
 
                                         const fcMarkerStyle = getFCPositions(project, actualStart, actualWidth);
+                                        const milestonePositions = getMilestonePositions(project, actualStart, actualWidth);
 
                                         return (
                                             <div key={project.key} style={{
@@ -1809,7 +1901,7 @@ const Installation: React.FC = () => {
                                                 {/* FC Markers - Diamond symbols inline with actual timeline bar */}
                                                 {fcMarkerStyle.map((pos, idx) => (
                                                     <Tooltip
-                                                        key={idx}
+                                                        key={`fc-${idx}`}
                                                         title={`FC ${pos.fcNumber} - ${pos.fcDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
                                                         placement="top"
                                                     >
@@ -1820,6 +1912,30 @@ const Installation: React.FC = () => {
                                                                 width: '12px',
                                                                 height: '12px',
                                                                 backgroundColor: pos.color,
+                                                                top: 2,
+                                                                zIndex: 6, // keep below sticky left projects column (zIndex: 10)
+                                                                cursor: 'pointer',
+                                                                transform: 'rotate(45deg)', // Create diamond shape
+                                                                border: '1px solid white'
+                                                            }}
+                                                        />
+                                                    </Tooltip>
+                                                ))}
+
+                                                {/* Milestone Markers - Green diamond symbols inline with actual timeline bar */}
+                                                {milestonePositions.map((pos, idx) => (
+                                                    <Tooltip
+                                                        key={`milestone-${idx}`}
+                                                        title={`Milestone: ${pos.milestoneName} - ${pos.milestoneDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
+                                                        placement="top"
+                                                    >
+                                                        <div
+                                                            style={{
+                                                                position: 'absolute',
+                                                                left: `calc(${pos.left} - 6px)`, // Center the diamond
+                                                                width: '12px',
+                                                                height: '12px',
+                                                                backgroundColor: '#52c41a', // Green color for milestones
                                                                 top: 2,
                                                                 zIndex: 6, // keep below sticky left projects column (zIndex: 10)
                                                                 cursor: 'pointer',
@@ -4047,6 +4163,7 @@ const Installation: React.FC = () => {
                                                         {paginatedTimelineProjects.map((project, index) => {
                                                             const barStyle = getProjectBarStyle(project);
                                                             const mainFCPositions = getMainTimelineFCPositions(project, barStyle);
+                                                            const mainMilestonePositions = getMainTimelineMilestonePositions(project, barStyle);
 
                                                             return (
                                                                 <div key={project.key} style={{
@@ -4083,7 +4200,7 @@ const Installation: React.FC = () => {
                                                                     {/* FC Markers - Diamond symbols inline with actual timeline bar */}
                                                                     {mainFCPositions.map((pos, idx) => (
                                                                         <Tooltip
-                                                                            key={idx}
+                                                                            key={`fc-${idx}`}
                                                                             title={`FC ${pos.fcNumber} - ${pos.fcDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
                                                                             placement="top"
                                                                         >
@@ -4094,6 +4211,30 @@ const Installation: React.FC = () => {
                                                                                     width: '12px',
                                                                                     height: '12px',
                                                                                     backgroundColor: pos.color,
+                                                                                    top: 6,
+                                                                                    zIndex: 6, // keep below sticky left projects column (zIndex: 10)
+                                                                                    cursor: 'pointer',
+                                                                                    transform: 'rotate(45deg)', // Create diamond shape
+                                                                                    border: '1px solid white'
+                                                                                }}
+                                                                            />
+                                                                        </Tooltip>
+                                                                    ))}
+
+                                                                    {/* Milestone Markers - Green diamond symbols inline with actual timeline bar */}
+                                                                    {mainMilestonePositions.map((pos, idx) => (
+                                                                        <Tooltip
+                                                                            key={`milestone-${idx}`}
+                                                                            title={`Milestone: ${pos.milestoneName} - ${pos.milestoneDate} ${pos.isCrossed ? '(Crossed)' : '(Future)'}`}
+                                                                            placement="top"
+                                                                        >
+                                                                            <div
+                                                                                style={{
+                                                                                    position: 'absolute',
+                                                                                    left: `calc(${pos.left} - 6px)`, // Center the diamond
+                                                                                    width: '12px',
+                                                                                    height: '12px',
+                                                                                    backgroundColor: '#52c41a', // Green color for milestones
                                                                                     top: 6,
                                                                                     zIndex: 6, // keep below sticky left projects column (zIndex: 10)
                                                                                     cursor: 'pointer',
