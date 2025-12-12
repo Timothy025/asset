@@ -2189,7 +2189,7 @@ const ProjectDetail: React.FC = () => {
                 key: 'date',
                 width: 150,
                 render: (text: string) => (
-                  <Text style={{ fontSize: '12px', color: '#1890ff', fontWeight: '500' }}>
+                  <Text style={{ fontSize: '12px', color: '#262626' }}>
                     {dayjs(text).format('DD MMM YYYY')}
                   </Text>
                 ),

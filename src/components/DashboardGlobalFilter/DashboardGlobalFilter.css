@@ -1,0 +1,24 @@
+.dashboard-filter-apply-btn {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+  color: #ffffff !important;
+}
+
+.dashboard-filter-apply-btn:hover {
+  background-color: #F04161 !important;
+  border-color: #F04161 !important;
+  color: #ffffff !important;
+}
+
+.dashboard-filter-apply-btn:focus {
+  background-color: #E23151 !important;
+  border-color: #E23151 !important;
+  color: #ffffff !important;
+}
+
+.dashboard-filter-apply-btn:active {
+  background-color: #D12141 !important;
+  border-color: #D12141 !important;
+  color: #ffffff !important;
+}
+

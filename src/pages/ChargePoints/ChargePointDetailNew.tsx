@@ -2177,24 +2177,41 @@ function ChargePointDetailNew() {
           <div style={{ display: 'flex', gap: 12 }}>
             <Button
               size="large"
-              icon={<FileExcelOutlined />}
+              type="primary"
               onClick={() => setIsExportModalOpen(true)}
               style={{
-                background: '#E23151',
+                backgroundColor: '#E23151',
                 borderColor: '#E23151',
                 color: '#fff',
                 height: 40,
                 borderRadius: 6,
                 fontWeight: 600,
                 fontSize: 14,
+                fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
                 padding: '0 16px',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
               }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#F04161';
+                e.currentTarget.style.borderColor = '#F04161';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#E23151';
+                e.currentTarget.style.borderColor = '#E23151';
+              }}
+              onMouseDown={(e) => {
+                e.currentTarget.style.backgroundColor = '#D12141';
+                e.currentTarget.style.borderColor = '#D12141';
+              }}
+              onMouseUp={(e) => {
+                e.currentTarget.style.backgroundColor = '#F04161';
+                e.currentTarget.style.borderColor = '#F04161';
+              }}
             >
-              Export
+              Charger Health Report
             </Button>
             <Dropdown
               menu={{

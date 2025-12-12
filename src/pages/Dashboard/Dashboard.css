@@ -134,6 +134,31 @@
     overflow: visible !important;
 }
 
+/* Apply Filters button - System color */
+.dashboard-apply-filter-btn {
+    background-color: #E23151 !important;
+    border-color: #E23151 !important;
+    color: #ffffff !important;
+}
+
+.dashboard-apply-filter-btn:hover {
+    background-color: #F04161 !important;
+    border-color: #F04161 !important;
+    color: #ffffff !important;
+}
+
+.dashboard-apply-filter-btn:focus {
+    background-color: #E23151 !important;
+    border-color: #E23151 !important;
+    color: #ffffff !important;
+}
+
+.dashboard-apply-filter-btn:active {
+    background-color: #D12141 !important;
+    border-color: #D12141 !important;
+    color: #ffffff !important;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
     .dashboard-content {

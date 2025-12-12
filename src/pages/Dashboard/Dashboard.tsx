@@ -2351,6 +2351,7 @@ const Dashboard: React.FC = () => {
                                             <Button
                                                 type="primary"
                                                 size="small"
+                                                className="dashboard-apply-filter-btn"
                                                 onClick={() => {
                                                     console.log('Applying installation filters:', { installationDateRange, installationAssignee, installationChargerType, xAxisPerspective, sortOrder });
                                                     setChartKey(prev => prev + 1);
@@ -2575,6 +2576,7 @@ const Dashboard: React.FC = () => {
                                             <Button
                                                 type="primary"
                                                 size="small"
+                                                className="dashboard-apply-filter-btn"
                                                 onClick={() => {
                                                     console.log('Applying preventive and service filters:', { serviceDateRange, serviceAssignee, serviceChargerType, servicePriority, xAxisPerspective, sortOrder });
                                                     setChartKey(prev => prev + 1);
@@ -2787,6 +2789,7 @@ const Dashboard: React.FC = () => {
                                             <Button
                                                 type="primary"
                                                 size="small"
+                                                className="dashboard-apply-filter-btn"
                                                 onClick={() => {
                                                     console.log('Applying asset filters:', { 
                                                         assetsDateRange, stationCpidHierarchy, serialNumber, 

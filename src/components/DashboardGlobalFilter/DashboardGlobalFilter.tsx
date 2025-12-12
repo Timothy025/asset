@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Input, Button, Typography, Checkbox, Card, DatePicker, Select } from 'antd';
 import { SearchOutlined, FilterOutlined, ClearOutlined, CalendarOutlined, UserOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { colors } from '../../styles/theme';
+import './DashboardGlobalFilter.css';
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -312,6 +314,7 @@ const DashboardGlobalFilter: React.FC<DashboardGlobalFilterProps> = ({
             type="primary"
             size="small"
             onClick={applyFilters}
+            className="dashboard-filter-apply-btn"
             style={{
               flex: 1,
               height: '32px',

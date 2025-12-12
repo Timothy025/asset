@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
+import dayjs from 'dayjs'
 import { Breadcrumb, Button, Input, Form, DatePicker, Row, Col, Select, message } from 'antd'
 import { HomeOutlined } from '@ant-design/icons'
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
@@ -19,10 +20,63 @@ L.Icon.Default.mergeOptions({
 
 function AddChargingStationPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const editData = location.state as any
+  
+  // Helper function to safely convert date to dayjs
+  const convertToDayjs = (value: any): any => {
+    if (!value) return undefined
+    if (dayjs.isDayjs(value)) return value
+    if (typeof value === 'string') {
+      const date = dayjs(value)
+      return date.isValid() ? date : undefined
+    }
+    if (value instanceof Date) {
+      const date = dayjs(value)
+      return date.isValid() ? date : undefined
+    }
+    return undefined
+  }
+  
+  // Process form data before creating form to ensure dates are valid
+  const processedFormData = editData?.editMode && editData?.formData ? (() => {
+    const formData: any = { ...editData.formData }
+    // Convert date string to dayjs object
+    if (formData.commissionedDate) {
+      formData.commissionedDate = convertToDayjs(formData.commissionedDate)
+    } else {
+      formData.commissionedDate = undefined
+    }
+    return formData
+  })() : undefined
+  
   const [form] = Form.useForm()
-  const [markerPosition, setMarkerPosition] = useState<[number, number]>([12.9716, 77.5946]) // Default to Bangalore
+  const initialMarkerPosition = editData?.markerPosition || [12.9716, 77.5946]
+  const [markerPosition, setMarkerPosition] = useState<[number, number]>(initialMarkerPosition)
   const [isLoadingAddress, setIsLoadingAddress] = useState(false)
   const [isMapLoaded, setIsMapLoaded] = useState(true)
+
+  // Pre-fill form when editing
+  useEffect(() => {
+    if (processedFormData) {
+      // Create a safe copy of form data, ensuring dates are valid dayjs objects
+      const safeFormData: any = { ...processedFormData }
+      
+      // Only set commissionedDate if it's a valid dayjs object
+      if (safeFormData.commissionedDate) {
+        if (!dayjs.isDayjs(safeFormData.commissionedDate) || !safeFormData.commissionedDate.isValid()) {
+          // Remove invalid date
+          delete safeFormData.commissionedDate
+        }
+      }
+      
+      form.setFieldsValue(safeFormData)
+      if (editData?.markerPosition) {
+        setMarkerPosition(editData.markerPosition)
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Handle form submission
   const handleFormSubmit = (values: any) => {
@@ -36,7 +90,11 @@ function AddChargingStationPage() {
     }
     
     console.log('Form values:', values)
-    message.success('Charging station added successfully!')
+    if (editData?.editMode) {
+      message.success('Charging station updated successfully!')
+    } else {
+      message.success('Charging station added successfully!')
+    }
     navigate('/charging-stations')
   }
 
@@ -194,12 +252,12 @@ function AddChargingStationPage() {
                 Charging stations
               </Button>
             },
-            { title: 'Add Charging Station' }
+            { title: editData?.editMode ? 'Edit Charging Station' : 'Add Charging Station' }
           ]}
           style={{ color: '#666666' }}
         />
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <h1>Add Charging Station</h1>
+          <h1>{editData?.editMode ? 'Edit Charging Station' : 'Add Charging Station'}</h1>
         </div>
       </div>
 
@@ -350,6 +408,16 @@ function AddChargingStationPage() {
               label="Commissioned Date"
               name="commissionedDate"
               rules={[{message: 'Please select commissioned date' }]}
+              getValueFromEvent={(value) => value}
+              normalize={(value) => {
+                if (!value) return null
+                if (dayjs.isDayjs(value)) return value
+                if (typeof value === 'string') {
+                  const date = dayjs(value)
+                  return date.isValid() ? date : null
+                }
+                return null
+              }}
             >
               <DatePicker 
                 placeholder="Commissioned Date" 

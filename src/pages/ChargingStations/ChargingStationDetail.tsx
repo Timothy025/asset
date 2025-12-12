@@ -29,6 +29,8 @@ import {
   PlusOutlined,
   SearchOutlined
 } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEdit } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css';
 import dayjs from 'dayjs';
 
@@ -827,6 +829,63 @@ function ChargingStationDetail() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <h1>{chargerData[0]?.station || `Station ${stationId}`}</h1>
           </div>
+          <Button
+            type="primary"
+            icon={<FontAwesomeIcon icon={faEdit} style={{ fontSize: '14px' }} />}
+            onClick={() => {
+              // Parse address to extract components
+              const addressParts = stationDetails.address.split(',').map(part => part.trim());
+              const addressLength = addressParts.length;
+              
+              // Extract coordinates from mapCenter
+              const coordinates = `${mapCenter[0]}, ${mapCenter[1]}`;
+              
+              // Parse phone number - remove all non-digits
+              const phoneNumber = stationDetails.phone?.replace(/[^\d]/g, '') || '';
+              
+              // Navigate with state containing station data
+              navigate('/charging-stations/add', {
+                state: {
+                  editMode: true,
+                  stationId: stationId,
+                  formData: {
+                    stationName: stationDetails.name,
+                    businessUnit: stationDetails.businessUnit || '',
+                    hierarchyLevels: stationDetails.hierarchyLevel || '',
+                    coordinates: coordinates,
+                    mainAddress: stationDetails.address,
+                    area: addressLength > 3 ? addressParts[addressLength - 4] || '' : '',
+                    city: addressLength > 2 ? addressParts[addressLength - 3] || '' : '',
+                    state: addressLength > 1 ? addressParts[addressLength - 2] || '' : '',
+                    country: addressLength > 0 ? addressParts[addressLength - 1] || '' : '',
+                    pincode: addressParts.find(part => /^\d{5,6}$/.test(part)) || '',
+                    landmark: stationDetails.landmark || '',
+                    commissionedDate: stationDetails.operationalSince ? stationDetails.operationalSince : null,
+                    contactPersonName: stationDetails.contactPerson || '',
+                    contactPersonNumber: phoneNumber,
+                    siteCapacity: ''
+                  },
+                  markerPosition: mapCenter
+                }
+              });
+            }}
+            style={{
+              backgroundColor: '#E23151',
+              borderColor: '#E23151',
+              color: '#fff',
+              height: 40,
+              borderRadius: 6,
+              fontWeight: 600,
+              fontSize: 14,
+              fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '0 16px'
+            }}
+          >
+            Edit Station
+          </Button>
         </div>
       </div>
 
