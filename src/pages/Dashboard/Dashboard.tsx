@@ -65,7 +65,7 @@ const Dashboard: React.FC = () => {
     const [mtbfTarget, setMtbfTarget] = useState<number>(1000);
     const [mttrTarget, setMttrTarget] = useState<number>(4);
     const [selectedCPs, setSelectedCPs] = useState<string[]>([]);
-    const [xAxisPerspective, setXAxisPerspective] = useState<string>('month');
+    const [xAxisPerspective, setXAxisPerspective] = useState<string>('date');
     const [networkPerformanceTarget, setNetworkPerformanceTarget] = useState<number>(80);
     const [sortOrder, setSortOrder] = useState<string | undefined>(undefined);
 
@@ -2365,7 +2365,7 @@ const Dashboard: React.FC = () => {
                                                     setInstallationDateRange(null);
                                                     setInstallationAssignee(undefined);
                                                     setInstallationChargerType(undefined);
-                                                    setXAxisPerspective('month');
+                                                    setXAxisPerspective('date');
                                                     setSortOrder(undefined);
                                                 }}
                                             >
@@ -2590,7 +2590,7 @@ const Dashboard: React.FC = () => {
                                                     setServiceAssignee(undefined);
                                                     setServiceChargerType(undefined);
                                                     setServicePriority(undefined);
-                                                    setXAxisPerspective('month');
+                                                    setXAxisPerspective('date');
                                                     setSortOrder(undefined);
                                                 }}
                                             >
@@ -2807,7 +2807,7 @@ const Dashboard: React.FC = () => {
                                                     setConnectorType(undefined);
                                                     setMakeModelHierarchy([]);
                                                     setStateName(undefined);
-                                                    setXAxisPerspective('month');
+                                                    setXAxisPerspective('date');
                                                     setSortOrder(undefined);
                                                 }}
                                             >
