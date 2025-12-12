@@ -235,6 +235,22 @@ const Dashboard: React.FC = () => {
     // Force chart re-render when filters change
     const [chartKey, setChartKey] = useState<number>(0);
 
+    // Map xAxisPerspective to timeGrain for charts
+    const getTimeGrainFromPerspective = (perspective: string): string => {
+        switch (perspective) {
+            case 'date':
+                return 'daily';
+            case 'month':
+                return 'monthly';
+            case 'quarter':
+                return 'quarterly';
+            case 'year':
+                return 'yearly';
+            default:
+                return 'monthly';
+        }
+    };
+
     // Mock data for filter options
     const chargerTypes = ['AC', 'DC'];
     const powerRatings = ['7kW', '22kW', '60kW', '120kW', '150kW+'];
@@ -566,7 +582,7 @@ const Dashboard: React.FC = () => {
         title: { show: false },
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        xAxis: { type: 'category', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)) },
         yAxis: { 
             type: 'value',
             name: 'Count',
@@ -602,7 +618,7 @@ const Dashboard: React.FC = () => {
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
         xAxis: { 
             type: 'category', 
-            data: generateTimeData(timeGrain),
+            data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)),
             axisLabel: {
                 rotate: 45
             }
@@ -625,7 +641,7 @@ const Dashboard: React.FC = () => {
                 name: 'FC0 Count',
                 type: 'bar',
                 stack: 'completion',
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 5)), // 5-20 FC0 projects
+                data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 15 + 5)), // 5-20 FC0 projects
                 itemStyle: { color: COLORS.SUCCESS }, // Green for FC0
                 label: { show: false }
             },
@@ -633,7 +649,7 @@ const Dashboard: React.FC = () => {
                 name: 'Actual Completion',
                 type: 'bar',
                 stack: 'completion',
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 10)), // 10-30 actual completions
+                data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 20 + 10)), // 10-30 actual completions
                 itemStyle: { color: COLORS.PRIMARY }, // Blue for actual completion
                 label: { show: false }
             }
@@ -655,7 +671,7 @@ const Dashboard: React.FC = () => {
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
         xAxis: { 
             type: 'category', 
-            data: generateTimeData(timeGrain),
+            data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)),
             axisLabel: {
                 rotate: 45
             }
@@ -678,7 +694,7 @@ const Dashboard: React.FC = () => {
                 name: 'AC Chargers',
             type: 'bar', 
                 stack: 'chargerType',
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
+                data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 25 + 10)), // 10-35 AC chargers
                 itemStyle: { color: COLORS.PRIMARY }, // Blue for AC
                 label: { show: false }
             },
@@ -686,7 +702,7 @@ const Dashboard: React.FC = () => {
                 name: 'DC Chargers',
                 type: 'bar',
                 stack: 'chargerType',
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 5)), // 5-25 DC chargers
+                data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 20 + 5)), // 5-25 DC chargers
                 itemStyle: { color: COLORS.SUCCESS }, // Green for DC
                 label: { show: false }
             }
@@ -703,7 +719,7 @@ const Dashboard: React.FC = () => {
             }
         },
         grid: { left: 32, right: 16, top: 16, bottom: 32 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        xAxis: { type: 'category', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)) },
         yAxis: { 
             type: 'value',
             name: 'Count',
@@ -719,7 +735,7 @@ const Dashboard: React.FC = () => {
         series: [{ 
             name: 'Projects Completed',
             type: 'bar', 
-            data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 100)),
+            data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 100)),
             itemStyle: { color: COLORS.PRIMARY }
         }]
     });
@@ -727,7 +743,7 @@ const Dashboard: React.FC = () => {
     const groupedBarOptions = (categories: string[]) => ({
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        xAxis: { type: 'category', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)) },
         yAxis: { 
             type: 'value',
             name: 'Count',
@@ -742,8 +758,8 @@ const Dashboard: React.FC = () => {
         },
         legend: { bottom: 20, itemGap: 30, textStyle: { fontSize: 12 } },
         series: [
-            { name: 'New', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 80 + 20)) },
-            { name: 'Completed', type: 'bar', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 80 + 20)) }
+            { name: 'New', type: 'bar', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 80 + 20)) },
+            { name: 'Completed', type: 'bar', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 80 + 20)) }
         ]
     });
 
@@ -879,7 +895,7 @@ const Dashboard: React.FC = () => {
     const stackedColumnOptions = (categories: string[], seriesNames: string[]) => ({
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 80 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        xAxis: { type: 'category', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)) },
         yAxis: { 
             type: 'value',
             name: 'Count',
@@ -897,7 +913,7 @@ const Dashboard: React.FC = () => {
             name: s,
             type: 'bar',
             stack: 'mix',
-            data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 100))
+            data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 100))
         }))
     });
 
@@ -1076,7 +1092,7 @@ const Dashboard: React.FC = () => {
         return {
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        xAxis: { type: 'category', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)) },
             yAxis: { 
                 type: 'value',
                 name: 'Count',
@@ -1092,15 +1108,15 @@ const Dashboard: React.FC = () => {
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
             color: statusColors, // Set the color palette
         series: [
-            { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 12 + 8)) },
-            { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 10 + 6)) },
-            { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 10)) },
-            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 18 + 12)) },
-            { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 6 + 3)) },
-            { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 8 + 5)) },
-            { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 7 + 4)) },
-            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 25 + 15)) }
+            { name: 'Unassigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Assigned', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 12 + 8)) },
+            { name: 'Accepted', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 10 + 6)) },
+            { name: 'En-route', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 15 + 10)) },
+            { name: 'Working', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 18 + 12)) },
+            { name: 'Forwarded', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 6 + 3)) },
+            { name: 'In-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 8 + 5)) },
+            { name: 'Completed in-review', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 7 + 4)) },
+            { name: 'Completed', type: 'line', stack: 'status', areaStyle: {}, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 25 + 15)) }
         ]
         };
     };
@@ -1201,7 +1217,7 @@ const Dashboard: React.FC = () => {
     const slaActualsOptions = () => ({
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        xAxis: { type: 'category', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)) },
         yAxis: { 
             type: 'value', 
             name: 'Hours',
@@ -1220,14 +1236,14 @@ const Dashboard: React.FC = () => {
                 name: 'SLA Target',
                 type: 'line',
                 smooth: true,
-                data: generateTimeData(timeGrain).map(() => 4), // 4 hour SLA
+                data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => 4), // 4 hour SLA
                 lineStyle: { color: COLORS.ERROR, type: 'dashed' }
             },
             {
                 name: 'Actual Completion',
                 type: 'line',
                 smooth: true,
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 3 + 2)) // 2-5 hours
+                data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 3 + 2)) // 2-5 hours
             }
         ]
     });
@@ -1241,7 +1257,7 @@ const Dashboard: React.FC = () => {
         if (uptimeXAxisView === 'time') {
             // Trend over time data
             allData = [88, 92, 85, 94, 89, 91, 87, 95, 90, 93];
-            allLabels = generateTimeData(timeGrain);
+            allLabels = generateTimeData(getTimeGrainFromPerspective(xAxisPerspective));
         } else if (uptimeXAxisView === 'make') {
             // Make-based data
             allData = [89.2, 92.5, 87.8, 91.3, 88.7];
@@ -1389,7 +1405,7 @@ const Dashboard: React.FC = () => {
             allPositiveStopWithoutIssuesData = [30, 28, 35, 29, 32];
         } else {
             // Time trend data (default)
-            allLabels = generateTimeData(timeGrain);
+            allLabels = generateTimeData(getTimeGrainFromPerspective(xAxisPerspective));
             allNegativeStopData = allLabels.map(() => Math.floor(Math.random() * 50 + 100));
             allPositiveStopWithIssuesData = allLabels.map(() => Math.floor(Math.random() * 15 + 5));
             allPositiveStopWithoutIssuesData = allLabels.map(() => Math.floor(Math.random() * 30 + 20));
@@ -1530,7 +1546,7 @@ const Dashboard: React.FC = () => {
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
         xAxis: { 
             type: 'category', 
-            data: generateTimeData(timeGrain),
+            data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)),
             name: 'Time',
             nameLocation: 'middle',
             nameGap: 30
@@ -1556,13 +1572,13 @@ const Dashboard: React.FC = () => {
             { 
                 name: 'MTTR (Hours)', 
                 type: 'bar', 
-                data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 4 + 2)),
+                data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 4 + 2)),
                 itemStyle: { color: COLORS.SUCCESS }
             },
             { 
                 name: `Target (${mttrTarget}h)`, 
                 type: 'line', 
-                data: generateTimeData(timeGrain).map(() => mttrTarget), 
+                data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => mttrTarget), 
                 lineStyle: { color: COLORS.ERROR, type: 'dashed' },
                 symbol: 'none'
             }
@@ -1573,7 +1589,7 @@ const Dashboard: React.FC = () => {
     const capacityOptions = () => ({
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        xAxis: { type: 'category', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)) },
         yAxis: { 
             type: 'value', 
             name: 'kW', 
@@ -1588,8 +1604,8 @@ const Dashboard: React.FC = () => {
         },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [
-            { name: 'Actual Peak (kW)', type: 'scatter', data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 20 + 80)) },
-            { name: 'Rated Capacity (120kW)', type: 'line', data: generateTimeData(timeGrain).map(() => 120), lineStyle: { color: COLORS.ERROR, type: 'dashed' } }
+            { name: 'Actual Peak (kW)', type: 'scatter', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 20 + 80)) },
+            { name: 'Rated Capacity (120kW)', type: 'line', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => 120), lineStyle: { color: COLORS.ERROR, type: 'dashed' } }
         ]
     });
 
@@ -1630,7 +1646,7 @@ const Dashboard: React.FC = () => {
     const maintenanceComplianceOptions = () => ({
         tooltip: { trigger: 'axis' },
         grid: { left: 32, right: 16, top: 16, bottom: 100 },
-        xAxis: { type: 'category', data: generateTimeData(timeGrain) },
+        xAxis: { type: 'category', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)) },
         yAxis: { 
             type: 'value', 
             name: 'Compliance %', 
@@ -1647,8 +1663,8 @@ const Dashboard: React.FC = () => {
         },
         legend: { bottom: 20, itemGap: 20, textStyle: { fontSize: 11 } },
         series: [
-            { name: 'Compliance %', type: 'line', smooth: true, data: generateTimeData(timeGrain).map(() => Math.floor(Math.random() * 15 + 85)) },
-            { name: 'Target (95%)', type: 'line', data: generateTimeData(timeGrain).map(() => 95), lineStyle: { color: COLORS.ERROR, type: 'dashed' } }
+            { name: 'Compliance %', type: 'line', smooth: true, data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => Math.floor(Math.random() * 15 + 85)) },
+            { name: 'Target (95%)', type: 'line', data: generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)).map(() => 95), lineStyle: { color: COLORS.ERROR, type: 'dashed' } }
         ]
     });
 
@@ -1716,17 +1732,21 @@ const Dashboard: React.FC = () => {
         let xAxisData: string[];
         let xAxisName: string;
         
-        if (xAxisPerspective === 'month') {
+        if (xAxisPerspective === 'date') {
+            // Show daily data
+            xAxisData = generateTimeData(getTimeGrainFromPerspective(xAxisPerspective));
+            xAxisName = 'Date';
+        } else if (xAxisPerspective === 'month') {
             // Default: Show OEM data
             xAxisData = ['UFC', 'ABB', 'Mindra', 'Exicom', 'Kempower', 'ADORDigatron', 'Chatura Energies', 'BrightBlu', 'Flextron', 'Siemens Masstech', 'Plugzmart', 'TellusPower', 'Amara Raja', 'Delta'];
             xAxisName = 'OEM';
         } else if (xAxisPerspective === 'quarter') {
             // Show quarterly data
-            xAxisData = ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'];
+            xAxisData = generateTimeData(getTimeGrainFromPerspective(xAxisPerspective));
             xAxisName = 'Quarter';
         } else {
             // Show yearly data
-            xAxisData = ['2022', '2023', '2024'];
+            xAxisData = generateTimeData(getTimeGrainFromPerspective(xAxisPerspective));
             xAxisName = 'Year';
         }
         
@@ -1788,7 +1808,7 @@ const Dashboard: React.FC = () => {
             nameLocation: 'middle',
                 nameGap: 50,
             axisLabel: { 
-                    rotate: xAxisPerspective === 'month' ? 45 : 0,
+                    rotate: (xAxisPerspective === 'month' || xAxisPerspective === 'date') ? 45 : 0,
                 interval: 0
             }
         },
@@ -2298,9 +2318,13 @@ const Dashboard: React.FC = () => {
                                                 <Text>X-Axis View:</Text>
                                                 <Select
                                                     value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
+                                                    onChange={(value) => {
+                                                        setXAxisPerspective(value);
+                                                        setChartKey(prev => prev + 1);
+                                                    }}
                                                     style={{ width: 120 }}
                                                 >
+                                                    <Option value="date">Date</Option>
                                                     <Option value="month">Month</Option>
                                                     <Option value="quarter">Quarter</Option>
                                                     <Option value="year">Year</Option>
@@ -2375,7 +2399,7 @@ const Dashboard: React.FC = () => {
                                             title="Projects Completed"
                                             onDownload={(format) => handleDownloadChart('Projects Completed', format || 'png')}
                                         >
-                                            <ReactECharts key={`projects-${chartKey}`} option={barOptions(generateTimeData(timeGrain))} style={{ height: '100%' }} />
+                                            <ReactECharts key={`projects-${chartKey}`} option={barOptions(generateTimeData(getTimeGrainFromPerspective(xAxisPerspective)))} style={{ height: '100%' }} />
                                         </ChartCard>
                                     </Col>
                                 </Row>
@@ -2518,9 +2542,13 @@ const Dashboard: React.FC = () => {
                                                 <Text>X-Axis View:</Text>
                                                 <Select
                                                     value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
+                                                    onChange={(value) => {
+                                                        setXAxisPerspective(value);
+                                                        setChartKey(prev => prev + 1);
+                                                    }}
                                                     style={{ width: 120 }}
                                                 >
+                                                    <Option value="date">Date</Option>
                                                     <Option value="month">Month</Option>
                                                     <Option value="quarter">Quarter</Option>
                                                     <Option value="year">Year</Option>
@@ -2726,9 +2754,13 @@ const Dashboard: React.FC = () => {
                                                 <Text>X-Axis View:</Text>
                                                 <Select
                                                     value={xAxisPerspective}
-                                                    onChange={setXAxisPerspective}
+                                                    onChange={(value) => {
+                                                        setXAxisPerspective(value);
+                                                        setChartKey(prev => prev + 1);
+                                                    }}
                                                     style={{ width: 120 }}
                                                 >
+                                                    <Option value="date">Date</Option>
                                                     <Option value="month">Month</Option>
                                                     <Option value="quarter">Quarter</Option>
                                                     <Option value="year">Year</Option>

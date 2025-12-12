@@ -40,8 +40,12 @@ function ChargingStationDetail() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('chargers');
   const [isAssignSpareModalOpen, setIsAssignSpareModalOpen] = useState(false);
+  const [isUnassignSpareModalOpen, setIsUnassignSpareModalOpen] = useState(false);
+  const [selectedSpareForUnassign, setSelectedSpareForUnassign] = useState<any>(null);
   const [assignSpareForm] = Form.useForm();
+  const [unassignSpareForm] = Form.useForm();
   const selectedPartNumbers = Form.useWatch('selectedPartNumbers', assignSpareForm);
+  const watchedUnassignSpareLocation = Form.useWatch('spareLocation', unassignSpareForm);
   const [searchText, setSearchText] = useState('');
 
   // Mock charger data based on the image
@@ -229,7 +233,22 @@ function ChargingStationDetail() {
   };
 
   const handleUnassignSpare = (record: any) => {
-    message.success(`Spare part ${record.partId} unassigned successfully`);
+    setSelectedSpareForUnassign(record);
+    setIsUnassignSpareModalOpen(true);
+    // Pre-populate form with existing data
+    unassignSpareForm.setFieldsValue({
+      partNumber: record.partId,
+      currentLocation: record.name || 'Current Location',
+      unassignmentReason: ''
+    });
+  };
+
+  const handleUnassignSpareSubmit = (values: any) => {
+    console.log('Unassign spare:', values);
+    message.success('Spare part unassigned successfully!');
+    setIsUnassignSpareModalOpen(false);
+    unassignSpareForm.resetFields();
+    setSelectedSpareForUnassign(null);
   };
 
   const handleAssignSpare = () => {
@@ -1148,6 +1167,123 @@ function ChargingStationDetail() {
                 }}
               >
                 Assign Part
+              </Button>
+            </div>
+          </Form>
+        </Modal>
+
+        {/* Unassign Spare Modal */}
+        <Modal
+          title="Unassign Spare Part"
+          open={isUnassignSpareModalOpen}
+          onCancel={() => {
+            setIsUnassignSpareModalOpen(false);
+            unassignSpareForm.resetFields();
+            setSelectedSpareForUnassign(null);
+          }}
+          footer={null}
+          width={600}
+          destroyOnClose
+        >
+          <Form
+            form={unassignSpareForm}
+            layout="vertical"
+            onFinish={handleUnassignSpareSubmit}
+            style={{ marginTop: 16 }}
+          >
+            <Form.Item
+              name="partNumber"
+              label="Part Number"
+              rules={[{ required: true, message: 'Part number is required' }]}
+            >
+              <Input disabled placeholder={selectedSpareForUnassign?.partId} />
+            </Form.Item>
+
+            <Form.Item
+              name="chargerCondition"
+              label="Spare Condition"
+              rules={[{ required: true, message: 'Please select spare condition' }]}
+              initialValue="operational"
+            >
+              <Select
+                placeholder="Select spare condition"
+                options={[
+                  { value: 'operational', label: 'Operational' },
+                  { value: 'damaged', label: 'Damaged' }
+                ]}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="spareLocation"
+              label="Spare Location"
+              rules={[{ required: true, message: 'Please select spare location' }]}
+              initialValue="spare_inventory"
+            >
+              <Select
+                placeholder="Select spare location"
+                options={[
+                  { value: 'spare_inventory', label: 'Spare Inventory' },
+                  { value: 'archive', label: 'Archive' }
+                ]}
+              />
+            </Form.Item>
+
+            {watchedUnassignSpareLocation && (
+              <Form.Item
+                name="warehouseLocation"
+                label="Warehouse Location"
+                rules={[{ required: true, message: 'Please select warehouse location' }]}
+              >
+                <Select
+                  placeholder="Select warehouse location"
+                  options={[
+                    { value: 'main', label: 'Main Warehouse' },
+                    { value: 'service', label: 'Service Center' },
+                    { value: 'a12', label: 'Warehouse A - Shelf 12' },
+                    { value: 'b05', label: 'Warehouse B - Shelf 5' },
+                    { value: 'c03', label: 'Warehouse C - Shelf 3' }
+                  ]}
+                  showSearch
+                  filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+                />
+              </Form.Item>
+            )}
+
+            <Form.Item
+              name="unassignmentReason"
+              label="Unassignment Reason (Optional)"
+            >
+              <Input.TextArea
+                placeholder="Enter reason for unassignment"
+                rows={3}
+              />
+            </Form.Item>
+
+            <div style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '24px',
+              paddingTop: '16px',
+              borderTop: '1px solid #f0f0f0'
+            }}>
+              <Button onClick={() => {
+                setIsUnassignSpareModalOpen(false);
+                unassignSpareForm.resetFields();
+                setSelectedSpareForUnassign(null);
+              }}>
+                Cancel
+              </Button>
+              <Button 
+                type="primary" 
+                htmlType="submit"
+                style={{
+                  backgroundColor: '#E23151',
+                  borderColor: '#E23151'
+                }}
+              >
+                Unassign Part
               </Button>
             </div>
           </Form>

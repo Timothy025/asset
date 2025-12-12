@@ -3543,12 +3543,12 @@ function ChargePointDetailNew() {
 
           <Form.Item
             name="chargerCondition"
-            label="Charger Condition"
-            rules={[{ required: true, message: 'Please select charger condition' }]}
+            label="Spare Condition"
+            rules={[{ required: true, message: 'Please select spare condition' }]}
             initialValue="operational"
           >
             <Select
-              placeholder="Select charger condition"
+              placeholder="Select spare condition"
               options={[
                 { value: 'operational', label: 'Operational' },
                 { value: 'damaged', label: 'Damaged' }
@@ -3664,12 +3664,12 @@ function ChargePointDetailNew() {
 
           <Form.Item
             name="chargerCondition"
-            label="Charger Condition"
-            rules={[{ required: true, message: 'Please select charger condition' }]}
+            label="Spare Condition"
+            rules={[{ required: true, message: 'Please select spare condition' }]}
             initialValue="operational"
           >
             <Select
-              placeholder="Select charger condition"
+              placeholder="Select spare condition"
               options={[
                 { value: 'operational', label: 'Operational' },
                 { value: 'damaged', label: 'Damaged' }
