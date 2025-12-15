@@ -1,11 +1,11 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown } from 'antd';
+import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
-import { RightOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ClockCircleOutlined, FolderAddOutlined, InfoCircleOutlined, DownOutlined, CaretUpOutlined, CaretDownOutlined, MenuOutlined } from '@ant-design/icons';
+import { RightOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ClockCircleOutlined, FolderAddOutlined, InfoCircleOutlined, DownOutlined, CaretUpOutlined, CaretDownOutlined, MenuOutlined, SwapOutlined } from '@ant-design/icons';
 import { HomeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
@@ -77,11 +77,16 @@ const DraggableBodyRow = ({ index, moveRow, programName, projectKey, className, 
 
 // Droppable Program Panel Component
 const DroppableProgramPanel = ({ children, programName, onDrop, ...props }: any) => {
-    const [{ isOver }, drop] = useDrop({
+    const [{ isOver, canDrop }, drop] = useDrop({
         accept: [type, PROGRAM_DROP_TYPE],
-        collect: (monitor) => ({
-            isOver: monitor.isOver(),
-        }),
+        collect: (monitor) => {
+            const item = monitor.getItem<{ programName?: string }>() || {};
+            const isDifferentProgram = Boolean(item.programName && item.programName !== programName);
+            return {
+                isOver: monitor.isOver(),
+                canDrop: isDifferentProgram && monitor.getItemType() === type
+            };
+        },
         drop: (item: any) => {
             if (onDrop && item.programName !== programName) {
                 onDrop(item, programName);
@@ -89,18 +94,21 @@ const DroppableProgramPanel = ({ children, programName, onDrop, ...props }: any)
         },
     });
 
+    const showMarker = isOver && canDrop;
+
     const style = {
         ...props.style,
-        backgroundColor: isOver ? '#f0f7ff' : 'transparent',
-        border: isOver ? '2px dashed #1890ff' : 'none',
-        borderRadius: isOver ? '4px' : '0',
-        padding: isOver ? '8px' : '0',
+        backgroundColor: showMarker ? '#f0f7ff' : 'transparent',
+        border: showMarker ? '2px dashed #1890ff' : 'none',
+        borderRadius: showMarker ? '4px' : '0',
+        padding: showMarker ? '8px' : '0',
         transition: 'all 0.2s',
         minHeight: '50px',
+        position: 'relative' as const
     };
 
     return (
-        <div ref={drop} style={style} {...props}>
+        <div ref={drop} style={style} className={showMarker ? 'program-drop--active' : ''} {...props}>
             {children}
         </div>
     );
@@ -556,6 +564,9 @@ const Installation: React.FC = () => {
     // Drag and drop state
     const [isMoveConfirmModalVisible, setIsMoveConfirmModalVisible] = useState(false);
     const [moveProjectData, setMoveProjectData] = useState<{ project: ProjectData; fromProgram: string; toProgram: string } | null>(null);
+    const [selectedProjectKeys, setSelectedProjectKeys] = useState<string[]>([]);
+    const [isBulkMoveModalVisible, setIsBulkMoveModalVisible] = useState(false);
+    const [bulkMoveTarget, setBulkMoveTarget] = useState<string | null>(null);
 
     // Inline FC editing state
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
@@ -647,6 +658,64 @@ const Installation: React.FC = () => {
     const handleInlineFCCancel = () => {
         setInlineEditingProject(null);
     };
+
+    const handleProjectSelect = useCallback(({ projectKey, isSelected }: { projectKey: string; isSelected: boolean }) => {
+        setSelectedProjectKeys(prev => {
+            if (isSelected) {
+                if (prev.includes(projectKey)) return prev;
+                return [...prev, projectKey];
+            }
+            return prev.filter(key => key !== projectKey);
+        });
+    }, []);
+
+    const handleClearSelection = useCallback(() => {
+        setSelectedProjectKeys([]);
+    }, []);
+
+    const handleBulkMoveOpen = useCallback(() => {
+        if (selectedProjectKeys.length === 0) return;
+        setIsBulkMoveModalVisible(true);
+    }, [selectedProjectKeys.length]);
+
+    const handleBulkMoveCancel = useCallback(() => {
+        setIsBulkMoveModalVisible(false);
+        setBulkMoveTarget(null);
+    }, []);
+
+    const handleBulkMoveConfirm = useCallback(() => {
+        if (!bulkMoveTarget || selectedProjectKeys.length === 0) {
+            setIsBulkMoveModalVisible(false);
+            return;
+        }
+
+        setProgramsData(prevPrograms =>
+            prevPrograms.map(program => {
+                const remainingProjects = program.projects.filter(p => !selectedProjectKeys.includes(p.key));
+                if (program.name !== bulkMoveTarget) {
+                    return { ...program, projects: remainingProjects };
+                }
+
+                const projectsToMove = selectedProjectKeys
+                    .map(key => projectsData.find(project => project.key === key))
+                    .filter((project): project is ProjectData => Boolean(project));
+
+                const mergedProjects = [...remainingProjects];
+                projectsToMove.forEach(project => {
+                    const alreadyPresent = mergedProjects.some(existing => existing.key === project.key);
+                    if (!alreadyPresent) mergedProjects.push(project);
+                });
+
+                return { ...program, projects: mergedProjects };
+            })
+        );
+
+        setIsBulkMoveModalVisible(false);
+        setBulkMoveTarget(null);
+        handleClearSelection();
+    }, [bulkMoveTarget, selectedProjectKeys, projectsData, handleClearSelection]);
+
+    const isMoveActionEnabled = selectedProjectKeys.length > 0;
     const processStatuses = [
         { value: 'not-started', label: 'Not Started' },
         { value: 'in-progress', label: 'In Progress' },
@@ -2179,6 +2248,25 @@ const Installation: React.FC = () => {
                                     }}
                                 />
                             </Badge>
+                            {groupByProgram && (
+                                <Button
+                                    size="large"
+                                    icon={<SwapOutlined />}
+                                    style={{
+                                        borderColor: isMoveActionEnabled ? '#E23151' : '#d9d9d9',
+                                        color: isMoveActionEnabled ? '#E23151' : '#8c8c8c',
+                                        height: 40,
+                                        borderRadius: 4,
+                                        fontWeight: 600,
+                                        borderWidth: '1.5px',
+                                        fontSize: 14
+                                    }}
+                                    disabled={!isMoveActionEnabled}
+                                    onClick={handleBulkMoveOpen}
+                                >
+                                    Move
+                                </Button>
+                            )}
                             <Button
                                 size="large"
                                 icon={<FolderAddOutlined />}
@@ -2574,7 +2662,52 @@ const Installation: React.FC = () => {
                                     <div className="table-panel">
                                         {(() => {
                                             // Define all columns with conditional widths for draft tab
+                                                    const allVisibleSelected = tabFilteredProjects.length > 0 &&
+                                                        tabFilteredProjects.every(project => selectedProjectKeys.includes(project.key));
+
+                                                    const someVisibleSelected = tabFilteredProjects.some(project =>
+                                                        selectedProjectKeys.includes(project.key)
+                                                    ) && !allVisibleSelected;
+
+                                                    const handleToggleSelectAllVisible = (checked: boolean) => {
+                                                        if (checked) {
+                                                            const visibleKeys = tabFilteredProjects.map(project => project.key);
+                                                            setSelectedProjectKeys(prev => Array.from(new Set([...prev, ...visibleKeys])));
+                                                            return;
+                                                        }
+                                                        setSelectedProjectKeys(prev =>
+                                                            prev.filter(key => !tabFilteredProjects.some(project => project.key === key))
+                                                        );
+                                                    };
+
+                                            const selectionColumn = groupByProgram ? [{
+                                                title: (
+                                                    <Checkbox
+                                                        checked={allVisibleSelected}
+                                                        indeterminate={someVisibleSelected}
+                                                        onChange={(e) => handleToggleSelectAllVisible(e.target.checked)}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    />
+                                                ),
+                                                key: 'select',
+                                                width: 40,
+                                                fixed: 'left' as const,
+                                                render: (_: any, record: ProjectData) => {
+                                                    const isChecked = selectedProjectKeys.includes(record.key);
+                                                    return (
+                                                        <div className={`project-select-checkbox ${isChecked ? 'project-select-checkbox--active' : ''}`}>
+                                                            <Checkbox
+                                                                checked={isChecked}
+                                                                onChange={(e) => handleProjectSelect({ projectKey: record.key, isSelected: e.target.checked })}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            />
+                                                        </div>
+                                                    );
+                                                }
+                                            }] : [];
+
                                             const allColumns = [
+                                                ...selectionColumn,
                                                 // Drag handle column - only show when groupByProgram is enabled
                                                 ...(groupByProgram ? [{
                                                     title: '',
@@ -3877,14 +4010,17 @@ const Installation: React.FC = () => {
                                                                                         projectKey: record.key,
                                                                                         moveRow: createMoveRow(program.name, programProjects),
                                                                                         onClick: (e: any) => {
-                                                                                            // Don't navigate if clicking on drag handle
+                                                                                            // Don't navigate if clicking on drag handle or selection checkbox
                                                                                             const target = e.target as HTMLElement;
                                                                                             if (target.closest('.anticon-menu')) {
                                                                                                 return;
                                                                                             }
+                                                                                            if (target.closest('.project-select-checkbox')) {
+                                                                                                return;
+                                                                                            }
                                                                                             handleProjectClick(record);
                                                                                         },
-                                                                                        className: 'clickable-row'
+                                                                                        className: 'clickable-row project-row'
                                                                                     })}
                                                                                 />
                                                                         </DroppableProgramPanel>
@@ -3933,9 +4069,13 @@ const Installation: React.FC = () => {
                                                             )
                                                         }}
                                                         onRow={(record) => ({
-                                                            onClick: () => handleProjectClick(record),
+                                                        onClick: (e: any) => {
+                                                            const target = e.target as HTMLElement;
+                                                            if (target.closest('.project-select-checkbox')) return;
+                                                            handleProjectClick(record);
+                                                        },
                                                             style: { cursor: 'pointer' },
-                                                            className: 'clickable-row'
+                                                            className: 'clickable-row project-row'
                                                         })}
                                                     />
                                                 )
@@ -4397,6 +4537,27 @@ const Installation: React.FC = () => {
                         onChange={(e) => setNewProgramName(e.target.value)}
                     />
                 </div>
+            </Modal>
+
+            {/* Bulk Move Projects Modal */}
+            <Modal
+                title="Move Projects"
+                open={isBulkMoveModalVisible}
+                onOk={handleBulkMoveConfirm}
+                onCancel={handleBulkMoveCancel}
+                okButtonProps={{ disabled: !bulkMoveTarget }}
+                okText="Move"
+            >
+                <p style={{ marginBottom: 12 }}>
+                    Select a program to move {selectedProjectKeys.length} project{selectedProjectKeys.length === 1 ? '' : 's'} into.
+                </p>
+                <Select
+                    placeholder="Select target program"
+                    value={bulkMoveTarget || undefined}
+                    onChange={(value) => setBulkMoveTarget(value)}
+                    style={{ width: '100%' }}
+                    options={programsData.map(program => ({ value: program.name, label: program.name }))}
+                />
             </Modal>
 
             {/* Move Project Confirmation Modal */}

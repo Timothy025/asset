@@ -84,6 +84,13 @@ const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
 
+interface DsoValidationErrors {
+  connectionOwnership?: string;
+  voltageType?: string;
+  requiredPower?: string;
+  locationPower?: string;
+}
+
 // Sortable Row Component for Milestone Table
 interface SortableRowProps {
   children: React.ReactNode;
@@ -218,6 +225,51 @@ const ProjectDetail: React.FC = () => {
   const [newMilestoneDate, setNewMilestoneDate] = useState<string>('');
   const [milestoneData, setMilestoneData] = useState<any[]>([]);
   const milestoneModalRef = useRef<HTMLDivElement>(null);
+  const [editingMilestoneId, setEditingMilestoneId] = useState<string | null>(null);
+
+  const handleMilestoneFieldChange = (id: string, field: 'condition' | 'date', value: string) => {
+    setMilestoneData(prev => {
+      const updated = prev.map(milestone => {
+        if (milestone.id !== id) return milestone;
+
+        if (field === 'date') {
+          const hasDate = !!value;
+          return {
+            ...milestone,
+            date: value,
+            changedBy: hasDate ? currentUserName : '',
+            changedAt: hasDate ? dayjs().format('YYYY-MM-DD') : milestone.changedAt,
+          };
+        }
+
+        return {
+          ...milestone,
+          [field]: value,
+        };
+      });
+
+      setProject(prevProject => ({
+        ...prevProject,
+        milestoneHistory: updated
+      }));
+
+      return updated;
+    });
+  };
+
+  const handleMilestoneDelete = (id: string) => {
+    setMilestoneData(prev => {
+      const updated = prev.filter(milestone => milestone.id !== id);
+
+      setProject(prevProject => ({
+        ...prevProject,
+        milestoneHistory: updated
+      }));
+
+      return updated;
+    });
+    message.success('Milestone deleted successfully');
+  };
   
   // Initialize milestone data when modal opens
   useEffect(() => {
@@ -285,8 +337,13 @@ const ProjectDetail: React.FC = () => {
     contactNumber: '+43 27299282777',
     createdBy: 'Rohit on 12 Oct 2024',
     assignedBy: 'Tamizh vanan on 14 Oct 2024',
-    assignedTo: ['Liam', 'Sofia', 'Zara', 'Ethan']
+    assignedTo: ['Liam', 'Sofia', 'Zara', 'Ethan'],
+    connectionOwnership: 'Company',
+    voltageType: 'Low Voltage',
+    requiredPower: 0,
+    locationPower: 0
   });
+  const [dsoValidationErrors, setDsoValidationErrors] = useState<DsoValidationErrors>({});
   const [filters, setFilters] = useState<FilterState>({
     keyword: '',
     stage: [],
@@ -725,6 +782,37 @@ const ProjectDetail: React.FC = () => {
   };
 
   const handleSaveDetails = () => {
+    const nextErrors: DsoValidationErrors = {};
+
+    if (!editableData.connectionOwnership) nextErrors.connectionOwnership = 'Connection ownership is required';
+    if (!editableData.voltageType) nextErrors.voltageType = 'Voltage type is required';
+
+    const requiredPowerValue = editableData.requiredPower;
+    const locationPowerValue = editableData.locationPower;
+
+    const isInvalidNumber = (value: unknown) => {
+      if (value === '' || value === null || value === undefined) return true;
+      const numericValue = Number(value);
+      if (Number.isNaN(numericValue)) return true;
+      if (numericValue < 0) return true;
+      return false;
+    };
+
+    if (isInvalidNumber(requiredPowerValue)) {
+      nextErrors.requiredPower = 'Required power must be a number greater than or equal to 0';
+    }
+
+    if (isInvalidNumber(locationPowerValue)) {
+      nextErrors.locationPower = 'Location power must be a number greater than or equal to 0';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setDsoValidationErrors(nextErrors);
+      message.error('Please correct the highlighted DSO fields before saving');
+      return;
+    }
+
+    setDsoValidationErrors({});
     setIsEditing(false);
     message.success('Project details updated successfully');
   };
@@ -734,7 +822,7 @@ const ProjectDetail: React.FC = () => {
     // Reset to original data if needed
   };
 
-  const handleFieldChange = (field: string, value: string | string[]) => {
+  const handleFieldChange = (field: string, value: string | number | string[] | '') => {
     setEditableData(prev => ({
       ...prev,
       [field]: value
@@ -1871,6 +1959,119 @@ const ProjectDetail: React.FC = () => {
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactNumber}</span>
                       )}
                     </div>
+                    {/* Connection Ownership */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
+                        Connection Ownership
+                      </span>
+                      {isEditing ? (
+                        <>
+                          <Select
+                            value={editableData.connectionOwnership || undefined}
+                            onChange={(value) => handleFieldChange('connectionOwnership', value)}
+                            size="small"
+                            placeholder="Select ownership"
+                          >
+                            <Option value="Company">Company</Option>
+                            <Option value="Shared">Shared</Option>
+                          </Select>
+                          {dsoValidationErrors.connectionOwnership && (
+                            <span style={{ color: '#ff4d4f', fontSize: '11px', marginTop: '2px' }}>
+                              {dsoValidationErrors.connectionOwnership}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.connectionOwnership}
+                        </span>
+                      )}
+                    </div>
+                    {/* Voltage Type */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
+                        Voltage Type
+                      </span>
+                      {isEditing ? (
+                        <>
+                          <Select
+                            value={editableData.voltageType || undefined}
+                            onChange={(value) => handleFieldChange('voltageType', value)}
+                            size="small"
+                            placeholder="Select voltage type"
+                          >
+                            <Option value="Low Voltage">Low Voltage</Option>
+                            <Option value="Medium Voltage">Medium Voltage</Option>
+                            <Option value="High Voltage">High Voltage</Option>
+                          </Select>
+                          {dsoValidationErrors.voltageType && (
+                            <span style={{ color: '#ff4d4f', fontSize: '11px', marginTop: '2px' }}>
+                              {dsoValidationErrors.voltageType}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.voltageType}
+                        </span>
+                      )}
+                    </div>
+                    {/* Required Power */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
+                        Required Power (kW)
+                      </span>
+                      {isEditing ? (
+                        <>
+                          <Input
+                            type="number"
+                            min={0}
+                            value={editableData.requiredPower}
+                            onChange={(e) => handleFieldChange('requiredPower', e.target.value)}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                            suffix="kW"
+                          />
+                          {dsoValidationErrors.requiredPower && (
+                            <span style={{ color: '#ff4d4f', fontSize: '11px', marginTop: '2px' }}>
+                              {dsoValidationErrors.requiredPower}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.requiredPower} kW
+                        </span>
+                      )}
+                    </div>
+                    {/* Location Power */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
+                        Location Power (kW)
+                      </span>
+                      {isEditing ? (
+                        <>
+                          <Input
+                            type="number"
+                            min={0}
+                            value={editableData.locationPower}
+                            onChange={(e) => handleFieldChange('locationPower', e.target.value)}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                            suffix="kW"
+                          />
+                          {dsoValidationErrors.locationPower && (
+                            <span style={{ color: '#ff4d4f', fontSize: '11px', marginTop: '2px' }}>
+                              {dsoValidationErrors.locationPower}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.locationPower} kW
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2253,21 +2454,35 @@ const ProjectDetail: React.FC = () => {
                     title: 'Milestone',
                     dataIndex: 'condition',
                     key: 'condition',
-                    render: (text: string) => (
-                      <Text style={{ fontSize: '12px', color: '#262626' }}>
-                        {text}
-                      </Text>
-                    )
+                    render: (text: string, record: any) =>
+                      record.id === editingMilestoneId ? (
+                        <Input
+                          value={record.condition}
+                          onChange={e =>
+                            handleMilestoneFieldChange(record.id, 'condition', e.target.value)
+                          }
+                          onBlur={() => setEditingMilestoneId(null)}
+                          placeholder="Milestone name"
+                          size="small"
+                          autoFocus
+                        />
+                      ) : (
+                        <Text style={{ fontSize: '12px', color: '#262626' }}>
+                          {text}
+                        </Text>
+                      )
                   },
                   {
                     title: 'Updated By',
                     dataIndex: 'changedBy',
                     key: 'changedBy',
                     width: 150,
-                    render: (text: string) => (
-                      <Text style={{ fontSize: '12px', color: '#262626' }}>
-                        {text}
-                      </Text>
+                    render: (_: string, record: any) => (
+                      record.date ? (
+                        <Text style={{ fontSize: '12px', color: '#262626' }}>
+                          {record.changedBy}
+                        </Text>
+                      ) : null
                     )
                   },
                   {
@@ -2275,10 +2490,48 @@ const ProjectDetail: React.FC = () => {
                     dataIndex: 'date',
                     key: 'date',
                     width: 150,
-                    render: (text: string) => (
-                      <Text style={{ fontSize: '12px', color: '#262626' }}>
-                        {dayjs(text).format('DD MMM YYYY')}
-                      </Text>
+                    render: (_: string, record: any) => (
+                      <DatePicker
+                        value={record.date ? dayjs(record.date) : null}
+                        onChange={date => {
+                          if (date) {
+                            handleMilestoneFieldChange(
+                              record.id,
+                              'date',
+                              date.format('YYYY-MM-DD')
+                            );
+                          } else {
+                            handleMilestoneFieldChange(record.id, 'date', '');
+                          }
+                        }}
+                        format="DD MMM YYYY"
+                        style={{ width: '100%' }}
+                        size="small"
+                        onMouseDown={e => e.stopPropagation()}
+                        onPointerDown={e => e.stopPropagation()}
+                      />
+                    )
+                  },
+                  {
+                    title: 'Actions',
+                    key: 'actions',
+                    width: 80,
+                    render: (_: any, record: any) => (
+                      <Space size="small">
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<EditOutlined />}
+                          onClick={() => setEditingMilestoneId(record.id)}
+                        />
+                        <Button
+                          type="text"
+                          danger
+                          size="small"
+                          icon={<DeleteOutlined />}
+                          onClick={() => handleMilestoneDelete(record.id)}
+                        />
+                      </Space>
                     )
                   }
                 ]}

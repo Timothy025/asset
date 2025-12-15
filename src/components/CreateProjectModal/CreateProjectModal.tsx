@@ -64,6 +64,12 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     'Lisa Rodriguez'
   ]);
 
+  const milestoneTemplateOptions = [
+    'Standard Installation Milestones',
+    'Express Installation Milestones',
+    'Custom Project Milestones'
+  ];
+
   const handleAddCharger = () => {
     const newCharger: ChargerData = {
       id: Date.now().toString(),
@@ -422,6 +428,29 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   <Option value="Metro Expansion">Metro Expansion</Option>
                   <Option value="Bus Stand Upgrades">Bus Stand Upgrades</Option>
                   <Option value="Industrial Upgrades">Industrial Upgrades</Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                label={<span>Milestone Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
+                name="milestoneTemplate"
+                rules={[{ required: true, message: 'Please select milestone template' }]}
+                style={{ marginBottom: '8px' }}
+              >
+                <Select
+                  showSearch
+                  placeholder="Select milestone template"
+                  optionFilterProp="children"
+                  filterOption={(input, option) => {
+                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
+                    return label.toLowerCase().includes(input.toLowerCase());
+                  }}
+                >
+                  {milestoneTemplateOptions.map(template => (
+                    <Option key={template} value={template}>
+                      {template}
+                    </Option>
+                  ))}
                 </Select>
               </Form.Item>
 

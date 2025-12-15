@@ -1118,7 +1118,7 @@
     height: 28px !important;
     font-size: 11px !important;
   }
-  
+
   .installation-page .ant-table-tbody > tr > td {
     padding: 4px 4px 0px 4px !important;
     height: 24px !important;
@@ -1162,6 +1162,19 @@
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   font-size: 13px !important;
+}
+
+.installation-page .program-drop--active {
+  position: relative;
+}
+
+.installation-page .program-drop--active::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 2px dashed #1890ff;
+  border-radius: 4px;
+  pointer-events: none;
 }
 
 .projects-table .ant-table-thead > tr > th > span {

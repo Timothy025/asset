@@ -86,6 +86,18 @@ interface Template {
   createdBy: string
 }
 
+interface MilestoneTemplateMilestone {
+  id: string
+  name: string
+}
+
+interface MilestoneTemplate {
+  id: string
+  name: string
+  milestones: MilestoneTemplateMilestone[]
+  linkedProjectCount: number
+}
+
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<string>('spares')
@@ -93,9 +105,12 @@ const MasterDataPage: React.FC = () => {
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
+  const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
   const [addSupplierForm] = Form.useForm()
   const [addSpareForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
+  const [milestoneTemplateForm] = Form.useForm()
+  const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
   
   // Filter states
   const [categoryFilter, setCategoryFilter] = useState<string>('')
@@ -113,6 +128,31 @@ const MasterDataPage: React.FC = () => {
   
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
+
+  const [milestoneTemplates, setMilestoneTemplates] = useState<MilestoneTemplate[]>([
+    {
+      id: 'mt-1',
+      name: 'Standard Installation Milestones',
+      milestones: [
+        { id: 'mt-1-m1', name: 'Site survey completed' },
+        { id: 'mt-1-m2', name: 'Permits approved' },
+        { id: 'mt-1-m3', name: 'Hardware delivered' },
+        { id: 'mt-1-m4', name: 'Installation completed' },
+        { id: 'mt-1-m5', name: 'Go-live' }
+      ],
+      linkedProjectCount: 0
+    },
+    {
+      id: 'mt-2',
+      name: 'Express Installation Milestones',
+      milestones: [
+        { id: 'mt-2-m1', name: 'Site readiness confirmed' },
+        { id: 'mt-2-m2', name: 'Charger installed' },
+        { id: 'mt-2-m3', name: 'Commissioning completed' }
+      ],
+      linkedProjectCount: 0
+    }
+  ])
   
   // Mock data
   const suppliersData: Supplier[] = [
@@ -601,6 +641,13 @@ const MasterDataPage: React.FC = () => {
     return filtered
   }, [searchValue, templateTypeFilter, templatesData])
 
+  const filteredMilestoneTemplates = useMemo(() => {
+    if (!searchValue) return milestoneTemplates
+    return milestoneTemplates.filter(template =>
+      template.name.toLowerCase().includes(searchValue.toLowerCase())
+    )
+  }, [searchValue, milestoneTemplates])
+
   // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [
     {
@@ -1064,6 +1111,86 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
+  const milestoneTemplateColumns: ColumnsType<MilestoneTemplate> = [
+    {
+      title: 'Template Name',
+      dataIndex: 'name',
+      key: 'name',
+      render: (text: string) => (
+        <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
+      )
+    },
+    {
+      title: 'Milestones',
+      key: 'milestonesCount',
+      render: (_, record) => (
+        <span>{record.milestones.length}</span>
+      )
+    },
+    {
+      title: 'Linked Projects',
+      dataIndex: 'linkedProjectCount',
+      key: 'linkedProjectCount'
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record) => {
+        const canDelete = record.linkedProjectCount === 0
+
+        return (
+          <Space size="small">
+            <Tooltip title="Edit Milestone Template">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                size="small"
+                onClick={() => {
+                  setEditingMilestoneTemplate(record)
+                  milestoneTemplateForm.setFieldsValue({
+                    name: record.name,
+                    milestones: record.milestones.map(m => ({ name: m.name }))
+                  })
+                  setIsMilestoneTemplateModalOpen(true)
+                }}
+              />
+            </Tooltip>
+            <Tooltip
+              title={
+                canDelete
+                  ? 'Delete Milestone Template'
+                  : 'This milestone template is already linked to a project and cannot be deleted.'
+              }
+            >
+              <span>
+                <Popconfirm
+                  title="Are you sure you want to delete this milestone template?"
+                  disabled={!canDelete}
+                  okText="Yes"
+                  cancelText="No"
+                  onConfirm={() => {
+                    setMilestoneTemplates(prev =>
+                      prev.filter(t => t.id !== record.id)
+                    )
+                    message.success('Milestone template deleted successfully.')
+                  }}
+                >
+                  <Button
+                    type="text"
+                    danger
+                    icon={<DeleteOutlined />}
+                    size="small"
+                    disabled={!canDelete}
+                  />
+                </Popconfirm>
+              </span>
+            </Tooltip>
+          </Space>
+        )
+      }
+    }
+  ]
+
   const handleAddSupplier = (values: any) => {
     console.log('Add supplier:', values)
     message.success('Supplier added successfully')
@@ -1172,6 +1299,7 @@ const MasterDataPage: React.FC = () => {
   const getAddButtonText = () => {
     if (activeTab === 'suppliers') return 'Add Supplier'
     if (activeTab === 'templates') return 'Add Template'
+    if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     return 'Add Spare Part'
   }
 
@@ -1180,6 +1308,13 @@ const MasterDataPage: React.FC = () => {
         setIsAddSupplierModalOpen(true)
     } else if (activeTab === 'templates') {
         setIsAddTemplateModalOpen(true)
+    } else if (activeTab === 'milestone-templates') {
+      setEditingMilestoneTemplate(null)
+      milestoneTemplateForm.resetFields()
+      milestoneTemplateForm.setFieldsValue({
+        milestones: [{ name: '' }]
+      })
+      setIsMilestoneTemplateModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -1328,6 +1463,30 @@ const MasterDataPage: React.FC = () => {
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
                       size: 'small',
                     showLessItems: true
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                  />
+                )
+              },
+              {
+                key: 'milestone-templates',
+                label: 'Milestone Templates',
+                children: (
+                  <Table
+                    columns={milestoneTemplateColumns}
+                    dataSource={filteredMilestoneTemplates}
+                    rowKey="id"
+                    pagination={{
+                      total: filteredMilestoneTemplates.length,
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
+                      showLessItems: true
                     }}
                     scroll={{ x: 'max-content' }}
                     size="small"
@@ -1699,6 +1858,184 @@ const MasterDataPage: React.FC = () => {
             </Button>
             <Button type="primary" htmlType="submit">
               Create
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Milestone Template Modal */}
+      <Modal
+        title={editingMilestoneTemplate ? 'Edit Milestone Template' : 'Create Milestone Template'}
+        open={isMilestoneTemplateModalOpen}
+        onCancel={() => {
+          setIsMilestoneTemplateModalOpen(false)
+          setEditingMilestoneTemplate(null)
+          milestoneTemplateForm.resetFields()
+        }}
+        footer={null}
+        width={700}
+        destroyOnClose
+      >
+        <Form
+          form={milestoneTemplateForm}
+          layout="vertical"
+          onFinish={(values) => {
+            const rawName = values.name as string
+            const name = rawName ? rawName.trim() : ''
+
+            if (!name) {
+              message.error('Please enter a template name.')
+              return
+            }
+
+            const wordCount = name.split(/\s+/).length
+            if (wordCount > 100) {
+              message.error('Template name must be at most 100 words.')
+              return
+            }
+
+            const existingWithSameName = milestoneTemplates.find(
+              t => t.name.toLowerCase() === name.toLowerCase()
+            )
+
+            if (existingWithSameName && existingWithSameName.id !== editingMilestoneTemplate?.id) {
+              message.error('Template name must be unique.')
+              return
+            }
+
+            const milestonesInput = (values.milestones || []) as { name?: string }[]
+            const cleanedMilestones = milestonesInput
+              .map((m, index) => ({
+                id: editingMilestoneTemplate?.milestones[index]?.id || `mt-${Date.now()}-${index}`,
+                name: (m.name || '').trim()
+              }))
+              .filter(m => m.name)
+
+            if (cleanedMilestones.length === 0) {
+              message.error('Please add at least one milestone with a name.')
+              return
+            }
+
+            if (editingMilestoneTemplate) {
+              setMilestoneTemplates(prev =>
+                prev.map(t =>
+                  t.id === editingMilestoneTemplate.id
+                    ? {
+                        ...t,
+                        name,
+                        milestones: cleanedMilestones
+                      }
+                    : t
+                )
+              )
+              message.success('Milestone template updated successfully.')
+            } else {
+              const newTemplateId = `mt-${Date.now()}`
+              const withIds = cleanedMilestones.map((m, index) => ({
+                ...m,
+                id: `${newTemplateId}-m${index + 1}`
+              }))
+
+              setMilestoneTemplates(prev => [
+                ...prev,
+                {
+                  id: newTemplateId,
+                  name,
+                  milestones: withIds,
+                  linkedProjectCount: 0
+                }
+              ])
+              message.success('Milestone template created successfully.')
+            }
+
+            setIsMilestoneTemplateModalOpen(false)
+            setEditingMilestoneTemplate(null)
+            milestoneTemplateForm.resetFields()
+          }}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="name"
+            label="Template Name"
+            rules={[
+              { required: true, message: 'Please enter a template name.' }
+            ]}
+          >
+            <Input placeholder="Enter unique milestone template name" />
+          </Form.Item>
+
+          <Form.List name="milestones">
+            {(fields, { add, remove }) => (
+              <div>
+                <div style={{ marginBottom: 8, fontWeight: 500 }}>Milestones</div>
+                {fields.map(field => (
+                  <div
+                    key={field.key}
+                    style={{
+                      display: 'flex',
+                      gap: 8,
+                      marginBottom: 8,
+                      alignItems: 'center'
+                    }}
+                  >
+                    <Form.Item
+                      {...field}
+                      name={[field.name, 'name']}
+                      style={{ flex: 1, marginBottom: 0 }}
+                      rules={[
+                        { required: true, message: 'Please enter milestone name' }
+                      ]}
+                    >
+                      <Input placeholder="Milestone name" />
+                    </Form.Item>
+                    <Button
+                      type="text"
+                      icon={<DeleteOutlined />}
+                      danger
+                      size="small"
+                      onClick={() => remove(field.name)}
+                    />
+                  </div>
+                ))}
+
+                <Button
+                  type="dashed"
+                  onClick={() => add({ name: '' })}
+                  block
+                  icon={<PlusOutlined />}
+                >
+                  Add Milestone
+                </Button>
+              </div>
+            )}
+          </Form.List>
+
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'flex-end', 
+            gap: '12px', 
+            marginTop: 24,
+            paddingTop: 16,
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button
+              onClick={() => {
+                setIsMilestoneTemplateModalOpen(false)
+                setEditingMilestoneTemplate(null)
+                milestoneTemplateForm.resetFields()
+              }}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              style={{ 
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
+            >
+              {editingMilestoneTemplate ? 'Save Changes' : 'Create'}
             </Button>
           </div>
         </Form>
