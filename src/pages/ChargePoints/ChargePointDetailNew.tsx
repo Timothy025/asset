@@ -3864,7 +3864,7 @@ function ChargePointDetailNew() {
         centered={true}
       >
         <div style={{ padding: '0' }}>
-          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8, color: '#222' }}>Start date & end date</div>
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8, color: '#222' }}>Date range</div>
           <DatePicker.RangePicker
             value={exportDateRange}
             onChange={(dates: any) => {
