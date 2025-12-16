@@ -1128,11 +1128,6 @@ const MasterDataPage: React.FC = () => {
       )
     },
     {
-      title: 'Linked Projects',
-      dataIndex: 'linkedProjectCount',
-      key: 'linkedProjectCount'
-    },
-    {
       title: 'Action',
       key: 'action',
       render: (_, record) => {
