@@ -68,7 +68,7 @@ const DraggableBodyRow = ({ index, moveRow, programName, projectKey, className, 
     return (
         <tr
             ref={ref}
-            className={`${className}${isOver ? dropClassName : ''}`}
+            className={className}
             style={{ cursor: 'move', ...style }}
             {...restProps}
         />
@@ -98,17 +98,17 @@ const DroppableProgramPanel = ({ children, programName, onDrop, ...props }: any)
 
     const style = {
         ...props.style,
-        backgroundColor: showMarker ? '#f0f7ff' : 'transparent',
-        border: showMarker ? '2px dashed #1890ff' : 'none',
-        borderRadius: showMarker ? '4px' : '0',
-        padding: showMarker ? '8px' : '0',
+        backgroundColor: 'transparent',
+        border: 'none',
+        borderRadius: '0',
+        padding: '0',
         transition: 'all 0.2s',
         minHeight: '50px',
         position: 'relative' as const
     };
 
     return (
-        <div ref={drop} style={style} className={showMarker ? 'program-drop--active' : ''} {...props}>
+        <div ref={drop} style={style} {...props}>
             {children}
         </div>
     );

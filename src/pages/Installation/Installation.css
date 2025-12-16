@@ -1169,12 +1169,20 @@
 }
 
 .installation-page .program-drop--active::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border: 2px dashed #1890ff;
-  border-radius: 4px;
-  pointer-events: none;
+  display: none;
+}
+
+/* Hide blue dot line indicators during drag and drop */
+.installation-page .drop-over-downward,
+.installation-page .drop-over-upward {
+  border: none !important;
+}
+
+.installation-page .drop-over-downward::before,
+.installation-page .drop-over-downward::after,
+.installation-page .drop-over-upward::before,
+.installation-page .drop-over-upward::after {
+  display: none !important;
 }
 
 .projects-table .ant-table-thead > tr > th > span {
