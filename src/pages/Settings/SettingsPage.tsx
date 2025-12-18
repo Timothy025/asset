@@ -301,7 +301,7 @@ const SettingsPage: React.FC = () => {
           >
             <Space direction="vertical" size="middle" style={{ width: '100%' }}>
               <Text strong style={{ fontSize: 16 }}>
-                Select Country and Currency
+                Select Country
               </Text>
               <div className="country-row">
                 <Select
@@ -315,21 +315,6 @@ const SettingsPage: React.FC = () => {
                   {countries.map(country => (
                     <Option key={country} value={country}>
                       {country}
-                    </Option>
-                  ))}
-                </Select>
-
-                <Select
-                  value={selectedCurrency ?? undefined}
-                  onChange={value => setSelectedCurrency(value || undefined)}
-                  placeholder="Currency"
-                  style={{ width: '100%', maxWidth: '160px' }}
-                  size="large"
-                  allowClear
-                >
-                  {currencyOptions.map(currency => (
-                    <Option key={currency} value={currency}>
-                      {currency}
                     </Option>
                   ))}
                 </Select>

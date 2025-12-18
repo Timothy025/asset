@@ -24,7 +24,8 @@ import {
   MenuProps,
   Tabs,
   Collapse,
-  Divider
+  Divider,
+  InputNumber
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faEdit, faTrash, faUser, faGear, faEllipsisVertical, faUsers, faLock, faUnlock, faEye, faCopy } from '@fortawesome/free-solid-svg-icons';
@@ -67,6 +68,10 @@ interface User {
   status: 'active' | 'inactive';
   lastLogin: string;
   avatar?: string;
+  country?: string;
+  phoneNumber?: string;
+  countryCode?: string;
+  phone?: string;
 }
 
 const RoleManagement: React.FC = () => {
@@ -80,6 +85,20 @@ const RoleManagement: React.FC = () => {
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [hierarchySearch, setHierarchySearch] = useState('');
   const [form] = Form.useForm();
+  
+  // Country code mapping
+  const countryCodeMap: Record<string, string> = {
+    'United States': '+1',
+    'United Kingdom': '+44',
+    'Canada': '+1',
+    'Australia': '+61',
+    'Germany': '+49',
+    'France': '+33',
+    'India': '+91',
+    'Italy': '+39',
+    'Spain': '+34',
+    'Netherlands': '+31',
+  };
 
   // Mock hierarchy data matching actual product structure
   const hierarchyData = {
@@ -340,7 +359,10 @@ const RoleManagement: React.FC = () => {
       role: 'Super Admin',
       status: 'active',
       lastLogin: '2024-01-20 14:30',
-      avatar: 'JS'
+      avatar: 'JS',
+      country: 'United States',
+      countryCode: '+1',
+      phone: '5551234567'
     },
     {
       id: '2',
@@ -349,7 +371,10 @@ const RoleManagement: React.FC = () => {
       role: 'Admin',
       status: 'active',
       lastLogin: '2024-01-20 13:45',
-      avatar: 'SJ'
+      avatar: 'SJ',
+      country: 'United Kingdom',
+      countryCode: '+44',
+      phone: '7700123456'
     },
     {
       id: '3',
@@ -358,7 +383,10 @@ const RoleManagement: React.FC = () => {
       role: 'Manager',
       status: 'active',
       lastLogin: '2024-01-20 12:15',
-      avatar: 'MW'
+      avatar: 'MW',
+      country: 'India',
+      countryCode: '+91',
+      phone: '9876543210'
     },
     {
       id: '4',
@@ -367,7 +395,10 @@ const RoleManagement: React.FC = () => {
       role: 'Operator',
       status: 'inactive',
       lastLogin: '2024-01-19 16:20',
-      avatar: 'ED'
+      avatar: 'ED',
+      country: 'Australia',
+      countryCode: '+61',
+      phone: '412345678'
     }
   ];
 
@@ -406,12 +437,41 @@ const RoleManagement: React.FC = () => {
     setEditingUser(null);
     setIsUserModalVisible(true);
     form.resetFields();
+    // Set default country code
+    form.setFieldsValue({ countryCode: '+1' });
   };
 
   const handleEditUser = (user: User) => {
     setEditingUser(user);
     setIsUserModalVisible(true);
-    form.setFieldsValue(user);
+    const formValues: any = { ...user };
+    // If user has a country, prepopulate the country code
+    if (user.country && countryCodeMap[user.country]) {
+      formValues.countryCode = countryCodeMap[user.country];
+    }
+    // If user has phoneNumber, split it into countryCode and phone if needed
+    const phoneNumber = user.phoneNumber;
+    if (phoneNumber && typeof phoneNumber === 'string') {
+      // Check if phoneNumber already includes country code
+      const hasCountryCode = Object.values(countryCodeMap).some(code => 
+        phoneNumber.startsWith(code)
+      );
+      if (!hasCountryCode && user.country && countryCodeMap[user.country]) {
+        // If no country code in phoneNumber, set it separately
+        formValues.countryCode = countryCodeMap[user.country];
+        formValues.phone = phoneNumber;
+      } else if (hasCountryCode) {
+        // Extract country code and phone number
+        const code = Object.values(countryCodeMap).find(c => 
+          phoneNumber.startsWith(c)
+        );
+        if (code) {
+          formValues.countryCode = code;
+          formValues.phone = phoneNumber.replace(code, '').trim();
+        }
+      }
+    }
+    form.setFieldsValue(formValues);
   };
 
   const handleDeleteUser = (userId: string) => {
@@ -511,6 +571,39 @@ const RoleManagement: React.FC = () => {
       render: (role: string) => (
         <Tag color="blue">{role}</Tag>
       ),
+    },
+    {
+      title: 'Country',
+      dataIndex: 'country',
+      key: 'country',
+      render: (country: string) => (
+        <div style={{ fontSize: 13, color: '#262626' }}>
+          {country || '-'}
+        </div>
+      ),
+    },
+    {
+      title: 'Phone Number',
+      dataIndex: 'phoneNumber',
+      key: 'phoneNumber',
+      render: (phoneNumber: string, record: User) => {
+        // Display phone number with country code if available
+        if (record.countryCode && record.phone) {
+          return (
+            <div style={{ fontSize: 13, color: '#262626' }}>
+              {record.countryCode} {record.phone}
+            </div>
+          );
+        }
+        if (phoneNumber) {
+          return (
+            <div style={{ fontSize: 13, color: '#262626' }}>
+              {phoneNumber}
+            </div>
+          );
+        }
+        return <div style={{ fontSize: 13, color: '#8c8c8c' }}>-</div>;
+      },
     },
     {
       title: 'Status',
@@ -868,6 +961,64 @@ const RoleManagement: React.FC = () => {
             ]}
           >
             <Input placeholder="Enter email address" />
+          </Form.Item>
+
+          <Form.Item
+            name="country"
+            label="Country"
+            rules={[{ required: true, message: 'Please select country' }]}
+          >
+            <Select
+              placeholder="Select country"
+              onChange={(value) => {
+                // Auto-update country code when country is selected
+                const code = countryCodeMap[value];
+                if (code) {
+                  form.setFieldsValue({ countryCode: code });
+                }
+              }}
+              options={[
+                { label: 'United States', value: 'United States' },
+                { label: 'United Kingdom', value: 'United Kingdom' },
+                { label: 'Canada', value: 'Canada' },
+                { label: 'Australia', value: 'Australia' },
+                { label: 'Germany', value: 'Germany' },
+                { label: 'France', value: 'France' },
+                { label: 'India', value: 'India' },
+                { label: 'Italy', value: 'Italy' },
+                { label: 'Spain', value: 'Spain' },
+                { label: 'Netherlands', value: 'Netherlands' },
+              ]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="phoneNumber"
+            label="Phone Number"
+            rules={[{ required: true, message: 'Please enter phone number' }]}
+          >
+            <Input.Group compact>
+              <Form.Item
+                name="countryCode"
+                noStyle
+              >
+                <Input
+                  style={{ width: '20%' }}
+                  placeholder="Code"
+                  readOnly
+                />
+              </Form.Item>
+              <Form.Item
+                name="phone"
+                noStyle
+                rules={[{ required: true, message: 'Please enter phone number' }]}
+              >
+                <Input
+                  style={{ width: '80%' }}
+                  placeholder="Enter phone number"
+                />
+              </Form.Item>
+            </Input.Group>
           </Form.Item>
 
           <Form.Item
