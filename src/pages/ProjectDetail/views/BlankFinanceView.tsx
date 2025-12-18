@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Card, Typography, Tabs, Table, Button, Popconfirm, Select, message, Input, InputNumber, DatePicker, Row, Col, Radio } from 'antd';
-import { PlusOutlined, DeleteOutlined, CheckOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faTrash, faCheck, faXmark, faDownload } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import ReactECharts from 'echarts-for-react';
 const { TabPane } = Tabs;
@@ -731,14 +732,14 @@ const BlankFinanceView: React.FC = () => {
                             <Button
                                 type="text"
                                 size="small"
-                                icon={<CheckOutlined />}
+                                icon={<FontAwesomeIcon icon={faCheck} />}
                                 onClick={handleSaveNewItem}
                                 style={{ color: '#52c41a' }}
                             />
                             <Button
                                 type="text"
                                 size="small"
-                                icon={<CloseOutlined />}
+                                icon={<FontAwesomeIcon icon={faXmark} />}
                                 onClick={handleCancelNewItem}
                                 danger
                             />
@@ -755,7 +756,7 @@ const BlankFinanceView: React.FC = () => {
                         <Button
                             type="text"
                             size="small"
-                            icon={<DeleteOutlined />}
+                            icon={<FontAwesomeIcon icon={faTrash} />}
                             danger
                         />
                     </Popconfirm>
@@ -782,7 +783,7 @@ const BlankFinanceView: React.FC = () => {
                         <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'flex-end' }}>
                             <Button
                                 type="link"
-                                icon={<PlusOutlined />}
+                                icon={<FontAwesomeIcon icon={faPlus} />}
                                 onClick={handleAddItem}
                                 style={{ color: '#E23151' }}
                             >
@@ -1118,7 +1119,7 @@ const BlankFinanceView: React.FC = () => {
                                             <span>Expense Category Breakdown</span>
                                             <Button
                                                 type="default"
-                                                icon={<DownloadOutlined />}
+                                                icon={<FontAwesomeIcon icon={faDownload} />}
                                                 size="small"
                                                 onClick={handleExportTable}
                                                 style={{ marginLeft: '16px' }}

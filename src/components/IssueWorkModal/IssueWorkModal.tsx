@@ -14,11 +14,8 @@ import {
   Col
 } from 'antd';
 import dayjs from 'dayjs';
-import {
-  DeleteOutlined,
-  CalendarOutlined,
-  PlusOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faTrash, faCalendar, faPlus } from '@fortawesome/free-solid-svg-icons';
 import './IssueWorkModal.css';
 
 const { TextArea } = Input;
@@ -221,7 +218,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           <DatePicker
             placeholder="Start date"
             style={{ width: '100%' }}
-            suffixIcon={<CalendarOutlined />}
+            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
           />
         </Form.Item>
 
@@ -235,7 +232,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
                 <Text style={{ fontSize: '13px' }}>{item.text}</Text>
                 <Button
                   type="text"
-                  icon={<DeleteOutlined />}
+                  icon={<FontAwesomeIcon icon={faTrash} />}
                   onClick={() => handleRemoveChecklistItem(item.id)}
                   className="remove-checklist-btn"
                   size="small"
@@ -245,7 +242,7 @@ const IssueWorkModal: React.FC<IssueWorkModalProps> = ({
           </div>
           <Button
             type="dashed"
-            icon={<PlusOutlined />}
+            icon={<FontAwesomeIcon icon={faPlus} />}
             onClick={handleAddChecklistItem}
             style={{ 
               width: '100%', 

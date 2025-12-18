@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Row, Col, Typography, Button, Table, Tag, Space, Input, Select, Breadcrumb, Modal, Form, message, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { Key } from 'react';
-import { PlusOutlined, EditOutlined, DeleteOutlined, HomeOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPlus, faEdit, faTrash, faHome, faCircleInfo } from '@fortawesome/free-solid-svg-icons'
 import { useNavigate } from 'react-router-dom';
 import { colors } from '../../styles/theme';
 import './Clients.css';
@@ -742,7 +743,7 @@ const Clients: React.FC = () => {
                 <Space size="small">
                     <Button 
                         type="text" 
-                        icon={<EditOutlined />} 
+                        icon={<FontAwesomeIcon icon={faEdit} />} 
                         size="small"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -777,7 +778,7 @@ const Clients: React.FC = () => {
                         {
                             title: <Button
                                 type="text"
-                                icon={<HomeOutlined style={{ color: '#666666' }} />}
+                                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                                 onClick={() => navigate('/')}
                                 style={{ padding: 0, height: 'auto', color: '#666666' }}
                             />
@@ -811,7 +812,7 @@ const Clients: React.FC = () => {
 
                     {/* Action Buttons - Right aligned */}
                     <div style={{ display: 'flex', gap: 12 }}>
-                        <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsAddModalOpen(true)}>
+                        <Button type="primary" icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => setIsAddModalOpen(true)}>
                             Add New Client
                         </Button>
                     </div>

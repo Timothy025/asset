@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Card, Select, List, Pagination } from 'antd'
-import { DownOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 
 interface Charger {
   id: string
@@ -36,7 +37,7 @@ function TopFailingChargers() {
       style={{ height: 420, borderRadius: 4, background: '#fff', boxShadow: '0 2px 8px #0001', padding: 0 }}
       bodyStyle={{ padding: 24, height: 376, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}
       extra={
-        <Select value={filter} style={{ width: 80, borderRadius: 4 }} onChange={setFilter} suffixIcon={<DownOutlined />} options={[{ value: 'All', label: 'All' }]} />
+        <Select value={filter} style={{ width: 80, borderRadius: 4 }} onChange={setFilter} suffixIcon={<FontAwesomeIcon icon={faChevronDown} />} options={[{ value: 'All', label: 'All' }]} />
       }
     >
       <div style={{ color: '#888', marginBottom: 16, fontSize: 16 }}>Chargers with the highest number of alerts</div>

@@ -25,19 +25,9 @@ import {
   Checkbox,
   Card
 } from 'antd';
-import {
-  HomeOutlined,
-  PlusOutlined,
-  SearchOutlined,
-  EyeOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  MoreOutlined,
-  UserOutlined,
-  PaperClipOutlined,
-  SendOutlined
-} from '@ant-design/icons';
 import { colors } from '../../styles/theme';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faPlus, faSearch, faEye, faEdit, faTrash, faEllipsisVertical, faUser, faPaperclip, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
@@ -1061,7 +1051,18 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button 
+              type="primary" 
+              onClick={() => confirm()} 
+              size="small" 
+              style={{ 
+                width: 90,
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
+            >
+              Search
+            </Button>
             <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
@@ -1094,7 +1095,18 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button 
+              type="primary" 
+              onClick={() => confirm()} 
+              size="small" 
+              style={{ 
+                width: 90,
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
+            >
+              Search
+            </Button>
             <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
@@ -1250,7 +1262,18 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button 
+              type="primary" 
+              onClick={() => confirm()} 
+              size="small" 
+              style={{ 
+                width: 90,
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
+            >
+              Search
+            </Button>
             <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
@@ -1306,7 +1329,18 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button type="primary" onClick={() => confirm()} size="small" style={{ width: 90 }}>Search</Button>
+            <Button 
+              type="primary" 
+              onClick={() => confirm()} 
+              size="small" 
+              style={{ 
+                width: 90,
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
+            >
+              Search
+            </Button>
             <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
         </div>
@@ -1326,7 +1360,7 @@ const WorkManagementPage: React.FC = () => {
           <Tooltip title="View Details">
             <Button
               type="text"
-              icon={<EyeOutlined />}
+              icon={<FontAwesomeIcon icon={faEye} />}
               size="small"
               onClick={() => navigate('/work-details/' + record.workId, { state: { workData: record } })}
             />
@@ -1338,13 +1372,13 @@ const WorkManagementPage: React.FC = () => {
                   {
                     key: 'edit',
                     label: 'Edit',
-                    icon: <EditOutlined />,
+                    icon: <FontAwesomeIcon icon={faEdit} />,
                     onClick: () => navigate('/work-details/' + record.workId, { state: { workData: record } })
                   },
                   {
                     key: 'delete',
                     label: 'Delete',
-                    icon: <DeleteOutlined />,
+                    icon: <FontAwesomeIcon icon={faTrash} />,
                     danger: true,
                     onClick: () => {
                       Modal.confirm({
@@ -1358,7 +1392,7 @@ const WorkManagementPage: React.FC = () => {
               }}
               trigger={['click']}
             >
-              <Button type="text" icon={<MoreOutlined />} size="small" />
+              <Button type="text" icon={<FontAwesomeIcon icon={faEllipsisVertical} />} size="small" />
             </Dropdown>
           </Tooltip>
         </Space>
@@ -1373,7 +1407,7 @@ const WorkManagementPage: React.FC = () => {
           <Breadcrumb.Item>
             <Button
               type="text"
-              icon={<HomeOutlined style={{ color: '#666666' }} />}
+              icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
               onClick={() => navigate('/')}
               style={{ padding: 0, height: 'auto', color: '#666666' }}
             />
@@ -1401,10 +1435,12 @@ const WorkManagementPage: React.FC = () => {
             <Button
               type="primary"
               size="large"
-              icon={<PlusOutlined />}
+              icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={() => setIsCreateWorkModalOpen(true)}
               style={{
                 height: 40,
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main,
                 borderRadius: 6,
                 fontWeight: 600,
                 fontSize: 14,
@@ -1634,7 +1670,7 @@ const WorkManagementPage: React.FC = () => {
               }}
             >
               <div style={{ padding: '8px' }}>
-                <PaperClipOutlined style={{ 
+                <FontAwesomeIcon icon={faPaperclip} style={{ 
                   fontSize: '24px', 
                   color: '#ff4d4f', 
                   marginBottom: '8px' 
@@ -1672,8 +1708,8 @@ const WorkManagementPage: React.FC = () => {
               type="primary" 
               htmlType="submit"
               style={{
-                backgroundColor: '#ff4d4f',
-                borderColor: '#ff4d4f'
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               OK

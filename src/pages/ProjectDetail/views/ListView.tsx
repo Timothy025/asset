@@ -15,17 +15,11 @@ import {
   Select,
   DatePicker
 } from 'antd';
-import { 
-  DownOutlined,
-  SettingOutlined,
-  ReloadOutlined,
-  InboxOutlined,
-  PlayCircleOutlined,
-  CheckCircleOutlined,
-  PlusOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
+import { colors } from '../../../styles/theme';
 import dayjs from 'dayjs';
 
 const { Text, Title } = Typography;
@@ -563,7 +557,7 @@ const ListView: React.FC<ListViewProps> = ({
         defaultActiveKey={Object.keys(tasksByStage)}
         ghost
         expandIcon={({ isActive }) => (
-          <DownOutlined rotate={isActive ? 180 : 0} />
+          <FontAwesomeIcon icon={faChevronDown} style={{ transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
         )}
       >
         {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
@@ -610,7 +604,7 @@ const ListView: React.FC<ListViewProps> = ({
                         <Button
                           type="text"
                           size="small"
-                          icon={<PlusOutlined />}
+                          icon={<FontAwesomeIcon icon={faPlus} />}
                           onClick={handleAddNewChecklistItem}
                           style={{
                             color: '#E23151',
@@ -701,7 +695,11 @@ const ListView: React.FC<ListViewProps> = ({
                       <Button 
                         type="primary" 
                         onClick={() => handleSaveNewTask(stage as ProjectStage)}
-                        style={{ color: 'white' }}
+                        style={{ 
+                          backgroundColor: colors.primary.main, 
+                          borderColor: colors.primary.main,
+                          color: 'white' 
+                        }}
                       >
                         Save
                       </Button>
@@ -774,7 +772,15 @@ const ListView: React.FC<ListViewProps> = ({
                       <Button key="cancel" onClick={handleCancelAddChecklistItem}>
             Cancel
           </Button>,
-                      <Button key="save" type="primary" onClick={handleSaveNewChecklistItem}>
+                      <Button 
+                        key="save" 
+                        type="primary" 
+                        onClick={handleSaveNewChecklistItem}
+                        style={{ 
+                          backgroundColor: colors.primary.main, 
+                          borderColor: colors.primary.main 
+                        }}
+                      >
             Save Item
           </Button>
         ]}

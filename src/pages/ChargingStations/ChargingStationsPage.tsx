@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Tooltip } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, PlusOutlined, SearchOutlined, UnorderedListOutlined, AppstoreOutlined } from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faPlus, faSearch, faList, faTh } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css'
 
 import { primaryButtonStyle } from '../../styles/theme'
@@ -385,7 +386,7 @@ function ChargingStationsPage() {
             { 
               title: <Button 
                 type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -424,7 +425,7 @@ function ChargingStationsPage() {
               type="primary" 
               size="large" 
               style={primaryButtonStyle} 
-              icon={<PlusOutlined />}
+              icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddStation}
             >
               Add charging station

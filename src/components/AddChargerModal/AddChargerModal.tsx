@@ -9,7 +9,8 @@ import {
   Space,
   DatePicker
 } from 'antd';
-import { CloseOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 const { Option } = Select;
 
@@ -94,7 +95,7 @@ const AddChargerModal: React.FC<AddChargerModalProps> = ({
       footer={null}
       width={700}
       destroyOnClose
-      closeIcon={<CloseOutlined />}
+      closeIcon={<FontAwesomeIcon icon={faXmark} />}
     >
       <Form
         form={form}

@@ -22,27 +22,9 @@ import {
   Popover
 } from 'antd'
 import type { Key } from 'antd/es/table/interface'
-import {
-  HomeOutlined,
-  WarningOutlined,
-  PlusOutlined,
-  EyeOutlined,
-  InfoCircleOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-  SearchOutlined,
-  MoreOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  UploadOutlined,
-  FileOutlined,
-  PictureOutlined,
-  VideoCameraOutlined,
-  ExportOutlined,
-  DownloadOutlined,
-  LeftOutlined,
-  RightOutlined
-} from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faSearch, faEllipsisVertical, faEdit, faTrash, faUpload, faFile, faImage, faVideo, faFileExport, faDownload, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { WarningOutlined, RightOutlined, EditOutlined, DeleteOutlined, HomeOutlined, UploadOutlined, PictureOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs'
 import './SpareManagementPage.css'
 import AttachmentGallery from '../../components/AttachmentGallery'
@@ -1322,7 +1304,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -1425,7 +1407,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -1495,7 +1477,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -1537,7 +1519,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -1578,7 +1560,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -1621,7 +1603,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -1667,7 +1649,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -2136,7 +2118,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -2198,7 +2180,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -2288,7 +2270,7 @@ function SpareManagementPage() {
             <Button
               type="primary"
               size="large"
-              icon={<PlusOutlined />}
+              icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={() => setIsAddSpareModalOpen(true)}
               style={{
                 height: 40,
@@ -2306,7 +2288,7 @@ function SpareManagementPage() {
             <Button
               type="default"
               size="large"
-              icon={<EditOutlined />}
+              icon={<FontAwesomeIcon icon={faEdit} />}
               onClick={() => {
                 setSelectedPart(null) // Reset selected part for global assignment
                 setIsMoveModalOpen(true)
@@ -2330,7 +2312,7 @@ function SpareManagementPage() {
               <Button
                 type="default"
                 size="large"
-                icon={<DownloadOutlined />}
+                icon={<FontAwesomeIcon icon={faDownload} />}
                 onClick={() => {
                   setIsExportStockModalOpen(true)
                   setTempExportDateRange(exportDateRange)
@@ -2606,7 +2588,7 @@ function SpareManagementPage() {
                   }
                 }}
               >
-                <Button block size="middle" icon={<UploadOutlined />}>Add Attachment</Button>
+                <Button block size="middle" icon={<FontAwesomeIcon icon={faUpload} />}>Add Attachment</Button>
               </Upload>
             </Form.Item>
             
@@ -2618,7 +2600,7 @@ function SpareManagementPage() {
               <h4 style={{ margin: 0 }}>Parts</h4>
               <Button 
                 type="primary" 
-                icon={<PlusOutlined />}
+                icon={<FontAwesomeIcon icon={faPlus} />}
                 onClick={() => {
                   const newPart = {
                     id: `new-${Date.now()}`,
@@ -2856,7 +2838,7 @@ function SpareManagementPage() {
                               removePartFromList(record.id)
                               setIsAddingNewPart(false)
                             }}
-                            icon={<CloseCircleOutlined />}
+                            icon={<FontAwesomeIcon icon={faCircleXmark} />}
                             style={{ padding: 0, color: '#ff4d4f' }}
                           />
                         </div>
@@ -3645,7 +3627,7 @@ function SpareManagementPage() {
                   return true
                 }}
               >
-                <Button block size="middle" icon={<UploadOutlined />}>Add Attachment</Button>
+                <Button block size="middle" icon={<FontAwesomeIcon icon={faUpload} />}>Add Attachment</Button>
               </Upload>
             </Form.Item>
           </div>
@@ -3659,7 +3641,7 @@ function SpareManagementPage() {
             borderRadius: '8px'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-              <WarningOutlined style={{ color: '#fa8c16' }} />
+              <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#fa8c16' }} />
               <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
             </div>
             
@@ -3860,7 +3842,7 @@ function SpareManagementPage() {
             borderRadius: '8px'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-              <WarningOutlined style={{ color: '#fa8c16' }} />
+              <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#fa8c16' }} />
               <Text strong style={{ color: '#d46b08' }}>Mark as Damaged</Text>
             </div>
             
@@ -4015,7 +3997,7 @@ function SpareManagementPage() {
                         {/* Left Arrow */}
                         <Button
                           type="text"
-                          icon={<LeftOutlined />}
+                          icon={<FontAwesomeIcon icon={faChevronLeft} />}
                           onClick={() => {
                             const container = attachmentCarouselRef.current?.querySelector('[class*="AttachmentGalleryScroll"]') as HTMLElement;
                             if (container) {

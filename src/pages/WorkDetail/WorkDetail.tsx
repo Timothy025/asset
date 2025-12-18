@@ -17,15 +17,9 @@ import {
   Breadcrumb,
   Tooltip
 } from 'antd';
-import {
-  EditOutlined,
-  UploadOutlined,
-  PlusOutlined,
-  DeleteOutlined,
-  HomeOutlined,
-  InfoCircleOutlined,
-  PaperClipOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEdit, faUpload, faPlus, faTrash, faHome, faCircleInfo, faPaperclip } from '@fortawesome/free-solid-svg-icons';
+import { HomeOutlined } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import './WorkDetail.css';
 
@@ -201,7 +195,7 @@ const WorkDetail: React.FC = () => {
             <Tooltip title="Work Details">
               <Button
                 type="text"
-                icon={<InfoCircleOutlined style={{ fontSize: '16px' }} />}
+                icon={<FontAwesomeIcon icon={faCircleInfo} style={{ fontSize: '16px' }} />}
                 onClick={() => {
                   // Scroll to work details card
                   const workDetailsCard = document.querySelector('.work-details-card');
@@ -236,7 +230,7 @@ const WorkDetail: React.FC = () => {
             <Tooltip title="Attachments">
               <Button
                 type="text"
-                icon={<PaperClipOutlined style={{ fontSize: '16px' }} />}
+                icon={<FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '16px' }} />}
                 onClick={() => {
                   // Scroll to attachments card
                   const attachmentsCard = document.querySelector('.attachments-card');
@@ -276,7 +270,7 @@ const WorkDetail: React.FC = () => {
             <div className="title-content">
               <Title level={2} className="work-title">
                 {workDetail.title}
-                <EditOutlined className="edit-icon" />
+                <FontAwesomeIcon icon={faEdit} className="edit-icon" />
               </Title>
               <Text className="work-id">{workDetail.id}</Text>
             </div>
@@ -400,7 +394,7 @@ const WorkDetail: React.FC = () => {
             <Card 
               className="checklist-card" 
               title="Checklist"
-              extra={<Button type="primary" size="small" icon={<PlusOutlined />}>Add Item</Button>}
+              extra={<Button type="primary" size="small" icon={<FontAwesomeIcon icon={faPlus} />}>Add Item</Button>}
             >
               <div className="checklist-items">
                 {checklistItems.map((item) => (
@@ -414,7 +408,7 @@ const WorkDetail: React.FC = () => {
                       <Button
                         type="text"
                         size="small"
-                        icon={<DeleteOutlined />}
+                        icon={<FontAwesomeIcon icon={faTrash} />}
                         onClick={() => handleDeleteChecklistItem(item.id)}
                         className="delete-button"
                       />
@@ -430,7 +424,7 @@ const WorkDetail: React.FC = () => {
                 <Card 
                   className="linked-works-card" 
                   title="Linked works"
-                  extra={<Button type="primary" size="small" icon={<PlusOutlined />}>Add Work</Button>}
+                  extra={<Button type="primary" size="small" icon={<FontAwesomeIcon icon={faPlus} />}>Add Work</Button>}
                 >
                   <div className="linked-works-table">
                     <div className="table-header">
@@ -442,7 +436,7 @@ const WorkDetail: React.FC = () => {
                       <Text strong>View</Text>
                     </div>
                     <div className="no-data">
-                      <HomeOutlined />
+                      <FontAwesomeIcon icon={faHome} />
                       <Text>No data</Text>
                     </div>
                   </div>
@@ -459,7 +453,7 @@ const WorkDetail: React.FC = () => {
                       rows={3}
                     />
                     <div className="comment-actions">
-                      <Button icon={<UploadOutlined />}>Attach</Button>
+                      <Button icon={<FontAwesomeIcon icon={faUpload} />}>Attach</Button>
                       <Button type="primary" onClick={handleSubmitComment}>
                         Submit
                       </Button>
@@ -500,7 +494,7 @@ const WorkDetail: React.FC = () => {
                 className="upload-area"
               >
                 <p className="ant-upload-drag-icon">
-                  <UploadOutlined />
+                  <FontAwesomeIcon icon={faUpload} />
                 </p>
                 <p className="ant-upload-text">Click on this area to upload</p>
               </Upload.Dragger>

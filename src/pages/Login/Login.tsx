@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Form, Input, Button, Checkbox, message } from 'antd'
-import { EyeInvisibleOutlined, EyeTwoTone, MailOutlined, LockOutlined } from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faEyeSlash, faEye, faEnvelope, faLock } from '@fortawesome/free-solid-svg-icons'
 import { useNavigate } from 'react-router-dom'
 import rOneLogo from '../../assets/r-one_logo.png'
 import './Login.css'
@@ -79,7 +80,7 @@ function Login() {
             ]}
           >
             <Input
-              prefix={<MailOutlined />}
+              prefix={<FontAwesomeIcon icon={faEnvelope} />}
               placeholder="Email"
               size="large"
               className="login-input"
@@ -94,10 +95,10 @@ function Login() {
             ]}
           >
             <Input.Password
-              prefix={<LockOutlined />}
+              prefix={<FontAwesomeIcon icon={faLock} />}
               placeholder="Password"
               size="large"
-              iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
+              iconRender={(visible) => (visible ? <FontAwesomeIcon icon={faEye} /> : <FontAwesomeIcon icon={faEyeSlash} />)}
               className="login-input"
             />
           </Form.Item>

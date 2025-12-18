@@ -23,33 +23,13 @@ import {
   Slider,
   Tooltip
 } from 'antd';
-import {
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  InfoCircleOutlined,
-  ExclamationCircleOutlined,
-  EditOutlined,
-  HomeOutlined,
-  PhoneOutlined,
-  MailOutlined,
-  PictureOutlined,
-  FileOutlined,
-  EyeOutlined,
-  DownloadOutlined,
-  VideoCameraOutlined,
-  PlusOutlined,
-  PaperClipOutlined,
-  HistoryOutlined,
-  SearchOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleCheck, faClock, faCircleInfo, faCircleExclamation, faEdit, faHome, faPhone, faEnvelope, faImage, faFile, faEye, faDownload, faVideo, faPlus, faPaperclip, faHistory, faSearch, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import AttachmentModal from '../../components/AttachmentModal';
 import AttachmentGallery from '../../components/AttachmentGallery';
-
+import { colors } from '../../styles/theme';
 import CompanyOperatedModal from '../../components/CompanyOperatedModal/CompanyOperatedModal';
 import ClientOperatedModal from '../../components/ClientOperatedModal/ClientOperatedModal';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faInfoCircle, faHistory } from '@fortawesome/free-solid-svg-icons';
-import { colors } from '../../styles/theme';
 import './ClientDetail.css';
 
 const { RangePicker } = DatePicker;
@@ -111,7 +91,12 @@ const WarrantyFilterDropdown: React.FC<{
           type="primary"
           onClick={handleFilter}
           size="small"
-          style={{ width: 90, color: '#fff' }}
+          style={{ 
+            width: 90, 
+            backgroundColor: colors.primary.main, 
+            borderColor: colors.primary.main,
+            color: '#fff' 
+          }}
         >
           Filter
         </Button>
@@ -819,7 +804,15 @@ const ClientDetail: React.FC = () => {
       <div className="client-detail">
         <div style={{ textAlign: 'center', padding: '50px' }}>
           <div>Client not found</div>
-          <Button type="primary" onClick={() => navigate('/clients')} style={{ marginTop: '16px' }}>
+          <Button 
+            type="primary" 
+            onClick={() => navigate('/clients')} 
+            style={{ 
+              marginTop: '16px',
+              backgroundColor: colors.primary.main, 
+              borderColor: colors.primary.main 
+            }}
+          >
             Back to Clients
           </Button>
         </div>
@@ -975,7 +968,7 @@ const ClientDetail: React.FC = () => {
             {
               title: <Button
                 type="text"
-                icon={<HomeOutlined style={{ color: '#666666' }} />}
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -1023,7 +1016,7 @@ const ClientDetail: React.FC = () => {
           }}>
             <Input
               placeholder="Search chargers by serial number, station, make, model, type, power, connectors, sold by, warranty, maintenance, or AMC date..."
-              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+              prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf' }} />}
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               style={{
@@ -1040,7 +1033,7 @@ const ClientDetail: React.FC = () => {
             {activeTab === 'client-operates' && (
               <Button
                 type="primary"
-                icon={<PlusOutlined />}
+                icon={<FontAwesomeIcon icon={faPlus} />}
                 onClick={() => {
                   setIsClientOperatedModalOpen(true);
                 }}
@@ -1301,7 +1294,7 @@ const ClientDetail: React.FC = () => {
                         <span>{text}</span>
                         {record.invoiceAttachment && (
                           <Tooltip title={`Attachment: ${record.invoiceAttachment}`}>
-                            <PaperClipOutlined
+                            <FontAwesomeIcon icon={faPaperclip}
                               style={{
                                 color: '#666666',
                                 cursor: 'pointer',
@@ -1320,6 +1313,10 @@ const ClientDetail: React.FC = () => {
                                           // In a real app, this would open/download the attachment
                                           message.success('Opening attachment...');
                                           Modal.destroyAll();
+                                        }}
+                                        style={{ 
+                                          backgroundColor: colors.primary.main, 
+                                          borderColor: colors.primary.main 
                                         }}
                                       >
                                         Open Attachment
@@ -1631,7 +1628,7 @@ const ClientDetail: React.FC = () => {
                         <span>{text}</span>
                         {record.invoiceAttachment && (
                           <Tooltip title={`Attachment: ${record.invoiceAttachment}`}>
-                            <PaperClipOutlined
+                            <FontAwesomeIcon icon={faPaperclip}
                               style={{
                                 color: '#666666',
                                 cursor: 'pointer',
@@ -1650,6 +1647,10 @@ const ClientDetail: React.FC = () => {
                                           // In a real app, this would open/download the attachment
                                           message.success('Opening attachment...');
                                           Modal.destroyAll();
+                                        }}
+                                        style={{ 
+                                          backgroundColor: colors.primary.main, 
+                                          borderColor: colors.primary.main 
                                         }}
                                       >
                                         Open Attachment
@@ -2296,7 +2297,7 @@ const ClientDetail: React.FC = () => {
                 </Button>
                 <Button
                   type="primary"
-                  icon={<EditOutlined />}
+                  icon={<FontAwesomeIcon icon={faEdit} />}
                   onClick={() => setIsEditing(true)}
                   style={{
                     backgroundColor: '#E23151',
@@ -2505,15 +2506,15 @@ const ClientDetail: React.FC = () => {
                 switch (activityType) {
                   case 'Maintenance':
                     color = 'green';
-                    icon = <CheckCircleOutlined style={{ color: '#52c41a' }} />;
+                    icon = <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />;
                     break;
                   case 'Installation':
                     color = 'blue';
-                    icon = <InfoCircleOutlined style={{ color: '#1890ff' }} />;
+                    icon = <FontAwesomeIcon icon={faCircleInfo} style={{ color: '#1890ff' }} />;
                     break;
                   case 'Warranty':
                     color = 'orange';
-                    icon = <CheckCircleOutlined style={{ color: '#fa8c16' }} />;
+                    icon = <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#fa8c16' }} />;
                     break;
                 }
                 return (
@@ -2600,7 +2601,11 @@ const ClientDetail: React.FC = () => {
                       type="primary"
                       size="small"
                       onClick={() => confirm()}
-                      style={{ width: 90 }}
+                      style={{ 
+                        width: 90,
+                        backgroundColor: colors.primary.main, 
+                        borderColor: colors.primary.main 
+                      }}
                     >
                       Filter
                     </Button>

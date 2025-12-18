@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Row, Col, Card, Checkbox, Tag, Space, Typography, Avatar, Tooltip, Button, Badge, message, Progress, Modal, Input } from 'antd';
-import { UserOutlined, CalendarOutlined, CheckCircleOutlined, CameraOutlined, PaperClipOutlined, CheckCircleTwoTone, CloseCircleTwoTone, PlusOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faUser, faCalendar, faCircleCheck, faCamera, faPaperclip, faCircleXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { CloseCircleTwoTone, CalendarOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { colors, spacing } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
@@ -314,7 +316,7 @@ const BoardView: React.FC<BoardViewProps> = ({
           }}>
             <Button
               type="link"
-              icon={<CheckCircleTwoTone twoToneColor="#48B72F" />}
+              icon={<FontAwesomeIcon icon={faCircleCheck} style={{ color: '#48B72F' }} />}
               size="small"
               style={{ padding: '2px 6px', height: '24px' }}
               onClick={(e) => {
@@ -435,7 +437,7 @@ const BoardView: React.FC<BoardViewProps> = ({
               }}
               onClick={(e) => handleAttachmentClick(task, e)}
             >
-              <PaperClipOutlined
+              <FontAwesomeIcon icon={faPaperclip}
                 style={{
                   fontSize: 10,
                   color: '#1990FF'
@@ -747,7 +749,7 @@ const BoardView: React.FC<BoardViewProps> = ({
                 <Button
                   type="text"
                   size="small"
-                  icon={<PlusOutlined />}
+                  icon={<FontAwesomeIcon icon={faPlus} />}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAddWorklistClick(stage);
@@ -802,7 +804,16 @@ const BoardView: React.FC<BoardViewProps> = ({
           <Button key="cancel" onClick={handleAddWorklistCancel}>
             Cancel
           </Button>,
-          <Button key="submit" type="primary" onClick={handleAddWorklistSubmit} style={{ color: 'white' }}>
+          <Button 
+            key="submit" 
+            type="primary" 
+            onClick={handleAddWorklistSubmit} 
+            style={{ 
+              backgroundColor: colors.primary.main, 
+              borderColor: colors.primary.main,
+              color: 'white' 
+            }}
+          >
             Create Checklist
           </Button>
         ]}

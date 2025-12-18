@@ -17,41 +17,9 @@ import {
   Col,
   Badge
 } from 'antd';
-import {
-  DownOutlined,
-  SettingOutlined,
-  CalendarOutlined,
-  UserOutlined,
-  TeamOutlined,
-  DollarOutlined,
-  BarChartOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  ExclamationCircleOutlined,
-  InfoCircleOutlined,
-  FileTextOutlined,
-  EnvironmentOutlined,
-  BellOutlined,
-  FilterOutlined,
-  PaperClipOutlined,
-  EyeOutlined,
-  DownloadOutlined,
-  PlusOutlined,
-  MenuOutlined,
-  CloseOutlined,
-  CheckOutlined,
-  ArrowRightOutlined,
-  PlayCircleOutlined,
-  PauseCircleOutlined,
-  StopOutlined,
-  ReloadOutlined,
-  HomeOutlined,
-  InboxOutlined,
-  DeleteOutlined,
-  SwapOutlined
-} from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter, faImage, faRepeat } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faFilter, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat } from '@fortawesome/free-solid-svg-icons';
+import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined } from '@ant-design/icons';
 
 import { colors, spacing, typography } from '../../styles/theme';
 import DraftListView from './views/DraftListView';

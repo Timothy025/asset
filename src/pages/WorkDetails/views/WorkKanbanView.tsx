@@ -22,7 +22,8 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Card, Typography, Button, message, Modal, Select } from 'antd';
-import { PaperClipOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPaperclip, faPlus, faRightLeft } from '@fortawesome/free-solid-svg-icons';
 import { Task, WorkStage } from '../WorkDetailsPage';
 import AttachmentModal from '../../../components/AttachmentModal';
 
@@ -237,7 +238,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               }}
               onClick={(e) => onAttachmentClick(task, e)}
             >
-              <PaperClipOutlined style={{ fontSize: '10px', color: 'white' }} />
+              <FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '10px', color: 'white' }} />
             </div>
           )}
           
@@ -708,7 +709,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
               <Button 
                 type="primary" 
                 size="small"
-                icon={<SwapOutlined />}
+                icon={<FontAwesomeIcon icon={faRightLeft} />}
                 onClick={() => setIsTemplateModalVisible(true)}
                 style={{
                   backgroundColor: '#E23151',

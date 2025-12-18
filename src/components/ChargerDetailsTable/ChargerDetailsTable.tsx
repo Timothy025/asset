@@ -11,10 +11,8 @@ import {
   DatePicker
 } from 'antd';
 import './ChargerDetailsTable.css';
-import {
-  SearchOutlined,
-  ThunderboltOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSearch, faBolt } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 

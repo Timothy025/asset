@@ -11,16 +11,8 @@ import {
   Modal
 } from 'antd';
 import './ChargerDetailsTable.css';
-import {
-  SearchOutlined,
-  ThunderboltOutlined,
-  DeleteOutlined,
-  SaveOutlined,
-  EditOutlined,
-  CloseOutlined,
-  CheckOutlined,
-  PlusOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSearch, faBolt, faTrash, faFloppyDisk, faEdit, faXmark, faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
 import { colors } from '../../styles/theme';
 import AddChargerModal from '../AddChargerModal';
@@ -813,7 +805,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             <Tooltip title="Save">
               <Button
                 type="text"
-                icon={<CheckOutlined style={{ fontSize: '12px', color: '#52c41a' }} />}
+                icon={<FontAwesomeIcon icon={faCheck} style={{ fontSize: '12px', color: '#52c41a' }} />}
                 onClick={() => handleSave(record.key)}
                 size="small"
                 style={{ padding: '2px 4px' }}
@@ -822,7 +814,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             <Tooltip title="Cancel">
               <Button
                 type="text"
-                icon={<CloseOutlined style={{ fontSize: '12px', color: '#ff4d4f' }} />}
+                icon={<FontAwesomeIcon icon={faXmark} style={{ fontSize: '12px', color: '#ff4d4f' }} />}
                 onClick={handleCancel}
                 size="small"
                 style={{ padding: '2px 4px' }}
@@ -834,7 +826,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             <Tooltip title="Edit">
               <Button
                 type="text"
-                icon={<EditOutlined style={{ fontSize: '12px', color: '#1890ff' }} />}
+                icon={<FontAwesomeIcon icon={faEdit} style={{ fontSize: '12px', color: '#1890ff' }} />}
                 onClick={() => {
                   setEditingKey(record.key);
                   setEditingData(record);
@@ -848,7 +840,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 type="text"
                 onClick={() => handleDelete(record.key)}
                 size="small"
-                icon={<DeleteOutlined />}
+                icon={<FontAwesomeIcon icon={faTrash} />}
                 style={{ 
                   padding: '2px 4px',
                   color: '#ff4d4f',
@@ -892,7 +884,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       }}>
         <Input
           placeholder="Search chargers by make, model, type, serial number, CPID..."
-          prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+          prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf' }} />}
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           style={{
@@ -913,7 +905,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       }}>
         <Button
           type="text"
-          icon={<PlusOutlined />}
+          icon={<FontAwesomeIcon icon={faPlus} />}
           onClick={handleAddCharger}
           style={{
             fontSize: '12px',

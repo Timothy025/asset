@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Input, Button, Typography, Checkbox, Card, DatePicker, Select } from 'antd';
-import { SearchOutlined, FilterOutlined, ClearOutlined, CalendarOutlined, UserOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSearch, faFilter, faXmark, faCalendar, faUser, faBolt } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import { colors } from '../../styles/theme';
 import './DashboardGlobalFilter.css';
@@ -168,13 +169,13 @@ const DashboardGlobalFilter: React.FC<DashboardGlobalFilterProps> = ({
             marginBottom: '16px'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FilterOutlined style={{ color: '#1890ff', fontSize: '16px' }} />
+              <FontAwesomeIcon icon={faFilter} style={{ color: '#1890ff', fontSize: '16px' }} />
               <Text strong style={{ fontSize: '14px', color: '#172b4d', textTransform: 'uppercase' }}>Global Filter</Text>
             </div>
             <Button
               type="text"
               size="small"
-              icon={<ClearOutlined />}
+              icon={<FontAwesomeIcon icon={faXmark} />}
               onClick={clearAllFilters}
               style={{
                 color: '#6b778c',
@@ -196,7 +197,7 @@ const DashboardGlobalFilter: React.FC<DashboardGlobalFilterProps> = ({
               placeholder="Search dashboard data..."
               value={localFilters.keyword}
               onChange={(e) => handleKeywordChange(e.target.value)}
-              prefix={<SearchOutlined style={{ color: '#8c8c8c' }} />}
+              prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c' }} />}
               style={{
                 borderRadius: '6px',
                 border: '1px solid #e1e5e9'
@@ -218,7 +219,7 @@ const DashboardGlobalFilter: React.FC<DashboardGlobalFilterProps> = ({
           {/* Date Range Filter */}
           <div>
             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d', textTransform: 'uppercase' }}>
-              <CalendarOutlined style={{ marginRight: '4px' }} />
+              <FontAwesomeIcon icon={faCalendar} style={{ marginRight: '4px' }} />
               Date Range
             </Text>
             <RangePicker
@@ -232,7 +233,7 @@ const DashboardGlobalFilter: React.FC<DashboardGlobalFilterProps> = ({
           {/* Assignee Filter */}
           <div>
             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d', textTransform: 'uppercase' }}>
-              <UserOutlined style={{ marginRight: '4px' }} />
+              <FontAwesomeIcon icon={faUser} style={{ marginRight: '4px' }} />
               Assignee
             </Text>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -258,7 +259,7 @@ const DashboardGlobalFilter: React.FC<DashboardGlobalFilterProps> = ({
           {/* Charger Type Filter */}
           <div>
             <Text strong style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#172b4d', textTransform: 'uppercase' }}>
-              <ThunderboltOutlined style={{ marginRight: '4px' }} />
+              <FontAwesomeIcon icon={faBolt} style={{ marginRight: '4px' }} />
               Charger Type
             </Text>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

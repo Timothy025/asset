@@ -10,7 +10,8 @@ import {
   message,
   Switch
 } from 'antd';
-import { PlusOutlined, CloseOutlined, DeleteOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faXmark, faTrash } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import { colors } from '../../styles/theme';
 
@@ -307,7 +308,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           paddingRight: '40px'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <PlusOutlined style={{ color: '#E23151', fontSize: '14px' }} />
+            <FontAwesomeIcon icon={faPlus} style={{ color: '#E23151', fontSize: '14px' }} />
             Create New Project
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -503,7 +504,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             </Text>
             <Button
               type="text"
-              icon={<PlusOutlined />}
+              icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddCharger}
               size="small"
               style={{
@@ -711,7 +712,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   danger
                   size="small"
                   onClick={() => handleRemoveCharger(charger.id)}
-                  icon={<DeleteOutlined />}
+                  icon={<FontAwesomeIcon icon={faTrash} />}
                   style={{ 
                     padding: '4px 8px',
                     textAlign: 'left'

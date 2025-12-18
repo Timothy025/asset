@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Table, Button, Tag, Space, Input } from 'antd';
-import { CheckOutlined, SearchOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faImage, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faSearch, faImage, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
 import AttachmentModal from '../AttachmentModal';
 import ChecklistModal from '../ChecklistModal';
 
@@ -420,7 +419,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                     fontSize: '16px',
                     fontWeight: '600'
                 }}>
-                    <CheckOutlined style={{ color: '#52c41a', fontSize: '14px' }} />
+                    <FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a', fontSize: '14px' }} />
                     Approval Checklist
                 </div>
             }
@@ -462,7 +461,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
                         />
                         <Button
                             type="primary"
-                            icon={<SearchOutlined style={{ color: '#fff', fontSize: '16px' }} />}
+                            icon={<FontAwesomeIcon icon={faSearch} style={{ color: '#fff', fontSize: '16px' }} />}
                             onClick={() => {
                                 // Handle search button click
                             }}

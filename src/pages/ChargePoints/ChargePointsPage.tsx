@@ -17,22 +17,8 @@ import {
   Badge
 } from 'antd'
 import type { SortOrder, Key } from 'antd/es/table/interface'
-import { 
-  HomeOutlined, 
-  DownloadOutlined, 
-  SettingOutlined, 
-  WarningOutlined, 
-  PlusOutlined, 
-  EyeOutlined, 
-  InfoCircleOutlined, 
-  CheckCircleOutlined, 
-  CloseCircleOutlined, 
-  MoreOutlined, 
-  SearchOutlined,
-  AppstoreOutlined,
-  UnorderedListOutlined,
-  CalendarOutlined
-} from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faDownload, faGear, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faEllipsisVertical, faSearch, faTh, faList, faCalendar } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs'
 import './ChargePointsPage.css'
 
@@ -580,11 +566,11 @@ function ChargePointsPage() {
   const getFailureProbabilityIcon = (probability: 'High' | 'Medium' | 'Low') => {
     switch (probability) {
       case 'High':
-        return <WarningOutlined style={{ color: '#ff4d4f' }} />
+        return <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#ff4d4f' }} />
       case 'Medium':
-        return <InfoCircleOutlined style={{ color: '#faad14' }} />
+        return <FontAwesomeIcon icon={faCircleInfo} style={{ color: '#faad14' }} />
       case 'Low':
-        return <CheckCircleOutlined style={{ color: '#52c41a' }} />
+        return <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
       default:
         return null
     }
@@ -1452,7 +1438,7 @@ function ChargePointsPage() {
             { 
               title: <Button 
                 type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -1469,7 +1455,7 @@ function ChargePointsPage() {
                 value={selectedDate}
                 onChange={(date) => setSelectedDate(date || dayjs())}
                 format="DD MMM YYYY"
-                suffixIcon={<CalendarOutlined />}
+                suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
                 style={{
                   width: 140,
                   height: 32,
@@ -1560,13 +1546,13 @@ function ChargePointsPage() {
             <div className="view-toggle">
               <Button
                 type={viewMode === 'list' ? 'primary' : 'default'}
-                icon={<UnorderedListOutlined />}
+                icon={<FontAwesomeIcon icon={faList} />}
                 onClick={() => setViewMode('list')}
                 style={{ height: 32 }}
               />
               <Button
                 type={viewMode === 'grid' ? 'primary' : 'default'}
-                icon={<AppstoreOutlined />}
+                icon={<FontAwesomeIcon icon={faTh} />}
                 onClick={() => setViewMode('grid')}
                 style={{ height: 32 }}
               />

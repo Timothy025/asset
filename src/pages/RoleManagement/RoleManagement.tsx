@@ -26,21 +26,9 @@ import {
   Collapse,
   Divider
 } from 'antd';
-import {
-  HomeOutlined,
-  PlusOutlined,
-  SearchOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  UserOutlined,
-  SettingOutlined,
-  MoreOutlined,
-  TeamOutlined,
-  LockOutlined,
-  UnlockOutlined,
-  EyeOutlined,
-  CopyOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faUser, faGear, faEllipsisVertical, faUsers, faLock, faUnlock, faEye, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { CopyOutlined } from '@ant-design/icons';
 import './RoleManagement.css';
 
 const { Title, Text } = Typography;
@@ -468,7 +456,7 @@ const RoleManagement: React.FC = () => {
           <Tooltip title="Edit Role">
             <Button
               type="text"
-              icon={<EditOutlined />}
+              icon={<FontAwesomeIcon icon={faEdit} />}
               onClick={() => handleEditRole(record)}
             />
           </Tooltip>
@@ -490,7 +478,7 @@ const RoleManagement: React.FC = () => {
               <Button
                 type="text"
                 danger
-                icon={<DeleteOutlined />}
+                icon={<FontAwesomeIcon icon={faTrash} />}
               />
             </Tooltip>
           </Popconfirm>
@@ -550,14 +538,14 @@ const RoleManagement: React.FC = () => {
           <Tooltip title="View Details">
             <Button
               type="text"
-              icon={<EyeOutlined />}
+              icon={<FontAwesomeIcon icon={faEye} />}
               onClick={() => message.info('View details coming soon')}
             />
           </Tooltip>
           <Tooltip title="Edit User">
             <Button
               type="text"
-              icon={<EditOutlined />}
+              icon={<FontAwesomeIcon icon={faEdit} />}
               onClick={() => handleEditUser(record)}
             />
           </Tooltip>
@@ -572,7 +560,7 @@ const RoleManagement: React.FC = () => {
               <Button
                 type="text"
                 danger
-                icon={<DeleteOutlined />}
+                icon={<FontAwesomeIcon icon={faTrash} />}
               />
             </Tooltip>
           </Popconfirm>
@@ -597,7 +585,7 @@ const RoleManagement: React.FC = () => {
               title: (
                 <Button
                   type="text"
-                  icon={<HomeOutlined style={{ color: '#666666' }} />}
+                  icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                   onClick={() => navigate('/')}
                   style={{ padding: 0, height: 'auto', color: '#666666' }}
                 />
@@ -639,7 +627,7 @@ const RoleManagement: React.FC = () => {
               type="primary"
               size="large"
               style={primaryButtonStyle}
-              icon={<PlusOutlined />}
+              icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={activeTab === 'roles' ? handleCreateRole : handleCreateUser}
             >
               {activeTab === 'roles' ? 'Create Role' : 'Add User'}

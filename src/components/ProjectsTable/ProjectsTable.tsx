@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Table, Typography, Tag, Progress, Avatar, Button, Tooltip, Switch } from 'antd';
-import { UserOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartBar, faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
+import { faUser, faChartBar, faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
 import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import { ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
 import useLocalStorage from '../../hooks/useLocalStorage';

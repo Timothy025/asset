@@ -35,68 +35,11 @@ import {
   Avatar,
   Spin
 } from 'antd';
-import {
-  HomeOutlined,
-  EnvironmentOutlined,
-  PhoneOutlined,
-  MailOutlined,
-  WarningOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-  ClockCircleOutlined,
-  InfoCircleOutlined,
-  EditOutlined,
-  ReloadOutlined,
-  DownloadOutlined,
-  BellOutlined,
-  ArrowLeftOutlined,
-  ThunderboltOutlined,
-  WifiOutlined,
-  SafetyOutlined,
-  ToolOutlined,
-  UserOutlined,
-  CalendarOutlined,
-  AlertOutlined,
-  BarChartOutlined,
-  LineChartOutlined,
-  PieChartOutlined,
-  FileTextOutlined,
-  PrinterOutlined,
-  ShareAltOutlined,
-  StarOutlined,
-  HeartOutlined,
-  EyeOutlined,
-  SearchOutlined,
-  SortAscendingOutlined,
-  PlusOutlined,
-  MinusOutlined,
-  CloseOutlined,
-  CheckOutlined,
-  DeleteOutlined,
-  SaveOutlined,
-  SendOutlined,
-  UploadOutlined,
-  FolderOutlined,
-  FileOutlined,
-  FolderOpenOutlined,
-  SettingOutlined,
-  DownOutlined,
-  FileImageOutlined,
-  FilePdfOutlined,
-  FileExcelOutlined,
-  FileWordOutlined,
-  FilePptOutlined,
-  FileZipOutlined,
-  PlayCircleOutlined,
-  PauseCircleOutlined,
-  StopOutlined,
-  PoweroffOutlined,
-  SyncOutlined,
-  BugOutlined,
-  ExclamationCircleOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faTriangleExclamation, faCircleCheck, faCircleXmark, faClock, faCircleInfo, faEdit, faRotateRight, faDownload, faBell, faArrowLeft, faBolt, faWifi, faShield, faWrench, faUser, faCalendar, faChartBar, faChartLine, faChartPie, faFileLines, faPrint, faShare, faStar, faHeart, faEye, faSearch, faArrowUp, faPlus, faMinus, faXmark, faCheck, faTrash, faFloppyDisk, faPaperPlane, faUpload, faFolder, faFile, faFolderOpen, faGear, faChevronDown, faImage, faFilePdf, faFileExcel, faFileWord, faFilePowerpoint, faFileZipper, faCirclePlay, faCirclePause, faStop, faPowerOff, faRotate, faBug, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 import './ChargePointDetailNew.css';
 import '../ChargingSessions/ChargingSessionsPage.css';
+import { colors } from '../../styles/theme';
 import ReactECharts from 'echarts-for-react';
 import dayjs from 'dayjs';
 import * as XLSX from 'xlsx';
@@ -1242,13 +1185,13 @@ function ChargePointDetailNew() {
   const getAlertTypeIcon = (type: string) => {
     switch (type) {
       case 'Warning':
-        return <WarningOutlined />;
+        return <FontAwesomeIcon icon={faTriangleExclamation} />;
       case 'Error':
-        return <ExclamationCircleOutlined />;
+        return <FontAwesomeIcon icon={faCircleExclamation} />;
       case 'Info':
-        return <InfoCircleOutlined />;
+        return <FontAwesomeIcon icon={faCircleInfo} />;
       default:
-        return <BellOutlined />;
+        return <FontAwesomeIcon icon={faBell} />;
     }
   };
 
@@ -1708,12 +1651,19 @@ function ChargePointDetailNew() {
     return (
       <div style={{ padding: '40px', textAlign: 'center' }}>
         <div style={{ fontSize: '48px', color: '#ff4d4f', marginBottom: '16px' }}>
-          <ExclamationCircleOutlined />
+          <FontAwesomeIcon icon={faCircleExclamation} />
         </div>
         <Title level={2} style={{ color: '#ff4d4f', marginBottom: '16px' }}>
           {error}
         </Title>
-        <Button type="primary" onClick={() => window.location.reload()}>
+        <Button 
+          type="primary" 
+          onClick={() => window.location.reload()}
+          style={{ 
+            backgroundColor: colors.primary.main, 
+            borderColor: colors.primary.main 
+          }}
+        >
           Try Again
         </Button>
       </div>
@@ -2033,7 +1983,7 @@ function ChargePointDetailNew() {
           display: 'flex', alignItems: 'center', gap: 6, padding: '4px 8px', borderRadius: '6px',
           backgroundColor: '#f0f8ff', border: '1px solid #91d5ff', fontSize: 12
         }}>
-          <span style={{ color: '#1890ff' }}><InfoCircleOutlined /></span>
+          <span style={{ color: '#1890ff' }}><FontAwesomeIcon icon={faCircleInfo} /></span>
           <span style={{ color: '#262626', fontSize: 12, fontWeight: 500 }}>None</span>
         </div>
       ),
@@ -2064,7 +2014,7 @@ function ChargePointDetailNew() {
           <Tooltip title="Create Work">
             <Button
               type="default"
-              icon={<PlusOutlined />}
+              icon={<FontAwesomeIcon icon={faPlus} />}
               style={{
                 color: '#E23151',
                 borderColor: '#E23151',
@@ -2141,7 +2091,7 @@ function ChargePointDetailNew() {
             { 
               title: <Button 
                 type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -2216,10 +2166,10 @@ function ChargePointDetailNew() {
             <Dropdown
               menu={{
                 items: [
-                  { key: 'view-config', label: 'View Charger Config', icon: <SettingOutlined /> },
-                  { key: 'hard-reset', label: 'Hard Reset', icon: <ReloadOutlined /> },
-                  { key: 'soft-reset', label: 'Soft Reset', icon: <ReloadOutlined /> },
-                  { key: 'firmware-upgrade', label: 'Firmware Upgrade', icon: <DownloadOutlined /> },
+                  { key: 'view-config', label: 'View Charger Config', icon: <FontAwesomeIcon icon={faGear} /> },
+                  { key: 'hard-reset', label: 'Hard Reset', icon: <FontAwesomeIcon icon={faRotateRight} /> },
+                  { key: 'soft-reset', label: 'Soft Reset', icon: <FontAwesomeIcon icon={faRotateRight} /> },
+                  { key: 'firmware-upgrade', label: 'Firmware Upgrade', icon: <FontAwesomeIcon icon={faDownload} /> },
                 ],
                 onClick: handleChargerAction
               }}
@@ -2242,9 +2192,9 @@ function ChargePointDetailNew() {
                   boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
                 }}
               >
-                <SettingOutlined />
+                <FontAwesomeIcon icon={faGear} />
                 Charger Config
-                <DownOutlined />
+                <FontAwesomeIcon icon={faChevronDown} />
               </Button>
             </Dropdown>
           </div>
@@ -2424,7 +2374,7 @@ function ChargePointDetailNew() {
                 </div>
                 <div style={{ marginTop: 6 }}>
                   <Space size={4}>
-                    <EnvironmentOutlined style={{ fontSize: '10px' }} />
+                    <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '10px' }} />
                     <Text style={{ fontSize: '11px' }}>
                       {dynamicAddress || chargePointData.location.address}
                     </Text>
@@ -2481,7 +2431,7 @@ function ChargePointDetailNew() {
                     <div style={{ fontWeight: 600, fontSize: 14, color: '#262626' }}>Availability Timeline (Last 7 Days)</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <WarningOutlined style={{ fontSize: 14, color: '#faad14' }} />
+                        <FontAwesomeIcon icon={faTriangleExclamation} style={{ fontSize: 14, color: '#faad14' }} />
                         <span style={{ fontSize: 12, color: '#666' }}>12 alerts</span>
                       </div>
                       <DatePicker.RangePicker
@@ -2677,7 +2627,7 @@ function ChargePointDetailNew() {
                     <Button 
                       type="default"
                       size="small" 
-                      icon={<DownloadOutlined />}
+                      icon={<FontAwesomeIcon icon={faDownload} />}
                       onClick={handleExportAlerts}
                       disabled={chargePointData.alertsTable.length === 0}
                     >
@@ -2686,7 +2636,7 @@ function ChargePointDetailNew() {
                     <Button 
                       type="default"
                       size="small" 
-                      icon={<FilePdfOutlined />}
+                      icon={<FontAwesomeIcon icon={faFilePdf} />}
                       onClick={exportToPDF}
                       disabled={chargePointData.alertsTable.length === 0}
                     >
@@ -2728,7 +2678,7 @@ function ChargePointDetailNew() {
                       <Button 
                         type="default"
                         size="small" 
-                        icon={<DownloadOutlined />}
+                        icon={<FontAwesomeIcon icon={faDownload} />}
                         onClick={handleExportSessions}
                         disabled={chargePointData.sessionsHistory.length === 0}
                       >
@@ -2737,7 +2687,7 @@ function ChargePointDetailNew() {
                       <Button 
                         type="default"
                         size="small" 
-                        icon={<FilePdfOutlined />}
+                        icon={<FontAwesomeIcon icon={faFilePdf} />}
                         onClick={exportToPDF}
                         disabled={chargePointData.sessionsHistory.length === 0}
                       >
@@ -2886,17 +2836,17 @@ function ChargePointDetailNew() {
                         key: 'stopReason',
                         render: (reason) => {
                           const reasonConfig = {
-                            user_stop: { color: 'success', icon: <CheckCircleOutlined />, text: 'User Stop' },
-                            emergency_stop: { color: 'error', icon: <CloseCircleOutlined />, text: 'Emergency Stop' },
-                            ev_disconnected: { color: 'error', icon: <CloseCircleOutlined />, text: 'EV Disconnected' },
-                            power_loss: { color: 'error', icon: <CloseCircleOutlined />, text: 'Power Loss' },
-                            reboot: { color: 'error', icon: <CloseCircleOutlined />, text: 'Reboot' },
-                            remote: { color: 'success', icon: <CheckCircleOutlined />, text: 'Remote' },
-                            unlock_command: { color: 'success', icon: <CheckCircleOutlined />, text: 'Unlock Command' },
-                            de_authorized: { color: 'error', icon: <CloseCircleOutlined />, text: 'De-authorized' },
-                            energy_limit_reached: { color: 'success', icon: <CheckCircleOutlined />, text: 'Energy Limit' },
-                            time_limit_reached: { color: 'error', icon: <CloseCircleOutlined />, text: 'Time Limit' },
-                            error: { color: 'error', icon: <CloseCircleOutlined />, text: 'Error' }
+                            user_stop: { color: 'success', icon: <FontAwesomeIcon icon={faCircleCheck} />, text: 'User Stop' },
+                            emergency_stop: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Emergency Stop' },
+                            ev_disconnected: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'EV Disconnected' },
+                            power_loss: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Power Loss' },
+                            reboot: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Reboot' },
+                            remote: { color: 'success', icon: <FontAwesomeIcon icon={faCircleCheck} />, text: 'Remote' },
+                            unlock_command: { color: 'success', icon: <FontAwesomeIcon icon={faCircleCheck} />, text: 'Unlock Command' },
+                            de_authorized: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'De-authorized' },
+                            energy_limit_reached: { color: 'success', icon: <FontAwesomeIcon icon={faCircleCheck} />, text: 'Energy Limit' },
+                            time_limit_reached: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Time Limit' },
+                            error: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Error' }
                           }
                           const config = reasonConfig[reason as keyof typeof reasonConfig]
                           return (
@@ -2941,7 +2891,7 @@ function ChargePointDetailNew() {
 
                           return (
                             <Tooltip title={tooltipContent} placement="top">
-                              <Tag color="error" icon={<CloseCircleOutlined />} style={{ cursor: 'pointer' }}>
+                              <Tag color="error" icon={<FontAwesomeIcon icon={faCircleXmark} />} style={{ cursor: 'pointer' }}>
                                 {errors.length} error{errors.length > 1 ? 's' : ''}
                               </Tag>
                             </Tooltip>
@@ -2991,7 +2941,7 @@ function ChargePointDetailNew() {
                       <Button 
                         type="default"
                         size="small" 
-                        icon={<DownloadOutlined />}
+                        icon={<FontAwesomeIcon icon={faDownload} />}
                         onClick={handleExportWorkOrders}
                         disabled={chargePointData.maintenanceHistory.length === 0}
                       >
@@ -3000,7 +2950,7 @@ function ChargePointDetailNew() {
                       <Button 
                         type="default"
                         size="small" 
-                        icon={<FilePdfOutlined />}
+                        icon={<FontAwesomeIcon icon={faFilePdf} />}
                         onClick={exportToPDF}
                         disabled={chargePointData.maintenanceHistory.length === 0}
                       >
@@ -3287,7 +3237,7 @@ function ChargePointDetailNew() {
                     )}
                     <Button 
                       type="primary" 
-                      icon={<PlusOutlined />}
+                      icon={<FontAwesomeIcon icon={faPlus} />}
                       onClick={handleAssignSpare}
                       style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                     >
@@ -3515,7 +3465,14 @@ function ChargePointDetailNew() {
             <Button onClick={() => setIsEditModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button 
+              type="primary" 
+              htmlType="submit"
+              style={{ 
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
+            >
               Save Changes
             </Button>
           </div>

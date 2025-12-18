@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { Card, Breadcrumb, Button, Table, Select, message, Typography } from 'antd'
-import { DownOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faChevronDown, faHome, faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 
 function OcppAlertsPage() {
@@ -177,7 +177,7 @@ function OcppAlertsPage() {
           value={val}
           style={{ width: 100 }}
           onChange={v => handleCriticalityChange(record.key, v)}
-          suffixIcon={<DownOutlined />}
+          suffixIcon={<FontAwesomeIcon icon={faChevronDown} />}
           options={['High', 'Medium', 'Low'].map(l => ({ value: l, label: l }))}
         />
       ),
@@ -207,11 +207,11 @@ function OcppAlertsPage() {
           items={[
             { title: <Button 
                 type="text" 
-                icon={<ArrowLeftOutlined />} 
+                icon={<FontAwesomeIcon icon={faArrowLeft} />} 
                 onClick={() => navigate(-1)}
                 style={{ padding: 0, height: 'auto' }}
               /> },
-            { title: <HomeOutlined /> },
+            { title: <FontAwesomeIcon icon={faHome} /> },
             { title: 'Alerts', href: '/alerts' },
             { title: 'OCPP Alerts' }
           ]}

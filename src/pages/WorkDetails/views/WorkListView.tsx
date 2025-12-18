@@ -15,15 +15,8 @@ import {
   Select,
   DatePicker
 } from 'antd';
-import { 
-  DownOutlined,
-  SettingOutlined,
-  ReloadOutlined,
-  InboxOutlined,
-  PlayCircleOutlined,
-  CheckCircleOutlined,
-  PlusOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { Task, WorkStage } from '../WorkDetailsPage';
 import dayjs from 'dayjs';
 
@@ -299,7 +292,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
           <Button
             type="text"
             size="small"
-            icon={<SettingOutlined />}
+            icon={<FontAwesomeIcon icon={faGear} />}
             onClick={() => {
               setSelectedTask(record);
               setIsChecklistModalVisible(true);
@@ -338,7 +331,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
                   <Button
                     type="text"
                     size="small"
-                    icon={<CheckCircleOutlined />}
+                    icon={<FontAwesomeIcon icon={faCircleCheck} />}
                     style={{ color: 'white' }}
                     onClick={() => handleMoveToReview(stage)}
                   >
@@ -349,7 +342,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
               <Button
                 type="text"
                 size="small"
-                icon={<PlusOutlined />}
+                icon={<FontAwesomeIcon icon={faPlus} />}
                 style={{ color: 'white' }}
                 onClick={() => setShowAddTaskForm(prev => ({ ...prev, [stage]: true }))}
               >
@@ -420,7 +413,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
                 borderRadius: 6,
                 color: '#999'
               }}>
-                <InboxOutlined style={{ fontSize: 24, marginBottom: 8 }} />
+                <FontAwesomeIcon icon={faInbox} style={{ fontSize: 24, marginBottom: 8 }} />
                 <div>No tasks in this stage</div>
               </div>
             )}
@@ -445,7 +438,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
             <div style={{ marginBottom: 16 }}>
               <Button
                 type="primary"
-                icon={<PlusOutlined />}
+                icon={<FontAwesomeIcon icon={faPlus} />}
                 onClick={handleAddChecklist}
               >
                 Add Checklist Item

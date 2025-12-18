@@ -21,24 +21,8 @@ import {
   Row,
   Col
 } from 'antd';
-import {
-  UploadOutlined,
-  FileTextOutlined,
-  PictureOutlined,
-  VideoCameraOutlined,
-  FileOutlined,
-  PaperClipOutlined,
-  SendOutlined,
-  DownOutlined,
-  PlusOutlined,
-  CloseOutlined,
-  CommentOutlined,
-  HistoryOutlined,
-  SwapOutlined,
-  InfoCircleOutlined
-} from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperPlane, faCheckCircle, faTimesCircle, faInfoCircle, faPaperclip } from '@fortawesome/free-solid-svg-icons';
+import { faUpload, faFileLines, faImage, faVideo, faFile, faPaperclip, faPaperPlane, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCircleInfo, faCheckCircle, faTimesCircle, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -445,9 +429,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     showUploadList={false}
                     beforeUpload={() => false}
                   >
-                    <Button size="small" icon={<PictureOutlined />} style={{ fontSize: '12px' }}>
+                    <Button size="small" icon={<FontAwesomeIcon icon={faImage} />} style={{ fontSize: '12px' }}>
                       <div>
-                        <PictureOutlined />
+                        <FontAwesomeIcon icon={faImage} />
                         <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
                       </div>
                     </Button>
@@ -460,9 +444,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     showUploadList={false}
                     beforeUpload={() => false}
                   >
-                    <Button size="small" icon={<VideoCameraOutlined />} style={{ fontSize: '12px' }}>
+                    <Button size="small" icon={<FontAwesomeIcon icon={faVideo} />} style={{ fontSize: '12px' }}>
                       <div>
-                        <VideoCameraOutlined />
+                        <FontAwesomeIcon icon={faVideo} />
                         <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
                       </div>
                     </Button>
@@ -475,9 +459,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     showUploadList={false}
                     beforeUpload={() => false}
                   >
-                    <Button size="small" icon={<FileOutlined />} style={{ fontSize: '12px' }}>
+                    <Button size="small" icon={<FontAwesomeIcon icon={faFile} />} style={{ fontSize: '12px' }}>
                       <div>
-                        <FileOutlined />
+                        <FontAwesomeIcon icon={faFile} />
                         <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
                       </div>
                     </Button>
@@ -604,7 +588,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               <Button 
                 type="primary" 
                 size="small"
-                icon={<SwapOutlined />}
+                icon={<FontAwesomeIcon icon={faRightLeft} />}
                 onClick={() => setIsTemplateModalVisible(true)}
                 style={{
                   backgroundColor: '#E23151',
@@ -762,7 +746,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                               <Button
                                 type="text"
                                 size="small"
-                                icon={<CloseOutlined />}
+                                icon={<FontAwesomeIcon icon={faXmark} />}
                                 onClick={() => {
                                   setAssignees(prev => prev.filter((_, i) => i !== index));
                                 }}
@@ -784,7 +768,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         <Button
                           type="dashed"
                           size="small"
-                          icon={<PlusOutlined />}
+                          icon={<FontAwesomeIcon icon={faPlus} />}
                           onClick={() => setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible)}
                           style={{
                             padding: '2px 8px',
@@ -871,7 +855,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   <Button
                     type="dashed"
                     onClick={handleAddNewItem}
-                    icon={<PlusOutlined />}
+                    icon={<FontAwesomeIcon icon={faPlus} />}
                     style={{ width: '100%', fontSize: '12px' }}
                   >
                     Add Checklist Item
@@ -965,7 +949,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     <Button
                       type="text"
                       size="small"
-                      icon={<DownOutlined />}
+                      icon={<FontAwesomeIcon icon={faChevronDown} />}
                       style={{ color: '#6b778c' }}
                     >
                       Sort
@@ -991,7 +975,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         borderRadius: '6px',
                         margin: '6px 0'
                       }}>
-                        <CommentOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                        <FontAwesomeIcon icon={faComment} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
                         <div style={{ fontSize: '14px', color: '#6b778c' }}>
                           No comments found
                         </div>
@@ -1142,7 +1126,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     borderRadius: '6px',
                     margin: '6px 0'
                   }}>
-                    <HistoryOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                    <FontAwesomeIcon icon={faHistory} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
                     <div style={{ fontSize: '14px', color: '#6b778c' }}>
                       No timeline activities found
                     </div>
@@ -1189,7 +1173,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     <Button
                       type="text"
                       size="small"
-                      icon={<PaperClipOutlined />}
+                      icon={<FontAwesomeIcon icon={faPaperclip} />}
                       style={{
                         position: 'absolute',
                         top: '12px',

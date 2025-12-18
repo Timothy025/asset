@@ -109,6 +109,12 @@ const Sidebar: React.FC = () => {
             label: 'Master Data',
             path: '/master-data',
         },
+        {
+            key: '11',
+            icon: <FontAwesomeIcon icon={faCog} />,
+            label: 'Settings',
+            path: '/settings',
+        },
     ];
 
     const handleLogout = () => {
@@ -148,7 +154,8 @@ const Sidebar: React.FC = () => {
                                                     location.pathname === '/inventory' ? '8' :
                                                         location.pathname === '/spare-management' ? '8.1' :
                                                             location.pathname === '/role-management' ? '9' :
-                                                                location.pathname === '/master-data' ? '10' : ''
+                                                                location.pathname === '/master-data' ? '10' :
+                                                                    location.pathname === '/settings' ? '11' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"

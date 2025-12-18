@@ -1,0 +1,150 @@
+.settings-page {
+  padding: 0;
+  width: 100%;
+}
+
+.page-header {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 24px 0;
+  width: 100%;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.page-content {
+  margin-top: 16px;
+}
+
+.settings-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.settings-card .ant-card-head {
+  border-bottom: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.settings-card .ant-card-body {
+  padding: 16px 20px;
+}
+
+.settings-card .ant-card-head-title {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.theme-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.theme-row {
+  display: grid;
+  grid-template-columns: 140px minmax(260px, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f1f1f;
+}
+
+.theme-input {
+  max-width: 320px;
+}
+
+.theme-color-preview {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid #d9d9d9;
+}
+
+.theme-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.logo-row {
+  display: grid;
+  grid-template-columns: 140px minmax(200px, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f1f1f;
+}
+
+.logo-preview-card {
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+  background-color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-preview-image {
+  max-height: 64px;
+  max-width: 260px;
+  object-fit: contain;
+  display: block;
+}
+
+.country-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 580px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .page-header h1 {
+    font-size: 20px;
+  }
+
+  .settings-card .ant-card-body {
+    padding: 16px;
+  }
+
+  .theme-row {
+    grid-template-columns: 120px minmax(200px, 1fr);
+  }
+
+  .logo-row {
+    grid-template-columns: 120px minmax(160px, 1fr);
+  }
+
+  .country-row {
+    flex-direction: column;
+    max-width: 100%;
+  }
+}
+

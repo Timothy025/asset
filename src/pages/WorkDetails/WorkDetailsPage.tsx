@@ -30,38 +30,9 @@ import {
   Upload
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
-import {
-  ArrowLeftOutlined,
-  SettingOutlined,
-  UserOutlined,
-  CalendarOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  ExclamationCircleOutlined,
-  InfoCircleOutlined,
-  EnvironmentOutlined,
-  BellOutlined,
-  PlayCircleOutlined,
-  ReloadOutlined,
-  InboxOutlined,
-  DownOutlined,
-  EditOutlined,
-  HomeOutlined,
-  FilterOutlined,
-  PlusOutlined,
-  DeleteOutlined,
-  EyeOutlined,
-  ArrowUpOutlined,
-  SwapOutlined,
-  ShareAltOutlined,
-  MoreOutlined,
-  DownloadOutlined,
-  PaperClipOutlined,
-  SendOutlined,
-  UploadOutlined
-} from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBolt, faInfoCircle, faMapMarkerAlt, faBell, faFilter } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faFilter, faPlus, faTrash, faEye, faArrowUp, faRightLeft, faShare, faEllipsisVertical, faDownload, faPaperclip, faPaperPlane, faUpload, faBolt, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { HomeOutlined, ClockCircleOutlined, ArrowUpOutlined, CheckCircleOutlined, ReloadOutlined, InboxOutlined, DownOutlined, InfoCircleOutlined, PaperClipOutlined, UserOutlined, CalendarOutlined, UploadOutlined, SendOutlined } from '@ant-design/icons';
 import { colors, spacing, typography } from '../../styles/theme';
 import { WorkKanbanView } from './views';
 import ActivityModal from '../../components/ActivityModal';

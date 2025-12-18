@@ -16,6 +16,7 @@ import Clients, { ClientDetail } from './pages/Clients';
 import Inventory from './pages/Inventory';
 import SpareManagementPage from './pages/SpareManagement/SpareManagementPage';
 import MasterDataPage from './pages/MasterData/MasterDataPage';
+import SettingsPage from './pages/Settings/SettingsPage';
 import TemplateBuilderPage from './pages/TemplateBuilder';
 import RoleManagement from './pages/RoleManagement';
 import RoleDetail from './pages/RoleManagement/RoleDetail';
@@ -94,6 +95,7 @@ const App = () => {
                 <Route path="/inventory" element={<Inventory />} />
                 <Route path="/spare-management" element={<SpareManagementPage />} />
                 <Route path="/master-data" element={<MasterDataPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/template-builder" element={<TemplateBuilderPage />} />
                 <Route path="/role-management" element={<RoleManagement />} />
                 <Route path="/role-management/:id" element={<RoleDetail />} />

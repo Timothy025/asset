@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Row, Col, Tabs, DatePicker, Select, Space, Button, Typography, InputNumber, Input, Tooltip, Table, Switch, TreeSelect } from 'antd';
-import { BarChartOutlined, FilterOutlined, InfoCircleOutlined, DownloadOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChartBar, faFilter, faCircleInfo, faDownload } from '@fortawesome/free-solid-svg-icons';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import ReactECharts from 'echarts-for-react';
 import ChartCard from '../../components/ChartCard/ChartCard';
@@ -2272,7 +2273,7 @@ const Dashboard: React.FC = () => {
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                            <FilterOutlined style={{ color: '#666' }} />
+                                            <FontAwesomeIcon icon={faFilter} style={{ color: '#666' }} />
                                             <Text strong>Filters:</Text>
                                         </div>
 
@@ -2483,7 +2484,7 @@ const Dashboard: React.FC = () => {
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                            <FilterOutlined style={{ color: '#666' }} />
+                                            <FontAwesomeIcon icon={faFilter} style={{ color: '#666' }} />
                                             <Text strong>Filters:</Text>
                                         </div>
 
@@ -2960,7 +2961,7 @@ const Dashboard: React.FC = () => {
                                                 <Space>
                                                     MTBF by Asset
                                                     <Tooltip title="Mean Time Between Failures - Average time between equipment failures">
-                                                        <InfoCircleOutlined style={{ color: COLORS.PRIMARY, cursor: 'help' }} />
+                                                        <FontAwesomeIcon icon={faCircleInfo} style={{ color: COLORS.PRIMARY, cursor: 'help' }} />
                                                     </Tooltip>
                                                 </Space>
                                             }
@@ -2992,7 +2993,7 @@ const Dashboard: React.FC = () => {
                                                 <Space>
                                                     MTTR Trend
                                                     <Tooltip title="Mean Time To Repair - Average time required to repair equipment failures">
-                                                        <InfoCircleOutlined style={{ color: COLORS.PRIMARY, cursor: 'help' }} />
+                                                        <FontAwesomeIcon icon={faCircleInfo} style={{ color: COLORS.PRIMARY, cursor: 'help' }} />
                                                     </Tooltip>
                                                 </Space>
                                             }
@@ -3143,7 +3144,7 @@ const Dashboard: React.FC = () => {
                                                 title="Network Charger Performance"
                                                 extra={
                                                     <Space>
-                                                        <Button type="default" size="small" icon={<DownloadOutlined />}>
+                                                        <Button type="default" size="small" icon={<FontAwesomeIcon icon={faDownload} />}>
                                                             Export
                                                         </Button>
                                                     </Space>

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { Card, Button, DatePicker, Select, Space, Typography } from 'antd'
-import { DownOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { Bar } from '@ant-design/plots'
@@ -101,9 +102,9 @@ function AlertsDashboardGraph() {
         </Button.Group>
         <div style={{ flex: 1 }} />
         <Text strong style={{ fontSize: 18, color: '#444', marginRight: 8 }}>Filter based on</Text>
-        <Select placeholder="Hierarchy" style={{ width: 130, borderRadius: 8, height: 44, fontSize: 16, marginRight: 8 }} allowClear value={filters.location} onChange={v => setFilters(f => ({ ...f, location: v }))} suffixIcon={<DownOutlined />} options={locations.map(l => ({ value: l, label: l }))} />
-        <Select placeholder="Charger" style={{ width: 130, borderRadius: 8, height: 44, fontSize: 16, marginRight: 8 }} allowClear value={filters.charger} onChange={v => setFilters(f => ({ ...f, charger: v }))} suffixIcon={<DownOutlined />} options={chargers.map(c => ({ value: c, label: c }))} />
-        <Select placeholder="Ev model" style={{ width: 130, borderRadius: 8, height: 44, fontSize: 16 }} allowClear value={filters.evModel} onChange={v => setFilters(f => ({ ...f, evModel: v }))} suffixIcon={<DownOutlined />} options={evModels.map(e => ({ value: e, label: e }))} />
+        <Select placeholder="Hierarchy" style={{ width: 130, borderRadius: 8, height: 44, fontSize: 16, marginRight: 8 }} allowClear value={filters.location} onChange={v => setFilters(f => ({ ...f, location: v }))} suffixIcon={<FontAwesomeIcon icon={faChevronDown} />} options={locations.map(l => ({ value: l, label: l }))} />
+        <Select placeholder="Charger" style={{ width: 130, borderRadius: 8, height: 44, fontSize: 16, marginRight: 8 }} allowClear value={filters.charger} onChange={v => setFilters(f => ({ ...f, charger: v }))} suffixIcon={<FontAwesomeIcon icon={faChevronDown} />} options={chargers.map(c => ({ value: c, label: c }))} />
+        <Select placeholder="Ev model" style={{ width: 130, borderRadius: 8, height: 44, fontSize: 16 }} allowClear value={filters.evModel} onChange={v => setFilters(f => ({ ...f, evModel: v }))} suffixIcon={<FontAwesomeIcon icon={faChevronDown} />} options={evModels.map(e => ({ value: e, label: e }))} />
       </div>
       <div style={{ padding: '0 32px 0 32px', marginTop: 8 }}>
         <Bar {...barConfig} />

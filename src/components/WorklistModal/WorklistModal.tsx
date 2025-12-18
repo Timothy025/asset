@@ -18,22 +18,12 @@ import {
   Card,
   Tabs
 } from 'antd';
-import {
-  UploadOutlined,
-  FileTextOutlined,
-  PictureOutlined,
-  VideoCameraOutlined,
-  FileOutlined,
-  PaperClipOutlined,
-  SendOutlined,
-  DownOutlined,
-  PlusOutlined,
-  CloseOutlined
-} from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperPlane } from '@fortawesome/free-solid-svg-icons';
+import { faUpload, faFileLines, faImage, faVideo, faFile, faPaperclip, faPaperPlane, faChevronDown, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { PictureOutlined, PlusOutlined } from '@ant-design/icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
+import { colors } from '../../styles/theme';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -449,7 +439,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   accept="video/*"
                   onChange={(info) => form.setFieldsValue({ [item.id]: info.file.name })}
                 >
-                  <Button size="small" icon={<VideoCameraOutlined />}>
+                  <Button size="small" icon={<FontAwesomeIcon icon={faVideo} />}>
                     Upload Video
                   </Button>
                 </Upload>
@@ -462,7 +452,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
                   onChange={(info) => form.setFieldsValue({ [item.id]: info.file.name })}
                 >
-                  <Button size="small" icon={<FileOutlined />}>
+                  <Button size="small" icon={<FontAwesomeIcon icon={faFile} />}>
                     Upload Document
                   </Button>
                 </Upload>
@@ -562,11 +552,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                           >
                             <span>{assignee}</span>
                             {hoveredAssignee === assignee && (
-                                                             <CloseOutlined
+                                                             <FontAwesomeIcon
+                                 icon={faXmark}
                                  style={{
                                    marginLeft: '4px',
                                    fontSize: '8px',
-                                   color: index === 0 ? '#ffffff' : '#1890ff'
+                                   color: index === 0 ? '#ffffff' : '#1890ff',
+                                   cursor: 'pointer'
                                  }}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -579,7 +571,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         <div style={{ position: 'relative' }} className="assignee-dropdown-container">
                           <Button
                             type="text"
-                            icon={<PlusOutlined />}
+                            icon={<FontAwesomeIcon icon={faPlus} />}
                             size="small"
                             style={{
                               color: '#1890ff',
@@ -660,7 +652,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         <div style={{ position: 'relative' }} className="assignee-dropdown-container">
                           <Button
                             type="text"
-                            icon={<PlusOutlined />}
+                            icon={<FontAwesomeIcon icon={faPlus} />}
                             size="small"
                             style={{
                               color: '#1890ff',
@@ -979,7 +971,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       <Button
                         type="text"
                         size="small"
-                        icon={<PaperClipOutlined style={{ fontSize: '11px' }} />}
+                        icon={<FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '11px' }} />}
                         style={{
                           width: '20px',
                           height: '20px',
@@ -1042,7 +1034,16 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           <Button key="cancel" onClick={handleCancelAddItem}>
             Cancel
           </Button>,
-          <Button key="save" type="primary" onClick={handleSaveNewItem} style={{ color: 'white' }}>
+          <Button 
+            key="save" 
+            type="primary" 
+            onClick={handleSaveNewItem} 
+            style={{ 
+              backgroundColor: colors.primary.main, 
+              borderColor: colors.primary.main,
+              color: 'white' 
+            }}
+          >
             Save Item
           </Button>
         ]}

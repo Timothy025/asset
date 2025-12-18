@@ -7,7 +7,8 @@ import {
   Button,
   message
 } from 'antd';
-import { CloseOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 const { Option } = Select;
 
@@ -258,7 +259,7 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
       footer={null}
       width={500}
       destroyOnClose
-      closeIcon={<CloseOutlined />}
+      closeIcon={<FontAwesomeIcon icon={faXmark} />}
     >
       <Form
         form={form}

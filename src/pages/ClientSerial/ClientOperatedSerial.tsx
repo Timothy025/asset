@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Breadcrumb, Card, Descriptions, DatePicker, Select, Table, Tag, Typography, Button, Modal, Form, Input, Space, Popconfirm, message } from 'antd';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { PlusOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 
 const { Title } = Typography;
@@ -278,7 +279,7 @@ const ClientOperatedSerial: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
           <Button 
             type="primary" 
-            icon={<PlusOutlined />}
+            icon={<FontAwesomeIcon icon={faPlus} />}
             onClick={handleAssignSpare}
             style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
           >

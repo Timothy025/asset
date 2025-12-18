@@ -16,14 +16,10 @@ import {
   Space,
   Table,
 } from 'antd';
-import {
-  ArrowLeftOutlined,
-  SearchOutlined,
-  TeamOutlined,
-  EditOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
-import { primaryButtonStyle } from '../../styles/theme';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowLeft, faSearch, faUsers, faEdit, faUser } from '@fortawesome/free-solid-svg-icons';
+import { ArrowLeftOutlined } from '@ant-design/icons';
+import { primaryButtonStyle, colors } from '../../styles/theme';
 import HierarchicalCheckbox, { HierarchyNode } from '../../components/HierarchicalCheckbox/HierarchicalCheckbox';
 import './RoleManagement.css';
 
@@ -915,7 +911,14 @@ const RoleDetail: React.FC = () => {
               <Button onClick={() => navigate('/role-management')}>
                 Cancel
               </Button>
-              <Button type="primary" htmlType="submit">
+              <Button 
+                type="primary" 
+                htmlType="submit"
+                style={{ 
+                  backgroundColor: colors.primary.main, 
+                  borderColor: colors.primary.main 
+                }}
+              >
                 Save
               </Button>
             </div>

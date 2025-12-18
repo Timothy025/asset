@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { 
   Card, 
   Space, 
@@ -18,15 +18,33 @@ import {
   Checkbox,
   Collapse
 } from 'antd';
-import { 
-  PlusOutlined,
-  DeleteOutlined,
-  CalendarOutlined,
-  DownOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical } from '@fortawesome/free-solid-svg-icons';
+import { DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
 import dayjs from 'dayjs';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+  DragStartEvent,
+  DragOverlay,
+  useDroppable
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import './DraftListView.css';
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
@@ -86,6 +104,32 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     assignee: '',
     dataType: 'string'
   });
+  
+  // Checklist state - similar to Template Builder
+  const [checklists, setChecklists] = useState<Record<ProjectStage, Array<{ 
+    id: string; 
+    title: string; 
+    tasks: Task[];
+    dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+    assignees: string[];
+  }>>>({
+    'executive-project': [],
+    'permitting': [],
+    'installation-planning': [],
+    'in-installation': [],
+    'operational': []
+  });
+  const [expandedChecklists, setExpandedChecklists] = useState<string[]>([]);
+  const [checklistTitles, setChecklistTitles] = useState<Record<string, string>>({});
+  const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null);
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   const handleTaskToggle = (taskId: string, completed: boolean) => {
     onTaskUpdate(taskId, { completed });
@@ -183,6 +227,491 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     return acc;
   }, {} as Record<ProjectStage, Task[]>);
 
+  // Initialize checklists from tasks if not already set
+  useEffect(() => {
+    setChecklists(prev => {
+      const newChecklists: Record<ProjectStage, Array<{ 
+        id: string; 
+        title: string; 
+        tasks: Task[];
+        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+        assignees: string[];
+      }>> = {
+        'executive-project': [],
+        'permitting': [],
+        'installation-planning': [],
+        'in-installation': [],
+        'operational': []
+      };
+      
+      let hasChanges = false;
+      Object.entries(tasksByStage).forEach(([stage, stageTasks]) => {
+        const stageKey = stage as ProjectStage;
+        if (stageTasks.length > 0 && prev[stageKey].length === 0) {
+          // Create a default checklist for this stage
+          const defaultChecklistId = `checklist-${stage}-default`;
+          const [startDate, endDate] = getStageDateRange(stageKey);
+          newChecklists[stageKey] = [{
+            id: defaultChecklistId,
+            title: 'Default Checklist',
+            tasks: stageTasks,
+            dateRange: [startDate, endDate],
+            assignees: []
+          }];
+          setChecklistTitles(prevTitles => ({ ...prevTitles, [defaultChecklistId]: 'Default Checklist' }));
+          setExpandedChecklists(prevExpanded => {
+            if (!prevExpanded.includes(defaultChecklistId)) {
+              return [...prevExpanded, defaultChecklistId];
+            }
+            return prevExpanded;
+          });
+          hasChanges = true;
+        } else {
+          // Ensure existing checklists have dateRange and assignees
+          newChecklists[stageKey] = prev[stageKey].map(c => ({
+            ...c,
+            dateRange: c.dateRange ?? null,
+            assignees: c.assignees ?? []
+          }));
+        }
+      });
+      
+      return hasChanges ? newChecklists : prev;
+    });
+  }, [tasks.length]); // Only run when number of tasks changes
+
+  // Handle adding a new checklist to a stage
+  const handleAddChecklist = (stage: ProjectStage) => {
+    const newChecklistId = `checklist-${stage}-${Date.now()}`;
+    const [startDate, endDate] = getStageDateRange(stage);
+    const newChecklist = {
+      id: newChecklistId,
+      title: 'New Checklist',
+      tasks: [],
+      dateRange: [startDate, endDate] as [dayjs.Dayjs, dayjs.Dayjs],
+      assignees: []
+    };
+    setChecklists(prev => ({
+      ...prev,
+      [stage]: [...prev[stage], newChecklist]
+    }));
+    setChecklistTitles(prev => ({ ...prev, [newChecklistId]: 'New Checklist' }));
+    setExpandedChecklists(prev => [...prev, newChecklistId]);
+  };
+
+  // Handle deleting a checklist
+  const handleDeleteChecklist = (stage: ProjectStage, checklistId: string) => {
+    setChecklists(prev => ({
+      ...prev,
+      [stage]: prev[stage].filter(c => c.id !== checklistId)
+    }));
+    setExpandedChecklists(prev => prev.filter(id => id !== checklistId));
+  };
+
+  // Handle updating checklist title
+  const handleUpdateChecklistTitle = (checklistId: string, title: string) => {
+    if (!title.trim()) return; // Don't update if empty
+    
+    setChecklistTitles(prev => ({ ...prev, [checklistId]: title }));
+    // Also update in checklists state
+    setChecklists(prev => {
+      const updated: Record<ProjectStage, Array<{ 
+        id: string; 
+        title: string; 
+        tasks: Task[];
+        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+        assignees: string[];
+      }>> = {
+        'executive-project': [],
+        'permitting': [],
+        'installation-planning': [],
+        'in-installation': [],
+        'operational': []
+      };
+      
+      Object.keys(prev).forEach(stage => {
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => 
+          c.id === checklistId ? { ...c, title } : c
+        );
+      });
+      
+      return updated;
+    });
+  };
+
+  // Handle updating checklist date range
+  const handleUpdateChecklistDateRange = useCallback((checklistId: string, dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => {
+    setChecklists(prev => {
+      const updated: Record<ProjectStage, Array<{ 
+        id: string; 
+        title: string; 
+        tasks: Task[];
+        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+        assignees: string[];
+      }>> = {
+        'executive-project': [],
+        'permitting': [],
+        'installation-planning': [],
+        'in-installation': [],
+        'operational': []
+      };
+      
+      Object.keys(prev).forEach(stage => {
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => 
+          c.id === checklistId ? { ...c, dateRange } : c
+        );
+      });
+      
+      return updated;
+    });
+  }, []);
+
+  // Handle updating checklist assignees
+  const handleUpdateChecklistAssignees = useCallback((checklistId: string, assignees: string[]) => {
+    setChecklists(prev => {
+      const updated: Record<ProjectStage, Array<{ 
+        id: string; 
+        title: string; 
+        tasks: Task[];
+        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+        assignees: string[];
+      }>> = {
+        'executive-project': [],
+        'permitting': [],
+        'installation-planning': [],
+        'in-installation': [],
+        'operational': []
+      };
+      
+      Object.keys(prev).forEach(stage => {
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => 
+          c.id === checklistId ? { ...c, assignees } : c
+        );
+      });
+      
+      return updated;
+    });
+  }, []);
+
+  // Handle toggle expand
+  const handleToggleExpand = useCallback((checklistId: string, expanded: boolean) => {
+    if (expanded) {
+      setExpandedChecklists(prev => [...prev.filter(id => id !== checklistId), checklistId]);
+    } else {
+      setExpandedChecklists(prev => prev.filter(id => id !== checklistId));
+    }
+  }, []);
+
+  // Drag and drop handlers
+  const handleChecklistDragStart = (event: DragStartEvent) => {
+    setActiveChecklistId(event.active.id as string);
+    // Auto-collapse all checklists when dragging starts
+    setExpandedChecklists([]);
+  };
+
+  const handleChecklistDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveChecklistId(null);
+
+    if (!over) return;
+
+    const activeId = active.id as string;
+    const overId = over.id as string;
+
+    // Parse checklist ID format: "stage-checklistId"
+    const parseChecklistId = (id: string) => {
+      const parts = id.split('-checklist-');
+      return { stage: parts[0] as ProjectStage, checklistId: parts[1] || id };
+    };
+
+    const activeParsed = parseChecklistId(activeId);
+    const overParsed = parseChecklistId(overId);
+
+    // Find the checklist being dragged
+    const activeChecklist = checklists[activeParsed.stage]?.find(c => c.id === activeParsed.checklistId);
+    if (!activeChecklist) return;
+
+    // Moving within the same stage
+    if (activeParsed.stage === overParsed.stage) {
+      const stageChecklists = checklists[activeParsed.stage];
+      const oldIndex = stageChecklists.findIndex(c => c.id === activeParsed.checklistId);
+      const newIndex = stageChecklists.findIndex(c => c.id === overParsed.checklistId);
+
+      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+        setChecklists(prev => ({
+          ...prev,
+          [activeParsed.stage]: arrayMove(stageChecklists, oldIndex, newIndex)
+        }));
+      }
+    } else {
+      // Moving between different stages
+      const targetChecklists = checklists[overParsed.stage] || [];
+      const targetIndex = targetChecklists.findIndex(c => c.id === overParsed.checklistId);
+
+      setChecklists(prev => {
+        const newChecklists = { ...prev };
+        
+        // Remove from source stage
+        newChecklists[activeParsed.stage] = prev[activeParsed.stage].filter(
+          c => c.id !== activeParsed.checklistId
+        );
+        
+        // Insert into target stage
+        const newTargetChecklists = [...targetChecklists];
+        const insertIndex = targetIndex >= 0 ? targetIndex : targetChecklists.length;
+        newTargetChecklists.splice(insertIndex, 0, activeChecklist);
+        newChecklists[overParsed.stage] = newTargetChecklists;
+        
+        return newChecklists;
+      });
+    }
+  };
+
+  // Droppable Stage Content Component
+  const DroppableStageContent: React.FC<{
+    stage: ProjectStage;
+    children: React.ReactNode;
+  }> = ({ stage, children }) => {
+    const { setNodeRef, isOver } = useDroppable({
+      id: stage,
+    });
+
+    return (
+      <div
+        ref={setNodeRef}
+        style={{
+          minHeight: isOver ? '50px' : 'auto',
+          backgroundColor: isOver ? 'rgba(226, 49, 81, 0.05)' : 'transparent',
+          borderRadius: '6px',
+          transition: 'background-color 0.2s'
+        }}
+      >
+        {children}
+      </div>
+    );
+  };
+
+  // Sortable Checklist Item Component
+  const SortableChecklistItem = React.memo(function SortableChecklistItem({
+    stage,
+    checklist,
+    checklistTitle,
+    isExpanded,
+    onToggleExpand,
+    onUpdateChecklistTitle,
+    onUpdateChecklistDateRange,
+    onUpdateChecklistAssignees,
+    onDeleteChecklist,
+    onAddTask,
+    renderChecklistItem,
+    onTitleChange
+  }: {
+    stage: ProjectStage;
+    checklist: { 
+      id: string; 
+      title: string; 
+      tasks: Task[];
+      dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+      assignees: string[];
+    };
+    checklistTitle: string;
+    isExpanded: boolean;
+    onToggleExpand: (checklistId: string, expanded: boolean) => void;
+    onUpdateChecklistTitle: (checklistId: string, title: string) => void;
+    onUpdateChecklistDateRange: (checklistId: string, dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => void;
+    onUpdateChecklistAssignees: (checklistId: string, assignees: string[]) => void;
+    onDeleteChecklist: (stage: ProjectStage, checklistId: string) => void;
+    onAddTask: (stage: ProjectStage) => void;
+    renderChecklistItem: (task: Task) => React.ReactNode;
+    onTitleChange: (checklistId: string, value: string) => void;
+  }) {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+      isDragging
+    } = useSortable({
+      id: `${stage}-checklist-${checklist.id}`,
+    });
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.5 : 1,
+    };
+
+    const activeKey = useMemo(() => {
+      return isExpanded ? [checklist.id] : [];
+    }, [isExpanded, checklist.id]);
+
+    const handleCollapseChange = useCallback((keys: string | string[]) => {
+      if (Array.isArray(keys)) {
+        onToggleExpand(checklist.id, keys.includes(checklist.id));
+      }
+    }, [checklist.id, onToggleExpand]);
+
+    return (
+      <div ref={setNodeRef} style={style} {...attributes}>
+        <Collapse
+          ghost
+          className="checklist-collapse"
+          activeKey={activeKey}
+          onChange={handleCollapseChange}
+          expandIconPosition="end"
+          expandIcon={({ isActive }) => (
+            <FontAwesomeIcon 
+              icon={faChevronDown} 
+              style={{ 
+                transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.3s',
+                fontSize: '12px'
+              }} 
+            />
+          )}
+        >
+          <Panel
+            key={checklist.id}
+            className="checklist-panel"
+            header={
+              <div className="checklist-header-wrapper">
+                <div
+                  {...listeners}
+                  style={{
+                    cursor: 'grab',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    marginRight: '8px',
+                    padding: '4px',
+                    color: '#999',
+                    flexShrink: 0
+                  }}
+                >
+                  <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
+                </div>
+                <Input
+                  value={checklistTitle}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    onTitleChange(checklist.id, e.target.value);
+                  }}
+                  onBlur={() => onUpdateChecklistTitle(checklist.id, checklistTitle)}
+                  onPressEnter={() => onUpdateChecklistTitle(checklist.id, checklistTitle)}
+                  placeholder="Checklist title"
+                  className="checklist-title-input"
+                  onClick={(e) => e.stopPropagation()}
+                  onFocus={(e) => e.stopPropagation()}
+                  autoComplete="off"
+                />
+              </div>
+            }
+            extra={
+              <Space size="small" onClick={(e) => e.stopPropagation()}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
+                  <DatePicker.RangePicker
+                    size="small"
+                    style={{
+                      fontSize: '11px',
+                      width: '180px',
+                      height: '26px'
+                    }}
+                    format="MMM DD"
+                    value={checklist.dateRange}
+                    onChange={(dates) => onUpdateChecklistDateRange(checklist.id, dates)}
+                    suffixIcon={<FontAwesomeIcon icon={faCalendar} style={{ fontSize: '11px' }} />}
+                  />
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Text type="secondary" style={{ fontSize: '11px' }}>Assignee:</Text>
+                  <Select
+                    mode="multiple"
+                    placeholder="Select assignees"
+                    size="small"
+                    style={{ width: '180px', fontSize: '11px' }}
+                    value={checklist.assignees}
+                    onChange={(values) => onUpdateChecklistAssignees(checklist.id, values)}
+                    tagRender={(props) => {
+                      const { label } = props;
+                      return (
+                        <span style={{
+                          display: 'inline',
+                          marginRight: '6px',
+                          color: '#262626',
+                          fontSize: '10px'
+                        }}>
+                          {label}
+                        </span>
+                      );
+                    }}
+                    options={[
+                      { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+                      { label: 'Mike Chen', value: 'Mike Chen' },
+                      { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
+                      { label: 'Emily Davis', value: 'Emily Davis' },
+                      { label: 'David Kim', value: 'David Kim' },
+                      { label: 'Contractor Team A', value: 'Contractor Team A' },
+                      { label: 'Contractor Team B', value: 'Contractor Team B' },
+                      { label: 'Project Manager', value: 'Project Manager' },
+                      { label: 'Site Engineer', value: 'Site Engineer' },
+                      { label: 'Quality Inspector', value: 'Quality Inspector' }
+                    ]}
+                  />
+                </div>
+                <Button
+                  type="text"
+                  size="small"
+                  onClick={() => onAddTask(stage)}
+                  className="add-task-button"
+                >
+                  + Add Task
+                </Button>
+                
+                <Button
+                  type="text"
+                  icon={<FontAwesomeIcon icon={faTrash} />}
+                  onClick={() => onDeleteChecklist(stage, checklist.id)}
+                  size="small"
+                  className="delete-checklist-button"
+                />
+              </Space>
+            }
+          >
+            <Card
+              className="checklist-card"
+              bodyStyle={{ padding: '10px' }}
+            >
+              <div className="checklist-tasks-container">
+                {checklist.tasks.map((task) => renderChecklistItem(task))}
+                
+                {checklist.tasks.length === 0 && (
+                  <div className="empty-checklist-message">
+                    No tasks yet. Click "+ Add Task" to add a task to this checklist.
+                  </div>
+                )}
+              </div>
+            </Card>
+          </Panel>
+        </Collapse>
+      </div>
+    );
+  }, (prevProps, nextProps) => {
+    return (
+      prevProps.stage === nextProps.stage &&
+      prevProps.checklist.id === nextProps.checklist.id &&
+      prevProps.checklist.title === nextProps.checklist.title &&
+      prevProps.checklistTitle === nextProps.checklistTitle &&
+      prevProps.isExpanded === nextProps.isExpanded &&
+      prevProps.checklist.tasks.length === nextProps.checklist.tasks.length
+    );
+  });
+
+  // Handle title change for checklist
+  const handleChecklistTitleChange = useCallback((checklistId: string, value: string) => {
+    setChecklistTitles(prev => ({ ...prev, [checklistId]: value }));
+  }, []);
+
   // Get stage date range (using the original logic)
   const getStageDateRange = (stage: ProjectStage) => {
     const ranges = {
@@ -199,28 +728,27 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     return (
       <div
         key={task.id}
-        style={{
-          padding: '8px 0',
-          borderBottom: '1px solid #f0f0f0'
-        }}
+        className="checklist-task-item"
       >
-        <Row gutter={[16, 16]} align="middle">
+        <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
             <Input
-              placeholder="Enter Description"
+              placeholder="Enter task description"
               value={task.description || ''}
               onChange={(e) => onTaskUpdate(task.id, { description: e.target.value })}
-              style={{ fontSize: '12px' }}
+              style={{ fontSize: '13px', fontWeight: 500 }}
+              bordered={false}
             />
           </Col>
           
-          <Col style={{ width: '180px' }}>
+          <Col style={{ width: '160px' }}>
             <Select
-              placeholder="Select Data Type"
+              placeholder="Data Type"
               style={{ width: '100%' }}
+              size="small"
             >
               <Option value="text">Text</Option>
-              <Option value="multiple-choice">Multiple Choice</Option>
+              <Option value="multiple_choice">Multiple Choice</Option>
               <Option value="image">Image</Option>
               <Option value="number">Number</Option>
               <Option value="date">Date</Option>
@@ -233,9 +761,10 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           <Col>
             <Button
               type="text"
-              icon={<DeleteOutlined />}
+              icon={<FontAwesomeIcon icon={faTrash} />}
               onClick={() => message.info('Delete functionality would be implemented here')}
-              style={{ 
+              size="small"
+              style={{
                 color: '#E23151',
                 border: 'none',
                 boxShadow: 'none'
@@ -245,28 +774,29 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         </Row>
         
         {task.title && task.title.toLowerCase().includes('choice') && (
-          <div style={{ marginTop: '12px', paddingLeft: '16px' }}>
-            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
-              Options
-            </Text>
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Radio checked style={{ color: '#E23151' }} />
-                <Text>Approved</Text>
+          <div className="task-options-container">
+            <Space direction="vertical" style={{ width: '100%' }} size={4}>
+              <div className="task-option-item">
+                <input type="radio" disabled className="task-option-indicator" />
+                <Input
+                  placeholder="Option text"
+                  size="small"
+                  bordered={false}
+                  style={{ flex: 1, fontSize: '12px' }}
+                />
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Radio style={{ color: '#E23151' }} />
-                <Text>Rejected</Text>
+              <div className="task-option-item">
+                <input type="radio" disabled className="task-option-indicator" />
+                <Input
+                  placeholder="Option text"
+                  size="small"
+                  bordered={false}
+                  style={{ flex: 1, fontSize: '12px' }}
+                />
               </div>
               <Button
                 type="text"
-                style={{ 
-                  color: '#E23151', 
-                  padding: '0', 
-                  fontSize: '12px',
-                  border: 'none',
-                  boxShadow: 'none'
-                }}
+                className="add-option-button"
               >
                 + Add Option
               </Button>
@@ -277,261 +807,188 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     );
   };
 
+  // Collect all checklist IDs for the sortable context
+  const allChecklistIds = useMemo(() => {
+    return Object.entries(checklists).flatMap(([stage, stageChecklists]) =>
+      stageChecklists.map(checklist => `${stage}-checklist-${checklist.id}`)
+    );
+  }, [checklists]);
+
+  // Calculate stage date range from all checklists
+  const getCalculatedStageDateRange = useCallback((stage: ProjectStage): string => {
+    const stageChecklists = checklists[stage];
+    if (!stageChecklists || stageChecklists.length === 0) {
+      return 'No date range';
+    }
+
+    const validDateRanges = stageChecklists
+      .map(c => c.dateRange)
+      .filter((range): range is [dayjs.Dayjs, dayjs.Dayjs] => 
+        range !== null && range[0] !== null && range[1] !== null
+      );
+
+    if (validDateRanges.length === 0) {
+      return 'No date range';
+    }
+
+    const allStartDates = validDateRanges.map(r => r[0]);
+    const allEndDates = validDateRanges.map(r => r[1]);
+
+    const earliestStart = allStartDates.reduce((min, date) => 
+      date.isBefore(min) ? date : min, allStartDates[0]
+    );
+    const latestEnd = allEndDates.reduce((max, date) => 
+      date.isAfter(max) ? date : max, allEndDates[0]
+    );
+
+    if (!earliestStart || !latestEnd) {
+      return 'No date range';
+    }
+
+    return `${earliestStart.format('MMM DD')} - ${latestEnd.format('MMM DD')}`;
+  }, [checklists]);
+
   return (
     <>
       {/* Stages Accordion */}
-      <Collapse 
-        defaultActiveKey={Object.keys(tasksByStage)}
-        ghost
-        expandIcon={({ isActive }) => (
-          <DownOutlined rotate={isActive ? 180 : 0} />
-        )}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={handleChecklistDragStart}
+        onDragEnd={handleChecklistDragEnd}
       >
+        <SortableContext
+          items={allChecklistIds}
+          strategy={verticalListSortingStrategy}
+        >
+          <Collapse 
+            defaultActiveKey={Object.keys(tasksByStage)}
+            ghost
+            className="template-stages-collapse"
+            expandIconPosition="end"
+            expandIcon={({ isActive }) => (
+              <FontAwesomeIcon 
+                icon={faChevronDown} 
+                style={{ 
+                  transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 0.3s'
+                }} 
+              />
+            )}
+          >
         {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
           const completedTasks = stageTasks.filter(task => task.completed).length;
           const totalTasks = stageTasks.length;
           const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-          const [startDate, endDate] = getStageDateRange(stage as ProjectStage);
+          const stageColor = getStageColor(stage as ProjectStage);
+          const calculatedDateRange = getCalculatedStageDateRange(stage as ProjectStage);
 
           return (
             <Panel
               key={stage}
+              id={stage}
+              className={`template-stage-panel stage-${stage}`}
+              style={{ 
+                '--stage-color': stageColor 
+              } as React.CSSProperties}
               header={
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                  <Space>
-                    <Title level={5} style={{ margin: 0, color: '#000000' }}>
-                      {stageLabels[stage as ProjectStage]}
-                    </Title>
-                  </Space>
-                  <Space>
+                <div className="stage-header">
+                  <Title level={4} className="stage-title" style={{ color: stageColor }}>
+                    {stageLabels[stage as ProjectStage]}
+                  </Title>
+                  <Space size="small">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
-                      <Text style={{ fontSize: '11px' }}>
-                        {startDate.format('MMM DD')} - {endDate.format('MMM DD')}
+                      <Text style={{ fontSize: '11px', color: '#595959' }}>
+                        {calculatedDateRange}
                       </Text>
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<PlusOutlined />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleAddNewChecklistItem();
-                        }}
-                        style={{
-                          color: '#E23151',
-                          fontSize: '11px',
-                          height: '24px',
-                          padding: '0 8px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          border: 'none',
-                          boxShadow: 'none'
-                        }}
-                      >
-                        Add Checklist
-                      </Button>
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<DeleteOutlined />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          message.info('Delete checklist functionality would be implemented here');
-                        }}
-                        style={{
-                          color: '#E23151',
-                          fontSize: '11px',
-                          height: '24px',
-                          padding: '0 4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          border: 'none',
-                          boxShadow: 'none'
-                        }}
-                      />
                     </div>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAddChecklist(stage as ProjectStage);
+                      }}
+                      className="add-checklist-button"
+                    >
+                      Add Checklist
+                    </Button>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setChecklists(prev => ({
+                          ...prev,
+                          [stage as ProjectStage]: []
+                        }));
+                      }}
+                      className="clear-stage-button"
+                    />
                   </Space>
                 </div>
               }
             >
-              {/* Stage Content Card */}
-              <Card
-                style={{
-                  borderRadius: '6px',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                  marginTop: '2px'
-                }}
-                bodyStyle={{ padding: '12px' }}
-              >
-                {/* Stage Header */}
-                <div style={{ 
-                  display: 'flex', 
-                  justifyContent: 'space-between', 
-                  alignItems: 'center',
-                  marginBottom: '12px',
-                  paddingBottom: '6px',
-                  borderBottom: '1px solid #f0f0f0'
-                }}>
-                  <Title level={5} style={{ margin: 0, color: '#000000', fontSize: '14px' }}>Project Charter Development</Title>
-                  
-                  <Space size="large">
-                    <Select
-                      mode="multiple"
-                      placeholder="Select assignees"
-                      size="small"
-                      style={{ width: '180px', fontSize: '12px' }}
-                      tagRender={(props) => {
-                        const { label } = props;
-                        return (
-                          <span style={{ 
-                            display: 'inline',
-                            marginRight: '6px',
-                            color: '#262626',
-                            fontSize: '10px'
-                          }}>
-                            {label}
-                          </span>
-                        );
-                      }}
-                      options={[
-                        { label: 'Sarah Johnson', value: 'Sarah Johnson' },
-                        { label: 'Mike Chen', value: 'Mike Chen' },
-                        { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
-                        { label: 'Emily Davis', value: 'Emily Davis' },
-                        { label: 'David Kim', value: 'David Kim' },
-                        { label: 'Contractor Team A', value: 'Contractor Team A' },
-                        { label: 'Contractor Team B', value: 'Contractor Team B' },
-                        { label: 'Project Manager', value: 'Project Manager' },
-                        { label: 'Site Engineer', value: 'Site Engineer' },
-                        { label: 'Quality Inspector', value: 'Quality Inspector' }
-                      ]}
-                    />
-                    
-                    <DatePicker.RangePicker
-                      value={[startDate, endDate]}
-                      size="small"
-                      style={{ width: '220px', fontSize: '12px' }}
-                      suffixIcon={<CalendarOutlined />}
-                    />
-                    
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => handleAddTask(stage as ProjectStage)}
-                      style={{ 
-                        color: '#E23151',
-                        border: 'none',
-                        boxShadow: 'none',
-                        fontSize: '11px',
-                        height: '24px',
-                        padding: '0 8px'
-                      }}
-                    >
-                      + Add Checklist item
-                    </Button>
-                    
-                    <Button
-                      type="text"
-                      icon={<DeleteOutlined />}
-                      style={{ 
-                        color: '#E23151',
-                        border: 'none',
-                        boxShadow: 'none'
-                      }}
-                    />
-                  </Space>
-                </div>
-
-                {/* Add Task Form */}
-                {showAddTaskForm[stage as ProjectStage] && (
-                  <div style={{ 
-                    padding: '12px', 
-                    backgroundColor: '#fafafa',
-                    border: '1px dashed #d9d9d9',
-                    borderRadius: '4px',
-                    marginBottom: '12px'
-                  }}>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-                      <div style={{ flex: 1, minWidth: '200px' }}>
-                        <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Task Title *</Text>
-                        <Input
-                          placeholder="Enter task title"
-                          value={newTask.title}
-                          onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
-                          size="small"
-                        />
-                      </div>
-                      
-                      <div style={{ flex: 1, minWidth: '150px' }}>
-                        <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Assignee</Text>
-                        <Input
-                          placeholder="Enter assignee"
-                          value={newTask.assignee}
-                          onChange={(e) => setNewTask(prev => ({ ...prev, assignee: e.target.value }))}
-                          size="small"
-                        />
-                      </div>
-                      
-                      <div style={{ flex: 1, minWidth: '120px' }}>
-                        <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Data Type</Text>
-                        <Select
-                          value={newTask.dataType}
-                          onChange={(value) => setNewTask(prev => ({ ...prev, dataType: value }))}
-                          size="small"
-                          style={{ width: '100%' }}
-                        >
-                          <Option value="string">Text</Option>
-                          <Option value="number">Number</Option>
-                          <Option value="textarea">Long Text</Option>
-                          <Option value="date">Date</Option>
-                          <Option value="select">Dropdown</Option>
-                          <Option value="image">Image</Option>
-                          <Option value="video">Video</Option>
-                          <Option value="document">Document</Option>
-                        </Select>
-                      </div>
-                      
-                      <div style={{ flex: 2, minWidth: '200px' }}>
-                        <Text strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>Description</Text>
-                        <Input
-                          placeholder="Enter task description"
-                          value={newTask.description}
-                          onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
-                          size="small"
-                        />
-                      </div>
-                      
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <Button 
-                          type="primary" 
-                          size="small"
-                          onClick={() => handleSaveNewTask(stage as ProjectStage)}
-                          style={{ color: 'white' }}
-                        >
-                          Save
-                        </Button>
-                        <Button 
-                          size="small"
-                          onClick={() => handleCancelAddTask(stage as ProjectStage)}
-                        >
-                          Cancel
-                        </Button>
-                      </div>
+              <DroppableStageContent stage={stage as ProjectStage}>
+                <div style={{ '--stage-color': stageColor } as React.CSSProperties}>
+                  {/* Checklists within this stage */}
+                  {checklists[stage as ProjectStage].length === 0 && (
+                    <div className="empty-stage-message">
+                      No checklists yet. Click "Add Checklist" to create a new checklist.
                     </div>
-                  </div>
-                )}
-
-                {/* Checklist Items */}
-                <div style={{ marginTop: '8px' }}>
-                                      {stageTasks.map(renderChecklistItem)}
+                  )}
+                  
+                  <SortableContext
+                    items={checklists[stage as ProjectStage].map(c => `${stage}-checklist-${c.id}`)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {checklists[stage as ProjectStage].map((checklist) => {
+                      const isExpanded = expandedChecklists.includes(checklist.id);
+                      const checklistTitle = checklistTitles[checklist.id] || checklist.title;
+                      
+                      return (
+                        <SortableChecklistItem
+                          key={checklist.id}
+                          stage={stage as ProjectStage}
+                          checklist={checklist}
+                          checklistTitle={checklistTitle}
+                          isExpanded={isExpanded}
+                          onToggleExpand={handleToggleExpand}
+                          onUpdateChecklistTitle={handleUpdateChecklistTitle}
+                          onUpdateChecklistDateRange={handleUpdateChecklistDateRange}
+                          onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
+                          onDeleteChecklist={handleDeleteChecklist}
+                          onAddTask={handleAddTask}
+                          renderChecklistItem={renderChecklistItem}
+                          onTitleChange={handleChecklistTitleChange}
+                        />
+                      );
+                    })}
+                  </SortableContext>
                 </div>
-
-              </Card>
+              </DroppableStageContent>
             </Panel>
           );
         })}
       </Collapse>
+        </SortableContext>
+        <DragOverlay>
+          {activeChecklistId ? (
+            <div style={{
+              background: '#fff',
+              border: '1px solid rgba(0,0,0,0.06)',
+              borderRadius: '8px',
+              padding: '10px',
+              opacity: 0.8
+            }}>
+              Dragging checklist...
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
 
               {/* Add Checklist Modal */}
       <Modal

@@ -2,7 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Button, Table, Tag, Input, InputNumber, Breadcrumb, Tabs, TreeSelect, Card, Select, Slider, Modal, Form, message, Space, DatePicker, Upload } from 'antd';
 import { SearchableFilter, type SearchableFilterGroup } from '../../components/SearchableFilter/SearchableFilter';
 import dayjs from 'dayjs';
-import { SearchOutlined, PlusOutlined, DownloadOutlined, HomeOutlined, EditOutlined, ClearOutlined, CloseOutlined, InboxOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSearch, faPlus, faDownload, faHome, faEdit, faXmark, faInbox } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
 import './Inventory.css';
 
@@ -1846,7 +1847,7 @@ const Inventory: React.FC = () => {
           <Tag color="blue">{record.status}</Tag>
           <Button
             type="text"
-            icon={<EditOutlined style={{ color: '#E23151', fontSize: '12px' }} />}
+            icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151', fontSize: '12px' }} />}
             size="small"
             onClick={() => {
               // Handle status edit - you can implement a modal or dropdown here
@@ -1862,7 +1863,7 @@ const Inventory: React.FC = () => {
       width: 150,
       render: () => (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Button type="text" icon={<EditOutlined style={{ color: '#E23151' }} />} size="small" />
+          <Button type="text" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />} size="small" />
           <a
             onClick={() => setIsMoveToClientModalOpen(true)}
             style={{
@@ -2172,7 +2173,7 @@ const Inventory: React.FC = () => {
       key: 'actions',
       width: 100,
       render: () => (
-        <Button type="text" icon={<EditOutlined style={{ color: '#1890ff' }} />} size="small" />
+        <Button type="text" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#1890ff' }} />} size="small" />
       ),
     },
   ];
@@ -2453,7 +2454,7 @@ const Inventory: React.FC = () => {
         <Breadcrumb
           items={[
             {
-              title: <HomeOutlined />,
+              title: <FontAwesomeIcon icon={faHome} />,
             },
             {
               title: 'Inventory'
@@ -2468,7 +2469,7 @@ const Inventory: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <Input
               placeholder="Search for chargers, warehouses, clients, etc."
-              prefix={<SearchOutlined />}
+              prefix={<FontAwesomeIcon icon={faSearch} />}
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               style={{ width: 300 }}
@@ -2476,7 +2477,7 @@ const Inventory: React.FC = () => {
             {activeTab === 'warehouse' && (
               <Button
                 type="primary"
-                icon={<PlusOutlined />}
+                icon={<FontAwesomeIcon icon={faPlus} />}
                 onClick={() => setIsWarehouseModalOpen(true)}
               >
                 Add Charger
@@ -2485,13 +2486,13 @@ const Inventory: React.FC = () => {
             {activeTab === 'client' && (
               <Button
                 type="primary"
-                icon={<PlusOutlined />}
+                icon={<FontAwesomeIcon icon={faPlus} />}
                 onClick={() => setIsClientModalOpen(true)}
               >
                 Add Charger
               </Button>
             )}
-            <Button type="default" icon={<DownloadOutlined />}>
+            <Button type="default" icon={<FontAwesomeIcon icon={faDownload} />}>
               Export
             </Button>
           </div>
@@ -2700,7 +2701,7 @@ const Inventory: React.FC = () => {
         footer={null}
         width={700}
         destroyOnClose
-        closeIcon={<CloseOutlined />}
+        closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
         <Form
           form={warehouseForm}
@@ -2837,7 +2838,7 @@ const Inventory: React.FC = () => {
         footer={null}
         width={500}
         destroyOnClose
-        closeIcon={<CloseOutlined />}
+        closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
         <Form
           form={clientForm}
@@ -2951,7 +2952,7 @@ const Inventory: React.FC = () => {
         footer={null}
         width={600}
         destroyOnClose
-        closeIcon={<CloseOutlined />}
+        closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
         <Form
           form={moveToClientForm}
@@ -3036,7 +3037,7 @@ const Inventory: React.FC = () => {
                 }}
               >
                 <p className="ant-upload-drag-icon">
-                  <InboxOutlined style={{ fontSize: '48px', color: '#E23151' }} />
+                  <FontAwesomeIcon icon={faInbox} style={{ fontSize: '48px', color: '#E23151' }} />
                 </p>
                 <p className="ant-upload-text" style={{ fontSize: '16px', fontWeight: 'bold' }}>
                   Click or drag file to this area to upload
@@ -3080,7 +3081,7 @@ const Inventory: React.FC = () => {
         footer={null}
         width={600}
         destroyOnClose
-        closeIcon={<CloseOutlined />}
+        closeIcon={<FontAwesomeIcon icon={faXmark} />}
       >
         <Form
           form={editForm}

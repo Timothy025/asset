@@ -5,7 +5,8 @@ import {
   DatePicker,
   message
 } from 'antd';
-import { CheckCircleOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import ChargerDetailsTable, { ChargerData } from '../ChargerDetailsTable';
 
@@ -58,7 +59,7 @@ const CompleteProjectModal: React.FC<CompleteProjectModalProps> = ({
     <Modal
       title={
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CheckCircleOutlined style={{ color: '#52c41a' }} />
+          <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
           <span>Complete Project</span>
         </div>
       }

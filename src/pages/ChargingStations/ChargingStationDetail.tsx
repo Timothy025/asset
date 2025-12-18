@@ -21,16 +21,8 @@ import {
   Checkbox
 } from 'antd';
 import type { Key } from 'antd/es/table/interface';
-import {
-  HomeOutlined,
-  EnvironmentOutlined,
-  PhoneOutlined,
-  MailOutlined,
-  PlusOutlined,
-  SearchOutlined
-} from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faPlus, faSearch, faEdit } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css';
 import dayjs from 'dayjs';
 
@@ -634,7 +626,7 @@ function ChargingStationDetail() {
       ellipsis: true,
       fixed: 'left' as const,
       sorter: (a: any, b: any) => a.partId.localeCompare(b.partId),
-      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
+      filterIcon: (filtered: boolean) => <FontAwesomeIcon icon={faSearch} style={{ color: filtered ? '#1890ff' : undefined, marginLeft: '2px' }} />,
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
         <div style={{ padding: 8 }}>
           <Input
@@ -648,7 +640,7 @@ function ChargingStationDetail() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -716,7 +708,7 @@ function ChargingStationDetail() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -757,7 +749,7 @@ function ChargingStationDetail() {
             <Button
               type="primary"
               onClick={() => confirm()}
-              icon={<SearchOutlined />}
+              icon={<FontAwesomeIcon icon={faSearch} />}
               size="small"
               style={{ width: 90 }}
             >
@@ -807,7 +799,7 @@ function ChargingStationDetail() {
             { 
               title: <Button 
                 type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -905,7 +897,7 @@ function ChargingStationDetail() {
                 </Descriptions.Item>
                 <Descriptions.Item label="Address" span={2}>
                   <Space size={4}>
-                    <EnvironmentOutlined style={{ fontSize: '12px' }} />
+                    <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '12px' }} />
                     <span style={{ fontSize: '12px' }}>{stationDetails.address}</span>
                   </Space>
                 </Descriptions.Item>
@@ -915,11 +907,11 @@ function ChargingStationDetail() {
                       <span style={{ fontSize: '12px' }}>{stationDetails.contactPerson}</span>
                     </Space>
                     <Space size={4}>
-                      <PhoneOutlined style={{ fontSize: '12px' }} />
+                      <FontAwesomeIcon icon={faPhone} style={{ fontSize: '12px' }} />
                       <span style={{ fontSize: '12px' }}>{stationDetails.phone}</span>
                     </Space>
                     <Space size={4}>
-                      <MailOutlined style={{ fontSize: '12px' }} />
+                      <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '12px' }} />
                       <span style={{ fontSize: '12px' }}>{stationDetails.email}</span>
                     </Space>
                   </Space>
@@ -977,7 +969,7 @@ function ChargingStationDetail() {
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
                     <Input
                       placeholder="Search by serial number, CP ID, charger..."
-                      prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+                      prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf' }} />}
                       value={searchText}
                       onChange={(e) => setSearchText(e.target.value)}
                       style={{ width: 320 }}
@@ -1016,7 +1008,7 @@ function ChargingStationDetail() {
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
                     <Button 
                       type="primary" 
-                      icon={<PlusOutlined />}
+                      icon={<FontAwesomeIcon icon={faPlus} />}
                       onClick={handleAssignSpare}
                       style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
                     >

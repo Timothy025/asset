@@ -73,8 +73,17 @@
   font-size: 14px;
 }
 
-.page-breadcrumb .ant-breadcrumb-link {
-  color: rgba(0, 0, 0, 0.45);
+/* Breadcrumb link + current item color - use app primary color instead of default blue */
+.master-data-page .ant-breadcrumb .ant-breadcrumb-link {
+  color: #E23151 !important;
+}
+
+.master-data-page .ant-breadcrumb a {
+  color: #E23151 !important;
+}
+
+.master-data-page .ant-breadcrumb a:hover {
+  color: #F04161 !important;
 }
 
 .page-content {
@@ -232,6 +241,36 @@
 .master-data-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary span,
 .master-data-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary .ant-btn-text {
   color: #fff !important;
+}
+
+/* Settings tab layout */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.settings-card {
+  background-color: #ffffff;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 992px) {
+  .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .master-data-page .ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-primary:hover,

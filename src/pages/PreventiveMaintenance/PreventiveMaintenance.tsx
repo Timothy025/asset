@@ -14,14 +14,8 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
-import {
-  CalendarOutlined,
-  SearchOutlined,
-  DownloadOutlined,
-  EyeOutlined,
-  HomeOutlined,
-  StopOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCalendar, faSearch, faDownload, faEye, faHome, faStop } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import ChecklistModal from '../../components/ChecklistModal';
 import { Task } from '../ProjectDetail/ProjectDetail';
@@ -692,7 +686,7 @@ const PreventiveMaintenance: React.FC = () => {
             }}
             style={{ width: '100%', marginBottom: 8 }}
             placeholder={['Start date', 'End date']}
-            suffixIcon={<CalendarOutlined />}
+            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button
@@ -748,7 +742,7 @@ const PreventiveMaintenance: React.FC = () => {
             }}
             style={{ width: '100%', marginBottom: 8 }}
             placeholder={['Start date', 'End date']}
-            suffixIcon={<CalendarOutlined />}
+            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button
@@ -804,7 +798,7 @@ const PreventiveMaintenance: React.FC = () => {
             }}
             style={{ width: '100%', marginBottom: 8 }}
             placeholder={['Start date', 'End date']}
-            suffixIcon={<CalendarOutlined />}
+            suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Button
@@ -914,7 +908,7 @@ const PreventiveMaintenance: React.FC = () => {
               <Button 
                 type="text" 
                 size="small"
-                icon={<StopOutlined />}
+                icon={<FontAwesomeIcon icon={faStop} />}
                 style={{ 
                   color: '#d9d9d9',
                   fontSize: '16px'
@@ -925,7 +919,7 @@ const PreventiveMaintenance: React.FC = () => {
             <Button 
               type="default" 
               size="small"
-              icon={<EyeOutlined />}
+              icon={<FontAwesomeIcon icon={faEye} />}
               style={{ 
                 fontSize: '12px',
                 height: '24px',
@@ -1113,7 +1107,7 @@ const PreventiveMaintenance: React.FC = () => {
             { 
               title: <Button 
                 type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -1146,7 +1140,7 @@ const PreventiveMaintenance: React.FC = () => {
               }}
               size="middle"
               allowClear
-              prefix={<SearchOutlined style={{ color: '#8c8c8c' }} />}
+              prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c' }} />}
             />
           </div>
           
@@ -1154,7 +1148,7 @@ const PreventiveMaintenance: React.FC = () => {
             <Button
               type="default"
               size="large"
-              icon={<DownloadOutlined />}
+              icon={<FontAwesomeIcon icon={faDownload} />}
             >
               Export
             </Button>
@@ -1491,7 +1485,7 @@ const PreventiveMaintenance: React.FC = () => {
                         }}
                         style={{ width: '100%', marginBottom: 8 }}
                         placeholder={['Start date', 'End date']}
-                        suffixIcon={<CalendarOutlined />}
+                        suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
                       />
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Button
@@ -1548,7 +1542,7 @@ const PreventiveMaintenance: React.FC = () => {
                         }}
                         style={{ width: '100%', marginBottom: 8 }}
                         placeholder={['Start date', 'End date']}
-                        suffixIcon={<CalendarOutlined />}
+                        suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
                       />
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Button
@@ -1670,7 +1664,7 @@ const PreventiveMaintenance: React.FC = () => {
                         }}
                         style={{ width: '100%', marginBottom: 8 }}
                         placeholder={['Start date', 'End date']}
-                        suffixIcon={<CalendarOutlined />}
+                        suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
                       />
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Button
@@ -1802,7 +1796,7 @@ const PreventiveMaintenance: React.FC = () => {
                             <Button 
                               type="text" 
                               size="small"
-                            icon={<StopOutlined />}
+                            icon={<FontAwesomeIcon icon={faStop} />}
                               style={{ 
                                 color: '#d9d9d9',
                                 fontSize: '16px'
@@ -1813,7 +1807,7 @@ const PreventiveMaintenance: React.FC = () => {
                           <Button 
                             type="default" 
                             size="small"
-                            icon={<EyeOutlined />}
+                            icon={<FontAwesomeIcon icon={faEye} />}
                             style={{ 
                               fontSize: '12px',
                               height: '24px',
@@ -1937,7 +1931,7 @@ const PreventiveMaintenance: React.FC = () => {
                     border: '1px solid #e1e5e9',
                     flexShrink: 0
                   }}
-                  suffixIcon={<CalendarOutlined style={{ color: '#8c8c8c' }} />}
+                  suffixIcon={<FontAwesomeIcon icon={faCalendar} style={{ color: '#8c8c8c' }} />}
                 />
               </div>
             </div>

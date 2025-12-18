@@ -24,21 +24,8 @@ import {
   DatePicker,
   message
 } from 'antd';
-import {
-  HomeOutlined,
-  EnvironmentOutlined,
-  PhoneOutlined,
-  MailOutlined,
-  SettingOutlined,
-  WarningOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  InfoCircleOutlined,
-  EditOutlined,
-  ReloadOutlined,
-  DownloadOutlined,
-  BellOutlined
-} from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faGear, faTriangleExclamation, faCircleCheck, faClock, faCircleInfo, faEdit, faRotateRight, faDownload, faBell } from '@fortawesome/free-solid-svg-icons';
 // Google Maps API integration
 import './ChargePointDetail.css';
 import dayjs from 'dayjs';
@@ -379,7 +366,7 @@ function ChargePointDetail() {
             { 
               title: <Button 
                 type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -406,13 +393,13 @@ function ChargePointDetail() {
             </Tag>
           </div>
           <Space>
-            <Button icon={<EditOutlined />} onClick={handleEdit}>
+            <Button icon={<FontAwesomeIcon icon={faEdit} />} onClick={handleEdit}>
               Edit
             </Button>
-            <Button icon={<ReloadOutlined />} onClick={handleClearCache}>
+            <Button icon={<FontAwesomeIcon icon={faRotateRight} />} onClick={handleClearCache}>
               Clear Cache
             </Button>
-            <Button type="default" icon={<DownloadOutlined />} onClick={handleDownloadReport}>
+            <Button type="default" icon={<FontAwesomeIcon icon={faDownload} />} onClick={handleDownloadReport}>
               Download Report
             </Button>
             <Button type="primary" danger onClick={handleUnlink}>
@@ -522,7 +509,7 @@ function ChargePointDetail() {
                   </div>
                   <div style={{ marginTop: 6 }}>
                     <Space size={4}>
-                      <EnvironmentOutlined style={{ fontSize: '10px' }} />
+                      <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '10px' }} />
                       <Text style={{ fontSize: '11px' }}>
                         {dynamicAddress || chargePointData.location.address}
                       </Text>
@@ -676,7 +663,7 @@ function ChargePointDetail() {
                   <Space direction="vertical" style={{ width: '100%' }} size="small">
                     {chargePointData.possibleFailures.map((failure, index) => (
                       <div key={index} style={{ display: 'flex', alignItems: 'center' }}>
-                        <WarningOutlined style={{ color: '#faad14', marginRight: 6, fontSize: '10px' }} />
+                        <FontAwesomeIcon icon={faTriangleExclamation} style={{ color: '#faad14', marginRight: 6, fontSize: '10px' }} />
                         <Text style={{ fontSize: '11px' }}>{failure}</Text>
                       </div>
                     ))}

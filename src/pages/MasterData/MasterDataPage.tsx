@@ -19,15 +19,12 @@ import {
   Popover
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import {
-  HomeOutlined,
-  PlusOutlined,
-  SearchOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  FilterFilled
-} from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
+import MilestoneTemplateModal, {
+  MilestoneTemplateMilestone
+} from '../../components/MilestoneTemplateModal/MilestoneTemplateModal'
 import './MasterDataPage.css'
 
 const { Text } = Typography
@@ -86,11 +83,6 @@ interface Template {
   createdBy: string
 }
 
-interface MilestoneTemplateMilestone {
-  id: string
-  name: string
-}
-
 interface MilestoneTemplate {
   id: string
   name: string
@@ -134,11 +126,39 @@ const MasterDataPage: React.FC = () => {
       id: 'mt-1',
       name: 'Standard Installation Milestones',
       milestones: [
-        { id: 'mt-1-m1', name: 'Site survey completed' },
-        { id: 'mt-1-m2', name: 'Permits approved' },
-        { id: 'mt-1-m3', name: 'Hardware delivered' },
-        { id: 'mt-1-m4', name: 'Installation completed' },
-        { id: 'mt-1-m5', name: 'Go-live' }
+        {
+          id: 'mt-1-m1',
+          name: 'Project Kick-off',
+          dateType: 'start-date',
+          startDateSource: 'planned',
+          offsetDirection: 'after',
+          offsetDays: 0,
+          linkedStageKeys: ['executive-project'],
+          linkedSubStageIds: ['substage_executive-charter']
+        },
+        {
+          id: 'mt-1-m2',
+          name: 'Permits approved',
+          dateType: 'signature-date',
+          offsetDirection: 'before',
+          offsetDays: 5,
+          linkedStageKeys: ['permitting'],
+          linkedSubStageIds: ['substage_permitting-main']
+        },
+        {
+          id: 'mt-1-m3',
+          name: 'Installation completed',
+          dateType: 'checklist-start-date',
+          linkedStageKeys: ['in-installation'],
+          linkedSubStageIds: ['substage_installation-field']
+        },
+        {
+          id: 'mt-1-m4',
+          name: 'Go-live',
+          dateType: 'checklist-start-date',
+          linkedStageKeys: ['operational'],
+          linkedSubStageIds: ['substage_operational-handover']
+        }
       ],
       linkedProjectCount: 0
     },
@@ -146,9 +166,29 @@ const MasterDataPage: React.FC = () => {
       id: 'mt-2',
       name: 'Express Installation Milestones',
       milestones: [
-        { id: 'mt-2-m1', name: 'Site readiness confirmed' },
-        { id: 'mt-2-m2', name: 'Charger installed' },
-        { id: 'mt-2-m3', name: 'Commissioning completed' }
+        {
+          id: 'mt-2-m1',
+          name: 'Site readiness confirmed',
+          dateType: 'start-date',
+          startDateSource: 'planned',
+          offsetDirection: 'after',
+          offsetDays: 2,
+          linkedStageKeys: ['executive-project']
+        },
+        {
+          id: 'mt-2-m2',
+          name: 'Charger installed',
+          dateType: 'checklist-start-date',
+          linkedStageKeys: ['in-installation'],
+          linkedSubStageIds: ['substage_installation-field']
+        },
+        {
+          id: 'mt-2-m3',
+          name: 'Commissioning completed',
+          dateType: 'checklist-start-date',
+          linkedStageKeys: ['operational'],
+          linkedSubStageIds: ['substage_operational-handover']
+        }
       ],
       linkedProjectCount: 0
     }
@@ -580,8 +620,333 @@ const MasterDataPage: React.FC = () => {
       createdDate: '2024-01-20',
       lastModified: '2024-01-23',
       createdBy: 'Lisa Anderson'
+    },
+    {
+      key: '6',
+      templateId: 'TMP007',
+      templateTitle: 'Executive Project – Standard Installation',
+      templateType: 'Installation',
+      noOfChecklistGroups: 10,
+      status: 'Active',
+      createdDate: '2024-02-01',
+      lastModified: '2024-02-05',
+      createdBy: 'Andrea Meuschke'
+    },
+    {
+      key: '7',
+      templateId: 'TMP008',
+      templateTitle: 'Permitting & Approvals Checklist',
+      templateType: 'Installation',
+      noOfChecklistGroups: 7,
+      status: 'Active',
+      createdDate: '2024-02-02',
+      lastModified: '2024-02-06',
+      createdBy: 'Sarah Johnson'
+    },
+    {
+      key: '8',
+      templateId: 'TMP009',
+      templateTitle: 'Commissioning & Go-Live Readiness',
+      templateType: 'Preventive',
+      noOfChecklistGroups: 9,
+      status: 'Active',
+      createdDate: '2024-02-03',
+      lastModified: '2024-02-03',
+      createdBy: 'Mike Wilson'
     }
   ]
+
+  const buildMockTemplateData = (template: Template) => {
+    // Mock project template with all 5 stages used in Draft Project
+    const baseStages = [
+      // Executive Project
+      {
+        id: 'stage_executive-project',
+        stageKey: 'executive-project',
+        stageLabel: 'Executive Project',
+        dateRange: null,
+        subStages: [
+          {
+            id: 'substage_executive-charter',
+            title: 'Project Charter Development',
+            assignees: [],
+            dateRange: null,
+            items: [
+              {
+                id: 'item_ep_1',
+                description: 'Create comprehensive project charter with scope, timeline, and budget',
+                dataType: 'text',
+                required: true
+              },
+              {
+                id: 'item_ep_2',
+                description: 'Identify and analyze all project stakeholders',
+                dataType: 'text',
+                required: true
+              },
+              {
+                id: 'item_ep_3',
+                description: 'Conduct comprehensive risk assessment and mitigation planning',
+                dataType: 'text',
+                required: false
+              },
+              {
+                id: 'item_ep_4',
+                description: 'Define project success criteria and acceptance metrics',
+                dataType: 'text',
+                required: false
+              },
+              {
+                id: 'item_ep_5',
+                description: 'Document key project assumptions and dependencies',
+                dataType: 'textarea',
+                required: false
+              },
+              {
+                id: 'item_ep_6',
+                description: 'Capture sign-off from executive sponsor',
+                dataType: 'checkbox',
+                required: true,
+                options: ['Signed', 'Pending']
+              }
+            ]
+          }
+        ]
+      },
+      // Permitting
+      {
+        id: 'stage_permitting',
+        stageKey: 'permitting',
+        stageLabel: 'Permitting',
+        dateRange: null,
+        subStages: [
+          {
+            id: 'substage_permitting-main',
+            title: 'Permits & Approvals',
+            assignees: [],
+            dateRange: null,
+            items: [
+              {
+                id: 'item_perm_1',
+                description: 'Submit permit applications to all required authorities',
+                dataType: 'text',
+                required: true
+              },
+              {
+                id: 'item_perm_2',
+                description: 'Track approval status for all open permits',
+                dataType: 'checkbox',
+                required: true,
+                options: ['Received', 'Pending', 'Rejected']
+              },
+              {
+                id: 'item_perm_3',
+                description: 'Upload signed permit documents',
+                dataType: 'image',
+                required: false
+              },
+              {
+                id: 'item_perm_4',
+                description: 'Record planned permit signature date',
+                dataType: 'date',
+                required: false
+              },
+              {
+                id: 'item_perm_5',
+                description: 'Capture comments from permitting authorities',
+                dataType: 'textarea',
+                required: false
+              }
+            ]
+          }
+        ]
+      },
+      // Installation Planning
+      {
+        id: 'stage_installation-planning',
+        stageKey: 'installation-planning',
+        stageLabel: 'Installation Planning',
+        dateRange: null,
+        subStages: [
+          {
+            id: 'substage_planning-schedule',
+            title: 'Installation Schedule & Resources',
+            assignees: [],
+            dateRange: null,
+            items: [
+              {
+                id: 'item_pl_1',
+                description: 'Define installation start and end dates',
+                dataType: 'date',
+                required: true
+              },
+              {
+                id: 'item_pl_2',
+                description: 'Assign installation team and site supervisor',
+                dataType: 'text',
+                required: true
+              },
+              {
+                id: 'item_pl_3',
+                description: 'Confirm material delivery dates and logistics',
+                dataType: 'text',
+                required: false
+              },
+              {
+                id: 'item_pl_4',
+                description: 'Estimate total on-site working hours',
+                dataType: 'number',
+                required: false
+              },
+              {
+                id: 'item_pl_5',
+                description: 'List required tools and special equipment',
+                dataType: 'textarea',
+                required: false
+              }
+            ]
+          }
+        ]
+      },
+      // In Installation
+      {
+        id: 'stage_in-installation',
+        stageKey: 'in-installation',
+        stageLabel: 'In Installation',
+        dateRange: null,
+        subStages: [
+          {
+            id: 'substage_installation-field',
+            title: 'Field Installation Checklist',
+            assignees: [],
+            dateRange: null,
+            items: [
+              {
+                id: 'item_inst_1',
+                description: 'Verify foundation and civil works completed as per drawing',
+                dataType: 'checkbox',
+                required: true,
+                options: ['OK', 'Issue found']
+              },
+              {
+                id: 'item_inst_2',
+                description: 'Confirm electrical connections and earthing completed',
+                dataType: 'checkbox',
+                required: true,
+                options: ['OK', 'Issue found']
+              },
+              {
+                id: 'item_inst_3',
+                description: 'Capture installation photographs',
+                dataType: 'image',
+                required: false
+              },
+              {
+                id: 'item_inst_4',
+                description: 'Record serial numbers of installed chargers',
+                dataType: 'textarea',
+                required: false
+              },
+              {
+                id: 'item_inst_5',
+                description: 'Check site safety signage and markings',
+                dataType: 'checkbox',
+                required: false,
+                options: ['OK', 'Missing']
+              }
+            ]
+          }
+        ]
+      },
+      // Operational
+      {
+        id: 'stage_operational',
+        stageKey: 'operational',
+        stageLabel: 'Operational',
+        dateRange: null,
+        subStages: [
+          {
+            id: 'substage_operational-handover',
+            title: 'Handover & Go-Live',
+            assignees: [],
+            dateRange: null,
+            items: [
+              {
+                id: 'item_op_1',
+                description: 'Perform final functional testing and validation',
+                dataType: 'checkbox',
+                required: true,
+                options: ['Passed', 'Failed']
+              },
+              {
+                id: 'item_op_2',
+                description: 'Conduct client training session',
+                dataType: 'text',
+                required: false
+              },
+              {
+                id: 'item_op_3',
+                description: 'Confirm handover sign-off from client',
+                dataType: 'checkbox',
+                required: true,
+                options: ['Signed', 'Pending']
+              },
+              {
+                id: 'item_op_4',
+                description: 'Capture Go-Live date',
+                dataType: 'date',
+                required: true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+
+    const baseMilestones = [
+      {
+        id: 'ms-1',
+        name: 'Project Kick-off',
+        dateType: 'start-date',
+        startDateSource: 'planned',
+        offsetDirection: 'after',
+        offsetDays: 0,
+        linkedStageKeys: ['executive-project'],
+        linkedChecklistItemIds: ['substage_executive-charter']
+      },
+      {
+        id: 'ms-2',
+        name: 'Permits approved',
+        dateType: 'signature-date',
+        offsetDirection: 'before',
+        offsetDays: 5,
+        linkedStageKeys: ['permitting'],
+        linkedChecklistItemIds: ['substage_permitting-main']
+      },
+      {
+        id: 'ms-3',
+        name: 'Installation completed',
+        dateType: 'checklist-start-date',
+        linkedStageKeys: ['in-installation'],
+        linkedChecklistItemIds: ['substage_installation-field']
+      },
+      {
+        id: 'ms-4',
+        name: 'Go-live',
+        dateType: 'checklist-start-date',
+        linkedStageKeys: ['operational'],
+        linkedChecklistItemIds: ['substage_operational-handover']
+      }
+    ]
+
+    return {
+      templateId: template.templateId,
+      templateTitle: template.templateTitle,
+      templateType: template.templateType,
+      stages: baseStages,
+      milestones: baseMilestones
+    }
+  }
 
   // Filtered data
   const filteredSuppliers = useMemo(() => {
@@ -706,7 +1071,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FilterFilled 
+            <FontAwesomeIcon icon={faFilter} 
               style={{ 
                 color: categoryFilter ? '#1890ff' : '#999', 
                 cursor: 'pointer',
@@ -755,7 +1120,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FilterFilled 
+            <FontAwesomeIcon icon={faFilter} 
               style={{ 
                 color: skuFilter ? '#1890ff' : '#999', 
                 cursor: 'pointer',
@@ -792,7 +1157,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit">
             <Button
               type="text"
-              icon={<EditOutlined style={{ color: '#E23151' }} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
               size="small"
             />
           </Tooltip>
@@ -804,7 +1169,7 @@ const MasterDataPage: React.FC = () => {
             <Tooltip title="Delete">
               <Button
                 type="text"
-                icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
+                icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
                 size="small"
               />
             </Tooltip>
@@ -868,7 +1233,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit">
           <Button 
             type="text" 
-            icon={<EditOutlined style={{ color: '#E23151' }} />} 
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
             size="small"
             />
           </Tooltip>
@@ -880,7 +1245,7 @@ const MasterDataPage: React.FC = () => {
             <Tooltip title="Delete">
           <Button 
             type="text" 
-                icon={<DeleteOutlined style={{ color: '#ff4d4f' }} />}
+                icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
             size="small"
               />
             </Tooltip>
@@ -1021,7 +1386,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FilterFilled 
+            <FontAwesomeIcon icon={faFilter} 
               style={{ 
                 color: templateTypeFilter.length > 0 ? '#1890ff' : '#999', 
                 cursor: 'pointer',
@@ -1080,7 +1445,7 @@ const MasterDataPage: React.FC = () => {
               <Button
                 type="text"
                 danger
-                icon={<DeleteOutlined />}
+                icon={<FontAwesomeIcon icon={faTrash} />}
                 size="small"
               />
             </Popconfirm>
@@ -1088,19 +1453,13 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit Template">
             <Button
               type="text"
-              icon={<EditOutlined />}
+              icon={<FontAwesomeIcon icon={faEdit} />}
               size="small"
               onClick={() => {
                 console.log('Edit template:', record.templateId)
-                // Navigate to template builder with existing template data
                 navigate('/template-builder', { 
                   state: { 
-                    templateData: {
-                      templateId: record.templateId,
-                      templateTitle: record.templateTitle,
-                      templateType: record.templateType,
-                      checklistGroups: [] // This would come from actual data in a real app
-                    }
+                    templateData: buildMockTemplateData(record)
                   } 
                 })
               }}
@@ -1138,7 +1497,7 @@ const MasterDataPage: React.FC = () => {
             <Tooltip title="Edit Milestone Template">
               <Button
                 type="text"
-                icon={<EditOutlined />}
+                icon={<FontAwesomeIcon icon={faEdit} />}
                 size="small"
                 onClick={() => {
                   setEditingMilestoneTemplate(record)
@@ -1173,7 +1532,7 @@ const MasterDataPage: React.FC = () => {
                   <Button
                     type="text"
                     danger
-                    icon={<DeleteOutlined />}
+                    icon={<FontAwesomeIcon icon={faTrash} />}
                     size="small"
                     disabled={!canDelete}
                   />
@@ -1305,10 +1664,6 @@ const MasterDataPage: React.FC = () => {
         setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
       setEditingMilestoneTemplate(null)
-      milestoneTemplateForm.resetFields()
-      milestoneTemplateForm.setFieldsValue({
-        milestones: [{ name: '' }]
-      })
       setIsMilestoneTemplateModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
@@ -1366,7 +1721,7 @@ const MasterDataPage: React.FC = () => {
             { 
               title: <Button 
                 type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -1394,7 +1749,7 @@ const MasterDataPage: React.FC = () => {
               onChange={(e) => setSearchValue(e.target.value)}
               style={{ width: 400 }}
               size="middle"
-              prefix={<SearchOutlined style={{ color: '#999' }} />}
+              prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999' }} />}
               allowClear
             />
           </div>
@@ -1402,8 +1757,12 @@ const MasterDataPage: React.FC = () => {
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <Button
               type="primary"
-              icon={<PlusOutlined />}
+              icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddClick}
+              style={{ 
+                backgroundColor: colors.primary.main, 
+                borderColor: colors.primary.main 
+              }}
             >
               {getAddButtonText()}
             </Button>
@@ -1458,30 +1817,6 @@ const MasterDataPage: React.FC = () => {
                       showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
                       size: 'small',
                     showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                  />
-                )
-              },
-              {
-                key: 'milestone-templates',
-                label: 'Milestone Templates',
-                children: (
-                  <Table
-                    columns={milestoneTemplateColumns}
-                    dataSource={filteredMilestoneTemplates}
-                    rowKey="id"
-                    pagination={{
-                      total: filteredMilestoneTemplates.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
-                      showLessItems: true
                     }}
                     scroll={{ x: 'max-content' }}
                     size="small"
@@ -1851,177 +2186,6 @@ const MasterDataPage: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button type="primary" htmlType="submit">
-              Create
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-
-      {/* Milestone Template Modal */}
-      <Modal
-        title={editingMilestoneTemplate ? 'Edit Milestone Template' : 'Create Milestone Template'}
-        open={isMilestoneTemplateModalOpen}
-        onCancel={() => {
-          setIsMilestoneTemplateModalOpen(false)
-          setEditingMilestoneTemplate(null)
-          milestoneTemplateForm.resetFields()
-        }}
-        footer={null}
-        width={700}
-        destroyOnClose
-      >
-        <Form
-          form={milestoneTemplateForm}
-          layout="vertical"
-          onFinish={(values) => {
-            const rawName = values.name as string
-            const name = rawName ? rawName.trim() : ''
-
-            if (!name) {
-              message.error('Please enter a template name.')
-              return
-            }
-
-            const wordCount = name.split(/\s+/).length
-            if (wordCount > 100) {
-              message.error('Template name must be at most 100 words.')
-              return
-            }
-
-            const existingWithSameName = milestoneTemplates.find(
-              t => t.name.toLowerCase() === name.toLowerCase()
-            )
-
-            if (existingWithSameName && existingWithSameName.id !== editingMilestoneTemplate?.id) {
-              message.error('Template name must be unique.')
-              return
-            }
-
-            const milestonesInput = (values.milestones || []) as { name?: string }[]
-            const cleanedMilestones = milestonesInput
-              .map((m, index) => ({
-                id: editingMilestoneTemplate?.milestones[index]?.id || `mt-${Date.now()}-${index}`,
-                name: (m.name || '').trim()
-              }))
-              .filter(m => m.name)
-
-            if (cleanedMilestones.length === 0) {
-              message.error('Please add at least one milestone with a name.')
-              return
-            }
-
-            if (editingMilestoneTemplate) {
-              setMilestoneTemplates(prev =>
-                prev.map(t =>
-                  t.id === editingMilestoneTemplate.id
-                    ? {
-                        ...t,
-                        name,
-                        milestones: cleanedMilestones
-                      }
-                    : t
-                )
-              )
-              message.success('Milestone template updated successfully.')
-            } else {
-              const newTemplateId = `mt-${Date.now()}`
-              const withIds = cleanedMilestones.map((m, index) => ({
-                ...m,
-                id: `${newTemplateId}-m${index + 1}`
-              }))
-
-              setMilestoneTemplates(prev => [
-                ...prev,
-                {
-                  id: newTemplateId,
-                  name,
-                  milestones: withIds,
-                  linkedProjectCount: 0
-                }
-              ])
-              message.success('Milestone template created successfully.')
-            }
-
-            setIsMilestoneTemplateModalOpen(false)
-            setEditingMilestoneTemplate(null)
-            milestoneTemplateForm.resetFields()
-          }}
-          style={{ marginTop: 16 }}
-        >
-          <Form.Item
-            name="name"
-            label="Template Name"
-            rules={[
-              { required: true, message: 'Please enter a template name.' }
-            ]}
-          >
-            <Input placeholder="Enter unique milestone template name" />
-          </Form.Item>
-
-          <Form.List name="milestones">
-            {(fields, { add, remove }) => (
-              <div>
-                <div style={{ marginBottom: 8, fontWeight: 500 }}>Milestones</div>
-                {fields.map(field => (
-                  <div
-                    key={field.key}
-                    style={{
-                      display: 'flex',
-                      gap: 8,
-                      marginBottom: 8,
-                      alignItems: 'center'
-                    }}
-                  >
-                    <Form.Item
-                      {...field}
-                      name={[field.name, 'name']}
-                      style={{ flex: 1, marginBottom: 0 }}
-                      rules={[
-                        { required: true, message: 'Please enter milestone name' }
-                      ]}
-                    >
-                      <Input placeholder="Milestone name" />
-                    </Form.Item>
-                    <Button
-                      type="text"
-                      icon={<DeleteOutlined />}
-                      danger
-                      size="small"
-                      onClick={() => remove(field.name)}
-                    />
-                  </div>
-                ))}
-
-                <Button
-                  type="dashed"
-                  onClick={() => add({ name: '' })}
-                  block
-                  icon={<PlusOutlined />}
-                >
-                  Add Milestone
-                </Button>
-              </div>
-            )}
-          </Form.List>
-
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
-            marginTop: 24,
-            paddingTop: 16,
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button
-              onClick={() => {
-                setIsMilestoneTemplateModalOpen(false)
-                setEditingMilestoneTemplate(null)
-                milestoneTemplateForm.resetFields()
-              }}
-            >
-              Cancel
-            </Button>
             <Button 
               type="primary" 
               htmlType="submit"
@@ -2030,11 +2194,77 @@ const MasterDataPage: React.FC = () => {
                 borderColor: colors.primary.main 
               }}
             >
-              {editingMilestoneTemplate ? 'Save Changes' : 'Create'}
+              Create
             </Button>
           </div>
         </Form>
       </Modal>
+
+      <MilestoneTemplateModal
+        open={isMilestoneTemplateModalOpen}
+        templateName={editingMilestoneTemplate ? editingMilestoneTemplate.name : ''}
+        milestones={editingMilestoneTemplate ? editingMilestoneTemplate.milestones : []}
+        onCancel={() => {
+          setIsMilestoneTemplateModalOpen(false)
+          setEditingMilestoneTemplate(null)
+        }}
+        onSave={({ name, milestones }) => {
+          const trimmedName = name.trim()
+          if (!trimmedName) {
+            message.error('Please enter a template name.')
+            return
+          }
+
+          const existingWithSameName = milestoneTemplates.find(
+            template => template.name.toLowerCase() === trimmedName.toLowerCase()
+          )
+
+          if (
+            existingWithSameName &&
+            existingWithSameName.id !== editingMilestoneTemplate?.id
+          ) {
+            message.error('Template name must be unique.')
+            return
+          }
+
+          if (editingMilestoneTemplate) {
+            setMilestoneTemplates(previous =>
+              previous.map(template =>
+                template.id === editingMilestoneTemplate.id
+                  ? {
+                      ...template,
+                      name: trimmedName,
+                      milestones
+                    }
+                  : template
+              )
+            )
+            message.success('Milestone template updated successfully.')
+          } else {
+            const newTemplateId = `mt-${Date.now()}`
+            const withIds: MilestoneTemplateMilestone[] = milestones.map(
+              (milestone, index) => ({
+                ...milestone,
+                id: milestone.id || `${newTemplateId}-m${index + 1}`
+              })
+            )
+
+            setMilestoneTemplates(previous => [
+              ...previous,
+              {
+                id: newTemplateId,
+                name: trimmedName,
+                milestones: withIds,
+                linkedProjectCount: 0
+              }
+            ])
+            message.success('Milestone template created successfully.')
+          }
+
+          setIsMilestoneTemplateModalOpen(false)
+          setEditingMilestoneTemplate(null)
+        }}
+      />
     </div>
   )
 }

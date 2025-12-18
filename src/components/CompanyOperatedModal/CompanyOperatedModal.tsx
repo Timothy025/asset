@@ -12,7 +12,8 @@ import {
   Menu,
   Upload
 } from 'antd';
-import { CloseOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark, faChevronDown, faUpload } from '@fortawesome/free-solid-svg-icons';
 
 const { Option } = Select;
 
@@ -324,7 +325,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
       footer={null}
       width={700}
       destroyOnClose
-      closeIcon={<CloseOutlined />}
+      closeIcon={<FontAwesomeIcon icon={faXmark} />}
     >
       <Form
         form={form}
@@ -415,7 +416,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
                 maxCount={1}
                 listType="text"
               >
-                <Button icon={<UploadOutlined />}>Upload File</Button>
+                <Button icon={<FontAwesomeIcon icon={faUpload} />}>Upload File</Button>
               </Upload>
             </Form.Item>
 
@@ -465,7 +466,7 @@ const CompanyOperatedModal: React.FC<CompanyOperatedModalProps> = ({
                   color: 'white'
                 }}
               >
-                Add Charger <DownOutlined />
+                Add Charger <FontAwesomeIcon icon={faChevronDown} />
               </Button>
             </Dropdown>
           </Space>

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Calendar, Typography, Tag, Space, Modal, Tooltip, Badge, Button } from 'antd';
-import { CalendarOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCalendar } from '@fortawesome/free-solid-svg-icons';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { Task, ProjectStage } from '../ProjectDetail';
@@ -274,7 +275,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
       <Modal
         title={
           <div>
-            <CalendarOutlined style={{ marginRight: '8px' }} />
+            <FontAwesomeIcon icon={faCalendar} style={{ marginRight: '8px' }} />
             Tasks for {selectedDate?.format('MMMM D, YYYY')}
           </div>
         }
@@ -354,7 +355,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                     </Text>
                     
                     <Space size="small">
-                      <CalendarOutlined style={{ fontSize: '12px', color: '#8c8c8c' }} />
+                      <FontAwesomeIcon icon={faCalendar} style={{ fontSize: '12px', color: '#8c8c8c' }} />
                       <Text style={{ fontSize: '12px' }}>Due: {formatDate(task.dueDate)}</Text>
                     </Space>
 

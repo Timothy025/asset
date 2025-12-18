@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { Input, Checkbox, Collapse } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faSearch } from '@fortawesome/free-solid-svg-icons'
 
 const { Panel } = Collapse
 
@@ -115,7 +116,7 @@ export function SearchableFilter({
         placeholder={placeholder}
         value={searchText}
         onChange={event => setSearchText(event.target.value)}
-        prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+        prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#bfbfbf' }} />}
         style={{
           borderRadius: 18,
           borderColor: searchText ? '#ff4d4f' : '#d9d9d9',

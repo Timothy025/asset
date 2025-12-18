@@ -22,8 +22,11 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal } from 'antd';
-import { FilterOutlined, PaperClipOutlined, CalendarOutlined, DownOutlined, CheckCircleTwoTone, CloseCircleTwoTone, PlusOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faFilter, faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { PlusOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
+import { colors } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
 import { mockChecklists, Checklist } from '../data/mockData';
@@ -189,7 +192,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         }}>
           <Button
             type="link"
-            icon={<CheckCircleTwoTone twoToneColor="#48B72F" />}
+            icon={<FontAwesomeIcon icon={faCircleCheck} style={{ color: '#48B72F' }} />}
             size="small"
             style={{ padding: '2px 6px', height: '24px' }}
             onClick={(e) => {
@@ -201,7 +204,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           </Button>
           <Button
             type="link"
-            icon={<CloseCircleTwoTone twoToneColor="#EB2139" />}
+            icon={<FontAwesomeIcon icon={faCircleXmark} style={{ color: '#EB2139' }} />}
             size="small"
             style={{ padding: '2px 6px', height: '24px' }}
             onClick={(e) => {
@@ -310,7 +313,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             }}
             onClick={(e) => onAttachmentClick(task, e)}
           >
-            <PaperClipOutlined
+            <FontAwesomeIcon icon={faPaperclip}
               style={{
                 fontSize: 10,
                 color: '#1990FF'
@@ -885,7 +888,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                   onClick={() => toggleStage(stage)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-                    <DownOutlined 
+                    <FontAwesomeIcon icon={faChevronDown} 
                       style={{ 
                         fontSize: '12px', 
                         color: '#666',
@@ -909,7 +912,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                         backgroundColor: '#f5f5f5',
                         borderRadius: '3px'
                       }}>
-                        <CalendarOutlined style={{ fontSize: '12px', color: '#8c8c8c' }} />
+                        <FontAwesomeIcon icon={faCalendar} style={{ fontSize: '12px', color: '#8c8c8c' }} />
                         <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
                           {stage === 'executive-project' && 'Jan 15 - Feb 28'}
                           {stage === 'permitting' && 'Mar 1 - May 15'}
@@ -1161,7 +1164,16 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           <Button key="cancel" onClick={handleAddWorklistCancel}>
             Cancel
           </Button>,
-          <Button key="submit" type="primary" onClick={handleAddWorklistSubmit} style={{ color: 'white' }}>
+          <Button 
+            key="submit" 
+            type="primary" 
+            onClick={handleAddWorklistSubmit} 
+            style={{ 
+              backgroundColor: colors.primary.main, 
+              borderColor: colors.primary.main,
+              color: 'white' 
+            }}
+          >
             Create Checklist
           </Button>
         ]}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Input, Button, Typography, Checkbox, Card } from 'antd';
-import { SearchOutlined, FilterOutlined, ClearOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSearch, faFilter, faXmark } from '@fortawesome/free-solid-svg-icons';
 
 const { Text } = Typography;
 
@@ -196,13 +197,13 @@ const FilterModal: React.FC<FilterModalProps> = ({
             marginBottom: '16px'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FilterOutlined style={{ color: '#1890ff', fontSize: '16px' }} />
+              <FontAwesomeIcon icon={faFilter} style={{ color: '#1890ff', fontSize: '16px' }} />
               <Text strong style={{ fontSize: '14px', color: '#172b4d', textTransform: 'uppercase' }}>Filter Tasks</Text>
             </div>
             <Button
               type="text"
               size="small"
-              icon={<ClearOutlined />}
+              icon={<FontAwesomeIcon icon={faXmark} />}
               onClick={clearAllFilters}
               style={{
                 color: '#6b778c',
@@ -224,7 +225,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
               placeholder="Search tasks by title or description..."
               value={localFilters.keyword}
               onChange={(e) => handleKeywordChange(e.target.value)}
-              prefix={<SearchOutlined style={{ color: '#8c8c8c' }} />}
+              prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#8c8c8c' }} />}
               style={{
                 borderRadius: '6px',
                 border: '1px solid #e1e5e9'

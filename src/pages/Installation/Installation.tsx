@@ -5,10 +5,8 @@ import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table,
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
-import { RightOutlined, CalendarOutlined, PlusOutlined, CheckOutlined, ClockCircleOutlined, FolderAddOutlined, InfoCircleOutlined, DownOutlined, CaretUpOutlined, CaretDownOutlined, MenuOutlined, SwapOutlined } from '@ant-design/icons';
-import { HomeOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical } from '@fortawesome/free-solid-svg-icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -2180,7 +2178,7 @@ const Installation: React.FC = () => {
                         <Breadcrumb.Item>
                             <Button
                                 type="text"
-                                icon={<HomeOutlined style={{ color: '#666666' }} />}
+                                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                                 onClick={() => navigate('/')}
                                 style={{ padding: 0, height: 'auto', color: '#666666' }}
                             />
@@ -2229,7 +2227,7 @@ const Installation: React.FC = () => {
                             <Badge count={checkCount} size="small" offset={[-4, 4]}>
                                 <Button
                                     size="large"
-                                    icon={<CheckOutlined style={{ color: '#E23151' }} />}
+                                    icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#E23151' }} />}
                                     style={{
                                         background: 'transparent',
                                         border: '1.5px solid #E23151',
@@ -2251,7 +2249,7 @@ const Installation: React.FC = () => {
                             {groupByProgram && (
                                 <Button
                                     size="large"
-                                    icon={<SwapOutlined />}
+                                    icon={<FontAwesomeIcon icon={faRightLeft} />}
                                     style={{
                                         borderColor: isMoveActionEnabled ? '#E23151' : '#d9d9d9',
                                         color: isMoveActionEnabled ? '#E23151' : '#8c8c8c',
@@ -2269,7 +2267,7 @@ const Installation: React.FC = () => {
                             )}
                             <Button
                                 size="large"
-                                icon={<FolderAddOutlined />}
+                                icon={<FontAwesomeIcon icon={faFolderPlus} />}
                                 style={{
                                     borderColor: '#E23151',
                                     color: '#E23151',
@@ -2286,7 +2284,7 @@ const Installation: React.FC = () => {
                             <Button
                                 type="primary"
                                 size="large"
-                                icon={<PlusOutlined />}
+                                icon={<FontAwesomeIcon icon={faPlus} />}
                                 style={{
                                     borderRadius: 4,
                                     fontSize: 14,
@@ -2491,7 +2489,7 @@ const Installation: React.FC = () => {
                                                 padding: '6px 0'
                                             }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                    <RightOutlined style={{ color: '#8c8c8c', fontSize: '10px' }} />
+                                                    <FontAwesomeIcon icon={faChevronRight} style={{ color: '#8c8c8c', fontSize: '10px' }} />
                                                     <div>
                                                         <div style={{ fontSize: '9px', color: '#8c8c8c', marginBottom: '1px' }}>
                                                             Program
@@ -2715,11 +2713,11 @@ const Installation: React.FC = () => {
                                                     width: 40,
                                                     fixed: 'left' as const,
                                                     render: () => (
-                                                        <MenuOutlined 
+                                                        <FontAwesomeIcon icon={faGripVertical} 
                                                             style={{ 
                                                                 cursor: 'grab',
-                                                                color: '#8c8c8c',
-                                                                fontSize: '16px'
+                                                                color: '#999',
+                                                                fontSize: '12px'
                                                             }} 
                                                         />
                                                     )
@@ -3396,8 +3394,8 @@ const Installation: React.FC = () => {
                                                             >
                                                                 <span>Live Charger</span>
                                                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0px', height: '16px', justifyContent: 'center' }}>
-                                                                    <CaretUpOutlined style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginBottom: '-2px' }} />
-                                                                    <CaretDownOutlined style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginTop: '-2px' }} />
+                                                                    <FontAwesomeIcon icon={faCaretUp} style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginBottom: '-2px' }} />
+                                                                    <FontAwesomeIcon icon={faCaretDown} style={{ fontSize: '12px', color: '#bfbfbf', lineHeight: '1', marginTop: '-2px' }} />
                                                                 </div>
                                                             </div>
                                                         </Dropdown>
@@ -3723,7 +3721,7 @@ const Installation: React.FC = () => {
                                                             </div>
                                                         ),
                                                         filterIcon: (filtered: boolean) => (
-                                                            <CalendarOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
                                                         ),
                                                         onFilter: (value: boolean | React.Key, record: any) => {
                                                             if (!value) return true;
@@ -3766,7 +3764,7 @@ const Installation: React.FC = () => {
                                                                 title="Forecast - The most recent estimated completion date for this project"
                                                                 placement="top"
                                                             >
-                                                                <InfoCircleOutlined
+                                                                <FontAwesomeIcon icon={faCircleInfo}
                                                                     style={{
                                                                         fontSize: '12px',
                                                                         color: '#8c8c8c',
@@ -3821,7 +3819,7 @@ const Installation: React.FC = () => {
                                                         </div>
                                                     ),
                                                     filterIcon: (filtered: boolean) => (
-                                                        <CalendarOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                        <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
                                                     ),
                                                     onFilter: (value: boolean | React.Key, record: any) => {
                                                         if (!value) return true;
@@ -3953,7 +3951,7 @@ const Installation: React.FC = () => {
                                                                                     <Button
                                                                                         type="link"
                                                                                         size="small"
-                                                                                        icon={<PlusOutlined />}
+                                                                                        icon={<FontAwesomeIcon icon={faPlus} />}
                                                                                         style={{ color: colors.primary.main }}
                                                                                         onClick={(e) => {
                                                                                             e.stopPropagation();
@@ -4510,7 +4508,7 @@ const Installation: React.FC = () => {
             <Modal
                 title={
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <FolderAddOutlined style={{ color: '#E23151' }} />
+                        <FontAwesomeIcon icon={faFolderPlus} style={{ color: '#E23151' }} />
                         <span>Create Program</span>
                     </div>
                 }
@@ -4588,7 +4586,7 @@ const Installation: React.FC = () => {
             <Modal
                 title={
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <ClockCircleOutlined style={{ color: '#1890ff' }} />
+                        <FontAwesomeIcon icon={faClock} style={{ color: '#1890ff' }} />
                         <span>Forecast (FC) - {editingProject?.stationName}</span>
                     </div>
                 }
@@ -4643,7 +4641,7 @@ const Installation: React.FC = () => {
                                                     <div style={{ position: 'relative' }}>
                                                         <Button
                                                             type="text"
-                                                            icon={<PlusOutlined />}
+                                                            icon={<FontAwesomeIcon icon={faPlus} />}
                                                             onClick={() => setIsCalendarModalVisible(!isCalendarModalVisible)}
                                                             style={{
                                                                 width: '24px',

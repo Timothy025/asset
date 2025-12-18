@@ -64,7 +64,10 @@ export const mockProjectData: ProjectDetailData = {
       condition: 'All stakeholders approved',
       date: '2024-01-15',
       changedAt: '2024-01-15',
-      changedBy: 'Sarah Johnson'
+      changedBy: 'Sarah Johnson',
+      duration: 30,
+      endDate: '2024-02-14',
+      status: 'completed'
     },
     {
       id: 'milestone-2',
@@ -72,7 +75,10 @@ export const mockProjectData: ProjectDetailData = {
       condition: 'All permits obtained',
       date: '2024-05-15',
       changedAt: '2024-05-10',
-      changedBy: 'Mike Chen'
+      changedBy: 'Mike Chen',
+      duration: 60,
+      endDate: '2024-07-14',
+      status: 'completed'
     },
     {
       id: 'milestone-3',
@@ -80,7 +86,32 @@ export const mockProjectData: ProjectDetailData = {
       condition: 'All chargers installed and tested',
       date: '2024-11-30',
       changedAt: '2024-09-20',
-      changedBy: 'Alex Rodriguez'
+      changedBy: 'Alex Rodriguez',
+      duration: 90,
+      endDate: '2025-02-28',
+      status: 'delayed'
+    },
+    {
+      id: 'milestone-4',
+      name: 'Milestone 4',
+      condition: 'Site preparation completed',
+      date: '2024-08-01',
+      changedAt: '2024-07-25',
+      changedBy: 'Emily Davis',
+      duration: 45,
+      endDate: '2024-09-15',
+      status: 'delayed'
+    },
+    {
+      id: 'milestone-5',
+      name: 'Milestone 5',
+      condition: 'Equipment delivery completed',
+      date: '2024-09-15',
+      changedAt: '2024-09-10',
+      changedBy: 'David Kim',
+      duration: 20,
+      endDate: '2024-10-05',
+      status: 'delayed'
     }
   ],
   stages: {

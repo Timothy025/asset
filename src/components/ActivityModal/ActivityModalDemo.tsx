@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Badge, Space, Divider, Typography } from 'antd'
-import { BellOutlined } from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faBell } from '@fortawesome/free-solid-svg-icons'
 import ActivityModal from './ActivityModal'
 import NotificationButton from '../NotificationButton/NotificationButton'
 
@@ -71,7 +72,7 @@ function ActivityModalDemo() {
       <Badge count={notificationCount} size="default" offset={[8, -8]}>
         <Button 
           type="primary" 
-          icon={<BellOutlined />}
+          icon={<FontAwesomeIcon icon={faBell} />}
           size="large"
           onClick={handleOpenModal}
           style={{ 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Badge, Tooltip } from 'antd'
-import { BellOutlined } from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faBell } from '@fortawesome/free-solid-svg-icons'
 import ActivityModal from '../ActivityModal/ActivityModal'
 
 interface NotificationButtonProps {
@@ -41,7 +42,7 @@ function NotificationButton({
         >
           <Button
             type={type}
-            icon={<BellOutlined />}
+            icon={<FontAwesomeIcon icon={faBell} />}
             size={size}
             onClick={handleOpenModal}
             className={className}

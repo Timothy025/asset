@@ -1,8 +1,7 @@
 import React from 'react';
 import { Table, Card, Button, Progress, Tooltip, Tag, Space, Typography } from 'antd';
-import { CalendarOutlined } from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar, faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 

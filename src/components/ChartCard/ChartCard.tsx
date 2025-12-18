@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Space, Button, Tooltip, Modal, Dropdown, Menu } from 'antd';
-import { ExpandOutlined, DownloadOutlined, DownOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faExpand, faDownload, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import './ChartCard.css';
 
 export interface ChartCardProps {
@@ -40,17 +41,17 @@ const ChartCard: React.FC<ChartCardProps> = ({
                 {
                     key: 'png',
                     label: 'Download as PNG',
-                    icon: <DownloadOutlined />
+                    icon: <FontAwesomeIcon icon={faDownload} />
                 },
                 {
                     key: 'pdf',
                     label: 'Download as PDF',
-                    icon: <DownloadOutlined />
+                    icon: <FontAwesomeIcon icon={faDownload} />
                 },
                 {
                     key: 'csv',
                     label: 'Download as CSV',
-                    icon: <DownloadOutlined />
+                    icon: <FontAwesomeIcon icon={faDownload} />
                 }
             ]}
         />
@@ -87,9 +88,9 @@ const ChartCard: React.FC<ChartCardProps> = ({
                                 <Button
                                     size="small"
                                     type="text"
-                                    icon={<DownloadOutlined />}
+                                    icon={<FontAwesomeIcon icon={faDownload} />}
                                 >
-                                    <DownOutlined />
+                                    <FontAwesomeIcon icon={faChevronDown} />
                                 </Button>
                             </Tooltip>
                         </Dropdown>
@@ -97,7 +98,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
                             <Button
                                 size="small"
                                 type="text"
-                                icon={<ExpandOutlined />}
+                                icon={<FontAwesomeIcon icon={faExpand} />}
                                 onClick={handleFullscreen}
                             />
                         </Tooltip>

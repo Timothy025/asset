@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Typography, Table, Tag, Tooltip, message, Tree, Checkbox } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined, SettingOutlined } from '@ant-design/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faDownload, faCircleCheck, faCircleXmark, faGear } from '@fortawesome/free-solid-svg-icons';
 import PageHeader from '../../components/PageHeader/PageHeader'
 import { primaryButtonStyle } from '../../styles/theme'
 import useLocalStorage from '../../hooks/useLocalStorage'
@@ -1100,17 +1101,17 @@ function ChargingSessionsPage() {
             key: 'stopReason',
             render: (reason) => {
                 const reasonConfig = {
-                    user_stop: { color: 'success', icon: <CheckCircleOutlined />, text: 'User Stop' },
-                    emergency_stop: { color: 'error', icon: <CloseCircleOutlined />, text: 'Emergency Stop' },
-                    ev_disconnected: { color: 'error', icon: <CloseCircleOutlined />, text: 'EV Disconnected' },
-                    power_loss: { color: 'error', icon: <CloseCircleOutlined />, text: 'Power Loss' },
-                    reboot: { color: 'error', icon: <CloseCircleOutlined />, text: 'Reboot' },
-                    remote: { color: 'success', icon: <CheckCircleOutlined />, text: 'Remote' },
-                    unlock_command: { color: 'success', icon: <CheckCircleOutlined />, text: 'Unlock Command' },
-                    de_authorized: { color: 'error', icon: <CloseCircleOutlined />, text: 'De-authorized' },
-                    energy_limit_reached: { color: 'success', icon: <CheckCircleOutlined />, text: 'Energy Limit' },
-                    time_limit_reached: { color: 'error', icon: <CloseCircleOutlined />, text: 'Time Limit' },
-                    error: { color: 'error', icon: <CloseCircleOutlined />, text: 'Error' }
+                    user_stop: { color: 'success', icon: <FontAwesomeIcon icon={faCircleCheck} />, text: 'User Stop' },
+                    emergency_stop: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Emergency Stop' },
+                    ev_disconnected: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'EV Disconnected' },
+                    power_loss: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Power Loss' },
+                    reboot: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Reboot' },
+                    remote: { color: 'success', icon: <FontAwesomeIcon icon={faCircleCheck} />, text: 'Remote' },
+                    unlock_command: { color: 'success', icon: <FontAwesomeIcon icon={faCircleCheck} />, text: 'Unlock Command' },
+                    de_authorized: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'De-authorized' },
+                    energy_limit_reached: { color: 'success', icon: <FontAwesomeIcon icon={faCircleCheck} />, text: 'Energy Limit' },
+                    time_limit_reached: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Time Limit' },
+                    error: { color: 'error', icon: <FontAwesomeIcon icon={faCircleXmark} />, text: 'Error' }
                 }
                 const config = reasonConfig[reason as keyof typeof reasonConfig]
                 return (
@@ -1216,7 +1217,7 @@ function ChargingSessionsPage() {
                     { title: 'Charging Sessions' }
                 ]}
             >
-                <Button type="default" size="large" icon={<DownloadOutlined />}>
+                <Button type="default" size="large" icon={<FontAwesomeIcon icon={faDownload} />}>
                     Download Report
                 </Button>
             </PageHeader>

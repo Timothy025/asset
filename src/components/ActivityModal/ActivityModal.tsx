@@ -1,22 +1,7 @@
 import React, { useState } from 'react'
 import { Modal, Avatar, Typography, Tag, Button, Tabs, Input, Dropdown } from 'antd'
-import {
-  UserOutlined,
-  ClockCircleOutlined,
-  CheckCircleOutlined,
-  BellOutlined,
-  HistoryOutlined,
-  CheckSquareOutlined,
-  CommentOutlined,
-  EditOutlined,
-  FileTextOutlined,
-  DownOutlined,
-  CheckCircleTwoTone,
-  CloseCircleTwoTone,
-  EllipsisOutlined
-} from '@ant-design/icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
+import { faUser, faClock, faCircleCheck, faBell, faHistory, faSquareCheck, faComment, faEdit, faFileLines, faChevronDown, faCircleXmark, faEllipsisVertical, faCheckCircle, faTimesCircle } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs';
 import ChecklistModal from '../ChecklistModal/ChecklistModal'
 import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail'
@@ -1177,21 +1162,21 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const getActivityIcon = (type: Activity['type']) => {
     switch (type) {
       case 'task':
-        return <CheckCircleOutlined style={{ color: '#52c41a' }} />
+        return <FontAwesomeIcon icon={faCircleCheck} style={{ color: '#52c41a' }} />
       case 'comment':
-        return <CommentOutlined style={{ color: '#1890ff' }} />
+        return <FontAwesomeIcon icon={faComment} style={{ color: '#1890ff' }} />
       case 'status':
-        return <ClockCircleOutlined style={{ color: '#faad14' }} />
+        return <FontAwesomeIcon icon={faClock} style={{ color: '#faad14' }} />
       case 'assignment':
-        return <UserOutlined style={{ color: '#722ed1' }} />
+        return <FontAwesomeIcon icon={faUser} style={{ color: '#722ed1' }} />
       case 'timeline':
-        return <HistoryOutlined style={{ color: '#13c2c2' }} />
+        return <FontAwesomeIcon icon={faHistory} style={{ color: '#13c2c2' }} />
       case 'approval':
-        return <CheckSquareOutlined style={{ color: '#52c41a' }} />
+        return <FontAwesomeIcon icon={faSquareCheck} style={{ color: '#52c41a' }} />
       case 'baseline':
-        return <EditOutlined style={{ color: '#eb2f96' }} />
+        return <FontAwesomeIcon icon={faEdit} style={{ color: '#eb2f96' }} />
       default:
-        return <UserOutlined />
+        return <FontAwesomeIcon icon={faUser} />
     }
   }
 
@@ -1569,13 +1554,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                   {
                     key: 'edit',
                     label: 'Edit',
-                    icon: <EditOutlined />,
+                    icon: <FontAwesomeIcon icon={faEdit} />,
                     onClick: () => handleEditComment(activity.id, activity.description)
                   },
                   {
                     key: 'delete',
                     label: 'Delete',
-                    icon: <CloseCircleTwoTone twoToneColor="#EB2139" />,
+                    icon: <FontAwesomeIcon icon={faCircleXmark} style={{ color: '#EB2139' }} />,
                     onClick: () => handleDeleteComment(activity.id),
                     danger: true
                   }
@@ -1587,7 +1572,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               <Button
                 type="text"
                 size="small"
-                icon={<EllipsisOutlined />}
+                icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
                 style={{
                   width: '24px',
                   height: '24px',
@@ -1699,7 +1684,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             borderRadius: '4px',
             width: 'fit-content'
           }}>
-            <FileTextOutlined style={{ fontSize: '12px', color: '#6b778c' }} />
+            <FontAwesomeIcon icon={faFileLines} style={{ fontSize: '12px', color: '#6b778c' }} />
             <Text style={{ fontSize: '12px', color: '#172b4d', fontWeight: 500 }}>
               {activity.taskName}
             </Text>
@@ -1743,11 +1728,11 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               {activity.title.includes('Rejected') ? (
-                <CloseCircleTwoTone twoToneColor="#EB2139" style={{ fontSize: '14px' }} />
+                <FontAwesomeIcon icon={faCircleXmark} style={{ fontSize: '14px', color: '#EB2139' }} />
               ) : activity.title.includes('Approved') ? (
-                <CheckCircleTwoTone twoToneColor="#48B72F" style={{ fontSize: '14px' }} />
+                <FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: '14px', color: '#48B72F' }} />
               ) : (
-                <CheckSquareOutlined style={{ fontSize: '14px', color: '#1890ff' }} />
+                <FontAwesomeIcon icon={faSquareCheck} style={{ fontSize: '14px', color: '#1890ff' }} />
               )}
               <Text strong style={{
                 fontSize: '12px',
@@ -1784,7 +1769,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             borderRadius: '6px',
             margin: '6px 0'
           }}>
-            <CheckSquareOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+            <FontAwesomeIcon icon={faSquareCheck} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
             <div style={{ fontSize: '14px', color: '#6b778c' }}>
               No tasks pending approval
             </div>
@@ -1814,7 +1799,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           borderRadius: '6px',
           margin: '6px 0'
         }}>
-          <BellOutlined style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+          <FontAwesomeIcon icon={faBell} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
           <div style={{ fontSize: '14px', color: '#6b778c' }}>
             No {type === 'all' ? 'activities' : type} found
           </div>
@@ -1948,7 +1933,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             <Button
               type="text"
               size="small"
-              icon={<DownOutlined />}
+              icon={<FontAwesomeIcon icon={faChevronDown} />}
               style={{ color: '#6b778c' }}
             >
               Sort
@@ -2042,7 +2027,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 <Button
                   type="text"
                   size="small"
-                  icon={<DownOutlined />}
+                  icon={<FontAwesomeIcon icon={faChevronDown} />}
                   style={{
                     fontSize: '12px',
                     color: '#6b778c',

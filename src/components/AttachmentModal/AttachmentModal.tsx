@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, Tag } from 'antd';
-import { PictureOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faImage } from '@fortawesome/free-solid-svg-icons';
 import AttachmentGallery, { Attachment as AttachmentGalleryAttachment } from '../AttachmentGallery';
 
 interface Attachment {
@@ -44,7 +45,7 @@ const AttachmentModal: React.FC<AttachmentModalProps> = ({
     <Modal
       title={
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <PictureOutlined style={{ color: '#E23151' }} />
+          <FontAwesomeIcon icon={faImage} style={{ color: '#E23151' }} />
           <span>Attachments</span>
           {taskName && (
             <Tag color="#E23151" style={{ marginLeft: '8px', fontSize: '11px' }}>

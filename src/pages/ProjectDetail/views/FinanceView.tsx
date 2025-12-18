@@ -18,15 +18,8 @@ import {
 } from 'antd';
 import type { GetRef, InputRef, TableProps } from 'antd';
 import type { InputNumberProps } from 'antd';
-import {
-    PlusOutlined,
-    EditOutlined,
-    DeleteOutlined,
-    DollarOutlined,
-    CalculatorOutlined
-} from '@ant-design/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCaretDown, faCaretRight } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faEdit, faTrash, faDollarSign, faCalculator, faCaretDown, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 import './FinanceView.css';
 
 const { Title, Text } = Typography;
@@ -609,7 +602,7 @@ const FinanceView: React.FC<FinanceViewProps> = ({
                         <Button
                             type="primary"
                             size="small"
-                            icon={<PlusOutlined />}
+                            icon={<FontAwesomeIcon icon={faPlus} />}
                             onClick={() => startAddingNewItem(record.category)}
                         >
                             Add
@@ -643,7 +636,7 @@ const FinanceView: React.FC<FinanceViewProps> = ({
                         <Button
                             type="text"
                             size="small"
-                            icon={<DeleteOutlined />}
+                            icon={<FontAwesomeIcon icon={faTrash} />}
                             danger
                         />
                     </Popconfirm>

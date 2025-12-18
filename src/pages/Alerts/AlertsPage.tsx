@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Breadcrumb, Button, Input, Tabs, Table, Tag, message, Select, Modal, Tooltip, DatePicker, Select as AntdSelect, Typography, TreeSelect, Popover } from 'antd'
 import type { SortOrder } from 'antd/es/table/interface'
-import { HomeOutlined, DownloadOutlined, SettingOutlined, WarningOutlined, PlusOutlined, EyeOutlined, InfoCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, MoreOutlined, ArrowLeftOutlined } from '@ant-design/icons'
-import { DownOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHome, faDownload, faGear, faTriangleExclamation, faPlus, faEye, faCircleInfo, faCircleCheck, faCircleXmark, faEllipsisVertical, faArrowLeft, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import './AlertsPage.css'
 
@@ -3150,26 +3150,26 @@ function AlertsPage() {
         );
 
         let reason = 'None';
-        let icon = <InfoCircleOutlined />;
+        let icon = <FontAwesomeIcon icon={faCircleInfo} />;
         let color = '#1890ff';
         let backgroundColor = '#f0f8ff';
         let borderColor = '#91d5ff';
 
         if (isPositive && isNegative) {
           reason = 'Mixed';
-          icon = <InfoCircleOutlined />;
+          icon = <FontAwesomeIcon icon={faCircleInfo} />;
           color = '#faad14';
           backgroundColor = '#fffbe6';
           borderColor = '#ffe58f';
         } else if (isPositive) {
           reason = 'Positive';
-          icon = <CheckCircleOutlined />;
+          icon = <FontAwesomeIcon icon={faCircleCheck} />;
           color = '#52c41a';
           backgroundColor = '#f6ffed';
           borderColor = '#b7eb8f';
         } else if (isNegative) {
           reason = 'Negative';
-          icon = <CloseCircleOutlined />;
+          icon = <FontAwesomeIcon icon={faCircleXmark} />;
           color = '#ff4d4f';
           backgroundColor = '#fff2f0';
           borderColor = '#ffccc7';
@@ -3199,7 +3199,7 @@ function AlertsPage() {
       },
     },
     {
-      title: <MoreOutlined />,
+      title: <FontAwesomeIcon icon={faEllipsisVertical} />,
       key: 'actions',
       width: 50,
       fixed: 'right' as const,
@@ -3209,7 +3209,7 @@ function AlertsPage() {
             <Tooltip title="Create Work">
               <Button
                 type="default"
-                icon={<PlusOutlined />}
+                icon={<FontAwesomeIcon icon={faPlus} />}
                 style={{
                   color: '#E23151',
                   borderColor: '#E23151',
@@ -3241,7 +3241,7 @@ function AlertsPage() {
             <Tooltip title="View Work">
               <Button
                 type="default"
-                icon={<EyeOutlined />}
+                icon={<FontAwesomeIcon icon={faEye} />}
                 style={{
                   color: '#E23151',
                   borderColor: '#E23151',
@@ -3485,7 +3485,7 @@ function AlertsPage() {
           val.toLowerCase().includes('hardware')
         );
 
-        const icon = isPositive ? <CheckCircleOutlined /> : isNegative ? <CloseCircleOutlined /> : <InfoCircleOutlined />;
+        const icon = isPositive ? <FontAwesomeIcon icon={faCircleCheck} /> : isNegative ? <FontAwesomeIcon icon={faCircleXmark} /> : <FontAwesomeIcon icon={faCircleInfo} />;
         const color = isPositive ? '#52c41a' : isNegative ? '#ff4d4f' : '#1890ff';
         const backgroundColor = isPositive ? '#f6ffed' : isNegative ? '#fff2f0' : '#f0f8ff';
         const borderColor = isPositive ? '#b7eb8f' : isNegative ? '#ffccc7' : '#91d5ff';
@@ -3788,7 +3788,7 @@ function AlertsPage() {
             { 
               title: <Button 
                 type="text" 
-                icon={<HomeOutlined style={{ color: '#666666' }} />} 
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -3939,7 +3939,7 @@ function AlertsPage() {
             </Popover>
             <Button
               size="large"
-              icon={<EyeOutlined />}
+              icon={<FontAwesomeIcon icon={faEye} />}
               style={{
                 borderColor: '#E23151',
                 color: '#E23151',
@@ -3956,7 +3956,7 @@ function AlertsPage() {
             >
               View OCPP Logs
             </Button>
-            <Button type="default" size="large" icon={<DownloadOutlined />} onClick={openDownloadModal}>
+            <Button type="default" size="large" icon={<FontAwesomeIcon icon={faDownload} />} onClick={openDownloadModal}>
               Download Alert report
             </Button>
           </div>
@@ -4973,7 +4973,7 @@ function AlertsPage() {
                   gap: 8,
                   marginBottom: 8
                 }}>
-                  <SettingOutlined style={{ color: '#333333', fontSize: 16 }} />
+                  <FontAwesomeIcon icon={faGear} style={{ color: '#333333', fontSize: 16 }} />
                   <span style={{
                     fontWeight: 600,
                     color: '#333333',
@@ -5096,7 +5096,7 @@ function AlertsPage() {
                         transform: 'translateY(-50%)',
                         pointerEvents: 'none'
                       }}>
-                        <DownOutlined style={{ fontSize: 12, color: '#666' }} />
+                        <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: 12, color: '#666' }} />
                       </div>
                     </div>
                     {configForm.errors.criticality && (
@@ -5440,7 +5440,7 @@ function AlertsPage() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <div style={{ fontWeight: 600, fontSize: 14, color: '#262626' }}>Availability Timeline</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <WarningOutlined style={{ fontSize: 14, color: blinkState ? '#ff4d4f' : '#faad14' }} />
+                    <FontAwesomeIcon icon={faTriangleExclamation} style={{ fontSize: 14, color: blinkState ? '#ff4d4f' : '#faad14' }} />
                     <span style={{ fontSize: 12, color: '#666' }}>{generateAlertOccurrences().length} alerts</span>
                   </div>
                 </div>

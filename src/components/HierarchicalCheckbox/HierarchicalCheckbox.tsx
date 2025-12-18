@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Checkbox, Input, Space, Typography } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSearch } from '@fortawesome/free-solid-svg-icons';
 import './HierarchicalCheckbox.css';
 
 const { Text } = Typography;
@@ -272,7 +273,7 @@ const HierarchicalCheckbox: React.FC<HierarchicalCheckboxProps> = ({
         <div className="hierarchy-search">
           <Input
             placeholder={placeholder}
-            prefix={<SearchOutlined />}
+            prefix={<FontAwesomeIcon icon={faSearch} />}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             allowClear
