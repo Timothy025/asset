@@ -28,8 +28,6 @@ const SettingsPage: React.FC = () => {
   const [logoFileName, setLogoFileName] = useState<string | null>(null)
   const [logoPreview, setLogoPreview] = useState<string | null>(null)
   const [selectedCountry, setSelectedCountry] = useState<string | undefined>(undefined)
-  const [selectedCurrency, setSelectedCurrency] = useState<string | undefined>(undefined)
-  const [countryCode, setCountryCode] = useState<string | undefined>(undefined)
 
   const countries = [
     'United States',
@@ -112,17 +110,10 @@ const SettingsPage: React.FC = () => {
   const handleCountryChange = (value?: string) => {
     if (!value) {
       setSelectedCountry(undefined)
-      setSelectedCurrency(undefined)
-      setCountryCode(undefined)
       return
     }
 
     setSelectedCountry(value)
-    const mappedCurrency = countryCurrencyMap[value]
-    const mappedCode = countryCodeMap[value]
-
-    setSelectedCurrency(mappedCurrency || undefined)
-    setCountryCode(mappedCode || undefined)
     message.success(`Country changed to ${value}`)
   }
 
@@ -318,14 +309,6 @@ const SettingsPage: React.FC = () => {
                     </Option>
                   ))}
                 </Select>
-
-                <Input
-                  value={countryCode ?? ''}
-                  onChange={(e) => setCountryCode(e.target.value)}
-                  placeholder="Code"
-                  style={{ width: '100%', maxWidth: '120px' }}
-                  size="large"
-                />
               </div>
             </Space>
           </Card>
