@@ -116,16 +116,6 @@ function MilestoneTemplateModal (props: MilestoneTemplateModalProps) {
   )
   const [scopeLevel, setScopeLevel] = useState<'project' | 'checklist'>('project')
 
-  const stageByKey = useMemo(() => {
-    const map: Record<ProjectStage, MockStage> = {
-      'executive-project': mockStages[0],
-      permitting: mockStages[1],
-      'installation-planning': mockStages[2],
-      'in-installation': mockStages[3],
-      operational: mockStages[4]
-    }
-    return map
-  }, [])
 
   const handleRowChange = (id: string, partial: Partial<MilestoneTemplateMilestone>) => {
     setRows(prev =>

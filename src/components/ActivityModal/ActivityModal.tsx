@@ -1232,19 +1232,21 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     })
   }
 
-  const formatDateRange = (startDate: string, endDate?: string) => {
-    const start = dayjs(startDate)
-    const startFormatted = start.format('DD MMM YYYY')
-
-    if (!endDate) {
-      return startFormatted
-    }
-
-    const end = dayjs(endDate)
-    const endFormatted = end.format('DD MMM YYYY')
-
-    return `${startFormatted} - ${endFormatted}`
-  }
+  // Unused function - kept for potential future use
+  //   // Unused function - kept for potential future use
+  // const formatDateRange = (startDate: string, endDate?: string) => {
+  //   const start = dayjs(startDate)
+  //   const startFormatted = start.format('DD MMM YYYY')
+  //
+  //   if (!endDate) {
+  //     return startFormatted
+  //   }
+  //
+  //   const end = dayjs(endDate)
+  //   const endFormatted = end.format('DD MMM YYYY')
+  //
+  //   return `${startFormatted} - ${endFormatted}`
+  // }
 
   const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase()

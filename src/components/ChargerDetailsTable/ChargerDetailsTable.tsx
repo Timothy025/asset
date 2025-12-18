@@ -1,22 +1,12 @@
 import React, { useState } from 'react';
 import { 
   Table, 
-  Button, 
   Input, 
-  Select, 
-  Space, 
-  Tag,
-  Tooltip,
-  message,
   DatePicker
 } from 'antd';
 import './ChargerDetailsTable.css';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch, faBolt } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
-
-const { Search } = Input;
 
 export interface ChargerData {
   key: string;
@@ -48,39 +38,38 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   isLiveMode = false,
   liveDate
 }) => {
-  const [searchText, setSearchText] = useState('');
-  const [editingData, setEditingData] = useState<Partial<ChargerData>>({});
+  const [searchText] = useState('');
   const [takeLiveDates, setTakeLiveDates] = useState<Record<string, string>>({});
 
-  // Mock data for dropdowns
-  const makeOptions = [
-    { value: 'ABB', label: 'ABB' },
-    { value: 'Delta', label: 'Delta' },
-    { value: 'Exicom', label: 'Exicom' },
-    { value: 'Ador', label: 'Ador' },
-    { value: 'Siemens', label: 'Siemens' },
-    { value: 'Kempower', label: 'Kempower' }
-  ];
-
-  const modelOptions = [
-    { value: 'ModelA', label: 'ModelA' },
-    { value: 'ModelZ', label: 'ModelZ' },
-    { value: 'ModelY', label: 'ModelY' },
-    { value: 'ModelC', label: 'ModelC' },
-    { value: 'ModelX', label: 'ModelX' },
-    { value: 'ModelB', label: 'ModelB' },
-    { value: 'Tera 7', label: 'Tera 7' }
-  ];
-
-  const typeOptions = [
-    { value: 'AC', label: 'AC' },
-    { value: 'DC', label: 'DC' }
-  ];
-
-  const cpidOptions = [
-    { value: 'NED-30012', label: 'NED-30012' },
-    { value: 'Ned-AC', label: 'Ned-AC' }
-  ];
+  // Mock data for dropdowns (unused - kept for potential future use)
+  // const makeOptions = [
+  //   { value: 'ABB', label: 'ABB' },
+  //   { value: 'Delta', label: 'Delta' },
+  //   { value: 'Exicom', label: 'Exicom' },
+  //   { value: 'Ador', label: 'Ador' },
+  //   { value: 'Siemens', label: 'Siemens' },
+  //   { value: 'Kempower', label: 'Kempower' }
+  // ];
+  //
+  // const modelOptions = [
+  //   { value: 'ModelA', label: 'ModelA' },
+  //   { value: 'ModelZ', label: 'ModelZ' },
+  //   { value: 'ModelY', label: 'ModelY' },
+  //   { value: 'ModelC', label: 'ModelC' },
+  //   { value: 'ModelX', label: 'ModelX' },
+  //   { value: 'ModelB', label: 'ModelB' },
+  //   { value: 'Tera 7', label: 'Tera 7' }
+  // ];
+  //
+  // const typeOptions = [
+  //   { value: 'AC', label: 'AC' },
+  //   { value: 'DC', label: 'DC' }
+  // ];
+  //
+  // const cpidOptions = [
+  //   { value: 'NED-30012', label: 'NED-30012' },
+  //   { value: 'Ned-AC', label: 'Ned-AC' }
+  // ];
 
 
 

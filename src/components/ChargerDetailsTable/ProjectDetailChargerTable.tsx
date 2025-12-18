@@ -5,19 +5,16 @@ import {
   Input, 
   Select, 
   Space, 
-  Tag,
   Tooltip,
   message,
   Modal
 } from 'antd';
 import './ChargerDetailsTable.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch, faBolt, faTrash, faFloppyDisk, faEdit, faXmark, faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faSearch, faTrash, faEdit, faXmark, faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
 import { colors } from '../../styles/theme';
 import AddChargerModal from '../AddChargerModal';
-
-const { Search } = Input;
 
 export interface ChargerData {
   key: string;
@@ -153,30 +150,30 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
     setIsAddChargerModalVisible(false);
   };
 
-  // Mock data for dropdowns
-  const makeOptions = [
-    { value: 'ABB', label: 'ABB' },
-    { value: 'Delta', label: 'Delta' },
-    { value: 'Exicom', label: 'Exicom' },
-    { value: 'Ador', label: 'Ador' },
-    { value: 'Siemens', label: 'Siemens' },
-    { value: 'Kempower', label: 'Kempower' }
-  ];
-
-  const modelOptions = [
-    { value: 'ModelA', label: 'ModelA' },
-    { value: 'ModelZ', label: 'ModelZ' },
-    { value: 'ModelY', label: 'ModelY' },
-    { value: 'ModelC', label: 'ModelC' },
-    { value: 'ModelX', label: 'ModelX' },
-    { value: 'ModelB', label: 'ModelB' },
-    { value: 'Tera 7', label: 'Tera 7' }
-  ];
-
-  const typeOptions = [
-    { value: 'AC', label: 'AC' },
-    { value: 'DC', label: 'DC' }
-  ];
+  // Mock data for dropdowns (unused - kept for potential future use)
+  // const makeOptions = [
+  //   { value: 'ABB', label: 'ABB' },
+  //   { value: 'Delta', label: 'Delta' },
+  //   { value: 'Exicom', label: 'Exicom' },
+  //   { value: 'Ador', label: 'Ador' },
+  //   { value: 'Siemens', label: 'Siemens' },
+  //   { value: 'Kempower', label: 'Kempower' }
+  // ];
+  //
+  // const modelOptions = [
+  //   { value: 'ModelA', label: 'ModelA' },
+  //   { value: 'ModelZ', label: 'ModelZ' },
+  //   { value: 'ModelY', label: 'ModelY' },
+  //   { value: 'ModelC', label: 'ModelC' },
+  //   { value: 'ModelX', label: 'ModelX' },
+  //   { value: 'ModelB', label: 'ModelB' },
+  //   { value: 'Tera 7', label: 'Tera 7' }
+  // ];
+  //
+  // const typeOptions = [
+  //   { value: 'AC', label: 'AC' },
+  //   { value: 'DC', label: 'DC' }
+  // ];
 
   // Combined charger options for multi-select
   const chargerOptions = [
@@ -409,9 +406,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 if (chargerValue) {
                   const parts = chargerValue.toString().split('_');
                   if (parts.length >= 3) {
-                    make = parts[0];
-                    model = parts[1];
-                    chargerType = parts[2];
+                    const make = parts[0];
+                    const model = parts[1];
+                    const chargerType = parts[2];
                     
                     // Find the corresponding charger option to get additional data
                     const chargerOption = chargerOptions.find(opt => opt.value === chargerValue);

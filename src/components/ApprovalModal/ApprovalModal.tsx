@@ -44,7 +44,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
     }>>([]);
     const [selectedTaskName, setSelectedTaskName] = useState('');
     const [checklistModalVisible, setChecklistModalVisible] = useState(false);
-    const [selectedChecklist, setSelectedChecklist] = useState<string>('');
+    const [, setSelectedChecklist] = useState<string>('');
 
     // Mock checklist data for the approval modal context
     const mockChecklist = {

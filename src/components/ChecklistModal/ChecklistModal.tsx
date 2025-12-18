@@ -11,18 +11,16 @@ import {
   Typography,
   Space,
   Tag,
-  Divider,
   message,
   Checkbox,
   Avatar,
-  Card,
   Dropdown,
   Tooltip,
   Row,
   Col
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUpload, faFileLines, faImage, faVideo, faFile, faPaperclip, faPaperPlane, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCircleInfo, faCheckCircle, faTimesCircle, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -112,20 +110,14 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       });
       form.setFieldsValue(initialValues);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, checklist]);
-  const [loading, setLoading] = useState(false);
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
   const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
-  const [newItem, setNewItem] = useState({
-    label: '',
-    assignee: '',
-    type: 'string'
-  });
   const [commentText, setCommentText] = useState('');
   const [assignees, setAssignees] = useState<string[]>(task?.assignee ? [task.assignee] : []);
-  const [hoveredAssignee, setHoveredAssignee] = useState<string | null>(null);
   const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('comments');
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
@@ -222,14 +214,15 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   };
 
 
-  const handleSendComment = () => {
-    if (commentText.trim()) {
-      // Here you would typically send the comment to your backend
-      console.log('Sending comment:', commentText);
-      setCommentText('');
-      message.success('Comment added successfully');
-    }
-  };
+  // Unused function - kept for potential future use
+  // const handleSendComment = () => {
+  //   if (commentText.trim()) {
+  //     // Here you would typically send the comment to your backend
+  //     console.log('Sending comment:', commentText);
+  //     setCommentText('');
+  //     message.success('Comment added successfully');
+  //   }
+  // };
 
   const handleMoveToReview = () => {
     if (onTaskUpdate && task) {
@@ -254,22 +247,20 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const handleAddNewItem = () => {
     setIsAddItemModalVisible(true);
-    setNewItem({
-      label: '',
-      assignee: '',
-      type: 'string'
-    });
-  };
-
-  const handleSaveNewItem = () => {
-    const values = addItemForm.getFieldsValue();
-    console.log('Adding new item:', values);
-    
-    // Here you would typically save the new item to your backend
-    message.success('New checklist item added successfully');
-    setIsAddItemModalVisible(false);
+    // Reset form instead of using unused state
     addItemForm.resetFields();
   };
+
+  // Unused function - kept for potential future use
+  // const handleSaveNewItem = () => {
+  //   const values = addItemForm.getFieldsValue();
+  //   console.log('Adding new item:', values);
+  //   
+  //   // Here you would typically save the new item to your backend
+  //   message.success('New checklist item added successfully');
+  //   setIsAddItemModalVisible(false);
+  //   addItemForm.resetFields();
+  // };
 
   // Create completed checklist items when in completed state
   const getCompletedChecklist = () => {
@@ -495,10 +486,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <Title level={5} style={{ margin: 0 }}>
                 {isCompletedState ? 'Completed Checklist: ' : 'Checklist: '}
-                <a 
-                  href="#" 
-                  onClick={(e) => {
-                    e.preventDefault();
+                <span
+                  onClick={() => {
                     console.log('Work ID clicked:', task?.id);
                   }}
                   style={{ 
@@ -506,11 +495,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     color: '#E23151',
                     textDecoration: 'none',
                     fontWeight: 'bold',
-                    margin: '0 4px'
+                    margin: '0 4px',
+                    cursor: 'pointer'
                   }}
                 >
                   {(task as any)?.workId || (task?.id ? (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id) : 'WID001')}
-                </a>
+                </span>
                 {task.title} - Station C
               </Title>
               <Space size="small">
@@ -1369,21 +1359,20 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div>
               <Text strong>Work ID:</Text>
               <div style={{ marginTop: 4 }}>
-                <a 
-                  href="#" 
-                  onClick={(e) => {
-                    e.preventDefault();
+                <span
+                  onClick={() => {
                     console.log('Work ID clicked:', task?.id);
                   }}
                   style={{ 
                     fontFamily: 'monospace',
                     color: '#1890ff',
                     textDecoration: 'underline',
-                    fontWeight: 'bold'
+                    fontWeight: 'bold',
+                    cursor: 'pointer'
                   }}
                 >
                   {task?.id || 'N/A'}
-                </a>
+                </span>
               </div>
             </div>
           </Col>

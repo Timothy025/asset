@@ -2246,25 +2246,6 @@ const Installation: React.FC = () => {
                                     }}
                                 />
                             </Badge>
-                            {groupByProgram && (
-                                <Button
-                                    size="large"
-                                    icon={<FontAwesomeIcon icon={faRightLeft} />}
-                                    style={{
-                                        borderColor: isMoveActionEnabled ? '#E23151' : '#d9d9d9',
-                                        color: isMoveActionEnabled ? '#E23151' : '#8c8c8c',
-                                        height: 40,
-                                        borderRadius: 4,
-                                        fontWeight: 600,
-                                        borderWidth: '1.5px',
-                                        fontSize: 14
-                                    }}
-                                    disabled={!isMoveActionEnabled}
-                                    onClick={handleBulkMoveOpen}
-                                >
-                                    Move
-                                </Button>
-                            )}
                             <Button
                                 size="large"
                                 icon={<FontAwesomeIcon icon={faFolderPlus} />}

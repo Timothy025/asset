@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Checkbox, Input, Space, Typography } from 'antd';
+import React, { useState, useMemo } from 'react';
+import { Checkbox, Input, Typography } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch } from '@fortawesome/free-solid-svg-icons';
 import './HierarchicalCheckbox.css';
@@ -80,15 +80,15 @@ const HierarchicalCheckbox: React.FC<HierarchicalCheckboxProps> = ({
     return descendants;
   };
 
-  // Get all ancestors of a node
-  const getAllAncestors = (nodeId: string): string[] => {
-    const node = nodeMap.get(nodeId);
-    if (!node || !node.parentId) return [];
-    
-    const ancestors = [node.parentId];
-    ancestors.push(...getAllAncestors(node.parentId));
-    return ancestors;
-  };
+  // Get all ancestors of a node (unused - kept for potential future use)
+  // const getAllAncestors = (nodeId: string): string[] => {
+  //   const node = nodeMap.get(nodeId);
+  //   if (!node || !node.parentId) return [];
+  //   
+  //   const ancestors = [node.parentId];
+  //   ancestors.push(...getAllAncestors(node.parentId));
+  //   return ancestors;
+  // };
 
   // Calculate checkbox state for a node
   const getCheckboxState = (nodeId: string): CheckboxState => {
@@ -154,24 +154,24 @@ const HierarchicalCheckbox: React.FC<HierarchicalCheckboxProps> = ({
     onSelectionChange(newSelectedItems);
   };
 
-  // Handle parent selection when all children are selected
-  const handleParentSelection = (nodeId: string) => {
-    const children = getChildren(nodeId);
-    const allChildrenSelected = children.every(child => selectedItems.includes(child.id));
-    
-    if (allChildrenSelected) {
-      // If all children are selected, select the parent and deselect children
-      const descendants = getAllDescendants(nodeId);
-      const newSelectedItems = selectedItems.filter(id => !descendants.includes(id));
-      newSelectedItems.push(nodeId);
-      onSelectionChange(newSelectedItems);
-    } else {
-      // Otherwise, select all children
-      const descendants = getAllDescendants(nodeId);
-      const itemsToAdd = descendants.filter(id => !selectedItems.includes(id));
-      onSelectionChange([...selectedItems, ...itemsToAdd]);
-    }
-  };
+  // Handle parent selection when all children are selected (unused - kept for potential future use)
+  // const handleParentSelection = (nodeId: string) => {
+  //   const children = getChildren(nodeId);
+  //   const allChildrenSelected = children.every(child => selectedItems.includes(child.id));
+  //   
+  //   if (allChildrenSelected) {
+  //     // If all children are selected, select the parent and deselect children
+  //     const descendants = getAllDescendants(nodeId);
+  //     const newSelectedItems = selectedItems.filter(id => !descendants.includes(id));
+  //     newSelectedItems.push(nodeId);
+  //     onSelectionChange(newSelectedItems);
+  //   } else {
+  //     // Otherwise, select all children
+  //     const descendants = getAllDescendants(nodeId);
+  //     const itemsToAdd = descendants.filter(id => !selectedItems.includes(id));
+  //     onSelectionChange([...selectedItems, ...itemsToAdd]);
+  //   }
+  // };
 
   // Filter data based on search
   const filteredData = useMemo(() => {

@@ -26,7 +26,6 @@ import WorkDetailsPage from './pages/WorkDetails';
 import WorkDetail from './pages/WorkDetail';
 import ActivityModalDemo from './components/ActivityModal/ActivityModalDemo';
 import { ChargePointsPage } from './pages/ChargePoints';
-import ChargePointDetail from './pages/ChargePoints/ChargePointDetail';
 import ChargePointDetailNew from './pages/ChargePoints/ChargePointDetailNew';
 import ClientOperatedSerial from './pages/ClientSerial/ClientOperatedSerial';
 import { colors } from './styles/theme';

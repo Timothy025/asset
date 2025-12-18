@@ -38,6 +38,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
   // Sync localFilters when parent filters change
   useEffect(() => {
     setLocalFilters(filters);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters.keyword, filters.stage, filters.assignee, filters.priority, filters.status]);
 
   // Handle click outside to close dropdown

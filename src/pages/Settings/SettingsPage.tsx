@@ -12,8 +12,6 @@ import {
   Typography,
   ColorPicker
 } from 'antd'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHome, faUpload, faImage } from '@fortawesome/free-solid-svg-icons'
 import { HomeOutlined } from '@ant-design/icons'
 import type { UploadProps } from 'antd'
 import { colors } from '../../styles/theme'
