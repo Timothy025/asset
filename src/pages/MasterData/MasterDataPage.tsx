@@ -1680,6 +1680,49 @@ const MasterDataPage: React.FC = () => {
     // Redirect to the Template Builder page with template data
   }
   
+  // Helper function to generate declarative sentence for milestone
+  const getMilestoneSentence = (milestone: MilestoneTemplateMilestone): string => {
+    const name = milestone.name || 'Milestone name'
+    
+    // Start rule: exactly / before n days / after n days
+    let startRule = 'exactly'
+    if (milestone.offsetDirection && milestone.offsetDays != null) {
+      const days = milestone.offsetDays
+      const directionLabel = milestone.offsetDirection === 'after' ? 'after' : 'before'
+      startRule = `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
+    }
+    
+    // Start reference date
+    let startReference = 'on project signature date'
+    const sourceLabel = milestone.startDateSource === 'planned' ? 'planned' : 'actual'
+    if (milestone.dateType === 'signature-date') {
+      startReference = 'on project signature date'
+    } else if (milestone.dateType === 'start-date') {
+      startReference = `on project ${sourceLabel} start date`
+    } else if (milestone.dateType === 'milestone-start-date') {
+      startReference = `on milestone ${sourceLabel} start date`
+    } else if (milestone.dateType === 'milestone-end-date') {
+      startReference = `on milestone ${sourceLabel} end date`
+    } else if (milestone.dateType === 'checklist-start-date') {
+      startReference = `on checklist ${sourceLabel} start date`
+    } else if (milestone.dateType === 'checklist-end-date') {
+      startReference = `on checklist ${sourceLabel} end date`
+    } else if (milestone.dateType === 'stage-start-date') {
+      startReference = `on stage ${sourceLabel} start date`
+    } else if (milestone.dateType === 'stage-end-date') {
+      startReference = `on stage ${sourceLabel} end date`
+    }
+    
+    // End date rule
+    let endRule = 'exactly from start'
+    if (milestone.duration != null) {
+      const days = milestone.duration
+      endRule = `after ${days} day${days === 1 ? '' : 's'} from start`
+    }
+    
+    return `${name} milestone starts ${startRule} ${startReference} and ends ${endRule}.`
+  }
+  
   // Reset milestone form state
   const resetMilestoneForm = () => {
     setMilestoneNameInput('')
@@ -2607,30 +2650,8 @@ const MasterDataPage: React.FC = () => {
                     }}
                   >
                     <div style={{ flex: 1 }}>
-                      <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>
-                        {milestone.name}
-                      </Text>
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        {milestone.dateType === 'signature-date' 
-                          ? 'Based on: Project signature date'
-                          : milestone.dateType === 'start-date'
-                          ? `Based on: Project ${milestone.startDateSource || 'actual'} start date`
-                          : milestone.dateType === 'milestone-start-date'
-                          ? `Based on: Milestone ${milestone.startDateSource || 'actual'} start date`
-                          : milestone.dateType === 'milestone-end-date'
-                          ? `Based on: Milestone ${milestone.startDateSource || 'actual'} end date`
-                          : milestone.dateType === 'checklist-start-date'
-                          ? `Based on: Checklist ${milestone.startDateSource || 'actual'} start date`
-                          : milestone.dateType === 'checklist-end-date'
-                          ? `Based on: Checklist ${milestone.startDateSource || 'actual'} end date`
-                          : milestone.dateType === 'stage-start-date'
-                          ? `Based on: Stage ${milestone.startDateSource || 'actual'} start date`
-                          : milestone.dateType === 'stage-end-date'
-                          ? `Based on: Stage ${milestone.startDateSource || 'actual'} end date`
-                          : 'Manual date'}
-                        {milestone.offsetDirection && milestone.offsetDays != null && (
-                          ` ${milestone.offsetDirection === 'after' ? 'after' : 'before'} ${milestone.offsetDays} day${milestone.offsetDays === 1 ? '' : 's'}`
-                        )}
+                      <Text type="secondary" style={{ fontSize: 13, lineHeight: 1.6 }}>
+                        {getMilestoneSentence(milestone)}
                       </Text>
                     </div>
                     <Space>

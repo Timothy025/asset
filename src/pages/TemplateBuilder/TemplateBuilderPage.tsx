@@ -1711,8 +1711,7 @@ const TemplateBuilderPage: React.FC = () => {
 
   const renderMilestoneTemplateContent = () => (
     <div style={{ padding: '8px 0' }}>
-      <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Title level={5} style={{ margin: 0 }}>Milestone Template</Title>
+      <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
         {isEditMode && (
           <Button
             type="text"
