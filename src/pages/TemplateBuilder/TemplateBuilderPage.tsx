@@ -89,12 +89,13 @@ interface Stage {
 interface MilestoneItem {
   id: string
   name: string
-  dateType?: 'start-date' | 'signature-date' | 'checklist-start-date'
+  dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
   offsetDays?: number
   linkedStageKeys?: ProjectStage[]
   linkedChecklistItemIds?: string[]
+  linkedMilestoneId?: string
   completionTargetType?: 'checklist' | 'stage' | 'project'
   completionTrigger?: 'start-date' | 'end-date'
 }
