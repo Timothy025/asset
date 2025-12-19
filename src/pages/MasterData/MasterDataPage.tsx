@@ -3008,9 +3008,11 @@ const MasterDataPage: React.FC = () => {
                   } else if (typePart === 'milestone-start-date') {
                     setMilestoneReferenceDateType('milestone-start-date')
                     setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceMilestoneId(null)
                   } else if (typePart === 'milestone-end-date') {
                     setMilestoneReferenceDateType('milestone-end-date')
                     setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceMilestoneId(null)
                   } else if (typePart === 'checklist-start-date') {
                     setMilestoneReferenceDateType('checklist-start-date')
                     setMilestoneReferenceDateSource(dateSource)

@@ -192,6 +192,7 @@ const TemplateBuilderPage: React.FC = () => {
     (location.state?.templateData?.milestones as MilestoneItem[] | undefined) || []
   )
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null)
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([])
   // Edit mode: false by default when viewing existing template, true when creating new or editing
   const [isEditMode, setIsEditMode] = useState<boolean>(!location.state?.templateData)
@@ -426,11 +427,69 @@ const TemplateBuilderPage: React.FC = () => {
     return colors[type as keyof typeof colors] || 'default'
   }
 
+  // Sortable Task Item Component
+  const SortableTaskItem = React.memo(function SortableTaskItem({
+    stageId,
+    subStageId,
+    item,
+    editMode,
+    renderChecklistItem
+  }: {
+    stageId: string
+    subStageId: string
+    item: ChecklistItem
+    editMode: boolean
+    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode
+  }) {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+      isDragging
+    } = useSortable({
+      id: `${stageId}-checklist-${subStageId}-item-${item.id}`,
+    })
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.5 : 1,
+    }
+
+    return (
+      <div ref={setNodeRef} style={style} {...attributes}>
+        <div className="checklist-task-item" style={{ position: 'relative' }}>
+          {editMode && (
+            <div
+              {...listeners}
+              style={{
+                cursor: 'grab',
+                position: 'absolute',
+                left: '4px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                padding: '4px',
+                color: '#999',
+                zIndex: 1
+              }}
+            >
+              <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
+            </div>
+          )}
+          <div style={{ marginLeft: editMode ? '24px' : '0' }}>
+            {renderChecklistItem(stageId, subStageId, item, editMode)}
+          </div>
+        </div>
+      </div>
+    )
+  })
+
   const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => {
     return (
       <div
         key={item.id}
-        className="checklist-task-item"
       >
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
@@ -892,18 +951,31 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const handleChecklistDragStart = (event: DragStartEvent) => {
-    setActiveChecklistId(event.active.id as string)
-    // Collapse all checklists when dragging starts
-    setExpandedChecklists([])
+    const activeId = event.active.id as string
+    // Check if it's a task/item (contains -item-)
+    if (activeId.includes('-item-')) {
+      setActiveTaskId(activeId)
+    } else {
+      setActiveChecklistId(activeId)
+      // Collapse all checklists when dragging starts
+      setExpandedChecklists([])
+    }
   }
 
   const handleChecklistDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
+    const activeId = active.id as string
+    
+    // Handle task/item drag
+    if (activeId.includes('-item-')) {
+      handleTaskDragEnd(event)
+      return
+    }
+    
     setActiveChecklistId(null)
 
     if (!over) return
 
-    const activeId = active.id as string
     const overId = over.id as string
 
     // Check if dragging over a stage (stage ID directly)
@@ -1002,6 +1074,215 @@ const TemplateBuilderPage: React.FC = () => {
               return {
                 ...stage,
                 subStages: newSubStages
+              }
+            }
+            return stage
+          })
+        )
+      }
+    }
+  }
+
+  // Handle task/item drag end
+  const handleTaskDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    setActiveTaskId(null)
+
+    if (!over) return
+
+    const activeId = active.id as string
+    const overId = over.id as string
+
+    // Parse task ID format: "stageId-checklistId-itemId"
+    const parseTaskId = (id: string) => {
+      if (id.includes('-item-')) {
+        const parts = id.split('-item-')
+        const stageChecklistParts = parts[0].split('-checklist-')
+        return {
+          stageId: stageChecklistParts[0],
+          checklistId: stageChecklistParts[1],
+          itemId: parts[1]
+        }
+      }
+      return null
+    }
+
+    const activeParsed = parseTaskId(activeId)
+    if (!activeParsed) return
+
+    // Find the task being dragged
+    const sourceStage = stages.find(s => s.id === activeParsed.stageId)
+    const sourceChecklist = sourceStage?.subStages.find(s => s.id === activeParsed.checklistId)
+    const sourceTask = sourceChecklist?.items.find(i => i.id === activeParsed.itemId)
+
+    if (!sourceTask || !sourceStage || !sourceChecklist) return
+
+    // Check if dropping on a stage (create new checklist)
+    const overStage = stages.find(s => s.id === overId)
+    if (overStage && overStage.id !== activeParsed.stageId) {
+      // Create a new checklist in the target stage with this task
+      const newChecklist: SubStage = {
+        id: `substage_${Date.now()}`,
+        title: 'New Checklist',
+        items: [sourceTask],
+        dateRange: null as [Dayjs | null, Dayjs | null] | null,
+        assignees: []
+      }
+      
+      setStages(prev =>
+        prev.map(stage => {
+          if (stage.id === activeParsed.stageId) {
+            // Remove task from source checklist
+            return {
+              ...stage,
+              subStages: stage.subStages.map(sub =>
+                sub.id === activeParsed.checklistId
+                  ? {
+                      ...sub,
+                      items: sub.items.filter(item => item.id !== activeParsed.itemId)
+                    }
+                  : sub
+              )
+            }
+          }
+          if (stage.id === overStage.id) {
+            // Add new checklist to target stage
+            return {
+              ...stage,
+              subStages: [...stage.subStages, newChecklist]
+            }
+          }
+          return stage
+        })
+      )
+      return
+    }
+
+    // Check if dropping on a checklist
+    const overParsed = parseTaskId(overId)
+    if (overParsed) {
+      // Moving to another checklist
+      const targetStage = stages.find(s => s.id === overParsed.stageId)
+      const targetChecklist = targetStage?.subStages.find(s => s.id === overParsed.checklistId)
+      
+      if (targetChecklist) {
+        // Find target task index
+        const targetTaskIndex = targetChecklist.items.findIndex(i => i.id === overParsed.itemId)
+        
+        setStages(prev =>
+          prev.map(stage => {
+            if (stage.id === activeParsed.stageId && stage.id === overParsed.stageId) {
+              // Same stage - reorder within or between checklists
+              return {
+                ...stage,
+                subStages: stage.subStages.map(sub => {
+                  if (sub.id === activeParsed.checklistId && sub.id === overParsed.checklistId) {
+                    // Same checklist - reorder items
+                    const oldIndex = sub.items.findIndex(i => i.id === activeParsed.itemId)
+                    const newIndex = targetTaskIndex >= 0 ? targetTaskIndex : sub.items.length - 1
+                    if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+                      return {
+                        ...sub,
+                        items: arrayMove(sub.items, oldIndex, newIndex)
+                      }
+                    }
+                    return sub
+                  }
+                  if (sub.id === activeParsed.checklistId) {
+                    // Remove from source checklist
+                    return {
+                      ...sub,
+                      items: sub.items.filter(item => item.id !== activeParsed.itemId)
+                    }
+                  }
+                  if (sub.id === overParsed.checklistId) {
+                    // Add to target checklist
+                    const insertIndex = targetTaskIndex >= 0 ? targetTaskIndex : sub.items.length
+                    const newItems = [...sub.items]
+                    newItems.splice(insertIndex, 0, sourceTask)
+                    return {
+                      ...sub,
+                      items: newItems
+                    }
+                  }
+                  return sub
+                })
+              }
+            } else if (stage.id === activeParsed.stageId) {
+              // Remove from source
+              return {
+                ...stage,
+                subStages: stage.subStages.map(sub =>
+                  sub.id === activeParsed.checklistId
+                    ? {
+                        ...sub,
+                        items: sub.items.filter(item => item.id !== activeParsed.itemId)
+                      }
+                    : sub
+                )
+              }
+            } else if (stage.id === overParsed.stageId) {
+              // Add to target
+              return {
+                ...stage,
+                subStages: stage.subStages.map(sub => {
+                  if (sub.id === overParsed.checklistId) {
+                    const insertIndex = targetTaskIndex >= 0 ? targetTaskIndex : sub.items.length
+                    const newItems = [...sub.items]
+                    newItems.splice(insertIndex, 0, sourceTask)
+                    return {
+                      ...sub,
+                      items: newItems
+                    }
+                  }
+                  return sub
+                })
+              }
+            }
+            return stage
+          })
+        )
+        return
+      }
+    }
+
+    // Check if dropping on a checklist (by checklist ID)
+    const checklistParts = overId.split('-checklist-')
+    if (checklistParts.length === 2) {
+      const targetStageId = checklistParts[0]
+      const targetChecklistId = checklistParts[1]
+      const targetStage = stages.find(s => s.id === targetStageId)
+      const targetChecklist = targetStage?.subStages.find(s => s.id === targetChecklistId)
+      
+      if (targetChecklist) {
+        setStages(prev =>
+          prev.map(stage => {
+            if (stage.id === activeParsed.stageId) {
+              // Remove from source
+              return {
+                ...stage,
+                subStages: stage.subStages.map(sub =>
+                  sub.id === activeParsed.checklistId
+                    ? {
+                        ...sub,
+                        items: sub.items.filter(item => item.id !== activeParsed.itemId)
+                      }
+                    : sub
+                )
+              }
+            }
+            if (stage.id === targetStageId) {
+              // Add to target checklist
+              return {
+                ...stage,
+                subStages: stage.subStages.map(sub =>
+                  sub.id === targetChecklistId
+                    ? {
+                        ...sub,
+                        items: [...sub.items, sourceTask]
+                      }
+                    : sub
+                )
               }
             }
             return stage
@@ -1195,7 +1476,21 @@ const TemplateBuilderPage: React.FC = () => {
             >
               {/* Checklist Tasks */}
               <div className="checklist-tasks-container">
-                {subStage.items.map((item) => renderChecklistItem(stageId, subStage.id, item, isEditMode))}
+                <SortableContext
+                  items={subStage.items.map(item => `${stageId}-checklist-${subStage.id}-item-${item.id}`)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {subStage.items.map((item) => (
+                    <SortableTaskItem
+                      key={item.id}
+                      stageId={stageId}
+                      subStageId={subStage.id}
+                      item={item}
+                      editMode={isEditMode}
+                      renderChecklistItem={renderChecklistItem}
+                    />
+                  ))}
+                </SortableContext>
                 
                 {subStage.items.length === 0 && (
                   <div className="empty-checklist-message">
@@ -1235,6 +1530,12 @@ const TemplateBuilderPage: React.FC = () => {
     const allChecklistIds = stages.flatMap(stage => 
       stage.subStages.map(sub => `${stage.id}-checklist-${sub.id}`)
     )
+    // Collect all task/item IDs for the sortable context
+    const allTaskIds = stages.flatMap(stage =>
+      stage.subStages.flatMap(sub =>
+        sub.items.map(item => `${stage.id}-checklist-${sub.id}-item-${item.id}`)
+      )
+    )
     const allStageIds = stages.map(s => s.id)
 
     return (
@@ -1245,7 +1546,7 @@ const TemplateBuilderPage: React.FC = () => {
         onDragEnd={isEditMode ? handleChecklistDragEnd : undefined}
       >
         <SortableContext
-          items={[...allStageIds, ...allChecklistIds]}
+          items={[...allStageIds, ...allChecklistIds, ...allTaskIds]}
           strategy={verticalListSortingStrategy}
         >
     <Collapse 
@@ -1348,17 +1649,58 @@ const TemplateBuilderPage: React.FC = () => {
     </Collapse>
         </SortableContext>
         <DragOverlay>
-          {activeChecklistId ? (
-            <div style={{
-              background: '#fff',
-              border: '1px solid rgba(0,0,0,0.06)',
-              borderRadius: '8px',
-              padding: '10px',
-              opacity: 0.8
-            }}>
-              Dragging checklist...
-            </div>
-          ) : null}
+          {activeChecklistId ? (() => {
+            // Parse checklist ID to find the checklist
+            const parts = activeChecklistId.split('-checklist-')
+            if (parts.length === 2) {
+              const stageId = parts[0]
+              const checklistId = parts[1]
+              const stage = stages.find(s => s.id === stageId)
+              const checklist = stage?.subStages.find(s => s.id === checklistId)
+              const checklistName = checklist?.title || 'Untitled checklist'
+              
+              return (
+                <div style={{
+                  background: '#fff',
+                  border: '1px solid rgba(0,0,0,0.06)',
+                  borderRadius: '8px',
+                  padding: '10px',
+                  opacity: 0.8
+                }}>
+                  {checklistName}
+                </div>
+              )
+            }
+            return null
+          })() : activeTaskId ? (() => {
+            // Parse task ID to find the task
+            const parts = activeTaskId.split('-item-')
+            if (parts.length === 2) {
+              const stageChecklistParts = parts[0].split('-checklist-')
+              if (stageChecklistParts.length === 2) {
+                const stageId = stageChecklistParts[0]
+                const checklistId = stageChecklistParts[1]
+                const itemId = parts[1]
+                const stage = stages.find(s => s.id === stageId)
+                const checklist = stage?.subStages.find(s => s.id === checklistId)
+                const task = checklist?.items.find(i => i.id === itemId)
+                const taskName = task?.description || 'Untitled task'
+                
+                return (
+                  <div style={{
+                    background: '#fff',
+                    border: '1px solid rgba(0,0,0,0.06)',
+                    borderRadius: '6px',
+                    padding: '8px 12px',
+                    opacity: 0.8
+                  }}>
+                    {taskName}
+                  </div>
+                )
+              }
+            }
+            return null
+          })() : null}
         </DragOverlay>
       </DndContext>
     )
