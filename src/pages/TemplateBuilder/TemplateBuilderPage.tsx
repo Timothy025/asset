@@ -1745,7 +1745,18 @@ const TemplateBuilderPage: React.FC = () => {
     // End date rule - for now, default to "exactly from start" since duration might not be stored
     let endRule = 'exactly from start'
     
-    return `${name} milestone starts ${startRule} ${startReference} and ends ${endRule}.`
+    // Completion target
+    let completionTarget = 'site survey (stage/checklist)'
+    if (milestone.completionTargetType === 'project') {
+      completionTarget = 'project (project)'
+    } else if (milestone.linkedChecklistItemIds && milestone.linkedChecklistItemIds.length > 0) {
+      completionTarget = 'checklist (checklist)'
+    } else if (milestone.linkedStageKeys && milestone.linkedStageKeys.length > 0) {
+      const stage = stageOrder.find(key => milestone.linkedStageKeys?.includes(key))
+      completionTarget = `${stage ? stageLabels[stage] : 'stage'} (stage)`
+    }
+    
+    return `${name} milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
   }
 
   const renderMilestoneTemplateContent = () => (
