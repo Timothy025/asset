@@ -2637,7 +2637,7 @@ const MasterDataPage: React.FC = () => {
                 <Text type="secondary">No milestones added yet. Click "Add Milestone" to get started.</Text>
               </div>
             ) : (
-              <div style={{ border: '1px solid #f0f0f0', borderRadius: 4 }}>
+              <div>
                 {templateMilestones.map((milestone, index) => (
                   <div
                     key={milestone.id}
