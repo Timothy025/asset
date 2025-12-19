@@ -151,6 +151,7 @@ export interface ProjectDetailData {
     offsetDays?: number;
     linkedStageKeys?: ProjectStage[];
     linkedSubStageIds?: string[];
+    linkedMilestoneId?: string; // ID of the milestone being referenced
     duration?: number; // Duration in days
     endDate?: string;
     calculatedDate?: string; // Date calculated from rules
@@ -239,6 +240,7 @@ const ProjectDetail: React.FC = () => {
   const [milestoneReferenceDateSource, setMilestoneReferenceDateSource] = useState<'actual' | 'planned' | null>(null);
   const [milestoneReferenceChecklistId, setMilestoneReferenceChecklistId] = useState<string | null>(null);
   const [milestoneReferenceStageKey, setMilestoneReferenceStageKey] = useState<ProjectStage | null>(null);
+  const [milestoneReferenceMilestoneId, setMilestoneReferenceMilestoneId] = useState<string | null>(null);
   const [milestoneEndRuleDirection, setMilestoneEndRuleDirection] = useState<'after' | 'before' | null>('after');
   const [milestoneEndRuleDays, setMilestoneEndRuleDays] = useState<number | null>(150);
   const [milestoneEndRuleUnit, setMilestoneEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days');
@@ -682,6 +684,7 @@ const ProjectDetail: React.FC = () => {
     setMilestoneReferenceDateSource(null);
     setMilestoneReferenceChecklistId(null);
     setMilestoneReferenceStageKey(null);
+    setMilestoneReferenceMilestoneId(null);
     setMilestoneEndRuleDirection('after');
     setMilestoneEndRuleDays(150);
     setMilestoneEndRuleUnit('days');
@@ -849,6 +852,7 @@ const ProjectDetail: React.FC = () => {
       offsetDays: milestoneOffsetDays || undefined,
       linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : (milestoneReferenceStageKey ? [milestoneReferenceStageKey] : undefined),
       linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : (milestoneReferenceChecklistId ? [milestoneReferenceChecklistId] : undefined),
+      linkedMilestoneId: milestoneReferenceMilestoneId || undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
         ? (milestoneEndRuleUnit === 'days' 
             ? milestoneEndRuleDays
@@ -3119,9 +3123,14 @@ const ProjectDetail: React.FC = () => {
                               } else if (milestone.dateType === 'milestone-start-date') {
                                 setMilestoneReferenceDateType('milestone-start-date');
                                 setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                              } else if (milestone.dateType === 'milestone-start-date') {
+                                setMilestoneReferenceDateType('milestone-start-date');
+                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                                setMilestoneReferenceMilestoneId((milestone as any).linkedMilestoneId || null);
                               } else if (milestone.dateType === 'milestone-end-date') {
                                 setMilestoneReferenceDateType('milestone-end-date');
                                 setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                                setMilestoneReferenceMilestoneId((milestone as any).linkedMilestoneId || null);
                               } else if (milestone.dateType === 'checklist-start-date') {
                                 setMilestoneReferenceDateType('checklist-start-date');
                                 setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
@@ -3201,6 +3210,10 @@ const ProjectDetail: React.FC = () => {
           setMilestoneOffsetDirection(null);
           setMilestoneOffsetDays(null);
           setMilestoneReferenceDateType('signature');
+          setMilestoneReferenceDateSource(null);
+          setMilestoneReferenceChecklistId(null);
+          setMilestoneReferenceStageKey(null);
+          setMilestoneReferenceMilestoneId(null);
           setMilestoneEndRuleDirection('after');
           setMilestoneEndRuleDays(150);
           setMilestoneEndRuleUnit('days');
@@ -3544,10 +3557,12 @@ const ProjectDetail: React.FC = () => {
                   } else if (typePart === 'milestone-start-date') {
                     setMilestoneReferenceDateType('milestone-start-date')
                     setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceMilestoneId(null)
                     setNewMilestoneRules(prev => ({ ...prev, dateType: 'milestone-start-date', startDateSource: dateSource }))
                   } else if (typePart === 'milestone-end-date') {
                     setMilestoneReferenceDateType('milestone-end-date')
                     setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceMilestoneId(null)
                     setNewMilestoneRules(prev => ({ ...prev, dateType: 'milestone-end-date', startDateSource: dateSource }))
                   } else if (typePart === 'checklist-start-date') {
                     setMilestoneReferenceDateType('checklist-start-date')
@@ -3895,6 +3910,10 @@ const ProjectDetail: React.FC = () => {
           setMilestoneOffsetDirection(null);
           setMilestoneOffsetDays(null);
           setMilestoneReferenceDateType('signature');
+          setMilestoneReferenceDateSource(null);
+          setMilestoneReferenceChecklistId(null);
+          setMilestoneReferenceStageKey(null);
+          setMilestoneReferenceMilestoneId(null);
           setMilestoneEndRuleDirection('after');
           setMilestoneEndRuleDays(150);
           setMilestoneEndRuleUnit('days');

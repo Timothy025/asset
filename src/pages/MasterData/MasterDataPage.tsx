@@ -47,6 +47,7 @@ export interface MilestoneTemplateMilestone {
   offsetDays?: number
   linkedStageKeys?: ProjectStage[]
   linkedSubStageIds?: string[]
+  linkedMilestoneId?: string // ID of the milestone being referenced
   duration?: number
   endDate?: string
 }
@@ -139,6 +140,7 @@ const MasterDataPage: React.FC = () => {
   const [milestoneReferenceDateSource, setMilestoneReferenceDateSource] = useState<'actual' | 'planned' | null>(null)
   const [milestoneReferenceChecklistId, setMilestoneReferenceChecklistId] = useState<string | null>(null)
   const [milestoneReferenceStageKey, setMilestoneReferenceStageKey] = useState<ProjectStage | null>(null)
+  const [milestoneReferenceMilestoneId, setMilestoneReferenceMilestoneId] = useState<string | null>(null)
   const [milestoneEndRuleDirection, setMilestoneEndRuleDirection] = useState<'after' | 'before' | null>('after')
   const [milestoneEndRuleDays, setMilestoneEndRuleDays] = useState<number | null>(150)
   const [milestoneEndRuleUnit, setMilestoneEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days')
@@ -1562,11 +1564,13 @@ const MasterDataPage: React.FC = () => {
               type="text"
               icon={<FontAwesomeIcon icon={faEdit} />}
               size="small"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation()
                 console.log('Edit template:', record.templateId)
                 navigate('/template-builder', { 
                   state: { 
-                    templateData: buildMockTemplateData(record)
+                    templateData: buildMockTemplateData(record),
+                    isEditMode: true
                   } 
                 })
               }}
@@ -1685,6 +1689,7 @@ const MasterDataPage: React.FC = () => {
     setMilestoneReferenceDateSource(null)
     setMilestoneReferenceChecklistId(null)
     setMilestoneReferenceStageKey(null)
+    setMilestoneReferenceMilestoneId(null)
     setMilestoneEndRuleDirection('after')
     setMilestoneEndRuleDays(150)
     setMilestoneEndRuleUnit('days')
@@ -1752,6 +1757,7 @@ const MasterDataPage: React.FC = () => {
       linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 
         ? milestoneLinkedChecklistIds 
         : (milestoneReferenceChecklistId ? [milestoneReferenceChecklistId] : undefined),
+      linkedMilestoneId: milestoneReferenceMilestoneId || undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
         ? (milestoneEndRuleUnit === 'days' 
             ? milestoneEndRuleDays
@@ -1791,9 +1797,11 @@ const MasterDataPage: React.FC = () => {
     } else if (milestone.dateType === 'milestone-start-date') {
       setMilestoneReferenceDateType('milestone-start-date')
       setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+      setMilestoneReferenceMilestoneId((milestone as any).linkedMilestoneId || null)
     } else if (milestone.dateType === 'milestone-end-date') {
       setMilestoneReferenceDateType('milestone-end-date')
       setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+      setMilestoneReferenceMilestoneId((milestone as any).linkedMilestoneId || null)
     } else if (milestone.dateType === 'checklist-start-date') {
       setMilestoneReferenceDateType('checklist-start-date')
       setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
@@ -2105,6 +2113,17 @@ const MasterDataPage: React.FC = () => {
                     size="small"
                     bordered={false}
                     showHeader={true}
+                    onRow={(record) => ({
+                      onClick: () => {
+                        navigate('/template-builder', { 
+                          state: { 
+                            templateData: buildMockTemplateData(record),
+                            isEditMode: true
+                          } 
+                        })
+                      },
+                      style: { cursor: 'pointer' }
+                    })}
                   />
                 )
               },
@@ -3131,6 +3150,37 @@ const MasterDataPage: React.FC = () => {
                       label={stageLabels[stage]}
                     >
                       {stageLabels[stage]}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </div>
+            )}
+            
+            {/* Dependent dropdown for milestone selection */}
+            {(milestoneReferenceDateType === 'milestone-start-date' || milestoneReferenceDateType === 'milestone-end-date') && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Which milestone?
+                </Text>
+                <Select
+                  showSearch
+                  placeholder="Select milestone"
+                  value={milestoneReferenceMilestoneId || undefined}
+                  onChange={value => {
+                    setMilestoneReferenceMilestoneId(value)
+                  }}
+                  style={{ width: '100%' }}
+                  optionFilterProp="label"
+                >
+                  {templateMilestones
+                    .filter((m, idx) => editingMilestoneIndex === null || idx !== editingMilestoneIndex)
+                    .map(milestone => (
+                    <Select.Option
+                      key={milestone.id}
+                      value={milestone.id}
+                      label={milestone.name}
+                    >
+                      {milestone.name}
                     </Select.Option>
                   ))}
                 </Select>

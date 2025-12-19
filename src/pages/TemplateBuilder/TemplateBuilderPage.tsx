@@ -1478,7 +1478,7 @@ const TemplateBuilderPage: React.FC = () => {
                 borderColor: colors.primary.main 
               }}
             >
-              Save Template
+              {location.state?.templateData ? 'Edit Template' : 'Save Template'}
             </Button>
           </div>
       </div>
