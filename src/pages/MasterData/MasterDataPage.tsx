@@ -2657,6 +2657,9 @@ const MasterDataPage: React.FC = () => {
                     }}
                   >
                     <div style={{ flex: 1 }}>
+                      <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>
+                        {milestone.name}
+                      </Text>
                       <Text type="secondary" style={{ fontSize: 13, lineHeight: 1.6 }}>
                         {getMilestoneSentence(milestone)}
                       </Text>
@@ -2667,9 +2670,7 @@ const MasterDataPage: React.FC = () => {
                         size="small"
                         onClick={() => handleEditMilestone(index)}
                         icon={<FontAwesomeIcon icon={faEdit} />}
-                      >
-                        Edit
-                      </Button>
+                      />
                       <Popconfirm
                         title="Are you sure you want to delete this milestone?"
                         onConfirm={() => handleDeleteMilestone(index)}
@@ -2681,9 +2682,7 @@ const MasterDataPage: React.FC = () => {
                           size="small"
                           danger
                           icon={<FontAwesomeIcon icon={faTrash} />}
-                        >
-                          Delete
-                        </Button>
+                        />
                       </Popconfirm>
                     </Space>
                   </div>

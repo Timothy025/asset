@@ -1811,10 +1811,9 @@ const TemplateBuilderPage: React.FC = () => {
                       <Button
                         type="text"
                         size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
                         onClick={() => handleEditMilestoneClick(milestone)}
-                      >
-                        Edit
-                      </Button>
+                      />
                       <Button
                         type="text"
                         size="small"
