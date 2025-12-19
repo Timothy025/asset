@@ -2657,10 +2657,10 @@ const MasterDataPage: React.FC = () => {
                     }}
                   >
                     <div style={{ flex: 1 }}>
-                      <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>
+                      <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
                         {milestone.name}
                       </Text>
-                      <Text type="secondary" style={{ fontSize: 13, lineHeight: 1.6 }}>
+                      <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.6 }}>
                         {getMilestoneSentence(milestone)}
                       </Text>
                     </div>

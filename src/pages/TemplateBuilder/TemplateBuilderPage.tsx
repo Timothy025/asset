@@ -1797,10 +1797,10 @@ const TemplateBuilderPage: React.FC = () => {
                 <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5' }}>{index + 1}</td>
                 <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5' }}>
                   <div>
-                    <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>
+                    <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
                       {milestone.name || <span style={{ color: '#999' }}>Untitled milestone</span>}
                     </Text>
-                    <Text type="secondary" style={{ fontSize: 13, lineHeight: 1.6 }}>
+                    <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.6 }}>
                       {getMilestoneSentence(milestone)}
                     </Text>
                   </div>
