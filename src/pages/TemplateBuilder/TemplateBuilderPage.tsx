@@ -785,20 +785,22 @@ const TemplateBuilderPage: React.FC = () => {
   const [milestoneNameInput, setMilestoneNameInput] = useState('')
   const [milestoneDateType, setMilestoneDateType] = useState<'start-date' | 'signature-date' | 'checklist-start-date'>('signature-date')
   const [milestoneStartDateSource, setMilestoneStartDateSource] = useState<'actual' | 'planned'>('actual')
-  const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('signature')
+  const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('signature')
   const [milestoneReferenceDateSource, setMilestoneReferenceDateSource] = useState<'actual' | 'planned' | null>(null)
   const [milestoneReferenceChecklistId, setMilestoneReferenceChecklistId] = useState<string | null>(null)
   const [milestoneReferenceStageKey, setMilestoneReferenceStageKey] = useState<ProjectStage | null>(null)
+  const [milestoneReferenceMilestoneId, setMilestoneReferenceMilestoneId] = useState<string | null>(null)
   const [milestoneOffsetDirection, setMilestoneOffsetDirection] = useState<'after' | 'before' | null>('after')
   const [milestoneOffsetDays, setMilestoneOffsetDays] = useState<number | null>(150)
   const [milestoneEndRuleDirection, setMilestoneEndRuleDirection] = useState<'after' | 'before' | null>('after')
   const [milestoneEndRuleDays, setMilestoneEndRuleDays] = useState<number | null>(150)
   const [milestoneEndRuleUnit, setMilestoneEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days')
   const [milestoneEndDateMode, setMilestoneEndDateMode] = useState<'duration' | 'date-reference'>('duration')
-  const [milestoneEndReferenceDateType, setMilestoneEndReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('start-date')
+  const [milestoneEndReferenceDateType, setMilestoneEndReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('start-date')
   const [milestoneEndReferenceDateSource, setMilestoneEndReferenceDateSource] = useState<'actual' | 'planned' | null>('actual')
   const [milestoneEndReferenceChecklistId, setMilestoneEndReferenceChecklistId] = useState<string | null>(null)
   const [milestoneEndReferenceStageKey, setMilestoneEndReferenceStageKey] = useState<ProjectStage | null>(null)
+  const [milestoneEndReferenceMilestoneId, setMilestoneEndReferenceMilestoneId] = useState<string | null>(null)
   const [milestoneEndMode, setMilestoneEndMode] = useState<'duration' | 'completion'>('duration')
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([])
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([])
@@ -2309,13 +2311,19 @@ const TemplateBuilderPage: React.FC = () => {
                       ? `start-date-${milestoneEndReferenceDateSource || 'actual'}`
                       : milestoneEndReferenceDateType === 'end-date'
                       ? `end-date-${milestoneEndReferenceDateSource || 'actual'}`
+                      : milestoneEndReferenceDateType === 'milestone-start-date'
+                      ? `milestone-start-date-${milestoneEndReferenceDateSource || 'actual'}`
+                      : milestoneEndReferenceDateType === 'milestone-end-date'
+                      ? `milestone-end-date-${milestoneEndReferenceDateSource || 'actual'}`
                       : milestoneEndReferenceDateType === 'checklist-start-date'
                       ? `checklist-start-date-${milestoneEndReferenceDateSource || 'actual'}`
                       : milestoneEndReferenceDateType === 'checklist-end-date'
                       ? `checklist-end-date-${milestoneEndReferenceDateSource || 'actual'}`
                       : milestoneEndReferenceDateType === 'stage-start-date'
                       ? `stage-start-date-${milestoneEndReferenceDateSource || 'actual'}`
-                      : `stage-end-date-${milestoneEndReferenceDateSource || 'actual'}`
+                      : milestoneEndReferenceDateType === 'stage-end-date'
+                      ? `stage-end-date-${milestoneEndReferenceDateSource || 'actual'}`
+                      : undefined
                   }
                   onChange={value => {
                     if (value === 'signature') {
@@ -2339,6 +2347,18 @@ const TemplateBuilderPage: React.FC = () => {
                         setMilestoneEndReferenceDateSource(dateSource)
                         setMilestoneEndReferenceChecklistId(null)
                         setMilestoneEndReferenceStageKey(null)
+                      } else if (typePart === 'milestone-start-date') {
+                        setMilestoneEndReferenceDateType('milestone-start-date')
+                        setMilestoneEndReferenceDateSource(dateSource)
+                        setMilestoneEndReferenceChecklistId(null)
+                        setMilestoneEndReferenceStageKey(null)
+                        setMilestoneEndReferenceMilestoneId(null)
+                      } else if (typePart === 'milestone-end-date') {
+                        setMilestoneEndReferenceDateType('milestone-end-date')
+                        setMilestoneEndReferenceDateSource(dateSource)
+                        setMilestoneEndReferenceChecklistId(null)
+                        setMilestoneEndReferenceStageKey(null)
+                        setMilestoneEndReferenceMilestoneId(null)
                       } else if (typePart === 'checklist-start-date') {
                         setMilestoneEndReferenceDateType('checklist-start-date')
                         setMilestoneEndReferenceDateSource(dateSource)
@@ -2378,6 +2398,22 @@ const TemplateBuilderPage: React.FC = () => {
                     </Select.Option>
                     <Select.Option value="end-date-actual" label="Project end date - Actual">
                       Project end date - Actual
+                    </Select.Option>
+                  </Select.OptGroup>
+                  <Select.OptGroup label="Milestone start date">
+                    <Select.Option value="milestone-start-date-planned" label="Milestone start date - Planned">
+                      Milestone start date - Planned
+                    </Select.Option>
+                    <Select.Option value="milestone-start-date-actual" label="Milestone start date - Actual">
+                      Milestone start date - Actual
+                    </Select.Option>
+                  </Select.OptGroup>
+                  <Select.OptGroup label="Milestone end date">
+                    <Select.Option value="milestone-end-date-planned" label="Milestone end date - Planned">
+                      Milestone end date - Planned
+                    </Select.Option>
+                    <Select.Option value="milestone-end-date-actual" label="Milestone end date - Actual">
+                      Milestone end date - Actual
                     </Select.Option>
                   </Select.OptGroup>
                   <Select.OptGroup label="Checklist start date">
@@ -2470,6 +2506,37 @@ const TemplateBuilderPage: React.FC = () => {
                           label={stage.stageLabel}
                         >
                           {stage.stageLabel}
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </div>
+                )}
+                
+                {/* Dependent dropdown for milestone selection */}
+                {(milestoneEndReferenceDateType === 'milestone-start-date' || milestoneEndReferenceDateType === 'milestone-end-date') && (
+                  <div style={{ marginTop: 16 }}>
+                    <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                      Which milestone?
+                    </Text>
+                    <Select
+                      showSearch
+                      placeholder="Select milestone"
+                      value={milestoneEndReferenceMilestoneId || undefined}
+                      onChange={value => {
+                        setMilestoneEndReferenceMilestoneId(value)
+                      }}
+                      style={{ width: '100%' }}
+                      optionFilterProp="label"
+                    >
+                      {milestones
+                        .filter(m => m.id !== editingMilestone?.id)
+                        .map(milestone => (
+                        <Select.Option
+                          key={milestone.id}
+                          value={milestone.id}
+                          label={milestone.name}
+                        >
+                          {milestone.name}
                         </Select.Option>
                       ))}
                     </Select>
@@ -2614,13 +2681,19 @@ const TemplateBuilderPage: React.FC = () => {
                   ? `start-date-${milestoneReferenceDateSource || 'actual'}`
                   : milestoneReferenceDateType === 'end-date'
                   ? `end-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'milestone-start-date'
+                  ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'milestone-end-date'
+                  ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
                   : milestoneReferenceDateType === 'checklist-start-date'
                   ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
                   : milestoneReferenceDateType === 'checklist-end-date'
                   ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
                   : milestoneReferenceDateType === 'stage-start-date'
                   ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'stage-end-date'
+                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
+                  : undefined
               }
               onChange={value => {
                 if (value === 'signature') {
@@ -2649,6 +2722,22 @@ const TemplateBuilderPage: React.FC = () => {
                     setMilestoneReferenceChecklistId(null)
                     setMilestoneReferenceStageKey(null)
                     setMilestoneDateType('start-date')
+                    setMilestoneStartDateSource(dateSource)
+                  } else if (typePart === 'milestone-start-date') {
+                    setMilestoneReferenceDateType('milestone-start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceChecklistId(null)
+                    setMilestoneReferenceStageKey(null)
+                    setMilestoneReferenceMilestoneId(null)
+                    setMilestoneDateType('milestone-start-date')
+                    setMilestoneStartDateSource(dateSource)
+                  } else if (typePart === 'milestone-end-date') {
+                    setMilestoneReferenceDateType('milestone-end-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceChecklistId(null)
+                    setMilestoneReferenceStageKey(null)
+                    setMilestoneReferenceMilestoneId(null)
+                    setMilestoneDateType('milestone-end-date')
                     setMilestoneStartDateSource(dateSource)
                   } else if (typePart === 'checklist-start-date') {
                     setMilestoneReferenceDateType('checklist-start-date')
@@ -2697,6 +2786,22 @@ const TemplateBuilderPage: React.FC = () => {
                 </Select.Option>
                 <Select.Option value="end-date-actual" label="Project end date - Actual">
                   Project end date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Milestone start date">
+                <Select.Option value="milestone-start-date-planned" label="Milestone start date - Planned">
+                  Milestone start date - Planned
+                </Select.Option>
+                <Select.Option value="milestone-start-date-actual" label="Milestone start date - Actual">
+                  Milestone start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Milestone end date">
+                <Select.Option value="milestone-end-date-planned" label="Milestone end date - Planned">
+                  Milestone end date - Planned
+                </Select.Option>
+                <Select.Option value="milestone-end-date-actual" label="Milestone end date - Actual">
+                  Milestone end date - Actual
                 </Select.Option>
               </Select.OptGroup>
               <Select.OptGroup label="Checklist start date">
@@ -2789,6 +2894,37 @@ const TemplateBuilderPage: React.FC = () => {
                       label={stage.stageLabel}
                     >
                       {stage.stageLabel}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </div>
+            )}
+            
+            {/* Dependent dropdown for milestone selection */}
+            {(milestoneReferenceDateType === 'milestone-start-date' || milestoneReferenceDateType === 'milestone-end-date') && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Which milestone?
+                </Text>
+                <Select
+                  showSearch
+                  placeholder="Select milestone"
+                  value={milestoneReferenceMilestoneId || undefined}
+                  onChange={value => {
+                    setMilestoneReferenceMilestoneId(value)
+                  }}
+                  style={{ width: '100%' }}
+                  optionFilterProp="label"
+                >
+                  {milestones
+                    .filter(m => m.id !== editingMilestone?.id)
+                    .map(milestone => (
+                    <Select.Option
+                      key={milestone.id}
+                      value={milestone.id}
+                      label={milestone.name}
+                    >
+                      {milestone.name}
                     </Select.Option>
                   ))}
                 </Select>
