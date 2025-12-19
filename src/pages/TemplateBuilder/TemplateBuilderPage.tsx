@@ -1709,6 +1709,45 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
+  // Helper function to generate declarative sentence for milestone
+  const getMilestoneSentence = (milestone: MilestoneItem): string => {
+    const name = milestone.name || 'Milestone name'
+    
+    // Start rule: exactly / before n days / after n days
+    let startRule = 'exactly'
+    if (milestone.offsetDirection && milestone.offsetDays != null) {
+      const days = milestone.offsetDays
+      const directionLabel = milestone.offsetDirection === 'after' ? 'after' : 'before'
+      startRule = `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
+    }
+    
+    // Start reference date
+    let startReference = 'on project signature date'
+    const sourceLabel = milestone.startDateSource === 'planned' ? 'planned' : 'actual'
+    if (milestone.dateType === 'signature-date') {
+      startReference = 'on project signature date'
+    } else if (milestone.dateType === 'start-date') {
+      startReference = `on project ${sourceLabel} start date`
+    } else if (milestone.dateType === 'milestone-start-date') {
+      startReference = `on milestone ${sourceLabel} start date`
+    } else if (milestone.dateType === 'milestone-end-date') {
+      startReference = `on milestone ${sourceLabel} end date`
+    } else if (milestone.dateType === 'checklist-start-date') {
+      startReference = `on checklist ${sourceLabel} start date`
+    } else if (milestone.dateType === 'checklist-end-date') {
+      startReference = `on checklist ${sourceLabel} end date`
+    } else if (milestone.dateType === 'stage-start-date') {
+      startReference = `on stage ${sourceLabel} start date`
+    } else if (milestone.dateType === 'stage-end-date') {
+      startReference = `on stage ${sourceLabel} end date`
+    }
+    
+    // End date rule - for now, default to "exactly from start" since duration might not be stored
+    let endRule = 'exactly from start'
+    
+    return `${name} milestone starts ${startRule} ${startReference} and ends ${endRule}.`
+  }
+
   const renderMilestoneTemplateContent = () => (
     <div style={{ padding: '8px 0' }}>
       <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
@@ -1748,30 +1787,9 @@ const TemplateBuilderPage: React.FC = () => {
               <tr key={milestone.id}>
                 <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5' }}>{index + 1}</td>
                 <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5' }}>
-                  {milestone.name || <span style={{ color: '#999' }}>Untitled milestone</span>}
-                  {milestone.dateType && (
-                    <div style={{ marginTop: 4, fontSize: 11, color: '#999' }}>
-                      {milestone.dateType === 'start-date' && 'Start Date'}
-                      {milestone.dateType === 'signature-date' && 'Signature Date'}
-                      {milestone.dateType === 'checklist-start-date' && 'Checklist Start Date'}
-                      {milestone.dateType === 'start-date' && milestone.startDateSource && (
-                        <>
-                          {` (${milestone.startDateSource === 'actual' ? 'Actual' : 'Planned'})`}
-                          {milestone.offsetDirection && typeof milestone.offsetDays === 'number' && (
-                            <>
-                              {` - `}
-                              {`${milestone.offsetDirection === 'after' ? 'Start after' : 'Start before'} ${milestone.offsetDays} day${milestone.offsetDays === 1 ? '' : 's'}`}
-                            </>
-                          )}
-                        </>
-                      )}
-                      {milestone.linkedChecklistItemIds && milestone.linkedChecklistItemIds.length > 0 && (
-                        <div style={{ marginTop: 2 }}>
-                          Linked to {milestone.linkedChecklistItemIds.length} checklist item{milestone.linkedChecklistItemIds.length === 1 ? '' : 's'}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  <Text type="secondary" style={{ fontSize: 13, lineHeight: 1.6 }}>
+                    {getMilestoneSentence(milestone)}
+                  </Text>
                 </td>
                 {isEditMode && (
                   <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5', textAlign: 'right' }}>
