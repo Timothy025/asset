@@ -783,7 +783,7 @@ const TemplateBuilderPage: React.FC = () => {
   const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false)
   const [editingMilestone, setEditingMilestone] = useState<MilestoneItem | null>(null)
   const [milestoneNameInput, setMilestoneNameInput] = useState('')
-  const [milestoneDateType, setMilestoneDateType] = useState<'start-date' | 'signature-date' | 'checklist-start-date'>('signature-date')
+  const [milestoneDateType, setMilestoneDateType] = useState<'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'>('signature-date')
   const [milestoneStartDateSource, setMilestoneStartDateSource] = useState<'actual' | 'planned'>('actual')
   const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('signature')
   const [milestoneReferenceDateSource, setMilestoneReferenceDateSource] = useState<'actual' | 'planned' | null>(null)
