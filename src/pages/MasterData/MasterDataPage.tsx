@@ -1680,10 +1680,8 @@ const MasterDataPage: React.FC = () => {
     // Redirect to the Template Builder page with template data
   }
   
-  // Helper function to generate declarative sentence for milestone
+  // Helper function to generate declarative sentence for milestone (without name)
   const getMilestoneSentence = (milestone: MilestoneTemplateMilestone): string => {
-    const name = milestone.name || 'Milestone name'
-    
     // Start rule: exactly / before n days / after n days
     let startRule = 'exactly'
     if (milestone.offsetDirection && milestone.offsetDays != null) {
@@ -1720,7 +1718,16 @@ const MasterDataPage: React.FC = () => {
       endRule = `after ${days} day${days === 1 ? '' : 's'} from start`
     }
     
-    return `${name} milestone starts ${startRule} ${startReference} and ends ${endRule}.`
+    // Completion target
+    let completionTarget = 'site survey (stage/checklist)'
+    if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.length > 0) {
+      completionTarget = 'checklist (checklist)'
+    } else if (milestone.linkedStageKeys && milestone.linkedStageKeys.length > 0) {
+      const stage = stageOrder.find(key => milestone.linkedStageKeys?.includes(key))
+      completionTarget = `${stage ? stageLabels[stage] : 'stage'} (stage)`
+    }
+    
+    return `Milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
   }
   
   // Reset milestone form state

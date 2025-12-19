@@ -1709,10 +1709,8 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  // Helper function to generate declarative sentence for milestone
+  // Helper function to generate declarative sentence for milestone (without name)
   const getMilestoneSentence = (milestone: MilestoneItem): string => {
-    const name = milestone.name || 'Milestone name'
-    
     // Start rule: exactly / before n days / after n days
     let startRule = 'exactly'
     if (milestone.offsetDirection && milestone.offsetDays != null) {
@@ -1756,7 +1754,7 @@ const TemplateBuilderPage: React.FC = () => {
       completionTarget = `${stage ? stageLabels[stage] : 'stage'} (stage)`
     }
     
-    return `${name} milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
+    return `Milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
   }
 
   const renderMilestoneTemplateContent = () => (
@@ -1798,9 +1796,14 @@ const TemplateBuilderPage: React.FC = () => {
               <tr key={milestone.id}>
                 <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5' }}>{index + 1}</td>
                 <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5' }}>
-                  <Text type="secondary" style={{ fontSize: 13, lineHeight: 1.6 }}>
-                    {getMilestoneSentence(milestone)}
-                  </Text>
+                  <div>
+                    <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>
+                      {milestone.name || <span style={{ color: '#999' }}>Untitled milestone</span>}
+                    </Text>
+                    <Text type="secondary" style={{ fontSize: 13, lineHeight: 1.6 }}>
+                      {getMilestoneSentence(milestone)}
+                    </Text>
+                  </div>
                 </td>
                 {isEditMode && (
                   <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5', textAlign: 'right' }}>
