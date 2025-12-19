@@ -28,7 +28,8 @@ import {
   faSave, 
   faChevronDown,
   faCalendar,
-  faGripVertical
+  faGripVertical,
+  faEdit
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -192,6 +193,8 @@ const TemplateBuilderPage: React.FC = () => {
   )
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null)
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([])
+  // Edit mode: false by default when viewing existing template, true when creating new or editing
+  const [isEditMode, setIsEditMode] = useState<boolean>(!location.state?.templateData)
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -423,7 +426,7 @@ const TemplateBuilderPage: React.FC = () => {
     return colors[type as keyof typeof colors] || 'default'
   }
 
-  const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem) => {
+  const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => {
     return (
       <div
         key={item.id}
@@ -431,88 +434,112 @@ const TemplateBuilderPage: React.FC = () => {
       >
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
-            <Input
-              placeholder="Enter task description"
-              value={item.description || ''}
-              onChange={(e) => handleUpdateChecklistItem(stageId, subStageId, item.id, { description: e.target.value })}
-              style={{ fontSize: '13px', fontWeight: 500 }}
-              bordered={false}
-            />
+            {editMode ? (
+              <Input
+                placeholder="Enter task description"
+                value={item.description || ''}
+                onChange={(e) => handleUpdateChecklistItem(stageId, subStageId, item.id, { description: e.target.value })}
+                style={{ fontSize: '13px', fontWeight: 500 }}
+                bordered={false}
+              />
+            ) : (
+              <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
+                {item.description || 'No description'}
+              </div>
+            )}
           </Col>
           
           <Col style={{ width: '160px' }}>
-            <Select
-              placeholder="Data Type"
-              style={{ width: '100%' }}
-              value={item.dataType}
-              onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { dataType: value })}
-              size="small"
-            >
-              {getDataTypeOptions().map(opt => (
-                <Select.Option key={opt.value} value={opt.value}>{opt.label}</Select.Option>
-              ))}
-            </Select>
+            {editMode ? (
+              <Select
+                placeholder="Data Type"
+                style={{ width: '100%' }}
+                value={item.dataType}
+                onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { dataType: value })}
+                size="small"
+              >
+                {getDataTypeOptions().map(opt => (
+                  <Select.Option key={opt.value} value={opt.value}>{opt.label}</Select.Option>
+                ))}
+              </Select>
+            ) : (
+              <div style={{ fontSize: '13px', padding: '4px 0' }}>
+                {item.dataType || '-'}
+              </div>
+            )}
           </Col>
           
-          <Col>
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faTrash} />}
-              onClick={() => handleDeleteChecklistItem(stageId, subStageId, item.id)}
-              size="small"
-              style={{ 
-                color: '#E23151',
-                border: 'none',
-                boxShadow: 'none'
-              }}
-            />
-          </Col>
+          {editMode && (
+            <Col>
+              <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                onClick={() => handleDeleteChecklistItem(stageId, subStageId, item.id)}
+                size="small"
+                style={{ 
+                  color: '#E23151',
+                  border: 'none',
+                  boxShadow: 'none'
+                }}
+              />
+            </Col>
+          )}
         </Row>
         
         {/* Show options input fields for multiple_choice data type */}
         {item.dataType === 'multiple_choice' && (
           <div className="task-options-container">
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              {(item.options || ['']).map((option, optionIndex) => (
-                <div key={optionIndex} className="task-option-item">
-                  <input type="radio" disabled className="task-option-indicator" />
-                  <Input
-                    value={option}
-                    onChange={(e) => {
-                      const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = e.target.value
-                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                    }}
-                    placeholder="Option text"
-                    size="small"
-                    bordered={false}
-                    style={{ flex: 1, fontSize: '12px' }}
-                  />
-                  {(item.options || []).length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+            {editMode ? (
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item">
+                    <input type="radio" disabled className="task-option-indicator" />
+                    <Input
+                      value={option}
+                      onChange={(e) => {
+                        const newOptions = [...(item.options || [''])]
+                        newOptions[optionIndex] = e.target.value
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                       }}
+                      placeholder="Option text"
+                      size="small"
+                      bordered={false}
+                      style={{ flex: 1, fontSize: '12px' }}
                     />
-                  )}
-                </div>
-              ))}
-              <Button
-                type="text"
-                onClick={() => {
-                  const newOptions = [...(item.options || ['']), '']
-                  handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                }}
-                className="add-option-button"
-              >
-                + Add Option
-              </Button>
-            </Space>
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="text"
+                  onClick={() => {
+                    const newOptions = [...(item.options || ['']), '']
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                  }}
+                  className="add-option-button"
+                >
+                  + Add Option
+                </Button>
+              </Space>
+            ) : (
+              <div style={{ padding: '4px 0' }}>
+                {(item.options || []).map((option, idx) => (
+                  <div key={idx} style={{ fontSize: '12px', marginBottom: '4px' }}>
+                    • {option || 'Empty option'}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
         
@@ -566,94 +593,114 @@ const TemplateBuilderPage: React.FC = () => {
         {/* Show checkbox options for checkbox data type */}
         {item.dataType === 'checkbox' && (
           <div className="task-options-container">
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              {(item.options || ['']).map((option, optionIndex) => (
-                <div key={optionIndex} className="task-option-item">
-                  <input type="checkbox" disabled className="task-option-indicator" />
-                  <Input
-                    value={option}
-                    onChange={(e) => {
-                      const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = e.target.value
-                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                    }}
-                    placeholder="Checkbox option text"
-                    size="small"
-                    bordered={false}
-                    style={{ flex: 1, fontSize: '12px' }}
-                  />
-                  {(item.options || []).length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+            {editMode ? (
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item">
+                    <input type="checkbox" disabled className="task-option-indicator" />
+                    <Input
+                      value={option}
+                      onChange={(e) => {
+                        const newOptions = [...(item.options || [''])]
+                        newOptions[optionIndex] = e.target.value
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                       }}
+                      placeholder="Checkbox option text"
+                      size="small"
+                      bordered={false}
+                      style={{ flex: 1, fontSize: '12px' }}
                     />
-                  )}
-                </div>
-              ))}
-              <Button
-                type="text"
-                onClick={() => {
-                  const newOptions = [...(item.options || ['']), '']
-                  handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                }}
-                className="add-option-button"
-              >
-                + Add Item
-              </Button>
-            </Space>
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="text"
+                  onClick={() => {
+                    const newOptions = [...(item.options || ['']), '']
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                  }}
+                  className="add-option-button"
+                >
+                  + Add Item
+                </Button>
+              </Space>
+            ) : (
+              <div style={{ padding: '4px 0' }}>
+                {(item.options || []).map((option, idx) => (
+                  <div key={idx} style={{ fontSize: '12px', marginBottom: '4px' }}>
+                    ☐ {option || 'Empty option'}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
         
         {/* Show radio options for radio data type */}
         {item.dataType === 'radio' && (
           <div className="task-options-container">
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              {(item.options || ['']).map((option, optionIndex) => (
-                <div key={optionIndex} className="task-option-item">
-                  <input type="radio" disabled className="task-option-indicator" />
-                  <Input
-                    value={option}
-                    onChange={(e) => {
-                      const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = e.target.value
-                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                    }}
-                    placeholder="Option text"
-                    size="small"
-                    bordered={false}
-                    style={{ flex: 1, fontSize: '12px' }}
-                  />
-                  {(item.options || []).length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
-                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+            {editMode ? (
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item">
+                    <input type="radio" disabled className="task-option-indicator" />
+                    <Input
+                      value={option}
+                      onChange={(e) => {
+                        const newOptions = [...(item.options || [''])]
+                        newOptions[optionIndex] = e.target.value
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                       }}
+                      placeholder="Option text"
+                      size="small"
+                      bordered={false}
+                      style={{ flex: 1, fontSize: '12px' }}
                     />
-                  )}
-                </div>
-              ))}
-              <Button
-                type="text"
-                onClick={() => {
-                  const newOptions = [...(item.options || ['']), '']
-                  handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                }}
-                className="add-option-button"
-              >
-                + Add Option
-              </Button>
-            </Space>
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="text"
+                  onClick={() => {
+                    const newOptions = [...(item.options || ['']), '']
+                    handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                  }}
+                  className="add-option-button"
+                >
+                  + Add Option
+                </Button>
+              </Space>
+            ) : (
+              <div style={{ padding: '4px 0' }}>
+                {(item.options || []).map((option, idx) => (
+                  <div key={idx} style={{ fontSize: '12px', marginBottom: '4px' }}>
+                    ○ {option || 'Empty option'}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
         
@@ -997,16 +1044,18 @@ const TemplateBuilderPage: React.FC = () => {
     onDeleteSubStage,
     renderChecklistItem,
     isExpanded,
-    onToggleExpand
+    onToggleExpand,
+    isEditMode
   }: {
     stageId: string
     subStage: SubStage
     onUpdateSubStage: (stageId: string, subStageId: string, updates: Partial<SubStage>) => void
     onAddChecklistItem: (stageId: string, subStageId: string) => void
     onDeleteSubStage: (stageId: string, subStageId: string) => void
-    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem) => React.ReactNode
+    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode
     isExpanded: boolean
     onToggleExpand: (checklistId: string, expanded: boolean) => void
+    isEditMode: boolean
   }) {
     const {
       attributes,
@@ -1079,55 +1128,65 @@ const TemplateBuilderPage: React.FC = () => {
             className="checklist-panel"
             header={
               <div className="checklist-header-wrapper">
-                <div
-                  {...listeners}
-                  style={{
-                    cursor: 'grab',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    marginRight: '8px',
-                    padding: '4px',
-                    color: '#999',
-                    flexShrink: 0
-                  }}
-                >
-                  <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
-                </div>
-                <Input
-                  value={localTitle}
-                  onChange={(e) => {
-                    e.stopPropagation()
-                    setLocalTitle(e.target.value)
-                  }}
-                  onBlur={handleSave}
-                  onPressEnter={handleSave}
-                  placeholder="Checklist title"
-                  className="checklist-title-input"
-                  onClick={(e) => e.stopPropagation()}
-                  onFocus={(e) => e.stopPropagation()}
-                  autoComplete="off"
-                />
+                {isEditMode && (
+                  <div
+                    {...listeners}
+                    style={{
+                      cursor: 'grab',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      marginRight: '8px',
+                      padding: '4px',
+                      color: '#999',
+                      flexShrink: 0
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
+                  </div>
+                )}
+                {isEditMode ? (
+                  <Input
+                    value={localTitle}
+                    onChange={(e) => {
+                      e.stopPropagation()
+                      setLocalTitle(e.target.value)
+                    }}
+                    onBlur={handleSave}
+                    onPressEnter={handleSave}
+                    placeholder="Checklist title"
+                    className="checklist-title-input"
+                    onClick={(e) => e.stopPropagation()}
+                    onFocus={(e) => e.stopPropagation()}
+                    autoComplete="off"
+                  />
+                ) : (
+                  <div style={{ fontSize: '14px', fontWeight: 500, padding: '4px 0' }}>
+                    {subStage.title || 'Untitled checklist'}
+                  </div>
+                )}
               </div>
             }
             extra={
-              <Space size="small" onClick={(e) => e.stopPropagation()}>
-                <Button
-                  type="text"
-                  size="small"
-                  onClick={() => onAddChecklistItem(stageId, subStage.id)}
-                  className="add-task-button"
-                >
-                  + Add Task
-                </Button>
-                
-                <Button
-                  type="text"
-                  icon={<FontAwesomeIcon icon={faTrash} />}
-                  onClick={() => onDeleteSubStage(stageId, subStage.id)}
-                  size="small"
-                  className="delete-checklist-button"
-                />
-              </Space>
+              isEditMode && (
+                <Space size="small" onClick={(e) => e.stopPropagation()}>
+                  <Button
+                    type="text"
+                    size="small"
+                    onClick={() => onAddChecklistItem(stageId, subStage.id)}
+                    className="add-task-button"
+                  >
+                    + Add Task
+                  </Button>
+                  
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faTrash} />}
+                    onClick={() => onDeleteSubStage(stageId, subStage.id)}
+                    size="small"
+                    className="delete-checklist-button"
+                  />
+                </Space>
+              )
             }
           >
             <Card
@@ -1136,7 +1195,7 @@ const TemplateBuilderPage: React.FC = () => {
             >
               {/* Checklist Tasks */}
               <div className="checklist-tasks-container">
-                {subStage.items.map((item) => renderChecklistItem(stageId, subStage.id, item))}
+                {subStage.items.map((item) => renderChecklistItem(stageId, subStage.id, item, isEditMode))}
                 
                 {subStage.items.length === 0 && (
                   <div className="empty-checklist-message">
@@ -1180,10 +1239,10 @@ const TemplateBuilderPage: React.FC = () => {
 
     return (
       <DndContext
-        sensors={sensors}
+        sensors={isEditMode ? sensors : []}
         collisionDetection={closestCenter}
-        onDragStart={handleChecklistDragStart}
-        onDragEnd={handleChecklistDragEnd}
+        onDragStart={isEditMode ? handleChecklistDragStart : undefined}
+        onDragEnd={isEditMode ? handleChecklistDragEnd : undefined}
       >
         <SortableContext
           items={[...allStageIds, ...allChecklistIds]}
@@ -1219,37 +1278,39 @@ const TemplateBuilderPage: React.FC = () => {
                 <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey) }}>
                   {stage.stageLabel}
                 </Title>
-                <Space size="small">
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faPlus} />}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleAddSubStage(stage.id)
-                    }}
-                    className="add-checklist-button"
-                  >
-                    Add Checklist
-                  </Button>
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      // Clear all checklist groups within this stage
-                      setStages(prev =>
-                        prev.map(s =>
-                          s.id === stage.id
-                            ? { ...s, subStages: [] }
-                            : s
+                {isEditMode && (
+                  <Space size="small">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleAddSubStage(stage.id)
+                      }}
+                      className="add-checklist-button"
+                    >
+                      Add Checklist
+                    </Button>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        // Clear all checklist groups within this stage
+                        setStages(prev =>
+                          prev.map(s =>
+                            s.id === stage.id
+                              ? { ...s, subStages: [] }
+                              : s
+                          )
                         )
-                      )
-                    }}
-                    className="clear-stage-button"
-                  />
-                </Space>
+                      }}
+                      className="clear-stage-button"
+                    />
+                  </Space>
+                )}
               </div>
             }
           >
@@ -1272,9 +1333,10 @@ const TemplateBuilderPage: React.FC = () => {
                       onUpdateSubStage={handleUpdateSubStage}
                       onAddChecklistItem={handleAddChecklistItem}
                       onDeleteSubStage={handleDeleteSubStage}
-                      renderChecklistItem={renderChecklistItem}
+                      renderChecklistItem={(stageId, subStageId, item) => renderChecklistItem(stageId, subStageId, item, isEditMode)}
                       isExpanded={expandedChecklists.includes(subStage.id)}
                       onToggleExpand={handleToggleExpand}
+                      isEditMode={isEditMode}
                     />
                   ))}
                 </SortableContext>
@@ -1306,18 +1368,20 @@ const TemplateBuilderPage: React.FC = () => {
     <div style={{ padding: '8px 0' }}>
       <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Title level={5} style={{ margin: 0 }}>Milestone Template</Title>
-        <Button
-          type="primary"
-          size="small"
-          icon={<FontAwesomeIcon icon={faPlus} />}
-          onClick={handleAddMilestoneClick}
-          style={{ 
-            backgroundColor: colors.primary.main, 
-            borderColor: colors.primary.main 
-          }}
-        >
-          Add Milestone
-        </Button>
+        {isEditMode && (
+          <Button
+            type="primary"
+            size="small"
+            icon={<FontAwesomeIcon icon={faPlus} />}
+            onClick={handleAddMilestoneClick}
+            style={{ 
+              backgroundColor: colors.primary.main, 
+              borderColor: colors.primary.main 
+            }}
+          >
+            Add Milestone
+          </Button>
+        )}
       </div>
 
       <Card size="small" bordered={false} style={{ width: '100%' }}>
@@ -1326,14 +1390,16 @@ const TemplateBuilderPage: React.FC = () => {
             <tr style={{ backgroundColor: '#fafafa' }}>
               <th style={{ textAlign: 'left', padding: '8px', borderBottom: '1px solid #f0f0f0' }}>#</th>
               <th style={{ textAlign: 'left', padding: '8px', borderBottom: '1px solid #f0f0f0' }}>Milestone Name</th>
-              <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #f0f0f0', width: '80px' }}>Actions</th>
+              {isEditMode && (
+                <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #f0f0f0', width: '80px' }}>Actions</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {milestones.length === 0 && (
               <tr>
-                <td colSpan={3} style={{ textAlign: 'center', padding: '12px', color: '#999' }}>
-                  No milestones yet. Click "Add Milestone" to create one.
+                <td colSpan={isEditMode ? 3 : 2} style={{ textAlign: 'center', padding: '12px', color: '#999' }}>
+                  No milestones yet. {isEditMode && 'Click "Add Milestone" to create one.'}
                 </td>
               </tr>
             )}
@@ -1366,28 +1432,30 @@ const TemplateBuilderPage: React.FC = () => {
                     </div>
                   )}
                 </td>
-                <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5', textAlign: 'right' }}>
-                  <Space size="small">
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => handleEditMilestoneClick(milestone)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => handleDeleteMilestone(milestone.id)}
-                      style={{ 
-                        color: '#E23151',
-                        border: 'none',
-                        boxShadow: 'none'
-                      }}
-                    />
-                  </Space>
-                </td>
+                {isEditMode && (
+                  <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5', textAlign: 'right' }}>
+                    <Space size="small">
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => handleEditMilestoneClick(milestone)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => handleDeleteMilestone(milestone.id)}
+                        style={{ 
+                          color: '#E23151',
+                          border: 'none',
+                          boxShadow: 'none'
+                        }}
+                      />
+                    </Space>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -1455,31 +1523,45 @@ const TemplateBuilderPage: React.FC = () => {
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <h1 
-                    style={{ margin: 0, cursor: 'pointer' }}
-                    onClick={() => setIsEditingTitle(true)}
+                    style={{ margin: 0, cursor: isEditMode ? 'pointer' : 'default' }}
+                    onClick={() => isEditMode && setIsEditingTitle(true)}
                   >
                     {templateData.templateTitle}
                   </h1>
                   <Tag color={getTemplateTypeColor(templateData.templateType)}>
                     {templateData.templateType}
                   </Tag>
-                  <Text type="secondary">(Click title to edit)</Text>
+                  {isEditMode && <Text type="secondary">(Click title to edit)</Text>}
                 </div>
               )}
             </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <Button 
-              onClick={handleSaveTemplate} 
-              type="primary" 
-              icon={<FontAwesomeIcon icon={faSave} />}
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
-              }}
-            >
-              {location.state?.templateData ? 'Edit Template' : 'Save Template'}
-            </Button>
+            {!isEditMode && location.state?.templateData ? (
+              <Button 
+                onClick={() => setIsEditMode(true)} 
+                type="primary" 
+                icon={<FontAwesomeIcon icon={faEdit} />}
+                style={{ 
+                  backgroundColor: colors.primary.main, 
+                  borderColor: colors.primary.main 
+                }}
+              >
+                Edit Template
+              </Button>
+            ) : (
+              <Button 
+                onClick={handleSaveTemplate} 
+                type="primary" 
+                icon={<FontAwesomeIcon icon={faSave} />}
+                style={{ 
+                  backgroundColor: colors.primary.main, 
+                  borderColor: colors.primary.main 
+                }}
+              >
+                Save Template
+              </Button>
+            )}
           </div>
       </div>
       </div>

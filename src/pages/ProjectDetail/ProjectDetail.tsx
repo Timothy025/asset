@@ -3722,6 +3722,36 @@ const ProjectDetail: React.FC = () => {
                 </Select>
               </div>
             )}
+            
+            {/* Dependent dropdown for milestone selection */}
+            {(milestoneReferenceDateType === 'milestone-start-date' || milestoneReferenceDateType === 'milestone-end-date') && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Which milestone?
+                </Text>
+                <Select
+                  showSearch
+                  placeholder="Select milestone"
+                  value={milestoneReferenceMilestoneId || undefined}
+                  onChange={value => {
+                    setMilestoneReferenceMilestoneId(value)
+                    setNewMilestoneRules(prev => ({ ...prev, linkedMilestoneId: value || undefined }))
+                  }}
+                  style={{ width: '100%' }}
+                  optionFilterProp="label"
+                >
+                  {(project.milestoneHistory || []).map(milestone => (
+                    <Select.Option
+                      key={milestone.id}
+                      value={milestone.id}
+                      label={milestone.name || milestone.condition}
+                    >
+                      {milestone.name || milestone.condition}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </div>
+            )}
             </div>
         </div>
       </Modal>
