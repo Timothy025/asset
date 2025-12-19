@@ -852,7 +852,20 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               bodyStyle={{ padding: '10px' }}
             >
               <div className="checklist-tasks-container">
-                {checklist.tasks.map((task) => renderChecklistItem(task))}
+                <SortableContext
+                  items={checklist.tasks.map(task => `${stage}-checklist-${checklist.id}-item-${task.id}`)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {checklist.tasks.map((task) => (
+                    <SortableTaskItem
+                      key={task.id}
+                      stage={stage}
+                      checklistId={checklist.id}
+                      task={task}
+                      renderChecklistItem={renderChecklistItem}
+                    />
+                  ))}
+                </SortableContext>
                 
                 {checklist.tasks.length === 0 && (
                   <div className="empty-checklist-message">
@@ -893,11 +906,65 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     return ranges[stage] || [dayjs('2020-11-08'), dayjs('2020-12-23')];
   };
 
+  // Sortable Task Item Component
+  const SortableTaskItem = React.memo(function SortableTaskItem({
+    stage,
+    checklistId,
+    task,
+    renderChecklistItem
+  }: {
+    stage: ProjectStage;
+    checklistId: string;
+    task: Task;
+    renderChecklistItem: (task: Task) => React.ReactNode;
+  }) {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+      isDragging
+    } = useSortable({
+      id: `${stage}-checklist-${checklistId}-item-${task.id}`,
+    });
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+      <div ref={setNodeRef} style={style} {...attributes}>
+        <div className="checklist-task-item" style={{ position: 'relative' }}>
+          <div
+            {...listeners}
+            style={{
+              cursor: 'grab',
+              position: 'absolute',
+              left: '4px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              padding: '4px',
+              color: '#999',
+              zIndex: 1
+            }}
+          >
+            <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
+          </div>
+          <div style={{ marginLeft: '24px' }}>
+            {renderChecklistItem(task)}
+          </div>
+        </div>
+      </div>
+    );
+  });
+
   const renderChecklistItem = (task: Task) => {
     return (
       <div
         key={task.id}
-        className="checklist-task-item"
       >
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
@@ -983,6 +1050,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     );
   }, [checklists]);
 
+  // Collect all task/item IDs for the sortable context
+  const allTaskIds = useMemo(() => {
+    return Object.entries(checklists).flatMap(([stage, stageChecklists]) =>
+      stageChecklists.flatMap(checklist =>
+        checklist.tasks.map(task => `${stage}-checklist-${checklist.id}-item-${task.id}`)
+      )
+    );
+  }, [checklists]);
+
   // Calculate stage date range from all checklists
   const getCalculatedStageDateRange = useCallback((stage: ProjectStage): string => {
     const stageChecklists = checklists[stage];
@@ -1027,7 +1103,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         onDragEnd={handleChecklistDragEnd}
       >
         <SortableContext
-          items={allChecklistIds}
+          items={[...allChecklistIds, ...allTaskIds]}
           strategy={verticalListSortingStrategy}
         >
       <Collapse 
@@ -1145,17 +1221,56 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       </Collapse>
         </SortableContext>
         <DragOverlay>
-          {activeChecklistId ? (
-            <div style={{
-              background: '#fff',
-              border: '1px solid rgba(0,0,0,0.06)',
-              borderRadius: '8px',
-              padding: '10px',
-              opacity: 0.8
-            }}>
-              Dragging checklist...
-            </div>
-          ) : null}
+          {activeChecklistId ? (() => {
+            // Parse checklist ID to find the checklist
+            const parts = activeChecklistId.split('-checklist-');
+            if (parts.length === 2) {
+              const stage = parts[0] as ProjectStage;
+              const checklistId = parts[1];
+              const checklist = checklists[stage]?.find(c => c.id === checklistId);
+              const checklistName = checklist?.title || checklistTitles[checklistId] || 'Untitled checklist';
+              
+              return (
+                <div style={{
+                  background: '#fff',
+                  border: '1px solid rgba(0,0,0,0.06)',
+                  borderRadius: '8px',
+                  padding: '10px',
+                  opacity: 0.8
+                }}>
+                  {checklistName}
+                </div>
+              );
+            }
+            return null;
+          })() : activeTaskId ? (() => {
+            // Parse task ID to find the task
+            const parts = activeTaskId.split('-item-');
+            if (parts.length === 2) {
+              const stageChecklistParts = parts[0].split('-checklist-');
+              if (stageChecklistParts.length === 2) {
+                const stage = stageChecklistParts[0] as ProjectStage;
+                const checklistId = stageChecklistParts[1];
+                const itemId = parts[1];
+                const checklist = checklists[stage]?.find(c => c.id === checklistId);
+                const task = checklist?.tasks.find(t => t.id === itemId);
+                const taskName = task?.title || task?.description || 'Untitled task';
+                
+                return (
+                  <div style={{
+                    background: '#fff',
+                    border: '1px solid rgba(0,0,0,0.06)',
+                    borderRadius: '6px',
+                    padding: '8px 12px',
+                    opacity: 0.8
+                  }}>
+                    {taskName}
+                  </div>
+                );
+              }
+            }
+            return null;
+          })() : null}
         </DragOverlay>
       </DndContext>
 
