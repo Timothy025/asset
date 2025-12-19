@@ -145,7 +145,7 @@ export interface ProjectDetailData {
     changedAt: string;
     changedBy: string;
     status?: 'completed' | 'delayed';
-    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date';
+    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
     offsetDirection?: 'after' | 'before';
     offsetDays?: number;
@@ -211,7 +211,7 @@ const ProjectDetail: React.FC = () => {
   const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [editingMilestoneRules, setEditingMilestoneRules] = useState<string | null>(null);
   const [editingMilestoneRulesState, setEditingMilestoneRulesState] = useState<{
-    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date';
+    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
     offsetDirection?: 'after' | 'before';
     offsetDays?: number;
@@ -222,7 +222,7 @@ const ProjectDetail: React.FC = () => {
   
   // New milestone form state with rules
   const [newMilestoneRules, setNewMilestoneRules] = useState<{
-    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date';
+    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
     offsetDirection?: 'after' | 'before';
     offsetDays?: number;
@@ -748,6 +748,60 @@ const ProjectDetail: React.FC = () => {
       } else {
         calculatedStartDate = refDate.format('YYYY-MM-DD');
       }
+    } else if (milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') {
+      // Reference to checklist start/end date
+      // For now, use project start date as placeholder - would need checklist date lookup in future
+      const refDate = milestoneReferenceDateSource === 'planned' 
+        ? dayjs(project.startDate)
+        : dayjs(project.startDate);
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      } else {
+        calculatedStartDate = refDate.format('YYYY-MM-DD');
+      }
+    } else if (milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') {
+      // Reference to stage start/end date
+      if (milestoneReferenceStageKey && project.stages[milestoneReferenceStageKey]) {
+        const stageData = project.stages[milestoneReferenceStageKey]
+        const stageDate = milestoneReferenceDateType === 'stage-start-date'
+          ? (milestoneReferenceDateSource === 'planned' ? stageData.startDate : stageData.startDate)
+          : (milestoneReferenceDateSource === 'planned' ? stageData.endDate : stageData.endDate)
+        
+        if (stageDate) {
+          const refDate = dayjs(stageDate)
+          if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+            calculatedStartDate = milestoneOffsetDirection === 'after'
+              ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+              : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+          } else {
+            calculatedStartDate = refDate.format('YYYY-MM-DD');
+          }
+        } else {
+          // Fallback to stage date range
+          const [startDate, endDate] = getStageDateRange(milestoneReferenceStageKey)
+          const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
+          if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+            calculatedStartDate = milestoneOffsetDirection === 'after'
+              ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+              : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+          } else {
+            calculatedStartDate = refDate.format('YYYY-MM-DD');
+          }
+        }
+      } else {
+        // Fallback to stage date range
+        const [startDate, endDate] = getStageDateRange('executive-project')
+        const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
+        if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+          calculatedStartDate = milestoneOffsetDirection === 'after'
+            ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+            : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+        } else {
+          calculatedStartDate = refDate.format('YYYY-MM-DD');
+        }
+      }
     }
     
     if (!calculatedStartDate) {
@@ -769,13 +823,32 @@ const ProjectDetail: React.FC = () => {
     }
     
     // Build milestone rules object
+    let dateType: string = 'signature-date';
+    if (milestoneReferenceDateType === 'signature') {
+      dateType = 'signature-date';
+    } else if (milestoneReferenceDateType === 'start-date') {
+      dateType = 'start-date';
+    } else if (milestoneReferenceDateType === 'milestone-start-date') {
+      dateType = 'milestone-start-date';
+    } else if (milestoneReferenceDateType === 'milestone-end-date') {
+      dateType = 'milestone-end-date';
+    } else if (milestoneReferenceDateType === 'checklist-start-date') {
+      dateType = 'checklist-start-date';
+    } else if (milestoneReferenceDateType === 'checklist-end-date') {
+      dateType = 'checklist-end-date';
+    } else if (milestoneReferenceDateType === 'stage-start-date') {
+      dateType = 'stage-start-date';
+    } else if (milestoneReferenceDateType === 'stage-end-date') {
+      dateType = 'stage-end-date';
+    }
+    
     const rules: any = {
-      dateType: milestoneReferenceDateType === 'signature' ? 'signature-date' : 'start-date',
+      dateType: dateType,
       startDateSource: milestoneReferenceDateSource || 'actual',
       offsetDirection: milestoneOffsetDirection || undefined,
       offsetDays: milestoneOffsetDays || undefined,
-      linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : undefined,
-      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : undefined,
+      linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : (milestoneReferenceStageKey ? [milestoneReferenceStageKey] : undefined),
+      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : (milestoneReferenceChecklistId ? [milestoneReferenceChecklistId] : undefined),
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
         ? (milestoneEndRuleUnit === 'days' 
             ? milestoneEndRuleDays
@@ -895,6 +968,60 @@ const ProjectDetail: React.FC = () => {
       } else {
         calculatedStartDate = refDate.format('YYYY-MM-DD');
       }
+    } else if (milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') {
+      // Reference to checklist start/end date
+      // For now, use project start date as placeholder - would need checklist date lookup in future
+      const refDate = milestoneReferenceDateSource === 'planned' 
+        ? dayjs(project.startDate)
+        : dayjs(project.startDate);
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      } else {
+        calculatedStartDate = refDate.format('YYYY-MM-DD');
+      }
+    } else if (milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') {
+      // Reference to stage start/end date
+      if (milestoneReferenceStageKey && project.stages[milestoneReferenceStageKey]) {
+        const stageData = project.stages[milestoneReferenceStageKey]
+        const stageDate = milestoneReferenceDateType === 'stage-start-date'
+          ? (milestoneReferenceDateSource === 'planned' ? stageData.startDate : stageData.startDate)
+          : (milestoneReferenceDateSource === 'planned' ? stageData.endDate : stageData.endDate)
+        
+        if (stageDate) {
+          const refDate = dayjs(stageDate)
+          if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+            calculatedStartDate = milestoneOffsetDirection === 'after'
+              ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+              : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+          } else {
+            calculatedStartDate = refDate.format('YYYY-MM-DD');
+          }
+        } else {
+          // Fallback to stage date range
+          const [startDate, endDate] = getStageDateRange(milestoneReferenceStageKey)
+          const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
+          if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+            calculatedStartDate = milestoneOffsetDirection === 'after'
+              ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+              : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+          } else {
+            calculatedStartDate = refDate.format('YYYY-MM-DD');
+          }
+        }
+      } else {
+        // Fallback to stage date range
+        const [startDate, endDate] = getStageDateRange('executive-project')
+        const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
+        if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+          calculatedStartDate = milestoneOffsetDirection === 'after'
+            ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+            : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+        } else {
+          calculatedStartDate = refDate.format('YYYY-MM-DD');
+        }
+      }
     }
     
     if (!calculatedStartDate) {
@@ -925,6 +1052,14 @@ const ProjectDetail: React.FC = () => {
       dateType = 'milestone-start-date';
     } else if (milestoneReferenceDateType === 'milestone-end-date') {
       dateType = 'milestone-end-date';
+    } else if (milestoneReferenceDateType === 'checklist-start-date') {
+      dateType = 'checklist-start-date';
+    } else if (milestoneReferenceDateType === 'checklist-end-date') {
+      dateType = 'checklist-end-date';
+    } else if (milestoneReferenceDateType === 'stage-start-date') {
+      dateType = 'stage-start-date';
+    } else if (milestoneReferenceDateType === 'stage-end-date') {
+      dateType = 'stage-end-date';
     }
     
     const rules: any = {
@@ -2987,6 +3122,22 @@ const ProjectDetail: React.FC = () => {
                               } else if (milestone.dateType === 'milestone-end-date') {
                                 setMilestoneReferenceDateType('milestone-end-date');
                                 setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                              } else if (milestone.dateType === 'checklist-start-date') {
+                                setMilestoneReferenceDateType('checklist-start-date');
+                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                                setMilestoneReferenceChecklistId(milestone.linkedSubStageIds?.[0] || null);
+                              } else if (milestone.dateType === 'checklist-end-date') {
+                                setMilestoneReferenceDateType('checklist-end-date');
+                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                                setMilestoneReferenceChecklistId(milestone.linkedSubStageIds?.[0] || null);
+                              } else if (milestone.dateType === 'stage-start-date') {
+                                setMilestoneReferenceDateType('stage-start-date');
+                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                                setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null);
+                              } else if (milestone.dateType === 'stage-end-date') {
+                                setMilestoneReferenceDateType('stage-end-date');
+                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                                setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null);
                               } else {
                                 // Default to signature if no dateType
                                 setMilestoneReferenceDateType('signature');
@@ -3142,6 +3293,18 @@ const ProjectDetail: React.FC = () => {
                 }
                 if (milestoneReferenceDateType === 'milestone-end-date') {
                   return `on milestone ${sourceLabel} end date`
+                }
+                if (milestoneReferenceDateType === 'checklist-start-date') {
+                  return `on checklist ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'checklist-end-date') {
+                  return `on checklist ${sourceLabel} end date`
+                }
+                if (milestoneReferenceDateType === 'stage-start-date') {
+                  return `on stage ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'stage-end-date') {
+                  return `on stage ${sourceLabel} end date`
                 }
                 return 'on project signature date'
               })()}
@@ -3353,6 +3516,14 @@ const ProjectDetail: React.FC = () => {
                   ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
                   : milestoneReferenceDateType === 'milestone-end-date'
                   ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'checklist-start-date'
+                  ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'checklist-end-date'
+                  ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'stage-start-date'
+                  ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'stage-end-date'
+                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
                   : undefined
               }
               onChange={(value) => {
@@ -3378,6 +3549,26 @@ const ProjectDetail: React.FC = () => {
                     setMilestoneReferenceDateType('milestone-end-date')
                     setMilestoneReferenceDateSource(dateSource)
                     setNewMilestoneRules(prev => ({ ...prev, dateType: 'milestone-end-date', startDateSource: dateSource }))
+                  } else if (typePart === 'checklist-start-date') {
+                    setMilestoneReferenceDateType('checklist-start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceChecklistId(null)
+                    setNewMilestoneRules(prev => ({ ...prev, dateType: 'checklist-start-date', startDateSource: dateSource }))
+                  } else if (typePart === 'checklist-end-date') {
+                    setMilestoneReferenceDateType('checklist-end-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceChecklistId(null)
+                    setNewMilestoneRules(prev => ({ ...prev, dateType: 'checklist-end-date', startDateSource: dateSource }))
+                  } else if (typePart === 'stage-start-date') {
+                    setMilestoneReferenceDateType('stage-start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceStageKey(null)
+                    setNewMilestoneRules(prev => ({ ...prev, dateType: 'stage-start-date', startDateSource: dateSource }))
+                  } else if (typePart === 'stage-end-date') {
+                    setMilestoneReferenceDateType('stage-end-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceStageKey(null)
+                    setNewMilestoneRules(prev => ({ ...prev, dateType: 'stage-end-date', startDateSource: dateSource }))
                   }
                 }
               }}
@@ -3411,7 +3602,111 @@ const ProjectDetail: React.FC = () => {
                   Milestone end date - Actual
                 </Select.Option>
               </Select.OptGroup>
+              <Select.OptGroup label="Checklist start date">
+                <Select.Option value="checklist-start-date-planned" label="Checklist start date - Planned">
+                  Checklist start date - Planned
+                </Select.Option>
+                <Select.Option value="checklist-start-date-actual" label="Checklist start date - Actual">
+                  Checklist start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Checklist end date">
+                <Select.Option value="checklist-end-date-planned" label="Checklist end date - Planned">
+                  Checklist end date - Planned
+                </Select.Option>
+                <Select.Option value="checklist-end-date-actual" label="Checklist end date - Actual">
+                  Checklist end date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Stage start date">
+                <Select.Option value="stage-start-date-planned" label="Stage start date - Planned">
+                  Stage start date - Planned
+                </Select.Option>
+                <Select.Option value="stage-start-date-actual" label="Stage start date - Actual">
+                  Stage start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Stage end date">
+                <Select.Option value="stage-end-date-planned" label="Stage end date - Planned">
+                  Stage end date - Planned
+                </Select.Option>
+                <Select.Option value="stage-end-date-actual" label="Stage end date - Actual">
+                  Stage end date - Actual
+                </Select.Option>
+              </Select.OptGroup>
             </Select>
+            
+            {/* Dependent dropdown for checklist selection */}
+            {(milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Which checklist?
+                </Text>
+                <Select
+                  showSearch
+                  placeholder="Select checklist"
+                  value={milestoneReferenceChecklistId || undefined}
+                  onChange={value => {
+                    setMilestoneReferenceChecklistId(value)
+                    setNewMilestoneRules(prev => ({ ...prev, linkedSubStageIds: value ? [value] : undefined }))
+                  }}
+                  style={{ width: '100%' }}
+                  optionFilterProp="label"
+                >
+                  {stageOrder.map(stage => {
+                    const stageTasks = tasks.filter(t => t.stage === stage)
+                    if (stageTasks.length === 0) return null
+                    
+                    return (
+                      <Select.OptGroup key={stage} label={stageLabels[stage]}>
+                        {stageTasks.map((task, idx) => {
+                          const checklistId = `checklist-${stage}-${task.id}`
+                          return (
+                            <Select.Option
+                              key={checklistId}
+                              value={checklistId}
+                              label={`${stageLabels[stage]} - ${task.title || 'Untitled checklist'}`}
+                            >
+                              {task.title || 'Untitled checklist'}
+                            </Select.Option>
+                          )
+                        })}
+                      </Select.OptGroup>
+                    )
+                  })}
+                </Select>
+              </div>
+            )}
+            
+            {/* Dependent dropdown for stage selection */}
+            {(milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Which stage?
+                </Text>
+                <Select
+                  showSearch
+                  placeholder="Select stage"
+                  value={milestoneReferenceStageKey || undefined}
+                  onChange={value => {
+                    setMilestoneReferenceStageKey(value as ProjectStage)
+                    setNewMilestoneRules(prev => ({ ...prev, linkedStageKeys: value ? [value as ProjectStage] : undefined }))
+                  }}
+                  style={{ width: '100%' }}
+                  optionFilterProp="label"
+                >
+                  {stageOrder.map(stage => (
+                    <Select.Option
+                      key={stage}
+                      value={stage}
+                      label={stageLabels[stage]}
+                    >
+                      {stageLabels[stage]}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </div>
+            )}
             </div>
         </div>
       </Modal>
@@ -3692,6 +3987,18 @@ const ProjectDetail: React.FC = () => {
                 }
                 if (milestoneReferenceDateType === 'milestone-end-date') {
                   return `on milestone ${sourceLabel} end date`
+                }
+                if (milestoneReferenceDateType === 'checklist-start-date') {
+                  return `on checklist ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'checklist-end-date') {
+                  return `on checklist ${sourceLabel} end date`
+                }
+                if (milestoneReferenceDateType === 'stage-start-date') {
+                  return `on stage ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'stage-end-date') {
+                  return `on stage ${sourceLabel} end date`
                 }
                 return 'on project signature date'
               })()}
