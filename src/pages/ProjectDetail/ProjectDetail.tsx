@@ -145,7 +145,7 @@ export interface ProjectDetailData {
     changedAt: string;
     changedBy: string;
     status?: 'completed' | 'delayed';
-    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date';
+    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
     offsetDirection?: 'after' | 'before';
     offsetDays?: number;
@@ -211,7 +211,7 @@ const ProjectDetail: React.FC = () => {
   const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [editingMilestoneRules, setEditingMilestoneRules] = useState<string | null>(null);
   const [editingMilestoneRulesState, setEditingMilestoneRulesState] = useState<{
-    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date';
+    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
     offsetDirection?: 'after' | 'before';
     offsetDays?: number;
@@ -222,7 +222,7 @@ const ProjectDetail: React.FC = () => {
   
   // New milestone form state with rules
   const [newMilestoneRules, setNewMilestoneRules] = useState<{
-    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date';
+    dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
     offsetDirection?: 'after' | 'before';
     offsetDays?: number;
@@ -235,7 +235,7 @@ const ProjectDetail: React.FC = () => {
   const [milestoneNameInput, setMilestoneNameInput] = useState('');
   const [milestoneOffsetDirection, setMilestoneOffsetDirection] = useState<'after' | 'before' | null>(null);
   const [milestoneOffsetDays, setMilestoneOffsetDays] = useState<number | null>(null);
-  const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('signature');
+  const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'>('signature');
   const [milestoneReferenceDateSource, setMilestoneReferenceDateSource] = useState<'actual' | 'planned' | null>(null);
   const [milestoneReferenceChecklistId, setMilestoneReferenceChecklistId] = useState<string | null>(null);
   const [milestoneReferenceStageKey, setMilestoneReferenceStageKey] = useState<ProjectStage | null>(null);
@@ -442,6 +442,7 @@ const ProjectDetail: React.FC = () => {
     serialNumber: 'Abb-10199',
     chargerType: 'AC | DC',
     scheduledDate: '2 Oct 2024 - 3 Oct 2024',
+    signatureDate: '',
     dsoApplicationNumber: 'A10283999',
     dsoName: 'Wiener Netze',
     country: 'Austria',
@@ -721,6 +722,32 @@ const ProjectDetail: React.FC = () => {
       } else {
         calculatedStartDate = refDate.format('YYYY-MM-DD');
       }
+    } else if (milestoneReferenceDateType === 'milestone-start-date') {
+      // Reference to milestone start date (planned or actual)
+      // For now, use project start date as placeholder - would need milestone selection in future
+      const refDate = milestoneReferenceDateSource === 'planned' 
+        ? dayjs(project.startDate)
+        : dayjs(project.startDate);
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      } else {
+        calculatedStartDate = refDate.format('YYYY-MM-DD');
+      }
+    } else if (milestoneReferenceDateType === 'milestone-end-date') {
+      // Reference to milestone end date (planned or actual)
+      // For now, use project start date + 30 days as placeholder - would need milestone selection in future
+      const refDate = milestoneReferenceDateSource === 'planned' 
+        ? dayjs(project.startDate).add(30, 'day')
+        : dayjs(project.startDate).add(30, 'day');
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      } else {
+        calculatedStartDate = refDate.format('YYYY-MM-DD');
+      }
     }
     
     if (!calculatedStartDate) {
@@ -842,6 +869,32 @@ const ProjectDetail: React.FC = () => {
       } else {
         calculatedStartDate = refDate.format('YYYY-MM-DD');
       }
+    } else if (milestoneReferenceDateType === 'milestone-start-date') {
+      // Reference to milestone start date (planned or actual)
+      // For now, use project start date as placeholder - would need milestone selection in future
+      const refDate = milestoneReferenceDateSource === 'planned' 
+        ? dayjs(project.startDate)
+        : dayjs(project.startDate);
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      } else {
+        calculatedStartDate = refDate.format('YYYY-MM-DD');
+      }
+    } else if (milestoneReferenceDateType === 'milestone-end-date') {
+      // Reference to milestone end date (planned or actual)
+      // For now, use project start date + 30 days as placeholder - would need milestone selection in future
+      const refDate = milestoneReferenceDateSource === 'planned' 
+        ? dayjs(project.startDate).add(30, 'day')
+        : dayjs(project.startDate).add(30, 'day');
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      } else {
+        calculatedStartDate = refDate.format('YYYY-MM-DD');
+      }
     }
     
     if (!calculatedStartDate) {
@@ -863,8 +916,19 @@ const ProjectDetail: React.FC = () => {
     }
     
     // Build milestone rules object
+    let dateType: string = 'signature-date';
+    if (milestoneReferenceDateType === 'signature') {
+      dateType = 'signature-date';
+    } else if (milestoneReferenceDateType === 'start-date') {
+      dateType = 'start-date';
+    } else if (milestoneReferenceDateType === 'milestone-start-date') {
+      dateType = 'milestone-start-date';
+    } else if (milestoneReferenceDateType === 'milestone-end-date') {
+      dateType = 'milestone-end-date';
+    }
+    
     const rules: any = {
-      dateType: milestoneReferenceDateType === 'signature' ? 'signature-date' : 'start-date',
+      dateType: dateType,
       startDateSource: milestoneReferenceDateSource || 'actual',
       offsetDirection: milestoneOffsetDirection || undefined,
       offsetDays: milestoneOffsetDays || undefined,
@@ -2057,6 +2121,23 @@ const ProjectDetail: React.FC = () => {
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.scheduledDate}</span>
                       )}
                     </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Signature Date</span>
+                      {isEditing ? (
+                        <DatePicker
+                          value={editableData.signatureDate ? dayjs(editableData.signatureDate) : null}
+                          onChange={(date, dateString) => handleFieldChange('signatureDate', dateString as string)}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                          size="small"
+                          format="YYYY-MM-DD"
+                          placeholder="Select signature date"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.signatureDate || '-'}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2900,6 +2981,12 @@ const ProjectDetail: React.FC = () => {
                               } else if (milestone.dateType === 'start-date') {
                                 setMilestoneReferenceDateType('start-date');
                                 setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                              } else if (milestone.dateType === 'milestone-start-date') {
+                                setMilestoneReferenceDateType('milestone-start-date');
+                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                              } else if (milestone.dateType === 'milestone-end-date') {
+                                setMilestoneReferenceDateType('milestone-end-date');
+                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
                               } else {
                                 // Default to signature if no dateType
                                 setMilestoneReferenceDateType('signature');
@@ -3049,6 +3136,12 @@ const ProjectDetail: React.FC = () => {
                 const sourceLabel = milestoneReferenceDateSource === 'planned' ? 'planned' : 'actual'
                 if (milestoneReferenceDateType === 'start-date') {
                   return `on project ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'milestone-start-date') {
+                  return `on milestone ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'milestone-end-date') {
+                  return `on milestone ${sourceLabel} end date`
                 }
                 return 'on project signature date'
               })()}
@@ -3256,6 +3349,10 @@ const ProjectDetail: React.FC = () => {
                   ? 'signature'
                   : milestoneReferenceDateType === 'start-date'
                   ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'milestone-start-date'
+                  ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'milestone-end-date'
+                  ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
                   : undefined
               }
               onChange={(value) => {
@@ -3273,6 +3370,14 @@ const ProjectDetail: React.FC = () => {
                     setMilestoneReferenceDateType('start-date')
                     setMilestoneReferenceDateSource(dateSource)
                     setNewMilestoneRules(prev => ({ ...prev, dateType: 'start-date', startDateSource: dateSource }))
+                  } else if (typePart === 'milestone-start-date') {
+                    setMilestoneReferenceDateType('milestone-start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setNewMilestoneRules(prev => ({ ...prev, dateType: 'milestone-start-date', startDateSource: dateSource }))
+                  } else if (typePart === 'milestone-end-date') {
+                    setMilestoneReferenceDateType('milestone-end-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setNewMilestoneRules(prev => ({ ...prev, dateType: 'milestone-end-date', startDateSource: dateSource }))
                   }
                 }
               }}
@@ -3288,6 +3393,22 @@ const ProjectDetail: React.FC = () => {
                 </Select.Option>
                 <Select.Option value="start-date-actual" label="Project start date - Actual">
                   Project start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Milestone start date">
+                <Select.Option value="milestone-start-date-planned" label="Milestone start date - Planned">
+                  Milestone start date - Planned
+                </Select.Option>
+                <Select.Option value="milestone-start-date-actual" label="Milestone start date - Actual">
+                  Milestone start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Milestone end date">
+                <Select.Option value="milestone-end-date-planned" label="Milestone end date - Planned">
+                  Milestone end date - Planned
+                </Select.Option>
+                <Select.Option value="milestone-end-date-actual" label="Milestone end date - Actual">
+                  Milestone end date - Actual
                 </Select.Option>
               </Select.OptGroup>
             </Select>
@@ -3565,6 +3686,12 @@ const ProjectDetail: React.FC = () => {
                 const sourceLabel = milestoneReferenceDateSource === 'planned' ? 'planned' : 'actual'
                 if (milestoneReferenceDateType === 'start-date') {
                   return `on project ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'milestone-start-date') {
+                  return `on milestone ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'milestone-end-date') {
+                  return `on milestone ${sourceLabel} end date`
                 }
                 return 'on project signature date'
               })()}
