@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Typography,
@@ -15,11 +15,17 @@ import {
   Input,
   Row,
   Col,
-  Badge
+  Badge,
+  Table,
+  DatePicker,
+  Radio,
+  Select,
+  InputNumber,
+  Checkbox
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faFilter, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat } from '@fortawesome/free-solid-svg-icons';
-import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined } from '@ant-design/icons';
+import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faFilter, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined, FlagFilled } from '@ant-design/icons';
 
 import { colors, spacing, typography } from '../../styles/theme';
 import DraftListView from './views/DraftListView';
@@ -70,7 +76,33 @@ const DraftProjectDetail: React.FC = () => {
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
   const [isFCConfirmModalVisible, setIsFCConfirmModalVisible] = useState(false);
   const [isDeleteDraftModalVisible, setIsDeleteDraftModalVisible] = useState(false);
+  const [isMilestoneModalVisible, setIsMilestoneModalVisible] = useState(false);
+  const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false);
+  const [isEditMilestoneModalVisible, setIsEditMilestoneModalVisible] = useState(false);
+  const [milestoneData, setMilestoneData] = useState<any[]>([]);
+  const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [isEditing, setIsEditing] = useState(false);
+  
+  // Declarative milestone interface state
+  const [milestoneNameInput, setMilestoneNameInput] = useState('');
+  const [milestoneOffsetDirection, setMilestoneOffsetDirection] = useState<'after' | 'before' | null>(null);
+  const [milestoneOffsetDays, setMilestoneOffsetDays] = useState<number | null>(null);
+  const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date'>('signature');
+  const [milestoneReferenceDateSource, setMilestoneReferenceDateSource] = useState<'actual' | 'planned' | null>(null);
+  const [milestoneEndRuleDirection, setMilestoneEndRuleDirection] = useState<'after' | 'before' | null>('after');
+  const [milestoneEndRuleDays, setMilestoneEndRuleDays] = useState<number | null>(150);
+  const [milestoneEndRuleUnit, setMilestoneEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days');
+  const [milestoneEndDateMode, setMilestoneEndDateMode] = useState<'duration' | 'date-reference'>('duration');
+  const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([]);
+  const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([]);
+  const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage');
+  
+  // Modal visibility states
+  const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false);
+  const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false);
+  const [isStartReferenceModalOpen, setIsStartReferenceModalOpen] = useState(false);
+  const [isEndDateModalOpen, setIsEndDateModalOpen] = useState(false);
+  const [isCompletionTargetModalOpen, setIsCompletionTargetModalOpen] = useState(false);
   const [editableData, setEditableData] = useState({
     name: project.name,
     description: project.description,
@@ -119,6 +151,271 @@ const DraftProjectDetail: React.FC = () => {
     };
     return colors[priority as keyof typeof colors] || '#666666';
   };
+
+  const currentUserName = 'Sarah Johnson';
+
+  // Calculate milestone status based on date (only completed or delayed)
+  const calculateMilestoneStatus = (milestone: any): 'completed' | 'delayed' => {
+    if (!milestone.date) return 'delayed';
+    
+    const milestoneDate = dayjs(milestone.date);
+    const today = dayjs();
+    
+    if (milestoneDate.isBefore(today, 'day') || milestoneDate.isSame(today, 'day')) {
+      return 'completed';
+    } else {
+      return 'delayed';
+    }
+  };
+
+  const handleMilestoneDelete = (id: string) => {
+    setMilestoneData(prev => {
+      const updated = prev.filter(milestone => milestone.id !== id);
+      return updated;
+    });
+    message.success('Milestone deleted successfully');
+  };
+
+  const handleAddMilestoneClick = () => {
+    setMilestoneNameInput('');
+    setMilestoneOffsetDirection(null);
+    setMilestoneOffsetDays(null);
+    setMilestoneReferenceDateType('signature');
+    setMilestoneReferenceDateSource(null);
+    setMilestoneEndRuleDirection('after');
+    setMilestoneEndRuleDays(150);
+    setMilestoneEndRuleUnit('days');
+    setMilestoneEndDateMode('duration');
+    setMilestoneLinkedStageKeys([]);
+    setMilestoneLinkedChecklistIds([]);
+    setCompletionTargetType('stage');
+    setIsAddMilestoneModalVisible(true);
+  };
+
+  const handleAddMilestoneSave = () => {
+    const name = milestoneNameInput.trim();
+    if (!name) {
+      message.warning('Please enter a milestone name');
+      return;
+    }
+    
+    // Calculate start date from rules
+    let calculatedStartDate: string | null = null;
+    
+    if (milestoneReferenceDateType === 'signature') {
+      calculatedStartDate = project.startDate;
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        const baseDate = dayjs(calculatedStartDate);
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? baseDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : baseDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      }
+    } else if (milestoneReferenceDateType === 'start-date') {
+      const refDate = milestoneReferenceDateSource === 'planned' 
+        ? dayjs(project.startDate)
+        : dayjs(project.startDate);
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      } else {
+        calculatedStartDate = refDate.format('YYYY-MM-DD');
+      }
+    }
+    
+    if (!calculatedStartDate) {
+      calculatedStartDate = project.startDate;
+    }
+    
+    // Calculate end date from duration
+    let endDate: string | undefined;
+    if (milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null && milestoneEndRuleDirection) {
+      const startDate = dayjs(calculatedStartDate);
+      const days = milestoneEndRuleUnit === 'days' 
+        ? milestoneEndRuleDays
+        : milestoneEndRuleUnit === 'weeks'
+        ? milestoneEndRuleDays * 7
+        : milestoneEndRuleDays * 30;
+      endDate = milestoneEndRuleDirection === 'after'
+        ? startDate.add(days, 'day').format('YYYY-MM-DD')
+        : startDate.subtract(days, 'day').format('YYYY-MM-DD');
+    }
+    
+    // Build milestone rules object
+    const rules: any = {
+      dateType: milestoneReferenceDateType === 'signature' ? 'signature-date' : 'start-date',
+      startDateSource: milestoneReferenceDateSource || 'actual',
+      offsetDirection: milestoneOffsetDirection || undefined,
+      offsetDays: milestoneOffsetDays || undefined,
+      linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : undefined,
+      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : undefined,
+      duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
+        ? (milestoneEndRuleUnit === 'days' 
+            ? milestoneEndRuleDays
+            : milestoneEndRuleUnit === 'weeks'
+            ? milestoneEndRuleDays * 7
+            : milestoneEndRuleDays * 30)
+        : undefined,
+    };
+    
+    // Add new milestone
+    const newMilestone = {
+      id: `milestone-${Date.now()}`,
+      name: name,
+      condition: name,
+      date: calculatedStartDate,
+      changedAt: dayjs().format('YYYY-MM-DD'),
+      changedBy: currentUserName,
+      status: calculateMilestoneStatus({ date: calculatedStartDate }),
+      ...rules,
+      calculatedDate: calculatedStartDate,
+      endDate: endDate,
+      duration: rules.duration || 30,
+    };
+    
+    // Update milestone data state
+    setMilestoneData(prev => [...prev, newMilestone].sort((a, b) => {
+      const dateA = a.date ? new Date(a.date).getTime() : 0;
+      const dateB = b.date ? new Date(b.date).getTime() : 0;
+      return dateB - dateA;
+    }));
+    
+    message.success('Milestone added successfully');
+    setIsAddMilestoneModalVisible(false);
+    setMilestoneNameInput('');
+    setMilestoneOffsetDirection(null);
+    setMilestoneOffsetDays(null);
+    setMilestoneReferenceDateType('signature');
+    setMilestoneEndRuleDirection('after');
+    setMilestoneEndRuleDays(150);
+    setMilestoneEndRuleUnit('days');
+    setMilestoneEndDateMode('duration');
+    setMilestoneLinkedStageKeys([]);
+    setMilestoneLinkedChecklistIds([]);
+    setCompletionTargetType('stage');
+  };
+
+  const handleEditMilestoneSave = () => {
+    if (!editingMilestone) return;
+    
+    const name = milestoneNameInput.trim();
+    if (!name) {
+      message.warning('Please enter a milestone name');
+      return;
+    }
+    
+    // Calculate start date from rules
+    let calculatedStartDate: string | null = null;
+    
+    if (milestoneReferenceDateType === 'signature') {
+      calculatedStartDate = project.startDate;
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        const baseDate = dayjs(calculatedStartDate);
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? baseDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : baseDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      }
+    } else if (milestoneReferenceDateType === 'start-date') {
+      const refDate = milestoneReferenceDateSource === 'planned' 
+        ? dayjs(project.startDate)
+        : dayjs(project.startDate);
+      if (milestoneOffsetDirection && milestoneOffsetDays != null) {
+        calculatedStartDate = milestoneOffsetDirection === 'after'
+          ? refDate.add(milestoneOffsetDays, 'day').format('YYYY-MM-DD')
+          : refDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
+      } else {
+        calculatedStartDate = refDate.format('YYYY-MM-DD');
+      }
+    }
+    
+    if (!calculatedStartDate) {
+      calculatedStartDate = editingMilestone.date || project.startDate;
+    }
+    
+    // Calculate end date from duration
+    let endDate: string | undefined;
+    if (milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null && milestoneEndRuleDirection) {
+      const startDate = dayjs(calculatedStartDate);
+      const days = milestoneEndRuleUnit === 'days' 
+        ? milestoneEndRuleDays
+        : milestoneEndRuleUnit === 'weeks'
+        ? milestoneEndRuleDays * 7
+        : milestoneEndRuleDays * 30;
+      endDate = milestoneEndRuleDirection === 'after'
+        ? startDate.add(days, 'day').format('YYYY-MM-DD')
+        : startDate.subtract(days, 'day').format('YYYY-MM-DD');
+    }
+    
+    // Build milestone rules object
+    const rules: any = {
+      dateType: milestoneReferenceDateType === 'signature' ? 'signature-date' : 'start-date',
+      startDateSource: milestoneReferenceDateSource || 'actual',
+      offsetDirection: milestoneOffsetDirection || undefined,
+      offsetDays: milestoneOffsetDays || undefined,
+      linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : undefined,
+      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : undefined,
+      duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
+        ? (milestoneEndRuleUnit === 'days' 
+            ? milestoneEndRuleDays
+            : milestoneEndRuleUnit === 'weeks'
+            ? milestoneEndRuleDays * 7
+            : milestoneEndRuleDays * 30)
+        : undefined,
+    };
+    
+    // Update milestone
+    setMilestoneData(prev => {
+      const updated = prev.map(m => {
+        if (m.id === editingMilestone.id) {
+          return {
+            ...m,
+            name: name,
+            condition: name,
+            date: calculatedStartDate,
+            changedAt: dayjs().format('YYYY-MM-DD'),
+            changedBy: currentUserName,
+            status: calculateMilestoneStatus({ date: calculatedStartDate }),
+            ...rules,
+            calculatedDate: calculatedStartDate,
+            endDate: endDate,
+          };
+        }
+        return m;
+      });
+      return updated;
+    });
+    
+    message.success('Milestone updated successfully');
+    setIsEditMilestoneModalVisible(false);
+    setEditingMilestone(null);
+    setMilestoneNameInput('');
+    setMilestoneOffsetDirection(null);
+    setMilestoneOffsetDays(null);
+    setMilestoneReferenceDateType('signature');
+    setMilestoneEndRuleDirection('after');
+    setMilestoneEndRuleDays(150);
+    setMilestoneEndRuleUnit('days');
+    setMilestoneEndDateMode('duration');
+    setMilestoneLinkedStageKeys([]);
+    setMilestoneLinkedChecklistIds([]);
+    setCompletionTargetType('stage');
+  };
+
+  // Initialize milestone data when modal opens
+  useEffect(() => {
+    if (isMilestoneModalVisible && project.milestoneHistory) {
+      const dataWithStatus = project.milestoneHistory.map((m: any) => ({
+        ...m,
+        status: m.status || calculateMilestoneStatus(m),
+        duration: m.duration || 30
+      }));
+      setMilestoneData([...dataWithStatus].sort((a, b) => {
+        const dateA = a.date ? new Date(a.date).getTime() : 0;
+        const dateB = b.date ? new Date(b.date).getTime() : 0;
+        return dateB - dateA;
+      }));
+    }
+  }, [isMilestoneModalVisible, project.milestoneHistory]);
 
   const handleTaskUpdate = (taskId: string, updates: Partial<Task>) => {
     setTasks(prev => prev.map(task =>
@@ -314,6 +611,35 @@ const DraftProjectDetail: React.FC = () => {
                       e.currentTarget.style.border = '1px solid #52c41a';
                       e.currentTarget.style.backgroundColor = '#f6ffed';
                       e.currentTarget.style.color = '#52c41a';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="Milestone">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faFlag} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsMilestoneModalVisible(true)}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #1890ff';
+                      e.currentTarget.style.backgroundColor = '#e6f7ff';
+                      e.currentTarget.style.color = '#1890ff';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.border = '1px solid #d9d9d9';
@@ -809,6 +1135,897 @@ const DraftProjectDetail: React.FC = () => {
         onClose={() => setIsAttachmentModalVisible(false)}
         attachments={[]}
       />
+
+      {/* Milestone Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FlagFilled style={{ color: '#1890ff' }} />
+            <span>Milestone</span>
+          </div>
+        }
+        open={isMilestoneModalVisible}
+        onCancel={() => {
+          setIsMilestoneModalVisible(false);
+        }}
+        footer={null}
+        width={1000}
+      >
+        <div style={{ padding: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleAddMilestoneClick}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                fontSize: '12px',
+                height: '32px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              Add Milestone
+            </Button>
+          </div>
+          <Table
+            dataSource={milestoneData}
+            columns={[
+              {
+                title: '#',
+                key: 'sno',
+                width: 60,
+                render: (_: any, __: any, index: number) => (
+                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                    {index + 1}
+                  </Text>
+                )
+              },
+              {
+                title: 'Milestone',
+                dataIndex: 'condition',
+                key: 'condition',
+                render: (text: string) => (
+                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                    {text}
+                  </Text>
+                )
+              },
+              {
+                title: 'Status',
+                key: 'status',
+                width: 100,
+                render: (_: any, record: any) => {
+                  const status = record.status || calculateMilestoneStatus(record);
+                  const statusConfig: Record<string, { backgroundColor: string; color: string; borderColor: string; text: string }> = {
+                    'completed': { 
+                      backgroundColor: '#f6ffed', 
+                      color: '#52c41a', 
+                      borderColor: '#52c41a',
+                      text: 'Completed' 
+                    },
+                    'delayed': { 
+                      backgroundColor: '#fff2f0', 
+                      color: '#ff4d4f', 
+                      borderColor: '#ff4d4f',
+                      text: 'Delayed' 
+                    }
+                  };
+                  const config = statusConfig[status] || statusConfig.delayed;
+                  return (
+                    <Tag 
+                      style={{ 
+                        backgroundColor: config.backgroundColor,
+                        color: config.color,
+                        borderColor: config.borderColor,
+                        border: `1px solid ${config.borderColor}`,
+                        fontSize: '12px',
+                        fontWeight: 400,
+                        padding: '3px 10px',
+                        borderRadius: '4px',
+                        lineHeight: '18px',
+                        height: '24px',
+                        margin: 0
+                      }}
+                    >
+                      {config.text}
+                    </Tag>
+                  );
+                }
+              },
+              {
+                title: 'Completion Date',
+                dataIndex: 'date',
+                key: 'date',
+                width: 150,
+                render: (_: string, record: any) => (
+                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                    {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
+                  </Text>
+                )
+              },
+              {
+                title: 'Duration',
+                key: 'duration',
+                width: 120,
+                render: (_: any, record: any) => {
+                  let totalDays = record.duration || 30;
+                  if (!record.duration && record.endDate && record.date) {
+                    const startDate = dayjs(record.date);
+                    const endDate = dayjs(record.endDate);
+                    totalDays = endDate.diff(startDate, 'day');
+                  }
+                  let currentDays = 0;
+                  if (record.date) {
+                    const startDate = dayjs(record.date);
+                    const today = dayjs();
+                    const elapsedDays = today.diff(startDate, 'day');
+                    currentDays = Math.min(Math.max(0, elapsedDays), totalDays);
+                  }
+                  return (
+                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                      {currentDays}/{totalDays} days
+                    </Text>
+                  );
+                }
+              },
+              {
+                title: 'Updated By',
+                dataIndex: 'changedBy',
+                key: 'changedBy',
+                width: 120,
+                render: (_: string, record: any) => (
+                  record.date ? (
+                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                      {record.changedBy}
+                    </Text>
+                  ) : null
+                )
+              },
+              {
+                title: 'Actions',
+                key: 'actions',
+                width: 120,
+                render: (_: any, record: any) => (
+                  <Space size="small">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faEdit} />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const milestone = milestoneData.find(m => m.id === record.id);
+                        if (milestone) {
+                          setEditingMilestone(milestone);
+                          setMilestoneNameInput(milestone.condition || milestone.name || '');
+                          if (milestone.dateType === 'signature-date') {
+                            setMilestoneReferenceDateType('signature');
+                            setMilestoneReferenceDateSource(null);
+                          } else if (milestone.dateType === 'start-date') {
+                            setMilestoneReferenceDateType('start-date');
+                            setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
+                          } else {
+                            setMilestoneReferenceDateType('signature');
+                            setMilestoneReferenceDateSource(null);
+                          }
+                          setMilestoneOffsetDirection(milestone.offsetDirection || null);
+                          setMilestoneOffsetDays(milestone.offsetDays || null);
+                          if (milestone.duration) {
+                            setMilestoneEndDateMode('duration');
+                            setMilestoneEndRuleDays(milestone.duration);
+                            setMilestoneEndRuleUnit('days');
+                            setMilestoneEndRuleDirection('after');
+                          } else {
+                            setMilestoneEndDateMode('duration');
+                            setMilestoneEndRuleDays(150);
+                            setMilestoneEndRuleUnit('days');
+                            setMilestoneEndRuleDirection('after');
+                          }
+                          setMilestoneLinkedStageKeys(milestone.linkedStageKeys || []);
+                          setMilestoneLinkedChecklistIds(milestone.linkedSubStageIds || []);
+                          setCompletionTargetType(
+                            milestone.linkedSubStageIds?.length ? 'checklist' :
+                            milestone.linkedStageKeys?.length ? 'stage' : 'stage'
+                          );
+                          setIsEditMilestoneModalVisible(true);
+                        }
+                      }}
+                      title="Edit milestone"
+                    />
+                    <Button
+                      type="text"
+                      danger
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={() => handleMilestoneDelete(record.id)}
+                      title="Delete"
+                    />
+                  </Space>
+                )
+              }
+            ]}
+            pagination={false}
+            size="small"
+            rowKey="id"
+            style={{ marginTop: '8px' }}
+          />
+        </div>
+      </Modal>
+
+      {/* Add Milestone Modal - Declarative Sentence Style */}
+      <Modal
+        title="Add Milestone"
+        open={isAddMilestoneModalVisible}
+        onCancel={() => {
+          setIsAddMilestoneModalVisible(false);
+          setMilestoneNameInput('');
+          setMilestoneOffsetDirection(null);
+          setMilestoneOffsetDays(null);
+          setMilestoneReferenceDateType('signature');
+          setMilestoneEndRuleDirection('after');
+          setMilestoneEndRuleDays(150);
+          setMilestoneEndRuleUnit('days');
+          setMilestoneEndDateMode('duration');
+          setMilestoneLinkedStageKeys([]);
+          setMilestoneLinkedChecklistIds([]);
+          setCompletionTargetType('stage');
+        }}
+        onOk={handleAddMilestoneSave}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        width={820}
+        centered
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8 }}>
+          <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsMilestoneNameModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {milestoneNameInput || 'Milestone name'}
+            </Button>
+            {' milestone starts '}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsStartRuleModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (!milestoneOffsetDirection || milestoneOffsetDays == null) return 'exactly'
+                const days = milestoneOffsetDays
+                const directionLabel =
+                  milestoneOffsetDirection === 'after' ? 'after' : 'before'
+                return `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
+              })()}
+            </Button>
+            {' '}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsStartReferenceModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (milestoneReferenceDateType === 'signature') {
+                  return 'on project signature date'
+                }
+                const sourceLabel = milestoneReferenceDateSource === 'planned' ? 'planned' : 'actual'
+                if (milestoneReferenceDateType === 'start-date') {
+                  return `on project ${sourceLabel} start date`
+                }
+                return 'on project signature date'
+              })()}
+            </Button>
+            {' and ends '}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsEndDateModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (milestoneEndDateMode === 'duration') {
+                  if (!milestoneEndRuleDirection || milestoneEndRuleDays == null) return 'exactly from start'
+                  const value = milestoneEndRuleDays
+                  const directionLabel =
+                    milestoneEndRuleDirection === 'after' ? 'after' : 'before'
+                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                    ? `day${value === 1 ? '' : 's'}`
+                    : milestoneEndRuleUnit === 'weeks'
+                    ? `week${value === 1 ? '' : 's'}`
+                    : `month${value === 1 ? '' : 's'}`
+                  return `${directionLabel} ${value} ${unitLabel} from start`
+                }
+                return 'exactly from start'
+              })()}
+            </Button>
+            {'.'}
+            <div style={{ marginTop: 12 }}>
+              {'The milestone is considered to be completed when '}
+              <Button
+                type="link"
+                size="small"
+                onClick={() => setIsCompletionTargetModalOpen(true)}
+                style={{
+                  padding: '0 6px',
+                  height: 'auto',
+                  fontSize: 16,
+                  color: colors.primary.main,
+                  fontWeight: 500,
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: 4
+                }}
+              >
+                {(() => {
+                  if (completionTargetType === 'project') {
+                    return 'project (project)'
+                  }
+                  if (milestoneLinkedChecklistIds.length > 0) {
+                    return 'checklist (checklist)'
+                  }
+                  if (milestoneLinkedStageKeys.length > 0) {
+                    const stage = stageOrder.find(key => milestoneLinkedStageKeys.includes(key))
+                    return `${stage ? stageLabels[stage] : 'stage'} (stage)`
+                  }
+                  return 'site survey (stage/checklist)'
+                })()}
+              </Button>
+              {' is completed.'}
+            </div>
+          </Typography.Paragraph>
+        </div>
+      </Modal>
+
+      {/* Milestone Name Modal */}
+      <Modal
+        title="Milestone Name"
+        open={isMilestoneNameModalOpen}
+        onCancel={() => setIsMilestoneNameModalOpen(false)}
+        onOk={() => {
+          setIsMilestoneNameModalOpen(false);
+        }}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={400}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8 }}>
+          <Input
+            value={milestoneNameInput}
+            placeholder="Enter milestone name"
+            onChange={(e) => setMilestoneNameInput(e.target.value)}
+            onPressEnter={() => {
+              setIsMilestoneNameModalOpen(false);
+            }}
+            autoFocus
+          />
+        </div>
+      </Modal>
+
+      {/* Start Rule Modal */}
+      <Modal
+        title="Start Rule"
+        open={isStartRuleModalOpen}
+        onCancel={() => setIsStartRuleModalOpen(false)}
+        onOk={() => setIsStartRuleModalOpen(false)}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={400}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              When should the milestone start?
+            </Text>
+            <Radio.Group
+              value={
+                !milestoneOffsetDirection || milestoneOffsetDays == null
+                  ? 'exactly'
+                  : milestoneOffsetDirection
+              }
+              onChange={(e) => {
+                const nextRule = e.target.value as 'exactly' | 'before' | 'after'
+                if (nextRule === 'exactly') {
+                  setMilestoneOffsetDirection(null)
+                  setMilestoneOffsetDays(null)
+                } else {
+                  setMilestoneOffsetDirection(nextRule)
+                  if (milestoneOffsetDays == null) setMilestoneOffsetDays(150)
+                }
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+            >
+              <Radio value="exactly" style={{ fontSize: 14 }}>
+                Exactly
+              </Radio>
+              <Radio value="before" style={{ fontSize: 14 }}>
+                Before
+              </Radio>
+              <Radio value="after" style={{ fontSize: 14 }}>
+                After
+              </Radio>
+            </Radio.Group>
+            {milestoneOffsetDirection && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  How many days?
+                </Text>
+                <InputNumber
+                  min={0}
+                  placeholder="Days"
+                  value={milestoneOffsetDays ?? undefined}
+                  onChange={(value) =>
+                    setMilestoneOffsetDays(typeof value === 'number' ? value : null)
+                  }
+                  style={{ width: '100%' }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      {/* Start Reference Date Modal */}
+      <Modal
+        title="Start Reference Date"
+        open={isStartReferenceModalOpen}
+        onCancel={() => setIsStartReferenceModalOpen(false)}
+        onOk={() => setIsStartReferenceModalOpen(false)}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={500}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Which date should this be based on?
+            </Text>
+            <Select
+              showSearch
+              placeholder="Select date type"
+              value={
+                milestoneReferenceDateType === 'signature'
+                  ? 'signature'
+                  : milestoneReferenceDateType === 'start-date'
+                  ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : undefined
+              }
+              onChange={(value) => {
+                if (value === 'signature') {
+                  setMilestoneReferenceDateType('signature')
+                  setMilestoneReferenceDateSource(null)
+                } else {
+                  const parts = value.split('-')
+                  const source = parts[parts.length - 1]
+                  const dateSource = source === 'planned' ? 'planned' : 'actual'
+                  const typePart = parts.slice(0, -1).join('-')
+                  
+                  if (typePart === 'start-date') {
+                    setMilestoneReferenceDateType('start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                  }
+                }
+              }}
+              style={{ width: '100%' }}
+              optionFilterProp="label"
+            >
+              <Select.Option value="signature" label="Project signature date">
+                Project signature date
+              </Select.Option>
+              <Select.OptGroup label="Project start date">
+                <Select.Option value="start-date-planned" label="Project start date - Planned">
+                  Project start date - Planned
+                </Select.Option>
+                <Select.Option value="start-date-actual" label="Project start date - Actual">
+                  Project start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+            </Select>
+          </div>
+        </div>
+      </Modal>
+
+      {/* End Date Configuration Modal */}
+      <Modal
+        title="Configure End Date"
+        open={isEndDateModalOpen}
+        onCancel={() => setIsEndDateModalOpen(false)}
+        onOk={() => setIsEndDateModalOpen(false)}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={600}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              How should the end date be determined?
+            </Text>
+            <Radio.Group
+              value={milestoneEndDateMode}
+              onChange={(e) => {
+                const mode = e.target.value as 'duration' | 'date-reference'
+                setMilestoneEndDateMode(mode)
+                if (mode === 'duration') {
+                  if (!milestoneEndRuleDirection) {
+                    setMilestoneEndRuleDirection('after')
+                    setMilestoneEndRuleDays(150)
+                  }
+                  setMilestoneEndRuleUnit('days')
+                }
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+            >
+              <Radio value="duration" style={{ fontSize: 14 }}>
+                Duration from start date
+              </Radio>
+              <Radio value="date-reference" style={{ fontSize: 14 }}>
+                Based on project/checklist/stage date
+              </Radio>
+            </Radio.Group>
+          </div>
+
+          {milestoneEndDateMode === 'duration' && (
+            <>
+              <div>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  How many?
+                </Text>
+                <InputNumber
+                  min={0}
+                  placeholder="Number"
+                  value={milestoneEndRuleDays ?? undefined}
+                  onChange={(value) => {
+                    setMilestoneEndRuleDays(typeof value === 'number' ? value : null)
+                    if (typeof value === 'number' && !milestoneEndRuleDirection) {
+                      setMilestoneEndRuleDirection('after')
+                    }
+                  }}
+                  style={{ width: '100%', marginBottom: 16 }}
+                />
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Unit
+                </Text>
+                <Radio.Group
+                  value={milestoneEndRuleUnit}
+                  onChange={(e) => setMilestoneEndRuleUnit(e.target.value)}
+                  style={{ display: 'flex', gap: 16 }}
+                >
+                  <Radio value="days" style={{ fontSize: 14 }}>
+                    Days
+                  </Radio>
+                  <Radio value="weeks" style={{ fontSize: 14 }}>
+                    Weeks
+                  </Radio>
+                  <Radio value="months" style={{ fontSize: 14 }}>
+                    Months
+                  </Radio>
+                </Radio.Group>
+              </div>
+            </>
+          )}
+        </div>
+      </Modal>
+
+      {/* Completion Target Modal */}
+      <Modal
+        title="Completion Target"
+        open={isCompletionTargetModalOpen}
+        onCancel={() => setIsCompletionTargetModalOpen(false)}
+        onOk={() => setIsCompletionTargetModalOpen(false)}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={500}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              What should trigger milestone completion?
+            </Text>
+            <Radio.Group
+              value={completionTargetType}
+              onChange={(e) => {
+                const type = e.target.value as 'checklist' | 'stage' | 'project'
+                setCompletionTargetType(type)
+                if (type === 'project') {
+                  setMilestoneLinkedStageKeys([])
+                  setMilestoneLinkedChecklistIds([])
+                }
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+            >
+              <Radio value="project" style={{ fontSize: 14 }}>
+                Project completion
+              </Radio>
+              <Radio value="stage" style={{ fontSize: 14 }}>
+                Stage completion
+              </Radio>
+              <Radio value="checklist" style={{ fontSize: 14 }}>
+                Checklist completion
+              </Radio>
+            </Radio.Group>
+          </div>
+
+          {completionTargetType === 'stage' && (
+            <div>
+              <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                Select stages
+              </Text>
+              {stageOrder.map(stageKey => (
+                <div key={stageKey} style={{ marginBottom: 4 }}>
+                  <Checkbox
+                    checked={milestoneLinkedStageKeys.includes(stageKey)}
+                    onChange={() => {
+                      const exists = milestoneLinkedStageKeys.includes(stageKey)
+                      if (exists) {
+                        setMilestoneLinkedStageKeys(prev => prev.filter(key => key !== stageKey))
+                      } else {
+                        setMilestoneLinkedStageKeys(prev => [...prev, stageKey])
+                      }
+                    }}
+                    style={{ fontSize: 14 }}
+                  >
+                    {stageLabels[stageKey]}
+                  </Checkbox>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {completionTargetType === 'checklist' && (
+            <div>
+              <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                Select checklists
+              </Text>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                Checklist selection will be available when project has checklists configured.
+              </Text>
+            </div>
+          )}
+        </div>
+      </Modal>
+
+      {/* Edit Milestone Modal - Declarative Sentence Style */}
+      <Modal
+        title="Edit Milestone"
+        open={isEditMilestoneModalVisible}
+        onCancel={() => {
+          setIsEditMilestoneModalVisible(false);
+          setEditingMilestone(null);
+          setMilestoneNameInput('');
+          setMilestoneOffsetDirection(null);
+          setMilestoneOffsetDays(null);
+          setMilestoneReferenceDateType('signature');
+          setMilestoneEndRuleDirection('after');
+          setMilestoneEndRuleDays(150);
+          setMilestoneEndRuleUnit('days');
+          setMilestoneEndDateMode('duration');
+          setMilestoneLinkedStageKeys([]);
+          setMilestoneLinkedChecklistIds([]);
+          setCompletionTargetType('stage');
+        }}
+        onOk={handleEditMilestoneSave}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        width={820}
+        centered
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8 }}>
+          <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsMilestoneNameModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {milestoneNameInput || 'Milestone name'}
+            </Button>
+            {' milestone starts '}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsStartRuleModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (!milestoneOffsetDirection || milestoneOffsetDays == null) return 'exactly'
+                const days = milestoneOffsetDays
+                const directionLabel =
+                  milestoneOffsetDirection === 'after' ? 'after' : 'before'
+                return `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
+              })()}
+            </Button>
+            {' '}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsStartReferenceModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (milestoneReferenceDateType === 'signature') {
+                  return 'on project signature date'
+                }
+                const sourceLabel = milestoneReferenceDateSource === 'planned' ? 'planned' : 'actual'
+                if (milestoneReferenceDateType === 'start-date') {
+                  return `on project ${sourceLabel} start date`
+                }
+                return 'on project signature date'
+              })()}
+            </Button>
+            {' and ends '}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsEndDateModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (milestoneEndDateMode === 'duration') {
+                  if (!milestoneEndRuleDirection || milestoneEndRuleDays == null) return 'exactly from start'
+                  const value = milestoneEndRuleDays
+                  const directionLabel =
+                    milestoneEndRuleDirection === 'after' ? 'after' : 'before'
+                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                    ? `day${value === 1 ? '' : 's'}`
+                    : milestoneEndRuleUnit === 'weeks'
+                    ? `week${value === 1 ? '' : 's'}`
+                    : `month${value === 1 ? '' : 's'}`
+                  return `${directionLabel} ${value} ${unitLabel} from start`
+                }
+                return 'exactly from start'
+              })()}
+            </Button>
+            {'.'}
+            <div style={{ marginTop: 12 }}>
+              {'The milestone is considered to be completed when '}
+              <Button
+                type="link"
+                size="small"
+                onClick={() => setIsCompletionTargetModalOpen(true)}
+                style={{
+                  padding: '0 6px',
+                  height: 'auto',
+                  fontSize: 16,
+                  color: colors.primary.main,
+                  fontWeight: 500,
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: 4
+                }}
+              >
+                {(() => {
+                  if (completionTargetType === 'project') {
+                    return 'project (project)'
+                  }
+                  if (milestoneLinkedChecklistIds.length > 0) {
+                    return 'checklist (checklist)'
+                  }
+                  if (milestoneLinkedStageKeys.length > 0) {
+                    const stage = stageOrder.find(key => milestoneLinkedStageKeys.includes(key))
+                    return `${stage ? stageLabels[stage] : 'stage'} (stage)`
+                  }
+                  return 'site survey (stage/checklist)'
+                })()}
+              </Button>
+              {' is completed.'}
+            </div>
+          </Typography.Paragraph>
+        </div>
+      </Modal>
 
     </div>
   );

@@ -260,11 +260,11 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
     }
   ];
 
-  const cpidOptions = [
-    { value: 'add-charger', label: '+ Add Charger', disabled: true },
-    { value: 'NED-30012', label: 'NED-30012' },
-    { value: 'Ned-AC', label: 'Ned-AC' }
-  ];
+  // const cpidOptions = [
+  //   { value: 'add-charger', label: '+ Add Charger', disabled: true },
+  //   { value: 'NED-30012', label: 'NED-30012' },
+  //   { value: 'Ned-AC', label: 'Ned-AC' }
+  // ];
 
   const handleSave = (key: string) => {
     const newData = displayData.map(item => {
@@ -399,16 +399,13 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 
                 // Handle complete charger configurations
                 const chargerValue = values.find(v => v && v.toString().includes('_')) || '';
-                let chargerType = '';
-                let make = '';
-                let model = '';
                 
                 if (chargerValue) {
                   const parts = chargerValue.toString().split('_');
                   if (parts.length >= 3) {
-                    const make = parts[0];
-                    const model = parts[1];
-                    const chargerType = parts[2];
+                    // const make = parts[0];
+                    // const model = parts[1];
+                    // const chargerType = parts[2];
                     
                     // Find the corresponding charger option to get additional data
                     const chargerOption = chargerOptions.find(opt => opt.value === chargerValue);

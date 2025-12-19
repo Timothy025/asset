@@ -6,7 +6,7 @@ import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -1989,7 +1989,7 @@ const Installation: React.FC = () => {
                                                     </Tooltip>
                                                 ))}
 
-                                                {/* Milestone Markers - Green diamond symbols inline with actual timeline bar */}
+                                                {/* Milestone Markers - Green flag icons inline with actual timeline bar */}
                                                 {milestonePositions.map((pos, idx) => (
                                                     <Tooltip
                                                         key={`milestone-${idx}`}
@@ -1999,17 +1999,25 @@ const Installation: React.FC = () => {
                                                         <div
                                                             style={{
                                                                 position: 'absolute',
-                                                                left: `calc(${pos.left} - 6px)`, // Center the diamond
-                                                                width: '12px',
-                                                                height: '12px',
-                                                                backgroundColor: '#52c41a', // Green color for milestones
-                                                                top: 2,
+                                                                left: `calc(${pos.left} - 8px)`, // Center the flag icon
+                                                                top: 0,
                                                                 zIndex: 6, // keep below sticky left projects column (zIndex: 10)
                                                                 cursor: 'pointer',
-                                                                transform: 'rotate(45deg)', // Create diamond shape
-                                                                border: '1px solid white'
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center'
                                                             }}
-                                                        />
+                                                        >
+                                                            <FontAwesomeIcon 
+                                                                icon={faFlag} 
+                                                                style={{ 
+                                                                    fontSize: '16px', 
+                                                                    color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
+                                                                    filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
+                                                                    WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
+                                                                }} 
+                                                            />
+                                                        </div>
                                                     </Tooltip>
                                                 ))}
 
@@ -4340,7 +4348,7 @@ const Installation: React.FC = () => {
                                                                         </Tooltip>
                                                                     ))}
 
-                                                                    {/* Milestone Markers - Green diamond symbols inline with actual timeline bar */}
+                                                                    {/* Milestone Markers - Green flag icons inline with actual timeline bar */}
                                                                     {mainMilestonePositions.map((pos, idx) => (
                                                                         <Tooltip
                                                                             key={`milestone-${idx}`}
@@ -4350,17 +4358,25 @@ const Installation: React.FC = () => {
                                                                             <div
                                                                                 style={{
                                                                                     position: 'absolute',
-                                                                                    left: `calc(${pos.left} - 6px)`, // Center the diamond
-                                                                                    width: '12px',
-                                                                                    height: '12px',
-                                                                                    backgroundColor: '#52c41a', // Green color for milestones
+                                                                                    left: `calc(${pos.left} - 6px)`, // Center the flag
                                                                                     top: 6,
                                                                                     zIndex: 6, // keep below sticky left projects column (zIndex: 10)
                                                                                     cursor: 'pointer',
-                                                                                    transform: 'rotate(45deg)', // Create diamond shape
-                                                                                    border: '1px solid white'
+                                                                                    display: 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'center'
                                                                                 }}
-                                                                            />
+                                                                            >
+                                                                                <FontAwesomeIcon 
+                                                                                    icon={faFlag} 
+                                                                                    style={{ 
+                                                                                        fontSize: '12px', 
+                                                                                        color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
+                                                                                        filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
+                                                                                        WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
+                                                                                    }} 
+                                                                                />
+                                                                            </div>
                                                                         </Tooltip>
                                                                     ))}
 

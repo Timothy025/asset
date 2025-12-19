@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   Table, 
-  Input, 
   DatePicker
 } from 'antd';
 import './ChargerDetailsTable.css';

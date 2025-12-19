@@ -1,5 +1,8 @@
 import React, { useMemo, useCallback } from 'react';
-import { Typography } from 'antd';
+import { Typography, Tooltip } from 'antd';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faFlag } from '@fortawesome/free-solid-svg-icons';
+import dayjs from 'dayjs';
 
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 
@@ -109,6 +112,124 @@ const GanttView: React.FC<GanttViewProps> = ({
     return weeks;
   }, []);
 
+  // Calculate milestone positions on the timeline (without row index first)
+  const milestonePositionsBase = useMemo(() => {
+    if (!project.milestoneHistory || project.milestoneHistory.length === 0) {
+      return [];
+    }
+
+    // Calculate timeline start and end dates
+    // Use project start date if available, otherwise use current month start
+    const currentDate = new Date();
+    let timelineStart = project.startDate 
+      ? dayjs(project.startDate).toDate()
+      : new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    let timelineEnd = new Date(timelineStart);
+    timelineEnd.setDate(timelineEnd.getDate() + (8 * 7)); // 8 weeks default
+    
+    // Extend timeline to include project end date if available
+    if (project.endDate) {
+      const projectEnd = dayjs(project.endDate).toDate();
+      if (projectEnd > timelineEnd) {
+        timelineEnd.setTime(projectEnd.getTime());
+      }
+    }
+    
+    // Also extend timeline to include all milestone dates
+    project.milestoneHistory?.forEach(milestone => {
+      if (milestone.date) {
+        const milestoneDate = dayjs(milestone.date).toDate();
+        if (milestoneDate < timelineStart) {
+          timelineStart = new Date(milestoneDate);
+        }
+        if (milestoneDate > timelineEnd) {
+          timelineEnd = new Date(milestoneDate);
+          timelineEnd.setDate(timelineEnd.getDate() + 7); // Add a week buffer
+        }
+      }
+    });
+
+    const totalDays = Math.max(1, (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
+
+    // Helper function to calculate milestone date from rules (matching ProjectDetail logic)
+    const calculateMilestoneDate = (milestone: any): string | null => {
+      // Use calculatedDate if available (already calculated from rules)
+      if (milestone.calculatedDate) {
+        return milestone.calculatedDate;
+      }
+      
+      // Use date if available
+      if (milestone.date) {
+        return milestone.date;
+      }
+      
+      // Calculate from rules if dateType is present
+      if (milestone.dateType) {
+        if (milestone.dateType === 'signature-date') {
+          // Use project signature date (project start date as placeholder)
+          let calculatedDate = project.startDate;
+          if (milestone.offsetDirection && milestone.offsetDays != null && calculatedDate) {
+            const baseDate = dayjs(calculatedDate);
+            calculatedDate = milestone.offsetDirection === 'after'
+              ? baseDate.add(milestone.offsetDays, 'day').format('YYYY-MM-DD')
+              : baseDate.subtract(milestone.offsetDays, 'day').format('YYYY-MM-DD');
+          }
+          return calculatedDate;
+        } else if (milestone.dateType === 'start-date') {
+          const refDate = milestone.startDateSource === 'planned' 
+            ? dayjs(project.startDate)
+            : dayjs(project.startDate);
+          if (milestone.offsetDirection && milestone.offsetDays != null) {
+            const calculatedDate = milestone.offsetDirection === 'after'
+              ? refDate.add(milestone.offsetDays, 'day').format('YYYY-MM-DD')
+              : refDate.subtract(milestone.offsetDays, 'day').format('YYYY-MM-DD');
+            return calculatedDate;
+          } else {
+            return refDate.format('YYYY-MM-DD');
+          }
+        }
+      }
+      
+      return null;
+    };
+
+    return project.milestoneHistory
+      .map(milestone => {
+        // Calculate the milestone date using the same logic as ProjectDetail
+        const milestoneDateString = calculateMilestoneDate(milestone);
+        if (!milestoneDateString) {
+          return null;
+        }
+        
+        const milestoneDate = dayjs(milestoneDateString).toDate();
+        
+        // Include all milestones (don't filter by timeline range)
+        // This ensures all milestones are visible
+
+        const daysFromStart = (milestoneDate.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
+        const leftPercent = (daysFromStart / totalDays) * 100;
+
+        return {
+          id: milestone.id,
+          name: milestone.condition || milestone.name,
+          date: milestoneDateString,
+          left: `${Math.max(0, Math.min(100, leftPercent))}%`,
+          formattedDate: dayjs(milestoneDateString).format('DD MMM YYYY'),
+          linkedStageKeys: milestone.linkedStageKeys,
+          linkedSubStageIds: milestone.linkedSubStageIds
+        };
+      })
+      .filter(Boolean) as Array<{
+        id: string;
+        name: string;
+        date: string;
+        left: string;
+        formattedDate: string;
+        linkedStageKeys?: ProjectStage[];
+        linkedSubStageIds?: string[];
+      }>;
+  }, [project.milestoneHistory, project.startDate, project.endDate]);
+
   // Calculate task bar position and width based on weeks
   const getTaskBarStyle = (task: Task) => {
     // Use task ID to determine week position (for demo purposes)
@@ -192,6 +313,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           id: task.id,
           title: task.title,
           task: task,
+          stage: stage as ProjectStage, // Add stage reference for milestone matching
           stageIndex,
           taskIndex
         });
@@ -200,6 +322,80 @@ const GanttView: React.FC<GanttViewProps> = ({
 
     return data;
   }, [tasksByStage, stageLabels, getStageProgress]);
+
+  // Calculate milestone positions with row indices (after timelineData is available)
+  const milestonePositions = useMemo(() => {
+    return milestonePositionsBase.flatMap(milestone => {
+      // Show milestones in both stage bars and task/checklist bars
+      const rowIndices: number[] = [];
+      const milestoneDate = dayjs(milestone.date);
+      
+      // First, try to match by explicit links
+      if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.length > 0) {
+        // Linked to specific tasks/checklists - show on those task rows
+        milestone.linkedSubStageIds.forEach(checklistId => {
+          // Try to match by task ID first
+          let taskIndex = timelineData.findIndex(item => 
+            item.type === 'task' && item.task?.id === checklistId
+          );
+          
+          // If not found, try matching by timeline item ID
+          if (taskIndex === -1) {
+            taskIndex = timelineData.findIndex(item => 
+              item.type === 'task' && item.id === checklistId
+            );
+          }
+          
+          if (taskIndex !== -1) {
+            rowIndices.push(taskIndex);
+          }
+        });
+      } else if (milestone.linkedStageKeys && milestone.linkedStageKeys.length > 0) {
+        // Linked to stages - show on stage row AND all tasks in that stage
+        milestone.linkedStageKeys.forEach(stageKey => {
+          // Add the stage row
+          const stageIndex = timelineData.findIndex(item => 
+            item.type === 'stage' && item.stage === stageKey
+          );
+          if (stageIndex !== -1) {
+            rowIndices.push(stageIndex);
+          }
+          
+          // Also add all tasks in that stage
+          timelineData.forEach((item, index) => {
+            if (item.type === 'task' && item.stage === stageKey) {
+              rowIndices.push(index);
+            }
+          });
+        });
+      } else {
+        // If no explicit links, match milestone date to task date ranges
+        timelineData.forEach((item, index) => {
+          if (item.type === 'task' && item.task) {
+            const task = item.task;
+            // Check if milestone date falls within task's date range
+            if (task.dueDate) {
+              const taskDueDate = dayjs(task.dueDate);
+              // Consider milestone within range if it's within 7 days of task due date
+              const daysDiff = Math.abs(milestoneDate.diff(taskDueDate, 'day'));
+              if (daysDiff <= 7) {
+                rowIndices.push(index);
+              }
+            }
+          }
+        });
+      }
+      
+      // Remove duplicate row indices
+      const uniqueRowIndices = Array.from(new Set(rowIndices));
+      
+      // Return one milestone entry per unique row index (stage or task rows)
+      return uniqueRowIndices.map(rowIndex => ({
+        ...milestone,
+        rowIndex: rowIndex
+      }));
+    });
+  }, [milestonePositionsBase, timelineData]);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -529,6 +725,91 @@ const GanttView: React.FC<GanttViewProps> = ({
                   backgroundColor: '#f0f0f0'
                 }} />
               ))}
+
+              {/* Milestone markers - Flag icons in stage bars and task/checklist bars */}
+              {milestonePositions
+                .filter((milestone, index, self) => {
+                  // Remove duplicates - same milestone ID and row index
+                  return index === self.findIndex(m => 
+                    m.id === milestone.id && m.rowIndex === milestone.rowIndex
+                  );
+                })
+                .map((milestone, milestoneIdx) => {
+                  if (!milestone) return null;
+                  const timelineItem = timelineData[milestone.rowIndex];
+                  if (!timelineItem) return null;
+                  
+                  // Determine vertical position and bar dimensions based on item type
+                  let topOffset = 0;
+                  let barLeft = '0%';
+                  let barWidth = '0%';
+                  
+                  if (timelineItem.type === 'stage') {
+                    // Position inside the stage progress bar (20px height, centered in 40px row)
+                    topOffset = milestone.rowIndex * 40 + 10 + 10 - 7; // Center of the 20px progress bar
+                    const progressPercent = timelineItem.progress || 0;
+                    barLeft = '0%';
+                    barWidth = `${progressPercent}%`;
+                  } else {
+                    // Position inside the task bar (12px height, positioned at top: 6px in 40px row)
+                    topOffset = milestone.rowIndex * 40 + 6 + 6 - 7; // Center of the 12px task bar
+                    const taskBarStyle = getTaskBarStyle(timelineItem.task!);
+                    barLeft = taskBarStyle.left;
+                    barWidth = taskBarStyle.width;
+                  }
+                  
+                  // Parse milestone left position as percentage
+                  const milestoneLeftPercent = parseFloat(milestone.left.replace('%', ''));
+                  const barLeftPercent = parseFloat(barLeft.replace('%', ''));
+                  const barWidthPercent = parseFloat(barWidth.replace('%', ''));
+                  const barRightPercent = barLeftPercent + barWidthPercent;
+                  
+                  // Only show milestone if it's within the bar's date range
+                  if (milestoneLeftPercent < barLeftPercent || milestoneLeftPercent > barRightPercent) {
+                    return null;
+                  }
+                  
+                  // Ensure milestone is positioned inside the bar
+                  const iconLeftPercent = Math.max(
+                    barLeftPercent + 1, // Leave 1% margin from left edge
+                    Math.min(milestoneLeftPercent, barRightPercent - 1) // Leave 1% margin from right edge
+                  );
+                
+                return (
+                  <Tooltip
+                    key={`${milestone.id}-${milestone.rowIndex}-${milestoneIdx}`}
+                    title={`Milestone: ${milestone.name} - ${milestone.formattedDate}`}
+                    placement="top"
+                  >
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: `${iconLeftPercent}%`, // Constrained to be within bar
+                        top: `${topOffset}px`, // Centered vertically in the bar
+                        width: '14px',
+                        height: '14px', // Icon container size
+                        zIndex: 20, // Above the bars
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        pointerEvents: 'auto',
+                        transform: 'translateX(-50%)' // Center the icon horizontally on the milestone date
+                      }}
+                    >
+                      <FontAwesomeIcon 
+                        icon={faFlag} 
+                        style={{ 
+                          fontSize: '12px', 
+                          color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
+                          filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
+                          WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
+                        }} 
+                      />
+                    </div>
+                  </Tooltip>
+                );
+              })}
             </div>
           </div>
         </div>

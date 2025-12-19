@@ -37,7 +37,7 @@ const ClientOperatedModal: React.FC<ClientOperatedModalProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [selectedCharger, setSelectedCharger] = useState<ChargerOption | null>(null);
+  const [, setSelectedCharger] = useState<ChargerOption | null>(null);
 
   // Charger options for client-operated chargers with warranty information
   const chargerOptions: ChargerOption[] = [

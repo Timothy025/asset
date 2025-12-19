@@ -11,9 +11,7 @@ import {
   Switch
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faXmark, faTrash } from '@fortawesome/free-solid-svg-icons';
-import dayjs from 'dayjs';
-import { colors } from '../../styles/theme';
+import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -58,18 +56,13 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       ownership: ''
     }
   ]);
-  const [customerOptions, setCustomerOptions] = useState([
+  const [customerOptions] = useState([
     'TechCorp Solutions',
     'PowerGrid Distributors', 
     'Mike Chen',
     'Lisa Rodriguez'
   ]);
 
-  const milestoneTemplateOptions = [
-    'Standard Installation Milestones',
-    'Express Installation Milestones',
-    'Custom Project Milestones'
-  ];
 
   const handleAddCharger = () => {
     const newCharger: ChargerData = {
@@ -145,6 +138,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   };
 
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const stationOptions = [
     { name: 'Downtown Station', address: '123 Main St, Downtown, Springfield' },
     { name: 'Mall Station', address: '45 Market Ave, Central Mall, Springfield' },
@@ -163,10 +157,10 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     { name: 'Government Complex Station', address: '400 Government Ave, Civic Center, Springfield' },
   ];
 
-  const stationDirectory = stationOptions.reduce<Record<string, string>>((acc, s) => {
-    acc[s.name] = s.address;
-    return acc;
-  }, {});
+  //   // const stationDirectory = stationOptions.reduce<Record<string, string>>((acc, s) => {
+  //   acc[s.name] = s.address;
+  //   return acc;
+  // }, {});
 
   // Combined charger options for multi-select
   const chargerOptions = [
@@ -432,28 +426,6 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 </Select>
               </Form.Item>
 
-              <Form.Item
-                label={<span>Milestone Template <span style={{ color: '#ff4d4f' }}>*</span></span>}
-                name="milestoneTemplate"
-                rules={[{ required: true, message: 'Please select milestone template' }]}
-                style={{ marginBottom: '8px' }}
-              >
-                <Select
-                  showSearch
-                  placeholder="Select milestone template"
-                  optionFilterProp="children"
-                  filterOption={(input, option) => {
-                    const label = ((option as any)?.label ?? (option as any)?.children ?? '') as string;
-                    return label.toLowerCase().includes(input.toLowerCase());
-                  }}
-                >
-                  {milestoneTemplateOptions.map(template => (
-                    <Option key={template} value={template}>
-                      {template}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
 
 
 
@@ -558,7 +530,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   mode="multiple"
                   value={charger.chargerType ? [`${charger.make}_${charger.model}_${charger.chargerType}`] : []}
                   tagRender={(props) => {
-                    const { label, value } = props;
+                    const { value } = props;
                     // Check if this is the main charger value (contains underscore)
                     if (value && value.toString().includes('_')) {
                       const chargerOption = chargerOptions.find(opt => opt.value === value);

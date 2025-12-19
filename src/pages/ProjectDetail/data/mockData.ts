@@ -67,7 +67,8 @@ export const mockProjectData: ProjectDetailData = {
       changedBy: 'Sarah Johnson',
       duration: 30,
       endDate: '2024-02-14',
-      status: 'completed'
+      status: 'completed',
+      linkedStageKeys: ['executive-project'] // Linked to Executive Project stage
     },
     {
       id: 'milestone-2',
@@ -78,7 +79,8 @@ export const mockProjectData: ProjectDetailData = {
       changedBy: 'Mike Chen',
       duration: 60,
       endDate: '2024-07-14',
-      status: 'completed'
+      status: 'completed',
+      linkedStageKeys: ['permitting'] // Linked to Permitting stage
     },
     {
       id: 'milestone-3',
@@ -89,7 +91,8 @@ export const mockProjectData: ProjectDetailData = {
       changedBy: 'Alex Rodriguez',
       duration: 90,
       endDate: '2025-02-28',
-      status: 'delayed'
+      status: 'delayed',
+      linkedStageKeys: ['in-installation'] // Linked to Installation stage
     },
     {
       id: 'milestone-4',
@@ -100,7 +103,8 @@ export const mockProjectData: ProjectDetailData = {
       changedBy: 'Emily Davis',
       duration: 45,
       endDate: '2024-09-15',
-      status: 'delayed'
+      status: 'delayed',
+      linkedSubStageIds: ['task-001', 'task-002'] // Linked to specific tasks
     },
     {
       id: 'milestone-5',
@@ -111,7 +115,32 @@ export const mockProjectData: ProjectDetailData = {
       changedBy: 'David Kim',
       duration: 20,
       endDate: '2024-10-05',
-      status: 'delayed'
+      status: 'delayed',
+      linkedSubStageIds: ['task-010', 'task-011'] // Linked to specific tasks
+    },
+    {
+      id: 'milestone-6',
+      name: 'Milestone 6',
+      condition: 'Project Charter signed',
+      date: '2024-01-05',
+      changedAt: '2024-01-05',
+      changedBy: 'Sarah Johnson',
+      duration: 10,
+      endDate: '2024-01-15',
+      status: 'completed',
+      linkedSubStageIds: ['task-001'] // Linked to Project Charter Development task
+    },
+    {
+      id: 'milestone-7',
+      name: 'Milestone 7',
+      condition: 'Building permits approved',
+      date: '2024-02-20',
+      changedAt: '2024-02-18',
+      changedBy: 'Mike Chen',
+      duration: 15,
+      endDate: '2024-03-07',
+      status: 'completed',
+      linkedSubStageIds: ['task-010'] // Linked to Building Permits Application task
     }
   ],
   stages: {

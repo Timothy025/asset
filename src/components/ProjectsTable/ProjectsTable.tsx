@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Table, Typography, Tag, Progress, Avatar, Button, Tooltip, Switch } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser, faChartBar, faCheck, faCheckDouble, faHourglassStart } from '@fortawesome/free-solid-svg-icons';
+import { faUser, faChartBar, faCheck, faCheckDouble, faHourglassStart, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import { ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
 import useLocalStorage from '../../hooks/useLocalStorage';
@@ -342,7 +342,7 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
           }} />
         </div>
         
-        {/* Milestone markers - Diamond symbols positioned on the bar (like FC markers) */}
+        {/* Milestone markers - Flag icons positioned on the bar (like FC markers) */}
         {milestonePositions.map((pos, idx) => (
           <Tooltip
             key={idx}
@@ -352,18 +352,25 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
             <div
               style={{
                 position: 'absolute',
-                left: `calc(${pos.left} - 6px)`, // Center the diamond
-                width: '12px',
-                height: '12px',
-                backgroundColor: '#52c41a', // Green color for milestones
-                top: '2px', // Position on the top bar (same as FC markers)
-                transform: 'rotate(45deg)', // Create diamond shape
-                border: '1px solid white',
+                left: `calc(${pos.left} - 8px)`, // Center the flag icon
+                top: '0px', // Position on the top bar (same as FC markers)
                 zIndex: 10,
                 cursor: 'pointer',
-                boxShadow: '0 0 2px rgba(0,0,0,0.2)'
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
               }}
-            />
+            >
+              <FontAwesomeIcon 
+                icon={faFlag} 
+                style={{ 
+                  fontSize: '16px', 
+                  color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
+                  filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
+                  WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
+                }} 
+              />
+            </div>
           </Tooltip>
         ))}
       </div>
