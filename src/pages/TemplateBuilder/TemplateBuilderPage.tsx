@@ -18,7 +18,8 @@ import {
   Modal,
   Radio,
   InputNumber,
-  Popover
+  Popover,
+  Table
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { 
@@ -1757,82 +1758,97 @@ const TemplateBuilderPage: React.FC = () => {
     return `Milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
   }
 
-  const renderMilestoneTemplateContent = () => (
-    <div style={{ padding: '8px 0' }}>
-      <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-        {isEditMode && (
-        <Button
-            type="text"
-          size="small"
-          icon={<FontAwesomeIcon icon={faPlus} />}
-          onClick={handleAddMilestoneClick}
-            className="add-milestone-button"
-        >
-          Add Milestone
-        </Button>
-        )}
-      </div>
+  const renderMilestoneTemplateContent = () => {
+    const columns: any[] = [
+      {
+        title: '#',
+        dataIndex: 'index',
+        key: 'index',
+        width: 50,
+        render: (_: any, __: any, index: number) => index + 1
+      },
+      {
+        title: 'Milestone Name',
+        dataIndex: 'name',
+        key: 'name',
+        render: (_: any, milestone: MilestoneItem) => (
+          <div>
+            <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
+              {milestone.name || <span style={{ color: '#999' }}>Untitled milestone</span>}
+            </Text>
+            <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.6 }}>
+              {getMilestoneSentence(milestone)}
+            </Text>
+          </div>
+        )
+      }
+    ]
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-        <thead>
-          <tr style={{ backgroundColor: '#fafafa' }}>
-            <th style={{ textAlign: 'left', padding: '8px', borderBottom: '1px solid #f0f0f0' }}>#</th>
-            <th style={{ textAlign: 'left', padding: '8px', borderBottom: '1px solid #f0f0f0' }}>Milestone Name</th>
-            {isEditMode && (
-            <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid #f0f0f0', width: '80px' }}>Actions</th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {milestones.length === 0 && (
-            <tr>
-              <td colSpan={isEditMode ? 3 : 2} style={{ textAlign: 'center', padding: '12px', color: '#999' }}>
-                No milestones yet. {isEditMode && 'Click "Add Milestone" to create one.'}
-              </td>
-            </tr>
+    if (isEditMode) {
+      columns.push({
+        title: 'Actions',
+        key: 'actions',
+        width: 80,
+        align: 'right',
+        render: (_: any, milestone: MilestoneItem) => (
+          <Space size="small">
+            <Button
+              type="text"
+              size="small"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => handleEditMilestoneClick(milestone)}
+            />
+            <Button
+              type="text"
+              size="small"
+              icon={<FontAwesomeIcon icon={faTrash} />}
+              onClick={() => handleDeleteMilestone(milestone.id)}
+              style={{ 
+                color: '#E23151',
+                border: 'none',
+                boxShadow: 'none'
+              }}
+            />
+          </Space>
+        )
+      })
+    }
+
+    return (
+      <div style={{ padding: '8px 0' }}>
+        <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+          {isEditMode && (
+          <Button
+              type="text"
+            size="small"
+            icon={<FontAwesomeIcon icon={faPlus} />}
+            onClick={handleAddMilestoneClick}
+              className="add-milestone-button"
+          >
+            Add Milestone
+          </Button>
           )}
-          {milestones.map((milestone, index) => (
-            <tr key={milestone.id}>
-              <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5' }}>{index + 1}</td>
-              <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5' }}>
-                <div>
-                  <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
-                {milestone.name || <span style={{ color: '#999' }}>Untitled milestone</span>}
-                  </Text>
-                  <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.6 }}>
-                    {getMilestoneSentence(milestone)}
-                  </Text>
-                      </div>
-              </td>
-              {isEditMode && (
-              <td style={{ padding: '8px', borderBottom: '1px solid #f5f5f5', textAlign: 'right' }}>
-                <Space size="small">
-                  <Button
-                    type="text"
-                    size="small"
-                      icon={<FontAwesomeIcon icon={faEdit} />}
-                    onClick={() => handleEditMilestoneClick(milestone)}
-                    />
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    onClick={() => handleDeleteMilestone(milestone.id)}
-                    style={{ 
-                      color: '#E23151',
-                      border: 'none',
-                      boxShadow: 'none'
-                    }}
-                  />
-                </Space>
-              </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
+        </div>
+
+        <Table
+          columns={columns}
+          dataSource={milestones}
+          rowKey="id"
+          pagination={false}
+          size="small"
+          bordered={false}
+          showHeader={true}
+          style={{
+            borderRadius: 4,
+            width: '100%'
+          }}
+          locale={{
+            emptyText: `No milestones yet. ${isEditMode ? 'Click "Add Milestone" to create one.' : ''}`
+          }}
+        />
+      </div>
+    )
+  }
 
   const showTabs = templateData.templateType === 'Installation'
 
