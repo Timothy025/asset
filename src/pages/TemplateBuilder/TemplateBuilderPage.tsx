@@ -1189,32 +1189,32 @@ const TemplateBuilderPage: React.FC = () => {
           items={[...allStageIds, ...allChecklistIds]}
           strategy={verticalListSortingStrategy}
         >
-          <Collapse 
-            defaultActiveKey={stages.map(stage => stage.id)}
-            ghost
-            className="template-stages-collapse"
+    <Collapse 
+      defaultActiveKey={stages.map(stage => stage.id)}
+      ghost
+      className="template-stages-collapse"
             expandIconPosition="end"
-            expandIcon={({ isActive }) => (
-              <FontAwesomeIcon 
-                icon={faChevronDown} 
-                style={{ 
-                  transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.3s'
-                }} 
-              />
-            )}
-          >
-            {stages.map((stage) => {
+      expandIcon={({ isActive }) => (
+        <FontAwesomeIcon 
+          icon={faChevronDown} 
+          style={{ 
+            transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+            transition: 'transform 0.3s'
+          }} 
+        />
+      )}
+    >
+      {stages.map((stage) => {
               const stageColor = getStageColor(stage.stageKey)
-              return (
-                <Panel
-                  key={stage.id}
+        return (
+          <Panel
+            key={stage.id}
                   id={stage.id}
                   className={`template-stage-panel stage-${stage.stageKey}`}
                   style={{ 
                     '--stage-color': stageColor 
                   } as React.CSSProperties}
-                  header={
+            header={
               <div className="stage-header">
                 <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey) }}>
                   {stage.stageLabel}
@@ -1255,18 +1255,18 @@ const TemplateBuilderPage: React.FC = () => {
           >
             <DroppableStageContent stageId={stage.id}>
               <div style={{ '--stage-color': stageColor } as React.CSSProperties}>
-                {stage.subStages.length === 0 && (
-                  <div className="empty-stage-message">
-                    No checklists yet. Click "Add Checklist" to create a new checklist.
-                  </div>
-                )}
+            {stage.subStages.length === 0 && (
+              <div className="empty-stage-message">
+                No checklists yet. Click "Add Checklist" to create a new checklist.
+              </div>
+            )}
                 <SortableContext
                   items={stage.subStages.map(sub => `${stage.id}-checklist-${sub.id}`)}
                   strategy={verticalListSortingStrategy}
                 >
-                  {stage.subStages.map((subStage) => (
+            {stage.subStages.map((subStage) => (
                     <SortableChecklistItem
-                      key={subStage.id}
+                key={subStage.id}
                       stageId={stage.id}
                       subStage={subStage}
                       onUpdateSubStage={handleUpdateSubStage}
@@ -1278,7 +1278,7 @@ const TemplateBuilderPage: React.FC = () => {
                     />
                   ))}
                 </SortableContext>
-              </div>
+                </div>
             </DroppableStageContent>
           </Panel>
         )

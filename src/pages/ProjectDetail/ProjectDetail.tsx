@@ -770,6 +770,7 @@ const ProjectDetail: React.FC = () => {
       ...rules,
       calculatedDate: calculatedStartDate,
       endDate: endDate,
+      duration: rules.duration || (endDate && calculatedStartDate ? dayjs(endDate).diff(dayjs(calculatedStartDate), 'day') : 30), // Ensure duration is always set
     };
     
     // Update project milestone history
@@ -779,8 +780,14 @@ const ProjectDetail: React.FC = () => {
       milestoneHistory: updatedMilestones
     }));
     
-    // Update milestone data state
-    setMilestoneData([...updatedMilestones].sort((a, b) => {
+    // Update milestone data state - ensure all milestones have status and duration
+    const dataWithStatus = updatedMilestones.map(m => ({
+      ...m,
+      status: m.status || calculateMilestoneStatus(m),
+      duration: m.duration || 30 // Ensure duration is always set
+    }));
+    
+    setMilestoneData([...dataWithStatus].sort((a, b) => {
       const dateA = a.date ? new Date(a.date).getTime() : 0;
       const dateB = b.date ? new Date(b.date).getTime() : 0;
       return dateB - dateA;
@@ -2748,10 +2755,10 @@ const ProjectDetail: React.FC = () => {
               Add Milestone
             </Button>
           </div>
-          <Table
-            dataSource={milestoneData}
-            columns={[
-              {
+              <Table
+                dataSource={milestoneData}
+                columns={[
+                  {
                 title: '#',
                 key: 'sno',
                 width: 60,
@@ -2759,17 +2766,17 @@ const ProjectDetail: React.FC = () => {
                   <Text style={{ fontSize: '12px', color: '#262626' }}>
                     {index + 1}
                   </Text>
-                )
-              },
+                    )
+                  },
                   {
                     title: 'Milestone',
                     dataIndex: 'condition',
                     key: 'condition',
                     render: (text: string, record: any) => (
-                      <Text style={{ fontSize: '12px', color: '#262626' }}>
-                        {text}
-                      </Text>
-                    )
+                        <Text style={{ fontSize: '12px', color: '#262626' }}>
+                          {text}
+                        </Text>
+                      )
                   },
                   {
                     title: 'Status',
@@ -3240,7 +3247,7 @@ const ProjectDetail: React.FC = () => {
           <div>
             <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
               Which date should this be based on?
-            </Text>
+              </Text>
             <Select
               showSearch
               placeholder="Select date type"
@@ -3284,7 +3291,7 @@ const ProjectDetail: React.FC = () => {
                 </Select.Option>
               </Select.OptGroup>
             </Select>
-          </div>
+            </div>
         </div>
       </Modal>
 
@@ -3370,7 +3377,7 @@ const ProjectDetail: React.FC = () => {
                     Months
                   </Radio>
                 </Radio.Group>
-              </div>
+          </div>
             </>
           )}
         </div>
@@ -3397,7 +3404,7 @@ const ProjectDetail: React.FC = () => {
           <div>
             <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
               What should trigger milestone completion?
-            </Text>
+              </Text>
             <Radio.Group
               value={completionTargetType}
               onChange={(e) => {
@@ -3420,7 +3427,7 @@ const ProjectDetail: React.FC = () => {
                 Checklist completion
               </Radio>
             </Radio.Group>
-          </div>
+            </div>
 
           {completionTargetType === 'stage' && (
             <div>
@@ -3435,7 +3442,7 @@ const ProjectDetail: React.FC = () => {
                       const exists = milestoneLinkedStageKeys.includes(stageKey)
                       if (exists) {
                         setMilestoneLinkedStageKeys(prev => prev.filter(key => key !== stageKey))
-                      } else {
+                } else {
                         setMilestoneLinkedStageKeys(prev => [...prev, stageKey])
                       }
                     }}
@@ -3753,51 +3760,51 @@ const ProjectDetail: React.FC = () => {
                     End Date: {dayjs(milestone.date).add(editingMilestoneRulesState.duration, 'day').format('DD MMM YYYY')}
                   </Text>
                 )}
-              </div>
+          </div>
 
-              <div style={{
-                display: 'flex',
-                gap: '8px',
-                justifyContent: 'flex-end',
-                paddingTop: '8px'
-              }}>
-                <Button
-                  onClick={() => {
+          <div style={{
+            display: 'flex',
+            gap: '8px',
+            justifyContent: 'flex-end',
+            paddingTop: '8px'
+          }}>
+            <Button
+              onClick={() => {
                     setEditingMilestoneRules(null);
                     setEditingMilestoneRulesState({});
-                  }}
-                  style={{
-                    backgroundColor: '#f5f5f5',
-                    border: '1px solid #f0f0f0',
-                    borderRadius: '6px',
-                    color: '#666',
-                    fontSize: '12px',
-                    padding: '4px 12px',
-                    height: '28px'
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button
+              }}
+              style={{
+                backgroundColor: '#f5f5f5',
+                border: '1px solid #f0f0f0',
+                borderRadius: '6px',
+                color: '#666',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
                   onClick={() => {
                     handleMilestoneRulesChange(editingMilestoneRules, editingMilestoneRulesState);
                     setEditingMilestoneRulesState({});
                   }}
-                  style={{
-                    backgroundColor: '#E23151',
-                    borderColor: '#E23151',
-                    borderRadius: '6px',
-                    color: 'white',
-                    fontSize: '12px',
-                    padding: '4px 12px',
-                    height: '28px'
-                  }}
-                >
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                borderRadius: '6px',
+                color: 'white',
+                fontSize: '12px',
+                padding: '4px 12px',
+                height: '28px'
+              }}
+            >
                   Save Rules
-                </Button>
-              </div>
-            </div>
-          </Modal>
+            </Button>
+          </div>
+        </div>
+      </Modal>
         );
       })()}
 

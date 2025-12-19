@@ -2015,8 +2015,8 @@ const Installation: React.FC = () => {
                                                                     color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
                                                                     filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
                                                                     WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
-                                                                }} 
-                                                            />
+                                                            }}
+                                                        />
                                                         </div>
                                                     </Tooltip>
                                                 ))}
@@ -4374,8 +4374,8 @@ const Installation: React.FC = () => {
                                                                                         color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
                                                                                         filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
                                                                                         WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
-                                                                                    }} 
-                                                                                />
+                                                                                }}
+                                                                            />
                                                                             </div>
                                                                         </Tooltip>
                                                                     ))}

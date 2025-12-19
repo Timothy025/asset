@@ -764,7 +764,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               icon={<FontAwesomeIcon icon={faTrash} />}
               onClick={() => message.info('Delete functionality would be implemented here')}
               size="small"
-              style={{
+              style={{ 
                 color: '#E23151',
                 border: 'none',
                 boxShadow: 'none'
@@ -861,12 +861,12 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           items={allChecklistIds}
           strategy={verticalListSortingStrategy}
         >
-          <Collapse 
-            defaultActiveKey={Object.keys(tasksByStage)}
-            ghost
+      <Collapse 
+        defaultActiveKey={Object.keys(tasksByStage)}
+        ghost
             className="template-stages-collapse"
             expandIconPosition="end"
-            expandIcon={({ isActive }) => (
+        expandIcon={({ isActive }) => (
               <FontAwesomeIcon 
                 icon={faChevronDown} 
                 style={{ 
@@ -874,8 +874,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   transition: 'transform 0.3s'
                 }} 
               />
-            )}
-          >
+        )}
+      >
         {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
           const completedTasks = stageTasks.filter(task => task.completed).length;
           const totalTasks = stageTasks.length;
@@ -894,8 +894,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               header={
                 <div className="stage-header">
                   <Title level={4} className="stage-title" style={{ color: stageColor }}>
-                    {stageLabels[stage as ProjectStage]}
-                  </Title>
+                      {stageLabels[stage as ProjectStage]}
+                    </Title>
                   <Space size="small">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
@@ -903,31 +903,31 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                         {calculatedDateRange}
                       </Text>
                     </div>
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faPlus} />}
-                      onClick={(e) => {
-                        e.stopPropagation();
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faPlus} />}
+                        onClick={(e) => {
+                          e.stopPropagation();
                         handleAddChecklist(stage as ProjectStage);
-                      }}
+                        }}
                       className="add-checklist-button"
-                    >
-                      Add Checklist
-                    </Button>
-                    <Button
-                      type="text"
-                      size="small"
+                      >
+                        Add Checklist
+                      </Button>
+                      <Button
+                        type="text"
+                        size="small"
                       icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={(e) => {
-                        e.stopPropagation();
+                        onClick={(e) => {
+                          e.stopPropagation();
                         setChecklists(prev => ({
                           ...prev,
                           [stage as ProjectStage]: []
                         }));
-                      }}
+                        }}
                       className="clear-stage-button"
-                    />
+                      />
                   </Space>
                 </div>
               }
