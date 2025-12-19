@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { 
   Breadcrumb, 
@@ -16,18 +16,40 @@ import {
   Space,
   Tooltip,
   Typography,
-  Popover
+  Popover,
+  Radio,
+  Checkbox
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
-import MilestoneTemplateModal, {
-  MilestoneTemplateMilestone
-} from '../../components/MilestoneTemplateModal/MilestoneTemplateModal'
+import dayjs from 'dayjs'
 import './MasterDataPage.css'
 
 const { Text } = Typography
+
+// ProjectStage type definition
+export type ProjectStage =
+  | 'executive-project'
+  | 'permitting'
+  | 'installation-planning'
+  | 'in-installation'
+  | 'operational'
+
+// MilestoneTemplateMilestone interface (matching Project Detail structure)
+export interface MilestoneTemplateMilestone {
+  id: string
+  name: string
+  dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'
+  startDateSource?: 'actual' | 'planned'
+  offsetDirection?: 'after' | 'before'
+  offsetDays?: number
+  linkedStageKeys?: ProjectStage[]
+  linkedSubStageIds?: string[]
+  duration?: number
+  endDate?: string
+}
 
 // Master Data Interfaces
 interface Supplier {
@@ -92,7 +114,7 @@ interface MilestoneTemplate {
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<string>('spares')
+  const [activeTab, setActiveTab] = useState<string>('templates')
   const [searchValue, setSearchValue] = useState<string>('')
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
@@ -104,10 +126,95 @@ const MasterDataPage: React.FC = () => {
   const [milestoneTemplateForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
   
+  // Milestone configuration state (matching Project Detail)
+  const [templateNameInput, setTemplateNameInput] = useState<string>('')
+  const [templateMilestones, setTemplateMilestones] = useState<MilestoneTemplateMilestone[]>([])
+  const [editingMilestoneIndex, setEditingMilestoneIndex] = useState<number | null>(null)
+  
+  // Milestone form state
+  const [milestoneNameInput, setMilestoneNameInput] = useState('')
+  const [milestoneOffsetDirection, setMilestoneOffsetDirection] = useState<'after' | 'before' | null>(null)
+  const [milestoneOffsetDays, setMilestoneOffsetDays] = useState<number | null>(null)
+  const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'>('signature')
+  const [milestoneReferenceDateSource, setMilestoneReferenceDateSource] = useState<'actual' | 'planned' | null>(null)
+  const [milestoneReferenceChecklistId, setMilestoneReferenceChecklistId] = useState<string | null>(null)
+  const [milestoneReferenceStageKey, setMilestoneReferenceStageKey] = useState<ProjectStage | null>(null)
+  const [milestoneEndRuleDirection, setMilestoneEndRuleDirection] = useState<'after' | 'before' | null>('after')
+  const [milestoneEndRuleDays, setMilestoneEndRuleDays] = useState<number | null>(150)
+  const [milestoneEndRuleUnit, setMilestoneEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days')
+  const [milestoneEndDateMode, setMilestoneEndDateMode] = useState<'duration' | 'date-reference'>('duration')
+  const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([])
+  const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([])
+  const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage')
+  
+  // Modal visibility states
+  const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false)
+  const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false)
+  const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false)
+  const [isStartReferenceModalOpen, setIsStartReferenceModalOpen] = useState(false)
+  const [isEndDateModalOpen, setIsEndDateModalOpen] = useState(false)
+  const [isCompletionTargetModalOpen, setIsCompletionTargetModalOpen] = useState(false)
+  
   // Filter states
   const [categoryFilter, setCategoryFilter] = useState<string>('')
   const [skuFilter, setSkuFilter] = useState<string>('')
   const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
+  
+  // Stage labels and order (matching Project Detail)
+  const stageLabels: Record<ProjectStage, string> = {
+    'executive-project': 'Executive Project',
+    'permitting': 'Permitting',
+    'installation-planning': 'Installation Planning',
+    'in-installation': 'In Installation',
+    'operational': 'Operational'
+  }
+  
+  const stageOrder: ProjectStage[] = [
+    'executive-project',
+    'permitting',
+    'installation-planning',
+    'in-installation',
+    'operational'
+  ]
+  
+  // Mock stages for checklist selection (similar to MilestoneTemplateModal)
+  const mockStages = [
+    {
+      key: 'executive-project' as ProjectStage,
+      label: 'Executive Project',
+      subStages: [
+        { id: 'substage_executive-charter', title: 'Project Charter Development' }
+      ]
+    },
+    {
+      key: 'permitting' as ProjectStage,
+      label: 'Permitting',
+      subStages: [
+        { id: 'substage_permitting-main', title: 'Permits & Approvals' }
+      ]
+    },
+    {
+      key: 'installation-planning' as ProjectStage,
+      label: 'Installation Planning',
+      subStages: [
+        { id: 'substage_planning-schedule', title: 'Installation Schedule & Resources' }
+      ]
+    },
+    {
+      key: 'in-installation' as ProjectStage,
+      label: 'In Installation',
+      subStages: [
+        { id: 'substage_installation-field', title: 'Field Installation Checklist' }
+      ]
+    },
+    {
+      key: 'operational' as ProjectStage,
+      label: 'Operational',
+      subStages: [
+        { id: 'substage_operational-handover', title: 'Handover & Go-Live' }
+      ]
+    }
+  ]
   
   // Handle template type filter toggle
   const handleTemplateTypeToggle = (type: string) => {
@@ -1501,10 +1608,6 @@ const MasterDataPage: React.FC = () => {
                 size="small"
                 onClick={() => {
                   setEditingMilestoneTemplate(record)
-                  milestoneTemplateForm.setFieldsValue({
-                    name: record.name,
-                    milestones: record.milestones.map(m => ({ name: m.name }))
-                  })
                   setIsMilestoneTemplateModalOpen(true)
                 }}
               />
@@ -1571,16 +1674,220 @@ const MasterDataPage: React.FC = () => {
     setIsAddTemplateModalOpen(false)
     addTemplateForm.resetFields()
     // Redirect to the Template Builder page with template data
-    navigate('/template-builder', { 
-      state: { 
-        templateData: {
-          templateId: `TMP${Date.now()}`,
-          templateTitle: values.templateTitle,
-          templateType: values.templateType,
-          checklistGroups: []
+  }
+  
+  // Reset milestone form state
+  const resetMilestoneForm = () => {
+    setMilestoneNameInput('')
+    setMilestoneOffsetDirection(null)
+    setMilestoneOffsetDays(null)
+    setMilestoneReferenceDateType('signature')
+    setMilestoneReferenceDateSource(null)
+    setMilestoneReferenceChecklistId(null)
+    setMilestoneReferenceStageKey(null)
+    setMilestoneEndRuleDirection('after')
+    setMilestoneEndRuleDays(150)
+    setMilestoneEndRuleUnit('days')
+    setMilestoneEndDateMode('duration')
+    setMilestoneLinkedStageKeys([])
+    setMilestoneLinkedChecklistIds([])
+    setCompletionTargetType('stage')
+    setEditingMilestoneIndex(null)
+  }
+  
+  // Initialize template modal when opened
+  useEffect(() => {
+    if (isMilestoneTemplateModalOpen) {
+      if (editingMilestoneTemplate) {
+        setTemplateNameInput(editingMilestoneTemplate.name)
+        setTemplateMilestones(editingMilestoneTemplate.milestones || [])
+      } else {
+        setTemplateNameInput('')
+        setTemplateMilestones([])
+      }
+      resetMilestoneForm()
+    }
+  }, [isMilestoneTemplateModalOpen, editingMilestoneTemplate])
+  
+  // Handle adding/editing milestone
+  const handleAddMilestoneSave = () => {
+    const name = milestoneNameInput.trim()
+    if (!name) {
+      message.warning('Please enter a milestone name')
+      return
+    }
+    
+    // Build milestone rules object
+    let dateType: string = 'signature-date'
+    if (milestoneReferenceDateType === 'signature') {
+      dateType = 'signature-date'
+    } else if (milestoneReferenceDateType === 'start-date') {
+      dateType = 'start-date'
+    } else if (milestoneReferenceDateType === 'milestone-start-date') {
+      dateType = 'milestone-start-date'
+    } else if (milestoneReferenceDateType === 'milestone-end-date') {
+      dateType = 'milestone-end-date'
+    } else if (milestoneReferenceDateType === 'checklist-start-date') {
+      dateType = 'checklist-start-date'
+    } else if (milestoneReferenceDateType === 'checklist-end-date') {
+      dateType = 'checklist-end-date'
+    } else if (milestoneReferenceDateType === 'stage-start-date') {
+      dateType = 'stage-start-date'
+    } else if (milestoneReferenceDateType === 'stage-end-date') {
+      dateType = 'stage-end-date'
+    }
+    
+    const milestone: MilestoneTemplateMilestone = {
+      id: editingMilestoneIndex !== null 
+        ? templateMilestones[editingMilestoneIndex].id 
+        : `mt-${Date.now()}-${templateMilestones.length + 1}`,
+      name: name,
+      dateType: dateType as any,
+      startDateSource: milestoneReferenceDateSource || 'actual',
+      offsetDirection: milestoneOffsetDirection || undefined,
+      offsetDays: milestoneOffsetDays || undefined,
+      linkedStageKeys: milestoneLinkedStageKeys.length > 0 
+        ? milestoneLinkedStageKeys 
+        : (milestoneReferenceStageKey ? [milestoneReferenceStageKey] : undefined),
+      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 
+        ? milestoneLinkedChecklistIds 
+        : (milestoneReferenceChecklistId ? [milestoneReferenceChecklistId] : undefined),
+      duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
+        ? (milestoneEndRuleUnit === 'days' 
+            ? milestoneEndRuleDays
+            : milestoneEndRuleUnit === 'weeks'
+            ? milestoneEndRuleDays * 7
+            : milestoneEndRuleDays * 30)
+        : undefined,
+    }
+    
+    if (editingMilestoneIndex !== null) {
+      // Update existing milestone
+      const updated = [...templateMilestones]
+      updated[editingMilestoneIndex] = milestone
+      setTemplateMilestones(updated)
+    } else {
+      // Add new milestone
+      setTemplateMilestones([...templateMilestones, milestone])
+    }
+    
+    setIsAddMilestoneModalVisible(false)
+    resetMilestoneForm()
+  }
+  
+  // Handle editing milestone
+  const handleEditMilestone = (index: number) => {
+    const milestone = templateMilestones[index]
+    setMilestoneNameInput(milestone.name || '')
+    setMilestoneOffsetDirection(milestone.offsetDirection || null)
+    setMilestoneOffsetDays(milestone.offsetDays || null)
+    
+    if (milestone.dateType === 'signature-date') {
+      setMilestoneReferenceDateType('signature')
+      setMilestoneReferenceDateSource(null)
+    } else if (milestone.dateType === 'start-date') {
+      setMilestoneReferenceDateType('start-date')
+      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+    } else if (milestone.dateType === 'milestone-start-date') {
+      setMilestoneReferenceDateType('milestone-start-date')
+      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+    } else if (milestone.dateType === 'milestone-end-date') {
+      setMilestoneReferenceDateType('milestone-end-date')
+      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+    } else if (milestone.dateType === 'checklist-start-date') {
+      setMilestoneReferenceDateType('checklist-start-date')
+      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+      setMilestoneReferenceChecklistId(milestone.linkedSubStageIds?.[0] || null)
+    } else if (milestone.dateType === 'checklist-end-date') {
+      setMilestoneReferenceDateType('checklist-end-date')
+      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+      setMilestoneReferenceChecklistId(milestone.linkedSubStageIds?.[0] || null)
+    } else if (milestone.dateType === 'stage-start-date') {
+      setMilestoneReferenceDateType('stage-start-date')
+      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+      setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null)
+    } else if (milestone.dateType === 'stage-end-date') {
+      setMilestoneReferenceDateType('stage-end-date')
+      setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
+      setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null)
+    }
+    
+    setMilestoneLinkedStageKeys(milestone.linkedStageKeys || [])
+    setMilestoneLinkedChecklistIds(milestone.linkedSubStageIds || [])
+    setEditingMilestoneIndex(index)
+    setIsAddMilestoneModalVisible(true)
+  }
+  
+  // Handle deleting milestone
+  const handleDeleteMilestone = (index: number) => {
+    const updated = templateMilestones.filter((_, i) => i !== index)
+    setTemplateMilestones(updated)
+  }
+  
+  // Handle saving template
+  const handleSaveTemplate = () => {
+    const trimmedName = templateNameInput.trim()
+    if (!trimmedName) {
+      message.error('Please enter a template name.')
+      return
+    }
+    
+    if (templateMilestones.length === 0) {
+      message.error('Please add at least one milestone.')
+      return
+    }
+    
+    const existingWithSameName = milestoneTemplates.find(
+      template => template.name.toLowerCase() === trimmedName.toLowerCase()
+    )
+    
+    if (
+      existingWithSameName &&
+      existingWithSameName.id !== editingMilestoneTemplate?.id
+    ) {
+      message.error('Template name must be unique.')
+      return
+    }
+    
+    if (editingMilestoneTemplate) {
+      setMilestoneTemplates(previous =>
+        previous.map(template =>
+          template.id === editingMilestoneTemplate.id
+            ? {
+                ...template,
+                name: trimmedName,
+                milestones: templateMilestones
+              }
+            : template
+        )
+      )
+      message.success('Milestone template updated successfully.')
+    } else {
+      const newTemplateId = `mt-${Date.now()}`
+      const withIds: MilestoneTemplateMilestone[] = templateMilestones.map(
+        (milestone, index) => ({
+          ...milestone,
+          id: milestone.id || `${newTemplateId}-m${index + 1}`
+        })
+      )
+      
+      setMilestoneTemplates(previous => [
+        ...previous,
+        {
+          id: newTemplateId,
+          name: trimmedName,
+          milestones: withIds,
+          linkedProjectCount: 0
         }
-      } 
-    })
+      ])
+      message.success('Milestone template created successfully.')
+    }
+    
+    setIsMilestoneTemplateModalOpen(false)
+    setEditingMilestoneTemplate(null)
+    setTemplateNameInput('')
+    setTemplateMilestones([])
+    resetMilestoneForm()
   }
 
   // Function to generate next series number
@@ -1778,6 +2085,30 @@ const MasterDataPage: React.FC = () => {
           size="small"
             items={[
               {
+              key: 'templates',
+              label: 'Template',
+                children: (
+                  <Table
+                  columns={templateColumns}
+                  dataSource={filteredTemplates}
+                  rowKey="key"
+                    pagination={{
+                    total: filteredTemplates.length,
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
+                    showLessItems: true
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                  />
+                )
+              },
+              {
               key: 'spares',
               label: 'Spares',
                 children: (
@@ -1811,30 +2142,6 @@ const MasterDataPage: React.FC = () => {
                   rowKey="key"
                     pagination={{
                     total: filteredSuppliers.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
-                    showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                  />
-                )
-              },
-              {
-              key: 'templates',
-              label: 'Template',
-                children: (
-                  <Table
-                  columns={templateColumns}
-                  dataSource={filteredTemplates}
-                  rowKey="key"
-                    pagination={{
-                    total: filteredTemplates.length,
                       pageSize: 15,
                       showSizeChanger: true,
                       showQuickJumper: true,
@@ -2200,71 +2507,833 @@ const MasterDataPage: React.FC = () => {
         </Form>
       </Modal>
 
-      <MilestoneTemplateModal
+      {/* Milestone Template Modal */}
+      <Modal
+        title={editingMilestoneTemplate ? 'Edit Milestone Template' : 'Create Milestone Template'}
         open={isMilestoneTemplateModalOpen}
-        templateName={editingMilestoneTemplate ? editingMilestoneTemplate.name : ''}
-        milestones={editingMilestoneTemplate ? editingMilestoneTemplate.milestones : []}
         onCancel={() => {
           setIsMilestoneTemplateModalOpen(false)
           setEditingMilestoneTemplate(null)
+          setTemplateNameInput('')
+          setTemplateMilestones([])
+          resetMilestoneForm()
         }}
-        onSave={({ name, milestones }) => {
-          const trimmedName = name.trim()
-          if (!trimmedName) {
-            message.error('Please enter a template name.')
-            return
+        onOk={handleSaveTemplate}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
           }
+        }}
+        width={900}
+        centered
+        destroyOnClose
+      >
+        <div style={{ marginTop: 16 }}>
+          <div style={{ marginBottom: 24 }}>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Template Name
+            </Text>
+            <Input
+              value={templateNameInput}
+              placeholder="Enter template name"
+              onChange={(e) => setTemplateNameInput(e.target.value)}
+            />
+          </div>
+          
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <Text strong style={{ fontSize: 14 }}>
+                Milestones
+              </Text>
+              <Button
+                type="primary"
+                size="small"
+                onClick={() => {
+                  resetMilestoneForm()
+                  setIsAddMilestoneModalVisible(true)
+                }}
+                style={{
+                  backgroundColor: colors.primary.main,
+                  borderColor: colors.primary.main
+                }}
+              >
+                <FontAwesomeIcon icon={faPlus} style={{ marginRight: 4 }} />
+                Add Milestone
+              </Button>
+            </div>
+            
+            {templateMilestones.length === 0 ? (
+              <div style={{ 
+                padding: 24, 
+                textAlign: 'center', 
+                border: '1px dashed #d9d9d9', 
+                borderRadius: 4,
+                backgroundColor: '#fafafa'
+              }}>
+                <Text type="secondary">No milestones added yet. Click "Add Milestone" to get started.</Text>
+              </div>
+            ) : (
+              <div style={{ border: '1px solid #f0f0f0', borderRadius: 4 }}>
+                {templateMilestones.map((milestone, index) => (
+                  <div
+                    key={milestone.id}
+                    style={{
+                      padding: 12,
+                      borderBottom: index < templateMilestones.length - 1 ? '1px solid #f0f0f0' : 'none',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
+                    }}
+                  >
+                    <div style={{ flex: 1 }}>
+                      <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>
+                        {milestone.name}
+                      </Text>
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        {milestone.dateType === 'signature-date' 
+                          ? 'Based on: Project signature date'
+                          : milestone.dateType === 'start-date'
+                          ? `Based on: Project ${milestone.startDateSource || 'actual'} start date`
+                          : milestone.dateType === 'milestone-start-date'
+                          ? `Based on: Milestone ${milestone.startDateSource || 'actual'} start date`
+                          : milestone.dateType === 'milestone-end-date'
+                          ? `Based on: Milestone ${milestone.startDateSource || 'actual'} end date`
+                          : milestone.dateType === 'checklist-start-date'
+                          ? `Based on: Checklist ${milestone.startDateSource || 'actual'} start date`
+                          : milestone.dateType === 'checklist-end-date'
+                          ? `Based on: Checklist ${milestone.startDateSource || 'actual'} end date`
+                          : milestone.dateType === 'stage-start-date'
+                          ? `Based on: Stage ${milestone.startDateSource || 'actual'} start date`
+                          : milestone.dateType === 'stage-end-date'
+                          ? `Based on: Stage ${milestone.startDateSource || 'actual'} end date`
+                          : 'Manual date'}
+                        {milestone.offsetDirection && milestone.offsetDays != null && (
+                          ` ${milestone.offsetDirection === 'after' ? 'after' : 'before'} ${milestone.offsetDays} day${milestone.offsetDays === 1 ? '' : 's'}`
+                        )}
+                      </Text>
+                    </div>
+                    <Space>
+                      <Button
+                        type="link"
+                        size="small"
+                        onClick={() => handleEditMilestone(index)}
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                      >
+                        Edit
+                      </Button>
+                      <Popconfirm
+                        title="Are you sure you want to delete this milestone?"
+                        onConfirm={() => handleDeleteMilestone(index)}
+                        okText="Yes"
+                        cancelText="No"
+                      >
+                        <Button
+                          type="link"
+                          size="small"
+                          danger
+                          icon={<FontAwesomeIcon icon={faTrash} />}
+                        >
+                          Delete
+                        </Button>
+                      </Popconfirm>
+                    </Space>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </Modal>
 
-          const existingWithSameName = milestoneTemplates.find(
-            template => template.name.toLowerCase() === trimmedName.toLowerCase()
-          )
-
-          if (
-            existingWithSameName &&
-            existingWithSameName.id !== editingMilestoneTemplate?.id
-          ) {
-            message.error('Template name must be unique.')
-            return
+      {/* Add Milestone Modal - Declarative Sentence Style (Matching Project Detail) */}
+      <Modal
+        title={editingMilestoneIndex !== null ? 'Edit Milestone' : 'Add Milestone'}
+        open={isAddMilestoneModalVisible}
+        onCancel={() => {
+          setIsAddMilestoneModalVisible(false)
+          resetMilestoneForm()
+        }}
+        afterClose={() => {
+          resetMilestoneForm()
+        }}
+        onOk={handleAddMilestoneSave}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
           }
+        }}
+        width={820}
+        centered
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8 }}>
+          <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
+            {/* Milestone name */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsMilestoneNameModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {milestoneNameInput || 'Milestone name'}
+            </Button>
+            {' milestone starts '}
+            {/* Start rule: exactly / before n days / after n days */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsStartRuleModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (!milestoneOffsetDirection || milestoneOffsetDays == null) return 'exactly'
+                const days = milestoneOffsetDays
+                const directionLabel =
+                  milestoneOffsetDirection === 'after' ? 'after' : 'before'
+                return `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
+              })()}
+            </Button>
+            {' '}
+            {/* Start reference date */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsStartReferenceModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (milestoneReferenceDateType === 'signature') {
+                  return 'on project signature date'
+                }
+                const sourceLabel = milestoneReferenceDateSource === 'planned' ? 'planned' : 'actual'
+                if (milestoneReferenceDateType === 'start-date') {
+                  return `on project ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'milestone-start-date') {
+                  return `on milestone ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'milestone-end-date') {
+                  return `on milestone ${sourceLabel} end date`
+                }
+                if (milestoneReferenceDateType === 'checklist-start-date') {
+                  return `on checklist ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'checklist-end-date') {
+                  return `on checklist ${sourceLabel} end date`
+                }
+                if (milestoneReferenceDateType === 'stage-start-date') {
+                  return `on stage ${sourceLabel} start date`
+                }
+                if (milestoneReferenceDateType === 'stage-end-date') {
+                  return `on stage ${sourceLabel} end date`
+                }
+                return 'on project signature date'
+              })()}
+            </Button>
+            {' and ends '}
+            {/* End date configuration */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsEndDateModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (milestoneEndDateMode === 'duration') {
+                  if (!milestoneEndRuleDirection || milestoneEndRuleDays == null) return 'exactly from start'
+                  const value = milestoneEndRuleDays
+                  const directionLabel =
+                    milestoneEndRuleDirection === 'after' ? 'after' : 'before'
+                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                    ? `day${value === 1 ? '' : 's'}`
+                    : milestoneEndRuleUnit === 'weeks'
+                    ? `week${value === 1 ? '' : 's'}`
+                    : `month${value === 1 ? '' : 's'}`
+                  return `${directionLabel} ${value} ${unitLabel} from start`
+                }
+                return 'exactly from start'
+              })()}
+            </Button>
+            {'.'}
+            <div style={{ marginTop: 12 }}>
+              {'The milestone is considered to be completed when '}
+              <Button
+                type="link"
+                size="small"
+                onClick={() => setIsCompletionTargetModalOpen(true)}
+                style={{
+                  padding: '0 6px',
+                  height: 'auto',
+                  fontSize: 16,
+                  color: colors.primary.main,
+                  fontWeight: 500,
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: 4
+                }}
+              >
+                {(() => {
+                  if (completionTargetType === 'project') {
+                    return 'project (project)'
+                  }
+                  if (milestoneLinkedChecklistIds.length > 0) {
+                    return 'checklist (checklist)'
+                  }
+                  if (milestoneLinkedStageKeys.length > 0) {
+                    const stage = stageOrder.find(key => milestoneLinkedStageKeys.includes(key))
+                    return `${stage ? stageLabels[stage] : 'stage'} (stage)`
+                  }
+                  return 'site survey (stage/checklist)'
+                })()}
+              </Button>
+              {' is completed.'}
+            </div>
+          </Typography.Paragraph>
+        </div>
+      </Modal>
 
-          if (editingMilestoneTemplate) {
-            setMilestoneTemplates(previous =>
-              previous.map(template =>
-                template.id === editingMilestoneTemplate.id
-                  ? {
-                      ...template,
-                      name: trimmedName,
-                      milestones
-                    }
-                  : template
-              )
-            )
-            message.success('Milestone template updated successfully.')
-          } else {
-            const newTemplateId = `mt-${Date.now()}`
-            const withIds: MilestoneTemplateMilestone[] = milestones.map(
-              (milestone, index) => ({
-                ...milestone,
-                id: milestone.id || `${newTemplateId}-m${index + 1}`
-              })
-            )
+      {/* Milestone Name Modal */}
+      <Modal
+        title="Milestone Name"
+        open={isMilestoneNameModalOpen}
+        onCancel={() => setIsMilestoneNameModalOpen(false)}
+        onOk={() => {
+          setIsMilestoneNameModalOpen(false)
+        }}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={400}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8 }}>
+          <Input
+            value={milestoneNameInput}
+            placeholder="Enter milestone name"
+            onChange={(e) => setMilestoneNameInput(e.target.value)}
+            onPressEnter={() => {
+              setIsMilestoneNameModalOpen(false)
+            }}
+            autoFocus
+          />
+        </div>
+      </Modal>
 
-            setMilestoneTemplates(previous => [
-              ...previous,
-              {
-                id: newTemplateId,
-                name: trimmedName,
-                milestones: withIds,
-                linkedProjectCount: 0
+      {/* Start Rule Modal */}
+      <Modal
+        title="Start Rule"
+        open={isStartRuleModalOpen}
+        onCancel={() => setIsStartRuleModalOpen(false)}
+        onOk={() => setIsStartRuleModalOpen(false)}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={400}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              When should the milestone start?
+            </Text>
+            <Radio.Group
+              value={
+                !milestoneOffsetDirection || milestoneOffsetDays == null
+                  ? 'exactly'
+                  : milestoneOffsetDirection
               }
-            ])
-            message.success('Milestone template created successfully.')
-          }
+              onChange={(e) => {
+                const nextRule = e.target.value as 'exactly' | 'before' | 'after'
+                if (nextRule === 'exactly') {
+                  setMilestoneOffsetDirection(null)
+                  setMilestoneOffsetDays(null)
+                } else {
+                  setMilestoneOffsetDirection(nextRule)
+                  if (milestoneOffsetDays == null) setMilestoneOffsetDays(150)
+                }
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+            >
+              <Radio value="exactly" style={{ fontSize: 14 }}>
+                Exactly
+              </Radio>
+              <Radio value="before" style={{ fontSize: 14 }}>
+                Before
+              </Radio>
+              <Radio value="after" style={{ fontSize: 14 }}>
+                After
+              </Radio>
+            </Radio.Group>
+            {milestoneOffsetDirection && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  How many days?
+                </Text>
+                <InputNumber
+                  min={0}
+                  placeholder="Days"
+                  value={milestoneOffsetDays ?? undefined}
+                  onChange={(value) =>
+                    setMilestoneOffsetDays(typeof value === 'number' ? value : null)
+                  }
+                  style={{ width: '100%' }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </Modal>
 
-          setIsMilestoneTemplateModalOpen(false)
-          setEditingMilestoneTemplate(null)
+      {/* Start Reference Date Modal */}
+      <Modal
+        title="Start Reference Date"
+        open={isStartReferenceModalOpen}
+        onCancel={() => setIsStartReferenceModalOpen(false)}
+        onOk={() => setIsStartReferenceModalOpen(false)}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
         }}
-      />
+        centered
+        width={500}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Which date should this be based on?
+            </Text>
+            <Select
+              showSearch
+              placeholder="Select date type"
+              value={
+                milestoneReferenceDateType === 'signature'
+                  ? 'signature'
+                  : milestoneReferenceDateType === 'start-date'
+                  ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'milestone-start-date'
+                  ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'milestone-end-date'
+                  ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'checklist-start-date'
+                  ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'checklist-end-date'
+                  ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'stage-start-date'
+                  ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
+                  : milestoneReferenceDateType === 'stage-end-date'
+                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
+                  : undefined
+              }
+              onChange={(value) => {
+                if (value === 'signature') {
+                  setMilestoneReferenceDateType('signature')
+                  setMilestoneReferenceDateSource(null)
+                } else {
+                  const parts = value.split('-')
+                  const source = parts[parts.length - 1]
+                  const dateSource = source === 'planned' ? 'planned' : 'actual'
+                  const typePart = parts.slice(0, -1).join('-')
+                  
+                  if (typePart === 'start-date') {
+                    setMilestoneReferenceDateType('start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                  } else if (typePart === 'milestone-start-date') {
+                    setMilestoneReferenceDateType('milestone-start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                  } else if (typePart === 'milestone-end-date') {
+                    setMilestoneReferenceDateType('milestone-end-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                  } else if (typePart === 'checklist-start-date') {
+                    setMilestoneReferenceDateType('checklist-start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceChecklistId(null)
+                  } else if (typePart === 'checklist-end-date') {
+                    setMilestoneReferenceDateType('checklist-end-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceChecklistId(null)
+                  } else if (typePart === 'stage-start-date') {
+                    setMilestoneReferenceDateType('stage-start-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceStageKey(null)
+                  } else if (typePart === 'stage-end-date') {
+                    setMilestoneReferenceDateType('stage-end-date')
+                    setMilestoneReferenceDateSource(dateSource)
+                    setMilestoneReferenceStageKey(null)
+                  }
+                }
+              }}
+              style={{ width: '100%' }}
+              optionFilterProp="label"
+            >
+              <Select.Option value="signature" label="Project signature date">
+                Project signature date
+              </Select.Option>
+              <Select.OptGroup label="Project start date">
+                <Select.Option value="start-date-planned" label="Project start date - Planned">
+                  Project start date - Planned
+                </Select.Option>
+                <Select.Option value="start-date-actual" label="Project start date - Actual">
+                  Project start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Milestone start date">
+                <Select.Option value="milestone-start-date-planned" label="Milestone start date - Planned">
+                  Milestone start date - Planned
+                </Select.Option>
+                <Select.Option value="milestone-start-date-actual" label="Milestone start date - Actual">
+                  Milestone start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Milestone end date">
+                <Select.Option value="milestone-end-date-planned" label="Milestone end date - Planned">
+                  Milestone end date - Planned
+                </Select.Option>
+                <Select.Option value="milestone-end-date-actual" label="Milestone end date - Actual">
+                  Milestone end date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Checklist start date">
+                <Select.Option value="checklist-start-date-planned" label="Checklist start date - Planned">
+                  Checklist start date - Planned
+                </Select.Option>
+                <Select.Option value="checklist-start-date-actual" label="Checklist start date - Actual">
+                  Checklist start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Checklist end date">
+                <Select.Option value="checklist-end-date-planned" label="Checklist end date - Planned">
+                  Checklist end date - Planned
+                </Select.Option>
+                <Select.Option value="checklist-end-date-actual" label="Checklist end date - Actual">
+                  Checklist end date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Stage start date">
+                <Select.Option value="stage-start-date-planned" label="Stage start date - Planned">
+                  Stage start date - Planned
+                </Select.Option>
+                <Select.Option value="stage-start-date-actual" label="Stage start date - Actual">
+                  Stage start date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+              <Select.OptGroup label="Stage end date">
+                <Select.Option value="stage-end-date-planned" label="Stage end date - Planned">
+                  Stage end date - Planned
+                </Select.Option>
+                <Select.Option value="stage-end-date-actual" label="Stage end date - Actual">
+                  Stage end date - Actual
+                </Select.Option>
+              </Select.OptGroup>
+            </Select>
+            
+            {/* Dependent dropdown for checklist selection */}
+            {(milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Which checklist?
+                </Text>
+                <Select
+                  showSearch
+                  placeholder="Select checklist"
+                  value={milestoneReferenceChecklistId || undefined}
+                  onChange={value => {
+                    setMilestoneReferenceChecklistId(value)
+                  }}
+                  style={{ width: '100%' }}
+                  optionFilterProp="label"
+                >
+                  {mockStages.map(stage => (
+                    <Select.OptGroup key={stage.key} label={stage.label}>
+                      {stage.subStages.map(subStage => (
+                        <Select.Option
+                          key={subStage.id}
+                          value={subStage.id}
+                          label={`${stage.label} - ${subStage.title}`}
+                        >
+                          {subStage.title}
+                        </Select.Option>
+                      ))}
+                    </Select.OptGroup>
+                  ))}
+                </Select>
+              </div>
+            )}
+            
+            {/* Dependent dropdown for stage selection */}
+            {(milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') && (
+              <div style={{ marginTop: 16 }}>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Which stage?
+                </Text>
+                <Select
+                  showSearch
+                  placeholder="Select stage"
+                  value={milestoneReferenceStageKey || undefined}
+                  onChange={value => {
+                    setMilestoneReferenceStageKey(value as ProjectStage)
+                  }}
+                  style={{ width: '100%' }}
+                  optionFilterProp="label"
+                >
+                  {stageOrder.map(stage => (
+                    <Select.Option
+                      key={stage}
+                      value={stage}
+                      label={stageLabels[stage]}
+                    >
+                      {stageLabels[stage]}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </div>
+            )}
+          </div>
+        </div>
+      </Modal>
+
+      {/* End Date Configuration Modal */}
+      <Modal
+        title="Configure End Date"
+        open={isEndDateModalOpen}
+        onCancel={() => setIsEndDateModalOpen(false)}
+        onOk={() => setIsEndDateModalOpen(false)}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={600}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              How should the end date be determined?
+            </Text>
+            <Radio.Group
+              value={milestoneEndDateMode}
+              onChange={(e) => {
+                const mode = e.target.value as 'duration' | 'date-reference'
+                setMilestoneEndDateMode(mode)
+                if (mode === 'duration') {
+                  if (!milestoneEndRuleDirection) {
+                    setMilestoneEndRuleDirection('after')
+                    setMilestoneEndRuleDays(150)
+                  }
+                  setMilestoneEndRuleUnit('days')
+                }
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+            >
+              <Radio value="duration" style={{ fontSize: 14 }}>
+                Duration from start date
+              </Radio>
+              <Radio value="date-reference" style={{ fontSize: 14 }}>
+                Based on project/checklist/stage date
+              </Radio>
+            </Radio.Group>
+          </div>
+
+          {milestoneEndDateMode === 'duration' && (
+            <>
+              <div>
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  How many?
+                </Text>
+                <InputNumber
+                  min={0}
+                  placeholder="Number"
+                  value={milestoneEndRuleDays ?? undefined}
+                  onChange={(value) => {
+                    setMilestoneEndRuleDays(typeof value === 'number' ? value : null)
+                    if (typeof value === 'number' && !milestoneEndRuleDirection) {
+                      setMilestoneEndRuleDirection('after')
+                    }
+                  }}
+                  style={{ width: '100%', marginBottom: 16 }}
+                />
+                <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                  Unit
+                </Text>
+                <Radio.Group
+                  value={milestoneEndRuleUnit}
+                  onChange={(e) => setMilestoneEndRuleUnit(e.target.value)}
+                  style={{ display: 'flex', gap: 16 }}
+                >
+                  <Radio value="days" style={{ fontSize: 14 }}>
+                    Days
+                  </Radio>
+                  <Radio value="weeks" style={{ fontSize: 14 }}>
+                    Weeks
+                  </Radio>
+                  <Radio value="months" style={{ fontSize: 14 }}>
+                    Months
+                  </Radio>
+                </Radio.Group>
+              </div>
+            </>
+          )}
+        </div>
+      </Modal>
+
+      {/* Completion Target Modal */}
+      <Modal
+        title="Completion Target"
+        open={isCompletionTargetModalOpen}
+        onCancel={() => setIsCompletionTargetModalOpen(false)}
+        onOk={() => setIsCompletionTargetModalOpen(false)}
+        okText="Done"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        centered
+        width={500}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              What should trigger milestone completion?
+            </Text>
+            <Radio.Group
+              value={completionTargetType}
+              onChange={(e) => {
+                const type = e.target.value as 'checklist' | 'stage' | 'project'
+                setCompletionTargetType(type)
+                if (type === 'project') {
+                  setMilestoneLinkedStageKeys([])
+                  setMilestoneLinkedChecklistIds([])
+                }
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+            >
+              <Radio value="project" style={{ fontSize: 14 }}>
+                Project completion
+              </Radio>
+              <Radio value="stage" style={{ fontSize: 14 }}>
+                Stage completion
+              </Radio>
+              <Radio value="checklist" style={{ fontSize: 14 }}>
+                Checklist completion
+              </Radio>
+            </Radio.Group>
+          </div>
+
+          {completionTargetType === 'stage' && (
+            <div>
+              <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                Select stages
+              </Text>
+              {stageOrder.map(stageKey => (
+                <div key={stageKey} style={{ marginBottom: 4 }}>
+                  <Checkbox
+                    checked={milestoneLinkedStageKeys.includes(stageKey)}
+                    onChange={() => {
+                      const exists = milestoneLinkedStageKeys.includes(stageKey)
+                      if (exists) {
+                        setMilestoneLinkedStageKeys(prev => prev.filter(key => key !== stageKey))
+                      } else {
+                        setMilestoneLinkedStageKeys(prev => [...prev, stageKey])
+                      }
+                    }}
+                    style={{ fontSize: 14 }}
+                  >
+                    {stageLabels[stageKey]}
+                  </Checkbox>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {completionTargetType === 'checklist' && (
+            <div>
+              <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+                Select checklists
+              </Text>
+              {mockStages.map(stage => (
+                <div key={stage.key} style={{ marginBottom: 8 }}>
+                  <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
+                    {stage.label}
+                  </Text>
+                  {stage.subStages.map(subStage => (
+                    <div key={subStage.id} style={{ marginLeft: 16, marginBottom: 4 }}>
+                      <Checkbox
+                        checked={milestoneLinkedChecklistIds.includes(subStage.id)}
+                        onChange={() => {
+                          const exists = milestoneLinkedChecklistIds.includes(subStage.id)
+                          if (exists) {
+                            setMilestoneLinkedChecklistIds(prev => prev.filter(id => id !== subStage.id))
+                          } else {
+                            setMilestoneLinkedChecklistIds(prev => [...prev, subStage.id])
+                          }
+                        }}
+                        style={{ fontSize: 14 }}
+                      >
+                        {subStage.title}
+                      </Checkbox>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </Modal>
     </div>
   )
 }
