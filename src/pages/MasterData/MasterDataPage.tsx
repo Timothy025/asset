@@ -2911,7 +2911,7 @@ const MasterDataPage: React.FC = () => {
                 if (nextRule === 'exactly') {
                   setMilestoneOffsetDirection(null)
                   setMilestoneOffsetDays(null)
-                } else {
+          } else {
                   setMilestoneOffsetDirection(nextRule)
                   if (milestoneOffsetDays == null) setMilestoneOffsetDays(150)
                 }
@@ -3341,7 +3341,7 @@ const MasterDataPage: React.FC = () => {
                         setMilestoneLinkedStageKeys(prev => prev.filter(key => key !== stageKey))
                       } else {
                         setMilestoneLinkedStageKeys(prev => [...prev, stageKey])
-                      }
+          }
                     }}
                     style={{ fontSize: 14 }}
                   >

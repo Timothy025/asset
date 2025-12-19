@@ -3690,7 +3690,7 @@ const ProjectDetail: React.FC = () => {
                     )
                   })}
                 </Select>
-              </div>
+            </div>
             )}
             
             {/* Dependent dropdown for stage selection */}
