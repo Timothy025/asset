@@ -122,6 +122,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([]);
   const [checklistTitles, setChecklistTitles] = useState<Record<string, string>>({});
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null);
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -411,11 +412,18 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
   const handleChecklistDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    const activeId = active.id as string;
+    
+    // Handle task/item drag
+    if (activeId.includes('-item-')) {
+      handleTaskDragEnd(event);
+      return;
+    }
+    
     setActiveChecklistId(null);
 
     if (!over) return;
 
-    const activeId = active.id as string;
     const overId = over.id as string;
 
     // Parse checklist ID format: "stage-checklistId"
@@ -464,6 +472,167 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         
         return newChecklists;
       });
+    }
+  };
+
+  // Handle task/item drag end
+  const handleTaskDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveTaskId(null);
+
+    if (!over) return;
+
+    const activeId = active.id as string;
+    const overId = over.id as string;
+
+    // Parse task ID format: "stage-checklistId-itemId"
+    const parseTaskId = (id: string) => {
+      if (id.includes('-item-')) {
+        const parts = id.split('-item-');
+        const stageChecklistParts = parts[0].split('-checklist-');
+        return {
+          stage: stageChecklistParts[0] as ProjectStage,
+          checklistId: stageChecklistParts[1],
+          itemId: parts[1]
+        };
+      }
+      return null;
+    };
+
+    const activeParsed = parseTaskId(activeId);
+    if (!activeParsed) return;
+
+    // Find the task being dragged
+    const sourceChecklist = checklists[activeParsed.stage]?.find(c => c.id === activeParsed.checklistId);
+    const sourceTask = sourceChecklist?.tasks.find(t => t.id === activeParsed.itemId);
+
+    if (!sourceTask || !sourceChecklist) return;
+
+    // Check if dropping on a stage (create new checklist)
+    const overStage = overId as ProjectStage;
+    if (Object.keys(checklists).includes(overStage) && overStage !== activeParsed.stage) {
+      // Create a new checklist in the target stage with this task
+      const [startDate, endDate] = getStageDateRange(overStage);
+      const newChecklist = {
+        id: `checklist-${overStage}-${Date.now()}`,
+        title: 'New Checklist',
+        tasks: [sourceTask],
+        dateRange: [startDate, endDate] as [dayjs.Dayjs, dayjs.Dayjs],
+        assignees: []
+      };
+      
+      setChecklists(prev => ({
+        ...prev,
+        [activeParsed.stage]: prev[activeParsed.stage].map(c =>
+          c.id === activeParsed.checklistId
+            ? { ...c, tasks: c.tasks.filter(t => t.id !== activeParsed.itemId) }
+            : c
+        ),
+        [overStage]: [...prev[overStage], newChecklist]
+      }));
+      setChecklistTitles(prev => ({ ...prev, [newChecklist.id]: 'New Checklist' }));
+      return;
+    }
+
+    // Check if dropping on a checklist
+    const overParsed = parseTaskId(overId);
+    if (overParsed) {
+      // Moving to another checklist
+      const targetChecklist = checklists[overParsed.stage]?.find(c => c.id === overParsed.checklistId);
+      
+      if (targetChecklist) {
+        // Find target task index
+        const targetTaskIndex = targetChecklist.tasks.findIndex(t => t.id === overParsed.itemId);
+        
+        setChecklists(prev => {
+          const newChecklists = { ...prev };
+          
+          if (activeParsed.stage === overParsed.stage) {
+            // Same stage - reorder within or between checklists
+            newChecklists[activeParsed.stage] = prev[activeParsed.stage].map(c => {
+              if (c.id === activeParsed.checklistId && c.id === overParsed.checklistId) {
+                // Same checklist - reorder items
+                const oldIndex = c.tasks.findIndex(t => t.id === activeParsed.itemId);
+                const newIndex = targetTaskIndex >= 0 ? targetTaskIndex : c.tasks.length - 1;
+                if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+                  return {
+                    ...c,
+                    tasks: arrayMove(c.tasks, oldIndex, newIndex)
+                  };
+                }
+                return c;
+              }
+              if (c.id === activeParsed.checklistId) {
+                // Remove from source checklist
+                return {
+                  ...c,
+                  tasks: c.tasks.filter(t => t.id !== activeParsed.itemId)
+                };
+              }
+              if (c.id === overParsed.checklistId) {
+                // Add to target checklist
+                const insertIndex = targetTaskIndex >= 0 ? targetTaskIndex : c.tasks.length;
+                const newTasks = [...c.tasks];
+                newTasks.splice(insertIndex, 0, sourceTask);
+                return {
+                  ...c,
+                  tasks: newTasks
+                };
+              }
+              return c;
+            });
+          } else {
+            // Different stages
+            // Remove from source
+            newChecklists[activeParsed.stage] = prev[activeParsed.stage].map(c =>
+              c.id === activeParsed.checklistId
+                ? { ...c, tasks: c.tasks.filter(t => t.id !== activeParsed.itemId) }
+                : c
+            );
+            
+            // Add to target
+            newChecklists[overParsed.stage] = prev[overParsed.stage].map(c => {
+              if (c.id === overParsed.checklistId) {
+                const insertIndex = targetTaskIndex >= 0 ? targetTaskIndex : c.tasks.length;
+                const newTasks = [...c.tasks];
+                newTasks.splice(insertIndex, 0, sourceTask);
+                return {
+                  ...c,
+                  tasks: newTasks
+                };
+              }
+              return c;
+            });
+          }
+          
+          return newChecklists;
+        });
+        return;
+      }
+    }
+
+    // Check if dropping on a checklist (by checklist ID)
+    const checklistParts = overId.split('-checklist-');
+    if (checklistParts.length === 2) {
+      const targetStage = checklistParts[0] as ProjectStage;
+      const targetChecklistId = checklistParts[1];
+      const targetChecklist = checklists[targetStage]?.find(c => c.id === targetChecklistId);
+      
+      if (targetChecklist) {
+        setChecklists(prev => ({
+          ...prev,
+          [activeParsed.stage]: prev[activeParsed.stage].map(c =>
+            c.id === activeParsed.checklistId
+              ? { ...c, tasks: c.tasks.filter(t => t.id !== activeParsed.itemId) }
+              : c
+          ),
+          [targetStage]: prev[targetStage].map(c =>
+            c.id === targetChecklistId
+              ? { ...c, tasks: [...c.tasks, sourceTask] }
+              : c
+          )
+        }));
+      }
     }
   };
 

@@ -1712,14 +1712,11 @@ const TemplateBuilderPage: React.FC = () => {
         <Title level={5} style={{ margin: 0 }}>Milestone Template</Title>
         {isEditMode && (
           <Button
-            type="primary"
+            type="text"
             size="small"
             icon={<FontAwesomeIcon icon={faPlus} />}
             onClick={handleAddMilestoneClick}
-            style={{ 
-              backgroundColor: colors.primary.main, 
-              borderColor: colors.primary.main 
-            }}
+            className="add-milestone-button"
           >
             Add Milestone
           </Button>
