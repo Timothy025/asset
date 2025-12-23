@@ -2018,7 +2018,6 @@ const MasterDataPage: React.FC = () => {
   const getAddButtonText = () => {
     if (activeTab === 'suppliers') return 'Add Supplier'
     if (activeTab === 'templates') return 'Add Template'
-    if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     return 'Add Spare Part'
   }
 
@@ -2027,9 +2026,6 @@ const MasterDataPage: React.FC = () => {
         setIsAddSupplierModalOpen(true)
     } else if (activeTab === 'templates') {
         setIsAddTemplateModalOpen(true)
-    } else if (activeTab === 'milestone-templates') {
-      setEditingMilestoneTemplate(null)
-      setIsMilestoneTemplateModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
