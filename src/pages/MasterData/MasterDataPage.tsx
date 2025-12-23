@@ -2168,7 +2168,8 @@ const MasterDataPage: React.FC = () => {
                         navigate('/template-builder', { 
                           state: { 
                             templateData: buildMockTemplateData(record),
-                            isEditMode: true
+                            // Open in preview mode first; user can click "Edit Template" to switch
+                            isEditMode: false
                           } 
                         })
                       },

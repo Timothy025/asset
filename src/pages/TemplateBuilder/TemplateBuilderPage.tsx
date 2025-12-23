@@ -28,9 +28,11 @@ import {
   faTrash, 
   faSave, 
   faChevronDown,
+  faChevronUp,
   faCalendar,
   faGripVertical,
-  faEdit
+  faEdit,
+  faArrowsAltV
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -196,8 +198,14 @@ const TemplateBuilderPage: React.FC = () => {
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([])
-  // Edit mode: false by default when viewing existing template, true when creating new or editing
-  const [isEditMode, setIsEditMode] = useState<boolean>(!location.state?.templateData)
+  const [expandedStages, setExpandedStages] = useState<string[]>([])
+  const [hasInitializedExpansion, setHasInitializedExpansion] = useState<boolean>(false)
+  // Edit mode: respect isEditMode from state if provided, otherwise false by default when viewing existing template, true when creating new
+  const [isEditMode, setIsEditMode] = useState<boolean>(
+    location.state?.isEditMode !== undefined 
+      ? location.state.isEditMode 
+      : !location.state?.templateData
+  )
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -232,6 +240,40 @@ const TemplateBuilderPage: React.FC = () => {
       }
     })
   }, [stages])
+
+  // Expand all checklists and stages by default on initial load or when stages change
+  useEffect(() => {
+    // Get all subStage IDs from all stages
+    const allChecklistIds = stages.flatMap(stage => 
+      stage.subStages.map(subStage => subStage.id)
+    )
+    const allStageIds = stages.map(stage => stage.id)
+
+    // Only auto-expand once on initial load
+    if (allChecklistIds.length > 0 && !hasInitializedExpansion) {
+      setExpandedChecklists(allChecklistIds)
+      setExpandedStages(allStageIds)
+      setHasInitializedExpansion(true)
+    } else if (allChecklistIds.length > 0 && hasInitializedExpansion) {
+      // If stages changed (new checklists added), expand only the new ones
+      // Use functional update to avoid stale closure
+      setExpandedChecklists(prev => {
+        const newChecklistIds = allChecklistIds.filter(id => !prev.includes(id))
+        if (newChecklistIds.length > 0) {
+          return [...prev, ...newChecklistIds]
+        }
+        return prev
+      })
+      // Also update stages if new ones were added
+      setExpandedStages(prev => {
+        const newStageIds = allStageIds.filter(id => !prev.includes(id))
+        if (newStageIds.length > 0) {
+          return [...prev, ...newStageIds]
+        }
+        return prev
+      })
+    }
+  }, [stages, hasInitializedExpansion])
 
   const handleTitleSave = () => {
     setTemplateData(prev => ({
@@ -386,10 +428,18 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const handleSaveTemplate = () => {
-    const finalTemplateData = {
+    // Keep TemplateData in state using Dayjs-based stages
+    const finalTemplateData: TemplateData = {
       ...templateData,
       templateTitle: tempTitle,
-      stages: stages.map(stage => ({
+      stages,
+      milestones
+    }
+
+    // If needed for API payload later, we can serialize dates separately
+    const serializedPayload = {
+      ...finalTemplateData,
+      stages: finalTemplateData.stages?.map(stage => ({
         ...stage,
         dateRange: stage.dateRange
           ? [stage.dateRange[0]?.format('YYYY-MM-DD'), stage.dateRange[1]?.format('YYYY-MM-DD')]
@@ -400,13 +450,15 @@ const TemplateBuilderPage: React.FC = () => {
             ? [sub.dateRange[0]?.format('YYYY-MM-DD'), sub.dateRange[1]?.format('YYYY-MM-DD')]
             : null
         }))
-      })),
-      milestones
+      }))
     }
     
-    console.log('Saving template:', finalTemplateData)
+    console.log('Saving template:', serializedPayload)
     message.success('Template saved successfully')
-    navigate('/master-data')
+
+    // Update local state and switch to preview (read-only) mode
+    setTemplateData(finalTemplateData)
+    setIsEditMode(false)
   }
 
   const getDataTypeOptions = () => [
@@ -419,6 +471,25 @@ const TemplateBuilderPage: React.FC = () => {
     { value: 'radio', label: 'Radio' },
     { value: 'textarea', label: 'Long Text' }
   ]
+
+  const getDataTypeLabel = (dataType: string): string => {
+    const option = getDataTypeOptions().find(opt => opt.value === dataType)
+    return option ? option.label : dataType.charAt(0).toUpperCase() + dataType.slice(1).replace(/_/g, ' ')
+  }
+
+  const getDataTypeColor = (dataType: string): string => {
+    const colorMap: Record<string, string> = {
+      'text': 'blue',
+      'textarea': 'cyan',
+      'multiple_choice': 'purple',
+      'radio': 'purple',
+      'checkbox': 'purple',
+      'image': 'green',
+      'number': 'orange',
+      'date': 'magenta'
+    }
+    return colorMap[dataType] || 'default'
+  }
 
   const getTemplateTypeColor = (type: string) => {
     const colors = {
@@ -488,6 +559,50 @@ const TemplateBuilderPage: React.FC = () => {
     )
   })
 
+  // Option Input Component with local state
+  const OptionInput = React.memo(({ 
+    value, 
+    optionIndex, 
+    placeholder, 
+    onSave 
+  }: { 
+    value: string
+    optionIndex: number
+    placeholder: string
+    onSave: (newValue: string) => void
+  }) => {
+    const [localValue, setLocalValue] = useState(value)
+    
+    useEffect(() => {
+      setLocalValue(value)
+    }, [value])
+    
+    const handleBlur = () => {
+      if (localValue !== value) {
+        onSave(localValue)
+      }
+    }
+    
+    const handlePressEnter = () => {
+      if (localValue !== value) {
+        onSave(localValue)
+      }
+    }
+    
+    return (
+      <Input
+        value={localValue}
+        onChange={(e) => setLocalValue(e.target.value)}
+        onBlur={handleBlur}
+        onPressEnter={handlePressEnter}
+        placeholder={placeholder}
+        size="small"
+        bordered={false}
+        style={{ flex: 1, fontSize: '12px' }}
+      />
+    )
+  })
+
   const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => {
     return (
       <div
@@ -495,19 +610,30 @@ const TemplateBuilderPage: React.FC = () => {
       >
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
-            {editMode ? (
-            <Input
-              placeholder="Enter task description"
-              value={item.description || ''}
-              onChange={(e) => handleUpdateChecklistItem(stageId, subStageId, item.id, { description: e.target.value })}
-              style={{ fontSize: '13px', fontWeight: 500 }}
-              bordered={false}
-            />
-            ) : (
-              <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
-                {item.description || 'No description'}
-              </div>
-            )}
+          {editMode ? (
+          <Input
+            placeholder="Enter task description"
+            defaultValue={item.description || ''}
+            onBlur={(e) => {
+              const newValue = e.target.value
+              if (newValue !== item.description) {
+                handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
+              }
+            }}
+            onPressEnter={(e) => {
+              const newValue = e.currentTarget.value
+              if (newValue !== item.description) {
+                handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
+              }
+            }}
+            style={{ fontSize: '13px', fontWeight: 500 }}
+            bordered={false}
+          />
+          ) : (
+            <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
+              {item.description || 'No description'}
+            </div>
+          )}
           </Col>
           
           <Col style={{ width: '160px' }}>
@@ -524,9 +650,19 @@ const TemplateBuilderPage: React.FC = () => {
               ))}
             </Select>
             ) : (
-              <div style={{ fontSize: '13px', padding: '4px 0' }}>
-                {item.dataType || '-'}
-              </div>
+              <Tag 
+                color={getDataTypeColor(item.dataType)} 
+                style={{ 
+                  fontSize: '11px',
+                  fontWeight: 500,
+                  padding: '2px 8px',
+                  borderRadius: '4px',
+                  border: 'none',
+                  margin: 0
+                }}
+              >
+                {getDataTypeLabel(item.dataType) || '-'}
+              </Tag>
             )}
           </Col>
           
@@ -659,17 +795,15 @@ const TemplateBuilderPage: React.FC = () => {
               {(item.options || ['']).map((option, optionIndex) => (
                 <div key={optionIndex} className="task-option-item">
                   <input type="checkbox" disabled className="task-option-indicator" />
-                  <Input
+                  <OptionInput
                     value={option}
-                    onChange={(e) => {
+                    optionIndex={optionIndex}
+                    placeholder="Checkbox option text"
+                    onSave={(newValue) => {
                       const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = e.target.value
+                      newOptions[optionIndex] = newValue
                       handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                     }}
-                    placeholder="Checkbox option text"
-                    size="small"
-                    bordered={false}
-                    style={{ flex: 1, fontSize: '12px' }}
                   />
                   {(item.options || []).length > 1 && (
                     <Button
@@ -716,17 +850,15 @@ const TemplateBuilderPage: React.FC = () => {
               {(item.options || ['']).map((option, optionIndex) => (
                 <div key={optionIndex} className="task-option-item">
                   <input type="radio" disabled className="task-option-indicator" />
-                  <Input
+                  <OptionInput
                     value={option}
-                    onChange={(e) => {
+                    optionIndex={optionIndex}
+                    placeholder="Option text"
+                    onSave={(newValue) => {
                       const newOptions = [...(item.options || [''])]
-                      newOptions[optionIndex] = e.target.value
+                      newOptions[optionIndex] = newValue
                       handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                     }}
-                    placeholder="Option text"
-                    size="small"
-                    bordered={false}
-                    style={{ flex: 1, fontSize: '12px' }}
                   />
                   {(item.options || []).length > 1 && (
                     <Button
@@ -1456,15 +1588,6 @@ const TemplateBuilderPage: React.FC = () => {
                 <Space size="small" onClick={(e) => e.stopPropagation()}>
                   <Button
                     type="text"
-                    size="small"
-                    onClick={() => onAddChecklistItem(stageId, subStage.id)}
-                    className="add-task-button"
-                  >
-                    + Add Task
-                  </Button>
-                  
-                  <Button
-                    type="text"
                     icon={<FontAwesomeIcon icon={faTrash} />}
                     onClick={() => onDeleteSubStage(stageId, subStage.id)}
                     size="small"
@@ -1498,7 +1621,20 @@ const TemplateBuilderPage: React.FC = () => {
                 
                 {subStage.items.length === 0 && (
                   <div className="empty-checklist-message">
-                    No tasks yet. Click "+ Add Task" to add a task to this checklist.
+                    No tasks yet. Click "Add Task" below to add a task to this checklist.
+                  </div>
+                )}
+
+                {isEditMode && (
+                  <div style={{ marginTop: 8 }}>
+                    <Button
+                      type="dashed"
+                      block
+                      onClick={() => onAddChecklistItem(stageId, subStage.id)}
+                      className="add-task-button"
+                    >
+                      + Add Task
+                    </Button>
                   </div>
                 )}
               </div>
@@ -1529,6 +1665,43 @@ const TemplateBuilderPage: React.FC = () => {
     }
   }, [])
 
+  // Toggle expand/collapse all stages and checklists
+  const handleToggleExpandCollapseAll = useCallback(() => {
+    const allChecklistIds = stages.flatMap(stage => 
+      stage.subStages.map(subStage => subStage.id)
+    )
+    const allStageIds = stages.map(stage => stage.id)
+    
+    const allChecklistsExpanded = allChecklistIds.length > 0 && 
+      allChecklistIds.every(id => expandedChecklists.includes(id))
+    const allStagesExpanded = allStageIds.length > 0 && 
+      allStageIds.every(id => expandedStages.includes(id))
+    const allExpanded = allChecklistsExpanded && allStagesExpanded
+    
+    if (allExpanded) {
+      // Collapse all stages and checklists
+      setExpandedChecklists([])
+      setExpandedStages([])
+    } else {
+      // Expand all stages and checklists
+      setExpandedChecklists(allChecklistIds)
+      setExpandedStages(allStageIds)
+    }
+  }, [stages, expandedChecklists, expandedStages])
+
+  // Check if all checklists and stages are expanded
+  const areAllExpanded = useMemo(() => {
+    const allChecklistIds = stages.flatMap(stage => 
+      stage.subStages.map(subStage => subStage.id)
+    )
+    const allStageIds = stages.map(stage => stage.id)
+    const allChecklistsExpanded = allChecklistIds.length > 0 && 
+      allChecklistIds.every(id => expandedChecklists.includes(id))
+    const allStagesExpanded = allStageIds.length > 0 && 
+      allStageIds.every(id => expandedStages.includes(id))
+    return allChecklistsExpanded && allStagesExpanded
+  }, [stages, expandedChecklists, expandedStages])
+
   const renderProjectTemplateContent = () => {
     // Collect all checklist IDs for the sortable context
     const allChecklistIds = stages.flatMap(stage => 
@@ -1554,7 +1727,14 @@ const TemplateBuilderPage: React.FC = () => {
           strategy={verticalListSortingStrategy}
         >
     <Collapse 
-      defaultActiveKey={stages.map(stage => stage.id)}
+      activeKey={expandedStages}
+      onChange={(keys) => {
+        if (Array.isArray(keys)) {
+          setExpandedStages(keys as string[])
+        } else {
+          setExpandedStages(keys ? [keys as string] : [])
+        }
+      }}
       ghost
       className="template-stages-collapse"
             expandIconPosition="end"
@@ -1583,39 +1763,7 @@ const TemplateBuilderPage: React.FC = () => {
                 <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey) }}>
                   {stage.stageLabel}
                 </Title>
-                {isEditMode && (
-                <Space size="small">
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faPlus} />}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleAddSubStage(stage.id)
-                    }}
-                    className="add-checklist-button"
-                  >
-                    Add Checklist
-                  </Button>
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      // Clear all checklist groups within this stage
-                      setStages(prev =>
-                        prev.map(s =>
-                          s.id === stage.id
-                            ? { ...s, subStages: [] }
-                            : s
-                        )
-                      )
-                    }}
-                    className="clear-stage-button"
-                  />
-                </Space>
-                )}
+                {/* No stage-level clear button to avoid destructive actions here */}
               </div>
             }
           >
@@ -1623,7 +1771,7 @@ const TemplateBuilderPage: React.FC = () => {
               <div style={{ '--stage-color': stageColor } as React.CSSProperties}>
             {stage.subStages.length === 0 && (
               <div className="empty-stage-message">
-                No checklists yet. Click "Add Checklist" to create a new checklist.
+                No checklists yet. Click "Add Checklist" below to create a new checklist.
               </div>
             )}
                 <SortableContext
@@ -1645,6 +1793,23 @@ const TemplateBuilderPage: React.FC = () => {
                     />
                   ))}
                 </SortableContext>
+
+                {isEditMode && (
+                  <div style={{ marginTop: 8 }}>
+                    <Button
+                      type="dashed"
+                      block
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleAddSubStage(stage.id)
+                      }}
+                      className="add-checklist-button"
+                    >
+                      Add Checklist
+                    </Button>
+                  </div>
+                )}
                 </div>
             </DroppableStageContent>
           </Panel>
@@ -1784,52 +1949,37 @@ const TemplateBuilderPage: React.FC = () => {
       }
     ]
 
-    if (isEditMode) {
-      columns.push({
-        title: 'Actions',
-        key: 'actions',
-        width: 80,
-        align: 'right',
-        render: (_: any, milestone: MilestoneItem) => (
-          <Space size="small">
-            <Button
-              type="text"
-              size="small"
-              icon={<FontAwesomeIcon icon={faEdit} />}
-              onClick={() => handleEditMilestoneClick(milestone)}
-            />
-            <Button
-              type="text"
-              size="small"
-              icon={<FontAwesomeIcon icon={faTrash} />}
-              onClick={() => handleDeleteMilestone(milestone.id)}
-              style={{ 
-                color: '#E23151',
-                border: 'none',
-                boxShadow: 'none'
-              }}
-            />
-          </Space>
-        )
-      })
-    }
+    // Always show actions for milestones (not restricted by edit mode)
+    columns.push({
+      title: 'Actions',
+      key: 'actions',
+      width: 80,
+      align: 'right',
+      render: (_: any, milestone: MilestoneItem) => (
+        <Space size="small">
+          <Button
+            type="text"
+            size="small"
+            icon={<FontAwesomeIcon icon={faEdit} />}
+            onClick={() => handleEditMilestoneClick(milestone)}
+          />
+          <Button
+            type="text"
+            size="small"
+            icon={<FontAwesomeIcon icon={faTrash} />}
+            onClick={() => handleDeleteMilestone(milestone.id)}
+            style={{ 
+              color: '#E23151',
+              border: 'none',
+              boxShadow: 'none'
+            }}
+          />
+        </Space>
+      )
+    })
 
     return (
       <div style={{ padding: '8px 0' }}>
-        <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-          {isEditMode && (
-          <Button
-              type="text"
-            size="small"
-            icon={<FontAwesomeIcon icon={faPlus} />}
-            onClick={handleAddMilestoneClick}
-              className="add-milestone-button"
-          >
-            Add Milestone
-          </Button>
-          )}
-        </div>
-
         <Table
           columns={columns}
           dataSource={milestones}
@@ -1843,7 +1993,7 @@ const TemplateBuilderPage: React.FC = () => {
             width: '100%'
           }}
           locale={{
-            emptyText: `No milestones yet. ${isEditMode ? 'Click "Add Milestone" to create one.' : ''}`
+            emptyText: 'No milestones yet. Click "Add Milestone" in the header to create one.'
           }}
         />
       </div>
@@ -1923,46 +2073,102 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            {!isEditMode && location.state?.templateData ? (
-              <Button 
-                onClick={() => setIsEditMode(true)} 
-                type="primary" 
-                icon={<FontAwesomeIcon icon={faEdit} />}
+            {/* Checklist actions */}
+            {activeTab === 'project' && (
+              <>
+                {!isEditMode && location.state?.templateData ? (
+                  <Button 
+                    onClick={() => setIsEditMode(true)} 
+                    type="primary" 
+                    icon={<FontAwesomeIcon icon={faEdit} />}
+                    style={{ 
+                      backgroundColor: colors.primary.main, 
+                      borderColor: colors.primary.main 
+                    }}
+                  >
+                    Edit Template
+                  </Button>
+                ) : (
+                  <Button 
+                    onClick={handleSaveTemplate} 
+                    type="primary" 
+                    icon={<FontAwesomeIcon icon={faSave} />}
+                    style={{ 
+                      backgroundColor: colors.primary.main, 
+                      borderColor: colors.primary.main 
+                    }}
+                  >
+                    Save Template
+                  </Button>
+                )}
+              </>
+            )}
+
+            {/* Milestone actions - always allow adding milestones */}
+            {activeTab === 'milestone' && (
+              <Button
+                type="primary"
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={handleAddMilestoneClick}
                 style={{ 
                   backgroundColor: colors.primary.main, 
                   borderColor: colors.primary.main 
                 }}
               >
-                Edit Template
+                Add Milestone
               </Button>
-            ) : (
-            <Button 
-              onClick={handleSaveTemplate} 
-              type="primary" 
-              icon={<FontAwesomeIcon icon={faSave} />}
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
-              }}
-            >
-              Save Template
-            </Button>
             )}
           </div>
       </div>
       </div>
 
       {showTabs ? (
-        <Tabs activeKey={activeTab} onChange={(key) => setActiveTab(key as 'project' | 'milestone')}>
-          <TabPane tab="Checklist" key="project">
-            {renderProjectTemplateContent()}
-          </TabPane>
-          <TabPane tab="Milestone" key="milestone">
-            {renderMilestoneTemplateContent()}
-          </TabPane>
-        </Tabs>
+        <>
+          <Tabs activeKey={activeTab} onChange={(key) => setActiveTab(key as 'project' | 'milestone')}>
+            <TabPane tab="Checklist" key="project">
+              <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginTop: '-4px' }}>
+                <Button 
+                  type="link"
+                  onClick={handleToggleExpandCollapseAll}
+                  size="small"
+                  icon={<FontAwesomeIcon icon={areAllExpanded ? faChevronUp : faChevronDown} style={{ fontSize: '10px' }} />}
+                  style={{ 
+                    padding: '0',
+                    height: 'auto',
+                    fontSize: '11px',
+                    color: colors.primary.main
+                  }}
+                >
+                  {areAllExpanded ? 'Collapse All' : 'Expand All'}
+                </Button>
+              </div>
+              {renderProjectTemplateContent()}
+            </TabPane>
+            <TabPane tab="Milestone" key="milestone">
+              {renderMilestoneTemplateContent()}
+            </TabPane>
+          </Tabs>
+        </>
       ) : (
-        renderProjectTemplateContent()
+        <>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginTop: '-4px' }}>
+            <Button 
+              type="link"
+              onClick={handleToggleExpandCollapseAll}
+              size="small"
+              icon={<FontAwesomeIcon icon={areAllExpanded ? faChevronUp : faChevronDown} style={{ fontSize: '10px' }} />}
+              style={{ 
+                padding: '0',
+                height: 'auto',
+                fontSize: '11px',
+                color: colors.primary.main
+              }}
+            >
+              {areAllExpanded ? 'Collapse All' : 'Expand All'}
+            </Button>
+          </div>
+          {renderProjectTemplateContent()}
+        </>
       )}
 
       <Modal

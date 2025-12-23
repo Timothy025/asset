@@ -166,11 +166,22 @@
 .template-builder-page .template-stages-collapse .ant-collapse-content {
   background: transparent;
   border-top: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
 }
 
 .template-builder-page .template-stages-collapse .ant-collapse-content-box {
   padding: 8px 18px 10px 18px !important;
   background: transparent;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .template-stages-collapse .ant-collapse-item-active .ant-collapse-content-box {
+  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .template-stages-collapse .ant-collapse-item:not(.ant-collapse-item-active) .ant-collapse-content-box {
+  animation: fadeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Stage Header */
@@ -305,10 +316,13 @@
 .template-builder-page .checklist-collapse .ant-collapse-content {
   border-top: none;
   background: transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
 }
 
 .template-builder-page .checklist-collapse .ant-collapse-content-box {
   padding: 0 !important;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Checklist Level - Medium elevation, modern card design */
@@ -904,7 +918,71 @@
 
 /* Animation for smooth transitions */
 .template-builder-page .ant-collapse-item {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced collapse/expand animations - subtle fade and slide */
+.template-builder-page .checklist-collapse .ant-collapse-content-box {
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item-active .ant-collapse-content-box {
+  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:not(.ant-collapse-item-active) .ant-collapse-content-box {
+  animation: fadeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Subtle staggered animation for multiple items expanding/collapsing */
+.template-builder-page .checklist-collapse .ant-collapse-item {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(1) .ant-collapse-content {
+  transition-delay: 0s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(2) .ant-collapse-content {
+  transition-delay: 0.03s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(3) .ant-collapse-content {
+  transition-delay: 0.06s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(4) .ant-collapse-content {
+  transition-delay: 0.09s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(5) .ant-collapse-content {
+  transition-delay: 0.12s;
+}
+
+.template-builder-page .checklist-collapse .ant-collapse-item:nth-child(n+6) .ant-collapse-content {
+  transition-delay: 0.15s;
 }
 
 .template-builder-page .ant-card {
