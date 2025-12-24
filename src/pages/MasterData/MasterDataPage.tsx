@@ -22,7 +22,7 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import './MasterDataPage.css'
@@ -3392,6 +3392,20 @@ const MasterDataPage: React.FC = () => {
                   </Text>
                   {stage.subStages.map(subStage => {
                     const isSelected = milestoneLinkedChecklistIds.includes(subStage.id)
+                    const milestoneName = milestoneNameInput || (editingMilestoneIndex !== null && templateMilestones[editingMilestoneIndex]?.name) || 'this milestone'
+                    const currentMilestone = editingMilestoneIndex !== null ? templateMilestones[editingMilestoneIndex] : null
+                    const tooltipText = isSelected 
+                      ? (
+                        <div>
+                          <div style={{ fontWeight: 600, marginBottom: 4 }}>Linked to milestone: {milestoneName}</div>
+                          {currentMilestone && (
+                            <div style={{ fontSize: '12px', color: '#666' }}>
+                              {getMilestoneSentence(currentMilestone)}
+                            </div>
+                          )}
+                        </div>
+                      )
+                      : `Click to link this checklist to ${milestoneName}`
                     return (
                       <div 
                         key={subStage.id} 
@@ -3400,9 +3414,36 @@ const MasterDataPage: React.FC = () => {
                           marginBottom: 4,
                           borderLeft: isSelected ? '3px solid #722ed1' : 'none',
                           paddingLeft: isSelected ? '8px' : '0',
-                          transition: 'all 0.2s'
+                          transition: 'all 0.2s',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px'
                         }}
                       >
+                        <Tooltip title={tooltipText}>
+                          <FontAwesomeIcon 
+                            icon={faFlag} 
+                            className="milestone-flag-icon"
+                            style={{ 
+                              fontSize: '12px',
+                              color: isSelected ? '#722ed1' : '#595959',
+                              background: isSelected ? 'rgba(114, 46, 209, 0.06)' : 'rgba(0, 0, 0, 0.06)',
+                              border: 'none',
+                              padding: '4px 6px',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s'
+                            }}
+                            onClick={() => {
+                              const exists = milestoneLinkedChecklistIds.includes(subStage.id)
+                              if (exists) {
+                                setMilestoneLinkedChecklistIds(prev => prev.filter(id => id !== subStage.id))
+                              } else {
+                                setMilestoneLinkedChecklistIds(prev => [...prev, subStage.id])
+                              }
+                            }}
+                          />
+                        </Tooltip>
                         <Checkbox
                           checked={isSelected}
                           onChange={() => {
@@ -3413,7 +3454,7 @@ const MasterDataPage: React.FC = () => {
                               setMilestoneLinkedChecklistIds(prev => [...prev, subStage.id])
                             }
                           }}
-                          style={{ fontSize: 14 }}
+                          style={{ fontSize: 14, flex: 1 }}
                         >
                           {subStage.title}
                         </Checkbox>

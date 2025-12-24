@@ -486,24 +486,44 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         title={
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              {/* Milestone icon in front of checklist name */}
+              {(() => {
+                if (!task || !project?.milestoneHistory) return null;
+                
+                // Find the first milestone linked to this task
+                let linkedMilestone: { id: string; name: string; index: number } | null = null;
+                for (let index = 0; index < project.milestoneHistory.length; index++) {
+                  const milestone = project.milestoneHistory[index];
+                  if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)) {
+                    const milestoneName = milestone.name || milestone.condition || '';
+                    // Remove number prefix (e.g., "1. ", "1 ", "1.", "1. Milestone Name" -> "Milestone Name")
+                    const nameWithoutNumber = milestoneName.replace(/^\d+[.\s]*\s*/, '').trim();
+                    linkedMilestone = {
+                      id: milestone.id,
+                      name: nameWithoutNumber,
+                      index: index + 1
+                    };
+                    break;
+                  }
+                }
+                
+                if (!linkedMilestone) return null;
+                
+                return (
+                  <Tooltip title={linkedMilestone.name}>
+                    <FontAwesomeIcon 
+                      icon={faFlag} 
+                      style={{ 
+                        fontSize: '14px', 
+                        color: '#722ed1',
+                        flexShrink: 0
+                      }} 
+                    />
+                  </Tooltip>
+                );
+              })()}
               <Title level={5} style={{ margin: 0 }}>
-                {isCompletedState ? 'Completed Checklist: ' : 'Checklist: '}
-                <span
-                  onClick={() => {
-                    console.log('Work ID clicked:', task?.id);
-                  }}
-                  style={{ 
-                    fontFamily: 'monospace',
-                    color: '#E23151',
-                    textDecoration: 'none',
-                    fontWeight: 'bold',
-                    margin: '0 4px',
-                    cursor: 'pointer'
-                  }}
-                >
-                  {(task as any)?.workId || (task?.id ? (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id) : 'WID001')}
-                </span>
-                {task.title} - Station C
+                {task?.title || 'Checklist'}
               </Title>
               <Space size="small">
                 <Tooltip title="Work Details">
@@ -577,41 +597,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </Space>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
-              {/* Milestone in top right corner */}
-              {(() => {
-                if (!task || !project?.milestoneHistory) return null;
-                
-                // Find the first milestone linked to this task
-                let linkedMilestone: { id: string; name: string; index: number } | null = null;
-                for (let index = 0; index < project.milestoneHistory.length; index++) {
-                  const milestone = project.milestoneHistory[index];
-                  if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)) {
-                    linkedMilestone = {
-                      id: milestone.id,
-                      name: milestone.name || milestone.condition,
-                      index: index + 1
-                    };
-                    break;
-                  }
-                }
-                
-                if (!linkedMilestone) return null;
-                
-                return (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <FontAwesomeIcon 
-                      icon={faFlag} 
-                      style={{ 
-                        fontSize: '14px', 
-                        color: '#722ed1'
-                      }} 
-                    />
-                    <Text style={{ fontSize: '13px', color: '#722ed1', fontWeight: 500 }}>
-                      {linkedMilestone.name}
-                    </Text>
-                  </div>
-                );
-              })()}
               {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
                 <Button 
                   type="primary" 
@@ -1440,14 +1425,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 <Tag color={task?.priority === 'urgent' ? 'red' : task?.priority === 'high' ? 'orange' : task?.priority === 'medium' ? 'blue' : 'green'}>
                   {task?.priority || 'N/A'}
                 </Tag>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div>
-              <Text strong>Station Name:</Text>
-              <div style={{ marginTop: 4 }}>
-                <Text>Station A - Downtown</Text>
               </div>
             </div>
           </Col>

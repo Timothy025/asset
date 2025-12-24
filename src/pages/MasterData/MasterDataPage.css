@@ -2,6 +2,11 @@
   padding: 0;
 }
 
+.milestone-flag-icon:hover {
+  background: rgba(114, 46, 209, 0.12) !important;
+  transform: translateY(-1px);
+}
+
 .page-header {
   padding: 0;
   display: flex;

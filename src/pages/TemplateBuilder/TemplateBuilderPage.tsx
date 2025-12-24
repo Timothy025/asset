@@ -1621,7 +1621,7 @@ const TemplateBuilderPage: React.FC = () => {
             className={`checklist-panel ${subStage.isMilestoneChecklist ? 'milestone-checklist' : ''}`}
             header={
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 8 }}>
-                <div className="checklist-header-wrapper" style={{ flex: 1, minWidth: 0 }}>
+                <div className="checklist-header-wrapper" style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                   {isEditMode && (
                     <div
                       {...listeners}
@@ -1629,7 +1629,7 @@ const TemplateBuilderPage: React.FC = () => {
                         cursor: 'grab',
                         display: 'inline-flex',
                         alignItems: 'center',
-                        marginRight: '8px',
+                        marginRight: '0',
                         padding: '4px',
                         color: '#999',
                         flexShrink: 0
@@ -1639,25 +1639,70 @@ const TemplateBuilderPage: React.FC = () => {
                     </div>
                   )}
                   {isEditMode ? (
-                    <Input
-                      value={localTitle}
-                      onChange={(e) => {
-                      e.stopPropagation()
-                        setLocalTitle(e.target.value)
-                      }}
-                      onBlur={handleSave}
-                      onPressEnter={handleSave}
-                      placeholder="Checklist title"
-                      className="checklist-title-input"
-                      onClick={(e) => e.stopPropagation()}
-                      onFocus={(e) => e.stopPropagation()}
-                      autoComplete="off"
-                      style={{ flex: 1, minWidth: 0 }}
-                    />
+                    <>
+                      <Tooltip title={subStage.isMilestoneChecklist ? formatMilestoneText(subStage) || "Milestone Checklist" : "Click to mark as milestone"}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faFlag} />}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            const nextValue = !subStage.isMilestoneChecklist
+                            onUpdateSubStage(stageId, subStage.id, {
+                              isMilestoneChecklist: nextValue
+                            })
+                            if (nextValue) {
+                              message.success('Milestone added for this checklist')
+                            }
+                          }}
+                          style={{
+                            padding: '0 7px',
+                            height: '24px',
+                            color: subStage.isMilestoneChecklist ? '#722ed1' : '#595959',
+                            background: subStage.isMilestoneChecklist ? 'rgba(114, 46, 209, 0.06)' : 'rgba(0, 0, 0, 0.06)',
+                            border: 'none',
+                            borderRadius: '4px',
+                            transition: 'all 0.2s',
+                            flexShrink: 0,
+                            fontWeight: 500
+                          }}
+                          className="milestone-flag-button"
+                        />
+                      </Tooltip>
+                      <Input
+                        value={localTitle}
+                        onChange={(e) => {
+                        e.stopPropagation()
+                          setLocalTitle(e.target.value)
+                        }}
+                        onBlur={handleSave}
+                        onPressEnter={handleSave}
+                        placeholder="Checklist title"
+                        className="checklist-title-input"
+                        onClick={(e) => e.stopPropagation()}
+                        onFocus={(e) => e.stopPropagation()}
+                        autoComplete="off"
+                        style={{ flex: 1, minWidth: 0 }}
+                      />
+                    </>
                   ) : (
-                    <div style={{ fontSize: '14px', fontWeight: 500, padding: '4px 0' }}>
-                      {subStage.title || 'Untitled checklist'}
-                    </div>
+                    <>
+                      {subStage.isMilestoneChecklist && (
+                        <Tooltip title={formatMilestoneText(subStage) || "Milestone Checklist"}>
+                          <FontAwesomeIcon 
+                            icon={faFlag} 
+                            style={{ 
+                              fontSize: '12px', 
+                              color: '#722ed1',
+                              flexShrink: 0
+                            }} 
+                          />
+                        </Tooltip>
+                      )}
+                      <div style={{ fontSize: '14px', fontWeight: 500, padding: '4px 0' }}>
+                        {subStage.title || 'Untitled checklist'}
+                      </div>
+                    </>
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
@@ -1695,7 +1740,7 @@ const TemplateBuilderPage: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Checklist duration (days only) with milestone flag toggle */}
+                      {/* Checklist duration (days only) */}
                       <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
                         <InputNumber
                           value={subStage.endDateDays}
@@ -1707,26 +1752,6 @@ const TemplateBuilderPage: React.FC = () => {
                           size="small"
                           placeholder="Checklist duration (days)"
                           onClick={(e) => e.stopPropagation()}
-                        />
-                  <Button
-                    type="text"
-                    size="small"
-                          icon={<FontAwesomeIcon icon={faFlag} />}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                            const nextValue = !subStage.isMilestoneChecklist
-                            onUpdateSubStage(stageId, subStage.id, {
-                              isMilestoneChecklist: nextValue
-                            })
-                            if (nextValue) {
-                              message.success('Milestone added for this checklist')
-                            }
-                          }}
-                          style={{
-                            marginLeft: 4,
-                            padding: 0,
-                            color: subStage.isMilestoneChecklist ? '#722ed1' : '#d9d9d9'
-                          }}
                         />
               </div>
                     </>
@@ -2382,7 +2407,7 @@ const TemplateBuilderPage: React.FC = () => {
                       />
                     )
                   })}
-
+                  
                   {/* Milestone flags on stage and checklist rows */}
                   {rows.map((row, rowIndex) => {
                     const rowTop = rowIndex * 40 + 8
@@ -2450,8 +2475,8 @@ const TemplateBuilderPage: React.FC = () => {
                                   fontSize: '13px',
                                   marginBottom: '4px',
                                   color: '#fff'
-                                }}
-                              >
+          }}
+        >
                                 {`Milestone ${displayIndex}: ${milestoneName}`}
       </div>
                               <div style={{ color: '#fff' }}>
@@ -2480,7 +2505,7 @@ const TemplateBuilderPage: React.FC = () => {
                               fontSize: 11,
                               fontWeight: 600,
                               boxShadow: '0 0 0 2px #fff'
-                            }}
+                      }}
                           >
                             {displayIndex}
                           </div>

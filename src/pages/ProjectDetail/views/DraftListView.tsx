@@ -16,7 +16,8 @@ import {
   Col,
   Dropdown,
   Checkbox,
-  Collapse
+  Collapse,
+  Tooltip
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
@@ -802,6 +803,30 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 >
                   <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
                 </div>
+                <Tooltip title={checklist.isMilestoneChecklist ? "This checklist is marked as a milestone" : "Click to mark as milestone"}>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faFlag} />}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      const nextValue = !checklist.isMilestoneChecklist
+                      onUpdateChecklistMilestone(checklist.id, nextValue)
+                    }}
+                    style={{
+                      marginRight: '8px',
+                      padding: '0 7px',
+                      height: '24px',
+                      color: checklist.isMilestoneChecklist ? '#722ed1' : '#595959',
+                      background: checklist.isMilestoneChecklist ? 'rgba(114, 46, 209, 0.06)' : 'rgba(0, 0, 0, 0.06)',
+                      border: 'none',
+                      borderRadius: '4px',
+                      transition: 'all 0.2s',
+                      fontWeight: 500
+                    }}
+                    className="milestone-flag-button"
+                  />
+                </Tooltip>
                 <Input
                   value={checklistTitle}
                   onChange={(e) => {
@@ -871,21 +896,6 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     ]}
                   />
                 </div>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faFlag} />}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    const nextValue = !checklist.isMilestoneChecklist
-                    onUpdateChecklistMilestone(checklist.id, nextValue)
-                  }}
-                  style={{
-                    marginLeft: 4,
-                    padding: 0,
-                    color: checklist.isMilestoneChecklist ? '#722ed1' : '#d9d9d9'
-                  }}
-                />
                 <Button
                   type="text"
                   size="small"

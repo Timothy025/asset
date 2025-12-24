@@ -332,6 +332,11 @@
   transform: translateY(-1px);
 }
 
+.milestone-flag-button:hover {
+  background: rgba(114, 46, 209, 0.12) !important;
+  transform: translateY(-1px);
+}
+
 .checklist-tasks-container {
   margin-top: 2px;
 }

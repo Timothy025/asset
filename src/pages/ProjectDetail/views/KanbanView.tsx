@@ -279,6 +279,37 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               </div>
             )}
           </div>
+        {/* Milestone Flag Icon - Always visible, in front of task title */}
+        {(() => {
+          const linkedMilestone = getLinkedMilestone(task.id);
+          const hasMilestone = !!linkedMilestone;
+          
+          return (
+            <Tooltip
+              title={hasMilestone ? linkedMilestone!.name : "No milestone linked"}
+              placement="top"
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                  marginRight: '8px',
+                  color: hasMilestone ? '#722ed1' : '#595959'
+                }}
+              >
+                <FontAwesomeIcon 
+                  icon={faFlag} 
+                  style={{ 
+                    fontSize: '12px'
+                  }} 
+                />
+              </div>
+            </Tooltip>
+          );
+        })()}
         <div style={{
           flex: '1 1 0',
           color: 'black',
@@ -343,41 +374,6 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             />
           </div>
         )}
-        {/* Milestone Stamp - Flag Icon (one milestone per checklist) */}
-        {(() => {
-          const linkedMilestone = getLinkedMilestone(task.id);
-          if (!linkedMilestone) return null;
-          
-          return (
-            <Tooltip
-              title={linkedMilestone.name}
-              placement="top"
-            >
-              <div
-                style={{
-                  width: '14px',
-                  height: '14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                  zIndex: 10
-                }}
-              >
-                <FontAwesomeIcon 
-                  icon={faFlag} 
-                  style={{ 
-                    fontSize: '12px', 
-                    color: '#722ed1',
-                    filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
-                    WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
-                  }} 
-                />
-              </div>
-            </Tooltip>
-          );
-        })()}
       </div>
 
       {/* Bottom Row: Date Range and Progress */}
