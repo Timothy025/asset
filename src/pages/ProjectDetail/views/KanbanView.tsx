@@ -21,11 +21,11 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal } from 'antd';
+import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilter, faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faFilter, faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faPlus, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { PlusOutlined } from '@ant-design/icons';
-import { Task, ProjectStage } from '../ProjectDetail';
+import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { colors } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
@@ -45,6 +45,7 @@ interface KanbanViewProps {
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
   onTaskMove: (taskId: string, newStage: ProjectStage) => void;
   expandAll?: boolean;
+  project?: ProjectDetailData;
 }
 
 interface SortableTaskItemProps {
@@ -58,9 +59,10 @@ interface SortableTaskItemProps {
   onAttachmentClick: (task: Task, e: React.MouseEvent) => void;
   onTaskSelection: (taskId: string, checked: boolean) => void;
   isSelected: boolean;
+  project?: ProjectDetailData;
 }
 
-const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected }) => {
+const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project }) => {
   const [isHovered, setIsHovered] = useState(false);
   
   const {
@@ -145,6 +147,26 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     return checklist.items.some((item: any) => 
       item.type === 'image' || item.type === 'video' || item.type === 'document'
     );
+  };
+
+  // Get the milestone linked to this task/checklist (only one milestone per checklist)
+  const getLinkedMilestone = (taskId: string): { id: string; name: string; index: number } | null => {
+    if (!project?.milestoneHistory) return null;
+    
+    // Find the first milestone linked to this task
+    for (let index = 0; index < project.milestoneHistory.length; index++) {
+      const milestone = project.milestoneHistory[index];
+      // Check if milestone is linked to this task via linkedSubStageIds
+      if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(taskId)) {
+        return {
+          id: milestone.id,
+          name: milestone.name || milestone.condition,
+          index: index + 1
+        };
+      }
+    }
+    
+    return null;
   };
 
   return (
@@ -321,6 +343,41 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             />
           </div>
         )}
+        {/* Milestone Stamp - Flag Icon (one milestone per checklist) */}
+        {(() => {
+          const linkedMilestone = getLinkedMilestone(task.id);
+          if (!linkedMilestone) return null;
+          
+          return (
+            <Tooltip
+              title={linkedMilestone.name}
+              placement="top"
+            >
+              <div
+                style={{
+                  width: '14px',
+                  height: '14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                  zIndex: 10
+                }}
+              >
+                <FontAwesomeIcon 
+                  icon={faFlag} 
+                  style={{ 
+                    fontSize: '12px', 
+                    color: '#722ed1',
+                    filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
+                    WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
+                  }} 
+                />
+              </div>
+            </Tooltip>
+          );
+        })()}
       </div>
 
       {/* Bottom Row: Date Range and Progress */}
@@ -415,7 +472,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   getPriorityColor,
   onTaskUpdate,
   onTaskMove,
-  expandAll
+  expandAll,
+  project
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
@@ -1052,6 +1110,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                         onAttachmentClick={handleAttachmentClick}
                                         onTaskSelection={handleTaskSelection}
                                         isSelected={selectedTasks.has(task.id)}
+                                        project={project}
                                       />
                                     ))}
                                   </div>
@@ -1146,6 +1205,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}
         hideSaveButton={true}
+        project={project}
       />
 
       <AttachmentModal

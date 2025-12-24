@@ -3,7 +3,7 @@ import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
 import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
+import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
@@ -13,6 +13,7 @@ import { colors } from '../../styles/theme';
 import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import ProjectDetail from '../ProjectDetail/ProjectDetail';
 import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
+import ProjectDragPreview from './ProjectDragPreview';
 // Reverted: remove external Gantt library usage
 import './Installation.css';
 import { parseISO } from 'date-fns';
@@ -33,8 +34,9 @@ const type = 'DraggableBodyRow';
 const PROGRAM_DROP_TYPE = 'ProgramDrop';
 
 // Draggable Body Row Component - Ant Design Official Pattern
-const DraggableBodyRow = ({ index, moveRow, programName, projectKey, className, style, ...restProps }: any) => {
+const DraggableBodyRow = ({ index, moveRow, programName, projectKey, projectsForDrag, className, style, ...restProps }: any) => {
     const ref = React.useRef<HTMLTableRowElement>(null);
+
     const [{ isOver, dropClassName }, drop] = useDrop({
         accept: type,
         collect: (monitor) => {
@@ -54,13 +56,23 @@ const DraggableBodyRow = ({ index, moveRow, programName, projectKey, className, 
             }
         },
     });
-    const [, drag] = useDrag({
+
+    const [, drag, preview] = useDrag({
         type,
-        item: { index, programName, projectKey },
-        collect: (monitor) => ({
-            isDragging: monitor.isDragging(),
-        }),
+        item: {
+            index,
+            programName,
+            projectKey,
+            // Pass the projects array used by ProjectDragPreview
+            projects: projectsForDrag || [],
+        },
     });
+
+    // Hide the default browser drag preview so our custom drag layer can be used
+    React.useEffect(() => {
+        preview(getEmptyImage(), { captureDraggingState: true });
+    }, [preview]);
+
     drop(drag(ref));
 
     return (
@@ -96,10 +108,10 @@ const DroppableProgramPanel = ({ children, programName, onDrop, ...props }: any)
 
     const style = {
         ...props.style,
-        backgroundColor: 'transparent',
-        border: 'none',
-        borderRadius: '0',
-        padding: '0',
+        backgroundColor: showMarker ? `${colors.primary.main}15` : 'transparent',
+        border: showMarker ? `2px dashed ${colors.primary.main}` : '2px dashed transparent',
+        borderRadius: '8px',
+        padding: showMarker ? '8px' : '0',
         transition: 'all 0.2s',
         minHeight: '50px',
         position: 'relative' as const
@@ -1103,7 +1115,7 @@ const Installation: React.FC = () => {
                     month: 'short',
                     year: 'numeric'
                 }),
-                color: '#52c41a', // Green color for milestones
+                color: '#722ed1', // Milestone color
                 isCrossed: milestoneDate <= today
             };
         });
@@ -1752,7 +1764,7 @@ const Installation: React.FC = () => {
                         month: 'short',
                         year: 'numeric'
                     }),
-                    color: '#52c41a', // Green color for milestones
+                    color: '#722ed1', // Milestone color
                     isCrossed: milestoneDate <= today
                 };
             });
@@ -3909,6 +3921,7 @@ const Installation: React.FC = () => {
                                             return (
                                                 groupByProgram ? (
                                                     <DndProvider backend={HTML5Backend}>
+                                                        <ProjectDragPreview />
                                                         <Collapse
                                                             className="installation-collapse"
                                                             activeKey={expandedPrograms}
@@ -3961,7 +3974,7 @@ const Installation: React.FC = () => {
                                                                             onDrop={handleDropBetweenPrograms}
                                                                             style={{ minHeight: '50px' }}
                                                                         >
-                                                                            <Table
+                                                                                <Table
                                                                                     className="projects-table"
                                                                                     columns={visibleColumns}
                                                                                     dataSource={programProjects}
@@ -3991,24 +4004,32 @@ const Installation: React.FC = () => {
                                                                                             </div>
                                                                                         )
                                                                                     }}
-                                                                                    onRow={(record, index) => ({
-                                                                                        index,
-                                                                                        programName: program.name,
-                                                                                        projectKey: record.key,
-                                                                                        moveRow: createMoveRow(program.name, programProjects),
-                                                                                        onClick: (e: any) => {
-                                                                                            // Don't navigate if clicking on drag handle or selection checkbox
-                                                                                            const target = e.target as HTMLElement;
-                                                                                            if (target.closest('.anticon-menu')) {
-                                                                                                return;
-                                                                                            }
-                                                                                            if (target.closest('.project-select-checkbox')) {
-                                                                                                return;
-                                                                                            }
-                                                                                            handleProjectClick(record);
-                                                                                        },
-                                                                                        className: 'clickable-row project-row'
-                                                                                    })}
+                                                                                    onRow={(record, index) => {
+                                                                                        const isRecordSelected = selectedProjectKeys.includes(record.key);
+                                                                                        const dragProjects = isRecordSelected
+                                                                                            ? programProjects.filter(p => selectedProjectKeys.includes(p.key))
+                                                                                            : [record];
+
+                                                                                        return {
+                                                                                            index,
+                                                                                            programName: program.name,
+                                                                                            projectKey: record.key,
+                                                                                            projectsForDrag: dragProjects,
+                                                                                            moveRow: createMoveRow(program.name, programProjects),
+                                                                                            onClick: (e: any) => {
+                                                                                                // Don't navigate if clicking on drag handle or selection checkbox
+                                                                                                const target = e.target as HTMLElement;
+                                                                                                if (target.closest('.anticon-menu')) {
+                                                                                                    return;
+                                                                                                }
+                                                                                                if (target.closest('.project-select-checkbox')) {
+                                                                                                    return;
+                                                                                                }
+                                                                                                handleProjectClick(record);
+                                                                                            },
+                                                                                            className: 'clickable-row project-row'
+                                                                                        };
+                                                                                    }}
                                                                                 />
                                                                         </DroppableProgramPanel>
                                                                     </Collapse.Panel>

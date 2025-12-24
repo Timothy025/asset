@@ -1,7 +1,6 @@
 import React, { useMemo, useCallback, useRef, useState, useEffect } from 'react';
-import { Typography, Tooltip } from 'antd';
+import { Typography, Tooltip, Collapse } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFlag } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
@@ -25,7 +24,8 @@ const GanttView: React.FC<GanttViewProps> = ({
   stageLabels,
   getStageColor
 }) => {
-
+  // State for milestone accordion
+  const [milestoneAccordionExpanded, setMilestoneAccordionExpanded] = useState<string[]>(['milestone-gantt']);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const formatDate = (dateString: string) => {
@@ -949,14 +949,22 @@ const GanttView: React.FC<GanttViewProps> = ({
 
       </div>
 
-      {/* Top Milestone Gantt Chart */}
-      <div style={{ 
-        marginBottom: '16px', 
-        border: '1px solid #f0f0f0', 
-        borderRadius: '4px', 
-        backgroundColor: 'white',
-        overflow: 'hidden'
-      }}>
+      {/* Top Milestone Gantt Chart - Accordion */}
+      <Collapse
+        activeKey={milestoneAccordionExpanded}
+        onChange={(keys) => setMilestoneAccordionExpanded(Array.isArray(keys) ? keys : [keys])}
+        style={{ marginBottom: '16px' }}
+        items={[
+          {
+            key: 'milestone-gantt',
+            label: <Text strong style={{ fontSize: '14px' }}>Milestone Gantt</Text>,
+            children: (
+              <div style={{ 
+                border: '1px solid #f0f0f0', 
+                borderRadius: '4px', 
+                backgroundColor: 'white',
+                overflow: 'hidden'
+              }}>
         <div style={{ display: 'flex', overflow: 'auto' }}>
           {/* Left Panel - Milestone Labels */}
           <div style={{
@@ -1155,7 +1163,11 @@ const GanttView: React.FC<GanttViewProps> = ({
             </div>
           </div>
         </div>
-      </div>
+              </div>
+            )
+          }
+        ]}
+      />
 
       {/* Gantt Chart Container */}
       <div style={{ flex: 1, display: 'flex', overflow: 'auto' }}>
@@ -1432,18 +1444,32 @@ const GanttView: React.FC<GanttViewProps> = ({
                 }} />
               ))}
 
-              {/* Milestone markers - Flag icons in stage bars and task/checklist bars */}
-              {milestonePositions
-                .filter((milestone, index, self) => {
-                  // Remove duplicates - same milestone ID and row index
-                  return index === self.findIndex(m => 
-                    m.id === milestone.id && m.rowIndex === milestone.rowIndex
-                  );
-                })
-                .map((milestone, milestoneIdx) => {
+              {/* Milestone markers - Round circles with numbers in stage bars and task/checklist bars */}
+              {(() => {
+                // Get unique milestones with their index numbers
+                const uniqueMilestones = milestonePositions
+                  .filter((milestone, index, self) => {
+                    // Remove duplicates - same milestone ID and row index
+                    return index === self.findIndex(m => 
+                      m.id === milestone.id && m.rowIndex === milestone.rowIndex
+                    );
+                  });
+                
+                // Create a map of milestone IDs to their index numbers (based on order in milestoneHistory)
+                const milestoneIndexMap = new Map<string, number>();
+                if (project.milestoneHistory) {
+                  project.milestoneHistory.forEach((milestone, index) => {
+                    milestoneIndexMap.set(milestone.id, index + 1);
+                  });
+                }
+                
+                return uniqueMilestones.map((milestone, milestoneIdx) => {
                   if (!milestone) return null;
                   const timelineItem = timelineData[milestone.rowIndex];
                   if (!timelineItem) return null;
+                  
+                  // Get milestone index number
+                  const milestoneIndex = milestoneIndexMap.get(milestone.id) || milestoneIdx + 1;
                   
                   // Determine vertical position and bar dimensions based on item type
                   let topOffset = 0;
@@ -1452,13 +1478,13 @@ const GanttView: React.FC<GanttViewProps> = ({
                   
                   if (timelineItem.type === 'stage') {
                     // Position inside the stage progress bar (20px height, centered in 40px row)
-                    topOffset = milestone.rowIndex * 40 + 10 + 10 - 7; // Center of the 20px progress bar
+                    topOffset = milestone.rowIndex * 40 + 10 + 10 - 9; // Center of the 20px progress bar, adjusted for 18px circle
                     const progressPercent = timelineItem.progress || 0;
                     barLeft = '0%';
                     barWidth = `${progressPercent}%`;
                   } else {
                     // Position inside the task bar (12px height, positioned at top: 6px in 40px row)
-                    topOffset = milestone.rowIndex * 40 + 6 + 6 - 7; // Center of the 12px task bar
+                    topOffset = milestone.rowIndex * 40 + 6 + 6 - 9; // Center of the 12px task bar, adjusted for 18px circle
                     const taskBarStyle = getTaskBarStyle(timelineItem.task!);
                     barLeft = taskBarStyle.left;
                     barWidth = taskBarStyle.width;
@@ -1481,41 +1507,40 @@ const GanttView: React.FC<GanttViewProps> = ({
                     Math.min(milestoneLeftPercent, barRightPercent - 1) // Leave 1% margin from right edge
                   );
                 
-                return (
-                  <Tooltip
-                    key={`${milestone.id}-${milestone.rowIndex}-${milestoneIdx}`}
-                    title={`Milestone: ${milestone.name} - ${milestone.formattedDate}`}
-                    placement="top"
-                  >
-                    <div
-                      style={{
-                        position: 'absolute',
-                        left: `${iconLeftPercent}%`, // Constrained to be within bar
-                        top: `${topOffset}px`, // Centered vertically in the bar
-                        width: '14px',
-                        height: '14px', // Icon container size
-                        zIndex: 20, // Above the bars
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        pointerEvents: 'auto',
-                        transform: 'translateX(-50%)' // Center the icon horizontally on the milestone date
-                      }}
+                  return (
+                    <Tooltip
+                      key={`${milestone.id}-${milestone.rowIndex}-${milestoneIdx}`}
+                      title={`Milestone ${milestoneIndex}: ${milestone.name} - ${milestone.formattedDate}`}
+                      placement="top"
                     >
-                      <FontAwesomeIcon 
-                        icon={faFlag} 
-                        style={{ 
-                          fontSize: '12px', 
-                          color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
-                          filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
-                          WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
-                        }} 
-                      />
-                    </div>
-                  </Tooltip>
-                );
-              })}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: `${iconLeftPercent}%`, // Constrained to be within bar
+                          top: `${topOffset}px`, // Centered vertically in the bar
+                          width: '18px',
+                          height: '18px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          transform: 'translateX(-50%)', // Center the circle horizontally on the milestone date
+                          cursor: 'pointer',
+                          borderRadius: '50%',
+                          backgroundColor: '#722ed1',
+                          color: '#fff',
+                          fontSize: 11,
+                          fontWeight: 600,
+                          boxShadow: '0 0 0 2px #fff',
+                          zIndex: 20, // Above the bars
+                          pointerEvents: 'auto'
+                        }}
+                      >
+                        {milestoneIndex}
+                      </div>
+                    </Tooltip>
+                  );
+                });
+              })()}
             </div>
           </div>
         </div>

@@ -1960,6 +1960,7 @@ const ProjectDetail: React.FC = () => {
               onTaskUpdate={handleTaskUpdate}
               onTaskMove={handleTaskMove}
               expandAll={expandAll}
+              project={project}
             />
           </TabPane>
           <TabPane tab="Board" key="board">
@@ -1972,6 +1973,7 @@ const ProjectDetail: React.FC = () => {
               getPriorityColor={getPriorityColor}
               onTaskUpdate={handleTaskUpdate}
               onTaskMove={handleTaskMove}
+              project={project}
             />
           </TabPane>
           <TabPane tab="Gantt" key="gantt">

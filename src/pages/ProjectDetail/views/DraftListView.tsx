@@ -19,7 +19,7 @@ import {
   Collapse
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
@@ -44,6 +44,8 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import DragPreview from '../../../components/DragPreview/DragPreview';
+import { colors } from '../../../styles/theme';
 import './DraftListView.css';
 
 const { Text, Title } = Typography;
@@ -112,6 +114,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     tasks: Task[];
     dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
     assignees: string[];
+    isMilestoneChecklist?: boolean;
   }>>>({
     'executive-project': [],
     'permitting': [],
@@ -376,6 +379,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         tasks: Task[];
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
+        isMilestoneChecklist?: boolean;
       }>> = {
         'executive-project': [],
         'permitting': [],
@@ -392,6 +396,37 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       
       return updated;
     });
+  }, []);
+
+  // Handle updating checklist milestone flag
+  const handleUpdateChecklistMilestone = useCallback((checklistId: string, isMilestoneChecklist: boolean) => {
+    setChecklists(prev => {
+      const updated: Record<ProjectStage, Array<{ 
+        id: string; 
+        title: string; 
+        tasks: Task[];
+        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+        assignees: string[];
+        isMilestoneChecklist?: boolean;
+      }>> = {
+        'executive-project': [],
+        'permitting': [],
+        'installation-planning': [],
+        'in-installation': [],
+        'operational': []
+      };
+      
+      Object.keys(prev).forEach(stage => {
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => 
+          c.id === checklistId ? { ...c, isMilestoneChecklist } : c
+        );
+      });
+      
+      return updated;
+    });
+    if (isMilestoneChecklist) {
+      message.success('Milestone added for this checklist');
+    }
   }, []);
 
   // Handle toggle expand
@@ -670,6 +705,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onUpdateChecklistTitle,
     onUpdateChecklistDateRange,
     onUpdateChecklistAssignees,
+    onUpdateChecklistMilestone,
     onDeleteChecklist,
     onAddTask,
     renderChecklistItem,
@@ -682,6 +718,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       tasks: Task[];
       dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
       assignees: string[];
+      isMilestoneChecklist?: boolean;
     };
     checklistTitle: string;
     isExpanded: boolean;
@@ -689,6 +726,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onUpdateChecklistTitle: (checklistId: string, title: string) => void;
     onUpdateChecklistDateRange: (checklistId: string, dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => void;
     onUpdateChecklistAssignees: (checklistId: string, assignees: string[]) => void;
+    onUpdateChecklistMilestone: (checklistId: string, isMilestoneChecklist: boolean) => void;
     onDeleteChecklist: (stage: ProjectStage, checklistId: string) => void;
     onAddTask: (stage: ProjectStage) => void;
     renderChecklistItem: (task: Task) => React.ReactNode;
@@ -722,7 +760,12 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     }, [checklist.id, onToggleExpand]);
 
     return (
-      <div ref={setNodeRef} style={style} {...attributes}>
+      <div 
+        ref={setNodeRef} 
+        style={style} 
+        {...attributes}
+        className={checklist.isMilestoneChecklist ? 'milestone-checklist-wrapper' : ''}
+      >
         <Collapse
           ghost
           className="checklist-collapse"
@@ -742,7 +785,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         >
           <Panel
             key={checklist.id}
-            className="checklist-panel"
+            className={`checklist-panel ${checklist.isMilestoneChecklist ? 'milestone-checklist' : ''}`}
             header={
               <div className="checklist-header-wrapper">
                 <div
@@ -828,6 +871,21 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     ]}
                   />
                 </div>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faFlag} />}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    const nextValue = !checklist.isMilestoneChecklist
+                    onUpdateChecklistMilestone(checklist.id, nextValue)
+                  }}
+                  style={{
+                    marginLeft: 4,
+                    padding: 0,
+                    color: checklist.isMilestoneChecklist ? '#722ed1' : '#d9d9d9'
+                  }}
+                />
                 <Button
                   type="text"
                   size="small"
@@ -1205,6 +1263,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           onUpdateChecklistTitle={handleUpdateChecklistTitle}
                           onUpdateChecklistDateRange={handleUpdateChecklistDateRange}
                           onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
+                          onUpdateChecklistMilestone={handleUpdateChecklistMilestone}
                           onDeleteChecklist={handleDeleteChecklist}
                           onAddTask={handleAddTask}
                           renderChecklistItem={renderChecklistItem}
@@ -1230,17 +1289,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               const checklist = checklists[stage]?.find(c => c.id === checklistId);
               const checklistName = checklist?.title || checklistTitles[checklistId] || 'Untitled checklist';
               
-              return (
-                <div style={{
-                  background: '#fff',
-                  border: '1px solid rgba(0,0,0,0.06)',
-                  borderRadius: '8px',
-                  padding: '10px',
-                  opacity: 0.8
-                }}>
-                  {checklistName}
-                </div>
-              );
+              return <DragPreview title={checklistName} />;
             }
             return null;
           })() : activeTaskId ? (() => {
@@ -1256,17 +1305,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 const task = checklist?.tasks.find(t => t.id === itemId);
                 const taskName = task?.title || task?.description || 'Untitled task';
                 
-                return (
-                  <div style={{
-                    background: '#fff',
-                    border: '1px solid rgba(0,0,0,0.06)',
-                    borderRadius: '6px',
-                    padding: '8px 12px',
-                    opacity: 0.8
-                  }}>
-                    {taskName}
-                  </div>
-                );
+                return <DragPreview title={taskName} />;
               }
             }
             return null;

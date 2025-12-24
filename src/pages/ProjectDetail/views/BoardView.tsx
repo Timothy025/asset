@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { Row, Col, Card, Checkbox, Tag, Space, Typography, Avatar, Tooltip, Button, Badge, message, Progress, Modal, Input } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser, faCalendar, faCircleCheck, faCamera, faPaperclip, faCircleXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faUser, faCalendar, faCircleCheck, faCamera, faPaperclip, faCircleXmark, faPlus, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { CloseCircleTwoTone, CalendarOutlined } from '@ant-design/icons';
-import { Task, ProjectStage } from '../ProjectDetail';
+import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { colors, spacing } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
@@ -20,6 +20,7 @@ interface BoardViewProps {
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
   onTaskMove: (taskId: string, newStage: ProjectStage) => void;
+  project?: ProjectDetailData;
 }
 
 type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
@@ -32,7 +33,8 @@ const BoardView: React.FC<BoardViewProps> = ({
   getStageColor,
   getPriorityColor,
   onTaskUpdate,
-  onTaskMove
+  onTaskMove,
+  project
 }) => {
 
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
@@ -264,6 +266,26 @@ const BoardView: React.FC<BoardViewProps> = ({
     );
   };
 
+  // Get the milestone linked to this task/checklist (only one milestone per checklist)
+  const getLinkedMilestone = (taskId: string): { id: string; name: string; index: number } | null => {
+    if (!project?.milestoneHistory) return null;
+    
+    // Find the first milestone linked to this task
+    for (let index = 0; index < project.milestoneHistory.length; index++) {
+      const milestone = project.milestoneHistory[index];
+      // Check if milestone is linked to this task via linkedSubStageIds
+      if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(taskId)) {
+        return {
+          id: milestone.id,
+          name: milestone.name || milestone.condition,
+          index: index + 1
+        };
+      }
+    }
+    
+    return null;
+  };
+
   const renderTaskCard = (task: Task) => {
     const taskStatus = getTaskStatus(task);
     const isHovered = hoveredTaskId === task.id;
@@ -445,6 +467,41 @@ const BoardView: React.FC<BoardViewProps> = ({
               />
             </div>
           )}
+          {/* Milestone Stamp - Flag Icon (one milestone per checklist) */}
+          {(() => {
+            const linkedMilestone = getLinkedMilestone(task.id);
+            if (!linkedMilestone) return null;
+            
+            return (
+              <Tooltip
+                title={linkedMilestone.name}
+                placement="top"
+              >
+                <div
+                  style={{
+                    width: '14px',
+                    height: '14px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                    zIndex: 10
+                  }}
+                >
+                  <FontAwesomeIcon 
+                    icon={faFlag} 
+                    style={{ 
+                      fontSize: '12px', 
+                      color: '#722ed1',
+                      filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
+                      WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
+                    }} 
+                  />
+                </div>
+              </Tooltip>
+            );
+          })()}
         </div>
 
         {/* Bottom Row: Date Range and Progress */}
@@ -786,6 +843,7 @@ const BoardView: React.FC<BoardViewProps> = ({
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}
         hideSaveButton={true}
+        project={project}
       />
 
       <AttachmentModal

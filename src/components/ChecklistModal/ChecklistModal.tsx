@@ -20,9 +20,9 @@ import {
   Col
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
-import { Task } from '../../pages/ProjectDetail/ProjectDetail';
+import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
 import dayjs from 'dayjs';
 
@@ -44,6 +44,7 @@ interface ChecklistModalProps {
   isCompletedState?: boolean;
   onApprove?: (taskId: string) => void;
   onReject?: (taskId: string) => void;
+  project?: ProjectDetailData;
 }
 
 const ChecklistModal: React.FC<ChecklistModalProps> = ({
@@ -58,7 +59,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   readOnly = false,
   isCompletedState = false,
   onApprove,
-  onReject
+  onReject,
+  project
 }) => {
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
   React.useEffect(() => {
@@ -482,7 +484,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     <>
       <Modal
         title={
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <Title level={5} style={{ margin: 0 }}>
                 {isCompletedState ? 'Completed Checklist: ' : 'Checklist: '}
@@ -574,22 +576,59 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 </Tag>
               </Space>
             </div>
-            {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
-              <Button 
-                type="primary" 
-                size="small"
-                icon={<FontAwesomeIcon icon={faRightLeft} />}
-                onClick={() => setIsTemplateModalVisible(true)}
-                style={{
-                  backgroundColor: '#E23151',
-                  borderColor: '#E23151',
-                  color: '#fff',
-                  marginLeft: '16px'
-                }}
-              >
-                Swap Template
-              </Button>
-            )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
+              {/* Milestone in top right corner */}
+              {(() => {
+                if (!task || !project?.milestoneHistory) return null;
+                
+                // Find the first milestone linked to this task
+                let linkedMilestone: { id: string; name: string; index: number } | null = null;
+                for (let index = 0; index < project.milestoneHistory.length; index++) {
+                  const milestone = project.milestoneHistory[index];
+                  if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)) {
+                    linkedMilestone = {
+                      id: milestone.id,
+                      name: milestone.name || milestone.condition,
+                      index: index + 1
+                    };
+                    break;
+                  }
+                }
+                
+                if (!linkedMilestone) return null;
+                
+                return (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <FontAwesomeIcon 
+                      icon={faFlag} 
+                      style={{ 
+                        fontSize: '14px', 
+                        color: '#722ed1'
+                      }} 
+                    />
+                    <Text style={{ fontSize: '13px', color: '#722ed1', fontWeight: 500 }}>
+                      {linkedMilestone.name}
+                    </Text>
+                  </div>
+                );
+              })()}
+              {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
+                <Button 
+                  type="primary" 
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faRightLeft} />}
+                  onClick={() => setIsTemplateModalVisible(true)}
+                  style={{
+                    backgroundColor: '#E23151',
+                    borderColor: '#E23151',
+                    color: '#fff',
+                    marginLeft: '8px'
+                  }}
+                >
+                  Swap Template
+                </Button>
+              )}
+            </div>
           </div>
         }
         open={visible}

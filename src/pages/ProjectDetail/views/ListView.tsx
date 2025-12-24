@@ -16,8 +16,8 @@ import {
   DatePicker
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { Task, ProjectStage } from '../ProjectDetail';
+import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
 import { colors } from '../../../styles/theme';
 import dayjs from 'dayjs';
@@ -37,6 +37,7 @@ interface ListViewProps {
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
   isDraft?: boolean;
   hideColumns?: string[];
+  project?: ProjectDetailData;
 }
 
 const ListView: React.FC<ListViewProps> = ({
@@ -46,7 +47,8 @@ const ListView: React.FC<ListViewProps> = ({
   getPriorityColor,
   onTaskUpdate,
   isDraft = false,
-  hideColumns = []
+  hideColumns = [],
+  project
 }) => {
 
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
@@ -454,11 +456,55 @@ const ListView: React.FC<ListViewProps> = ({
             );
           }
 
+          // Get linked milestones for this task/checklist
+          const linkedMilestones = project?.milestoneHistory
+            ? project.milestoneHistory
+                .map((milestone, index) => {
+                  if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)) {
+                    return {
+                      id: milestone.id,
+                      name: milestone.name || milestone.condition,
+                      index: index + 1
+                    };
+                  }
+                  return null;
+                })
+                .filter((m): m is { id: string; name: string; index: number } => m !== null)
+            : [];
+
           // Show first 2-3 items with their values
           const displayItems = checklist.items.slice(0, 3);
           
           return (
             <div style={{ maxHeight: '80px', overflowY: 'auto' }}>
+              {/* Milestone tags */}
+              {linkedMilestones.length > 0 && (
+                <div style={{ marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                  <FontAwesomeIcon 
+                    icon={faFlag} 
+                    style={{ 
+                      fontSize: '11px', 
+                      color: '#722ed1'
+                    }} 
+                  />
+                  {linkedMilestones.map((milestone) => (
+                    <Tag
+                      key={milestone.id}
+                      style={{
+                        fontSize: '10px',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        backgroundColor: '#f0f0ff',
+                        border: '1px solid #722ed1',
+                        color: '#722ed1',
+                        margin: 0
+                      }}
+                    >
+                      {milestone.index}. {milestone.name}
+                    </Tag>
+                  ))}
+                </div>
+              )}
               {displayItems.map((item: any, index: number) => {
                 if (!item.value || item.value === '') {
                   return null;

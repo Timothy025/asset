@@ -2018,6 +2018,7 @@ const MasterDataPage: React.FC = () => {
   const getAddButtonText = () => {
     if (activeTab === 'suppliers') return 'Add Supplier'
     if (activeTab === 'templates') return 'Add Template'
+    if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     return 'Add Spare Part'
   }
 
@@ -2026,6 +2027,9 @@ const MasterDataPage: React.FC = () => {
         setIsAddSupplierModalOpen(true)
     } else if (activeTab === 'templates') {
         setIsAddTemplateModalOpen(true)
+    } else if (activeTab === 'milestone-templates') {
+      setEditingMilestoneTemplate(null)
+      setIsMilestoneTemplateModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -3386,24 +3390,36 @@ const MasterDataPage: React.FC = () => {
                   <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
                     {stage.label}
                   </Text>
-                  {stage.subStages.map(subStage => (
-                    <div key={subStage.id} style={{ marginLeft: 16, marginBottom: 4 }}>
-                      <Checkbox
-                        checked={milestoneLinkedChecklistIds.includes(subStage.id)}
-                        onChange={() => {
-                          const exists = milestoneLinkedChecklistIds.includes(subStage.id)
-                          if (exists) {
-                            setMilestoneLinkedChecklistIds(prev => prev.filter(id => id !== subStage.id))
-                          } else {
-                            setMilestoneLinkedChecklistIds(prev => [...prev, subStage.id])
-                          }
+                  {stage.subStages.map(subStage => {
+                    const isSelected = milestoneLinkedChecklistIds.includes(subStage.id)
+                    return (
+                      <div 
+                        key={subStage.id} 
+                        style={{ 
+                          marginLeft: 16, 
+                          marginBottom: 4,
+                          borderLeft: isSelected ? '3px solid #722ed1' : 'none',
+                          paddingLeft: isSelected ? '8px' : '0',
+                          transition: 'all 0.2s'
                         }}
-                        style={{ fontSize: 14 }}
                       >
-                        {subStage.title}
-                      </Checkbox>
-                    </div>
-                  ))}
+                        <Checkbox
+                          checked={isSelected}
+                          onChange={() => {
+                            const exists = milestoneLinkedChecklistIds.includes(subStage.id)
+                            if (exists) {
+                              setMilestoneLinkedChecklistIds(prev => prev.filter(id => id !== subStage.id))
+                            } else {
+                              setMilestoneLinkedChecklistIds(prev => [...prev, subStage.id])
+                            }
+                          }}
+                          style={{ fontSize: 14 }}
+                        >
+                          {subStage.title}
+                        </Checkbox>
+                      </div>
+                    )
+                  })}
                 </div>
               ))}
             </div>

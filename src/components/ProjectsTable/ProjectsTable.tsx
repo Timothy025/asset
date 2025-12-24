@@ -193,7 +193,7 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
           month: 'short',
           year: 'numeric'
         }),
-        color: '#52c41a', // Always green for milestones
+        color: '#722ed1', // Milestone color
         isCrossed: isCrossed,
         index: index
       };
