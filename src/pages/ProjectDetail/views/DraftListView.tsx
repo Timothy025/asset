@@ -1006,9 +1006,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     return (
       <div ref={setNodeRef} style={style} {...attributes}>
         <div className="checklist-task-item" style={{ position: 'relative' }}>
-          <div
+      <div
             {...listeners}
-            style={{
+        style={{
               cursor: 'grab',
               position: 'absolute',
               left: '4px',
@@ -1251,7 +1251,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   {checklists[stage as ProjectStage].length === 0 && (
                     <div className="empty-stage-message">
                       No checklists yet. Click "Add Checklist" to create a new checklist.
-                    </div>
+                </div>
                   )}
                   
                   <SortableContext
@@ -1282,7 +1282,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                       );
                     })}
                   </SortableContext>
-                </div>
+                      </div>
               </DroppableStageContent>
             </Panel>
           );

@@ -35,7 +35,8 @@ import {
   faEdit,
   faArrowsAltV,
   faCheck,
-  faFlag
+  faFlag,
+  faInfoCircle
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -1552,8 +1553,8 @@ const TemplateBuilderPage: React.FC = () => {
         } else if (subStage.startDateType === 'project-date') {
           const days = subStage.startDateDays || 0
           startText = days
-            ? `Project date + ${days} day${days !== 1 ? 's' : ''}`
-            : 'Project date'
+            ? `Project kick off + ${days} day${days !== 1 ? 's' : ''}`
+            : 'Project kick off'
         }
         parts.push(`Start: ${startText}`)
       }
@@ -1641,12 +1642,12 @@ const TemplateBuilderPage: React.FC = () => {
                   {isEditMode ? (
                     <>
                       <Tooltip title={subStage.isMilestoneChecklist ? formatMilestoneText(subStage) || "Milestone Checklist" : "Click to mark as milestone"}>
-                        <Button
-                          type="text"
-                          size="small"
+                  <Button
+                    type="text"
+                    size="small"
                           icon={<FontAwesomeIcon icon={faFlag} />}
-                          onClick={(e) => {
-                            e.stopPropagation()
+                    onClick={(e) => {
+                      e.stopPropagation()
                             const nextValue = !subStage.isMilestoneChecklist
                             onUpdateSubStage(stageId, subStage.id, {
                               isMilestoneChecklist: nextValue
@@ -1669,7 +1670,7 @@ const TemplateBuilderPage: React.FC = () => {
                           className="milestone-flag-button"
                         />
                       </Tooltip>
-                      <Input
+                  <Input
                         value={localTitle}
                         onChange={(e) => {
                         e.stopPropagation()
@@ -1677,8 +1678,8 @@ const TemplateBuilderPage: React.FC = () => {
                         }}
                         onBlur={handleSave}
                         onPressEnter={handleSave}
-                        placeholder="Checklist title"
-                        className="checklist-title-input"
+                    placeholder="Checklist title"
+                    className="checklist-title-input"
                         onClick={(e) => e.stopPropagation()}
                         onFocus={(e) => e.stopPropagation()}
                         autoComplete="off"
@@ -1719,11 +1720,63 @@ const TemplateBuilderPage: React.FC = () => {
                             onUpdateSubStage(stageId, subStage.id, updates)
                           }}
                           style={{ width: 160 }}
-                          size="small"
+                      size="small"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <Select.Option value="signature-date">Signature Date</Select.Option>
-                          <Select.Option value="project-date">Project Date</Select.Option>
+                          <Select.Option value="signature-date">
+                            <Space size="small">
+                              <span>Signature Date</span>
+                              <Tooltip title="Signature Date - The date on which the approval process is completed and the project is officially authorized.">
+                                <span 
+                                  style={{ 
+                                    display: 'inline-block',
+                                    width: '14px',
+                                    height: '14px',
+                                    borderRadius: '50%', 
+                                    border: '1px solid #d9d9d9',
+                                    backgroundColor: '#f5f5f5',
+                                    fontSize: '9px',
+                                    color: '#666666',
+                                    cursor: 'pointer',
+                                    textAlign: 'center',
+                                    lineHeight: '14px',
+                                    flexShrink: 0,
+                                    marginLeft: '4px'
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  i
+                                </span>
+                              </Tooltip>
+                            </Space>
+                          </Select.Option>
+                          <Select.Option value="project-date">
+                            <Space size="small">
+                              <span>Project kick off</span>
+                              <Tooltip title="Project kick off - The date on which the project execution actually begins.">
+                                <span 
+                                  style={{ 
+                                    display: 'inline-block',
+                                    width: '14px',
+                                    height: '14px',
+                                    borderRadius: '50%', 
+                                    border: '1px solid #d9d9d9',
+                                    backgroundColor: '#f5f5f5',
+                                    fontSize: '9px',
+                                    color: '#666666',
+                                    cursor: 'pointer',
+                                    textAlign: 'center',
+                                    lineHeight: '14px',
+                                    flexShrink: 0,
+                                    marginLeft: '4px'
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  i
+                                </span>
+                              </Tooltip>
+                            </Space>
+                          </Select.Option>
                         </Select>
                         {subStage.startDateType === 'project-date' && (
                           <InputNumber
@@ -1732,9 +1785,9 @@ const TemplateBuilderPage: React.FC = () => {
                               onUpdateSubStage(stageId, subStage.id, { startDateDays: value || 0 })
                             }}
                             min={0}
-                            style={{ width: 80 }}
+                            style={{ width: 200 }}
                             size="small"
-                            placeholder="Days"
+                            placeholder="Offset from project kick off (days)"
                             onClick={(e) => e.stopPropagation()}
                           />
                         )}
@@ -2214,10 +2267,10 @@ const TemplateBuilderPage: React.FC = () => {
     }
 
     return (
-      <div style={{ padding: '8px 0' }}>
+    <div style={{ padding: '8px 0' }}>
         {/* Stage + Checklist Gantt Chart with milestone flags (planned only) */}
         <div
-          style={{
+          style={{ 
             marginBottom: '16px',
             border: '1px solid #f0f0f0',
             borderRadius: '4px',
@@ -2234,8 +2287,8 @@ const TemplateBuilderPage: React.FC = () => {
                 backgroundColor: 'white',
                 display: 'flex',
                 flexDirection: 'column'
-              }}
-            >
+          }}
+        >
               {/* Header */}
               <div
                 style={{
@@ -2248,7 +2301,7 @@ const TemplateBuilderPage: React.FC = () => {
                 }}
               >
                 <Text strong style={{ fontSize: '16px' }}>Stages</Text>
-              </div>
+      </div>
 
               {/* Rows */}
               <div style={{ flex: 1 }}>
@@ -2306,7 +2359,7 @@ const TemplateBuilderPage: React.FC = () => {
                             ? row.stage.stageLabel
                             : row.subStage.title || row.stage.stageLabel}
                         </Text>
-                      </div>
+                        </div>
                     </div>
                   )
                 })}
@@ -2325,7 +2378,7 @@ const TemplateBuilderPage: React.FC = () => {
             >
               {/* Timeline Header */}
               <div
-                style={{
+                      style={{ 
                   display: 'flex',
                   borderBottom: '1px solid #f0f0f0',
                   backgroundColor: 'white',
@@ -2351,13 +2404,13 @@ const TemplateBuilderPage: React.FC = () => {
                             fontSize: '12px',
                             fontWeight: 'bold',
                             color: '#262626'
-                          }}
+                      }}
                         >
                           {weekData.week}
                         </Text>
                       </div>
                     </div>
-                  ))}
+            ))}
                 </div>
               </div>
 
@@ -2385,7 +2438,7 @@ const TemplateBuilderPage: React.FC = () => {
                         }}
                       />
                     ))}
-                </div>
+    </div>
 
                   {/* Planned bars (all grey, since these are planned only) */}
                   {rows.map((row, index) => {
