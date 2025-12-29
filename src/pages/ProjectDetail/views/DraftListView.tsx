@@ -898,15 +898,6 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 </div>
                 <Button
                   type="text"
-                  size="small"
-                  onClick={() => onAddTask(stage)}
-                  className="add-task-button"
-                >
-                  + Add Task
-                </Button>
-                
-                <Button
-                  type="text"
                   icon={<FontAwesomeIcon icon={faTrash} />}
                   onClick={() => onDeleteChecklist(stage, checklist.id)}
                   size="small"
@@ -937,9 +928,20 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 
                 {checklist.tasks.length === 0 && (
                   <div className="empty-checklist-message">
-                    No tasks yet. Click "+ Add Task" to add a task to this checklist.
+                    No tasks yet. Click "+ Add Task" below to add a task to this checklist.
                   </div>
                 )}
+                
+                <div style={{ marginTop: 8 }}>
+                  <Button
+                    type="dashed"
+                    block
+                    onClick={() => onAddTask(stage)}
+                    className="add-task-button"
+                  >
+                    + Add Task
+                  </Button>
+                </div>
               </div>
             </Card>
           </Panel>

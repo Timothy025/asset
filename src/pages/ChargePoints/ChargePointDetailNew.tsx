@@ -45,6 +45,9 @@ import dayjs from 'dayjs';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import html2canvas from 'html2canvas';
+import ChargerHealthReportPreview from '../../components/ChargerHealthReportPreview/ChargerHealthReportPreview';
+import { generateChargerHealthReportMockData, ChargerHealthReportData } from '../../utils/chargerHealthReportMockData';
 
 const { Title, Text } = Typography;
 const { Panel } = Collapse;
@@ -301,6 +304,8 @@ function ChargePointDetailNew() {
     alerts: any[];
     workOrders: any[];
   }>({ sessions: [], alerts: [], workOrders: [] });
+  const [healthReportData, setHealthReportData] = useState<ChargerHealthReportData | null>(null);
+  const [previewComponentRef, setPreviewComponentRef] = useState<HTMLDivElement | null>(null);
 
   // CPID-based metadata for commissioned date and warranty expiry
   const cpidMeta: Record<string, { commissionedDate: string; warrantyExpiry: string }> = {
@@ -1480,42 +1485,127 @@ function ChargePointDetailNew() {
       return;
     }
 
-    const filtered = getFilteredData(exportDateRange);
-    setPreviewData(filtered);
+    // Generate mock health report data
+    const mockData = generateChargerHealthReportMockData(
+      chargePointData.serialNumber,
+      exportDateRange[0].format('YYYY-MM-DD'),
+      exportDateRange[1].format('YYYY-MM-DD')
+    );
+    
+    // Update mock data with actual charger details if available
+    mockData.make = chargePointData.oem;
+    mockData.model = chargePointData.model;
+    mockData.station = chargePointData.chargeStation;
+    mockData.capacity = `${chargePointData.technicalSpecs.maxPowerOutput} kW`;
+    
+    setHealthReportData(mockData);
     setIsExportModalOpen(false);
     setIsPreviewModalOpen(true);
   };
 
   // Export charger health report to PDF
-  const handleExportChargerHealthReport = () => {
-    if (!exportDateRange || !exportDateRange[0] || !exportDateRange[1]) {
+  const handleExportChargerHealthReport = async () => {
+    if (!previewComponentRef || !healthReportData) {
+      message.error('Preview not ready. Please try again.');
       return;
     }
 
-    const { pdfBlob } = generatePDF(exportDateRange);
-    const startDate = exportDateRange[0].startOf('day');
-    const endDate = exportDateRange[1].startOf('day');
+    try {
+      message.loading({ content: 'Generating PDF...', key: 'pdf-gen', duration: 0 });
 
-    // Generate filename
-    const filename = `Charger_Health_Report_${chargePointData.serialNumber}_${startDate.format('YYYY-MM-DD')}_to_${endDate.format('YYYY-MM-DD')}.pdf`;
+      // Wait a bit to ensure all charts are fully rendered
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
-    // Download PDF
-    const url = URL.createObjectURL(pdfBlob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+      // A4 size in mm (for jsPDF)
+      const A4_WIDTH_MM = 210;
+      const A4_HEIGHT_MM = 297;
+      
+      // Container is 794px wide (A4 at 96 DPI)
+      // We'll use scale 2 for better quality in PDF
+      const scale = 2;
+      
+      // Get content dimensions
+      const contentWidth = previewComponentRef.scrollWidth;
+      const contentHeight = previewComponentRef.scrollHeight;
+      
+      // Capture the preview component as canvas
+      const canvas = await html2canvas(previewComponentRef, {
+        allowTaint: true,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        scale: scale,
+        width: contentWidth,
+        height: contentHeight,
+        windowWidth: contentWidth,
+        windowHeight: contentHeight,
+      } as any);
 
-    // Show success message
-    message.success('Report downloaded successfully');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      
+      // Calculate the scaling to fit A4 width
+      // Canvas is at 794px * scale, we need to fit it to 210mm
+      const imgWidthMm = A4_WIDTH_MM; // Always fit to A4 width
+      const imgHeightMm = (canvas.height / canvas.width) * A4_WIDTH_MM;
+      
+      // Calculate page height in canvas pixels
+      const pageHeightPx = (A4_HEIGHT_MM / imgHeightMm) * canvas.height;
+      
+      // Calculate number of pages needed
+      const totalPages = Math.ceil(imgHeightMm / A4_HEIGHT_MM);
+      
+      // Split image into pages
+      for (let page = 0; page < totalPages; page++) {
+        if (page > 0) {
+          pdf.addPage();
+        }
+        
+        // Calculate the source Y position in pixels
+        const sourceYPx = page * pageHeightPx;
+        const currentPageHeightPx = Math.min(pageHeightPx, canvas.height - sourceYPx);
+        
+        if (currentPageHeightPx <= 0) break;
+        
+        // Create a canvas for this page
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = currentPageHeightPx;
+        const pageCtx = pageCanvas.getContext('2d');
+        
+        if (pageCtx) {
+          // Draw the portion of the image for this page
+          pageCtx.drawImage(
+            canvas,
+            0, sourceYPx, canvas.width, currentPageHeightPx, // source rectangle
+            0, 0, canvas.width, currentPageHeightPx // destination rectangle
+          );
+          
+          const pageImgData = pageCanvas.toDataURL('image/png', 1.0);
+          const currentPageHeightMm = (currentPageHeightPx / canvas.height) * imgHeightMm;
+          
+          // Add image to PDF page - fit to A4 width
+          pdf.addImage(pageImgData, 'PNG', 0, 0, A4_WIDTH_MM, currentPageHeightMm);
+        }
+      }
 
-    // Close modals
-    setIsPreviewModalOpen(false);
-    setIsExportModalOpen(false);
-    setExportDateRange(null);
+      // Generate filename
+      const startDate = exportDateRange?.[0]?.startOf('day') || dayjs();
+      const endDate = exportDateRange?.[1]?.startOf('day') || dayjs();
+      const filename = `Charger_Health_Report_${chargePointData.serialNumber}_${startDate.format('YYYY-MM-DD')}_to_${endDate.format('YYYY-MM-DD')}.pdf`;
+
+      // Download PDF
+      pdf.save(filename);
+
+      message.success({ content: 'Report downloaded successfully', key: 'pdf-gen' });
+
+      // Close modals
+      setIsPreviewModalOpen(false);
+      setIsExportModalOpen(false);
+      setExportDateRange(null);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      message.error({ content: 'Failed to generate PDF. Please try again.', key: 'pdf-gen' });
+    }
   };
 
   // Date filtering functionality for connector status history (7-day limit)
@@ -3844,10 +3934,16 @@ function ChargePointDetailNew() {
         </div>
       </Modal>
 
-      {/* Preview Modal */}
+      {/* Preview Modal - PDF Viewer Style */}
       <Modal
         open={isPreviewModalOpen}
-        title={<span style={{ fontWeight: 700, fontSize: 20 }}>Preview Charger Health Report</span>}
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <FontAwesomeIcon icon={faFilePdf} style={{ color: '#E23151', fontSize: 20 }} />
+            <span style={{ fontWeight: 700, fontSize: 18 }}>PDF Preview - Charger Health Report</span>
+            <Tag color="blue" style={{ marginLeft: 8 }}>A4 (210 × 297 mm)</Tag>
+          </div>
+        }
         onCancel={() => {
           setIsPreviewModalOpen(false);
           setIsExportModalOpen(true);
@@ -3865,29 +3961,85 @@ function ChargePointDetailNew() {
           <Button
             key="download"
             type="primary"
+            icon={<FontAwesomeIcon icon={faDownload} style={{ marginRight: 8 }} />}
             onClick={handleExportChargerHealthReport}
             style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
           >
-            Download
+            Download PDF
           </Button>
         ]}
         width={900}
         zIndex={1006}
-        maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+        maskStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.75)' }}
         destroyOnClose={true}
         centered={true}
+        style={{ top: 20 }}
+        bodyStyle={{ 
+          padding: 0,
+          maxHeight: '85vh',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          backgroundColor: '#525659'
+        }}
       >
-        <div style={{ padding: '0', height: '75vh', display: 'flex', flexDirection: 'column' }}>
-          <iframe
-            src="/charger_health_report.pdf"
-            style={{
-              width: '100%',
+        {/* PDF Viewer Container */}
+        <div style={{ 
+          padding: '24px', 
+          height: '85vh', 
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          backgroundColor: '#525659',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 24
+        }}>
+          {healthReportData ? (
+            <>
+              {/* A4 Page Container */}
+              <div style={{
+                width: '794px', /* A4 width at 96 DPI */
+                minHeight: '1123px', /* A4 height at 96 DPI */
+                backgroundColor: '#ffffff',
+                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+                borderRadius: 2,
+                position: 'relative',
+                overflow: 'hidden'
+              }}>
+                {/* Page Content */}
+                <ChargerHealthReportPreview
+                  data={healthReportData}
+                  onRefReady={(ref) => {
+                    setPreviewComponentRef(ref);
+                  }}
+                />
+              </div>
+              
+              {/* Page Info */}
+              <div style={{
+                color: 'rgba(255, 255, 255, 0.7)',
+                fontSize: 12,
+                textAlign: 'center',
+                padding: '8px 16px',
+                backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                borderRadius: 4
+              }}>
+                Page 1 of 1 • A4 (210 × 297 mm) • Ready to download
+              </div>
+            </>
+          ) : (
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center', 
               height: '100%',
-              border: 'none',
-              borderRadius: '4px'
-            }}
-            title="Charger Health Report Preview"
-          />
+              padding: '40px'
+            }}>
+              <Spin size="large" />
+              <Text style={{ color: 'rgba(255, 255, 255, 0.7)', marginLeft: 16 }}>Generating preview...</Text>
+            </div>
+          )}
         </div>
       </Modal>
     </div>
