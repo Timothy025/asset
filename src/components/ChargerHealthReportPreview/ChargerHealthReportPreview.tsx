@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { Typography, Table, Tag, Row, Col, Badge } from 'antd';
+import { Typography, Table, Row, Col, Badge, Tag } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBolt, faExclamationTriangle, faCheckCircle, faTimesCircle, faSignal } from '@fortawesome/free-solid-svg-icons';
 import ReactECharts from 'echarts-for-react';
@@ -145,13 +145,23 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
       },
     },
     legend: {
-      show: false,
+      show: true,
+      data: ['Uptime %'],
+      top: 0,
+      right: 0,
+      textStyle: {
+        color: '#333333',
+        fontSize: 10,
+        fontFamily: 'IBM Plex Sans, sans-serif',
+      },
+      itemWidth: 12,
+      itemHeight: 12,
     },
     grid: {
       left: '3%',
       right: '3%',
-      bottom: '12%',
-      top: '8%',
+      bottom: '8%',
+      top: '18%',
       containLabel: true,
     },
     xAxis: {
@@ -193,7 +203,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     series: [
       {
-        name: 'Uptime Percentage',
+        name: 'Uptime %',
         type: 'line',
         smooth: true,
         symbol: 'circle',
@@ -225,7 +235,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     ],
   };
 
-  // Horizontal Bar for Sessions
+  // Vertical Grouped Bar for Sessions
   const sessionHorizontalOptions = {
     tooltip: {
       trigger: 'axis',
@@ -235,17 +245,152 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
       borderWidth: 1,
       textStyle: {
         color: '#fff',
-        fontSize: 8,
+        fontSize: 10,
       },
     },
     legend: {
-      show: false,
+      show: true,
+      data: ['Successful', 'Failed'],
+      top: 0,
+      right: 0,
+      textStyle: {
+        color: '#333333',
+        fontSize: 10,
+        fontFamily: 'IBM Plex Sans, sans-serif',
+      },
+      itemWidth: 12,
+      itemHeight: 12,
+      itemGap: 16,
     },
     grid: {
-      left: '12%',
-      right: '5%',
-      bottom: '12%',
-      top: '8%',
+      left: '3%',
+      right: '3%',
+      bottom: '8%',
+      top: '18%',
+      containLabel: true,
+    },
+    xAxis: {
+      type: 'category',
+      data: data.dailySessions.map((d) => d.date.split('-')[0]),
+      axisLine: { 
+        show: true,
+        lineStyle: { color: colors.neutral[300] },
+      },
+      axisTick: { show: false },
+      axisLabel: { 
+        fontSize: 10, 
+        color: colors.text.secondary,
+        fontFamily: 'IBM Plex Sans, sans-serif',
+      },
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { 
+        show: true,
+        lineStyle: { color: colors.neutral[300] },
+      },
+      axisTick: { show: false },
+      axisLabel: { 
+        fontSize: 10, 
+        color: colors.text.secondary,
+        fontFamily: 'IBM Plex Sans, sans-serif',
+      },
+      splitLine: { 
+        show: true,
+        lineStyle: { 
+          type: 'dashed',
+          color: colors.neutral[200],
+        },
+      },
+    },
+    series: [
+      {
+        name: 'Successful',
+        type: 'bar',
+        data: data.dailySessions.map((d) => d.positive),
+        itemStyle: { 
+          color: colors.semantic.success.main, 
+          borderRadius: [3, 3, 0, 0],
+        },
+        label: { 
+          show: true, 
+          position: 'top', 
+          fontSize: 9, 
+          color: colors.semantic.success.main,
+          fontFamily: 'IBM Plex Sans, sans-serif',
+          fontWeight: 600,
+        },
+        barWidth: '30%',
+        barGap: '10%',
+      },
+      {
+        name: 'Failed',
+        type: 'bar',
+        data: data.dailySessions.map((d) => d.negative),
+        itemStyle: { 
+          color: colors.semantic.error.main, 
+          borderRadius: [3, 3, 0, 0],
+        },
+        label: { 
+          show: true, 
+          position: 'top', 
+          fontSize: 9, 
+          color: colors.semantic.error.main,
+          fontFamily: 'IBM Plex Sans, sans-serif',
+          fontWeight: 600,
+        },
+        barWidth: '30%',
+      },
+    ],
+  };
+
+  // Calculate session data for breakdown chart
+  const remoteStartTotal = data.sessions.byType.remoteStart.total;
+  const autoChargeTotal = data.sessions.byType.autoChargeRfid.total;
+  const remoteStartPositive = data.sessions.byType.remoteStart.positive;
+  const autoChargePositive = data.sessions.byType.autoChargeRfid.positive;
+  const remoteStartNegative = data.sessions.byType.remoteStart.negative;
+  const autoChargeNegative = data.sessions.byType.autoChargeRfid.negative;
+  const totalSessions = data.sessions.total;
+  const totalPositive = data.sessions.positive;
+  const totalNegative = data.sessions.negative;
+  
+  // Calculate percentages for session breakdown
+  const percentages = [
+    '', // Total - no percentage
+    totalSessions > 0 ? `${Math.round((totalPositive / totalSessions) * 100)}%` : '0%',
+    totalSessions > 0 ? `${Math.round((totalNegative / totalSessions) * 100)}%` : '0%',
+  ];
+
+  // Session Breakdown Chart Options (horizontal stacked bar)
+  const sessionBreakdownOptions = {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      backgroundColor: 'rgba(50, 50, 50, 0.9)',
+      borderColor: colors.primary.main,
+      borderWidth: 1,
+      textStyle: { color: '#fff', fontSize: 10 },
+    },
+    legend: {
+      show: true,
+      data: ['Remote Start', 'Auto Charge/RFID'],
+      top: 0,
+      right: 0,
+      textStyle: {
+        color: '#333333',
+        fontSize: 10,
+        fontFamily: 'IBM Plex Sans, sans-serif',
+      },
+      itemWidth: 12,
+      itemHeight: 12,
+      itemGap: 16,
+    },
+    grid: {
+      left: '3%',
+      right: '10%',
+      bottom: '8%',
+      top: '18%',
       containLabel: true,
     },
     xAxis: {
@@ -270,54 +415,76 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     yAxis: {
       type: 'category',
-      data: data.dailySessions.map((d) => d.date.split('-')[0]),
+      data: ['Total', 'Positive', 'Negative'],
       axisLine: { 
         show: true,
         lineStyle: { color: colors.neutral[300] },
       },
       axisTick: { show: false },
-      axisLabel: { 
-        fontSize: 10, 
+      axisLabel: {
+        fontSize: 10,
         color: colors.text.secondary,
         fontFamily: 'IBM Plex Sans, sans-serif',
       },
     },
     series: [
       {
-        name: 'Successful Sessions',
+        name: 'Remote Start',
         type: 'bar',
-        data: data.dailySessions.map((d) => d.positive),
-        itemStyle: { 
-          color: colors.semantic.success.main, 
-          borderRadius: [0, 3, 3, 0],
+        stack: 'total',
+        data: [remoteStartTotal, remoteStartPositive, remoteStartNegative],
+        itemStyle: {
+          color: '#8FBDD3',
+          borderRadius: 0,
         },
-        label: { 
-          show: true, 
-          position: 'right', 
-          fontSize: 9, 
-          color: colors.semantic.success.main,
+        label: {
+          show: true,
+          position: 'inside',
+          fontSize: 10,
+          color: '#fff',
           fontFamily: 'IBM Plex Sans, sans-serif',
           fontWeight: 600,
         },
-        barWidth: 14,
+        barWidth: 20,
       },
       {
-        name: 'Failed Sessions',
+        name: 'Auto Charge/RFID',
         type: 'bar',
-        data: data.dailySessions.map((d) => d.negative),
-        itemStyle: { 
-          color: colors.semantic.error.main, 
+        stack: 'total',
+        data: [autoChargeTotal, autoChargePositive, autoChargeNegative],
+        itemStyle: {
+          color: '#5A8F9E',
           borderRadius: [0, 3, 3, 0],
         },
-        label: { 
-          show: true, 
-          position: 'right', 
-          fontSize: 9, 
-          color: colors.semantic.error.main,
+        label: {
+          show: true,
+          position: 'inside',
+          fontSize: 10,
+          color: '#fff',
           fontFamily: 'IBM Plex Sans, sans-serif',
           fontWeight: 600,
         },
-        barWidth: 14,
+        barWidth: 20,
+      },
+      {
+        name: 'Percentage',
+        type: 'bar',
+        stack: 'total',
+        data: [0.01, 0.01, 0.01], // Small values to position labels
+        itemStyle: {
+          color: 'transparent',
+        },
+        label: {
+          show: true,
+          position: 'right',
+          formatter: (params: any) => percentages[params.dataIndex],
+          fontSize: 11,
+          color: '#333333',
+          fontFamily: 'IBM Plex Sans, sans-serif',
+          fontWeight: 600,
+        },
+        barWidth: 20,
+        silent: true,
       },
     ],
   };
@@ -393,7 +560,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
           <div className="chart-container-large">
                 <ReactECharts 
                   option={performanceMetricsOptions} 
-                  style={{ height: '140px', width: '100%' }}
+                  style={{ height: '250px', width: '100%' }}
                   opts={{ renderer: 'canvas' }}
                   notMerge={true}
                   lazyUpdate={false}
@@ -404,8 +571,8 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
 
       {/* Charts Section - 2 Charts Per Row */}
       <div className="charts-section">
-        <Row gutter={[16, 16]}>
-          <Col xs={24} lg={12}>
+        <Row gutter={[12, 0]}>
+          <Col span={12}>
             <div className="content-card chart-card-large">
               <div className="card-header">
                 <span className="card-title">Daily Uptime Trend</span>
@@ -413,7 +580,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <div className="chart-container-large">
                 <ReactECharts 
                   option={uptimeCompactOptions} 
-                  style={{ height: '140px', width: '100%' }}
+                  style={{ height: '250px', width: '100%' }}
                   opts={{ renderer: 'canvas' }}
                   notMerge={true}
                   lazyUpdate={false}
@@ -421,7 +588,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               </div>
             </div>
           </Col>
-          <Col xs={24} lg={12}>
+          <Col span={12}>
             <div className="content-card chart-card-large">
               <div className="card-header">
                 <span className="card-title">Daily Session Performance</span>
@@ -429,7 +596,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <div className="chart-container-large">
                 <ReactECharts 
                   option={sessionHorizontalOptions} 
-                  style={{ height: '140px', width: '100%' }}
+                  style={{ height: '250px', width: '100%' }}
                   opts={{ renderer: 'canvas' }}
                   notMerge={true}
                   lazyUpdate={false}
@@ -442,35 +609,18 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
 
       {/* Session Breakdown - Full Width */}
       <div className="session-breakdown-section">
-        <div className="content-card full-width">
+        <div className="content-card full-width chart-card-large">
           <div className="card-header">
             <span className="card-title">Session Breakdown</span>
           </div>
-          <div className="session-breakdown">
-            <div className="breakdown-row">
-              <div className="breakdown-label">Remote Start</div>
-              <div className="breakdown-bars">
-                <div className="breakdown-bar positive" style={{ width: `${(data.sessions.byType.remoteStart.positive / data.sessions.byType.remoteStart.total) * 100}%` }}>
-                  <span>{data.sessions.byType.remoteStart.positive}</span>
-                </div>
-                <div className="breakdown-bar negative" style={{ width: `${(data.sessions.byType.remoteStart.negative / data.sessions.byType.remoteStart.total) * 100}%` }}>
-                  <span>{data.sessions.byType.remoteStart.negative}</span>
-                </div>
-              </div>
-              <div className="breakdown-total">{data.sessions.byType.remoteStart.total}</div>
-            </div>
-            <div className="breakdown-row">
-              <div className="breakdown-label">Auto Charge/RFID</div>
-              <div className="breakdown-bars">
-                <div className="breakdown-bar positive" style={{ width: `${(data.sessions.byType.autoChargeRfid.positive / data.sessions.byType.autoChargeRfid.total) * 100}%` }}>
-                  <span>{data.sessions.byType.autoChargeRfid.positive}</span>
-                </div>
-                <div className="breakdown-bar negative" style={{ width: `${(data.sessions.byType.autoChargeRfid.negative / data.sessions.byType.autoChargeRfid.total) * 100}%` }}>
-                  <span>{data.sessions.byType.autoChargeRfid.negative}</span>
-                </div>
-              </div>
-              <div className="breakdown-total">{data.sessions.byType.autoChargeRfid.total}</div>
-            </div>
+          <div className="chart-container-large">
+            <ReactECharts 
+              option={sessionBreakdownOptions} 
+              style={{ height: '250px', width: '100%' }}
+              opts={{ renderer: 'canvas' }}
+              notMerge={true}
+              lazyUpdate={false}
+            />
           </div>
         </div>
       </div>
@@ -484,10 +634,9 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
           <div className="error-list">
             {data.errorSummary.map((error, index) => (
               <div key={index} className="error-item">
-                <Badge count={error.errorsReceived} style={{ backgroundColor: colors.semantic.error.main }}>
-                  <div className="error-code">{error.vendorErrorCode}</div>
-                </Badge>
+                <div className="error-code">{error.vendorErrorCode}</div>
                 <div className="error-desc">{error.errorInfo}</div>
+                <div className="error-count">{error.errorsReceived}</div>
               </div>
             ))}
           </div>
@@ -507,50 +656,71 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               title: 'TID',
               dataIndex: 'tid',
               key: 'tid',
-              width: 70,
-              render: (text: string) => <Text code style={{ fontSize: '9px', color: '#E23151' }}>{text}</Text>,
+              width: 55,
+              render: (text: string) => <Tag color="blue" style={{ fontSize: '8px', margin: 0, padding: '1px 4px' }}>{text}</Tag>,
             },
             {
-              title: 'Timestamp',
+              title: 'Received On',
               dataIndex: 'receivedOn',
               key: 'receivedOn',
-              width: 120,
-              render: (text: string) => <Text style={{ fontSize: '9px' }}>{text}</Text>,
+              width: 90,
+              render: (text: string) => <Text style={{ fontSize: '8px' }}>{text}</Text>,
             },
             {
-              title: 'Method',
+              title: 'Session Start',
               dataIndex: 'sessionStart',
               key: 'sessionStart',
-              width: 80,
-              render: (text: string) => (
-                <Tag color={text === 'Remote Start' ? 'blue' : 'purple'} style={{ fontSize: '8px', padding: '1px 5px', lineHeight: '16px' }}>
-                  {text}
-                </Tag>
-              ),
+              width: 65,
+              render: (text: string) => {
+                const colorMap: Record<string, string> = {
+                  'RFID': 'purple',
+                  'Remote Start': 'cyan',
+                  'Auto Charge': 'geekblue',
+                };
+                return <Tag color={colorMap[text] || 'default'} style={{ fontSize: '8px', margin: 0, padding: '1px 4px' }}>{text}</Tag>;
+              },
             },
             {
-              title: 'Error',
+              title: 'OCPP Stop Error',
               dataIndex: 'ocppStopError',
               key: 'ocppStopError',
-              width: 90,
-              render: (text: string) => <Text style={{ fontSize: '9px', color: '#ff4d4f' }}>{text}</Text>,
+              width: 100,
+              render: (text: string) => <Tag color="red" style={{ fontSize: '8px', margin: 0, padding: '1px 4px' }}>{text}</Tag>,
             },
             {
-              title: 'Status',
+              title: 'Status Notification',
               dataIndex: 'statusNotification',
               key: 'statusNotification',
-              width: 70,
-              render: (text: string) => (
-                <Tag color={text === 'Finishing' ? 'orange' : 'red'} style={{ fontSize: '8px', padding: '1px 5px', lineHeight: '16px' }}>
-                  {text}
-                </Tag>
-              ),
+              width: 75,
+              render: (text: string) => {
+                const colorMap: Record<string, string> = {
+                  'Finishing': 'orange',
+                  'Unavailable': 'red',
+                  'Available': 'green',
+                };
+                return <Tag color={colorMap[text] || 'default'} style={{ fontSize: '8px', margin: 0, padding: '1px 4px' }}>{text}</Tag>;
+              },
             },
             {
-              title: 'Details',
+              title: 'Status Notification Error',
+              dataIndex: 'statusNotificationError',
+              key: 'statusNotificationError',
+              width: 100,
+              render: (text: string) => <Tag color="volcano" style={{ fontSize: '8px', margin: 0, padding: '1px 4px' }}>{text}</Tag>,
+            },
+            {
+              title: 'Status Notification Info',
               dataIndex: 'statusNotificationInfo',
               key: 'statusNotificationInfo',
-              render: (text: string) => <Text style={{ fontSize: '9px', color: '#666' }}>{text}</Text>,
+              width: 95,
+              render: (text: string) => <Text style={{ fontSize: '8px', color: '#666' }}>{text}</Text>,
+            },
+            {
+              title: 'Vendor Error Code',
+              dataIndex: 'vendorErrorCode',
+              key: 'vendorErrorCode',
+              width: 80,
+              render: (text: string) => <Tag color="magenta" style={{ fontSize: '8px', margin: 0, padding: '1px 4px' }}>{text}</Tag>,
             },
           ]}
           pagination={false}

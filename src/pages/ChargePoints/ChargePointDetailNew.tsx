@@ -3941,7 +3941,6 @@ function ChargePointDetailNew() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <FontAwesomeIcon icon={faFilePdf} style={{ color: '#E23151', fontSize: 20 }} />
             <span style={{ fontWeight: 700, fontSize: 18 }}>PDF Preview - Charger Health Report</span>
-            <Tag color="blue" style={{ marginLeft: 8 }}>A4 (210 × 297 mm)</Tag>
           </div>
         }
         onCancel={() => {
@@ -3997,15 +3996,15 @@ function ChargePointDetailNew() {
         }}>
           {healthReportData ? (
             <>
-              {/* A4 Page Container */}
+              {/* A4 Page Container - Content flows naturally */}
               <div style={{
-                width: '794px', /* A4 width at 96 DPI */
-                minHeight: '1123px', /* A4 height at 96 DPI */
+                width: '794px',
                 backgroundColor: '#ffffff',
                 boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
                 borderRadius: 2,
                 position: 'relative',
-                overflow: 'hidden'
+                overflow: 'visible',
+                minHeight: '1123px' /* Minimum A4 height */
               }}>
                 {/* Page Content */}
                 <ChargerHealthReportPreview
@@ -4025,7 +4024,7 @@ function ChargePointDetailNew() {
                 backgroundColor: 'rgba(0, 0, 0, 0.3)',
                 borderRadius: 4
               }}>
-                Page 1 of 1 • A4 (210 × 297 mm) • Ready to download
+                Content will automatically split across pages when downloaded
               </div>
             </>
           ) : (

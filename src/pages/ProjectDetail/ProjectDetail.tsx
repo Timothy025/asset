@@ -28,7 +28,7 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faFilter, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faFilter, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -211,6 +211,8 @@ const ProjectDetail: React.FC = () => {
   const [isEditMilestoneModalVisible, setIsEditMilestoneModalVisible] = useState(false);
   const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [editingMilestoneRules, setEditingMilestoneRules] = useState<string | null>(null);
+  const [editingDateMilestoneId, setEditingDateMilestoneId] = useState<string | null>(null);
+  const [editingDateValue, setEditingDateValue] = useState<dayjs.Dayjs | null>(null);
   const [editingMilestoneRulesState, setEditingMilestoneRulesState] = useState<{
     dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
     startDateSource?: 'actual' | 'planned';
@@ -361,6 +363,46 @@ const ProjectDetail: React.FC = () => {
       return updated;
     });
     setEditingMilestoneRules(null);
+  };
+
+  const handleMilestoneDateEdit = (milestoneId: string, currentDate: string | null) => {
+    setEditingDateMilestoneId(milestoneId);
+    setEditingDateValue(currentDate ? dayjs(currentDate) : null);
+  };
+
+  const handleMilestoneDateSave = (milestoneId: string) => {
+    if (!editingDateValue) {
+      message.warning('Please select a date');
+      return;
+    }
+
+    const newDate = editingDateValue.format('YYYY-MM-DD');
+    
+    // Update milestone data
+    setMilestoneData(prev => prev.map(m => 
+      m.id === milestoneId 
+        ? { ...m, date: newDate, changedAt: new Date().toISOString(), changedBy: 'Current User' }
+        : m
+    ));
+
+    // Update project milestone history if it exists
+    if (project.milestoneHistory) {
+      const updatedHistory = project.milestoneHistory.map(m => 
+        m.id === milestoneId 
+          ? { ...m, date: newDate, changedAt: new Date().toISOString(), changedBy: 'Current User' }
+          : m
+      );
+      // Note: In a real app, you'd update the project state here
+    }
+
+    message.success('Milestone date updated successfully');
+    setEditingDateMilestoneId(null);
+    setEditingDateValue(null);
+  };
+
+  const handleMilestoneDateCancel = () => {
+    setEditingDateMilestoneId(null);
+    setEditingDateValue(null);
   };
 
   const handleMilestoneDelete = (id: string) => {
@@ -3046,12 +3088,49 @@ const ProjectDetail: React.FC = () => {
                     title: 'Completion Date',
                     dataIndex: 'date',
                     key: 'date',
-                    width: 150,
-                    render: (_: string, record: any) => (
-                      <Text style={{ fontSize: '12px', color: '#262626' }}>
-                        {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
-                      </Text>
-                    )
+                    width: 200,
+                    render: (_: string, record: any) => {
+                      const isEditing = editingDateMilestoneId === record.id;
+                      
+                      if (isEditing) {
+                        return (
+                          <Space size="small">
+                            <DatePicker
+                              value={editingDateValue}
+                              onChange={(date) => setEditingDateValue(date)}
+                              format="DD MMM YYYY"
+                              size="small"
+                              style={{ width: 120 }}
+                              autoFocus
+                            />
+                            <Button
+                              type="link"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faCheck} />}
+                              onClick={() => handleMilestoneDateSave(record.id)}
+                              style={{ color: '#52c41a', padding: 0 }}
+                            />
+                            <Button
+                              type="link"
+                              size="small"
+                              icon={<FontAwesomeIcon icon={faXmark} />}
+                              onClick={handleMilestoneDateCancel}
+                              style={{ color: '#ff4d4f', padding: 0 }}
+                              title="Cancel"
+                            />
+                          </Space>
+                        );
+                      }
+                      
+                      return (
+                        <Text 
+                          style={{ fontSize: '12px', color: '#262626', cursor: 'pointer' }}
+                          onClick={() => handleMilestoneDateEdit(record.id, record.date)}
+                        >
+                          {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
+                        </Text>
+                      );
+                    }
                   },
                   {
                     title: 'Duration',
@@ -3110,74 +3189,9 @@ const ProjectDetail: React.FC = () => {
                           icon={<FontAwesomeIcon icon={faEdit} />}
                           onClick={(e) => {
                             e.stopPropagation();
-                            const milestone = milestoneData.find(m => m.id === record.id);
-                            if (milestone) {
-                              setEditingMilestone(milestone);
-                              // Initialize edit modal state from milestone
-                              setMilestoneNameInput(milestone.condition || milestone.name || '');
-                              // Parse existing rules if available
-                              if (milestone.dateType === 'signature-date') {
-                                setMilestoneReferenceDateType('signature');
-                                setMilestoneReferenceDateSource(null);
-                              } else if (milestone.dateType === 'start-date') {
-                                setMilestoneReferenceDateType('start-date');
-                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
-                              } else if (milestone.dateType === 'milestone-start-date') {
-                                setMilestoneReferenceDateType('milestone-start-date');
-                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
-                              } else if (milestone.dateType === 'milestone-start-date') {
-                                setMilestoneReferenceDateType('milestone-start-date');
-                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
-                                setMilestoneReferenceMilestoneId((milestone as any).linkedMilestoneId || null);
-                              } else if (milestone.dateType === 'milestone-end-date') {
-                                setMilestoneReferenceDateType('milestone-end-date');
-                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
-                                setMilestoneReferenceMilestoneId((milestone as any).linkedMilestoneId || null);
-                              } else if (milestone.dateType === 'checklist-start-date') {
-                                setMilestoneReferenceDateType('checklist-start-date');
-                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
-                                setMilestoneReferenceChecklistId(milestone.linkedSubStageIds?.[0] || null);
-                              } else if (milestone.dateType === 'checklist-end-date') {
-                                setMilestoneReferenceDateType('checklist-end-date');
-                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
-                                setMilestoneReferenceChecklistId(milestone.linkedSubStageIds?.[0] || null);
-                              } else if (milestone.dateType === 'stage-start-date') {
-                                setMilestoneReferenceDateType('stage-start-date');
-                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
-                                setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null);
-                              } else if (milestone.dateType === 'stage-end-date') {
-                                setMilestoneReferenceDateType('stage-end-date');
-                                setMilestoneReferenceDateSource(milestone.startDateSource || 'actual');
-                                setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null);
-                              } else {
-                                // Default to signature if no dateType
-                                setMilestoneReferenceDateType('signature');
-                                setMilestoneReferenceDateSource(null);
-                              }
-                              setMilestoneOffsetDirection(milestone.offsetDirection || null);
-                              setMilestoneOffsetDays(milestone.offsetDays || null);
-                              // Set end date mode and rules
-                              if (milestone.duration) {
-                                setMilestoneEndDateMode('duration');
-                                setMilestoneEndRuleDays(milestone.duration);
-                                setMilestoneEndRuleUnit('days');
-                                setMilestoneEndRuleDirection('after');
-                              } else {
-                                setMilestoneEndDateMode('duration');
-                                setMilestoneEndRuleDays(150);
-                                setMilestoneEndRuleUnit('days');
-                                setMilestoneEndRuleDirection('after');
-                              }
-                              setMilestoneLinkedStageKeys(milestone.linkedStageKeys || []);
-                              setMilestoneLinkedChecklistIds(milestone.linkedSubStageIds || []);
-                              setCompletionTargetType(
-                                milestone.linkedSubStageIds?.length ? 'checklist' :
-                                milestone.linkedStageKeys?.length ? 'stage' : 'stage'
-                              );
-                              setIsEditMilestoneModalVisible(true);
-                            }
+                            handleMilestoneDateEdit(record.id, record.date);
                           }}
-                          title="Edit milestone"
+                          title="Edit date"
                         />
                         <Button
                           type="text"
