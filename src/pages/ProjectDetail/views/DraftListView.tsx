@@ -181,6 +181,32 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     });
   };
 
+  const handleAddTaskToChecklist = (stage: ProjectStage, checklistId: string) => {
+    const newTask: Task = {
+      id: `task-${Date.now()}`,
+      title: 'New Task',
+      description: '',
+      assignee: '',
+      stage: stage,
+      dueDate: new Date().toISOString(),
+      completed: false,
+      priority: 'medium' as const,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    
+    setChecklists(prev => ({
+      ...prev,
+      [stage]: prev[stage].map(checklist => 
+        checklist.id === checklistId
+          ? { ...checklist, tasks: [...checklist.tasks, newTask] }
+          : checklist
+      )
+    }));
+    
+    message.success('New task added successfully!');
+  };
+
   const handleSaveNewTask = (stage: ProjectStage) => {
     if (!newTask.title.trim()) {
       message.error('Please enter a task title');
@@ -729,7 +755,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onUpdateChecklistAssignees: (checklistId: string, assignees: string[]) => void;
     onUpdateChecklistMilestone: (checklistId: string, isMilestoneChecklist: boolean) => void;
     onDeleteChecklist: (stage: ProjectStage, checklistId: string) => void;
-    onAddTask: (stage: ProjectStage) => void;
+    onAddTask: (stage: ProjectStage, checklistId: string) => void;
     renderChecklistItem: (task: Task) => React.ReactNode;
     onTitleChange: (checklistId: string, value: string) => void;
   }) {
@@ -936,7 +962,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   <Button
                     type="dashed"
                     block
-                    onClick={() => onAddTask(stage)}
+                    onClick={() => onAddTask(stage, checklist.id)}
                     className="add-task-button"
                   >
                     + Add Task
@@ -1221,18 +1247,6 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                       <Button
                         type="text"
                         size="small"
-                        icon={<FontAwesomeIcon icon={faPlus} />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                        handleAddChecklist(stage as ProjectStage);
-                        }}
-                      className="add-checklist-button"
-                      >
-                        Add Checklist
-                      </Button>
-                      <Button
-                        type="text"
-                        size="small"
                       icon={<FontAwesomeIcon icon={faTrash} />}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1252,7 +1266,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   {/* Checklists within this stage */}
                   {checklists[stage as ProjectStage].length === 0 && (
                     <div className="empty-stage-message">
-                      No checklists yet. Click "Add Checklist" to create a new checklist.
+                      No checklists yet. Click "Add Checklist" below to create a new checklist.
                 </div>
                   )}
                   
@@ -1277,13 +1291,28 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                           onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
                           onUpdateChecklistMilestone={handleUpdateChecklistMilestone}
                           onDeleteChecklist={handleDeleteChecklist}
-                          onAddTask={handleAddTask}
+                          onAddTask={handleAddTaskToChecklist}
                           renderChecklistItem={renderChecklistItem}
                           onTitleChange={handleChecklistTitleChange}
                         />
                       );
                     })}
                   </SortableContext>
+                  
+                  <div style={{ marginTop: 8 }}>
+                    <Button
+                      type="dashed"
+                      block
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAddChecklist(stage as ProjectStage);
+                      }}
+                      className="add-checklist-button"
+                    >
+                      Add Checklist
+                    </Button>
+                  </div>
                       </div>
               </DroppableStageContent>
             </Panel>
