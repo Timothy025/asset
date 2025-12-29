@@ -1011,7 +1011,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                       backgroundColor: '#52c41a'
                     }} />
                     <Text style={{ fontSize: '13px', flex: 1 }}>
-                      {index + 1}. {milestoneName}
+                      {index + 1} {milestoneName}
                     </Text>
                   </div>
                 </div>
