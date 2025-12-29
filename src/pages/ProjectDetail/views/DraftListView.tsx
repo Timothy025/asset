@@ -60,6 +60,13 @@ interface DraftListViewProps {
   getStageColor: (stage: ProjectStage) => string;
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
+  project?: {
+    signatureDate?: string;
+  };
+  checklistsWithSignatureDate?: Array<{
+    id: string;
+    startDateType?: 'signature-date' | 'project-date';
+  }>;
 }
 
 const DraftListView: React.FC<DraftListViewProps> = ({
@@ -67,7 +74,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   stageLabels,
   getStageColor,
   getPriorityColor,
-  onTaskUpdate
+  onTaskUpdate,
+  project,
+  checklistsWithSignatureDate = []
 }) => {
   const [isWorklistModalVisible, setIsWorklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -936,6 +945,35 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               className="checklist-card"
               bodyStyle={{ padding: '10px' }}
             >
+              {/* Signature Date Warning */}
+              {(() => {
+                const checklistTemplate = checklistsWithSignatureDate.find(c => c.id === checklist.id);
+                const usesSignatureDate = checklistTemplate?.startDateType === 'signature-date';
+                const signatureDateMissing = !project?.signatureDate;
+                
+                if (usesSignatureDate && signatureDateMissing) {
+                  return (
+                    <div style={{
+                      padding: '8px 12px',
+                      marginBottom: '8px',
+                      backgroundColor: '#fff2f0',
+                      border: '1px solid #ffccc7',
+                      borderRadius: '4px',
+                      borderLeft: '3px solid #ff4d4f'
+                    }}>
+                      <Text style={{ 
+                        fontSize: '11px', 
+                        color: '#ff4d4f',
+                        fontWeight: 500,
+                        display: 'block'
+                      }}>
+                        Signature date input required to calculate the date range
+                      </Text>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
               <div className="checklist-tasks-container">
                 <SortableContext
                   items={checklist.tasks.map(task => `${stage}-checklist-${checklist.id}-item-${task.id}`)}

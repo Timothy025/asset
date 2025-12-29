@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox } from 'antd';
+import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, message } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
@@ -4515,10 +4515,42 @@ const Installation: React.FC = () => {
                 defaultProgram={undefined}
                 onSave={(projectData) => {
                     console.log('New project data:', projectData);
-                    // Here you would typically save the project to your backend
-                    // For now, we'll just close the modal
+                    
+                    // Generate a unique key for the new project
+                    const newKey = `project-${Date.now()}`;
+                    
+                    // Create new project object with draft status
+                    const newProject: ProjectData = {
+                        key: newKey,
+                        stationName: projectData.stationName || projectData.name || 'New Project',
+                        status: 'on-track',
+                        assignees: projectData.assignees || [],
+                        charger: projectData.chargers?.[0]?.chargerType || 'AC | DC',
+                        progress: 0,
+                        lifecycleStatus: 'draft',
+                        stages: {
+                            'executive-project': 'not-started',
+                            'permitting': 'not-started',
+                            'installation-planning': 'not-started',
+                            'in-installation': 'not-started',
+                            'operational': 'not-started'
+                        },
+                        plannedStart: projectData.startDate || undefined,
+                        plannedEnd: projectData.endDate || undefined,
+                        actualStart: undefined,
+                        actualEnd: undefined,
+                        milestoneHistory: []
+                    };
+                    
+                    // Add to the top of projectsData array
+                    setProjectsData(prev => [newProject, ...prev]);
+                    
+                    message.success('Project created successfully and added to Draft tab!');
                     setCreateProjectModalVisible(false);
                     setPrefillProgram(undefined);
+                    
+                    // Optionally navigate to the draft project detail page
+                    // navigate(`/installation/${newKey}`);
                 }}
             />
 

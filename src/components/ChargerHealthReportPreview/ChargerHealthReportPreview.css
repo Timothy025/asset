@@ -163,8 +163,6 @@
   background: #F5F5F5;
   width: 100%;
   box-sizing: border-box;
-  page-break-inside: avoid;
-  break-inside: avoid;
 }
 
 /* Charts Section */
@@ -174,8 +172,6 @@
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
-  page-break-inside: avoid;
-  break-inside: avoid;
 }
 
 .charts-section .ant-row {
@@ -198,8 +194,6 @@
   background: #F5F5F5;
   width: 100%;
   box-sizing: border-box;
-  page-break-inside: avoid;
-  break-inside: avoid;
 }
 
 /* Error Section */
@@ -209,8 +203,6 @@
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
-  page-break-inside: avoid;
-  break-inside: avoid;
 }
 
 .error-section .ant-row {
@@ -238,8 +230,6 @@
   box-sizing: border-box;
   overflow: hidden;
   height: 100%;
-  page-break-inside: avoid;
-  break-inside: avoid;
 }
 
 .content-card.full-width {
@@ -250,14 +240,16 @@
 .content-card.chart-card-large {
   display: flex;
   flex-direction: column;
-  height: 280px;
-  min-height: 280px;
+  height: 300px;
+  min-height: 300px;
+  max-height: 300px;
   overflow: hidden;
 }
 
 .chart-container-large {
-  height: 250px;
-  min-height: 250px;
+  height: 270px;
+  min-height: 270px;
+  max-height: 270px;
   padding: 0;
   margin: 0;
   width: 100%;
@@ -465,8 +457,6 @@
   width: 100%;
   box-sizing: border-box;
   overflow-x: auto;
-  page-break-inside: avoid;
-  break-inside: avoid;
 }
 
 .section-title-bar {

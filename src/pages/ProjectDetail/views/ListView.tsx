@@ -594,9 +594,32 @@ const ListView: React.FC<ListViewProps> = ({
   // Filter columns based on hideColumns prop
   const columns = allColumns.filter(column => !hideColumns.includes(column.key || ''));
 
+  // Check if signature date is missing and any checklist uses signature-date
+  const signatureDateMissing = project && !(project as any).signatureDate;
+  const showSignatureDateWarning = signatureDateMissing;
+
   return (
     <>
-
+      {/* Signature Date Warning Banner */}
+      {showSignatureDateWarning && (
+        <div style={{
+          padding: '12px 16px',
+          marginBottom: '16px',
+          backgroundColor: '#fff2f0',
+          border: '1px solid #ffccc7',
+          borderRadius: '4px',
+          borderLeft: '3px solid #ff4d4f'
+        }}>
+          <Text style={{ 
+            fontSize: '12px', 
+            color: '#ff4d4f',
+            fontWeight: 500,
+            display: 'block'
+          }}>
+            Signature date input required to calculate the date range
+          </Text>
+        </div>
+      )}
 
       {/* Tasks by Stage */}
       <Collapse 

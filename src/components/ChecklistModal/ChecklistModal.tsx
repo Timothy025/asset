@@ -513,7 +513,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   <Tooltip title={linkedMilestone.name}>
                     <FontAwesomeIcon 
                       icon={faFlag} 
-                      style={{ 
+                  style={{ 
                         fontSize: '14px', 
                         color: '#722ed1',
                         flexShrink: 0
@@ -597,22 +597,22 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </Space>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
-              {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
-                <Button 
-                  type="primary" 
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faRightLeft} />}
-                  onClick={() => setIsTemplateModalVisible(true)}
-                  style={{
-                    backgroundColor: '#E23151',
-                    borderColor: '#E23151',
-                    color: '#fff',
+            {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
+              <Button 
+                type="primary" 
+                size="small"
+                icon={<FontAwesomeIcon icon={faRightLeft} />}
+                onClick={() => setIsTemplateModalVisible(true)}
+                style={{
+                  backgroundColor: '#E23151',
+                  borderColor: '#E23151',
+                  color: '#fff',
                     marginLeft: '8px'
-                  }}
-                >
-                  Swap Template
-                </Button>
-              )}
+                }}
+              >
+                Swap Template
+              </Button>
+            )}
             </div>
           </div>
         }

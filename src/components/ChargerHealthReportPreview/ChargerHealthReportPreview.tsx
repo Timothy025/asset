@@ -560,7 +560,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
           <div className="chart-container-large">
                 <ReactECharts 
                   option={performanceMetricsOptions} 
-                  style={{ height: '250px', width: '100%' }}
+                  style={{ height: '270px', width: '100%' }}
                   opts={{ renderer: 'canvas' }}
                   notMerge={true}
                   lazyUpdate={false}
@@ -580,7 +580,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <div className="chart-container-large">
                 <ReactECharts 
                   option={uptimeCompactOptions} 
-                  style={{ height: '250px', width: '100%' }}
+                  style={{ height: '270px', width: '100%' }}
                   opts={{ renderer: 'canvas' }}
                   notMerge={true}
                   lazyUpdate={false}
@@ -596,7 +596,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <div className="chart-container-large">
                 <ReactECharts 
                   option={sessionHorizontalOptions} 
-                  style={{ height: '250px', width: '100%' }}
+                  style={{ height: '270px', width: '100%' }}
                   opts={{ renderer: 'canvas' }}
                   notMerge={true}
                   lazyUpdate={false}
@@ -616,7 +616,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
           <div className="chart-container-large">
             <ReactECharts 
               option={sessionBreakdownOptions} 
-              style={{ height: '250px', width: '100%' }}
+              style={{ height: '270px', width: '100%' }}
               opts={{ renderer: 'canvas' }}
               notMerge={true}
               lazyUpdate={false}

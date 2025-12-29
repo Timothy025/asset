@@ -733,6 +733,8 @@ const DraftProjectDetail: React.FC = () => {
               getStageColor={getStageColor}
               getPriorityColor={getPriorityColor}
               onTaskUpdate={handleTaskUpdate}
+              project={project as any}
+              checklistsWithSignatureDate={[]}
             />
           </TabPane>
           <TabPane tab="Gantt" key="gantt">

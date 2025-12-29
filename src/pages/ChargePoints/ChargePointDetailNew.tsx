@@ -306,6 +306,24 @@ function ChargePointDetailNew() {
   }>({ sessions: [], alerts: [], workOrders: [] });
   const [healthReportData, setHealthReportData] = useState<ChargerHealthReportData | null>(null);
   const [previewComponentRef, setPreviewComponentRef] = useState<HTMLDivElement | null>(null);
+  const [totalPages, setTotalPages] = useState<number>(1);
+
+  // Recalculate pages when content changes
+  useEffect(() => {
+    if (previewComponentRef && healthReportData) {
+      const calculatePages = () => {
+        const contentHeight = previewComponentRef.scrollHeight || previewComponentRef.offsetHeight;
+        const A4_HEIGHT_PX = 1123; // A4 height at 96 DPI
+        const pages = Math.max(1, Math.ceil(contentHeight / A4_HEIGHT_PX));
+        setTotalPages(pages);
+      };
+
+      // Calculate after initial render
+      setTimeout(calculatePages, 1000);
+      // Recalculate after charts render
+      setTimeout(calculatePages, 2000);
+    }
+  }, [previewComponentRef, healthReportData]);
 
   // CPID-based metadata for commissioned date and warranty expiry
   const cpidMeta: Record<string, { commissionedDate: string; warrantyExpiry: string }> = {
@@ -3996,21 +4014,39 @@ function ChargePointDetailNew() {
         }}>
           {healthReportData ? (
             <>
-              {/* A4 Page Container - Content flows naturally */}
+              {/* A4 Page Container(s) */}
               <div style={{
-                width: '794px',
+                width: '794px', /* A4 width at 96 DPI */
                 backgroundColor: '#ffffff',
                 boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
                 borderRadius: 2,
                 position: 'relative',
                 overflow: 'visible',
-                minHeight: '1123px' /* Minimum A4 height */
+                minHeight: '1123px' /* A4 height at 96 DPI */
               }}>
                 {/* Page Content */}
                 <ChargerHealthReportPreview
                   data={healthReportData}
                   onRefReady={(ref) => {
                     setPreviewComponentRef(ref);
+                    // Calculate number of pages based on content height
+                    if (ref) {
+                      // Use multiple timeouts to ensure charts are fully rendered
+                      setTimeout(() => {
+                        const contentHeight = ref.scrollHeight || ref.offsetHeight;
+                        const A4_HEIGHT_PX = 1123; // A4 height at 96 DPI
+                        const pages = Math.max(1, Math.ceil(contentHeight / A4_HEIGHT_PX));
+                        setTotalPages(pages);
+                      }, 1000);
+                      
+                      // Recalculate after a longer delay to catch any late renders
+                      setTimeout(() => {
+                        const contentHeight = ref.scrollHeight || ref.offsetHeight;
+                        const A4_HEIGHT_PX = 1123;
+                        const pages = Math.max(1, Math.ceil(contentHeight / A4_HEIGHT_PX));
+                        setTotalPages(pages);
+                      }, 2000);
+                    }
                   }}
                 />
               </div>
@@ -4024,7 +4060,7 @@ function ChargePointDetailNew() {
                 backgroundColor: 'rgba(0, 0, 0, 0.3)',
                 borderRadius: 4
               }}>
-                Content will automatically split across pages when downloaded
+                Page 1 of {totalPages} • Ready to download
               </div>
             </>
           ) : (
