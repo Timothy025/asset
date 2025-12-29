@@ -56,8 +56,8 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     grid: {
       left: '3%',
       right: '3%',
-      bottom: '12%',
-      top: '8%',
+      bottom: '5%',
+      top: '5%',
       containLabel: true,
     },
     xAxis: {
@@ -146,21 +146,24 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     legend: {
       show: true,
-      data: ['Uptime %'],
-      top: 0,
-      right: 0,
+      top: 2,
+      left: 'center',
+      orient: 'horizontal',
       textStyle: {
         color: '#333333',
-        fontSize: 10,
+        fontSize: 11,
         fontFamily: 'IBM Plex Sans, sans-serif',
+        fontWeight: 500,
       },
-      itemWidth: 12,
-      itemHeight: 12,
+      itemWidth: 14,
+      itemHeight: 14,
+      itemGap: 10,
+      padding: [0, 0, 0, 0],
     },
     grid: {
       left: '3%',
       right: '3%',
-      bottom: '8%',
+      bottom: '5%',
       top: '18%',
       containLabel: true,
     },
@@ -250,22 +253,24 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     legend: {
       show: true,
-      data: ['Successful', 'Failed'],
-      top: 0,
-      right: 0,
+      top: 2,
+      left: 'center',
+      orient: 'horizontal',
       textStyle: {
         color: '#333333',
-        fontSize: 10,
+        fontSize: 11,
         fontFamily: 'IBM Plex Sans, sans-serif',
+        fontWeight: 500,
       },
-      itemWidth: 12,
-      itemHeight: 12,
+      itemWidth: 14,
+      itemHeight: 14,
       itemGap: 16,
+      padding: [0, 0, 0, 0],
     },
     grid: {
       left: '3%',
       right: '3%',
-      bottom: '8%',
+      bottom: '5%',
       top: '18%',
       containLabel: true,
     },
@@ -374,23 +379,24 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     legend: {
       show: true,
-      data: ['Remote Start', 'Auto Charge/RFID'],
-      top: 0,
-      right: 0,
+      top: 5,
+      left: 'center',
+      orient: 'horizontal',
       textStyle: {
         color: '#333333',
-        fontSize: 10,
+        fontSize: 12,
         fontFamily: 'IBM Plex Sans, sans-serif',
+        fontWeight: 500,
       },
-      itemWidth: 12,
-      itemHeight: 12,
-      itemGap: 16,
+      itemWidth: 16,
+      itemHeight: 16,
+      itemGap: 24,
     },
     grid: {
       left: '3%',
       right: '10%',
-      bottom: '8%',
-      top: '18%',
+      bottom: '5%',
+      top: '22%',
       containLabel: true,
     },
     xAxis: {
@@ -429,7 +435,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     series: [
       {
-        name: 'Remote Start',
+        name: 'Remote Start Session',
         type: 'bar',
         stack: 'total',
         data: [remoteStartTotal, remoteStartPositive, remoteStartNegative],
@@ -446,9 +452,10 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
           fontWeight: 600,
         },
         barWidth: 20,
+        barCategoryGap: '5%',
       },
       {
-        name: 'Auto Charge/RFID',
+        name: 'Auto Charge/RFID Session',
         type: 'bar',
         stack: 'total',
         data: [autoChargeTotal, autoChargePositive, autoChargeNegative],
@@ -560,8 +567,8 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
           <div className="chart-container-large">
                 <ReactECharts 
                   option={performanceMetricsOptions} 
-                  style={{ height: '270px', width: '100%' }}
-                  opts={{ renderer: 'canvas' }}
+                  style={{ height: '250px', width: '100%' }}
+                  opts={{ renderer: 'canvas', width: 794, height: 250 }}
                   notMerge={true}
                   lazyUpdate={false}
                 />
@@ -580,8 +587,8 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <div className="chart-container-large">
                 <ReactECharts 
                   option={uptimeCompactOptions} 
-                  style={{ height: '270px', width: '100%' }}
-                  opts={{ renderer: 'canvas' }}
+                  style={{ height: '250px', width: '100%' }}
+                  opts={{ renderer: 'canvas', width: 391, height: 250 }}
                   notMerge={true}
                   lazyUpdate={false}
                 />
@@ -596,8 +603,8 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <div className="chart-container-large">
                 <ReactECharts 
                   option={sessionHorizontalOptions} 
-                  style={{ height: '270px', width: '100%' }}
-                  opts={{ renderer: 'canvas' }}
+                  style={{ height: '250px', width: '100%' }}
+                  opts={{ renderer: 'canvas', width: 391, height: 250 }}
                   notMerge={true}
                   lazyUpdate={false}
                 />
@@ -616,8 +623,8 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
           <div className="chart-container-large">
             <ReactECharts 
               option={sessionBreakdownOptions} 
-              style={{ height: '270px', width: '100%' }}
-              opts={{ renderer: 'canvas' }}
+              style={{ height: '250px', width: '100%' }}
+              opts={{ renderer: 'canvas', width: 794, height: 370 }}
               notMerge={true}
               lazyUpdate={false}
             />
