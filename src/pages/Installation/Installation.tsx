@@ -4520,7 +4520,7 @@ const Installation: React.FC = () => {
                     const newKey = `project-${Date.now()}`;
                     
                     // Create new project object with draft status
-                    const newProject: ProjectData = {
+                    const newProject: ProjectData & { totalBudget?: number; actualSpent?: number } = {
                         key: newKey,
                         stationName: projectData.stationName || projectData.name || 'New Project',
                         status: 'on-track',
@@ -4539,11 +4539,16 @@ const Installation: React.FC = () => {
                         plannedEnd: projectData.endDate || undefined,
                         actualStart: undefined,
                         actualEnd: undefined,
-                        milestoneHistory: []
+                        milestoneHistory: [],
+                        totalBudget: 0,
+                        actualSpent: 0
                     };
                     
                     // Add to the top of projectsData array
                     setProjectsData(prev => [newProject, ...prev]);
+                    
+                    // Switch to draft tab to show the newly created project
+                    setSelectedTab('draft');
                     
                     message.success('Project created successfully and added to Draft tab!');
                     setCreateProjectModalVisible(false);
