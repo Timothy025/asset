@@ -1004,12 +1004,6 @@ const GanttView: React.FC<GanttViewProps> = ({
                   backgroundColor: '#fafafa'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
-                    <div style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      backgroundColor: '#52c41a'
-                    }} />
                     <Text style={{ fontSize: '13px', flex: 1 }}>
                       {index + 1} {milestoneName}
                     </Text>
