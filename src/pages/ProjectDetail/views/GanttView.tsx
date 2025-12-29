@@ -1005,7 +1005,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
                     <Text style={{ fontSize: '13px', flex: 1 }}>
-                      {index + 1} {milestoneName}
+                      {index + 1}. {milestoneName}
                     </Text>
                   </div>
                 </div>
