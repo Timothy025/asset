@@ -2243,8 +2243,20 @@ const TemplateBuilderPage: React.FC = () => {
       }
     })
 
-    // Build rows: stage summary row + its checklist rows (to mimic reference Gantt)
-    const rows: Array<{ type: 'stage'; stage: Stage } | { type: 'checklist'; stage: Stage; subStage: SubStage }> = []
+    // Build rows: stage summary row + its checklist rows + task rows (to match Gantt view exactly)
+    const rows: Array<{ 
+      type: 'stage'; 
+      stage: Stage 
+    } | { 
+      type: 'checklist'; 
+      stage: Stage; 
+      subStage: SubStage 
+    } | {
+      type: 'task';
+      stage: Stage;
+      subStage: SubStage;
+      item: any;
+    }> = []
     stageOrder.forEach(stageKey => {
       const stage = stages.find(s => s.stageKey === stageKey)
       if (!stage) return
@@ -2252,9 +2264,15 @@ const TemplateBuilderPage: React.FC = () => {
       // Stage row
       rows.push({ type: 'stage', stage })
 
-      // Checklist rows under this stage
+      // Checklist rows and their tasks under this stage
       stage.subStages.forEach(subStage => {
+        // Checklist row
         rows.push({ type: 'checklist', stage, subStage })
+        
+        // Task/Item rows under this checklist
+        subStage.items.forEach(item => {
+          rows.push({ type: 'task', stage, subStage, item })
+        })
       })
     })
 
@@ -2307,8 +2325,14 @@ const TemplateBuilderPage: React.FC = () => {
               <div style={{ flex: 1 }}>
                 {rows.map((row, index) => {
                   const isStageRow = row.type === 'stage'
-                  const key = row.type === 'stage' ? row.stage.id : row.subStage.id
-                  const isMilestoneChecklist = !isStageRow && row.subStage.isMilestoneChecklist
+                  const isChecklistRow = row.type === 'checklist'
+                  const isTaskRow = row.type === 'task'
+                  const key = isStageRow 
+                    ? row.stage.id 
+                    : isChecklistRow 
+                    ? row.subStage.id 
+                    : `${row.subStage.id}-item-${row.item.id}`
+                  const isMilestoneChecklist = isChecklistRow && row.subStage.isMilestoneChecklist
 
                   // Determine background color
                   let backgroundColor = '#ffffff'
@@ -2323,6 +2347,9 @@ const TemplateBuilderPage: React.FC = () => {
                     const b = parseInt(milestoneColor.slice(5, 7), 16)
                     backgroundColor = `rgba(${r}, ${g}, ${b}, 0.1)`
                   }
+
+                  // Calculate padding left based on hierarchy
+                  const paddingLeft = isStageRow ? 0 : isChecklistRow ? 16 : 32
 
                   return (
                     <div
@@ -2339,25 +2366,29 @@ const TemplateBuilderPage: React.FC = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
                         <div
                           style={{
-                            width: isStageRow ? 8 : 6,
-                            height: isStageRow ? 8 : 6,
-                            borderRadius: isStageRow ? '50%' : 2,
+                            width: isStageRow ? 8 : isChecklistRow ? 6 : 4,
+                            height: isStageRow ? 8 : isChecklistRow ? 6 : 4,
+                            borderRadius: isStageRow ? '50%' : isChecklistRow ? 2 : 2,
                             backgroundColor: isStageRow
                               ? getStageColor(row.stage.stageKey)
-                              : '#1890ff'
+                              : isChecklistRow
+                              ? '#1890ff'
+                              : '#52c41a'
                           }}
                         />
                         <Text
                           style={{
-                            fontSize: '13px',
+                            fontSize: isTaskRow ? '12px' : '13px',
                             flex: 1,
-                            fontWeight: isStageRow ? 600 : 400,
-                            paddingLeft: isStageRow ? 0 : 16
+                            fontWeight: isStageRow ? 600 : isChecklistRow ? 500 : 400,
+                            paddingLeft
                           }}
                         >
-                          {row.type === 'stage'
+                          {isStageRow
                             ? row.stage.stageLabel
-                            : row.subStage.title || row.stage.stageLabel}
+                            : isChecklistRow
+                            ? row.subStage.title || row.stage.stageLabel
+                            : row.item.label || row.item.title || 'Untitled Task'}
                         </Text>
                         </div>
                     </div>
@@ -2443,10 +2474,15 @@ const TemplateBuilderPage: React.FC = () => {
                   {/* Planned bars (all grey, since these are planned only) */}
                   {rows.map((row, index) => {
                     const top = index * 40 + 14
+                    const key = row.type === 'stage' 
+                      ? row.stage.id 
+                      : row.type === 'checklist'
+                      ? row.subStage.id
+                      : `${row.subStage.id}-item-${row.item.id}`
 
                     return (
                       <div
-                        key={row.type === 'stage' ? row.stage.id : row.subStage.id}
+                        key={key}
                         style={{
                           position: 'absolute',
                           top,
@@ -2455,7 +2491,7 @@ const TemplateBuilderPage: React.FC = () => {
                           height: 12,
                           borderRadius: 2,
                           backgroundColor: '#d9d9d9',
-                          opacity: row.type === 'stage' ? 0.7 : 0.4
+                          opacity: row.type === 'stage' ? 0.7 : row.type === 'checklist' ? 0.4 : 0.3
                         }}
                       />
                     )
@@ -2488,7 +2524,7 @@ const TemplateBuilderPage: React.FC = () => {
 
                         return matchesStage || matchesChecklist
                       })
-                    } else {
+                    } else if (row.type === 'checklist') {
                       // Checklist row: milestones linked to this checklist's items OR to its parent stage
                       const checklistItemIds = row.subStage.items.map(item => item.id)
 
@@ -2504,6 +2540,25 @@ const TemplateBuilderPage: React.FC = () => {
                           mp.milestone.linkedStageKeys.includes(row.stage.stageKey)
 
                         return matchesChecklist || matchesParentStage
+                      })
+                    } else {
+                      // Task row: milestones linked to this specific task/item
+                      rowMilestones = milestonePositions.filter(mp => {
+                        const matchesTask =
+                          mp.milestone.linkedChecklistItemIds &&
+                          mp.milestone.linkedChecklistItemIds.includes(row.item.id)
+
+                        const matchesParentChecklist =
+                          mp.milestone.linkedChecklistItemIds &&
+                          row.subStage.items.some(item => 
+                            mp.milestone.linkedChecklistItemIds?.includes(item.id)
+                          )
+
+                        const matchesParentStage =
+                          mp.milestone.linkedStageKeys &&
+                          mp.milestone.linkedStageKeys.includes(row.stage.stageKey)
+
+                        return matchesTask || matchesParentChecklist || matchesParentStage
                       })
                     }
 
