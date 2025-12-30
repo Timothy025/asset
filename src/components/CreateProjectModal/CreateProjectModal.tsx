@@ -98,6 +98,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         startDate: values.startDate?.format('YYYY-MM-DD'),
         endDate: values.endDate?.format('YYYY-MM-DD'),
         signatureDate: values.signatureDate?.format('YYYY-MM-DD'),
+        projectStartDate: values.projectStartDate?.format('YYYY-MM-DD'),
         isClientCharger
       };
       onSave(projectData);
@@ -704,7 +705,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             borderRadius: '6px',
             border: '1px solid #f0f0f0'
           }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px' }}>
               <Form.Item
                 label="Start date"
                 name="startDate"
@@ -729,6 +730,15 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               >
                 <DatePicker
                   placeholder="Signature date"
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+              <Form.Item
+                label="Project Start"
+                name="projectStartDate"
+              >
+                <DatePicker
+                  placeholder="Project Start"
                   style={{ width: '100%' }}
                 />
               </Form.Item>
