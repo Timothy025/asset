@@ -1553,8 +1553,8 @@ const TemplateBuilderPage: React.FC = () => {
         } else if (subStage.startDateType === 'project-date') {
           const days = subStage.startDateDays || 0
           startText = days
-            ? `Project kick off + ${days} day${days !== 1 ? 's' : ''}`
-            : 'Project kick off'
+            ? `Project Start + ${days} day${days !== 1 ? 's' : ''}`
+            : 'Project Start'
         }
         parts.push(`Start: ${startText}`)
       }
@@ -1752,8 +1752,8 @@ const TemplateBuilderPage: React.FC = () => {
                           </Select.Option>
                           <Select.Option value="project-date">
                             <Space size="small">
-                              <span>Project kick off</span>
-                              <Tooltip title="Project kick off - The date on which the project execution actually begins.">
+                              <span>Project Start</span>
+                              <Tooltip title="Project Start - The date on which the project execution actually begins.">
                                 <span 
                                   style={{ 
                                     display: 'inline-block',
@@ -1787,7 +1787,7 @@ const TemplateBuilderPage: React.FC = () => {
                             min={0}
                             style={{ width: 200 }}
                             size="small"
-                            placeholder="Offset from project kick off (days)"
+                            placeholder="Offset from Project Start (days)"
                             onClick={(e) => e.stopPropagation()}
                           />
                         )}
