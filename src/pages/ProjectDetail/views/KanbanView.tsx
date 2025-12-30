@@ -279,14 +279,14 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               </div>
             )}
           </div>
-        {/* Milestone Flag Icon - Always visible, in front of task title */}
+        {/* Milestone Flag Icon - Only show when milestone is linked */}
         {(() => {
           const linkedMilestone = getLinkedMilestone(task.id);
-          const hasMilestone = !!linkedMilestone;
+          if (!linkedMilestone) return null;
           
           return (
             <Tooltip
-              title={hasMilestone ? linkedMilestone!.name : "No milestone linked"}
+              title={linkedMilestone.name}
               placement="top"
             >
               <div
@@ -297,7 +297,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
                   cursor: 'pointer',
                   flexShrink: 0,
                   marginRight: '8px',
-                  color: hasMilestone ? '#722ed1' : '#595959'
+                  color: '#722ed1'
                 }}
               >
                 <FontAwesomeIcon 
