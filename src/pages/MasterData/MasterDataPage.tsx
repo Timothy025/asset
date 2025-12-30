@@ -1015,7 +1015,7 @@ const MasterDataPage: React.FC = () => {
     const baseMilestones = [
       {
         id: 'ms-1',
-        name: 'Project Kick-off',
+        name: 'Project Start',
         dateType: 'start-date',
         startDateSource: 'planned',
         offsetDirection: 'after',
