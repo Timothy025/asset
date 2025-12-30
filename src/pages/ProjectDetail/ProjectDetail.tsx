@@ -3099,10 +3099,10 @@ const ProjectDetail: React.FC = () => {
                               value={editingDateValue}
                               onChange={(date) => setEditingDateValue(date)}
                               format="DD MMM YYYY"
-                              size="small"
+                          size="small"
                               style={{ width: 120 }}
-                              autoFocus
-                            />
+                          autoFocus
+                        />
                             <Button
                               type="link"
                               size="small"

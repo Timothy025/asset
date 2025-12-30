@@ -3974,7 +3974,7 @@ const Installation: React.FC = () => {
                                                                             onDrop={handleDropBetweenPrograms}
                                                                             style={{ minHeight: '50px' }}
                                                                         >
-                                                                                <Table
+                                                                            <Table
                                                                                     className="projects-table"
                                                                                     columns={visibleColumns}
                                                                                     dataSource={programProjects}
@@ -4011,23 +4011,23 @@ const Installation: React.FC = () => {
                                                                                             : [record];
 
                                                                                         return {
-                                                                                            index,
-                                                                                            programName: program.name,
-                                                                                            projectKey: record.key,
+                                                                                        index,
+                                                                                        programName: program.name,
+                                                                                        projectKey: record.key,
                                                                                             projectsForDrag: dragProjects,
-                                                                                            moveRow: createMoveRow(program.name, programProjects),
-                                                                                            onClick: (e: any) => {
-                                                                                                // Don't navigate if clicking on drag handle or selection checkbox
-                                                                                                const target = e.target as HTMLElement;
-                                                                                                if (target.closest('.anticon-menu')) {
-                                                                                                    return;
-                                                                                                }
-                                                                                                if (target.closest('.project-select-checkbox')) {
-                                                                                                    return;
-                                                                                                }
-                                                                                                handleProjectClick(record);
-                                                                                            },
-                                                                                            className: 'clickable-row project-row'
+                                                                                        moveRow: createMoveRow(program.name, programProjects),
+                                                                                        onClick: (e: any) => {
+                                                                                            // Don't navigate if clicking on drag handle or selection checkbox
+                                                                                            const target = e.target as HTMLElement;
+                                                                                            if (target.closest('.anticon-menu')) {
+                                                                                                return;
+                                                                                            }
+                                                                                            if (target.closest('.project-select-checkbox')) {
+                                                                                                return;
+                                                                                            }
+                                                                                            handleProjectClick(record);
+                                                                                        },
+                                                                                        className: 'clickable-row project-row'
                                                                                         };
                                                                                     }}
                                                                                 />

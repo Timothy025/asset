@@ -1316,7 +1316,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                       const isExpanded = expandedChecklists.includes(checklist.id);
                       const checklistTitle = checklistTitles[checklist.id] || checklist.title;
                       
-                      return (
+                        return (
                         <SortableChecklistItem
                           key={checklist.id}
                           stage={stage as ProjectStage}
@@ -1350,7 +1350,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     >
                       Add Checklist
                     </Button>
-                  </div>
+                </div>
                       </div>
               </DroppableStageContent>
             </Panel>

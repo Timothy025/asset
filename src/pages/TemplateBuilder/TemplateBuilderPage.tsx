@@ -18,8 +18,6 @@ import {
   Modal,
   Radio,
   InputNumber,
-  Popover,
-  Table,
   Tooltip
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -30,13 +28,9 @@ import {
   faSave, 
   faChevronDown,
   faChevronUp,
-  faCalendar,
   faGripVertical,
   faEdit,
-  faArrowsAltV,
-  faCheck,
-  faFlag,
-  faInfoCircle
+  faFlag
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -68,7 +62,6 @@ dayjs.extend(isoWeek)
 
 const { Title, Text } = Typography
 const { Panel } = Collapse
-const { RangePicker } = DatePicker
 const { TabPane } = Tabs
 
 type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning' | 'in-installation' | 'operational'
@@ -339,14 +332,6 @@ const TemplateBuilderPage: React.FC = () => {
       )
     )
     message.success('Sub-stage deleted')
-  }
-
-  const handleUpdateStage = (stageId: string, updates: Partial<Stage>) => {
-    setStages(prev =>
-      prev.map(stage =>
-        stage.id === stageId ? { ...stage, ...updates } : stage
-      )
-    )
   }
 
   const handleUpdateSubStage = (stageId: string, subStageId: string, updates: Partial<SubStage>) => {
@@ -2149,7 +2134,7 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const renderMilestoneTemplateContent = () => {
-    // Generate timeline weeks (8 weeks)
+    // Generate timeline weeks (8 weeks) - matching GanttView exactly
     const weeks = []
     const currentDate = new Date()
     const firstMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
@@ -2165,486 +2150,418 @@ const TemplateBuilderPage: React.FC = () => {
     }
     const timelineWeeks = weeks
 
-    // Timeline weeks with date info for calculations
-    const weeksISO: Array<{ week: string; month: string; startDate: Date; endDate: Date }> = []
-    
-    for (let i = 1; i <= 8; i++) {
-      const month = i <= 4 ? firstMonth : new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1)
-      const monthName = month.toLocaleDateString('en-US', { month: 'long' })
-      
-      const weekStart = new Date(firstMonth)
-      weekStart.setDate(weekStart.getDate() + (i - 1) * 7)
-      const weekEnd = new Date(weekStart)
-      weekEnd.setDate(weekEnd.getDate() + 6)
-      
-      weeksISO.push({
-        week: `Week ${i}`,
-        month: monthName,
-        startDate: weekStart,
-        endDate: weekEnd
-      })
-    }
-    const timelineWeeksISO = weeksISO
-
-    // Simulated project start date (today for templates)
-    const simulatedProjectStartDate = dayjs().format('YYYY-MM-DD')
-
-    // Calculate milestone positions along the overall timeline
-    const totalDays = (() => {
-      if (timelineWeeksISO.length === 0) return 1
-      const start = timelineWeeksISO[0].startDate.getTime()
-      const end = timelineWeeksISO[timelineWeeksISO.length - 1].endDate.getTime()
-      return Math.max(1, (end - start) / (1000 * 60 * 60 * 24))
-    })()
-
-    const timelineStart = timelineWeeksISO[0]?.startDate || new Date()
-
-    const calculateMilestoneDate = (milestone: MilestoneItem): string | null => {
-      if (milestone.dateType === 'signature-date') {
-        let calculatedDate = simulatedProjectStartDate
-        if (milestone.offsetDirection && milestone.offsetDays != null) {
-          const baseDate = dayjs(calculatedDate)
-          calculatedDate = milestone.offsetDirection === 'after'
-            ? baseDate.add(milestone.offsetDays, 'day').format('YYYY-MM-DD')
-            : baseDate.subtract(milestone.offsetDays, 'day').format('YYYY-MM-DD')
-        }
-        return calculatedDate
-      }
-      
-      // For other date types, use default offset from simulated start
-      let calculatedDate = simulatedProjectStartDate
-      if (milestone.offsetDays != null) {
-        const baseDate = dayjs(calculatedDate)
-        calculatedDate = milestone.offsetDirection === 'after'
-          ? baseDate.add(milestone.offsetDays, 'day').format('YYYY-MM-DD')
-          : baseDate.subtract(milestone.offsetDays, 'day').format('YYYY-MM-DD')
-      }
-      return calculatedDate
+    // Status colors matching GanttView
+    const statusColors: Record<string, string> = {
+      'unassigned': '#C2C2C2',
+      'accepted': '#DAF1D5',
+      'working': '#D0E4FF',
+      'under-review': '#FAF1CE',
+      'completed': '#1890ff'
     }
 
-    const milestonePositions = milestones.map((milestone, index) => {
-      const milestoneDateString = calculateMilestoneDate(milestone)
-      if (!milestoneDateString) {
-        return {
-          milestone,
-          left: '50%',
-          index: index + 1
-        }
+    // Get task status - matching GanttView logic
+    const getTaskStatus = (item: any): string => {
+      // Distribute tasks across different statuses based on ID
+      const itemId = parseInt(item.id?.split('-').pop() || '0')
+      if (itemId % 5 === 0) return 'unassigned'
+      if (itemId % 5 === 1) return 'accepted'
+      if (itemId % 5 === 2) return 'working'
+      if (itemId % 5 === 3) return 'under-review'
+      return 'completed'
+    }
+
+    // Calculate stage progress - matching GanttView
+    const getStageProgress = (stage: Stage): number => {
+      const allItems = stage.subStages.flatMap(ss => ss.items)
+      if (allItems.length === 0) return 0
+      // For templates, show 0% progress (no completion tracking in templates)
+      return 0
+    }
+
+    // Get baseline bar style for different row types - varying start positions
+    const getBaselineBarStyle = (rowType: 'stage' | 'checklist' | 'task', rowIndex: number, itemId?: string) => {
+      // Ensure rowIndex is a valid number
+      const safeRowIndex = isNaN(rowIndex) || rowIndex < 0 ? 0 : rowIndex
+      
+      // Use row index to calculate varied positions
+      if (rowType === 'stage') {
+        // Stages span wider but start at different points
+        const stageStarts = [1, 2, 3, 4, 2]
+        const stageDurations = [6, 5, 4, 4, 5]
+        const idx = safeRowIndex % stageStarts.length
+        const start = stageStarts[idx]
+        const duration = stageDurations[idx]
+        const end = Math.min(start + duration - 1, 8)
+        
+        const left = ((start - 1) / 8) * 100
+        const width = ((end - start + 1) / 8) * 100
+        return { left: `${left}%`, width: `${width}%` }
+      } else if (rowType === 'checklist') {
+        // Checklists: use item ID for varied positioning
+        const id = parseInt(itemId?.split('-').pop() || '0') || 0
+        const seed = (id + safeRowIndex) % 8
+        const start = (seed % 6) + 1  // Start from week 1-6
+        const duration = (seed % 3) + 2  // Duration 2-4 weeks
+        const end = Math.min(start + duration - 1, 8)
+        
+        const left = ((start - 1) / 8) * 100
+        const width = ((end - start + 1) / 8) * 100
+        return { left: `${left}%`, width: `${width}%` }
+      } else {
+        // Tasks: use item ID for varied positioning
+        const id = parseInt(itemId?.split('-').pop() || '0') || 0
+        const seed = (id * 3 + safeRowIndex * 2) % 10
+        const start = (seed % 7) + 1  // Start from week 1-7
+        const duration = (seed % 2) + 1  // Duration 1-2 weeks
+        const end = Math.min(start + duration - 1, 8)
+        
+        const left = ((start - 1) / 8) * 100
+        const width = ((end - start + 1) / 8) * 100
+        return { left: `${left}%`, width: `${width}%` }
       }
+    }
 
-      const milestoneDate = dayjs(milestoneDateString).toDate()
-      const daysFromStart = (milestoneDate.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24)
-      const left = (daysFromStart / totalDays) * 100
+    // Check if a row should have a milestone indicator
+    const shouldShowMilestone = (rowType: 'stage' | 'checklist' | 'task', rowIndex: number): boolean => {
+      // Only show milestones on specific rows (not all)
+      // Stages: show on first and third
+      if (rowType === 'stage') return rowIndex === 0 || rowIndex === 2
+      // Checklists: show on some
+      if (rowType === 'checklist') return rowIndex % 3 === 0
+      // Tasks: show on a few
+      return rowIndex % 5 === 0
+    }
 
-      return {
-        milestone,
-        left: `${Math.max(0, Math.min(100, left))}%`,
-        index: index + 1
-      }
-    })
+    // Get milestone position within the bar
+    const getMilestonePosition = (barLeft: string, barWidth: string): string => {
+      const left = parseFloat(barLeft)
+      const width = parseFloat(barWidth)
+      // Position milestone at the end of the bar
+      return `${left + width - 2}%`
+    }
 
-    // Build rows: stage summary row + its checklist rows + task rows (to match Gantt view exactly)
-    const rows: Array<{ 
-      type: 'stage'; 
-      stage: Stage 
-    } | { 
-      type: 'checklist'; 
-      stage: Stage; 
-      subStage: SubStage 
-    } | {
-      type: 'task';
-      stage: Stage;
-      subStage: SubStage;
-      item: any;
+    // Build timeline data: stages, checklists, and tasks - matching GanttView structure
+    const data: Array<{
+      type: 'stage' | 'checklist' | 'task'
+      id: string
+      title: string
+      stage?: Stage
+      subStage?: SubStage
+      item?: any
+      progress?: number
+      stageIndex?: number
     }> = []
-    stageOrder.forEach(stageKey => {
+
+    stageOrder.forEach((stageKey, stageIndex) => {
       const stage = stages.find(s => s.stageKey === stageKey)
       if (!stage) return
 
-      // Stage row
-      rows.push({ type: 'stage', stage })
+      // Add stage row
+      const stageProgress = getStageProgress(stage)
+      data.push({
+        type: 'stage',
+        id: `stage-${stage.id}`,
+        title: stage.stageLabel,
+        stage,
+        progress: stageProgress,
+        stageIndex
+      })
 
-      // Checklist rows and their tasks under this stage
+      // Add checklist and task rows under this stage
       stage.subStages.forEach(subStage => {
         // Checklist row
-        rows.push({ type: 'checklist', stage, subStage })
-        
+        data.push({
+          type: 'checklist',
+          id: `checklist-${subStage.id}`,
+          title: subStage.title || stage.stageLabel,
+          stage,
+          subStage,
+          stageIndex
+        })
+
         // Task/Item rows under this checklist
         subStage.items.forEach(item => {
-          rows.push({ type: 'task', stage, subStage, item })
+          data.push({
+            type: 'task',
+            id: `task-${subStage.id}-${item.id}`,
+            title: item.description || 'Untitled Task',
+            stage,
+            subStage,
+            item,
+            stageIndex
+          })
         })
       })
     })
 
-    if (rows.length === 0) {
+    const timelineData = data
+
+    if (timelineData.length === 0) {
       return (
         <div style={{ padding: '40px', textAlign: 'center' }}>
           <Text type="secondary">No stages or checklists configured in this template.</Text>
-              </div>
+        </div>
       )
     }
 
     return (
-    <div style={{ padding: '8px 0' }}>
-        {/* Stage + Checklist Gantt Chart with milestone flags (planned only) */}
-        <div
-          style={{ 
-            marginBottom: '16px',
-            border: '1px solid #f0f0f0',
-            borderRadius: '4px',
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        {/* Header with Legend - matching GanttView */}
+        <div style={{
+          marginBottom: '16px',
+          display: 'flex',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          gap: '6px',
+          flexWrap: 'wrap'
+        }}>
+          {/* Legend */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 16,
+            marginRight: 'auto'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#096dd9', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Stage Progress</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#C2C2C2', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Unassigned</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#DAF1D5', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Assigned</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#D0E4FF', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Working</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#FAF1CE', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Under Review</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Completed</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#bfbfbf', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Baseline</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#9254de', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Rebaselined</Text>
+            </div>
+          </div>
+        </div>
+
+        {/* Gantt Chart Container - matching GanttView exactly */}
+        <div style={{ flex: 1, display: 'flex', overflow: 'auto' }}>
+          {/* Left Panel - Stages with Tasks - matching GanttView */}
+          <div style={{
+            width: 300,
+            borderRight: '1px solid #f0f0f0',
             backgroundColor: 'white',
-            overflow: 'hidden'
-          }}
-        >
-          <div style={{ display: 'flex', overflow: 'auto' }}>
-            {/* Left Panel - Stage / Checklist labels (hierarchical) */}
-            <div
-              style={{
-                width: 300,
-                borderRight: '1px solid #f0f0f0',
-                backgroundColor: 'white',
-                display: 'flex',
-                flexDirection: 'column'
-          }}
-        >
-              {/* Header */}
-              <div
-                style={{
-                  padding: '12px 16px',
+            display: 'flex',
+            flexDirection: 'column'
+          }}>
+            {/* Stages Header */}
+            <div style={{
+              padding: '12px 16px',
+              borderBottom: '1px solid #f0f0f0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '60px'
+            }}>
+              <Text strong style={{ fontSize: '14px' }}>Stages</Text>
+            </div>
+
+            {/* Stages and Tasks - Flat Structure - matching GanttView */}
+            <div style={{ flex: 1, overflow: 'hidden' }}>
+              {timelineData.map((item, index) => (
+                <div key={item.id} style={{
+                  height: 40,
                   borderBottom: '1px solid #f0f0f0',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  height: '60px'
-                }}
-              >
-                <Text strong style={{ fontSize: '16px' }}>Stages</Text>
-      </div>
-
-              {/* Rows */}
-              <div style={{ flex: 1 }}>
-                {rows.map((row, index) => {
-                  const isStageRow = row.type === 'stage'
-                  const isChecklistRow = row.type === 'checklist'
-                  const isTaskRow = row.type === 'task'
-                  const key = isStageRow 
-                    ? row.stage.id 
-                    : isChecklistRow 
-                    ? row.subStage.id 
-                    : `${row.subStage.id}-item-${row.item.id}`
-                  const isMilestoneChecklist = isChecklistRow && row.subStage.isMilestoneChecklist
-
-                  // Determine background color
-                  let backgroundColor = '#ffffff'
-                  if (isStageRow) {
-                    backgroundColor = '#fafafa'
-                  } else if (isMilestoneChecklist) {
-                    // Light version of milestone color - convert hex to rgba with low opacity
-                    const milestoneColor = '#722ed1'
-                    // Extract RGB values from hex (assuming format #RRGGBB)
-                    const r = parseInt(milestoneColor.slice(1, 3), 16)
-                    const g = parseInt(milestoneColor.slice(3, 5), 16)
-                    const b = parseInt(milestoneColor.slice(5, 7), 16)
-                    backgroundColor = `rgba(${r}, ${g}, ${b}, 0.1)`
-                  }
-
-                  // Calculate padding left based on hierarchy
-                  const paddingLeft = isStageRow ? 0 : isChecklistRow ? 16 : 32
-
-                  return (
-                    <div
-                      key={key}
-                      style={{
-                        height: 40,
-                        borderBottom: index < rows.length - 1 ? '1px solid #f0f0f0' : 'none',
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: '0 16px',
-                        backgroundColor
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
-                        <div
-                          style={{
-                            width: isStageRow ? 8 : isChecklistRow ? 6 : 4,
-                            height: isStageRow ? 8 : isChecklistRow ? 6 : 4,
-                            borderRadius: isStageRow ? '50%' : isChecklistRow ? 2 : 2,
-                            backgroundColor: isStageRow
-                              ? getStageColor(row.stage.stageKey)
-                              : isChecklistRow
-                              ? '#1890ff'
-                              : '#52c41a'
-                          }}
-                        />
-                        <Text
-                          style={{
-                            fontSize: isTaskRow ? '12px' : '13px',
-                            flex: 1,
-                            fontWeight: isStageRow ? 600 : isChecklistRow ? 500 : 400,
-                            paddingLeft
-                          }}
-                        >
-                          {isStageRow
-                            ? row.stage.stageLabel
-                            : isChecklistRow
-                            ? row.subStage.title || row.stage.stageLabel
-                            : row.item.label || row.item.title || 'Untitled Task'}
-                        </Text>
-                        </div>
+                  padding: '0 16px',
+                  backgroundColor: item.type === 'stage' ? '#fafafa' : 'white'
+                }}>
+                  {item.type === 'stage' ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
+                      <div style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        backgroundColor: getStageColor(item.stage!.stageKey)
+                      }} />
+                      <Text strong style={{ fontSize: '13px', flex: 1 }}>
+                        {item.title}
+                      </Text>
+                      <Text style={{ fontSize: '11px', color: '#666' }}>
+                        {(() => {
+                          const allItems = item.stage!.subStages.flatMap(ss => ss.items)
+                          return `0/${allItems.length}`
+                        })()}
+                      </Text>
                     </div>
-                  )
-                })}
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', paddingLeft: '20px' }}>
+                      <div style={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: '2px',
+                        backgroundColor: item.type === 'checklist' ? '#1890ff' : statusColors[getTaskStatus(item.item!)]
+                      }} />
+                      <Text style={{ fontSize: '12px', flex: 1 }}>
+                        {item.title}
+                      </Text>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Panel - Timeline - matching GanttView */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: '800px' }}>
+            {/* Timeline Header */}
+            <div style={{
+              display: 'flex',
+              borderBottom: '1px solid #f0f0f0',
+              backgroundColor: 'white',
+              height: '60px'
+            }}>
+              {/* Timeline weeks */}
+              <div style={{ flex: 1, display: 'flex' }}>
+                {timelineWeeks.map((weekData, index) => (
+                  <div key={index} style={{
+                    flex: 1,
+                    padding: '12px 8px',
+                    textAlign: 'center',
+                    borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
+                    backgroundColor: 'white',
+                    position: 'relative'
+                  }}>
+                    <div style={{ position: 'relative', zIndex: 1 }}>
+                      <Text style={{ fontSize: '12px', fontWeight: 'bold', color: '#262626', display: 'block' }}>
+                        {weekData.week}
+                      </Text>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Right Panel - Timeline */}
-            <div
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                overflow: 'hidden',
-                minWidth: '800px'
-              }}
-            >
-              {/* Timeline Header */}
-              <div
-                      style={{ 
-                  display: 'flex',
-                  borderBottom: '1px solid #f0f0f0',
-                  backgroundColor: 'white',
-                  height: '60px'
-                }}
-              >
-                <div style={{ flex: 1, display: 'flex' }}>
+            {/* Gantt Chart Content - matching GanttView */}
+            <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
+              {/* Timeline grid */}
+              <div style={{ position: 'relative', height: `${timelineData.length * 40}px`, minHeight: '100%' }}>
+                {/* Grid lines */}
+                <div style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  display: 'flex'
+                }}>
                   {timelineWeeks.map((weekData, index) => (
-                    <div
-                      key={index}
-                      style={{
-                        flex: 1,
-                        padding: '12px 8px',
-                        textAlign: 'center',
-                        borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
-                        backgroundColor: 'white',
-                        position: 'relative'
-                      }}
-                    >
-                      <div style={{ position: 'relative', zIndex: 1 }}>
-                        <Text
-                          style={{
-                            fontSize: '12px',
-                            fontWeight: 'bold',
-                            color: '#262626'
-                      }}
-                        >
-                          {weekData.week}
-                        </Text>
-                      </div>
-                    </div>
-            ))}
-                </div>
-              </div>
-
-              {/* Bars + milestone flags (planned only, no actual) */}
-              <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
-                <div style={{ position: 'relative', height: `${rows.length * 40}px` }}>
-                  {/* Grid lines */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      display: 'flex'
-                    }}
-                  >
-                    {timelineWeeks.map((weekData, index) => (
-                      <div
-                        key={index}
-                        style={{
-                          flex: 1,
-                          borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
-                          backgroundColor: 'white'
-                        }}
-                      />
-                    ))}
-    </div>
-
-                  {/* Planned bars (all grey, since these are planned only) */}
-                  {rows.map((row, index) => {
-                    const top = index * 40 + 14
-                    const key = row.type === 'stage' 
-                      ? row.stage.id 
-                      : row.type === 'checklist'
-                      ? row.subStage.id
-                      : `${row.subStage.id}-item-${row.item.id}`
-
-                    return (
-                      <div
-                        key={key}
-                        style={{
-                          position: 'absolute',
-                          top,
-                          left: '0%',
-                          width: '100%',
-                          height: 12,
-                          borderRadius: 2,
-                          backgroundColor: '#d9d9d9',
-                          opacity: row.type === 'stage' ? 0.7 : row.type === 'checklist' ? 0.4 : 0.3
-                        }}
-                      />
-                    )
-                  })}
-                  
-                  {/* Milestone flags on stage and checklist rows */}
-                  {rows.map((row, rowIndex) => {
-                    const rowTop = rowIndex * 40 + 8
-
-                    // Determine which milestones belong on this row
-                    let rowMilestones: typeof milestonePositions = []
-
-                    if (row.type === 'stage') {
-                      // Stage row: show milestones directly linked to this stage
-                      // plus milestones linked to any checklist under this stage
-                      const stageChecklistItemIds = row.stage.subStages.flatMap(ss =>
-                        ss.items.map(item => item.id)
-                      )
-
-                      rowMilestones = milestonePositions.filter(mp => {
-                        const matchesStage =
-                          mp.milestone.linkedStageKeys &&
-                          mp.milestone.linkedStageKeys.includes(row.stage.stageKey)
-
-                        const matchesChecklist =
-                          mp.milestone.linkedChecklistItemIds &&
-                          mp.milestone.linkedChecklistItemIds.some(id =>
-                            stageChecklistItemIds.includes(id)
-                          )
-
-                        return matchesStage || matchesChecklist
-                      })
-                    } else if (row.type === 'checklist') {
-                      // Checklist row: milestones linked to this checklist's items OR to its parent stage
-                      const checklistItemIds = row.subStage.items.map(item => item.id)
-
-                      rowMilestones = milestonePositions.filter(mp => {
-                        const matchesChecklist =
-                          mp.milestone.linkedChecklistItemIds &&
-                          mp.milestone.linkedChecklistItemIds.some(id =>
-                            checklistItemIds.includes(id)
-                          )
-
-                        const matchesParentStage =
-                          mp.milestone.linkedStageKeys &&
-                          mp.milestone.linkedStageKeys.includes(row.stage.stageKey)
-
-                        return matchesChecklist || matchesParentStage
-                      })
-                    } else {
-                      // Task row: milestones linked to this specific task/item
-                      rowMilestones = milestonePositions.filter(mp => {
-                        const matchesTask =
-                          mp.milestone.linkedChecklistItemIds &&
-                          mp.milestone.linkedChecklistItemIds.includes(row.item.id)
-
-                        const matchesParentChecklist =
-                          mp.milestone.linkedChecklistItemIds &&
-                          row.subStage.items.some(item => 
-                            mp.milestone.linkedChecklistItemIds?.includes(item.id)
-                          )
-
-                        const matchesParentStage =
-                          mp.milestone.linkedStageKeys &&
-                          mp.milestone.linkedStageKeys.includes(row.stage.stageKey)
-
-                        return matchesTask || matchesParentChecklist || matchesParentStage
-                      })
-                    }
-
-                    return rowMilestones.map(mp => {
-                      const milestoneName = mp.milestone.name || 'Untitled milestone'
-                      const displayIndex = mp.index ?? 0
-
-                      return (
-                        <Tooltip
-                          key={`row-${rowIndex}-${mp.milestone.id}`}
-                          title={
-                            <div
-          style={{ 
-                                fontSize: '12px',
-                                lineHeight: '1.6',
-                                maxWidth: '260px'
-                              }}
-                            >
-                              <div
-                                style={{
-                                  fontWeight: 'bold',
-                                  fontSize: '13px',
-                                  marginBottom: '4px',
-                                  color: '#fff'
-          }}
-        >
-                                {`Milestone ${displayIndex}: ${milestoneName}`}
-      </div>
-                              <div style={{ color: '#fff' }}>
-                                {getMilestoneSentence(mp.milestone)}
-                        </div>
-                    </div>
-                          }
-                          placement="top"
-                          overlayStyle={{ maxWidth: '300px' }}
-                        >
-                          <div
-                      style={{ 
-                              position: 'absolute',
-                              left: mp.left,
-                              top: rowTop,
-                              width: 18,
-                              height: 18,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              transform: 'translateX(-50%)',
-                              cursor: 'pointer',
-                              borderRadius: '50%',
-                              backgroundColor: '#722ed1',
-                              color: '#fff',
-                              fontSize: 11,
-                              fontWeight: 600,
-                              boxShadow: '0 0 0 2px #fff'
-                      }}
-                          >
-                            {displayIndex}
-                          </div>
-                        </Tooltip>
-                      )
-                    })
-                  })}
-
-                  {/* Horizontal grid lines */}
-                  {rows.map((_, index) => (
-                    index < rows.length - 1 && (
-                      <div
-                        key={`grid-${index}`}
-                        style={{
-                          position: 'absolute',
-                          top: (index + 1) * 40,
-                          left: 0,
-                          right: 0,
-                          height: 1,
-                          backgroundColor: '#f0f0f0'
-                        }}
-                      />
-                    )
+                    <div key={index} style={{
+                      flex: 1,
+                      borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
+                      backgroundColor: 'white'
+                    }} />
                   ))}
                 </div>
+
+                {/* Timeline bars - baseline only */}
+                {timelineData.map((item, index) => {
+                  // Track stage index for proper positioning
+                  let stageIndex = 0
+                  for (let i = 0; i < index; i++) {
+                    if (timelineData[i].type === 'stage') stageIndex++
+                  }
+                  
+                  const barStyle = getBaselineBarStyle(
+                    item.type, 
+                    item.type === 'stage' ? stageIndex : index,
+                    item.type === 'task' ? item.item?.id : item.subStage?.id
+                  )
+                  const showMilestone = shouldShowMilestone(item.type, index)
+                  const milestonePos = getMilestonePosition(barStyle.left, barStyle.width)
+                  
+                  return (
+                    <div key={item.id} style={{
+                      position: 'absolute',
+                      top: index * 40,
+                      left: 0,
+                      right: 0,
+                      height: 40,
+                      display: 'flex',
+                      alignItems: 'center'
+                    }}>
+                      {/* Baseline bar only */}
+                      <div style={{
+                        position: 'absolute',
+                        left: barStyle.left,
+                        width: barStyle.width,
+                        height: item.type === 'stage' ? 16 : 12,
+                        backgroundColor: '#bfbfbf',
+                        borderRadius: item.type === 'stage' ? 4 : 2,
+                        cursor: 'pointer'
+                      }} />
+                      
+                      {/* Milestone indicator - only on specific rows */}
+                      {showMilestone && (
+                        <div style={{
+                          position: 'absolute',
+                          left: milestonePos,
+                          top: '50%',
+                          transform: 'translate(-50%, -50%)',
+                          width: 18,
+                          height: 18,
+                          borderRadius: '50%',
+                          backgroundColor: '#722ed1',
+                          color: '#fff',
+                          fontSize: 11,
+                          fontWeight: 600,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          boxShadow: '0 0 0 2px #fff',
+                          zIndex: 10,
+                          cursor: 'pointer'
+                        }}>
+                          {Math.floor(index / 3) + 1}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+
+
+                {/* Horizontal grid lines - matching GanttView */}
+                {timelineData.map((_, index) => (
+                  <div key={index} style={{
+                    position: 'absolute',
+                    top: (index + 1) * 40,
+                    left: 0,
+                    right: 0,
+                    height: 1,
+                    backgroundColor: '#f0f0f0'
+                  }} />
+                ))}
+
               </div>
             </div>
           </div>
         </div>
-    </div>
-  )
+      </div>
+    )
   }
 
   const showTabs = templateData.templateType === 'Installation'
@@ -2751,20 +2668,6 @@ const TemplateBuilderPage: React.FC = () => {
               </>
             )}
 
-            {/* Milestone actions - only in Milestone tab */}
-            {activeTab === 'milestone' && isEditMode && (
-              <Button
-                type="primary"
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={handleAddMilestoneClick}
-                style={{ 
-                  backgroundColor: colors.primary.main, 
-                  borderColor: colors.primary.main 
-                }}
-              >
-                Add Milestone
-              </Button>
-            )}
           </div>
       </div>
       </div>

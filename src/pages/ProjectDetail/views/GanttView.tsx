@@ -1502,21 +1502,21 @@ const GanttView: React.FC<GanttViewProps> = ({
                   );
                 
                   return (
-                    <Tooltip
+                <Tooltip
                       key={`${milestone.id}-${milestone.rowIndex}-${milestoneIdx}`}
                       title={`Milestone ${milestoneIndex}: ${milestone.name} - ${milestone.formattedDate}`}
-                      placement="top"
-                    >
-                      <div
-                        style={{
-                          position: 'absolute',
+                  placement="top"
+                >
+                  <div
+                    style={{
+                      position: 'absolute',
                           left: `${iconLeftPercent}%`, // Constrained to be within bar
                           top: `${topOffset}px`, // Centered vertically in the bar
                           width: '18px',
                           height: '18px',
-                          display: 'flex',
+                      display: 'flex',
                           alignItems: 'center',
-                          justifyContent: 'center',
+                      justifyContent: 'center',
                           transform: 'translateX(-50%)', // Center the circle horizontally on the milestone date
                           cursor: 'pointer',
                           borderRadius: '50%',
@@ -1530,8 +1530,8 @@ const GanttView: React.FC<GanttViewProps> = ({
                         }}
                       >
                         {milestoneIndex}
-                      </div>
-                    </Tooltip>
+                  </div>
+                </Tooltip>
                   );
                 });
               })()}
