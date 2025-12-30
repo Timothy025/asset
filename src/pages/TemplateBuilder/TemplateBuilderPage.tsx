@@ -2738,7 +2738,7 @@ const TemplateBuilderPage: React.FC = () => {
             </div>
             {renderProjectTemplateContent()}
           </TabPane>
-          <TabPane tab="Milestone" key="milestone">
+          <TabPane tab="Timeline" key="milestone">
             {renderMilestoneTemplateContent()}
           </TabPane>
         </Tabs>
