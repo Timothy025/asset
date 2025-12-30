@@ -237,7 +237,7 @@ const MasterDataPage: React.FC = () => {
       milestones: [
         {
           id: 'mt-1-m1',
-          name: 'Project Kick-off',
+          name: 'Project Start',
           dateType: 'start-date',
           startDateSource: 'planned',
           offsetDirection: 'after',
@@ -2782,7 +2782,7 @@ const MasterDataPage: React.FC = () => {
                 }
                 const sourceLabel = milestoneReferenceDateSource === 'planned' ? 'planned' : 'actual'
                 if (milestoneReferenceDateType === 'start-date') {
-                  return `on project ${sourceLabel} kick off`
+                  return `on project ${sourceLabel} start`
                 }
                 if (milestoneReferenceDateType === 'milestone-start-date') {
                   return `on milestone ${sourceLabel} start date`
@@ -3066,12 +3066,12 @@ const MasterDataPage: React.FC = () => {
               <Select.Option value="signature" label="Project signature date">
                 Project signature date
               </Select.Option>
-              <Select.OptGroup label="Project kick off">
-                <Select.Option value="start-date-planned" label="Project kick off - Planned">
-                  Project kick off - Planned
+              <Select.OptGroup label="Project Start">
+                <Select.Option value="start-date-planned" label="Project Start - Planned">
+                  Project Start - Planned
                 </Select.Option>
-                <Select.Option value="start-date-actual" label="Project kick off - Actual">
-                  Project kick off - Actual
+                <Select.Option value="start-date-actual" label="Project Start - Actual">
+                  Project Start - Actual
                 </Select.Option>
               </Select.OptGroup>
               <Select.OptGroup label="Milestone start date">
