@@ -23,6 +23,7 @@ interface Activity {
   taskName?: string
   stage?: string
   approvalType?: 'task' | 'work' | 'baseline'
+  category?: 'milestone' | 'history' // Category to filter between milestone and history
   attachments?: Array<{
     id: string
     name: string
@@ -52,6 +53,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   onTaskMove
 }) => {
   const [activeTab, setActiveTab] = useState('approvals')
+  const [showMilestoneOnly, setShowMilestoneOnly] = useState<boolean>(false) // Toggle for showing only milestones
   const [commentText, setCommentText] = useState('')
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
   const [editingCommentText, setEditingCommentText] = useState('')
@@ -70,6 +72,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       status: 'Under Review',
       taskName: 'Site Survey and Analysis',
       stage: 'Installation Planning',
+      category: 'history',
       attachments: [
         {
           id: 'att1',
@@ -158,6 +161,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       status: 'Updated',
       taskName: 'Project Timeline',
       stage: 'Executive Project',
+      category: 'history',
       attachments: [
         {
           id: 'att6',
@@ -193,6 +197,62 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           type: 'image',
           url: '#',
           thumbnail: '/images/image_4.webp'
+        }
+      ]
+    },
+    {
+      id: '3-milestone',
+      type: 'timeline',
+      title: 'Milestone Reached',
+      description: 'Milestone 4: Site Preparation Complete - All sites have been prepared and are ready for installation',
+      user: 'Project Manager',
+      timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+      status: 'Completed',
+      taskName: 'Milestone 4: Site Preparation Complete',
+      stage: 'Installation Planning',
+      category: 'milestone',
+      attachments: [
+        {
+          id: 'att-m1',
+          name: 'milestone_report.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att-m2',
+          name: 'milestone_photos.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_1.jpg'
+        }
+      ]
+    },
+    {
+      id: 'milestone-2',
+      type: 'timeline',
+      title: 'Milestone Completed',
+      description: 'Milestone 2: Permitting Phase Complete - All required permits have been obtained and documentation is finalized',
+      user: 'Permit Coordinator',
+      timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+      status: 'Completed',
+      taskName: 'Milestone 2: Permitting Phase Complete',
+      stage: 'Permitting',
+      category: 'milestone',
+      attachments: [
+        {
+          id: 'att-m3',
+          name: 'permits_collection.pdf',
+          type: 'document',
+          url: '#',
+          thumbnail: undefined
+        },
+        {
+          id: 'att-m4',
+          name: 'permit_certificates.jpg',
+          type: 'image',
+          url: '#',
+          thumbnail: '/images/image_2.jpg'
         }
       ]
     },
@@ -639,6 +699,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       approvalType: 'baseline',
       taskName: 'Project Timeline',
       stage: 'Executive Project',
+      category: 'history',
       attachments: [
         {
           id: 'att75',
@@ -1255,7 +1316,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const filterActivitiesByType = (type: string) => {
     if (type === 'all') return allActivities
     if (type === 'comments') return allActivities.filter(activity => activity.type === 'comment')
-    if (type === 'timeline') return allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
+    if (type === 'timeline') {
+      let filtered = allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
+      // Apply milestone filter if in timeline tab and toggle is enabled
+      if (activeTab === 'timeline' && showMilestoneOnly) {
+        filtered = filtered.filter(activity => activity.category === 'milestone')
+      }
+      return filtered
+    }
     if (type === 'approvals') return allActivities.filter(activity => activity.type === 'approval')
     return allActivities
   }
@@ -1618,6 +1686,25 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           >
             {getActivityTypeLabel(activity.type)}
           </Tag>
+          {activity.category === 'milestone' && (
+            <Tag
+              style={{
+                fontSize: '10px',
+                padding: '2px 8px',
+                height: '20px',
+                lineHeight: '16px',
+                margin: 0,
+                backgroundColor: '#722ed1',
+                border: '1px solid #722ed1',
+                color: '#ffffff',
+                borderRadius: '4px',
+                textTransform: 'uppercase',
+                fontWeight: 600
+              }}
+            >
+              Milestone
+            </Tag>
+          )}
         </div>
 
         {/* Show edit input if editing, otherwise show description */}
@@ -1864,7 +1951,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         }}>
           <Tabs
             activeKey={activeTab}
-            onChange={setActiveTab}
+            onChange={(key) => {
+              setActiveTab(key)
+              // Reset filter when switching tabs
+              if (key !== 'timeline') {
+                setShowMilestoneOnly(false)
+              }
+            }}
             size="small"
             style={{ margin: 0 }}
             tabBarStyle={{
@@ -1904,7 +1997,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                   fontWeight: 500,
                   color: activeTab === 'timeline' ? '#172b4d' : '#6b778c'
                 }}>
-                  Activity ({filterActivitiesByType('timeline').length})
+                  Activity ({(() => {
+                    const timelineActivities = allActivities.filter(activity => ['timeline', 'baseline', 'status'].includes(activity.type))
+                    if (showMilestoneOnly) {
+                      return timelineActivities.filter(activity => activity.category === 'milestone').length
+                    }
+                    return timelineActivities.length
+                  })()})
                 </span>
               }
               key="timeline"
@@ -1943,6 +2042,31 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           </Dropdown>
         </div>
       </div>
+
+      {/* Filter buttons for Activity tab */}
+      {activeTab === 'timeline' && (
+        <div style={{
+          backgroundColor: '#ffffff',
+          borderBottom: '1px solid #e1e5e9',
+          padding: '12px 20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          <Button
+            type={showMilestoneOnly ? 'primary' : 'default'}
+            size="small"
+            onClick={() => setShowMilestoneOnly(!showMilestoneOnly)}
+            style={{
+              fontSize: '12px',
+              height: '28px',
+              padding: '0 12px'
+            }}
+          >
+            Milestone
+          </Button>
+        </div>
+      )}
 
       {/* Comment Input Section (for Comments and All tabs) - COMMENTED OUT */}
       {/* 
