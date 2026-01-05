@@ -511,9 +511,65 @@ const GanttView: React.FC<GanttViewProps> = ({
     const startWeek = startsInPreKickOff ? 0 : (taskId % 8) + 1; // 0 = Pre Kick Off, 1-8 = Weeks
     const duration = Math.max(1, Math.min(3, (taskId % 3) + 1)); // 1-3 weeks duration
 
-    // Calculate position based on 9 columns (Pre Kick Off + 8 weeks)
-    const left = (startWeek / 9) * 100;
-    const width = (duration / 9) * 100;
+    // Calculate base position based on 9 columns (Pre Kick Off + 8 weeks)
+    let left = (startWeek / 9) * 100;
+    let width = (duration / 9) * 100;
+    let isSplit = false;
+    let secondLeft = 0;
+    let secondWidth = 0;
+
+    // Check if task overlaps with on-hold periods and split if needed
+    // Completed tasks stay in their original position (not split)
+    if (holdPeriodPositions.length > 0 && !task.completed) {
+      // Calculate task's date range
+      const taskStartDate = task.dueDate ? dayjs(task.dueDate).subtract(duration * 7, 'days').toDate() : timelineRangeStart;
+      const taskEndDate = task.dueDate ? dayjs(task.dueDate).toDate() : new Date(timelineRangeStart.getTime() + duration * 7 * 24 * 60 * 60 * 1000);
+      
+      const totalDays = Math.max(1, (timelineRangeEnd.getTime() - timelineRangeStart.getTime()) / (1000 * 60 * 60 * 24));
+      
+      // Find the first hold period that overlaps with the task
+      for (const hold of holdPeriodPositions) {
+        const holdStart = dayjs(hold.startDate).toDate();
+        const holdEnd = hold.endDate ? dayjs(hold.endDate).toDate() : new Date();
+        
+        // Check if task overlaps with hold period
+        const taskOverlaps = taskEndDate >= holdStart && taskStartDate <= holdEnd;
+        
+        if (taskOverlaps) {
+          // Calculate positions
+          const taskStartDays = (taskStartDate.getTime() - timelineRangeStart.getTime()) / (1000 * 60 * 60 * 24);
+          const taskEndDays = (taskEndDate.getTime() - timelineRangeStart.getTime()) / (1000 * 60 * 60 * 24);
+          const holdStartDays = (holdStart.getTime() - timelineRangeStart.getTime()) / (1000 * 60 * 60 * 24);
+          const holdEndDays = (holdEnd.getTime() - timelineRangeStart.getTime()) / (1000 * 60 * 60 * 24);
+          
+          const taskStartPercent = (taskStartDays / totalDays) * 100;
+          const taskEndPercent = (taskEndDays / totalDays) * 100;
+          const holdStartPercent = (holdStartDays / totalDays) * 100;
+          const holdEndPercent = (holdEndDays / totalDays) * 100;
+          
+          // Split the task: part before hold and part after hold
+          if (taskStartDate < holdStart && taskEndDate > holdEnd) {
+            // Task spans across the hold period - split into two parts
+            isSplit = true;
+            // First part: from task start to hold start
+            left = Math.max(0, taskStartPercent);
+            width = Math.max(0, holdStartPercent - taskStartPercent);
+            // Second part: from hold end to task end
+            secondLeft = Math.max(0, holdEndPercent);
+            secondWidth = Math.max(0, taskEndPercent - holdEndPercent);
+          } else if (taskStartDate >= holdStart && taskStartDate <= holdEnd) {
+            // Task starts during hold - only show part after hold
+            left = Math.max(0, holdEndPercent);
+            width = Math.max(0, taskEndPercent - holdEndPercent);
+          } else if (taskEndDate > holdStart && taskEndDate <= holdEnd) {
+            // Task ends during hold - only show part before hold
+            left = Math.max(0, taskStartPercent);
+            width = Math.max(0, holdStartPercent - taskStartPercent);
+          }
+          break; // Only handle the first overlapping hold period
+        }
+      }
+    }
 
     // For rebaselined tasks, add some offset
     const isRebaselined = task.rebaselinedStartDate && task.rebaselinedEndDate;
@@ -530,6 +586,9 @@ const GanttView: React.FC<GanttViewProps> = ({
     return {
       left: `${Math.max(0, left)}%`,
       width: `${Math.min(width, 100 - left)}%`,
+      isSplit,
+      secondLeft: isSplit ? `${Math.max(0, secondLeft)}%` : '0%',
+      secondWidth: isSplit ? `${Math.min(secondWidth, 100 - secondLeft)}%` : '0%',
       isRebaselined,
       rebaselinedLeft: `${Math.max(0, rebaselinedLeft)}%`,
       rebaselinedWidth: `${Math.min(rebaselinedWidth, 100 - rebaselinedLeft)}%`,
@@ -1122,7 +1181,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                       transition: 'opacity 0.2s'
                     }}>
                       {/* Signature Date indicator for tasks starting in Pre Kick Off */}
-                      {barStyle.startsInPreKickOff && (
+                      {barStyle.startsInPreKickOff && parseFloat(barStyle.width.replace('%', '')) > 0 && (
                         <Tooltip title="Starts from Signature Date">
                           <div style={{
                             position: 'absolute',
@@ -1153,42 +1212,75 @@ const GanttView: React.FC<GanttViewProps> = ({
                         </Tooltip>
                       )}
 
-                      {/* Top bar - Actual status bar */}
-                      <div style={{
-                        position: 'absolute',
-                        left: barStyle.left,
-                        width: barStyle.width,
-                        height: 12,
-                        backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone checklists
-                        borderRadius: 2,
-                        cursor: 'pointer',
-                        top: 6
-                      }} />
+                      {/* Top bar - Actual status bar (first part) */}
+                      {parseFloat(barStyle.width.replace('%', '')) > 0 && (
+                        <div style={{
+                          position: 'absolute',
+                          left: barStyle.left,
+                          width: barStyle.width,
+                          height: 12,
+                          backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone checklists
+                          borderRadius: 2,
+                          cursor: 'pointer',
+                          top: 6
+                        }} />
+                      )}
 
-                      {/* Bottom bar - Baseline/planned bar (below actual bar) */}
-                      <div style={{
-                        position: 'absolute',
-                        left: barStyle.left,
-                        width: barStyle.width,
-                        height: 12,
-                        backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
-                        borderRadius: 2,
-                        cursor: 'pointer',
-                        top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
-                      }}>
-                        {/* Rebaselined portion overlay */}
-                        {barStyle.isRebaselined && (
+                      {/* Bottom bar - Baseline/planned bar (first part, below actual bar) */}
+                      {parseFloat(barStyle.width.replace('%', '')) > 0 && (
+                        <div style={{
+                          position: 'absolute',
+                          left: barStyle.left,
+                          width: barStyle.width,
+                          height: 12,
+                          backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
+                          borderRadius: 2,
+                          cursor: 'pointer',
+                          top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
+                        }}>
+                          {/* Rebaselined portion overlay */}
+                          {barStyle.isRebaselined && (
+                            <div style={{
+                              position: 'absolute',
+                              left: `calc(${barStyle.rebaselinedLeft} - ${barStyle.left})`,
+                              width: barStyle.rebaselinedWidth,
+                              height: '100%',
+                              backgroundColor: getRebaselinedColor(item.task!.id),
+                              borderRadius: 2,
+                              opacity: 0.8
+                            }} />
+                          )}
+                        </div>
+                      )}
+
+                      {/* Second part of split task (after hold period) */}
+                      {barStyle.isSplit && parseFloat(barStyle.secondWidth.replace('%', '')) > 0 && (
+                        <>
+                          {/* Top bar - Actual status bar (second part) */}
                           <div style={{
                             position: 'absolute',
-                            left: `calc(${barStyle.rebaselinedLeft} - ${barStyle.left})`,
-                            width: barStyle.rebaselinedWidth,
-                            height: '100%',
-                            backgroundColor: getRebaselinedColor(item.task!.id),
+                            left: barStyle.secondLeft,
+                            width: barStyle.secondWidth,
+                            height: 12,
+                            backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone checklists
                             borderRadius: 2,
-                            opacity: 0.8
+                            cursor: 'pointer',
+                            top: 6
                           }} />
-                        )}
-                      </div>
+
+                          {/* Bottom bar - Baseline/planned bar (second part, below actual bar) */}
+                          <div style={{
+                            position: 'absolute',
+                            left: barStyle.secondLeft,
+                            width: barStyle.secondWidth,
+                            height: 12,
+                            backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
+                            borderRadius: 2,
+                            cursor: 'pointer',
+                            top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
+                          }} />
+                        </>
+                      )}
                     </div>
                   );
                 }
