@@ -1,5 +1,5 @@
 import React, { useMemo, useCallback, useRef, useState, useEffect } from 'react';
-import { Typography, Tooltip, Collapse } from 'antd';
+import { Typography, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -24,8 +24,6 @@ const GanttView: React.FC<GanttViewProps> = ({
   stageLabels,
   getStageColor
 }) => {
-  // State for milestone accordion
-  const [milestoneAccordionExpanded, setMilestoneAccordionExpanded] = useState<string[]>(['milestone-gantt']);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const formatDate = (dateString: string) => {
@@ -55,6 +53,15 @@ const GanttView: React.FC<GanttViewProps> = ({
     'completed': '#1890ff'
   };
 
+  // Legend filter state - null means show all, otherwise filter by selected type
+  type LegendFilterType = 'stage' | 'unassigned' | 'assigned' | 'working' | 'under-review' | 'completed' | 'baseline' | 'rebaselined' | 'milestone' | 'signature' | 'on-hold' | null;
+  const [activeLegendFilter, setActiveLegendFilter] = useState<LegendFilterType>(null);
+
+  // Toggle legend filter
+  const toggleLegendFilter = (filter: LegendFilterType) => {
+    setActiveLegendFilter(prev => prev === filter ? null : filter);
+  };
+
   // Function to determine task status (same as Kanban)
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
@@ -67,6 +74,15 @@ const GanttView: React.FC<GanttViewProps> = ({
     if (taskId % 5 === 2) return 'working';
     if (taskId % 5 === 3) return 'under-review';
     return 'completed';
+  };
+
+  // Function to check if a task is linked to a milestone
+  const isMilestoneChecklist = (task: Task): boolean => {
+    if (!project.milestoneHistory || project.milestoneHistory.length === 0) return false;
+    
+    return project.milestoneHistory.some(milestone => 
+      milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)
+    );
   };
 
   // Get unique assignees for filter
@@ -104,6 +120,12 @@ const GanttView: React.FC<GanttViewProps> = ({
     const firstMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
     const secondMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
 
+    // Add Pre Kick Off column before Week 1
+    weeks.push({
+      week: 'Pre Kick Off',
+      month: firstMonth.toLocaleDateString('en-US', { month: 'long' })
+    });
+
     for (let i = 1; i <= 8; i++) {
       const month = i <= 4 ? firstMonth : secondMonth;
       const monthName = month.toLocaleDateString('en-US', { month: 'long' });
@@ -123,6 +145,18 @@ const GanttView: React.FC<GanttViewProps> = ({
     const secondMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
 
     const weeks: Array<{ week: string; month: string; startDate: Date; endDate: Date }> = [];
+    
+    // Add Pre Kick Off column before Week 1
+    const kickOffStart = new Date(firstMonth);
+    kickOffStart.setDate(kickOffStart.getDate() - 7); // 7 days before first month
+    const kickOffEnd = new Date(firstMonth);
+    kickOffEnd.setDate(kickOffEnd.getDate() - 1); // 1 day before first month
+    weeks.push({
+      week: 'Pre Kick Off',
+      month: firstMonth.toLocaleDateString('en-US', { month: 'long' }),
+      startDate: kickOffStart,
+      endDate: kickOffEnd
+    });
     
     for (let i = 1; i <= 8; i++) {
       const month = i <= 4 ? firstMonth : secondMonth;
@@ -144,300 +178,6 @@ const GanttView: React.FC<GanttViewProps> = ({
 
     return weeks;
   }, []);
-
-  // Calculate milestone positions for top milestone Gantt chart
-  const milestoneGanttData = useMemo(() => {
-    const milestoneNames = [
-      'Signature Date',
-      'Time to ground',
-      'Awaiting',
-      'Time to market',
-      'Commissioned'
-    ];
-
-    // Helper to calculate milestone date from rules
-    const calculateMilestoneDate = (milestone: any): string | null => {
-      if (milestone.calculatedDate) return milestone.calculatedDate;
-      if (milestone.date) return milestone.date;
-      
-      if (milestone.dateType === 'signature-date') {
-        let calculatedDate = project.startDate;
-        if (milestone.offsetDirection && milestone.offsetDays != null && calculatedDate) {
-          const baseDate = dayjs(calculatedDate);
-          calculatedDate = milestone.offsetDirection === 'after'
-            ? baseDate.add(milestone.offsetDays, 'day').format('YYYY-MM-DD')
-            : baseDate.subtract(milestone.offsetDays, 'day').format('YYYY-MM-DD');
-        }
-        return calculatedDate;
-      }
-      
-      return project.startDate;
-    };
-
-    return milestoneNames.map((name, index) => {
-      // Find matching milestone from project data
-      const projectMilestone = project.milestoneHistory?.find(m => 
-        m.name?.toLowerCase() === name.toLowerCase() || 
-        m.condition?.toLowerCase() === name.toLowerCase()
-      );
-
-      let milestoneDate: string | null = null;
-      let endDate: string | null = null;
-      let progress = 0;
-
-      if (projectMilestone) {
-        milestoneDate = calculateMilestoneDate(projectMilestone);
-        endDate = projectMilestone.endDate || null;
-        
-        // Calculate progress based on today vs milestone date
-        if (milestoneDate) {
-          const today = dayjs();
-          const start = dayjs(project.startDate || milestoneDate);
-          const end = endDate ? dayjs(endDate) : dayjs(milestoneDate).add(30, 'day');
-          const total = end.diff(start, 'day');
-          const elapsed = today.diff(start, 'day');
-          progress = Math.min(100, Math.max(0, (elapsed / total) * 100));
-        }
-      } else {
-        // Default positions if milestone not found
-        const defaultWeeks = [
-          { start: 1, end: 3, progress: 100 },
-          { start: 1, end: 5, progress: 55 },
-          { start: 2, end: 6, progress: 30 },
-          { start: 3, end: 7, progress: 20 },
-          { start: 4, end: 8, progress: 10 }
-        ];
-        const defaultWeek = defaultWeeks[index];
-        
-        // Calculate dates from week numbers
-        const firstWeekStart = timelineWeeksISO[0]?.startDate || new Date();
-        milestoneDate = dayjs(firstWeekStart).add((defaultWeek.start - 1) * 7, 'day').format('YYYY-MM-DD');
-        endDate = dayjs(firstWeekStart).add((defaultWeek.end - 1) * 7, 'day').format('YYYY-MM-DD');
-        progress = defaultWeek.progress;
-      }
-
-      // Calculate week positions
-      const milestoneDateObj = milestoneDate ? dayjs(milestoneDate).toDate() : new Date();
-      const endDateObj = endDate ? dayjs(endDate).toDate() : dayjs(milestoneDateObj).add(30, 'day').toDate();
-      
-      const timelineStart = timelineWeeksISO[0]?.startDate || new Date();
-      const timelineEnd = timelineWeeksISO[timelineWeeksISO.length - 1]?.endDate || new Date();
-      const totalDays = (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-      const startDays = (milestoneDateObj.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-      const endDays = (endDateObj.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-      
-      const startWeek = Math.max(1, Math.min(8, Math.ceil((startDays / totalDays) * 8)));
-      const endWeek = Math.max(1, Math.min(8, Math.ceil((endDays / totalDays) * 8)));
-
-      // Calculate baseline dates (use milestone date as baseline start, add duration for end)
-      const baselineStartDate = milestoneDate;
-      const baselineEndDate = endDate || (milestoneDate ? dayjs(milestoneDate).add(30, 'day').format('YYYY-MM-DD') : null);
-      
-      // Calculate actual dates (can be same as baseline for now, or use actual dates if available)
-      const actualStartDate = milestoneDate;
-      const actualEndDate = endDate || (milestoneDate ? dayjs(milestoneDate).add(25, 'day').format('YYYY-MM-DD') : null); // Slightly different for demo
-      
-      // Calculate positions for baseline and actual bars
-      const baselineStartDateObj = baselineStartDate ? dayjs(baselineStartDate).toDate() : milestoneDateObj;
-      const baselineEndDateObj = baselineEndDate ? dayjs(baselineEndDate).toDate() : endDateObj;
-      const actualStartDateObj = actualStartDate ? dayjs(actualStartDate).toDate() : milestoneDateObj;
-      const actualEndDateObj = actualEndDate ? dayjs(actualEndDate).toDate() : endDateObj;
-      
-      const baselineStartDays = (baselineStartDateObj.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-      const baselineEndDays = (baselineEndDateObj.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-      const actualStartDays = (actualStartDateObj.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-      const actualEndDays = (actualEndDateObj.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
-      
-      const baselineLeft = (baselineStartDays / totalDays) * 100;
-      const baselineWidth = ((baselineEndDays - baselineStartDays) / totalDays) * 100;
-      const actualLeft = (actualStartDays / totalDays) * 100;
-      const actualWidth = ((actualEndDays - actualStartDays) / totalDays) * 100;
-
-      return {
-        name,
-        baselineLeft: `${Math.max(0, Math.min(100, baselineLeft))}%`,
-        baselineWidth: `${Math.max(0, Math.min(100 - baselineLeft, baselineWidth))}%`,
-        actualLeft: `${Math.max(0, Math.min(100, actualLeft))}%`,
-        actualWidth: `${Math.max(0, Math.min(100 - actualLeft, actualWidth))}%`,
-        milestoneDate,
-        endDate,
-        projectMilestone // Store the milestone data for tooltip
-      };
-    });
-  }, [project.milestoneHistory, project.startDate, timelineWeeksISO, stageLabels]);
-
-  // Helper function to get mock rules for milestones without project data
-  const getMockMilestoneRules = (milestoneName: string, milestoneDate?: string | null, endDate?: string | null): React.ReactNode => {
-    const mockRules: Record<string, any> = {
-      'Signature Date': {
-        dateType: 'signature-date',
-        offsetDirection: null,
-        offsetDays: null,
-        duration: 0,
-        endDate: null,
-        linkedStageKeys: [],
-        linkedSubStageIds: [],
-        date: milestoneDate || null,
-        calculatedDate: milestoneDate || null
-      },
-      'Time to ground': {
-        dateType: 'signature-date',
-        offsetDirection: 'after',
-        offsetDays: 30,
-        duration: 60,
-        endDate: endDate || null,
-        linkedStageKeys: ['executive-project'],
-        linkedSubStageIds: [],
-        date: milestoneDate || null,
-        calculatedDate: milestoneDate || null
-      },
-      'Awaiting': {
-        dateType: 'start-date',
-        startDateSource: 'actual',
-        offsetDirection: 'after',
-        offsetDays: 45,
-        duration: 30,
-        endDate: endDate || null,
-        linkedStageKeys: ['permitting'],
-        linkedSubStageIds: [],
-        date: milestoneDate || null,
-        calculatedDate: milestoneDate || null
-      },
-      'Time to market': {
-        dateType: 'start-date',
-        startDateSource: 'planned',
-        offsetDirection: 'after',
-        offsetDays: 90,
-        duration: 45,
-        endDate: endDate || null,
-        linkedStageKeys: ['in-installation'],
-        linkedSubStageIds: [],
-        date: milestoneDate || null,
-        calculatedDate: milestoneDate || null
-      },
-      'Commissioned': {
-        dateType: 'signature-date',
-        offsetDirection: 'after',
-        offsetDays: 180,
-        duration: 0,
-        endDate: null,
-        linkedStageKeys: [],
-        linkedSubStageIds: [],
-        date: milestoneDate || null,
-        calculatedDate: milestoneDate || null
-      }
-    };
-
-    const mockMilestone = mockRules[milestoneName];
-    if (!mockMilestone) {
-      return <div>No milestone rules configured</div>;
-    }
-
-    return formatMilestoneRules(mockMilestone);
-  };
-
-  // Helper function to format milestone rules for tooltip
-  const formatMilestoneRules = (milestone: any): React.ReactNode => {
-    if (!milestone) return 'No milestone data available';
-    
-    const rules: React.ReactNode[] = [];
-    
-    // Start date rule
-    if (milestone.dateType === 'signature-date') {
-      if (milestone.offsetDirection && milestone.offsetDays != null) {
-        const direction = milestone.offsetDirection === 'after' ? 'after' : 'before';
-        rules.push(
-          <div key="start-rule" style={{ marginBottom: '4px' }}>
-            <span style={{ fontWeight: '600' }}>Start Rule:</span> Starts {direction} {milestone.offsetDays} day{milestone.offsetDays === 1 ? '' : 's'} from project signature date
-          </div>
-        );
-      } else {
-        rules.push(
-          <div key="start-rule" style={{ marginBottom: '4px' }}>
-            <span style={{ fontWeight: '600' }}>Start Rule:</span> Starts on project signature date
-          </div>
-        );
-      }
-    } else if (milestone.dateType === 'start-date') {
-      const sourceLabel = milestone.startDateSource === 'planned' ? 'planned' : 'actual';
-      if (milestone.offsetDirection && milestone.offsetDays != null) {
-        const direction = milestone.offsetDirection === 'after' ? 'after' : 'before';
-        rules.push(
-          <div key="start-rule" style={{ marginBottom: '4px' }}>
-            <span style={{ fontWeight: '600' }}>Start Rule:</span> Starts {direction} {milestone.offsetDays} day{milestone.offsetDays === 1 ? '' : 's'} from project {sourceLabel} start date
-          </div>
-        );
-      } else {
-        rules.push(
-          <div key="start-rule" style={{ marginBottom: '4px' }}>
-            <span style={{ fontWeight: '600' }}>Start Rule:</span> Starts on project {sourceLabel} start date
-          </div>
-        );
-      }
-    } else if (milestone.date) {
-      rules.push(
-        <div key="start-rule" style={{ marginBottom: '4px' }}>
-          <span style={{ fontWeight: '600' }}>Start Date:</span> {dayjs(milestone.date).format('DD MMM YYYY')}
-        </div>
-      );
-    }
-    
-    // Calculated date
-    if (milestone.calculatedDate && milestone.calculatedDate !== milestone.date) {
-      rules.push(
-        <div key="calculated-date" style={{ marginBottom: '4px', color: '#666' }}>
-          <span style={{ fontWeight: '600' }}>Calculated Date:</span> {dayjs(milestone.calculatedDate).format('DD MMM YYYY')}
-        </div>
-      );
-    }
-    
-    // End date rule
-    if (milestone.duration) {
-      rules.push(
-        <div key="duration" style={{ marginBottom: '4px' }}>
-          <span style={{ fontWeight: '600' }}>Duration:</span> {milestone.duration} day{milestone.duration === 1 ? '' : 's'}
-        </div>
-      );
-    }
-    
-    if (milestone.endDate) {
-      rules.push(
-        <div key="end-date" style={{ marginBottom: '4px' }}>
-          <span style={{ fontWeight: '600' }}>End Date:</span> {dayjs(milestone.endDate).format('DD MMM YYYY')}
-        </div>
-      );
-    }
-    
-    // Linked stages
-    if (milestone.linkedStageKeys && milestone.linkedStageKeys.length > 0) {
-      const stageNames = milestone.linkedStageKeys.map((key: ProjectStage) => stageLabels[key] || key).join(', ');
-      rules.push(
-        <div key="linked-stages" style={{ marginBottom: '4px', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
-          <span style={{ fontWeight: '600' }}>Completion Trigger:</span> Linked to stages: {stageNames}
-        </div>
-      );
-    }
-    
-    // Linked checklists
-    if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.length > 0) {
-      rules.push(
-        <div key="linked-checklists" style={{ marginBottom: '4px', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
-          <span style={{ fontWeight: '600' }}>Completion Trigger:</span> Linked to {milestone.linkedSubStageIds.length} checklist{milestone.linkedSubStageIds.length === 1 ? '' : 's'}
-        </div>
-      );
-    }
-    
-    // Status
-    if (milestone.status) {
-      rules.push(
-        <div key="status" style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
-          <span style={{ fontWeight: '600' }}>Status:</span> {milestone.status === 'completed' ? 'Completed' : milestone.status === 'delayed' ? 'Delayed' : 'On Track'}
-        </div>
-      );
-    }
-    
-    return rules.length > 0 ? <div>{rules}</div> : <div>No rules configured</div>;
-  };
 
   // Timeline range for calculations (using first and last week dates)
 
@@ -610,6 +350,39 @@ const GanttView: React.FC<GanttViewProps> = ({
       .filter((m): m is NonNullable<typeof m> => m !== null && parseFloat(m.left.replace('%', '')) >= 0 && parseFloat(m.left.replace('%', '')) <= 100);
   }, [project.milestoneHistory, project.startDate, timelineRangeStart, timelineRangeEnd]);
 
+  // Calculate hold period positions for timeline (only on-hold, not archived)
+  const holdPeriodPositions = useMemo(() => {
+    if (!project.holdHistory || project.holdHistory.length === 0) return [];
+
+    const totalDays = Math.max(1, (timelineRangeEnd.getTime() - timelineRangeStart.getTime()) / (1000 * 60 * 60 * 24));
+    
+    return project.holdHistory
+      .filter(hold => hold.type === 'on-hold') // Only show on-hold, not archived
+      .map(hold => {
+        const holdStart = dayjs(hold.startDate).toDate();
+        const holdEnd = hold.endDate ? dayjs(hold.endDate).toDate() : new Date(); // If no end date, use today
+        
+        const startDays = (holdStart.getTime() - timelineRangeStart.getTime()) / (1000 * 60 * 60 * 24);
+        const endDays = (holdEnd.getTime() - timelineRangeStart.getTime()) / (1000 * 60 * 60 * 24);
+        
+        const left = Math.max(0, (startDays / totalDays) * 100);
+        const width = Math.max(0, ((endDays - startDays) / totalDays) * 100);
+
+        return {
+          id: hold.id,
+          type: hold.type,
+          reason: hold.reason,
+          left: `${left}%`,
+          width: `${Math.min(width, 100 - left)}%`,
+          startDate: hold.startDate,
+          endDate: hold.endDate,
+          formattedStart: dayjs(hold.startDate).format('DD MMM YYYY'),
+          formattedEnd: hold.endDate ? dayjs(hold.endDate).format('DD MMM YYYY') : 'Ongoing'
+        };
+      })
+      .filter(h => parseFloat(h.width.replace('%', '')) > 0);
+  }, [project.holdHistory, timelineRangeStart, timelineRangeEnd]);
+
   // Calculate milestone positions on the timeline (without row index first)
   const milestonePositionsBase = useMemo(() => {
     if (!project.milestoneHistory || project.milestoneHistory.length === 0) {
@@ -729,14 +502,18 @@ const GanttView: React.FC<GanttViewProps> = ({
   }, [project.milestoneHistory, project.startDate, project.endDate]);
 
   // Calculate task bar position and width based on weeks
+  // Timeline has 9 columns: Pre Kick Off (index 0) + Week 1-8 (index 1-8)
   const getTaskBarStyle = (task: Task) => {
     // Use task ID to determine week position (for demo purposes)
     const taskId = parseInt(task.id.split('-')[1]);
-    const startWeek = (taskId % 8) + 1; // Distribute tasks across 8 weeks
+    // Allow some tasks to start at Pre Kick Off (week 0) - tasks with ID divisible by 5
+    const startsInPreKickOff = taskId % 5 === 0;
+    const startWeek = startsInPreKickOff ? 0 : (taskId % 8) + 1; // 0 = Pre Kick Off, 1-8 = Weeks
     const duration = Math.max(1, Math.min(3, (taskId % 3) + 1)); // 1-3 weeks duration
 
-    const left = ((startWeek - 1) / 8) * 100;
-    const width = (duration / 8) * 100;
+    // Calculate position based on 9 columns (Pre Kick Off + 8 weeks)
+    const left = (startWeek / 9) * 100;
+    const width = (duration / 9) * 100;
 
     // For rebaselined tasks, add some offset
     const isRebaselined = task.rebaselinedStartDate && task.rebaselinedEndDate;
@@ -746,8 +523,8 @@ const GanttView: React.FC<GanttViewProps> = ({
       const rebaselinedStartWeek = Math.max(1, startWeek + 1);
       const rebaselinedDuration = Math.max(1, duration + 1);
 
-      rebaselinedLeft = ((rebaselinedStartWeek - 1) / 8) * 100;
-      rebaselinedWidth = (rebaselinedDuration / 8) * 100;
+      rebaselinedLeft = (rebaselinedStartWeek / 9) * 100;
+      rebaselinedWidth = (rebaselinedDuration / 9) * 100;
     }
 
     return {
@@ -755,7 +532,8 @@ const GanttView: React.FC<GanttViewProps> = ({
       width: `${Math.min(width, 100 - left)}%`,
       isRebaselined,
       rebaselinedLeft: `${Math.max(0, rebaselinedLeft)}%`,
-      rebaselinedWidth: `${Math.min(rebaselinedWidth, 100 - rebaselinedLeft)}%`
+      rebaselinedWidth: `${Math.min(rebaselinedWidth, 100 - rebaselinedLeft)}%`,
+      startsInPreKickOff
     };
   };
 
@@ -906,262 +684,220 @@ const GanttView: React.FC<GanttViewProps> = ({
         gap: '6px',
         flexWrap: 'wrap'
       }}>
-        {/* Legend */}
+        {/* Legend - Clickable Filters */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 16,
-          marginRight: 'auto'
+          gap: 12,
+          marginRight: 'auto',
+          flexWrap: 'wrap'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div 
+            onClick={() => toggleLegendFilter('stage')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'stage' ? '#e6f7ff' : 'transparent',
+              border: activeLegendFilter === 'stage' ? '1px solid #1890ff' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
             <div style={{ width: 16, height: 8, backgroundColor: '#096dd9', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Stage Progress</Text>
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'stage' ? '#1890ff' : undefined }}>Stage Progress</Text>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div 
+            onClick={() => toggleLegendFilter('unassigned')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'unassigned' ? '#fafafa' : 'transparent',
+              border: activeLegendFilter === 'unassigned' ? '1px solid #C2C2C2' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
             <div style={{ width: 16, height: 8, backgroundColor: '#C2C2C2', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Unassigned</Text>
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'unassigned' ? '#595959' : undefined }}>Unassigned</Text>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div 
+            onClick={() => toggleLegendFilter('assigned')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'assigned' ? '#f6ffed' : 'transparent',
+              border: activeLegendFilter === 'assigned' ? '1px solid #52c41a' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
             <div style={{ width: 16, height: 8, backgroundColor: '#DAF1D5', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Assigned</Text>
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'assigned' ? '#52c41a' : undefined }}>Assigned</Text>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div 
+            onClick={() => toggleLegendFilter('working')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'working' ? '#e6f7ff' : 'transparent',
+              border: activeLegendFilter === 'working' ? '1px solid #1890ff' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
             <div style={{ width: 16, height: 8, backgroundColor: '#D0E4FF', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Working</Text>
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'working' ? '#1890ff' : undefined }}>Working</Text>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div 
+            onClick={() => toggleLegendFilter('under-review')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'under-review' ? '#fffbe6' : 'transparent',
+              border: activeLegendFilter === 'under-review' ? '1px solid #faad14' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
             <div style={{ width: 16, height: 8, backgroundColor: '#FAF1CE', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Under Review</Text>
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'under-review' ? '#d48806' : undefined }}>Under Review</Text>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div 
+            onClick={() => toggleLegendFilter('completed')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'completed' ? '#e6f7ff' : 'transparent',
+              border: activeLegendFilter === 'completed' ? '1px solid #1890ff' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
             <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Completed</Text>
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'completed' ? '#1890ff' : undefined }}>Completed</Text>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div 
+            onClick={() => toggleLegendFilter('baseline')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'baseline' ? '#fafafa' : 'transparent',
+              border: activeLegendFilter === 'baseline' ? '1px solid #bfbfbf' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
             <div style={{ width: 16, height: 8, backgroundColor: '#bfbfbf', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Baseline</Text>
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'baseline' ? '#595959' : undefined }}>Baseline</Text>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#9254de', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Rebaselined</Text>
+          <div 
+            onClick={() => toggleLegendFilter('rebaselined')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'rebaselined' ? '#fff7e6' : 'transparent',
+              border: activeLegendFilter === 'rebaselined' ? '1px solid #fa8c16' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
+            <div style={{ width: 16, height: 8, backgroundColor: '#fa8c16', borderRadius: 2 }} />
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'rebaselined' ? '#fa8c16' : undefined }}>Rebaselined</Text>
           </div>
+          <div 
+            onClick={() => toggleLegendFilter('milestone')}
+            style={{ 
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'milestone' ? '#f9f0ff' : 'transparent',
+              border: activeLegendFilter === 'milestone' ? '1px solid #722ed1' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
+            <div style={{ width: 16, height: 8, backgroundColor: '#722ed1', borderRadius: 2 }} />
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'milestone' ? '#722ed1' : undefined }}>Milestone</Text>
+            </div>
+          <div 
+            onClick={() => toggleLegendFilter('signature')}
+            style={{ 
+                  display: 'flex',
+                  alignItems: 'center',
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'signature' ? '#fff1f0' : 'transparent',
+              border: activeLegendFilter === 'signature' ? '1px solid #E23151' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
+                    <div style={{
+              width: 18,
+              height: 18,
+                      borderRadius: '50%',
+              backgroundColor: '#E23151',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+                      justifyContent: 'center',
+              fontSize: '11px',
+              fontWeight: 'bold'
+            }}>S</div>
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'signature' ? '#E23151' : undefined }}>Signature Date</Text>
+                            </div>
+          <div 
+            onClick={() => toggleLegendFilter('on-hold')}
+            style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 8, 
+                          cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'on-hold' ? '#f5f5f5' : 'transparent',
+              border: activeLegendFilter === 'on-hold' ? '1px solid #8c8c8c' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+                      >
+                        <div style={{
+              width: 16, 
+              height: 8, 
+                          borderRadius: 2,
+              background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 2px, #e8e8e8 2px, #e8e8e8 4px)'
+                        }} />
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'on-hold' ? '#595959' : undefined }}>On-Hold</Text>
+                    </div>
         </div>
 
       </div>
-
-      {/* Top Milestone Gantt Chart - Accordion */}
-      <Collapse
-        activeKey={milestoneAccordionExpanded}
-        onChange={(keys) => setMilestoneAccordionExpanded(Array.isArray(keys) ? keys : [keys])}
-        style={{ marginBottom: '16px' }}
-        items={[
-          {
-            key: 'milestone-gantt',
-            label: <Text strong style={{ fontSize: '14px' }}>Milestone Gantt</Text>,
-            children: (
-              <div style={{ 
-                border: '1px solid #f0f0f0', 
-                borderRadius: '4px', 
-                backgroundColor: 'white',
-                overflow: 'hidden'
-              }}>
-        <div style={{ display: 'flex', overflow: 'auto' }}>
-          {/* Left Panel - Milestone Labels */}
-          <div style={{
-            width: 300,
-            borderRight: '1px solid #f0f0f0',
-            backgroundColor: 'white',
-            display: 'flex',
-            flexDirection: 'column'
-          }}>
-            {/* Milestone Header */}
-            <div style={{
-              padding: '12px 16px',
-              borderBottom: '1px solid #f0f0f0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '60px'
-            }}>
-              <Text strong style={{ fontSize: '14px' }}>Milestone</Text>
-            </div>
-
-            {/* Milestone Rows */}
-            <div style={{ flex: 1 }}>
-              {[
-                'Signature Date',
-                'Time to ground',
-                'Awaiting',
-                'Time to market',
-                'Commissioned'
-              ].map((milestoneName, index) => (
-                <div key={milestoneName} style={{
-                  height: 40,
-                  borderBottom: index < 4 ? '1px solid #f0f0f0' : 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '0 16px',
-                  backgroundColor: '#fafafa'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
-                    <Text style={{ fontSize: '13px', flex: 1 }}>
-                      {index + 1}. {milestoneName}
-                    </Text>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right Panel - Milestone Timeline */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: '800px' }}>
-            {/* Timeline Header */}
-            <div style={{
-              display: 'flex',
-              borderBottom: '1px solid #f0f0f0',
-              backgroundColor: 'white',
-              height: '60px'
-            }}>
-              {/* Timeline weeks */}
-              <div style={{ flex: 1, display: 'flex' }}>
-                {timelineWeeks.map((weekData, index) => (
-                  <div key={index} style={{
-                    flex: 1,
-                    padding: '12px 8px',
-                    textAlign: 'center',
-                    borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
-                    backgroundColor: 'white',
-                    position: 'relative'
-                  }}>
-                    <div style={{ position: 'relative', zIndex: 1 }}>
-                      <Text style={{ fontSize: '12px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '4px' }}>
-                        {weekData.week}
-                      </Text>
-                      <Text style={{ fontSize: '11px', color: '#666', display: 'block' }}>
-                        {weekData.month}
-                      </Text>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Milestone Bars */}
-            <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
-              <div style={{ position: 'relative', height: '200px' }}>
-                {/* Grid lines */}
-                <div style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  display: 'flex'
-                }}>
-                  {timelineWeeks.map((weekData, index) => (
-                    <div key={index} style={{
-                      flex: 1,
-                      borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
-                      backgroundColor: 'white'
-                    }} />
-                  ))}
-                </div>
-
-                {/* Milestone bars - Baseline and Actual */}
-                {milestoneGanttData.map((milestone, index) => {
-                  const tooltipContent = milestone.projectMilestone 
-                    ? formatMilestoneRules(milestone.projectMilestone)
-                    : getMockMilestoneRules(milestone.name, milestone.milestoneDate, milestone.endDate);
-                  
-                  return (
-                    <div key={milestone.name} style={{
-                      position: 'absolute',
-                      top: index * 40,
-                      left: 0,
-                      right: 0,
-                      height: 40,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'center',
-                      gap: 2
-                    }}>
-                      {/* Top bar - Actual bar (blue) */}
-                      <Tooltip
-                        title={
-                          <div style={{ fontSize: '12px', lineHeight: '1.6', maxWidth: '300px' }}>
-                            <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '8px', color: '#fff' }}>
-                              {milestone.name} - Actual
-                            </div>
-                            <div style={{ color: '#fff' }}>
-                              {tooltipContent}
-                            </div>
-                          </div>
-                        }
-                        placement="top"
-                        overlayStyle={{ maxWidth: '350px' }}
-                      >
-                        <div style={{
-                          position: 'absolute',
-                          left: milestone.actualLeft,
-                          width: milestone.actualWidth,
-                          height: 12,
-                          backgroundColor: '#1890ff',
-                          borderRadius: 2,
-                          cursor: 'pointer',
-                          top: 6
-                        }} />
-                      </Tooltip>
-
-                      {/* Bottom bar - Baseline bar (grey) */}
-                      <Tooltip
-                        title={
-                          <div style={{ fontSize: '12px', lineHeight: '1.6', maxWidth: '300px' }}>
-                            <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '8px', color: '#fff' }}>
-                              {milestone.name} - Baseline
-                            </div>
-                            <div style={{ color: '#fff' }}>
-                              {tooltipContent}
-                            </div>
-                          </div>
-                        }
-                        placement="bottom"
-                        overlayStyle={{ maxWidth: '350px' }}
-                      >
-                        <div style={{
-                          position: 'absolute',
-                          left: milestone.baselineLeft,
-                          width: milestone.baselineWidth,
-                          height: 12,
-                          backgroundColor: '#bfbfbf',
-                          borderRadius: 2,
-                          cursor: 'pointer',
-                          top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
-                        }} />
-                      </Tooltip>
-                    </div>
-                  );
-                })}
-
-                {/* Horizontal grid lines */}
-                {[0, 1, 2, 3, 4].map((index) => (
-                  <div key={index} style={{
-                    position: 'absolute',
-                    top: (index + 1) * 40,
-                    left: 0,
-                    right: 0,
-                    height: 1,
-                    backgroundColor: '#f0f0f0'
-                  }} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-              </div>
-            )
-          }
-        ]}
-      />
 
       {/* Gantt Chart Container */}
       <div style={{ flex: 1, display: 'flex', overflow: 'auto' }}>
@@ -1289,6 +1025,9 @@ const GanttView: React.FC<GanttViewProps> = ({
               {/* Timeline bars */}
               {timelineData.map((item, index) => {
                 if (item.type === 'stage') {
+                  // Check if stage should be visible based on filter
+                  const isStageVisible = !activeLegendFilter || activeLegendFilter === 'stage';
+                  
                   // Stage progress bar - shows completion percentage
                   return (
                     <div key={item.id} style={{
@@ -1298,7 +1037,9 @@ const GanttView: React.FC<GanttViewProps> = ({
                       right: 0,
                       height: 40,
                       display: 'flex',
-                      alignItems: 'center'
+                      alignItems: 'center',
+                      opacity: isStageVisible ? 1 : 0.15,
+                      transition: 'opacity 0.2s'
                     }}>
                       {/* Background bar (100% width) */}
                       <div style={{
@@ -1337,6 +1078,34 @@ const GanttView: React.FC<GanttViewProps> = ({
                   // Task bars - actual status bar + baseline/planned bar
                   const taskStatus = getTaskStatus(item.task!);
                   const barStyle = getTaskBarStyle(item.task!);
+                  const isMilestone = isMilestoneChecklist(item.task!);
+                  
+                  // Determine if this task should be visible based on active filter
+                  const isTaskVisible = (() => {
+                    if (!activeLegendFilter) return true; // No filter, show all
+                    
+                    // Map filter to task status
+                    const statusMap: Record<string, string> = {
+                      'unassigned': 'unassigned',
+                      'assigned': 'accepted',
+                      'working': 'working',
+                      'under-review': 'under-review',
+                      'completed': 'completed'
+                    };
+                    
+                    if (activeLegendFilter === 'milestone') return isMilestone;
+                    if (activeLegendFilter === 'signature') return barStyle.startsInPreKickOff;
+                    if (activeLegendFilter === 'baseline') return true; // Show all tasks for baseline filter
+                    if (activeLegendFilter === 'rebaselined') return barStyle.isRebaselined;
+                    if (activeLegendFilter === 'stage') return false; // Tasks hidden when stage filter active
+                    if (activeLegendFilter === 'on-hold') return false; // Tasks hidden when on-hold filter active
+                    
+                    // Status-based filters
+                    const mappedStatus = statusMap[activeLegendFilter];
+                    if (mappedStatus) return taskStatus === mappedStatus;
+                    
+                    return true;
+                  })();
 
                   return (
                     <div key={item.id} style={{
@@ -1348,15 +1117,49 @@ const GanttView: React.FC<GanttViewProps> = ({
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'center',
-                      gap: 2
+                      gap: 2,
+                      opacity: isTaskVisible ? 1 : 0.15,
+                      transition: 'opacity 0.2s'
                     }}>
+                      {/* Signature Date indicator for tasks starting in Pre Kick Off */}
+                      {barStyle.startsInPreKickOff && (
+                        <Tooltip title="Starts from Signature Date">
+                          <div style={{
+                            position: 'absolute',
+                            left: barStyle.left,
+                            top: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '2px',
+                            fontSize: '10px',
+                            color: '#E23151',
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                            zIndex: 5
+                          }}>
+                            <span style={{
+                              width: '18px',
+                              height: '18px',
+                              borderRadius: '50%',
+                              backgroundColor: '#E23151',
+                              color: '#fff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '11px',
+                              fontWeight: 'bold'
+                            }}>S</span>
+                          </div>
+                        </Tooltip>
+                      )}
+
                       {/* Top bar - Actual status bar */}
                       <div style={{
                         position: 'absolute',
                         left: barStyle.left,
                         width: barStyle.width,
                         height: 12,
-                        backgroundColor: statusColors[taskStatus],
+                        backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone checklists
                         borderRadius: 2,
                         cursor: 'pointer',
                         top: 6
@@ -1368,7 +1171,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                         left: barStyle.left,
                         width: barStyle.width,
                         height: 12,
-                        backgroundColor: '#bfbfbf',
+                        backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
                         borderRadius: 2,
                         cursor: 'pointer',
                         top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
@@ -1438,103 +1241,44 @@ const GanttView: React.FC<GanttViewProps> = ({
                 }} />
               ))}
 
-              {/* Milestone markers - Round circles with numbers in stage bars and task/checklist bars */}
-              {(() => {
-                // Get unique milestones with their index numbers
-                const uniqueMilestones = milestonePositions
-                  .filter((milestone, index, self) => {
-                    // Remove duplicates - same milestone ID and row index
-                    return index === self.findIndex(m => 
-                      m.id === milestone.id && m.rowIndex === milestone.rowIndex
-                    );
-                  });
+              {/* Hold Period Overlays - Full height, on top of task bars */}
+              {holdPeriodPositions.length > 0 && holdPeriodPositions.map((hold) => {
+                // Check if hold periods should be highlighted based on filter
+                const isHoldVisible = !activeLegendFilter || activeLegendFilter === 'on-hold';
+                const timelineHeight = Math.max(timelineData.length * 40, 200);
                 
-                // Create a map of milestone IDs to their index numbers (based on order in milestoneHistory)
-                const milestoneIndexMap = new Map<string, number>();
-                if (project.milestoneHistory) {
-                  project.milestoneHistory.forEach((milestone, index) => {
-                    milestoneIndexMap.set(milestone.id, index + 1);
-                  });
-                }
-                
-                return uniqueMilestones.map((milestone, milestoneIdx) => {
-                  if (!milestone) return null;
-                  const timelineItem = timelineData[milestone.rowIndex];
-                  if (!timelineItem) return null;
-                  
-                  // Get milestone index number
-                  const milestoneIndex = milestoneIndexMap.get(milestone.id) || milestoneIdx + 1;
-                  
-                  // Determine vertical position and bar dimensions based on item type
-                  let topOffset = 0;
-                  let barLeft = '0%';
-                  let barWidth = '0%';
-                  
-                  if (timelineItem.type === 'stage') {
-                    // Position inside the stage progress bar (20px height, centered in 40px row)
-                    topOffset = milestone.rowIndex * 40 + 10 + 10 - 9; // Center of the 20px progress bar, adjusted for 18px circle
-                    const progressPercent = timelineItem.progress || 0;
-                    barLeft = '0%';
-                    barWidth = `${progressPercent}%`;
-                  } else {
-                    // Position inside the task bar (12px height, positioned at top: 6px in 40px row)
-                    topOffset = milestone.rowIndex * 40 + 6 + 6 - 9; // Center of the 12px task bar, adjusted for 18px circle
-                    const taskBarStyle = getTaskBarStyle(timelineItem.task!);
-                    barLeft = taskBarStyle.left;
-                    barWidth = taskBarStyle.width;
-                  }
-                  
-                  // Parse milestone left position as percentage
-                  const milestoneLeftPercent = parseFloat(milestone.left.replace('%', ''));
-                  const barLeftPercent = parseFloat(barLeft.replace('%', ''));
-                  const barWidthPercent = parseFloat(barWidth.replace('%', ''));
-                  const barRightPercent = barLeftPercent + barWidthPercent;
-                  
-                  // Only show milestone if it's within the bar's date range
-                  if (milestoneLeftPercent < barLeftPercent || milestoneLeftPercent > barRightPercent) {
-                    return null;
-                  }
-                  
-                  // Ensure milestone is positioned inside the bar
-                  const iconLeftPercent = Math.max(
-                    barLeftPercent + 1, // Leave 1% margin from left edge
-                    Math.min(milestoneLeftPercent, barRightPercent - 1) // Leave 1% margin from right edge
-                  );
-                
-                  return (
+                return (
                 <Tooltip
-                      key={`${milestone.id}-${milestone.rowIndex}-${milestoneIdx}`}
-                      title={`Milestone ${milestoneIndex}: ${milestone.name} - ${milestone.formattedDate}`}
-                  placement="top"
+                  key={hold.id}
+                  title={
+                    <div>
+                      <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                        On-Hold Period
+                      </div>
+                      <div style={{ fontSize: 12 }}>{hold.formattedStart} - {hold.formattedEnd}</div>
+                      {hold.reason && <div style={{ fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.8)' }}>{hold.reason}</div>}
+                    </div>
+                  }
                 >
-                  <div
-                    style={{
-                      position: 'absolute',
-                          left: `${iconLeftPercent}%`, // Constrained to be within bar
-                          top: `${topOffset}px`, // Centered vertically in the bar
-                          width: '18px',
-                          height: '18px',
-                      display: 'flex',
-                          alignItems: 'center',
-                      justifyContent: 'center',
-                          transform: 'translateX(-50%)', // Center the circle horizontally on the milestone date
-                          cursor: 'pointer',
-                          borderRadius: '50%',
-                          backgroundColor: '#722ed1',
-                          color: '#fff',
-                          fontSize: 11,
-                          fontWeight: 600,
-                          boxShadow: '0 0 0 2px #fff',
-                          zIndex: 20, // Above the bars
-                          pointerEvents: 'auto'
-                        }}
-                      >
-                        {milestoneIndex}
-                  </div>
+                  <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    opacity: isHoldVisible ? 1 : 0.2,
+                    transition: 'opacity 0.2s',
+                    left: hold.left,
+                    width: hold.width,
+                    height: timelineHeight,
+                    background: 'repeating-linear-gradient(45deg, rgba(140, 140, 140, 0.6), rgba(140, 140, 140, 0.6) 4px, rgba(232, 232, 232, 0.6) 4px, rgba(232, 232, 232, 0.6) 8px)',
+                    borderLeft: '3px solid #8c8c8c',
+                    borderRight: '3px solid #8c8c8c',
+                    zIndex: 15, // Higher than task bars to be on top
+                    cursor: 'pointer',
+                    pointerEvents: 'auto',
+                    boxSizing: 'border-box'
+                  }} />
                 </Tooltip>
-                  );
-                });
-              })()}
+              );
+              })}
             </div>
           </div>
         </div>

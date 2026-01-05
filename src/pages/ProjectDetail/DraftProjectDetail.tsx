@@ -24,14 +24,14 @@ import {
   Checkbox
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faFilter, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown, faGear, faCalendar, faUser, faUsers, faDollarSign, faChartBar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faFileLines, faMapMarkerAlt, faBell, faPaperclip, faEye, faDownload, faPlus, faBars, faXmark, faCheck, faArrowRight, faCirclePlay, faCirclePause, faStop, faRotateRight, faHome, faInbox, faTrash, faRightLeft, faBolt, faInfoCircle, faImage, faRepeat, faFlag, faEdit } from '@fortawesome/free-solid-svg-icons';
 import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutlined, FlagFilled } from '@ant-design/icons';
 
 import { colors, spacing, typography } from '../../styles/theme';
 import DraftListView from './views/DraftListView';
 import GanttView from './views/GanttView';
 import FinanceView, { BudgetData } from './views/FinanceView';
-import FilterModal, { FilterState } from '../../components/FilterModal';
+import { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
 import { mockProjectData, mockTasksData } from './data/mockData';
 import { ProjectDetailData, Task, ProjectStage } from './ProjectDetail';
@@ -70,7 +70,6 @@ const DraftProjectDetail: React.FC = () => {
   const [isRebaselineModalVisible, setIsRebaselineModalVisible] = useState(false);
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
-  const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
@@ -80,6 +79,11 @@ const DraftProjectDetail: React.FC = () => {
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false);
   const [isEditMilestoneModalVisible, setIsEditMilestoneModalVisible] = useState(false);
   const [milestoneData, setMilestoneData] = useState<any[]>([]);
+  
+  // Baseline modal state
+  const [baselineSignatureDate, setBaselineSignatureDate] = useState<string>('');
+  const [baselinePlannedStartDate, setBaselinePlannedStartDate] = useState<string>(mockProjectData.startDate || '');
+  const [baselinePlannedEndDate, setBaselinePlannedEndDate] = useState<string>(mockProjectData.endDate || '');
   const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [isEditing, setIsEditing] = useState(false);
   
@@ -619,65 +623,6 @@ const DraftProjectDetail: React.FC = () => {
                     }}
                   />
                 </Tooltip>
-                <Tooltip title="Milestone">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faFlag} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsMilestoneModalVisible(true)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #1890ff';
-                      e.currentTarget.style.backgroundColor = '#e6f7ff';
-                      e.currentTarget.style.color = '#1890ff';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
-
-                <div style={{ position: 'relative', zIndex: 10000 }}>
-                  <Button
-                    type="primary"
-                    icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsFilterModalVisible(!isFilterModalVisible)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #722ed1';
-                      e.currentTarget.style.backgroundColor = '#f9f0ff';
-                      e.currentTarget.style.color = '#722ed1';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </div>
                 <Dropdown
                   menu={{
                     items: [
@@ -737,7 +682,7 @@ const DraftProjectDetail: React.FC = () => {
               checklistsWithSignatureDate={[]}
             />
           </TabPane>
-          <TabPane tab="Gantt" key="gantt">
+          <TabPane tab="Timeline" key="gantt">
             <GanttView
               tasks={filteredTasks}
               project={project}
@@ -959,61 +904,131 @@ const DraftProjectDetail: React.FC = () => {
         </div>
       )}
 
-      {/* Rebaseline Modal with List View */}
+      {/* Baseline Modal */}
       <Modal
         title={
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ReloadOutlined style={{ color: '#E23151' }} />
-              <span>Rebaseline Project - {project.name}</span>
-            </div>
-            <Button
-              type="text"
-              icon={<PlusOutlined />}
-              onClick={() => setIsAddChecklistModalVisible(true)}
-              style={{
-                color: '#E23151',
-                fontSize: '12px',
-                height: 'auto',
-                padding: '4px 8px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                marginRight: '20px'
-              }}
-            >
-              Add Checklist
-            </Button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ReloadOutlined style={{ color: '#E23151' }} />
+            <span>Baseline Project - {project.name}</span>
           </div>
         }
         open={isRebaselineModalVisible}
         onCancel={() => setIsRebaselineModalVisible(false)}
         footer={null}
-        width={1200}
+        width={700}
         centered={true}
         destroyOnClose={true}
-        style={{ top: 20 }}
         bodyStyle={{
-          maxHeight: '70vh',
-          overflowY: 'auto',
           padding: '16px 24px'
         }}
       >
+        {/* Counts Row */}
+        <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap', marginBottom: '20px' }}>
+          <Text style={{ fontSize: '13px', color: '#262626' }}>
+            No. of Checklists: <span style={{ fontWeight: 600 }}>{filteredTasks.length}</span>
+          </Text>
+          <Text style={{ fontSize: '13px', color: '#262626' }}>
+            No. of Milestones: <span style={{ fontWeight: 600 }}>{project.milestoneHistory?.length || 0}</span>
+          </Text>
+          <Text style={{ fontSize: '13px', color: '#262626', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            No. of Assignees: <span style={{ fontWeight: 600 }}>{project.team?.length || 0}</span>
+            <Tooltip 
+              title={
+                <div style={{ padding: '4px 0' }}>
+                  <div style={{ fontWeight: 600, marginBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.2)', paddingBottom: '4px' }}>Assignees</div>
+                  {project.team?.map((member, idx) => (
+                    <div key={idx} style={{ padding: '2px 0' }}>{member}</div>
+                  )) || <div>No assignees</div>}
+                </div>
+              }
+              placement="bottom"
+            >
+              <FontAwesomeIcon icon={faInfoCircle} style={{ color: '#666666', cursor: 'pointer', fontSize: '16px' }} />
+            </Tooltip>
+          </Text>
+          <Text style={{ fontSize: '13px', color: '#262626', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            No. of Chargers: <span style={{ fontWeight: 600 }}>5</span>
+            <Tooltip 
+              title={
+                <div style={{ padding: '4px 0' }}>
+                  <div style={{ fontWeight: 600, marginBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.2)', paddingBottom: '4px' }}>Chargers</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', gap: '4px 12px' }}>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>CPID:</span><span>CP-001</span>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>Serial:</span><span>SN-2024-001</span>
+                  </div>
+                  <div style={{ height: '8px' }} />
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', gap: '4px 12px' }}>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>CPID:</span><span>CP-002</span>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>Serial:</span><span>SN-2024-002</span>
+                  </div>
+                  <div style={{ height: '8px' }} />
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', gap: '4px 12px' }}>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>CPID:</span><span>CP-003</span>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>Serial:</span><span>SN-2024-003</span>
+                  </div>
+                  <div style={{ height: '8px' }} />
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', gap: '4px 12px' }}>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>CPID:</span><span>CP-004</span>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>Serial:</span><span>SN-2024-004</span>
+                  </div>
+                  <div style={{ height: '8px' }} />
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', gap: '4px 12px' }}>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>CPID:</span><span>CP-005</span>
+                    <span style={{ color: 'rgba(255,255,255,0.7)' }}>Serial:</span><span>SN-2024-005</span>
+                  </div>
+                </div>
+              }
+              placement="bottom"
+            >
+              <FontAwesomeIcon icon={faInfoCircle} style={{ color: '#666666', cursor: 'pointer', fontSize: '16px' }} />
+            </Tooltip>
+          </Text>
+        </div>
 
-        <DraftListView
-          tasks={filteredTasks}
-          stageLabels={stageLabels}
-          getStageColor={getStageColor}
-          getPriorityColor={getPriorityColor}
-          onTaskUpdate={handleTaskUpdate}
-        />
+        {/* Date Fields Row */}
+        <div style={{ display: 'flex', gap: '16px' }}>
+          {/* Signature Date */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
+            <Text style={{ fontSize: '12px', color: '#666' }}>Signature Date</Text>
+            <DatePicker
+              value={baselineSignatureDate ? dayjs(baselineSignatureDate) : null}
+              onChange={(date) => setBaselineSignatureDate(date ? date.format('YYYY-MM-DD') : '')}
+              placeholder="Select date"
+              style={{ width: '100%' }}
+              format="DD MMM YYYY"
+            />
+          </div>
+
+          {/* Planned Start Date */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
+            <Text style={{ fontSize: '12px', color: '#666' }}>Planned Start Date <span style={{ color: '#ff4d4f' }}>*</span></Text>
+            <DatePicker
+              value={baselinePlannedStartDate ? dayjs(baselinePlannedStartDate) : null}
+              onChange={(date) => setBaselinePlannedStartDate(date ? date.format('YYYY-MM-DD') : '')}
+              placeholder="Select date"
+              style={{ width: '100%' }}
+              format="DD MMM YYYY"
+            />
+          </div>
+
+          {/* Planned End Date */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
+            <Text style={{ fontSize: '12px', color: '#666' }}>Planned End Date <span style={{ color: '#ff4d4f' }}>*</span></Text>
+            <DatePicker
+              value={baselinePlannedEndDate ? dayjs(baselinePlannedEndDate) : null}
+              onChange={(date) => setBaselinePlannedEndDate(date ? date.format('YYYY-MM-DD') : '')}
+              placeholder="Select date"
+              style={{ width: '100%' }}
+              format="DD MMM YYYY"
+            />
+          </div>
+        </div>
 
         <div style={{
           display: 'flex',
           gap: '8px',
           justifyContent: 'flex-end',
           paddingTop: '16px',
-          borderTop: '1px solid #f0f0f0',
           marginTop: '16px'
         }}>
           <Button
@@ -1032,7 +1047,15 @@ const DraftProjectDetail: React.FC = () => {
           </Button>
           <Button
             onClick={() => {
-              message.success('Project rebaselined successfully!');
+              if (!baselinePlannedStartDate) {
+                message.error('Please select a planned start date');
+                return;
+              }
+              if (!baselinePlannedEndDate) {
+                message.error('Please select a planned end date');
+                return;
+              }
+              message.success('Project baselined successfully!');
               setIsRebaselineModalVisible(false);
             }}
             style={{
@@ -1045,7 +1068,7 @@ const DraftProjectDetail: React.FC = () => {
               height: '32px'
             }}
           >
-            Apply Rebaseline
+            Baseline Project
           </Button>
         </div>
       </Modal>
@@ -1117,18 +1140,6 @@ const DraftProjectDetail: React.FC = () => {
           </Button>
         </div>
       </Modal>
-
-      {/* Filter Modal */}
-      <FilterModal
-        visible={isFilterModalVisible}
-        onClose={() => setIsFilterModalVisible(false)}
-        filters={filters}
-        onFiltersChange={(newFilters: FilterState) => setFilters(newFilters)}
-        assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
-        stages={stageOrder}
-        statuses={['not-started', 'in-progress', 'completed', 'delayed']}
-      />
-
 
 
       {/* Attachment Modal */}

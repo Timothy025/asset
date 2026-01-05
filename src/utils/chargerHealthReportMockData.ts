@@ -16,6 +16,7 @@ export interface ChargerHealthReportData {
   // Performance Summary
   averageUptime: number; // percentage
   peakPowerDelivered: number; // kW
+  maxPeakPower?: number; // kW - maximum peak power capacity
 
   // Session Analytics
   sessions: {
@@ -217,6 +218,7 @@ export const generateChargerHealthReportMockData = (
     capacity: '50 kW',
     averageUptime: parseFloat(averageUptime.toFixed(2)),
     peakPowerDelivered: 73,
+    maxPeakPower: 50, // Maximum peak power capacity in kW
     sessions: {
       total: totalSessions,
       positive: totalPositive,

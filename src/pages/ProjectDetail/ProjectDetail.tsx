@@ -28,7 +28,7 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faFilter, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -41,12 +41,13 @@ import GanttView from './views/GanttView';
 import CalendarView from './views/CalendarView';
 import BlankFinanceView from './views/BlankFinanceView';
 import ActivityModal from '../../components/ActivityModal';
-import FilterModal, { FilterState } from '../../components/FilterModal';
+import { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
 import ChargerDetailsTable, { ChargerData } from '../../components/ChargerDetailsTable';
 import ProjectDetailChargerTable from '../../components/ChargerDetailsTable/ProjectDetailChargerTable';
 import CompleteProjectModal from '../../components/CompleteProjectModal';
 import { mockProjectData, mockTasksData } from './data/mockData';
+import prototypeData from '../../assets/prototypeData.json';
 import './ProjectDetail.css';
 import dayjs from 'dayjs';
 
@@ -156,6 +157,14 @@ export interface ProjectDetailData {
     endDate?: string;
     calculatedDate?: string; // Date calculated from rules
   }>;
+  holdHistory?: Array<{
+    id: string;
+    type: 'on-hold' | 'archived';
+    startDate: string;
+    endDate?: string; // Optional if still on hold
+    reason?: string;
+    changedBy: string;
+  }>;
   stages: {
     [key in ProjectStage]: {
       status: 'not-started' | 'in-progress' | 'completed' | 'delayed';
@@ -188,12 +197,45 @@ const ProjectDetail: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>(mockTasksData);
   const currentUserName = 'Sarah Johnson';
 
-  const [project, setProject] = useState<ProjectDetailData>({
-    ...mockProjectData,
-    isLive: !isArchived, // Archived projects cannot be live
-    liveFromDate: isArchived ? undefined : '2024-01-15',
-    avgEnergySold: isArchived ? undefined : 245.6
-  });
+  // Try to find project from prototypeData first, fallback to mockProjectData
+  const getInitialProjectData = (): ProjectDetailData => {
+    const prototypeProject = (prototypeData.projects as any[]).find(p => p.key === projectId);
+    
+    if (prototypeProject) {
+      // Map prototypeData project to ProjectDetailData format
+      return {
+        id: prototypeProject.key,
+        name: prototypeProject.stationName,
+        description: '',
+        status: prototypeProject.lifecycleStatus === 'completed' ? 'completed' : 'active',
+        startDate: prototypeProject.plannedStart || '2024-01-15',
+        endDate: prototypeProject.plannedEnd || '2024-12-31',
+        progress: prototypeProject.progress || 0,
+        manager: prototypeProject.assignees?.[0] || 'Sarah Johnson',
+        team: prototypeProject.assignees || [],
+        budget: 2500000,
+        actualCost: 1650000,
+        isLive: !isArchived && prototypeProject.lifecycleStatus !== 'draft',
+        liveFromDate: isArchived ? undefined : prototypeProject.actualStart,
+        avgEnergySold: isArchived ? undefined : 245.6,
+        fcVersion: prototypeProject.fcVersion || 1,
+        fcDate: prototypeProject.fcDate || '2024-12-31',
+        fcHistory: mockProjectData.fcHistory,
+        milestoneHistory: prototypeProject.milestoneHistory || mockProjectData.milestoneHistory,
+        holdHistory: prototypeProject.holdHistory, // Include holdHistory from prototypeData
+        stages: mockProjectData.stages
+      };
+    }
+    
+    return {
+      ...mockProjectData,
+      isLive: !isArchived,
+      liveFromDate: isArchived ? undefined : '2024-01-15',
+      avgEnergySold: isArchived ? undefined : 245.6
+    };
+  };
+
+  const [project, setProject] = useState<ProjectDetailData>(getInitialProjectData());
   const [isInfoModalVisible, setIsInfoModalVisible] = useState(false);
   const [isFCModalVisible, setIsFCModalVisible] = useState(false);
   const [isMilestoneModalVisible, setIsMilestoneModalVisible] = useState(false);
@@ -474,7 +516,6 @@ const ProjectDetail: React.FC = () => {
   const [selectedLiveDate, setSelectedLiveDate] = useState<string>('');
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [bulkTakeLiveDate, setBulkTakeLiveDate] = useState<string>('');
-  const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
   const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
@@ -1824,73 +1865,6 @@ const ProjectDetail: React.FC = () => {
                     onClick={handleNotificationClick}
                   />
                 </Badge>
-                <Tooltip title="Milestone">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faFlag} style={{ fontSize: '16px' }} />}
-                    onClick={handleMilestoneClick}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #1890ff';
-                      e.currentTarget.style.backgroundColor = '#e6f7ff';
-                      e.currentTarget.style.color = '#1890ff';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                </Tooltip>
-                <div style={{ position: 'relative', zIndex: 10000 }}>
-                  <Button
-                    type="primary"
-                    icon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: 16 }} />}
-                    onClick={() => setIsFilterModalVisible(!isFilterModalVisible)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #722ed1',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#722ed1',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #722ed1';
-                      e.currentTarget.style.backgroundColor = '#f9f0ff';
-                      e.currentTarget.style.color = '#722ed1';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
-                  <FilterModal
-                    visible={isFilterModalVisible}
-                    onClose={() => setIsFilterModalVisible(false)}
-                    filters={filters}
-                    onFiltersChange={setFilters}
-                    assignees={Array.from(new Set(tasks.map(task => task.assignee).filter((assignee): assignee is string => Boolean(assignee))))}
-                    stages={stageOrder}
-                    statuses={['not-started', 'in-progress', 'completed', 'delayed']}
-                  />
-                </div>
                 <Button
                   onClick={handleFCClick}
                   style={{
@@ -2018,7 +1992,7 @@ const ProjectDetail: React.FC = () => {
               project={project}
             />
           </TabPane>
-          <TabPane tab="Gantt" key="gantt">
+          <TabPane tab="Timeline" key="gantt">
             <GanttView
               tasks={filteredTasks}
               project={project}

@@ -171,24 +171,71 @@ const TemplateBuilderPage: React.FC = () => {
         dateRange: stage.dateRange
           ? [dayjs(stage.dateRange[0]), dayjs(stage.dateRange[1])] as [Dayjs, Dayjs]
           : getStageDateRange(stage.stageKey),
-        subStages: stage.subStages.map((subStage: SubStage) => ({
+        subStages: stage.subStages.map((subStage: SubStage, subIndex: number) => ({
           ...subStage,
           dateRange: subStage.dateRange 
             ? [dayjs(subStage.dateRange[0]), dayjs(subStage.dateRange[1])] as [Dayjs, Dayjs]
-            : null
+            : null,
+          // Preserve milestone flag, or set it for first checklist in executive-project and permitting stages as mock data
+          isMilestoneChecklist: subStage.isMilestoneChecklist !== undefined 
+            ? subStage.isMilestoneChecklist 
+            : (stage.stageKey === 'executive-project' && subIndex === 0) || (stage.stageKey === 'permitting' && subIndex === 0)
         }))
       }))
     }
     
-    // Default: initialize with stages (no sub-stages - they will be added when user clicks "Add Checklist")
-    return stageOrder.map((stageKey) => {
+    // Default: initialize with stages and some mock checklists with milestones
+    return stageOrder.map((stageKey, stageIndex) => {
       const [startDate, endDate] = getStageDateRange(stageKey)
+      const subStages: SubStage[] = []
+      
+      // Add mock checklists for demonstration
+      if (stageKey === 'executive-project') {
+        // Add a milestone checklist
+        subStages.push({
+          id: `substage_milestone_${stageKey}_1`,
+          title: 'Project Charter Development',
+          assignees: [],
+          dateRange: null,
+          items: [
+            { id: 'item_1', description: 'Create comprehensive project charter with scope, timeline, and budget', dataType: 'text', required: false },
+            { id: 'item_2', description: 'Identify and analyze all project stakeholders', dataType: 'text', required: false }
+          ],
+          isMilestoneChecklist: true // Mark as milestone
+        })
+      } else if (stageKey === 'permitting') {
+        // Add a milestone checklist
+        subStages.push({
+          id: `substage_milestone_${stageKey}_1`,
+          title: 'Permits & Approvals',
+          assignees: [],
+          dateRange: null,
+          items: [
+            { id: 'item_3', description: 'Submit permit applications to all required authorities', dataType: 'text', required: false },
+            { id: 'item_4', description: 'Track approval status for all open permits', dataType: 'text', required: false }
+          ],
+          isMilestoneChecklist: true // Mark as milestone
+        })
+      } else if (stageKey === 'installation-planning') {
+        // Add a regular (non-milestone) checklist for comparison
+        subStages.push({
+          id: `substage_regular_${stageKey}_1`,
+          title: 'Installation Schedule & Resources',
+          assignees: [],
+          dateRange: null,
+          items: [
+            { id: 'item_5', description: 'Plan installation schedule', dataType: 'text', required: false }
+          ],
+          isMilestoneChecklist: false // Regular checklist
+        })
+      }
+      
       return {
         id: `stage_${stageKey}_${Date.now()}`,
         stageKey,
         stageLabel: stageLabels[stageKey],
         dateRange: [startDate, endDate] as [Dayjs, Dayjs],
-        subStages: []
+        subStages
       }
     })
   }
@@ -347,6 +394,48 @@ const TemplateBuilderPage: React.FC = () => {
           : stage
       )
     )
+  }
+
+  const handleUpdateStage = (stageId: string, updates: Partial<Stage>) => {
+    setStages(prev =>
+      prev.map(stage =>
+        stage.id === stageId ? { ...stage, ...updates } : stage
+      )
+    )
+  }
+
+  // Calculate project duration in days
+  const calculateProjectDuration = (): number | null => {
+    const validStages = stages.filter(stage => 
+      stage.dateRange && 
+      stage.dateRange[0] && 
+      stage.dateRange[1]
+    )
+    
+    if (validStages.length === 0) return null
+    
+    const startDates = validStages.map(stage => stage.dateRange![0]!)
+    const endDates = validStages.map(stage => stage.dateRange![1]!)
+    
+    // Find earliest start date
+    let earliestStart = startDates[0]
+    for (const date of startDates) {
+      if (date.isBefore(earliestStart)) {
+        earliestStart = date
+      }
+    }
+    
+    // Find latest end date
+    let latestEnd = endDates[0]
+    for (const date of endDates) {
+      if (date.isAfter(latestEnd)) {
+        latestEnd = date
+      }
+    }
+    
+    if (!earliestStart || !latestEnd) return null
+    
+    return latestEnd.diff(earliestStart, 'day') + 1 // +1 to include both start and end days
   }
 
   const handleAddChecklistItem = (stageId: string, subStageId: string) => {
@@ -617,8 +706,8 @@ const TemplateBuilderPage: React.FC = () => {
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
           {editMode ? (
-            <Input
-              placeholder="Enter task description"
+          <Input
+            placeholder="Enter task description"
             defaultValue={item.description || ''}
             onBlur={(e) => {
               const newValue = e.target.value
@@ -632,9 +721,9 @@ const TemplateBuilderPage: React.FC = () => {
                 handleUpdateChecklistItem(stageId, subStageId, item.id, { description: newValue })
               }
             }}
-              style={{ fontSize: '13px', fontWeight: 500 }}
-              bordered={false}
-            />
+            style={{ fontSize: '13px', fontWeight: 500 }}
+            bordered={false}
+          />
           ) : (
             <div style={{ fontSize: '13px', fontWeight: 500, padding: '4px 0' }}>
               {item.description || 'No description'}
@@ -1585,23 +1674,23 @@ const TemplateBuilderPage: React.FC = () => {
         {...attributes}
         className={subStage.isMilestoneChecklist ? 'milestone-checklist-wrapper' : ''}
       >
-    <Collapse 
-      ghost
+        <Collapse
+          ghost
           className="checklist-collapse"
           activeKey={activeKey}
           onChange={handleCollapseChange}
           expandIconPosition="end"
-      expandIcon={({ isActive }) => (
-        <FontAwesomeIcon 
-          icon={faChevronDown} 
-          style={{ 
-            transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+          expandIcon={({ isActive }) => (
+            <FontAwesomeIcon 
+              icon={faChevronDown} 
+              style={{ 
+                transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                 transition: 'transform 0.3s',
                 fontSize: '12px'
-          }} 
-        />
-      )}
-    >
+              }} 
+            />
+          )}
+        >
           <Collapse.Panel
             key={subStage.id}
             className={`checklist-panel ${subStage.isMilestoneChecklist ? 'milestone-checklist' : ''}`}
@@ -1655,21 +1744,21 @@ const TemplateBuilderPage: React.FC = () => {
                           className="milestone-flag-button"
                         />
                       </Tooltip>
-                  <Input
-                        value={localTitle}
-                        onChange={(e) => {
+                    <Input
+                      value={localTitle}
+                      onChange={(e) => {
                         e.stopPropagation()
-                          setLocalTitle(e.target.value)
-                        }}
-                        onBlur={handleSave}
-                        onPressEnter={handleSave}
-                    placeholder="Checklist title"
-                    className="checklist-title-input"
-                        onClick={(e) => e.stopPropagation()}
-                        onFocus={(e) => e.stopPropagation()}
-                        autoComplete="off"
-                        style={{ flex: 1, minWidth: 0 }}
-                      />
+                        setLocalTitle(e.target.value)
+                      }}
+                      onBlur={handleSave}
+                      onPressEnter={handleSave}
+                      placeholder="Checklist title"
+                      className="checklist-title-input"
+                      onClick={(e) => e.stopPropagation()}
+                      onFocus={(e) => e.stopPropagation()}
+                      autoComplete="off"
+                      style={{ flex: 1, minWidth: 0 }}
+                    />
                     </>
                   ) : (
                     <>
@@ -1685,9 +1774,9 @@ const TemplateBuilderPage: React.FC = () => {
                           />
                         </Tooltip>
                       )}
-                      <div style={{ fontSize: '14px', fontWeight: 500, padding: '4px 0' }}>
-                        {subStage.title || 'Untitled checklist'}
-                      </div>
+                    <div style={{ fontSize: '14px', fontWeight: 500, padding: '4px 0' }}>
+                      {subStage.title || 'Untitled checklist'}
+                    </div>
                     </>
                   )}
                 </div>
@@ -1705,7 +1794,7 @@ const TemplateBuilderPage: React.FC = () => {
                             onUpdateSubStage(stageId, subStage.id, updates)
                           }}
                           style={{ width: 160 }}
-                      size="small"
+                          size="small"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Select.Option value="signature-date">
@@ -1728,8 +1817,8 @@ const TemplateBuilderPage: React.FC = () => {
                                     flexShrink: 0,
                                     marginLeft: '4px'
                                   }}
-                                  onClick={(e) => e.stopPropagation()}
-                                >
+                              onClick={(e) => e.stopPropagation()}
+                            >
                                   i
                                 </span>
                               </Tooltip>
@@ -1755,42 +1844,42 @@ const TemplateBuilderPage: React.FC = () => {
                                     flexShrink: 0,
                                     marginLeft: '4px'
                                   }}
-                                  onClick={(e) => e.stopPropagation()}
-                                >
+                                onClick={(e) => e.stopPropagation()}
+                              >
                                   i
                                 </span>
                               </Tooltip>
                             </Space>
                           </Select.Option>
-                        </Select>
+                              </Select>
                         {subStage.startDateType === 'project-date' && (
-                          <InputNumber
-                            value={subStage.startDateDays}
-                            onChange={(value) => {
-                              onUpdateSubStage(stageId, subStage.id, { startDateDays: value || 0 })
-                            }}
-                            min={0}
+                            <InputNumber
+                              value={subStage.startDateDays}
+                              onChange={(value) => {
+                                onUpdateSubStage(stageId, subStage.id, { startDateDays: value || 0 })
+                              }}
+                              min={0}
                             style={{ width: 200 }}
-                            size="small"
+                              size="small"
                             placeholder="Offset from Project Start (days)"
-                            onClick={(e) => e.stopPropagation()}
-                          />
+                              onClick={(e) => e.stopPropagation()}
+                            />
                         )}
                       </div>
-
+                      
                       {/* Checklist duration (days only) */}
                       <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-                        <InputNumber
-                          value={subStage.endDateDays}
-                          onChange={(value) => {
-                            onUpdateSubStage(stageId, subStage.id, { endDateDays: value || 0 })
-                          }}
-                          min={0}
+                            <InputNumber
+                              value={subStage.endDateDays}
+                              onChange={(value) => {
+                                onUpdateSubStage(stageId, subStage.id, { endDateDays: value || 0 })
+                              }}
+                              min={0}
                           style={{ width: 140 }}
-                          size="small"
+                              size="small"
                           placeholder="Checklist duration (days)"
-                          onClick={(e) => e.stopPropagation()}
-                        />
+                              onClick={(e) => e.stopPropagation()}
+                            />
               </div>
                     </>
                   ) : (
@@ -1805,7 +1894,7 @@ const TemplateBuilderPage: React.FC = () => {
                             style={{ fontSize: '12px', color: '#722ed1' }}
                           />
                         )}
-              </div>
+                      </div>
                     )
                   )}
                 </div>
@@ -1814,14 +1903,14 @@ const TemplateBuilderPage: React.FC = () => {
             extra={
               isEditMode && (
                 <Space size="small" onClick={(e) => e.stopPropagation()}>
-                    <Button
-                      type="text"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faTrash} />}
                     onClick={() => onDeleteSubStage(stageId, subStage.id)}
-                      size="small"
-                      className="delete-checklist-button"
-                    />
-                  </Space>
+                    size="small"
+                    className="delete-checklist-button"
+                  />
+                </Space>
               )
             }
           >
@@ -1829,8 +1918,8 @@ const TemplateBuilderPage: React.FC = () => {
               className="checklist-card"
               bodyStyle={{ padding: '10px' }}
             >
-                {/* Checklist Tasks */}
-                <div className="checklist-tasks-container">
+              {/* Checklist Tasks */}
+              <div className="checklist-tasks-container">
                 <SortableContext
                   items={subStage.items.map(item => `${stageId}-checklist-${subStage.id}-item-${item.id}`)}
                   strategy={verticalListSortingStrategy}
@@ -1846,9 +1935,9 @@ const TemplateBuilderPage: React.FC = () => {
                     />
                   ))}
                 </SortableContext>
-                  
-                  {subStage.items.length === 0 && (
-                    <div className="empty-checklist-message">
+                
+                {subStage.items.length === 0 && (
+                  <div className="empty-checklist-message">
                     No tasks yet. Click "Add Task" below to add a task to this checklist.
                   </div>
                 )}
@@ -1863,10 +1952,10 @@ const TemplateBuilderPage: React.FC = () => {
                     >
                       + Add Task
                     </Button>
-                    </div>
-                  )}
-                </div>
-              </Card>
+                  </div>
+                )}
+              </div>
+            </Card>
           </Collapse.Panel>
         </Collapse>
       </div>
@@ -1987,11 +2076,34 @@ const TemplateBuilderPage: React.FC = () => {
                     '--stage-color': stageColor 
                   } as React.CSSProperties}
             header={
-              <div className="stage-header">
-                <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey) }}>
+              <div className="stage-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey), margin: 0 }}>
                   {stage.stageLabel}
                 </Title>
-                {/* No stage-level clear button to avoid destructive actions here */}
+                {isEditMode ? (
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
+                    <DatePicker.RangePicker
+                      value={stage.dateRange}
+                      onChange={(dates) => {
+                        if (dates) {
+                          handleUpdateStage(stage.id, { dateRange: [dates[0], dates[1]] })
+                        } else {
+                          handleUpdateStage(stage.id, { dateRange: null })
+                        }
+                      }}
+                      size="small"
+                      style={{ width: 240 }}
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  </div>
+                ) : (
+                  stage.dateRange && stage.dateRange[0] && stage.dateRange[1] && (
+                    <Text type="secondary" style={{ fontSize: '12px', flexShrink: 0 }}>
+                      {stage.dateRange[0].format('MMM DD, YYYY')} - {stage.dateRange[1].format('MMM DD, YYYY')}
+                      {' '}({stage.dateRange[1].diff(stage.dateRange[0], 'day') + 1} days)
+                    </Text>
+                  )
+                )}
               </div>
             }
           >
@@ -2026,18 +2138,18 @@ const TemplateBuilderPage: React.FC = () => {
 
                 {isEditMode && (
                   <div style={{ marginTop: 8 }}>
-                  <Button
+                    <Button
                       type="dashed"
                       block
-                    icon={<FontAwesomeIcon icon={faPlus} />}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleAddSubStage(stage.id)
-                    }}
-                    className="add-checklist-button"
-                  >
-                    Add Checklist
-                  </Button>
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleAddSubStage(stage.id)
+                      }}
+                      className="add-checklist-button"
+                    >
+                      Add Checklist
+                    </Button>
                   </div>
                 )}
                 </div>
@@ -2140,6 +2252,12 @@ const TemplateBuilderPage: React.FC = () => {
     const firstMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
     const secondMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1)
 
+    // Add Pre Kick Off column before Week 1
+    weeks.push({
+      week: 'Pre Kick Off',
+      month: firstMonth.toLocaleDateString('en-US', { month: 'long' })
+    })
+
     for (let i = 1; i <= 8; i++) {
       const month = i <= 4 ? firstMonth : secondMonth
       const monthName = month.toLocaleDateString('en-US', { month: 'long' })
@@ -2179,6 +2297,7 @@ const TemplateBuilderPage: React.FC = () => {
     }
 
     // Get baseline bar style for different row types - varying start positions
+    // Timeline has 9 columns: Pre Kick Off (index 0) + Week 1-8 (index 1-8)
     const getBaselineBarStyle = (rowType: 'stage' | 'checklist' | 'task', rowIndex: number, itemId?: string) => {
       // Ensure rowIndex is a valid number
       const safeRowIndex = isNaN(rowIndex) || rowIndex < 0 ? 0 : rowIndex
@@ -2193,51 +2312,36 @@ const TemplateBuilderPage: React.FC = () => {
         const duration = stageDurations[idx]
         const end = Math.min(start + duration - 1, 8)
         
-        const left = ((start - 1) / 8) * 100
-        const width = ((end - start + 1) / 8) * 100
-        return { left: `${left}%`, width: `${width}%` }
+        const left = (start / 9) * 100
+        const width = ((end - start + 1) / 9) * 100
+        return { left: `${left}%`, width: `${width}%`, startsInPreKickOff: false }
       } else if (rowType === 'checklist') {
         // Checklists: use item ID for varied positioning
         const id = parseInt(itemId?.split('-').pop() || '0') || 0
         const seed = (id + safeRowIndex) % 8
-        const start = (seed % 6) + 1  // Start from week 1-6
+        // Allow some checklists to start at Pre Kick Off (week 0)
+        const startsInPreKickOff = seed % 5 === 0
+        const start = startsInPreKickOff ? 0 : (seed % 6) + 1  // 0 = Pre Kick Off, 1-6 = Weeks
         const duration = (seed % 3) + 2  // Duration 2-4 weeks
         const end = Math.min(start + duration - 1, 8)
         
-        const left = ((start - 1) / 8) * 100
-        const width = ((end - start + 1) / 8) * 100
-        return { left: `${left}%`, width: `${width}%` }
+        const left = (start / 9) * 100
+        const width = ((end - start + 1) / 9) * 100
+        return { left: `${left}%`, width: `${width}%`, startsInPreKickOff }
       } else {
         // Tasks: use item ID for varied positioning
         const id = parseInt(itemId?.split('-').pop() || '0') || 0
         const seed = (id * 3 + safeRowIndex * 2) % 10
-        const start = (seed % 7) + 1  // Start from week 1-7
+        // Allow some tasks to start at Pre Kick Off (week 0)
+        const startsInPreKickOff = seed % 5 === 0
+        const start = startsInPreKickOff ? 0 : (seed % 7) + 1  // 0 = Pre Kick Off, 1-7 = Weeks
         const duration = (seed % 2) + 1  // Duration 1-2 weeks
         const end = Math.min(start + duration - 1, 8)
         
-        const left = ((start - 1) / 8) * 100
-        const width = ((end - start + 1) / 8) * 100
-        return { left: `${left}%`, width: `${width}%` }
+        const left = (start / 9) * 100
+        const width = ((end - start + 1) / 9) * 100
+        return { left: `${left}%`, width: `${width}%`, startsInPreKickOff }
       }
-    }
-
-    // Check if a row should have a milestone indicator
-    const shouldShowMilestone = (rowType: 'stage' | 'checklist' | 'task', rowIndex: number): boolean => {
-      // Only show milestones on specific rows (not all)
-      // Stages: show on first and third
-      if (rowType === 'stage') return rowIndex === 0 || rowIndex === 2
-      // Checklists: show on some
-      if (rowType === 'checklist') return rowIndex % 3 === 0
-      // Tasks: show on a few
-      return rowIndex % 5 === 0
-    }
-
-    // Get milestone position within the bar
-    const getMilestonePosition = (barLeft: string, barWidth: string): string => {
-      const left = parseFloat(barLeft)
-      const width = parseFloat(barWidth)
-      // Position milestone at the end of the bar
-      return `${left + width - 2}%`
     }
 
     // Build timeline data: stages, checklists, and tasks - matching GanttView structure
@@ -2351,8 +2455,27 @@ const TemplateBuilderPage: React.FC = () => {
               <Text style={{ fontSize: '12px' }}>Baseline</Text>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 16, height: 8, backgroundColor: '#9254de', borderRadius: 2 }} />
+              <div style={{ width: 16, height: 8, backgroundColor: '#fa8c16', borderRadius: 2 }} />
               <Text style={{ fontSize: '12px' }}>Rebaselined</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 16, height: 8, backgroundColor: '#722ed1', borderRadius: 2 }} />
+              <Text style={{ fontSize: '12px' }}>Milestone</Text>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{
+                width: 18,
+                height: 18,
+                borderRadius: '50%',
+                backgroundColor: '#E23151',
+                color: '#fff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '11px',
+                fontWeight: 'bold'
+              }}>S</div>
+              <Text style={{ fontSize: '12px' }}>Signature Date</Text>
             </div>
           </div>
         </div>
@@ -2400,14 +2523,14 @@ const TemplateBuilderPage: React.FC = () => {
                       }} />
                       <Text strong style={{ fontSize: '13px', flex: 1 }}>
                         {item.title}
-                      </Text>
+            </Text>
                       <Text style={{ fontSize: '11px', color: '#666' }}>
                         {(() => {
                           const allItems = item.stage!.subStages.flatMap(ss => ss.items)
                           return `0/${allItems.length}`
                         })()}
-                      </Text>
-                    </div>
+            </Text>
+          </div>
                   ) : (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', paddingLeft: '20px' }}>
                       <div style={{
@@ -2491,10 +2614,11 @@ const TemplateBuilderPage: React.FC = () => {
                     item.type === 'stage' ? stageIndex : index,
                     item.type === 'task' ? item.item?.id : item.subStage?.id
                   )
-                  const showMilestone = shouldShowMilestone(item.type, index)
-                  const milestonePos = getMilestonePosition(barStyle.left, barStyle.width)
                   
-                  return (
+                  // Check if this is a milestone checklist or task in a milestone checklist
+                  const isMilestone = item.subStage?.isMilestoneChecklist === true
+
+    return (
                     <div key={item.id} style={{
                       position: 'absolute',
                       top: index * 40,
@@ -2504,41 +2628,47 @@ const TemplateBuilderPage: React.FC = () => {
                       display: 'flex',
                       alignItems: 'center'
                     }}>
+                      {/* Signature Date indicator for items starting in Pre Kick Off */}
+                      {barStyle.startsInPreKickOff && item.type !== 'stage' && (
+                        <Tooltip title="Starts from Signature Date">
+                          <div style={{
+                            position: 'absolute',
+                            left: barStyle.left,
+                            top: 2,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '2px',
+                            fontSize: '10px',
+                            color: '#E23151',
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                            zIndex: 5
+                          }}>
+                            <span style={{
+                              width: '18px',
+                              height: '18px',
+                              borderRadius: '50%',
+                              backgroundColor: '#E23151',
+                              color: '#fff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '11px',
+                              fontWeight: 'bold'
+                            }}>S</span>
+                          </div>
+                        </Tooltip>
+                      )}
                       {/* Baseline bar only */}
                       <div style={{
                         position: 'absolute',
                         left: barStyle.left,
                         width: barStyle.width,
                         height: item.type === 'stage' ? 16 : 12,
-                        backgroundColor: '#bfbfbf',
+                        backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
                         borderRadius: item.type === 'stage' ? 4 : 2,
                         cursor: 'pointer'
                       }} />
-                      
-                      {/* Milestone indicator - only on specific rows */}
-                      {showMilestone && (
-                        <div style={{
-                          position: 'absolute',
-                          left: milestonePos,
-                          top: '50%',
-                          transform: 'translate(-50%, -50%)',
-                          width: 18,
-                          height: 18,
-                          borderRadius: '50%',
-                          backgroundColor: '#722ed1',
-                          color: '#fff',
-                          fontSize: 11,
-                          fontWeight: 600,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          boxShadow: '0 0 0 2px #fff',
-                          zIndex: 10,
-                          cursor: 'pointer'
-                        }}>
-                          {Math.floor(index / 3) + 1}
-                        </div>
-                      )}
                     </div>
                   )
                 })}
@@ -2635,6 +2765,56 @@ const TemplateBuilderPage: React.FC = () => {
                 </div>
               )}
             </div>
+            {/* Project Duration Display */}
+            {(() => {
+              const duration = calculateProjectDuration()
+              if (duration !== null) {
+                const validStages = stages.filter(stage => 
+                  stage.dateRange && 
+                  stage.dateRange[0] && 
+                  stage.dateRange[1]
+                )
+                const startDates = validStages.map(stage => stage.dateRange![0]!)
+                const endDates = validStages.map(stage => stage.dateRange![1]!)
+                
+                // Find earliest start date
+                let earliestStart = startDates[0]
+                for (const date of startDates) {
+                  if (date.isBefore(earliestStart)) {
+                    earliestStart = date
+                  }
+                }
+                
+                // Find latest end date
+                let latestEnd = endDates[0]
+                for (const date of endDates) {
+                  if (date.isAfter(latestEnd)) {
+                    latestEnd = date
+                  }
+                }
+                
+                return (
+                  <div style={{ 
+                    display: 'flex', 
+                    flexDirection: 'column', 
+                    gap: 4,
+                    padding: '8px 16px',
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: '4px',
+                    border: '1px solid #d9d9d9'
+                  }}>
+                    <Text strong style={{ fontSize: '13px' }}>Project Duration</Text>
+                    <Text type="secondary" style={{ fontSize: '12px' }}>
+                      {earliestStart.format('MMM DD, YYYY')} - {latestEnd.format('MMM DD, YYYY')}
+                    </Text>
+                    <Text strong style={{ fontSize: '14px', color: colors.primary.main }}>
+                      {duration} day{duration !== 1 ? 's' : ''}
+                    </Text>
+                  </div>
+                )
+              }
+              return null
+            })()}
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             {/* Checklist actions */}
@@ -2653,17 +2833,17 @@ const TemplateBuilderPage: React.FC = () => {
                     Edit Template
                   </Button>
                 ) : (
-            <Button 
-              onClick={handleSaveTemplate} 
-              type="primary" 
-              icon={<FontAwesomeIcon icon={faSave} />}
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
-              }}
-            >
-              Save Template
-            </Button>
+                  <Button 
+                    onClick={handleSaveTemplate} 
+                    type="primary" 
+                    icon={<FontAwesomeIcon icon={faSave} />}
+                    style={{ 
+                      backgroundColor: colors.primary.main, 
+                      borderColor: colors.primary.main 
+                    }}
+                  >
+                    Save Template
+                  </Button>
                 )}
               </>
             )}
@@ -2678,23 +2858,23 @@ const TemplateBuilderPage: React.FC = () => {
           onChange={key => setActiveTab(key as 'project' | 'milestone')}
         >
           <TabPane tab="Checklist" key="project">
-            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginTop: '-4px' }}>
-              <Button
-                type="link"
-                onClick={handleToggleExpandCollapseAll}
-                size="small"
+          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginTop: '-4px' }}>
+            <Button 
+              type="link"
+              onClick={handleToggleExpandCollapseAll}
+              size="small"
                 icon={<FontAwesomeIcon icon={faChevronUp} style={{ fontSize: '10px' }} />}
-                style={{
-                  padding: '0',
-                  height: 'auto',
-                  fontSize: '11px',
-                  color: colors.primary.main
-                }}
-              >
-                {areAllExpanded ? 'Collapse All' : 'Expand All'}
-              </Button>
-            </div>
-            {renderProjectTemplateContent()}
+              style={{ 
+                padding: '0',
+                height: 'auto',
+                fontSize: '11px',
+                color: colors.primary.main
+              }}
+            >
+              {areAllExpanded ? 'Collapse All' : 'Expand All'}
+            </Button>
+          </div>
+          {renderProjectTemplateContent()}
           </TabPane>
           <TabPane tab="Timeline" key="milestone">
             {renderMilestoneTemplateContent()}
@@ -2703,12 +2883,12 @@ const TemplateBuilderPage: React.FC = () => {
       ) : (
         <>
           <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginTop: '-4px' }}>
-            <Button
+            <Button 
               type="link"
               onClick={handleToggleExpandCollapseAll}
               size="small"
               icon={<FontAwesomeIcon icon={areAllExpanded ? faChevronUp : faChevronDown} style={{ fontSize: '10px' }} />}
-              style={{
+              style={{ 
                 padding: '0',
                 height: 'auto',
                 fontSize: '11px',

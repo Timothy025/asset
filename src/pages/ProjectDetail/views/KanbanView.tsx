@@ -24,7 +24,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilter, faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faPlus, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faPlus, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { PlusOutlined } from '@ant-design/icons';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { colors } from '../../../styles/theme';
@@ -195,6 +195,9 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     return null;
   };
 
+  // Check if task has a linked milestone for purple border
+  const hasMilestone = getLinkedMilestone(task.id) !== null;
+
   return (
     <div
       ref={setNodeRef}
@@ -205,7 +208,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         padding: '6px',
         background: isDelayed ? '#ffebee' : '#F6F6F6',
         borderRadius: '8px',
-
+        borderLeft: hasMilestone ? '3px solid #722ed1' : 'none',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
@@ -1213,45 +1216,47 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                               </div>
                             </SortableContext>
                             
-                            {/* Add Checklist Button - Only at the bottom of each status column */}
-                            <div style={{ marginTop: '8px' }}>
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<PlusOutlined />}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleAddWorklistClick(stage as ProjectStage);
-                                }}
-                                style={{
-                                  color: '#E23151',
-                                  fontSize: '11px',
-                                  height: '24px',
-                                  padding: '0 8px',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  border: 'none',
-                                  borderRadius: '4px',
-                                  backgroundColor: 'rgba(226, 49, 81, 0.06)',
-                                  width: '100%',
-                                  justifyContent: 'center',
-                                  boxShadow: 'none',
-                                  fontWeight: 500,
-                                  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
-                                }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.12)';
-                                  e.currentTarget.style.transform = 'translateY(-1px)';
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.06)';
-                                  e.currentTarget.style.transform = 'translateY(0)';
-                                }}
-                              >
-                                Add Checklist
-                              </Button>
-                            </div>
+                            {/* Add Checklist Button - Only in unassigned status column */}
+                            {status === 'unassigned' && (
+                              <div style={{ marginTop: '8px' }}>
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<PlusOutlined />}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleAddWorklistClick(stage as ProjectStage);
+                                  }}
+                                  style={{
+                                    color: '#E23151',
+                                    fontSize: '11px',
+                                    height: '24px',
+                                    padding: '0 8px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                    border: 'none',
+                                    borderRadius: '4px',
+                                    backgroundColor: 'rgba(226, 49, 81, 0.06)',
+                                    width: '100%',
+                                    justifyContent: 'center',
+                                    boxShadow: 'none',
+                                    fontWeight: 500,
+                                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.12)';
+                                    e.currentTarget.style.transform = 'translateY(-1px)';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.06)';
+                                    e.currentTarget.style.transform = 'translateY(0)';
+                                  }}
+                                >
+                                  Add Checklist
+                                </Button>
+                              </div>
+                            )}
                           </DroppableStatusColumn>
                         );
                       })}

@@ -69,7 +69,7 @@
 /* Quick Stats Row */
 .quick-stats-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   padding: 12px 16px;
   background: #F5F5F5;
@@ -107,6 +107,10 @@
   border-left-color: #FF5630;
 }
 
+.stat-box.info {
+  border-left-color: #0065FF;
+}
+
 .stat-icon {
   width: 32px;
   height: 32px;
@@ -133,6 +137,10 @@
 
 .stat-box.danger .stat-icon {
   background: #FF5630;
+}
+
+.stat-box.info .stat-icon {
+  background: #0065FF;
 }
 
 .stat-content {
@@ -190,7 +198,8 @@
 
 /* Session Breakdown Section */
 .session-breakdown-section {
-  padding: 8px 16px;
+  padding: 0;
+  margin-bottom: 0;
   background: #F5F5F5;
   width: 100%;
   box-sizing: border-box;
@@ -198,7 +207,8 @@
 
 /* Error Section */
 .error-section {
-  padding: 8px 16px;
+  padding: 0 16px 8px 16px;
+  margin-top: 0;
   background: #F5F5F5;
   width: 100%;
   box-sizing: border-box;
@@ -224,12 +234,19 @@
   background: white;
   border: none;
   border-radius: 6px;
-  padding: 10px;
+  padding: 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   width: 100%;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
   height: 100%;
+}
+
+.session-breakdown-section .content-card.full-width.chart-card-large {
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .content-card.full-width {
@@ -240,10 +257,9 @@
 .content-card.chart-card-large {
   display: flex;
   flex-direction: column;
-  height: 280px;
   min-height: 280px;
-  max-height: 280px;
-  overflow: hidden;
+  overflow: visible;
+  padding-bottom: 0;
 }
 
 .chart-container-large {
@@ -254,9 +270,16 @@
   margin: 0 !important;
   width: 100% !important;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
   flex: none;
+}
+
+.session-breakdown-section .chart-container-large {
+  height: 150px !important;
+  min-height: 150px !important;
+  max-height: 150px !important;
+  margin-bottom: 0 !important;
 }
 
 .chart-container-large > div {
@@ -270,10 +293,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 4px 0;
-  padding: 0 0 4px 0;
+  margin: 0 0 12px 0;
+  padding: 0 0 12px 0;
   border-bottom: 1px solid #f0f0f0;
   flex-shrink: 0;
+}
+
+.session-breakdown-section .card-header {
+  padding: 0 16px 12px 16px;
+  margin: 0 0 12px 0;
 }
 
 .card-icon {
@@ -334,6 +362,37 @@
   height: 100%;
   background: linear-gradient(90deg, #E23151 0%, #F04161 100%);
   border-radius: 4px;
+}
+
+/* Session Breakdown Text */
+.session-breakdown-text {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  padding: 16px 16px 0 16px;
+  margin: 16px 0 0 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.breakdown-text-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.breakdown-text-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #333333;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.breakdown-text-details {
+  font-size: 10px;
+  color: #666666;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-left: 16px;
 }
 
 /* Session Breakdown */

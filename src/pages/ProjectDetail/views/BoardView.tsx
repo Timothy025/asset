@@ -299,6 +299,9 @@ const BoardView: React.FC<BoardViewProps> = ({
       const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
       return delayedTaskIds.includes(task.id);
     })();
+
+    // Check if task has a linked milestone for purple border
+    const hasMilestone = getLinkedMilestone(task.id) !== null;
     
     return (
       <div
@@ -309,6 +312,7 @@ const BoardView: React.FC<BoardViewProps> = ({
           padding: '8px',
           background: isDelayed ? '#ffebee' : '#F6F6F6',
           borderRadius: '8px',
+          borderLeft: hasMilestone ? '3px solid #722ed1' : 'none',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-start',

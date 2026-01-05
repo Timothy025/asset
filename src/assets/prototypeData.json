@@ -77,6 +77,24 @@
           "changedBy": "David Wilson"
         }
       ],
+      "holdHistory": [
+        {
+          "id": "hold-1",
+          "type": "on-hold",
+          "startDate": "2026-01-10",
+          "endDate": "2026-01-20",
+          "reason": "Pending permit approval from airport authority",
+          "changedBy": "David Wilson"
+        },
+        {
+          "id": "hold-2",
+          "type": "archived",
+          "startDate": "2026-02-01",
+          "endDate": "2026-02-10",
+          "reason": "Budget reallocation required",
+          "changedBy": "Lisa Rodriguez"
+        }
+      ],
       "chargers": [
         { "type": "hpc", "count": 6, "make": "Tesla", "model": "Supercharger V3", "capacity": "250kW" }
       ]

@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Typography, Table, Row, Col, Badge, Tag } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBolt, faExclamationTriangle, faCheckCircle, faTimesCircle, faSignal } from '@fortawesome/free-solid-svg-icons';
+import { faBolt, faSignal } from '@fortawesome/free-solid-svg-icons';
 import ReactECharts from 'echarts-for-react';
 import { ChargerHealthReportData } from '../../utils/chargerHealthReportMockData';
 import { colors } from '../../styles/theme';
@@ -30,109 +30,23 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     }
   }, [onRefReady, data]);
 
-  // Calculate success rate
-  const successRate = ((data.sessions.positive / data.sessions.total) * 100).toFixed(1);
 
-  // Performance Metrics Bar Chart
-  const performanceMetricsOptions = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow',
-      },
-      backgroundColor: 'rgba(50, 50, 50, 0.95)',
-      borderColor: colors.primary.main,
-      borderWidth: 2,
-      textStyle: {
-        color: '#fff',
-        fontSize: 13,
-        fontFamily: 'IBM Plex Sans, sans-serif',
-      },
-      padding: [8, 12],
-    },
-    legend: {
-      show: false,
-    },
-    grid: {
-      left: '3%',
-      right: '3%',
-      bottom: '5%',
-      top: '5%',
-      containLabel: true,
-    },
-    xAxis: {
-      type: 'category',
-      data: ['Uptime %', 'Success Rate %', 'Peak Power (kW)'],
-      axisLine: { 
-        show: true,
-        lineStyle: { color: colors.neutral[300] },
-      },
-      axisTick: { show: false },
-      axisLabel: { 
-        fontSize: 10, 
-        color: colors.text.secondary,
-        fontFamily: 'IBM Plex Sans, sans-serif',
-      },
-    },
-    yAxis: {
-      type: 'value',
-      axisLine: { 
-        show: true,
-        lineStyle: { color: colors.neutral[300] },
-      },
-      axisTick: { show: false },
-      axisLabel: { 
-        fontSize: 10, 
-        color: colors.text.secondary,
-        fontFamily: 'IBM Plex Sans, sans-serif',
-      },
-      splitLine: { 
-        show: true,
-        lineStyle: { 
-          type: 'dashed',
-          color: colors.neutral[200],
-        },
-      },
-    },
-    series: [
-      {
-        name: 'Performance Metrics',
-        type: 'bar',
-        data: [
-          {
-            value: data.averageUptime,
-            itemStyle: { color: colors.semantic.info.main },
-          },
-          {
-            value: parseFloat(successRate),
-            itemStyle: { color: colors.semantic.success.main },
-          },
-          {
-            value: data.peakPowerDelivered,
-            itemStyle: { color: colors.primary.main },
-          },
-        ],
-        label: {
-          show: true,
-          position: 'top',
-          fontSize: 11,
-          fontFamily: 'IBM Plex Sans, sans-serif',
-          fontWeight: 600,
-          color: '#333333',
-          formatter: (params: any) => {
-            if (params.dataIndex === 2) {
-              return `${params.value} kW`;
-            }
-            return `${params.value}%`;
-          },
-        },
-        barWidth: '45%',
-        barMaxWidth: 60,
-      },
-    ],
-  };
+  // Calculate session data for breakdown chart
+  const remoteStartTotal = data.sessions.byType.remoteStart.total;
+  const autoChargeTotal = data.sessions.byType.autoChargeRfid.total;
+  const remoteStartPositive = data.sessions.byType.remoteStart.positive;
+  const autoChargePositive = data.sessions.byType.autoChargeRfid.positive;
+  const remoteStartNegative = data.sessions.byType.remoteStart.negative;
+  const autoChargeNegative = data.sessions.byType.autoChargeRfid.negative;
+  const totalSessions = data.sessions.total;
+  const totalPositive = data.sessions.positive;
+  const totalNegative = data.sessions.negative;
+  
+  // Calculate percentages for session breakdown
+  const positivePercentage = totalSessions > 0 ? Math.round((totalPositive / totalSessions) * 100) : 0;
+  const negativePercentage = totalSessions > 0 ? Math.round((totalNegative / totalSessions) * 100) : 0;
 
-  // Compact Line Chart for Uptime (without red line)
+  // Compact Line Chart for Uptime
   const uptimeCompactOptions = {
     tooltip: {
       trigger: 'axis',
@@ -161,9 +75,9 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
       padding: [0, 0, 0, 0],
     },
     grid: {
-      left: '3%',
-      right: '3%',
-      bottom: '5%',
+      left: '12%',
+      right: '8%',
+      bottom: '10%',
       top: '18%',
       containLabel: true,
     },
@@ -268,9 +182,9 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
       padding: [0, 0, 0, 0],
     },
     grid: {
-      left: '3%',
-      right: '3%',
-      bottom: '5%',
+      left: '12%',
+      right: '8%',
+      bottom: '10%',
       top: '18%',
       containLabel: true,
     },
@@ -349,25 +263,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     ],
   };
 
-  // Calculate session data for breakdown chart
-  const remoteStartTotal = data.sessions.byType.remoteStart.total;
-  const autoChargeTotal = data.sessions.byType.autoChargeRfid.total;
-  const remoteStartPositive = data.sessions.byType.remoteStart.positive;
-  const autoChargePositive = data.sessions.byType.autoChargeRfid.positive;
-  const remoteStartNegative = data.sessions.byType.remoteStart.negative;
-  const autoChargeNegative = data.sessions.byType.autoChargeRfid.negative;
-  const totalSessions = data.sessions.total;
-  const totalPositive = data.sessions.positive;
-  const totalNegative = data.sessions.negative;
-  
-  // Calculate percentages for session breakdown
-  const percentages = [
-    '', // Total - no percentage
-    totalSessions > 0 ? `${Math.round((totalPositive / totalSessions) * 100)}%` : '0%',
-    totalSessions > 0 ? `${Math.round((totalNegative / totalSessions) * 100)}%` : '0%',
-  ];
-
-  // Session Breakdown Chart Options (horizontal stacked bar)
+  // Session Breakdown Chart Options (single horizontal stacked bar)
   const sessionBreakdownOptions = {
     tooltip: {
       trigger: 'axis',
@@ -376,31 +272,45 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
       borderColor: colors.primary.main,
       borderWidth: 1,
       textStyle: { color: '#fff', fontSize: 10 },
+      formatter: (params: any) => {
+        let result = params[0].name + '<br/>';
+        params.forEach((param: any) => {
+          result += param.marker + param.seriesName + ': ' + param.value;
+          if (param.seriesName === 'Positive') {
+            result += ` (${positivePercentage}%)`;
+          } else if (param.seriesName === 'Negative') {
+            result += ` (${negativePercentage}%)`;
+          }
+          result += '<br/>';
+        });
+        return result;
+      },
     },
     legend: {
       show: true,
-      top: 5,
+      top: 2,
       left: 'center',
       orient: 'horizontal',
       textStyle: {
         color: '#333333',
-        fontSize: 12,
+        fontSize: 10,
         fontFamily: 'IBM Plex Sans, sans-serif',
         fontWeight: 500,
       },
-      itemWidth: 16,
-      itemHeight: 16,
-      itemGap: 24,
+      itemWidth: 12,
+      itemHeight: 12,
+      itemGap: 16,
     },
     grid: {
-      left: '3%',
-      right: '10%',
+      left: '5%',
+      right: '5%',
       bottom: '5%',
-      top: '22%',
+      top: '12%',
       containLabel: true,
     },
     xAxis: {
       type: 'value',
+      max: totalSessions,
       axisLine: { 
         show: true,
         lineStyle: { color: colors.neutral[300] },
@@ -421,77 +331,60 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     yAxis: {
       type: 'category',
-      data: ['Total', 'Positive', 'Negative'],
+      data: [''],
       axisLine: { 
-        show: true,
+        show: false,
         lineStyle: { color: colors.neutral[300] },
       },
       axisTick: { show: false },
       axisLabel: {
-        fontSize: 10,
+        show: false,
+        fontSize: 11,
         color: colors.text.secondary,
         fontFamily: 'IBM Plex Sans, sans-serif',
+        fontWeight: 500,
       },
     },
     series: [
       {
-        name: 'Remote Start Session',
+        name: 'Positive',
         type: 'bar',
-        stack: 'total',
-        data: [remoteStartTotal, remoteStartPositive, remoteStartNegative],
+        stack: 'sessions',
+        data: [totalPositive],
         itemStyle: {
-          color: '#8FBDD3',
-          borderRadius: 0,
+          color: colors.semantic.success.main,
+          borderRadius: [0, 0, 0, 0],
         },
         label: {
           show: true,
           position: 'inside',
-          fontSize: 10,
+          formatter: () => `${totalPositive} (${positivePercentage}%)`,
+          fontSize: 11,
           color: '#fff',
           fontFamily: 'IBM Plex Sans, sans-serif',
           fontWeight: 600,
         },
-        barWidth: 20,
-        barCategoryGap: '5%',
+        barWidth: 25,
       },
       {
-        name: 'Auto Charge/RFID Session',
+        name: 'Negative',
         type: 'bar',
-        stack: 'total',
-        data: [autoChargeTotal, autoChargePositive, autoChargeNegative],
+        stack: 'sessions',
+        data: [totalNegative],
         itemStyle: {
-          color: '#5A8F9E',
+          color: colors.semantic.error.main,
           borderRadius: [0, 3, 3, 0],
         },
         label: {
           show: true,
           position: 'inside',
-          fontSize: 10,
+          formatter: () => `${totalNegative} (${negativePercentage}%)`,
+          fontSize: 11,
           color: '#fff',
           fontFamily: 'IBM Plex Sans, sans-serif',
           fontWeight: 600,
         },
-        barWidth: 20,
-      },
-      {
-        name: 'Percentage',
-        type: 'bar',
-        stack: 'total',
-        data: [0.01, 0.01, 0.01], // Small values to position labels
-        itemStyle: {
-          color: 'transparent',
-        },
-        label: {
-          show: true,
-          position: 'right',
-          formatter: (params: any) => percentages[params.dataIndex],
-          fontSize: 11,
-          color: '#333333',
-          fontFamily: 'IBM Plex Sans, sans-serif',
-          fontWeight: 600,
-        },
-        barWidth: 20,
-        silent: true,
+        barWidth: 25,
       },
     ],
   };
@@ -518,7 +411,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
         </div>
       </div>
 
-      {/* Quick Stats Row */}
+      {/* Quick Stats Row - Only Average Uptime and Capacity vs Max Peak Power */}
       <div className="quick-stats-row">
         <div className="stat-box primary">
           <div className="stat-icon">
@@ -529,49 +422,68 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
             <div className="stat-label">Average Uptime</div>
           </div>
         </div>
-        <div className="stat-box success">
+        <div className="stat-box info">
           <div className="stat-icon">
-            <FontAwesomeIcon icon={faCheckCircle} />
+            <FontAwesomeIcon icon={faBolt} />
           </div>
           <div className="stat-content">
-            <div className="stat-value">{data.sessions.positive}</div>
-            <div className="stat-label">Successful Sessions</div>
-          </div>
-        </div>
-        <div className="stat-box warning">
-          <div className="stat-icon">
-            <FontAwesomeIcon icon={faTimesCircle} />
-          </div>
-          <div className="stat-content">
-            <div className="stat-value">{data.sessions.negative}</div>
-            <div className="stat-label">Failed Sessions</div>
-          </div>
-        </div>
-        <div className="stat-box danger">
-          <div className="stat-icon">
-            <FontAwesomeIcon icon={faExclamationTriangle} />
-          </div>
-          <div className="stat-content">
-            <div className="stat-value">{data.errorSummary.reduce((sum, e) => sum + e.errorsReceived, 0)}</div>
-            <div className="stat-label">Total Errors</div>
+            <div className="stat-value">
+              {data.capacity ? data.capacity.replace(/\s/g, '') : 'N/A'}/{data.maxPeakPower || data.peakPowerDelivered}kW
+            </div>
+            <div className="stat-label">Capacity vs Max Peak Power</div>
           </div>
         </div>
       </div>
 
-      {/* Performance Metrics - Bar Chart */}
-      <div className="metrics-section">
+      {/* Session Breakdown - Horizontal Stacked Chart */}
+      <div className="session-breakdown-section">
         <div className="content-card full-width chart-card-large">
           <div className="card-header">
-            <span className="card-title">Performance Metrics</span>
+            <span className="card-title">Total Sessions: {totalSessions} (Positive: {totalPositive}, Negative: {totalNegative})</span>
           </div>
           <div className="chart-container-large">
-                <ReactECharts 
-                  option={performanceMetricsOptions} 
-                  style={{ height: '250px', width: '100%' }}
-                  opts={{ renderer: 'canvas', width: 794, height: 250 }}
-                  notMerge={true}
-                  lazyUpdate={false}
-                />
+            <ReactECharts 
+              option={sessionBreakdownOptions} 
+              style={{ height: '150px', width: '100%' }}
+              opts={{ renderer: 'canvas', width: 794, height: 150 }}
+              notMerge={true}
+              lazyUpdate={false}
+            />
+          </div>
+          {/* Session Breakdown Text */}
+          <div className="session-breakdown-text">
+            <div className="breakdown-text-section">
+              <div className="breakdown-text-label">Positive Sessions ({totalPositive}):</div>
+              <div className="breakdown-text-details">
+                Remote Start Session: {remoteStartPositive} | Auto Charge/RFID Session: {autoChargePositive}
+              </div>
+            </div>
+            <div className="breakdown-text-section">
+              <div className="breakdown-text-label">Negative Sessions ({totalNegative}):</div>
+              <div className="breakdown-text-details">
+                Remote Start Session: {remoteStartNegative} | Auto Charge/RFID Session: {autoChargeNegative}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Error Analysis - Below Sessions Chart */}
+      <div className="error-section">
+        <div className="content-card full-width">
+          <div className="card-header">
+            <span className="card-title">
+              Error Summary ({data.errorSummary.reduce((sum, e) => sum + e.errorsReceived, 0)})
+            </span>
+          </div>
+          <div className="error-list">
+            {data.errorSummary.map((error, index) => (
+              <div key={index} className="error-item">
+                <div className="error-code">{error.vendorErrorCode}</div>
+                <div className="error-desc">{error.errorInfo}</div>
+                <div className="error-count">{error.errorsReceived}</div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -588,7 +500,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
                 <ReactECharts 
                   option={uptimeCompactOptions} 
                   style={{ height: '250px', width: '100%' }}
-                  opts={{ renderer: 'canvas', width: 391, height: 250 }}
+                  opts={{ renderer: 'canvas', width: 375, height: 250 }}
                   notMerge={true}
                   lazyUpdate={false}
                 />
@@ -604,7 +516,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
                 <ReactECharts 
                   option={sessionHorizontalOptions} 
                   style={{ height: '250px', width: '100%' }}
-                  opts={{ renderer: 'canvas', width: 391, height: 250 }}
+                  opts={{ renderer: 'canvas', width: 375, height: 250 }}
                   notMerge={true}
                   lazyUpdate={false}
                 />
@@ -612,42 +524,6 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
             </div>
           </Col>
         </Row>
-      </div>
-
-      {/* Session Breakdown - Full Width */}
-      <div className="session-breakdown-section">
-        <div className="content-card full-width chart-card-large">
-          <div className="card-header">
-            <span className="card-title">Session Breakdown</span>
-          </div>
-          <div className="chart-container-large">
-            <ReactECharts 
-              option={sessionBreakdownOptions} 
-              style={{ height: '250px', width: '100%' }}
-              opts={{ renderer: 'canvas', width: 794, height: 370 }}
-              notMerge={true}
-              lazyUpdate={false}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Error Analysis */}
-      <div className="error-section">
-        <div className="content-card full-width">
-          <div className="card-header">
-            <span className="card-title">Error Summary</span>
-          </div>
-          <div className="error-list">
-            {data.errorSummary.map((error, index) => (
-              <div key={index} className="error-item">
-                <div className="error-code">{error.vendorErrorCode}</div>
-                <div className="error-desc">{error.errorInfo}</div>
-                <div className="error-count">{error.errorsReceived}</div>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* Failed Transactions Table */}
