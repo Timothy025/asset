@@ -808,18 +808,29 @@ const BoardView: React.FC<BoardViewProps> = ({
                     handleAddWorklistClick(stage);
                   }}
                   style={{
-                    color: '#666666',
-                    fontSize: '10px',
+                    color: '#E23151',
+                    fontSize: '11px',
                     height: '24px',
                     padding: '0 8px',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '4px',
-                    border: '1px dashed #666666',
+                    border: 'none',
                     borderRadius: '4px',
-                    backgroundColor: 'transparent',
+                    backgroundColor: 'rgba(226, 49, 81, 0.06)',
                     width: '100%',
-                    justifyContent: 'center'
+                    justifyContent: 'center',
+                    boxShadow: 'none',
+                    fontWeight: 500,
+                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.12)';
+                    e.currentTarget.style.transform = 'translateY(-1px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.06)';
+                    e.currentTarget.style.transform = 'translateY(0)';
                   }}
                 >
                   Add Checklist

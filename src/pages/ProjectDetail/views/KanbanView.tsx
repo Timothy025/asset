@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -8,7 +8,8 @@ import {
   useSensors,
   DragEndEvent,
   DragOverlay,
-  DragStartEvent
+  DragStartEvent,
+  useDroppable
 } from '@dnd-kit/core';
 import dayjs from 'dayjs';
 import {
@@ -64,6 +65,9 @@ interface SortableTaskItemProps {
 
 const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected, project }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const [mouseDownPos, setMouseDownPos] = useState<{ x: number; y: number } | null>(null);
+  const dragStartedRef = useRef(false);
+  const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   const {
     attributes,
@@ -73,6 +77,28 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     transition,
     isDragging
   } = useSortable({ id: task.id });
+  
+  // Reset drag flag when dragging ends
+  useEffect(() => {
+    if (!isDragging) {
+      // Use a timeout to allow click event to fire before resetting
+      const timer = setTimeout(() => {
+        dragStartedRef.current = false;
+      }, 150);
+      return () => clearTimeout(timer);
+    } else {
+      dragStartedRef.current = true;
+    }
+  }, [isDragging]);
+  
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (clickTimeoutRef.current) {
+        clearTimeout(clickTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const formatDateRange = (startDate: string, endDate?: string) => {
     const start = dayjs(startDate);
@@ -91,7 +117,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1
+    opacity: isDragging ? 0.4 : 1
   };
 
 
@@ -189,9 +215,35 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         position: 'relative',
         boxSizing: 'border-box'
       }}
-      onClick={(e) => {
-        e.stopPropagation();
-        onCardClick(task);
+      onMouseDown={(e) => {
+        setMouseDownPos({ x: e.clientX, y: e.clientY });
+        dragStartedRef.current = false;
+      }}
+      onMouseMove={(e) => {
+        // Track if mouse moved significantly (indicating a drag)
+        if (mouseDownPos) {
+          const deltaX = Math.abs(e.clientX - mouseDownPos.x);
+          const deltaY = Math.abs(e.clientY - mouseDownPos.y);
+          if (deltaX > 10 || deltaY > 10) {
+            dragStartedRef.current = true;
+          }
+        }
+      }}
+      onMouseUp={(e) => {
+        // Handle click on mouse up if no drag occurred
+        if (mouseDownPos && !dragStartedRef.current && !isDragging) {
+          const deltaX = Math.abs(e.clientX - mouseDownPos.x);
+          const deltaY = Math.abs(e.clientY - mouseDownPos.y);
+          if (deltaX < 10 && deltaY < 10) {
+            // Use a small delay to ensure drag handlers have processed
+            clickTimeoutRef.current = setTimeout(() => {
+              if (!dragStartedRef.current && !isDragging) {
+                onCardClick(task);
+              }
+            }, 100);
+          }
+        }
+        setMouseDownPos(null);
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -459,6 +511,37 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   );
 };
 
+// Droppable Status Column Component
+const DroppableStatusColumn: React.FC<{
+  id: string;
+  status: TaskStatus;
+  stage: ProjectStage;
+  children: React.ReactNode;
+}> = ({ id, status, stage, children }) => {
+  const { setNodeRef, isOver } = useDroppable({
+    id: id,
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        borderRadius: '3px',
+        padding: '4px',
+        minHeight: '280px',
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        minWidth: '0',
+        border: '1px solid #f0f0f0',
+        backgroundColor: 'white'
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
 const KanbanView: React.FC<KanbanViewProps> = ({
   tasks,
   tasksByStage,
@@ -493,7 +576,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [selectedWorklist, setSelectedWorklist] = useState<any>(null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 10, // Require 10px of movement before drag starts
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
@@ -585,20 +672,33 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    setActiveId(null);
 
     if (over && active.id !== over.id) {
       const activeTask = tasks.find(task => task.id === active.id);
-      const overStatus = over.id as TaskStatus;
       
-      if (activeTask) {
-        // Update task status based on the new status column
-        const newStage = getStageFromStatus(overStatus);
-        if (activeTask.stage !== newStage) {
-          onTaskMove(activeTask.id, newStage);
+      if (activeTask && over.id) {
+        // Check if over.id is a droppable column (format: "stage::status")
+        const overId = over.id as string;
+        if (overId.includes('::')) {
+          // Parse the droppable ID: "stage::status"
+          const [targetStage] = overId.split('::');
+          // Update task to the new stage
+          if (activeTask.stage !== targetStage) {
+            onTaskMove(activeTask.id, targetStage as ProjectStage);
+          }
+        } else {
+          // Fallback: treat as status only (for backward compatibility)
+          const overStatus = over.id as TaskStatus;
+          const newStage = getStageFromStatus(overStatus);
+          if (activeTask.stage !== newStage) {
+            onTaskMove(activeTask.id, newStage);
+          }
         }
       }
     }
+    
+    // Reset activeId at the end
+    setActiveId(null);
   };
 
   const getStageFromStatus = (status: TaskStatus): ProjectStage => {
@@ -1057,24 +1157,23 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                       {statusOrder.map((status) => {
                         const statusTasks = stageTasks.filter((task) => getTaskStatus(task) === status);
                         
+                        // Create a unique droppable ID that includes both stage and status
+                        // Use :: as separator since stage names contain hyphens
+                        const droppableId = `${stage}::${status}`;
+                        
                         return (
-                          <div
+                          <DroppableStatusColumn
                             key={status}
-                            style={{
-                              backgroundColor: 'white',
-                              borderRadius: '3px',
-                              padding: '4px',
-                              minHeight: '280px',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              width: '100%',
-                              minWidth: '0',
-                              border: '1px solid #f0f0f0'
-                            }}
+                            id={droppableId}
+                            status={status as TaskStatus}
+                            stage={stage}
                           >
 
 
-                            <SortableContext items={statusTasks.map((task: Task) => task.id)} strategy={verticalListSortingStrategy}>
+                            <SortableContext 
+                              items={statusTasks.map((task: Task) => task.id)} 
+                              strategy={verticalListSortingStrategy}
+                            >
                               <div style={{ flex: 1, overflowY: 'auto', maxHeight: '400px' }}>
                                 {statusTasks.length === 0 ? (
                                   <div style={{
@@ -1125,24 +1224,35 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                   handleAddWorklistClick(stage as ProjectStage);
                                 }}
                                 style={{
-                                  color: '#666666',
-                                  fontSize: '10px',
+                                  color: '#E23151',
+                                  fontSize: '11px',
                                   height: '24px',
                                   padding: '0 8px',
                                   display: 'flex',
                                   alignItems: 'center',
                                   gap: '4px',
-                                  border: '1px dashed #666666',
+                                  border: 'none',
                                   borderRadius: '4px',
-                                  backgroundColor: 'transparent',
+                                  backgroundColor: 'rgba(226, 49, 81, 0.06)',
                                   width: '100%',
-                                  justifyContent: 'center'
+                                  justifyContent: 'center',
+                                  boxShadow: 'none',
+                                  fontWeight: 500,
+                                  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                                }}
+                                onMouseEnter={(e) => {
+                                  e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.12)';
+                                  e.currentTarget.style.transform = 'translateY(-1px)';
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.backgroundColor = 'rgba(226, 49, 81, 0.06)';
+                                  e.currentTarget.style.transform = 'translateY(0)';
                                 }}
                               >
                                 Add Checklist
                               </Button>
                             </div>
-                          </div>
+                          </DroppableStatusColumn>
                         );
                       })}
                     </div>
@@ -1155,39 +1265,60 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
         <DragOverlay>
           {activeTask ? (
-            <Card
+            <div
               style={{
-                marginBottom: '12px',
+                width: '100%',
+                minHeight: '48px',
+                padding: '6px',
+                background: '#F6F6F6',
                 borderRadius: '8px',
-                backgroundColor: '#F6F6F6',
-                border: 'none',
-              padding: '12px',
-              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-              transform: 'rotate(5deg)',
-              opacity: 0.8
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
+                alignItems: 'flex-start',
+                gap: '3px',
+                cursor: 'grabbing',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                opacity: 0.95,
+                transform: 'rotate(2deg)'
               }}
             >
-              <div style={{ marginBottom: '8px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                  <Text strong style={{ 
-                    fontSize: '12px', 
-                    color: '#262626'
-                  }}>
-                    {activeTask.title.toUpperCase()}
-                  </Text>
+              <div style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '3px'
+              }}>
+                <div style={{
+                  flex: '1 1 0',
+                  color: 'black',
+                  fontSize: '12px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+                  fontWeight: '700',
+                  lineHeight: '14.4px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  minWidth: 0
+                }}>
+                  {activeTask.title}
                 </div>
-                
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <Text style={{ 
-                    fontSize: '12px', 
-                    fontWeight: 500,
-                    color: '#595959'
-                  }}>
-                    {activeTask.assignee || 'Unassigned'}
-                    </Text>
+                <div style={{
+                  color: 'black',
+                  fontSize: '11px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+                  fontWeight: '400',
+                  lineHeight: '13px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: '80px',
+                  marginLeft: '6px'
+                }}>
+                  {activeTask.assignee || 'Unassigned'}
                 </div>
               </div>
-            </Card>
+            </div>
           ) : null}
         </DragOverlay>
       </DndContext>

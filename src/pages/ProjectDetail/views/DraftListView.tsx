@@ -998,7 +998,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 
                 <div style={{ marginTop: 8 }}>
                   <Button
-                    type="dashed"
+                    type="text"
                     block
                     onClick={() => onAddTask(stage, checklist.id)}
                     className="add-task-button"
@@ -1339,7 +1339,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   
                   <div style={{ marginTop: 8 }}>
                     <Button
-                      type="dashed"
+                      type="text"
                       block
                       icon={<FontAwesomeIcon icon={faPlus} />}
                       onClick={(e) => {
