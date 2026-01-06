@@ -249,11 +249,11 @@ interface ChargePointDetailData {
   // Lifecycle timeline data
   lifecycleEvents: Array<{
     id: string;
-    date: string;
-    type: string;
+    timestamp: string;
+    event: string;
     description: string;
-    technician: string;
-    status: string;
+    operator?: string;
+    notes?: string;
   }>;
 }
 
@@ -892,35 +892,63 @@ function ChargePointDetailNew() {
     lifecycleEvents: [
       {
         id: 'LIFE001',
-        date: '2023-06-12',
-        type: 'Commenced',
-        description: 'Charger commissioned and activated',
-        technician: 'Installation Team',
-        status: 'Completed'
+        timestamp: '2023-06-12T10:00:00',
+        event: 'Installed',
+        description: 'Charger installed at CPID001 - Ornate Restaurant Station',
       },
       {
         id: 'LIFE002',
-        date: '2023-08-15',
-        type: 'Maintenance',
-        description: 'Routine preventive maintenance',
-        technician: 'Tech A',
-        status: 'Completed'
+        timestamp: '2023-08-15T14:30:00',
+        event: 'Moved',
+        description: 'Charger moved from CPID001 to CPID002 - The Gateway Station',
       },
       {
         id: 'LIFE003',
-        date: '2023-12-20',
-        type: 'Repair',
-        description: 'Connector replacement due to wear',
-        technician: 'Tech B',
-        status: 'Completed'
+        timestamp: '2023-12-20T09:15:00',
+        event: 'Serviced',
+        description: 'Routine preventive maintenance at CPID002',
       },
       {
         id: 'LIFE004',
-        date: '2024-01-05',
-        type: 'Swap',
-        description: 'Power module swapped for upgrade',
-        technician: 'Tech C',
-        status: 'Completed'
+        timestamp: '2024-01-05T11:45:00',
+        event: 'Moved',
+        description: 'Charger moved from CPID002 to CPID003 - Office Complex Station',
+      },
+      {
+        id: 'LIFE005',
+        timestamp: '2024-02-10T08:00:00',
+        event: 'Uninstalled',
+        description: 'Charger uninstalled from CPID003 for maintenance',
+      },
+      {
+        id: 'LIFE006',
+        timestamp: '2024-02-15T13:20:00',
+        event: 'Moved to Inventory',
+        description: 'Charger moved to inventory warehouse for storage',
+      },
+      {
+        id: 'LIFE007',
+        timestamp: '2024-03-01T10:30:00',
+        event: 'Installed',
+        description: 'Charger installed at CPID005 - Park Station',
+      },
+      {
+        id: 'LIFE008',
+        timestamp: '2024-03-20T15:00:00',
+        event: 'Moved',
+        description: 'Charger moved from CPID005 to CPID001 - Ornate Restaurant Station',
+      },
+      {
+        id: 'LIFE009',
+        timestamp: '2024-04-10T11:00:00',
+        event: 'Spare Part Installed',
+        description: 'Connector assembly (Part: CN-001) installed at CPID001',
+      },
+      {
+        id: 'LIFE010',
+        timestamp: '2024-05-15T14:30:00',
+        event: 'Spare Part Installed',
+        description: 'Power module (Part: PM-002) installed at CPID001',
       }
     ]
   };
@@ -3355,20 +3383,6 @@ function ChargePointDetailNew() {
                       dataIndex: 'description',
                       key: 'description',
                       ellipsis: true,
-                    },
-                    {
-                      title: 'Operator',
-                      dataIndex: 'operator',
-                      key: 'operator',
-                      width: 160,
-                      sorter: (a: any, b: any) => (a.operator || '').localeCompare(b.operator || ''),
-                    },
-                    {
-                      title: 'Notes',
-                      dataIndex: 'notes',
-                      key: 'notes',
-                      ellipsis: true,
-                      render: (text: string) => text || '-'
                     }
                   ]}
                   dataSource={chargePointData.lifecycleEvents}
