@@ -1,5 +1,5 @@
 import React, { useMemo, useCallback, useRef, useState, useEffect } from 'react';
-import { Typography, Tooltip } from 'antd';
+import { Typography, Tooltip, Radio, Space } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -24,6 +24,8 @@ const GanttView: React.FC<GanttViewProps> = ({
   stageLabels,
   getStageColor
 }) => {
+  // Calendar view type state (default: weeks)
+  const [calendarView, setCalendarView] = useState<'days' | 'weeks' | 'months'>('weeks');
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const formatDate = (dateString: string) => {
@@ -112,83 +114,120 @@ const GanttView: React.FC<GanttViewProps> = ({
     return Math.round((completedTasks / stageTasks.length) * 100);
   }, [tasksByStage]);
 
-  // Generate dynamic timeline weeks based on project dates with ISO week numbers (for timeline section above Gantt)
-  // Generate timeline weeks for Gantt chart (8 weeks = 2 months) - keep old structure for Gantt chart below
-  const timelineWeeks = useMemo(() => {
-    const weeks = [];
+  // Generate dynamic timeline based on calendar view type (days, weeks, months)
+  const timelinePeriods = useMemo(() => {
     const currentDate = new Date();
     const firstMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-    const secondMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+    const periods: Array<{ 
+      label: string; 
+      month: string; 
+      startDate: Date; 
+      endDate: Date;
+      dateRange?: string;
+    }> = [];
 
-    // Add Pre Kick Off column before Week 1
-    weeks.push({
-      week: 'Pre Kick Off',
-      month: firstMonth.toLocaleDateString('en-US', { month: 'long' })
-    });
-
-    for (let i = 1; i <= 8; i++) {
-      const month = i <= 4 ? firstMonth : secondMonth;
-      const monthName = month.toLocaleDateString('en-US', { month: 'long' });
-      weeks.push({
-        week: `Week ${i}`,
-        month: monthName
-      });
-    }
-    return weeks;
-  }, []);
-
-  // Use the same timelineWeeks for top timeline (so columns match)
-  const timelineWeeksISO = useMemo(() => {
-    // Use the same weeks as timelineWeeks but add date info for calculations
-    const currentDate = new Date();
-    const firstMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-    const secondMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
-
-    const weeks: Array<{ week: string; month: string; startDate: Date; endDate: Date }> = [];
-    
-    // Add Pre Kick Off column before Week 1
-    const kickOffStart = new Date(firstMonth);
-    kickOffStart.setDate(kickOffStart.getDate() - 7); // 7 days before first month
-    const kickOffEnd = new Date(firstMonth);
-    kickOffEnd.setDate(kickOffEnd.getDate() - 1); // 1 day before first month
-    weeks.push({
-      week: 'Pre Kick Off',
-      month: firstMonth.toLocaleDateString('en-US', { month: 'long' }),
-      startDate: kickOffStart,
-      endDate: kickOffEnd
-    });
-    
-    for (let i = 1; i <= 8; i++) {
-      const month = i <= 4 ? firstMonth : secondMonth;
-      const monthName = month.toLocaleDateString('en-US', { month: 'long' });
+    if (calendarView === 'days') {
+      // Show 30 days (including Pre Kick Off)
+      const kickOffStart = new Date(firstMonth);
+      kickOffStart.setDate(kickOffStart.getDate() - 7);
+      const kickOffEnd = new Date(firstMonth);
+      kickOffEnd.setDate(kickOffEnd.getDate() - 1);
       
-      // Calculate week dates (each week is 7 days)
+      periods.push({
+        label: 'Pre Kick Off',
+        month: firstMonth.toLocaleDateString('en-US', { month: 'long' }),
+        startDate: kickOffStart,
+        endDate: kickOffEnd,
+        dateRange: `${dayjs(kickOffStart).format('DD MMM')} - ${dayjs(kickOffEnd).format('DD MMM')}`
+      });
+
+      // Add 30 days
+      for (let i = 0; i < 30; i++) {
+        const dayDate = new Date(firstMonth);
+        dayDate.setDate(dayDate.getDate() + i);
+        periods.push({
+          label: dayjs(dayDate).format('DD'),
+          month: dayDate.toLocaleDateString('en-US', { month: 'short' }),
+          startDate: dayDate,
+          endDate: dayDate,
+          dateRange: dayjs(dayDate).format('DD MMM YYYY')
+        });
+      }
+    } else if (calendarView === 'weeks') {
+      // Show 8 weeks (including Pre Kick Off) with date ranges
+      const kickOffStart = new Date(firstMonth);
+      kickOffStart.setDate(kickOffStart.getDate() - 7);
+      const kickOffEnd = new Date(firstMonth);
+      kickOffEnd.setDate(kickOffEnd.getDate() - 1);
+      
+      periods.push({
+        label: 'Pre Kick Off',
+        month: firstMonth.toLocaleDateString('en-US', { month: 'long' }),
+        startDate: kickOffStart,
+        endDate: kickOffEnd,
+        dateRange: `${dayjs(kickOffStart).format('DD MMM')} - ${dayjs(kickOffEnd).format('DD MMM')}`
+      });
+    
+    for (let i = 1; i <= 8; i++) {
       const weekStart = new Date(firstMonth);
       weekStart.setDate(weekStart.getDate() + (i - 1) * 7);
       const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekEnd.getDate() + 6);
+        const monthName = weekStart.toLocaleDateString('en-US', { month: 'long' });
       
-      weeks.push({
-        week: `Week ${i}`,
+        periods.push({
+          label: `Week ${i}`,
         month: monthName,
         startDate: weekStart,
-        endDate: weekEnd
+          endDate: weekEnd,
+          dateRange: `${dayjs(weekStart).format('DD MMM')} - ${dayjs(weekEnd).format('DD MMM')}`
+        });
+      }
+    } else if (calendarView === 'months') {
+      // Show 6 months (including Pre Kick Off as a period)
+      const kickOffStart = new Date(firstMonth);
+      kickOffStart.setDate(kickOffStart.getDate() - 7);
+      const kickOffEnd = new Date(firstMonth);
+      kickOffEnd.setDate(kickOffEnd.getDate() - 1);
+      
+      periods.push({
+        label: 'Pre Kick Off',
+        month: firstMonth.toLocaleDateString('en-US', { month: 'long' }),
+        startDate: kickOffStart,
+        endDate: kickOffEnd,
+        dateRange: `${dayjs(kickOffStart).format('DD MMM')} - ${dayjs(kickOffEnd).format('DD MMM')}`
       });
+
+      for (let i = 0; i < 6; i++) {
+        const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
+        const monthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + i + 1, 0);
+        const monthName = monthDate.toLocaleDateString('en-US', { month: 'long' });
+        
+        periods.push({
+          label: monthName,
+          month: monthName,
+          startDate: monthDate,
+          endDate: monthEnd,
+          dateRange: `${dayjs(monthDate).format('DD MMM')} - ${dayjs(monthEnd).format('DD MMM')}`
+        });
+      }
     }
 
-    return weeks;
-  }, []);
+    return periods;
+  }, [calendarView]);
 
-  // Timeline range for calculations (using first and last week dates)
+  // Alias for backward compatibility
+  const timelineWeeks = timelinePeriods;
+  const timelineWeeksISO = timelinePeriods;
 
-  // Timeline range for calculations
+  // Timeline range for calculations (using first and last period dates)
   const timelineRangeStart: Date = useMemo(() => (
-    timelineWeeksISO.length > 0 ? timelineWeeksISO[0].startDate : new Date()
-  ), [timelineWeeksISO]);
+    timelinePeriods.length > 0 ? timelinePeriods[0].startDate : new Date()
+  ), [timelinePeriods]);
 
   const timelineRangeEnd: Date = useMemo(() => (
-    timelineWeeksISO.length > 0 ? timelineWeeksISO[timelineWeeksISO.length - 1].endDate : new Date()
-  ), [timelineWeeksISO]);
+    timelinePeriods.length > 0 ? timelinePeriods[timelinePeriods.length - 1].endDate : new Date()
+  ), [timelinePeriods]);
 
   // Timeline container width and week width
   const timelineContainerRef = useRef<HTMLDivElement | null>(null);
@@ -223,49 +262,49 @@ const GanttView: React.FC<GanttViewProps> = ({
       window.removeEventListener('resize', updateWidth);
       if (resizeObserver && resizeObserver.disconnect) resizeObserver.disconnect();
     };
-  }, [timelineWeeksISO.length]);
+  }, [timelinePeriods.length]);
 
-  const weekWidthPx = 60; // Fixed week width
-  const totalWeeks = Math.max(1, timelineWeeksISO.length);
-  const totalWidth = weekWidthPx * totalWeeks;
+  const periodWidthPx = 60; // Fixed period width
+  const totalPeriods = Math.max(1, timelinePeriods.length);
+  const totalWidth = periodWidthPx * totalPeriods;
   const timelineWidthCss = timelineContainerWidth > totalWidth ? '100%' : `${totalWidth}px`;
-  const weekWidthCssVar = `${weekWidthPx}px`;
+  const periodWidthCssVar = `${periodWidthPx}px`;
 
   // Calculate today's position in the timeline
   const todayPosition = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    if (timelineWeeksISO.length === 0) return 50;
+    if (timelinePeriods.length === 0) return 50;
 
-    // Find which week contains today
-    const todayWeekIndex = timelineWeeksISO.findIndex(week =>
-      today >= week.startDate && today <= week.endDate
+    // Find which period contains today
+    const todayPeriodIndex = timelinePeriods.findIndex(period =>
+      today >= period.startDate && today <= period.endDate
     );
 
-    if (todayWeekIndex === -1) {
-      // Find closest week
+    if (todayPeriodIndex === -1) {
+      // Find closest period
       const todayTime = today.getTime();
       let closestIndex = 0;
-      let minDiff = Math.abs(todayTime - timelineWeeksISO[0].startDate.getTime());
-      timelineWeeksISO.forEach((week, index) => {
-        const diff = Math.abs(todayTime - week.startDate.getTime());
+      let minDiff = Math.abs(todayTime - timelinePeriods[0].startDate.getTime());
+      timelinePeriods.forEach((period, index) => {
+        const diff = Math.abs(todayTime - period.startDate.getTime());
         if (diff < minDiff) {
           minDiff = diff;
           closestIndex = index;
         }
       });
-      const weekWidth = 100 / timelineWeeksISO.length;
-      return closestIndex * weekWidth + weekWidth / 2;
+      const periodWidth = 100 / timelinePeriods.length;
+      return closestIndex * periodWidth + periodWidth / 2;
     }
 
-    const targetWeek = timelineWeeksISO[todayWeekIndex];
-    const weekStart = targetWeek.startDate.getTime();
-    const weekEnd = targetWeek.endDate.getTime();
-    const weekProgress = (today.getTime() - weekStart) / (weekEnd - weekStart);
-    const weekWidth = 100 / timelineWeeksISO.length;
-    return todayWeekIndex * weekWidth + weekProgress * weekWidth;
-  }, [timelineWeeksISO]);
+    const targetPeriod = timelinePeriods[todayPeriodIndex];
+    const periodStart = targetPeriod.startDate.getTime();
+    const periodEnd = targetPeriod.endDate.getTime();
+    const periodProgress = (today.getTime() - periodStart) / (periodEnd - periodStart);
+    const periodWidth = 100 / timelinePeriods.length;
+    return todayPeriodIndex * periodWidth + periodProgress * periodWidth;
+  }, [timelinePeriods]);
 
   // Calculate project timeline bar position
   const projectTimelineBar = useMemo(() => {
@@ -752,24 +791,42 @@ const GanttView: React.FC<GanttViewProps> = ({
       <div style={{
         marginBottom: '16px',
         display: 'flex',
-        justifyContent: 'flex-end',
+        justifyContent: 'space-between',
         alignItems: 'center',
         gap: '6px',
         flexWrap: 'wrap'
       }}>
-        {/* Legend - Clickable Filters */}
+        {/* Calendar View Switcher */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
+          gap: 8
+        }}>
+          <Text style={{ fontSize: '12px', color: '#666' }}>View:</Text>
+          <Radio.Group
+            value={calendarView}
+            onChange={(e) => setCalendarView(e.target.value)}
+            size="small"
+            buttonStyle="solid"
+          >
+            <Radio.Button value="days">Days</Radio.Button>
+            <Radio.Button value="weeks">Weeks</Radio.Button>
+            <Radio.Button value="months">Months</Radio.Button>
+          </Radio.Group>
+        </div>
+
+        {/* Legend - Clickable Filters */}
+      <div style={{ 
+            display: 'flex',
+          alignItems: 'center',
           gap: 12,
-          marginRight: 'auto',
           flexWrap: 'wrap'
         }}>
           <div 
             onClick={() => toggleLegendFilter('yet-to-start')}
             style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
+              display: 'flex',
+              alignItems: 'center',
               gap: 8, 
               cursor: 'pointer',
               padding: '4px 8px',
@@ -781,12 +838,12 @@ const GanttView: React.FC<GanttViewProps> = ({
           >
             <div style={{ width: 16, height: 8, backgroundColor: '#8c8c8c', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'yet-to-start' ? '#595959' : undefined }}>Yet to start</Text>
-          </div>
+            </div>
           <div 
             onClick={() => toggleLegendFilter('in-progress')}
             style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
+                  display: 'flex',
+                  alignItems: 'center',
               gap: 8, 
               cursor: 'pointer',
               padding: '4px 8px',
@@ -798,11 +855,11 @@ const GanttView: React.FC<GanttViewProps> = ({
           >
             <div style={{ width: 16, height: 8, backgroundColor: '#52c41a', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'in-progress' ? '#52c41a' : undefined }}>In progress</Text>
-          </div>
+                  </div>
           <div 
             onClick={() => toggleLegendFilter('completed')}
             style={{ 
-              display: 'flex', 
+              display: 'flex',
               alignItems: 'center', 
               gap: 8, 
               cursor: 'pointer',
@@ -815,11 +872,11 @@ const GanttView: React.FC<GanttViewProps> = ({
           >
             <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'completed' ? '#1890ff' : undefined }}>Completed</Text>
-          </div>
+                    </div>
           <div 
             onClick={() => toggleLegendFilter('milestone')}
             style={{ 
-              display: 'flex',
+                      display: 'flex',
               alignItems: 'center',
               gap: 8, 
               cursor: 'pointer',
@@ -832,7 +889,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           >
             <div style={{ width: 16, height: 8, backgroundColor: '#722ed1', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'milestone' ? '#722ed1' : undefined }}>Milestone</Text>
-            </div>
+                            </div>
           <div 
             onClick={() => toggleLegendFilter('signature')}
             style={{ 
@@ -846,8 +903,8 @@ const GanttView: React.FC<GanttViewProps> = ({
               border: activeLegendFilter === 'signature' ? '1px solid #E23151' : '1px solid transparent',
               transition: 'all 0.2s'
             }}
-          >
-                    <div style={{
+                      >
+                        <div style={{
               width: 2,
               height: 16,
               backgroundColor: '#E23151',
@@ -984,24 +1041,30 @@ const GanttView: React.FC<GanttViewProps> = ({
             backgroundColor: 'white',
             height: '60px'
           }}>
-            {/* Timeline weeks */}
+            {/* Timeline periods */}
             <div style={{ flex: 1, display: 'flex' }}>
-              {timelineWeeks.map((weekData, index) => (
+              {timelinePeriods.map((periodData, index) => (
                 <div key={index} style={{
                   flex: 1,
                   padding: '12px 8px',
                   textAlign: 'center',
-                  borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
+                  borderRight: index < timelinePeriods.length - 1 ? '1px solid #f0f0f0' : 'none',
                   backgroundColor: 'white',
                   position: 'relative'
                 }}>
                   <div style={{ position: 'relative', zIndex: 1 }}>
                     <Text style={{ fontSize: '12px', fontWeight: 'bold', color: '#262626', display: 'block', marginBottom: '4px' }}>
-                      {weekData.week}
+                      {periodData.label}
                     </Text>
+                    {calendarView === 'weeks' && periodData.dateRange ? (
+                      <Text style={{ fontSize: '10px', color: '#666', display: 'block' }}>
+                        {periodData.dateRange}
+                      </Text>
+                    ) : (
                     <Text style={{ fontSize: '11px', color: '#666', display: 'block' }}>
-                      {weekData.month}
+                        {periodData.month}
                     </Text>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1023,10 +1086,10 @@ const GanttView: React.FC<GanttViewProps> = ({
                 bottom: 0,
                 display: 'flex'
               }}>
-                {timelineWeeks.map((weekData, index) => (
+                {timelinePeriods.map((periodData, index) => (
                   <div key={index} style={{
                     flex: 1,
-                    borderRight: index < timelineWeeks.length - 1 ? '1px solid #f0f0f0' : 'none',
+                    borderRight: index < timelinePeriods.length - 1 ? '1px solid #f0f0f0' : 'none',
                     backgroundColor: 'white'
                   }} />
                 ))}
@@ -1382,32 +1445,62 @@ const GanttView: React.FC<GanttViewProps> = ({
                 );
 
                 if (hasSignatureDateTasks) {
+                  // Get signature date from project (use startDate as signature date)
+                  const signatureDate = project.startDate 
+                    ? dayjs(project.startDate).format('DD MMM YYYY')
+                    : 'Not set';
+                  
                   return (
-                    <div style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: '0%',
-                      width: '0px',
-                      height: '100%',
-                      zIndex: 10,
-                      borderLeft: '1px dashed #E23151',
-                      opacity: 0.8
-                    }}>
-                      {/* Signature Date label */}
+                    <Tooltip
+                      title={
+                        <div>
+                          <div style={{ fontWeight: 600, marginBottom: 4 }}>Signature Date</div>
+                          <div style={{ fontSize: 12 }}>{signatureDate}</div>
+                        </div>
+                      }
+                      placement="right"
+                      mouseEnterDelay={0}
+                    >
                       <div style={{
                         position: 'absolute',
-                        top: '8px',
-                        left: '4px',
-                        color: '#E23151',
-                        padding: '2px 6px',
-                        fontSize: '10px',
-                        fontWeight: 'bold',
-                        whiteSpace: 'nowrap',
-                        zIndex: 11
+                        top: 0,
+                        left: '0%',
+                        width: '2px',
+                        height: '100%',
+                        zIndex: 10,
+                        borderLeft: '1px dashed #E23151',
+                        opacity: 0.8,
+                        cursor: 'pointer',
+                        backgroundColor: 'transparent'
                       }}>
-                        Signature Date
+                        {/* Signature Date label - also hoverable */}
+                        <Tooltip
+                          title={
+                            <div>
+                              <div style={{ fontWeight: 600, marginBottom: 4 }}>Signature Date</div>
+                              <div style={{ fontSize: 12 }}>{signatureDate}</div>
+                            </div>
+                          }
+                          placement="right"
+                          mouseEnterDelay={0}
+                        >
+                          <div style={{
+                            position: 'absolute',
+                            top: '8px',
+                            left: '4px',
+                            color: '#E23151',
+                            padding: '2px 6px',
+                            fontSize: '10px',
+                            fontWeight: 'bold',
+                            whiteSpace: 'nowrap',
+                            zIndex: 11,
+                            cursor: 'pointer'
+                          }}>
+                            Signature Date
+                          </div>
+                        </Tooltip>
                       </div>
-                    </div>
+                    </Tooltip>
                   );
                 }
                 return null;

@@ -14,7 +14,6 @@ import {
   DatePicker,
   Row,
   Col,
-  Tabs,
   Modal,
   Radio,
   InputNumber,
@@ -62,7 +61,6 @@ dayjs.extend(isoWeek)
 
 const { Title, Text } = Typography
 const { Panel } = Collapse
-const { TabPane } = Tabs
 
 type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning' | 'in-installation' | 'operational'
 
@@ -249,7 +247,6 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const [templateData, setTemplateData] = useState<TemplateData>(initialTemplateData)
-  const [activeTab, setActiveTab] = useState<'project' | 'milestone'>('project')
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [tempTitle, setTempTitle] = useState(templateData.templateTitle)
   const [stages, setStages] = useState<Stage[]>(getInitialStages())
@@ -2694,8 +2691,8 @@ const TemplateBuilderPage: React.FC = () => {
                         borderRadius: item.type === 'stage' ? 4 : 2,
                         cursor: 'pointer'
                       }} />
-                    </div>
-                  )
+      </div>
+    )
                 })}
 
 
@@ -2718,8 +2715,6 @@ const TemplateBuilderPage: React.FC = () => {
       </div>
     )
   }
-
-  const showTabs = templateData.templateType === 'Installation'
 
   return (
     <div className="template-builder-page">
@@ -2793,8 +2788,6 @@ const TemplateBuilderPage: React.FC = () => {
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             {/* Checklist actions */}
-            {activeTab === 'project' && (
-              <>
                 {!isEditMode && location.state?.templateData ? (
                   <Button 
                     onClick={() => setIsEditMode(true)} 
@@ -2820,43 +2813,10 @@ const TemplateBuilderPage: React.FC = () => {
                     Save Template
                   </Button>
                 )}
-              </>
-            )}
-
           </div>
       </div>
       </div>
 
-      {showTabs ? (
-        <Tabs
-          activeKey={activeTab}
-          onChange={key => setActiveTab(key as 'project' | 'milestone')}
-        >
-          <TabPane tab="Checklist" key="project">
-          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginTop: '-4px' }}>
-            <Button 
-              type="link"
-              onClick={handleToggleExpandCollapseAll}
-              size="small"
-                icon={<FontAwesomeIcon icon={faChevronUp} style={{ fontSize: '10px' }} />}
-              style={{ 
-                padding: '0',
-                height: 'auto',
-                fontSize: '11px',
-                color: colors.primary.main
-              }}
-            >
-              {areAllExpanded ? 'Collapse All' : 'Expand All'}
-            </Button>
-          </div>
-          {renderProjectTemplateContent()}
-          </TabPane>
-          <TabPane tab="Timeline" key="milestone">
-            {renderMilestoneTemplateContent()}
-          </TabPane>
-        </Tabs>
-      ) : (
-        <>
           <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginTop: '-4px' }}>
             <Button 
               type="link"
@@ -2874,8 +2834,6 @@ const TemplateBuilderPage: React.FC = () => {
             </Button>
           </div>
           {renderProjectTemplateContent()}
-        </>
-      )}
 
       <Modal
         title={editingMilestone ? 'Edit Milestone' : 'Add Milestone'}
