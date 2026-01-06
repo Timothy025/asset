@@ -1523,46 +1523,85 @@ function ChargePointDetailNew() {
 
   // Export charger health report to PDF
   const handleExportChargerHealthReport = async () => {
-    if (!previewComponentRef || !healthReportData) {
-      message.error('Preview not ready. Please try again.');
+    if (!healthReportData) {
+      message.error('Report data not available. Please try again.');
       return;
     }
 
     try {
       message.loading({ content: 'Generating PDF...', key: 'pdf-gen', duration: 0 });
 
-      // Wait a bit to ensure all charts are fully rendered
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      // Wait longer to ensure all charts are fully rendered
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
+      // Try to get the preview element - use ref if available, otherwise query for it
+      let previewElement: HTMLDivElement | null = previewComponentRef;
+      
+      if (!previewElement) {
+        // Try to find the element by class name
+        const foundElement = document.querySelector('.pdf-report-container') as HTMLDivElement;
+        if (foundElement) {
+          previewElement = foundElement;
+        }
+      }
+
+      if (!previewElement) {
+        message.error({ content: 'Preview element not found. Please reopen the preview.', key: 'pdf-gen' });
+        return;
+      }
+
+      // Check if element is still in DOM
+      if (!previewElement.parentElement && !document.contains(previewElement)) {
+        message.error({ content: 'Preview element is not in the DOM. Please reopen the preview.', key: 'pdf-gen' });
+        return;
+      }
 
       // A4 size in mm (for jsPDF)
       const A4_WIDTH_MM = 210;
       const A4_HEIGHT_MM = 297;
       
       // Container is 794px wide (A4 at 96 DPI)
-      // We'll use scale 2 for better quality in PDF
+      // Use scale 2 for better quality in PDF
       const scale = 2;
       
       // Get content dimensions
-      const contentWidth = previewComponentRef.scrollWidth;
-      const contentHeight = previewComponentRef.scrollHeight;
+      const contentWidth = previewElement.scrollWidth || previewElement.offsetWidth || 794;
+      const contentHeight = previewElement.scrollHeight || previewElement.offsetHeight;
+      
+      if (!contentWidth || !contentHeight) {
+        message.error({ content: 'Cannot determine content dimensions. Please try again.', key: 'pdf-gen' });
+        return;
+      }
       
       // Capture the preview component as canvas
-      const canvas = await html2canvas(previewComponentRef, {
-        allowTaint: true,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff',
-        scale: scale,
-        width: contentWidth,
-        height: contentHeight,
-        windowWidth: contentWidth,
-        windowHeight: contentHeight,
-      } as any);
+      let canvas;
+      try {
+        canvas = await html2canvas(previewElement, {
+          allowTaint: true,
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          scale: scale,
+          width: contentWidth,
+          height: contentHeight,
+          windowWidth: contentWidth,
+          windowHeight: contentHeight,
+        } as any);
+      } catch (canvasError) {
+        console.error('html2canvas error:', canvasError);
+        message.error({ content: 'Failed to capture preview. Please try again.', key: 'pdf-gen' });
+        return;
+      }
+
+      if (!canvas || canvas.width === 0 || canvas.height === 0) {
+        message.error({ content: 'Failed to generate canvas. Please try again.', key: 'pdf-gen' });
+        return;
+      }
 
       const pdf = new jsPDF('p', 'mm', 'a4');
       
       // Calculate the scaling to fit A4 width
-      // Canvas is at 794px * scale, we need to fit it to 210mm
+      // Canvas is at contentWidth * scale, we need to fit it to 210mm
       const imgWidthMm = A4_WIDTH_MM; // Always fit to A4 width
       const imgHeightMm = (canvas.height / canvas.width) * A4_WIDTH_MM;
       
@@ -1570,7 +1609,7 @@ function ChargePointDetailNew() {
       const pageHeightPx = (A4_HEIGHT_MM / imgHeightMm) * canvas.height;
       
       // Calculate number of pages needed
-      const totalPages = Math.ceil(imgHeightMm / A4_HEIGHT_MM);
+      const totalPages = Math.ceil(imgHeightMm / A4_HEIGHT_MM) || 1;
       
       // Split image into pages
       for (let page = 0; page < totalPages; page++) {
@@ -1590,7 +1629,12 @@ function ChargePointDetailNew() {
         pageCanvas.height = currentPageHeightPx;
         const pageCtx = pageCanvas.getContext('2d');
         
-        if (pageCtx) {
+        if (!pageCtx) {
+          console.error('Failed to get 2d context for page canvas');
+          continue;
+        }
+        
+        try {
           // Draw the portion of the image for this page
           pageCtx.drawImage(
             canvas,
@@ -1599,10 +1643,19 @@ function ChargePointDetailNew() {
           );
           
           const pageImgData = pageCanvas.toDataURL('image/png', 1.0);
+          
+          if (!pageImgData || pageImgData === 'data:,') {
+            console.error('Failed to generate image data for page', page);
+            continue;
+          }
+          
           const currentPageHeightMm = (currentPageHeightPx / canvas.height) * imgHeightMm;
           
           // Add image to PDF page - fit to A4 width
-          pdf.addImage(pageImgData, 'PNG', 0, 0, A4_WIDTH_MM, currentPageHeightMm);
+          pdf.addImage(pageImgData, 'PNG', 0, 0, A4_WIDTH_MM, currentPageHeightMm, undefined, 'FAST');
+        } catch (pageError) {
+          console.error('Error processing page', page, ':', pageError);
+          // Continue with next page
         }
       }
 
@@ -1612,9 +1665,14 @@ function ChargePointDetailNew() {
       const filename = `Charger_Health_Report_${chargePointData.serialNumber}_${startDate.format('YYYY-MM-DD')}_to_${endDate.format('YYYY-MM-DD')}.pdf`;
 
       // Download PDF
-      pdf.save(filename);
-
-      message.success({ content: 'Report downloaded successfully', key: 'pdf-gen' });
+      try {
+        pdf.save(filename);
+        message.success({ content: 'Report downloaded successfully', key: 'pdf-gen' });
+      } catch (saveError) {
+        console.error('Error saving PDF:', saveError);
+        message.error({ content: 'Failed to save PDF. Please try again.', key: 'pdf-gen' });
+        return;
+      }
 
       // Close modals
       setIsPreviewModalOpen(false);
@@ -1622,7 +1680,8 @@ function ChargePointDetailNew() {
       setExportDateRange(null);
     } catch (error) {
       console.error('Error generating PDF:', error);
-      message.error({ content: 'Failed to generate PDF. Please try again.', key: 'pdf-gen' });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      message.error({ content: `Failed to generate PDF: ${errorMessage}. Please try again.`, key: 'pdf-gen', duration: 5 });
     }
   };
 
@@ -3980,6 +4039,7 @@ function ChargePointDetailNew() {
             type="primary"
             icon={<FontAwesomeIcon icon={faDownload} style={{ marginRight: 8 }} />}
             onClick={handleExportChargerHealthReport}
+            disabled={!previewComponentRef || !healthReportData}
             style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
           >
             Download PDF
