@@ -257,15 +257,15 @@
 .content-card.chart-card-large {
   display: flex;
   flex-direction: column;
-  min-height: 280px;
+  min-height: auto;
   overflow: visible;
   padding-bottom: 0;
 }
 
 .chart-container-large {
-  height: 250px !important;
-  min-height: 250px !important;
-  max-height: 250px !important;
+  height: 200px !important;
+  min-height: 200px !important;
+  max-height: 200px !important;
   padding: 0 !important;
   margin: 0 !important;
   width: 100% !important;
@@ -279,23 +279,24 @@
   height: 150px !important;
   min-height: 150px !important;
   max-height: 150px !important;
-  margin-bottom: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
   overflow: hidden !important;
 }
 
 .chart-container-large > div {
   width: 100% !important;
   height: 100% !important;
-  min-height: 250px !important;
-  max-height: 250px !important;
+  min-height: 200px !important;
+  max-height: 200px !important;
 }
 
 .card-header {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 12px 0;
-  padding: 0 0 12px 0;
+  margin: 0 0 8px 0;
+  padding: 0 0 8px 0;
   border-bottom: 1px solid #f0f0f0;
   flex-shrink: 0;
 }
@@ -378,7 +379,7 @@
 .breakdown-text-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   flex: 1;
 }
 
@@ -510,6 +511,94 @@
   min-width: 24px;
   text-align: center;
   font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Session Stacked Bar - Similar to Alerts SegmentedBar */
+.session-stacked-bar-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+}
+
+.session-stacked-bar {
+  display: flex;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f0f0f0;
+  margin: 0;
+}
+
+.session-bar-segment {
+  transition: width 0.3s ease;
+}
+
+.session-bar-labels {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+}
+
+.session-bar-label-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-bar-legend {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.session-bar-legend.positive {
+  background: #36B37E;
+}
+
+.session-bar-legend.negative {
+  background: #FF5630;
+}
+
+.session-bar-text {
+  font-size: 10px;
+  color: #333333;
+  font-weight: 500;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.session-breakdown-details {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  padding: 6px 0 0 0;
+  margin: 6px 0 0 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.session-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.session-detail-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #333333;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.session-detail-text {
+  font-size: 10px;
+  color: #666666;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-left: 8px;
 }
 
 /* Table Section */

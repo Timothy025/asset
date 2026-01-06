@@ -404,9 +404,11 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <FontAwesomeIcon icon={faBolt} />
             </div>
             <div>
-              <div className="banner-title">CHARGER HEALTH REPORT</div>
+              <div className="banner-title">{data.serialNumber} HEALTH REPORT</div>
               <div className="banner-subtitle">
-                Serial: {data.serialNumber} | CPID: {data.cpid}
+                {data.make && `Make: ${data.make}`}
+                {data.model && ` | Model: ${data.model}`}
+                {data.make || data.model ? ' | ' : ''}CPID: {data.cpid}
                 {data.station && ` | Station: ${data.station}`}
                 {data.capacity && ` | Capacity: ${data.capacity}`}
                 <span className="banner-date-inline"> | {data.dateRange.start} - {data.dateRange.end}</span>
@@ -435,38 +437,78 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
             <div className="stat-value">
               {data.capacity ? data.capacity.replace(/\s/g, '') : 'N/A'}/{data.maxPeakPower || data.peakPowerDelivered}kW
             </div>
-            <div className="stat-label">Capacity vs Max Peak Power</div>
+            <div className="stat-label">Max Peak power by Capacity</div>
           </div>
         </div>
       </div>
 
-      {/* Session Breakdown - Horizontal Stacked Chart */}
+      {/* Session Breakdown - Stacked Bar Style (from Alerts) */}
       <div className="session-breakdown-section">
-        <div className="content-card full-width chart-card-large">
+        <div className="content-card full-width">
           <div className="card-header">
-            <span className="card-title">Total Sessions: {totalSessions} (Positive: {totalPositive}, Negative: {totalNegative})</span>
+            <span className="card-title">Total Sessions: {totalSessions}</span>
           </div>
-          <div className="chart-container-large">
-            <ReactECharts 
-              option={sessionBreakdownOptions} 
-              style={{ height: '150px', width: '100%' }}
-              opts={{ renderer: 'canvas', width: 794, height: 150 }}
-              notMerge={true}
-              lazyUpdate={false}
-            />
-          </div>
-          {/* Session Breakdown Text */}
-          <div className="session-breakdown-text">
-            <div className="breakdown-text-section">
-              <div className="breakdown-text-label">Positive Sessions ({totalPositive}):</div>
-              <div className="breakdown-text-details">
-                Remote Start Session: {remoteStartPositive} | Auto Charge/RFID Session: {autoChargePositive}
+          <div className="session-stacked-bar-container">
+            <div className="session-stacked-bar" style={{ height: '24px' }}>
+              <div 
+                className="session-bar-segment positive"
+                style={{
+                  width: `${positivePercentage}%`,
+                  background: colors.semantic.success.main,
+                  height: '100%',
+                  borderTopLeftRadius: '4px',
+                  borderBottomLeftRadius: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#fff',
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  fontFamily: 'IBM Plex Sans, sans-serif',
+                }}
+                title={`Positive: ${totalPositive} (${positivePercentage}%)`}
+              >
+                {totalPositive > 0 && positivePercentage > 10 ? `${totalPositive} (${positivePercentage}%)` : ''}
+              </div>
+              <div 
+                className="session-bar-segment negative"
+                style={{
+                  width: `${negativePercentage}%`,
+                  background: colors.semantic.error.main,
+                  height: '100%',
+                  borderTopRightRadius: '4px',
+                  borderBottomRightRadius: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#fff',
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  fontFamily: 'IBM Plex Sans, sans-serif',
+                }}
+                title={`Negative: ${totalNegative} (${negativePercentage}%)`}
+              >
+                {totalNegative > 0 ? `${totalNegative} (${negativePercentage}%)` : ''}
               </div>
             </div>
-            <div className="breakdown-text-section">
-              <div className="breakdown-text-label">Negative Sessions ({totalNegative}):</div>
-              <div className="breakdown-text-details">
-                Remote Start Session: {remoteStartNegative} | Auto Charge/RFID Session: {autoChargeNegative}
+            <div className="session-bar-labels">
+              <div className="session-bar-label-item">
+                <span className="session-bar-legend positive"></span>
+                <span className="session-bar-text">Positive: {totalPositive} ({positivePercentage}%)</span>
+              </div>
+              <div className="session-bar-label-item">
+                <span className="session-bar-legend negative"></span>
+                <span className="session-bar-text">Negative: {totalNegative} ({negativePercentage}%)</span>
+              </div>
+            </div>
+            <div className="session-breakdown-details">
+              <div className="session-detail-row">
+                <span className="session-detail-label">Positive Sessions ({totalPositive}):</span>
+                <span className="session-detail-text">Remote Start Session: {remoteStartPositive} | Auto Charge/RFID Session: {autoChargePositive}</span>
+              </div>
+              <div className="session-detail-row">
+                <span className="session-detail-label">Negative Sessions ({totalNegative}):</span>
+                <span className="session-detail-text">Remote Start Session: {remoteStartNegative} | Auto Charge/RFID Session: {autoChargeNegative}</span>
               </div>
             </div>
           </div>
@@ -504,8 +546,8 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <div className="chart-container-large">
                 <ReactECharts 
                   option={uptimeCompactOptions} 
-                  style={{ height: '250px', width: '100%' }}
-                  opts={{ renderer: 'canvas', width: 375, height: 250 }}
+                  style={{ height: '200px', width: '100%' }}
+                  opts={{ renderer: 'canvas', width: 375, height: 200 }}
                   notMerge={true}
                   lazyUpdate={false}
                 />
@@ -520,8 +562,8 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
               <div className="chart-container-large">
                 <ReactECharts 
                   option={sessionHorizontalOptions} 
-                  style={{ height: '250px', width: '100%' }}
-                  opts={{ renderer: 'canvas', width: 375, height: 250 }}
+                  style={{ height: '200px', width: '100%' }}
+                  opts={{ renderer: 'canvas', width: 375, height: 200 }}
                   notMerge={true}
                   lazyUpdate={false}
                 />

@@ -266,15 +266,22 @@ const BoardView: React.FC<BoardViewProps> = ({
     );
   };
 
-  // Get the milestone linked to this task/checklist (only one milestone per checklist)
-  const getLinkedMilestone = (taskId: string): { id: string; name: string; index: number } | null => {
+  // Get the milestone linked to this task/checklist
+  const getLinkedMilestone = (taskId: string, taskStage: ProjectStage): { id: string; name: string; index: number } | null => {
     if (!project?.milestoneHistory) return null;
     
-    // Find the first milestone linked to this task
     for (let index = 0; index < project.milestoneHistory.length; index++) {
       const milestone = project.milestoneHistory[index];
       // Check if milestone is linked to this task via linkedSubStageIds
       if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(taskId)) {
+        return {
+          id: milestone.id,
+          name: milestone.name || milestone.condition,
+          index: index + 1
+        };
+      }
+      // Check if milestone is linked to this task's stage via linkedStageKeys
+      if (milestone.linkedStageKeys && milestone.linkedStageKeys.includes(taskStage)) {
         return {
           id: milestone.id,
           name: milestone.name || milestone.condition,
@@ -300,8 +307,9 @@ const BoardView: React.FC<BoardViewProps> = ({
       return delayedTaskIds.includes(task.id);
     })();
 
-    // Check if task has a linked milestone for purple border
-    const hasMilestone = getLinkedMilestone(task.id) !== null;
+    // Check if this checklist has a linked milestone
+    const linkedMilestone = getLinkedMilestone(task.id, task.stage);
+    const hasMilestone = linkedMilestone !== null;
     
     return (
       <div
@@ -407,40 +415,39 @@ const BoardView: React.FC<BoardViewProps> = ({
               </div>
             )}
           </div>
-          {/* Milestone Flag Icon - Only show when milestone is linked */}
-          {(() => {
-            const linkedMilestone = getLinkedMilestone(task.id);
-            if (!linkedMilestone) return null;
-            
-            return (
-              <Tooltip
-                title={linkedMilestone.name}
-                placement="top"
+          {/* Milestone Flag Icon - Only show for milestone checklists, before the title */}
+          {linkedMilestone && (
+            <Tooltip
+              title={`Milestone ${linkedMilestone.index}: ${linkedMilestone.name}`}
+              placement="top"
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                  marginRight: '6px',
+                  color: '#722ed1',
+                  padding: '2px',
+                  minWidth: '16px'
+                }}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                    marginRight: '8px',
+                <FontAwesomeIcon 
+                  icon={faFlag} 
+                  style={{ 
+                    fontSize: '13px',
+                    fontWeight: 'bold',
                     color: '#722ed1'
-                  }}
-                >
-                  <FontAwesomeIcon 
-                    icon={faFlag} 
-                    style={{ 
-                      fontSize: '12px'
-                    }} 
-                  />
-                </div>
-              </Tooltip>
-            );
-          })()}
+                  }} 
+                />
+              </div>
+            </Tooltip>
+          )}
           <div style={{
             flex: '1 1 0',
-            color: 'black',
+            color: linkedMilestone ? '#722ed1' : 'black',
             fontSize: '12px',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
             fontWeight: '700',

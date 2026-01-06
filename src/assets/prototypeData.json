@@ -30,7 +30,8 @@
           "condition": "All stakeholders approved",
           "date": "2025-06-20",
           "changedAt": "2025-06-20",
-          "changedBy": "Sarah Johnson"
+          "changedBy": "Sarah Johnson",
+          "linkedSubStageIds": ["task-001", "task-005"]
         },
         {
           "id": "milestone-2",
@@ -38,7 +39,26 @@
           "condition": "All permits obtained",
           "date": "2025-07-15",
           "changedAt": "2025-07-10",
-          "changedBy": "Mike Chen"
+          "changedBy": "Mike Chen",
+          "linkedSubStageIds": ["task-010", "task-014"]
+        },
+        {
+          "id": "milestone-3",
+          "name": "Milestone 3",
+          "condition": "Installation planning complete",
+          "date": "2025-08-15",
+          "changedAt": "2025-08-15",
+          "changedBy": "Emma Davis",
+          "linkedSubStageIds": ["task-020"]
+        },
+        {
+          "id": "milestone-4",
+          "name": "Milestone 4",
+          "condition": "All chargers installed",
+          "date": "2025-09-20",
+          "changedAt": "2025-09-20",
+          "changedBy": "Sarah Johnson",
+          "linkedSubStageIds": ["task-030", "task-035"]
         }
       ],
       "chargers": [
@@ -74,7 +94,8 @@
           "condition": "Site preparation completed",
           "date": "2025-07-10",
           "changedAt": "2025-07-10",
-          "changedBy": "David Wilson"
+          "changedBy": "David Wilson",
+          "linkedSubStageIds": ["task-003"]
         }
       ],
       "holdHistory": [

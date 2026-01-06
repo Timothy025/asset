@@ -46,15 +46,15 @@ const GanttView: React.FC<GanttViewProps> = ({
   };
 
   const statusColors: Record<string, string> = {
-    'unassigned': '#C2C2C2',
-    'accepted': '#DAF1D5',
-    'working': '#D0E4FF',
-    'under-review': '#FAF1CE',
-    'completed': '#1890ff'
+    'unassigned': '#8c8c8c', // Grey for Yet to start
+    'accepted': '#8c8c8c', // Grey for Yet to start
+    'working': '#52c41a', // Green for In progress
+    'under-review': '#52c41a', // Green for In progress
+    'completed': '#1890ff' // Blue for Completed
   };
 
   // Legend filter state - null means show all, otherwise filter by selected type
-  type LegendFilterType = 'stage' | 'unassigned' | 'assigned' | 'working' | 'under-review' | 'completed' | 'baseline' | 'rebaselined' | 'milestone' | 'signature' | 'on-hold' | null;
+  type LegendFilterType = 'yet-to-start' | 'in-progress' | 'completed' | 'milestone' | 'signature' | 'on-hold' | null;
   const [activeLegendFilter, setActiveLegendFilter] = useState<LegendFilterType>(null);
 
   // Toggle legend filter
@@ -521,7 +521,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     // Check if task overlaps with on-hold periods and split if needed
     // Completed tasks stay in their original position (not split)
     if (holdPeriodPositions.length > 0 && !task.completed) {
-      // Calculate task's date range
+      // Calculate task's date range based on original duration
       const taskStartDate = task.dueDate ? dayjs(task.dueDate).subtract(duration * 7, 'days').toDate() : timelineRangeStart;
       const taskEndDate = task.dueDate ? dayjs(task.dueDate).toDate() : new Date(timelineRangeStart.getTime() + duration * 7 * 24 * 60 * 60 * 1000);
       
@@ -547,24 +547,51 @@ const GanttView: React.FC<GanttViewProps> = ({
           const holdStartPercent = (holdStartDays / totalDays) * 100;
           const holdEndPercent = (holdEndDays / totalDays) * 100;
           
-          // Split the task: part before hold and part after hold
-          if (taskStartDate < holdStart && taskEndDate > holdEnd) {
-            // Task spans across the hold period - split into two parts
+          // Always split tasks that overlap with hold periods to show continuation after hold
+          if (taskStartDate < holdStart) {
+            // Task starts before hold - show first part before hold
             isSplit = true;
-            // First part: from task start to hold start
             left = Math.max(0, taskStartPercent);
             width = Math.max(0, holdStartPercent - taskStartPercent);
-            // Second part: from hold end to task end
-            secondLeft = Math.max(0, holdEndPercent);
-            secondWidth = Math.max(0, taskEndPercent - holdEndPercent);
+            
+            // Always show continuation after hold if task originally extended beyond
+            if (taskEndDate > holdEnd) {
+              // Task extends beyond hold - show second part after hold
+              secondLeft = Math.max(0, holdEndPercent);
+              secondWidth = Math.max(0, taskEndPercent - holdEndPercent);
+            } else {
+              // Task ends during or just after hold - still show a continuation bar after hold
+              // Calculate minimum continuation (at least 1 week or until timeline end)
+              const continuationEnd = Math.min(taskEndPercent, 100);
+              secondLeft = Math.max(0, holdEndPercent);
+              secondWidth = Math.max(2, continuationEnd - holdEndPercent); // At least 2% width for visibility
+            }
           } else if (taskStartDate >= holdStart && taskStartDate <= holdEnd) {
-            // Task starts during hold - only show part after hold
-            left = Math.max(0, holdEndPercent);
-            width = Math.max(0, taskEndPercent - holdEndPercent);
+            // Task starts during hold
+            isSplit = true;
+            // First part: empty or minimal (task starts in hold)
+            left = Math.max(0, taskStartPercent);
+            width = 0;
+            
+            // Always show continuation after hold
+            if (taskEndDate > holdEnd) {
+              // Task extends beyond hold - show second part after hold
+              secondLeft = Math.max(0, holdEndPercent);
+              secondWidth = Math.max(0, taskEndPercent - holdEndPercent);
+            } else {
+              // Task ends during hold - still show a continuation bar after hold
+              const continuationEnd = Math.min(taskEndPercent, 100);
+              secondLeft = Math.max(0, holdEndPercent);
+              secondWidth = Math.max(2, continuationEnd - holdEndPercent); // At least 2% width for visibility
+            }
           } else if (taskEndDate > holdStart && taskEndDate <= holdEnd) {
-            // Task ends during hold - only show part before hold
+            // Task ends during hold - show first part before hold, and continuation after
+            isSplit = true;
             left = Math.max(0, taskStartPercent);
             width = Math.max(0, holdStartPercent - taskStartPercent);
+            // Show continuation after hold
+            secondLeft = Math.max(0, holdEndPercent);
+            secondWidth = Math.max(2, Math.min(5, 100 - holdEndPercent)); // Small continuation bar
           }
           break; // Only handle the first overlapping hold period
         }
@@ -598,22 +625,9 @@ const GanttView: React.FC<GanttViewProps> = ({
 
 
 
-  // Function to get different colors for rebaselined tasks
+  // Function to get grey color for rebaselined tasks
   const getRebaselinedColor = (taskId: string) => {
-    const colors = [
-      '#722ed1', // Purple
-      '#9254de', // Light Purple
-      '#b37feb', // Lighter Purple
-      '#d3adf7', // Very Light Purple
-      '#531dab', // Dark Purple
-      '#7c3aed', // Medium Purple
-      '#a855f7', // Bright Purple
-      '#c084fc', // Pale Purple
-    ];
-
-    // Use task ID to consistently assign colors
-    const index = parseInt(taskId.split('-')[1]) % colors.length;
-    return colors[index];
+    return '#8c8c8c'; // Grey for all rebaselined tasks
   };
 
   // Create timeline data with stages and their tasks
@@ -752,7 +766,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           flexWrap: 'wrap'
         }}>
           <div 
-            onClick={() => toggleLegendFilter('unassigned')}
+            onClick={() => toggleLegendFilter('yet-to-start')}
             style={{ 
               display: 'flex', 
               alignItems: 'center', 
@@ -760,16 +774,16 @@ const GanttView: React.FC<GanttViewProps> = ({
               cursor: 'pointer',
               padding: '4px 8px',
               borderRadius: 4,
-              backgroundColor: activeLegendFilter === 'unassigned' ? '#fafafa' : 'transparent',
-              border: activeLegendFilter === 'unassigned' ? '1px solid #C2C2C2' : '1px solid transparent',
+              backgroundColor: activeLegendFilter === 'yet-to-start' ? '#fafafa' : 'transparent',
+              border: activeLegendFilter === 'yet-to-start' ? '1px solid #8c8c8c' : '1px solid transparent',
               transition: 'all 0.2s'
             }}
           >
-            <div style={{ width: 16, height: 8, backgroundColor: '#C2C2C2', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'unassigned' ? '#595959' : undefined }}>Unassigned</Text>
+            <div style={{ width: 16, height: 8, backgroundColor: '#8c8c8c', borderRadius: 2 }} />
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'yet-to-start' ? '#595959' : undefined }}>Yet to start</Text>
           </div>
           <div 
-            onClick={() => toggleLegendFilter('assigned')}
+            onClick={() => toggleLegendFilter('in-progress')}
             style={{ 
               display: 'flex', 
               alignItems: 'center', 
@@ -777,47 +791,13 @@ const GanttView: React.FC<GanttViewProps> = ({
               cursor: 'pointer',
               padding: '4px 8px',
               borderRadius: 4,
-              backgroundColor: activeLegendFilter === 'assigned' ? '#f6ffed' : 'transparent',
-              border: activeLegendFilter === 'assigned' ? '1px solid #52c41a' : '1px solid transparent',
+              backgroundColor: activeLegendFilter === 'in-progress' ? '#f6ffed' : 'transparent',
+              border: activeLegendFilter === 'in-progress' ? '1px solid #52c41a' : '1px solid transparent',
               transition: 'all 0.2s'
             }}
           >
-            <div style={{ width: 16, height: 8, backgroundColor: '#DAF1D5', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'assigned' ? '#52c41a' : undefined }}>Assigned</Text>
-          </div>
-          <div 
-            onClick={() => toggleLegendFilter('working')}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 8, 
-              cursor: 'pointer',
-              padding: '4px 8px',
-              borderRadius: 4,
-              backgroundColor: activeLegendFilter === 'working' ? '#e6f7ff' : 'transparent',
-              border: activeLegendFilter === 'working' ? '1px solid #1890ff' : '1px solid transparent',
-              transition: 'all 0.2s'
-            }}
-          >
-            <div style={{ width: 16, height: 8, backgroundColor: '#D0E4FF', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'working' ? '#1890ff' : undefined }}>Working</Text>
-          </div>
-          <div 
-            onClick={() => toggleLegendFilter('under-review')}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 8, 
-              cursor: 'pointer',
-              padding: '4px 8px',
-              borderRadius: 4,
-              backgroundColor: activeLegendFilter === 'under-review' ? '#fffbe6' : 'transparent',
-              border: activeLegendFilter === 'under-review' ? '1px solid #faad14' : '1px solid transparent',
-              transition: 'all 0.2s'
-            }}
-          >
-            <div style={{ width: 16, height: 8, backgroundColor: '#FAF1CE', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'under-review' ? '#d48806' : undefined }}>Under Review</Text>
+            <div style={{ width: 16, height: 8, backgroundColor: '#52c41a', borderRadius: 2 }} />
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'in-progress' ? '#52c41a' : undefined }}>In progress</Text>
           </div>
           <div 
             onClick={() => toggleLegendFilter('completed')}
@@ -835,40 +815,6 @@ const GanttView: React.FC<GanttViewProps> = ({
           >
             <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'completed' ? '#1890ff' : undefined }}>Completed</Text>
-          </div>
-          <div 
-            onClick={() => toggleLegendFilter('baseline')}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 8, 
-              cursor: 'pointer',
-              padding: '4px 8px',
-              borderRadius: 4,
-              backgroundColor: activeLegendFilter === 'baseline' ? '#fafafa' : 'transparent',
-              border: activeLegendFilter === 'baseline' ? '1px solid #bfbfbf' : '1px solid transparent',
-              transition: 'all 0.2s'
-            }}
-          >
-            <div style={{ width: 16, height: 8, backgroundColor: '#bfbfbf', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'baseline' ? '#595959' : undefined }}>Baseline</Text>
-          </div>
-          <div 
-            onClick={() => toggleLegendFilter('rebaselined')}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 8, 
-              cursor: 'pointer',
-              padding: '4px 8px',
-              borderRadius: 4,
-              backgroundColor: activeLegendFilter === 'rebaselined' ? '#fff7e6' : 'transparent',
-              border: activeLegendFilter === 'rebaselined' ? '1px solid #fa8c16' : '1px solid transparent',
-              transition: 'all 0.2s'
-            }}
-          >
-            <div style={{ width: 16, height: 8, backgroundColor: '#fa8c16', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'rebaselined' ? '#fa8c16' : undefined }}>Rebaselined</Text>
           </div>
           <div 
             onClick={() => toggleLegendFilter('milestone')}
@@ -902,17 +848,11 @@ const GanttView: React.FC<GanttViewProps> = ({
             }}
           >
                     <div style={{
-              width: 18,
-              height: 18,
-                      borderRadius: '50%',
+              width: 2,
+              height: 16,
               backgroundColor: '#E23151',
-              color: '#fff',
-              display: 'flex',
-              alignItems: 'center',
-                      justifyContent: 'center',
-              fontSize: '11px',
-              fontWeight: 'bold'
-            }}>S</div>
+              borderRadius: 1
+            }} />
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'signature' ? '#E23151' : undefined }}>Signature Date</Text>
                             </div>
           <div 
@@ -965,7 +905,34 @@ const GanttView: React.FC<GanttViewProps> = ({
 
           {/* Stages and Tasks - Flat Structure */}
           <div style={{ flex: 1, overflow: 'hidden' }}>
-            {timelineData.map((item, index) => (
+            {timelineData.map((item, index) => {
+              // Apply filter to tasks (stages are always shown)
+              if (item.type === 'task' && activeLegendFilter) {
+                const taskStatus = getTaskStatus(item.task!);
+                const isMilestone = isMilestoneChecklist(item.task!);
+                const barStyle = getTaskBarStyle(item.task!);
+                
+                let isVisible = false;
+                if (activeLegendFilter === 'yet-to-start') {
+                  isVisible = taskStatus === 'unassigned' || taskStatus === 'accepted';
+                } else if (activeLegendFilter === 'in-progress') {
+                  isVisible = taskStatus === 'working' || taskStatus === 'under-review';
+                } else if (activeLegendFilter === 'completed') {
+                  isVisible = taskStatus === 'completed';
+                } else if (activeLegendFilter === 'milestone') {
+                  isVisible = isMilestone;
+                } else if (activeLegendFilter === 'signature') {
+                  isVisible = barStyle.startsInPreKickOff;
+                } else if (activeLegendFilter === 'on-hold') {
+                  isVisible = false; // Tasks hidden when on-hold filter active
+                } else {
+                  isVisible = true;
+                }
+                
+                if (!isVisible) return null;
+              }
+              
+              return (
               <div key={item.id} style={{
                 height: 40,
                 borderBottom: '1px solid #f0f0f0',
@@ -995,7 +962,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                       width: 6,
                       height: 6,
                       borderRadius: '2px',
-                      backgroundColor: statusColors[getTaskStatus(item.task!)]
+                        backgroundColor: isMilestoneChecklist(item.task!) ? '#722ed1' : statusColors[getTaskStatus(item.task!)]
                     }} />
                     <Text style={{ fontSize: '12px', flex: 1 }}>
                       {item.title}
@@ -1003,7 +970,8 @@ const GanttView: React.FC<GanttViewProps> = ({
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -1067,7 +1035,33 @@ const GanttView: React.FC<GanttViewProps> = ({
               {/* Timeline bars */}
               {timelineData.map((item, index) => {
                 if (item.type === 'stage') {
-                  // Stage progress bar - shows completion percentage
+                  // Stage progress bar - shows completion percentage with on-hold periods as dark grey segments
+                  const isHoldVisible = !activeLegendFilter || activeLegendFilter === 'on-hold';
+                  
+                  // Calculate progress segments: before hold, during hold, after hold
+                  const progressPercent = item.progress || 0;
+                  let progressBeforeHold = progressPercent;
+                  let progressAfterHold = 0;
+                  
+                  // Find if progress extends beyond any hold period
+                  if (holdPeriodPositions.length > 0) {
+                    const holdEndPercent = Math.max(...holdPeriodPositions.map(h => parseFloat(h.left.replace('%', '')) + parseFloat(h.width.replace('%', ''))));
+                    if (progressPercent > holdEndPercent) {
+                      progressBeforeHold = holdEndPercent;
+                      progressAfterHold = progressPercent - holdEndPercent;
+                    } else {
+                      // Progress is before or during hold
+                      const firstHoldStart = Math.min(...holdPeriodPositions.map(h => parseFloat(h.left.replace('%', ''))));
+                      if (progressPercent <= firstHoldStart) {
+                        progressBeforeHold = progressPercent;
+                        progressAfterHold = 0;
+                      } else {
+                        progressBeforeHold = firstHoldStart;
+                        progressAfterHold = 0;
+                      }
+                    }
+                  }
+                  
                   return (
                     <div key={item.id} style={{
                       position: 'absolute',
@@ -1088,23 +1082,81 @@ const GanttView: React.FC<GanttViewProps> = ({
                         borderRadius: 4,
                         border: '1px solid #d9d9d9'
                       }} />
-                      {/* Progress bar (actual completion percentage) */}
+                      
+                      {/* Progress bar before on-hold (green) */}
+                      {progressBeforeHold > 0 && (
                       <div style={{
                         position: 'absolute',
                         left: '0%',
-                        width: `${item.progress}%`,
+                          width: `${progressBeforeHold}%`,
                         height: 20,
                         backgroundColor: '#52c41a',
                         borderRadius: 4,
                         cursor: 'pointer',
+                          zIndex: 1
+                        }} />
+                      )}
+                      
+                      {/* On-hold periods as dark grey segments */}
+                      {holdPeriodPositions.length > 0 && holdPeriodPositions.map((hold) => (
+                        <Tooltip
+                          key={hold.id}
+                          title={
+                            <div>
+                              <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                                On-Hold Period
+                              </div>
+                              <div style={{ fontSize: 12 }}>{hold.formattedStart} - {hold.formattedEnd}</div>
+                              {hold.reason && <div style={{ fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.8)' }}>{hold.reason}</div>}
+                            </div>
+                          }
+                        >
+                          <div style={{
+                            position: 'absolute',
+                            left: hold.left,
+                            width: hold.width,
+                            height: 20,
+                            background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 4px, #e8e8e8 4px, #e8e8e8 8px)',
+                            borderRadius: 4,
+                            cursor: 'pointer',
+                            opacity: isHoldVisible ? 1 : 0.2,
+                            transition: 'opacity 0.2s',
+                            zIndex: 2
+                          }} />
+                        </Tooltip>
+                      ))}
+                      
+                      {/* Progress bar after on-hold (green) - continues after hold period */}
+                      {progressAfterHold > 0 && holdPeriodPositions.length > 0 && (
+                        <div style={{
+                          position: 'absolute',
+                          left: `${Math.max(...holdPeriodPositions.map(h => parseFloat(h.left.replace('%', '')) + parseFloat(h.width.replace('%', ''))))}%`,
+                          width: `${progressAfterHold}%`,
+                          height: 20,
+                          backgroundColor: '#52c41a',
+                          borderRadius: 4,
+                          cursor: 'pointer',
+                          zIndex: 1
+                        }} />
+                      )}
+                      
+                      {/* Progress percentage text - positioned over the entire progress bar area */}
+                      <div style={{
+                        position: 'absolute',
+                        left: '0%',
+                        width: '100%',
+                        height: 20,
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center'
+                        justifyContent: 'center',
+                        zIndex: 10,
+                        pointerEvents: 'none'
                       }}>
                         <Text style={{
                           fontSize: '11px',
-                          color: 'white',
-                          fontWeight: 'bold'
+                          color: progressPercent > 50 ? 'white' : '#262626',
+                          fontWeight: 'bold',
+                          textShadow: progressPercent > 50 ? '0 1px 2px rgba(0,0,0,0.3)' : 'none'
                         }}>
                           {item.progress}%
                         </Text>
@@ -1122,26 +1174,24 @@ const GanttView: React.FC<GanttViewProps> = ({
                     if (!activeLegendFilter) return true; // No filter, show all
                     
                     // Map filter to task status
-                    const statusMap: Record<string, string> = {
-                      'unassigned': 'unassigned',
-                      'assigned': 'accepted',
-                      'working': 'working',
-                      'under-review': 'under-review',
-                      'completed': 'completed'
-                    };
-                    
+                    if (activeLegendFilter === 'yet-to-start') {
+                      return taskStatus === 'unassigned' || taskStatus === 'accepted';
+                    }
+                    if (activeLegendFilter === 'in-progress') {
+                      return taskStatus === 'working' || taskStatus === 'under-review';
+                    }
+                    if (activeLegendFilter === 'completed') {
+                      return taskStatus === 'completed';
+                    }
                     if (activeLegendFilter === 'milestone') return isMilestone;
                     if (activeLegendFilter === 'signature') return barStyle.startsInPreKickOff;
-                    if (activeLegendFilter === 'baseline') return true; // Show all tasks for baseline filter
-                    if (activeLegendFilter === 'rebaselined') return barStyle.isRebaselined;
                     if (activeLegendFilter === 'on-hold') return false; // Tasks hidden when on-hold filter active
-                    
-                    // Status-based filters
-                    const mappedStatus = statusMap[activeLegendFilter];
-                    if (mappedStatus) return taskStatus === mappedStatus;
                     
                     return true;
                   })();
+
+                  // Don't render if not visible (filtered out)
+                  if (!isTaskVisible) return null;
 
                   return (
                     <div key={item.id} style={{
@@ -1153,41 +1203,8 @@ const GanttView: React.FC<GanttViewProps> = ({
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'center',
-                      gap: 2,
-                      opacity: isTaskVisible ? 1 : 0.15,
-                      transition: 'opacity 0.2s'
+                      gap: 2
                     }}>
-                      {/* Signature Date indicator for tasks starting in Pre Kick Off */}
-                      {barStyle.startsInPreKickOff && parseFloat(barStyle.width.replace('%', '')) > 0 && (
-                        <Tooltip title="Starts from Signature Date">
-                          <div style={{
-                            position: 'absolute',
-                            left: barStyle.left,
-                            top: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '2px',
-                            fontSize: '10px',
-                            color: '#E23151',
-                            fontWeight: 600,
-                            whiteSpace: 'nowrap',
-                            zIndex: 5
-                          }}>
-                            <span style={{
-                              width: '18px',
-                              height: '18px',
-                              borderRadius: '50%',
-                              backgroundColor: '#E23151',
-                              color: '#fff',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '11px',
-                              fontWeight: 'bold'
-                            }}>S</span>
-                          </div>
-                        </Tooltip>
-                      )}
 
                       {/* Top bar - Actual status bar (first part) */}
                       {parseFloat(barStyle.width.replace('%', '')) > 0 && (
@@ -1196,7 +1213,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                         left: barStyle.left,
                         width: barStyle.width,
                         height: 12,
-                          backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone checklists
+                          backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone, otherwise color based on task status
                         borderRadius: 2,
                         cursor: 'pointer',
                         top: 6
@@ -1210,7 +1227,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                         left: barStyle.left,
                         width: barStyle.width,
                         height: 12,
-                          backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
+                          backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone, grey for baseline/planned bars
                         borderRadius: 2,
                         cursor: 'pointer',
                         top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
@@ -1230,6 +1247,100 @@ const GanttView: React.FC<GanttViewProps> = ({
                       </div>
                       )}
 
+                      {/* On-hold periods as striped bars in task area */}
+                      {holdPeriodPositions.length > 0 && holdPeriodPositions.map((hold) => {
+                        // Check if this hold period overlaps with the task bar area
+                        const taskStart = parseFloat(barStyle.left.replace('%', ''));
+                        const taskEnd = taskStart + parseFloat(barStyle.width.replace('%', ''));
+                        const holdStart = parseFloat(hold.left.replace('%', ''));
+                        const holdEnd = holdStart + parseFloat(hold.width.replace('%', ''));
+                        
+                        // Check if hold period overlaps with the first part of the task
+                        const overlapsFirstPart = holdEnd > taskStart && holdStart < taskEnd;
+                        
+                        // For split tasks, also check if hold overlaps with the gap or second part
+                        let overlapsGapOrSecond = false;
+                        if (barStyle.isSplit) {
+                          const firstPartEnd = taskEnd;
+                          const secondPartStart = parseFloat(barStyle.secondLeft.replace('%', ''));
+                          const secondPartEnd = secondPartStart + parseFloat(barStyle.secondWidth.replace('%', ''));
+                          // Check if hold is in the gap between parts or overlaps second part
+                          overlapsGapOrSecond = (holdStart >= firstPartEnd && holdEnd <= secondPartStart) || 
+                                                 (holdEnd > secondPartStart && holdStart < secondPartEnd);
+                        }
+                        
+                        if (overlapsFirstPart || overlapsGapOrSecond) {
+                          const isHoldVisible = !activeLegendFilter || activeLegendFilter === 'on-hold';
+                          // Determine the left and width for the on-hold bar in this task's area
+                          let holdLeft = hold.left;
+                          let holdWidth = hold.width;
+                          
+                          // If hold extends beyond task area, clip it
+                          if (overlapsFirstPart && !barStyle.isSplit) {
+                            // For non-split tasks, show hold only where it overlaps
+                            const clippedStart = Math.max(holdStart, taskStart);
+                            const clippedEnd = Math.min(holdEnd, taskEnd);
+                            holdLeft = `${clippedStart}%`;
+                            holdWidth = `${clippedEnd - clippedStart}%`;
+                          } else if (barStyle.isSplit && overlapsGapOrSecond) {
+                            // For split tasks, show hold in the gap
+                            const firstPartEnd = taskEnd;
+                            const secondPartStart = parseFloat(barStyle.secondLeft.replace('%', ''));
+                            const gapStart = Math.max(holdStart, firstPartEnd);
+                            const gapEnd = Math.min(holdEnd, secondPartStart);
+                            holdLeft = `${gapStart}%`;
+                            holdWidth = `${gapEnd - gapStart}%`;
+                          }
+                          
+                          return (
+                            <Tooltip
+                              key={hold.id}
+                              title={
+                                <div>
+                                  <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                                    On-Hold Period
+                    </div>
+                                  <div style={{ fontSize: 12 }}>{hold.formattedStart} - {hold.formattedEnd}</div>
+                                  {hold.reason && <div style={{ fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.8)' }}>{hold.reason}</div>}
+                                </div>
+                              }
+                            >
+                              <>
+                                {/* On-hold bar in top task bar area */}
+                                <div style={{
+                                  position: 'absolute',
+                                  left: holdLeft,
+                                  width: holdWidth,
+                                  height: 12,
+                                  background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 4px, #e8e8e8 4px, #e8e8e8 8px)',
+                                  borderRadius: 2,
+                                  cursor: 'pointer',
+                                  opacity: isHoldVisible ? 1 : 0.2,
+                                  transition: 'opacity 0.2s',
+                                  top: 6,
+                                  zIndex: 2
+                                }} />
+                                {/* On-hold bar in bottom baseline bar area */}
+                                <div style={{
+                                  position: 'absolute',
+                                  left: holdLeft,
+                                  width: holdWidth,
+                                  height: 12,
+                                  background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 4px, #e8e8e8 4px, #e8e8e8 8px)',
+                                  borderRadius: 2,
+                                  cursor: 'pointer',
+                                  opacity: isHoldVisible ? 1 : 0.2,
+                                  transition: 'opacity 0.2s',
+                                  top: 20,
+                                  zIndex: 2
+                                }} />
+                              </>
+                            </Tooltip>
+                          );
+                        }
+                        return null;
+                      })}
+
                       {/* Second part of split task (after hold period) */}
                       {barStyle.isSplit && parseFloat(barStyle.secondWidth.replace('%', '')) > 0 && (
                         <>
@@ -1239,7 +1350,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                             left: barStyle.secondLeft,
                             width: barStyle.secondWidth,
                             height: 12,
-                            backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone checklists
+                            backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone, otherwise color based on task status
                             borderRadius: 2,
                             cursor: 'pointer',
                             top: 6
@@ -1251,7 +1362,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                             left: barStyle.secondLeft,
                             width: barStyle.secondWidth,
                             height: 12,
-                            backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
+                            backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone, grey for baseline/planned bars
                             borderRadius: 2,
                             cursor: 'pointer',
                             top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
@@ -1262,6 +1373,45 @@ const GanttView: React.FC<GanttViewProps> = ({
                   );
                 }
               })}
+
+              {/* Signature Date indicator line - at the front of Pre Kick Off column */}
+              {(() => {
+                // Check if any task starts in Pre Kick Off
+                const hasSignatureDateTasks = timelineData.some(item => 
+                  item.type === 'task' && item.task && getTaskBarStyle(item.task).startsInPreKickOff
+                );
+
+                if (hasSignatureDateTasks) {
+                  return (
+                    <div style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: '0%',
+                      width: '0px',
+                      height: '100%',
+                      zIndex: 10,
+                      borderLeft: '1px dashed #E23151',
+                      opacity: 0.8
+                    }}>
+                      {/* Signature Date label */}
+                      <div style={{
+                        position: 'absolute',
+                        top: '8px',
+                        left: '4px',
+                        color: '#E23151',
+                        padding: '2px 6px',
+                        fontSize: '10px',
+                        fontWeight: 'bold',
+                        whiteSpace: 'nowrap',
+                        zIndex: 11
+                      }}>
+                        Signature Date
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
 
               {/* Today indicator line */}
               {(() => {
@@ -1310,44 +1460,6 @@ const GanttView: React.FC<GanttViewProps> = ({
                 }} />
               ))}
 
-              {/* Hold Period Overlays - Full height, on top of task bars */}
-              {holdPeriodPositions.length > 0 && holdPeriodPositions.map((hold) => {
-                // Check if hold periods should be highlighted based on filter
-                const isHoldVisible = !activeLegendFilter || activeLegendFilter === 'on-hold';
-                const timelineHeight = Math.max(timelineData.length * 40, 200);
-                
-                return (
-                <Tooltip
-                  key={hold.id}
-                  title={
-                    <div>
-                      <div style={{ fontWeight: 600, marginBottom: 4 }}>
-                        On-Hold Period
-                      </div>
-                      <div style={{ fontSize: 12 }}>{hold.formattedStart} - {hold.formattedEnd}</div>
-                      {hold.reason && <div style={{ fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.8)' }}>{hold.reason}</div>}
-                    </div>
-                  }
-                >
-                  <div style={{
-                      position: 'absolute',
-                    top: 0,
-                    opacity: isHoldVisible ? 1 : 0.2,
-                    transition: 'opacity 0.2s',
-                    left: hold.left,
-                    width: hold.width,
-                    height: timelineHeight,
-                    background: 'repeating-linear-gradient(45deg, rgba(140, 140, 140, 0.6), rgba(140, 140, 140, 0.6) 4px, rgba(232, 232, 232, 0.6) 4px, rgba(232, 232, 232, 0.6) 8px)',
-                    borderLeft: '3px solid #8c8c8c',
-                    borderRight: '3px solid #8c8c8c',
-                    zIndex: 15, // Higher than task bars to be on top
-                      cursor: 'pointer',
-                        pointerEvents: 'auto',
-                    boxSizing: 'border-box'
-                  }} />
-                </Tooltip>
-                );
-              })}
             </div>
           </div>
         </div>
