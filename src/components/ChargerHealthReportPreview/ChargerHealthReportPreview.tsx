@@ -83,7 +83,13 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     xAxis: {
       type: 'category',
-      data: data.dailyUptime.map((d) => d.date.split('-')[0]),
+      data: data.dailyUptime.map((d) => {
+        const parts = d.date.split('-');
+        const day = parts[0];
+        const monthNum = parseInt(parts[1], 10);
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${day} ${monthNames[monthNum - 1]}`; // DD Mon format
+      }),
       axisLine: { 
         show: true,
         lineStyle: { color: colors.neutral[300] },
@@ -190,7 +196,13 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
     },
     xAxis: {
       type: 'category',
-      data: data.dailySessions.map((d) => d.date.split('-')[0]),
+      data: data.dailySessions.map((d) => {
+        const parts = d.date.split('-');
+        const day = parts[0];
+        const monthNum = parseInt(parts[1], 10);
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${day} ${monthNames[monthNum - 1]}`; // DD Mon format
+      }),
       axisLine: { 
         show: true,
         lineStyle: { color: colors.neutral[300] },
@@ -302,31 +314,24 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
       itemGap: 16,
     },
     grid: {
-      left: '5%',
-      right: '5%',
-      bottom: '5%',
+      left: '2%',
+      right: '2%',
+      bottom: '2%',
       top: '12%',
-      containLabel: true,
+      containLabel: false,
     },
     xAxis: {
       type: 'value',
       max: totalSessions,
       axisLine: { 
-        show: true,
-        lineStyle: { color: colors.neutral[300] },
+        show: false,
       },
       axisTick: { show: false },
       axisLabel: { 
-        fontSize: 10, 
-        color: colors.text.secondary,
-        fontFamily: 'IBM Plex Sans, sans-serif',
+        show: false,
       },
       splitLine: { 
-        show: true,
-        lineStyle: { 
-          type: 'dashed',
-          color: colors.neutral[200],
-        },
+        show: false,
       },
     },
     yAxis: {

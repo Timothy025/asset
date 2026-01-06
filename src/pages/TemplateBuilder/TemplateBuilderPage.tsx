@@ -1617,44 +1617,59 @@ const TemplateBuilderPage: React.FC = () => {
     }, [subStage.id, onToggleExpand])
 
     // Format milestone text for display
-    const formatMilestoneText = (subStage: SubStage): string => {
-      const parts: string[] = []
-      
+    const formatStartDate = (subStage: SubStage): string => {
       if (subStage.startDateType) {
-        let startText = ''
         if (subStage.startDateType === 'signature-date') {
-          startText = 'Signature Date'
+          return 'Signature Date'
         } else if (subStage.startDateType === 'project-date') {
           const days = subStage.startDateDays || 0
-          startText = days
+          return days
             ? `Project Start + ${days} day${days !== 1 ? 's' : ''}`
             : 'Project Start'
         }
-        parts.push(`Start: ${startText}`)
       }
-      
+      return ''
+    }
+
+    const formatEndDate = (subStage: SubStage): string => {
       if (subStage.endDateType) {
-        let endText = ''
         if (subStage.endDateType === 'signature-date') {
-          endText = 'Signature Date'
+          return 'Signature Date'
         } else if (subStage.endDateType === 'project-specific-day') {
           const direction = subStage.endDateDirection === 'before' ? 'Before' : subStage.endDateDirection === 'after' ? 'After' : 'Exactly'
           const source = subStage.endDateSource === 'planned' ? 'Planned' : 'Actual'
           if (subStage.endDateDirection === 'exactly') {
-            endText = `Project ${source} Exactly`
+            return `Project ${source} Exactly`
           } else {
             const days = subStage.endDateDays || 0
-            endText = `Project ${source} ${direction} ${days} day${days !== 1 ? 's' : ''}`
+            return `Project ${source} ${direction} ${days} day${days !== 1 ? 's' : ''}`
           }
         } else if (subStage.endDateType === 'checklist-specific-day') {
           const direction = subStage.endDateDirection === 'before' ? 'Before' : subStage.endDateDirection === 'after' ? 'After' : 'Exactly'
           if (subStage.endDateDirection === 'exactly') {
-            endText = 'Checklist Exactly'
+            return 'Checklist Exactly'
           } else {
             const days = subStage.endDateDays || 0
-            endText = `Checklist ${direction} ${days} day${days !== 1 ? 's' : ''}`
+            return `Checklist ${direction} ${days} day${days !== 1 ? 's' : ''}`
           }
         }
+      } else if (subStage.endDateDays) {
+        // If only duration is set (no endDateType), show duration
+        return `${subStage.endDateDays} day${subStage.endDateDays !== 1 ? 's' : ''}`
+      }
+      return ''
+    }
+
+    const formatMilestoneText = (subStage: SubStage): string => {
+      const parts: string[] = []
+      
+      const startText = formatStartDate(subStage)
+      if (startText) {
+        parts.push(`Start: ${startText}`)
+      }
+      
+      const endText = formatEndDate(subStage)
+      if (endText) {
         parts.push(`End: ${endText}`)
       }
       
@@ -1883,18 +1898,35 @@ const TemplateBuilderPage: React.FC = () => {
               </div>
                     </>
                   ) : (
-                    (subStage.startDateType || subStage.endDateDays || subStage.isMilestoneChecklist) && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <Text type="secondary" style={{ fontSize: 12 }}>
-                          {formatMilestoneText(subStage)}
-                        </Text>
+                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.isMilestoneChecklist) && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        {subStage.startDateType && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <Text type="secondary" style={{ fontSize: 12, fontWeight: 500 }}>
+                              Start:
+                            </Text>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                              {formatStartDate(subStage)}
+                            </Text>
+                          </div>
+                        )}
+                        {subStage.startDateType && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <Text type="secondary" style={{ fontSize: 12, fontWeight: 500 }}>
+                              End:
+                            </Text>
+                            <Text type="secondary" style={{ fontSize: 12 }}>
+                              {formatEndDate(subStage) || 'Not set'}
+                            </Text>
+                      </div>
+                        )}
                         {subStage.isMilestoneChecklist && (
                           <FontAwesomeIcon
                             icon={faFlag}
                             style={{ fontSize: '12px', color: '#722ed1' }}
                           />
                         )}
-                      </div>
+                    </div>
                     )
                   )}
                 </div>
@@ -2080,7 +2112,7 @@ const TemplateBuilderPage: React.FC = () => {
                 <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey), margin: 0 }}>
                   {stage.stageLabel}
                 </Title>
-                {isEditMode ? (
+                {isEditMode && (
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
                     <DatePicker.RangePicker
                       value={stage.dateRange}
@@ -2096,13 +2128,6 @@ const TemplateBuilderPage: React.FC = () => {
                       onClick={(e) => e.stopPropagation()}
                     />
                   </div>
-                ) : (
-                  stage.dateRange && stage.dateRange[0] && stage.dateRange[1] && (
-                    <Text type="secondary" style={{ fontSize: '12px', flexShrink: 0 }}>
-                      {stage.dateRange[0].format('MMM DD, YYYY')} - {stage.dateRange[1].format('MMM DD, YYYY')}
-                      {' '}({stage.dateRange[1].diff(stage.dateRange[0], 'day') + 1} days)
-                    </Text>
-                  )
                 )}
               </div>
             }
@@ -2765,56 +2790,6 @@ const TemplateBuilderPage: React.FC = () => {
                 </div>
               )}
             </div>
-            {/* Project Duration Display */}
-            {(() => {
-              const duration = calculateProjectDuration()
-              if (duration !== null) {
-                const validStages = stages.filter(stage => 
-                  stage.dateRange && 
-                  stage.dateRange[0] && 
-                  stage.dateRange[1]
-                )
-                const startDates = validStages.map(stage => stage.dateRange![0]!)
-                const endDates = validStages.map(stage => stage.dateRange![1]!)
-                
-                // Find earliest start date
-                let earliestStart = startDates[0]
-                for (const date of startDates) {
-                  if (date.isBefore(earliestStart)) {
-                    earliestStart = date
-                  }
-                }
-                
-                // Find latest end date
-                let latestEnd = endDates[0]
-                for (const date of endDates) {
-                  if (date.isAfter(latestEnd)) {
-                    latestEnd = date
-                  }
-                }
-                
-                return (
-                  <div style={{ 
-                    display: 'flex', 
-                    flexDirection: 'column', 
-                    gap: 4,
-                    padding: '8px 16px',
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: '4px',
-                    border: '1px solid #d9d9d9'
-                  }}>
-                    <Text strong style={{ fontSize: '13px' }}>Project Duration</Text>
-                    <Text type="secondary" style={{ fontSize: '12px' }}>
-                      {earliestStart.format('MMM DD, YYYY')} - {latestEnd.format('MMM DD, YYYY')}
-                    </Text>
-                    <Text strong style={{ fontSize: '14px', color: colors.primary.main }}>
-                      {duration} day{duration !== 1 ? 's' : ''}
-                    </Text>
-                  </div>
-                )
-              }
-              return null
-            })()}
           </div>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             {/* Checklist actions */}

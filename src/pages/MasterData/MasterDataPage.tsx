@@ -161,6 +161,7 @@ const MasterDataPage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState<string>('')
   const [skuFilter, setSkuFilter] = useState<string>('')
   const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
+  const [createdByFilter, setCreatedByFilter] = useState<string[]>([])
   
   // Stage labels and order (matching Project Detail)
   const stageLabels: Record<ProjectStage, string> = {
@@ -224,6 +225,15 @@ const MasterDataPage: React.FC = () => {
       prev.includes(type) 
         ? prev.filter(t => t !== type) 
         : [...prev, type]
+    )
+  }
+
+  // Handle created by filter toggle
+  const handleCreatedByToggle = (createdBy: string) => {
+    setCreatedByFilter(prev => 
+      prev.includes(createdBy) 
+        ? prev.filter(c => c !== createdBy) 
+        : [...prev, createdBy]
     )
   }
   
@@ -765,6 +775,12 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
+  // Get unique created by values
+  const uniqueCreatedByValues = useMemo(() => {
+    const unique = new Set(templatesData.map(t => t.createdBy))
+    return Array.from(unique).sort()
+  }, [templatesData])
+
   const buildMockTemplateData = (template: Template) => {
     // Mock project template with all 5 stages used in Draft Project
     const baseStages = [
@@ -1112,8 +1128,13 @@ const MasterDataPage: React.FC = () => {
       filtered = filtered.filter(template => templateTypeFilter.includes(template.templateType))
     }
 
+    // Apply created by filter
+    if (createdByFilter.length > 0) {
+      filtered = filtered.filter(template => createdByFilter.includes(template.createdBy))
+    }
+
     return filtered
-  }, [searchValue, templateTypeFilter, templatesData])
+  }, [searchValue, templateTypeFilter, createdByFilter, templatesData])
 
   const filteredMilestoneTemplates = useMemo(() => {
     if (!searchValue) return milestoneTemplates
@@ -1525,16 +1546,86 @@ const MasterDataPage: React.FC = () => {
       align: 'center' as const
     },
     {
-      title: 'Created By',
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>Created By</span>
+          <Popover
+            content={
+              <div style={{ width: 200, maxHeight: 300, overflowY: 'auto' }}>
+                <div style={{ padding: '4px 0' }}>
+                  {uniqueCreatedByValues.map((createdBy) => (
+                    <div 
+                      key={createdBy}
+                      style={{ 
+                        padding: '6px 12px', 
+                        cursor: 'pointer',
+                        backgroundColor: createdByFilter.includes(createdBy) ? '#e6f7ff' : 'transparent',
+                        color: createdByFilter.includes(createdBy) ? '#1890ff' : '#262626',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                      onClick={() => handleCreatedByToggle(createdBy)}
+                    >
+                      <span style={{ 
+                        width: '12px', 
+                        height: '12px', 
+                        border: '1px solid #d9d9d9',
+                        borderRadius: '2px',
+                        backgroundColor: createdByFilter.includes(createdBy) ? '#1890ff' : 'transparent',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '8px',
+                        color: 'white'
+                      }}>
+                        {createdByFilter.includes(createdBy) && '✓'}
+                      </span>
+                      {createdBy}
+                    </div>
+                  ))}
+                  {createdByFilter.length > 0 && (
+                    <div 
+                      style={{ 
+                        padding: '6px 12px', 
+                        cursor: 'pointer',
+                        color: '#ff4d4f',
+                        fontSize: '12px',
+                        borderTop: '1px solid #f0f0f0',
+                        marginTop: '4px'
+                      }}
+                      onClick={() => setCreatedByFilter([])}
+                    >
+                      Clear All Filters
+                    </div>
+                  )}
+                </div>
+              </div>
+            }
+            title="Filter by Created By"
+            trigger="click"
+            placement="bottomRight"
+          >
+            <FontAwesomeIcon icon={faFilter} 
+              style={{ 
+                color: createdByFilter.length > 0 ? '#1890ff' : '#999', 
+                cursor: 'pointer',
+                fontSize: '12px'
+              }} 
+            />
+          </Popover>
+        </div>
+      ),
       dataIndex: 'createdBy',
-      key: 'createdBy',
-      sorter: (a, b) => a.createdBy.localeCompare(b.createdBy)
+      key: 'createdBy'
     },
     {
       title: 'Created Date',
       dataIndex: 'createdDate',
       key: 'createdDate',
-      sorter: (a, b) => new Date(a.createdDate).getTime() - new Date(b.createdDate).getTime()
+      render: (date: string) => dayjs(date).format('DD MMM YYYY')
     },
     {
       title: 'Action',

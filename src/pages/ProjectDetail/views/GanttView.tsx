@@ -752,23 +752,6 @@ const GanttView: React.FC<GanttViewProps> = ({
           flexWrap: 'wrap'
         }}>
           <div 
-            onClick={() => toggleLegendFilter('stage')}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 8, 
-              cursor: 'pointer',
-              padding: '4px 8px',
-              borderRadius: 4,
-              backgroundColor: activeLegendFilter === 'stage' ? '#e6f7ff' : 'transparent',
-              border: activeLegendFilter === 'stage' ? '1px solid #1890ff' : '1px solid transparent',
-              transition: 'all 0.2s'
-            }}
-          >
-            <div style={{ width: 16, height: 8, backgroundColor: '#096dd9', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'stage' ? '#1890ff' : undefined }}>Stage Progress</Text>
-          </div>
-          <div 
             onClick={() => toggleLegendFilter('unassigned')}
             style={{ 
               display: 'flex', 
@@ -1084,9 +1067,6 @@ const GanttView: React.FC<GanttViewProps> = ({
               {/* Timeline bars */}
               {timelineData.map((item, index) => {
                 if (item.type === 'stage') {
-                  // Check if stage should be visible based on filter
-                  const isStageVisible = !activeLegendFilter || activeLegendFilter === 'stage';
-                  
                   // Stage progress bar - shows completion percentage
                   return (
                     <div key={item.id} style={{
@@ -1096,9 +1076,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                       right: 0,
                       height: 40,
                       display: 'flex',
-                      alignItems: 'center',
-                      opacity: isStageVisible ? 1 : 0.15,
-                      transition: 'opacity 0.2s'
+                      alignItems: 'center'
                     }}>
                       {/* Background bar (100% width) */}
                       <div style={{
@@ -1156,7 +1134,6 @@ const GanttView: React.FC<GanttViewProps> = ({
                     if (activeLegendFilter === 'signature') return barStyle.startsInPreKickOff;
                     if (activeLegendFilter === 'baseline') return true; // Show all tasks for baseline filter
                     if (activeLegendFilter === 'rebaselined') return barStyle.isRebaselined;
-                    if (activeLegendFilter === 'stage') return false; // Tasks hidden when stage filter active
                     if (activeLegendFilter === 'on-hold') return false; // Tasks hidden when on-hold filter active
                     
                     // Status-based filters
@@ -1214,43 +1191,43 @@ const GanttView: React.FC<GanttViewProps> = ({
 
                       {/* Top bar - Actual status bar (first part) */}
                       {parseFloat(barStyle.width.replace('%', '')) > 0 && (
-                        <div style={{
-                          position: 'absolute',
-                          left: barStyle.left,
-                          width: barStyle.width,
-                          height: 12,
+                      <div style={{
+                        position: 'absolute',
+                        left: barStyle.left,
+                        width: barStyle.width,
+                        height: 12,
                           backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone checklists
-                          borderRadius: 2,
-                          cursor: 'pointer',
-                          top: 6
-                        }} />
+                        borderRadius: 2,
+                        cursor: 'pointer',
+                        top: 6
+                      }} />
                       )}
 
                       {/* Bottom bar - Baseline/planned bar (first part, below actual bar) */}
                       {parseFloat(barStyle.width.replace('%', '')) > 0 && (
-                        <div style={{
-                          position: 'absolute',
-                          left: barStyle.left,
-                          width: barStyle.width,
-                          height: 12,
+                      <div style={{
+                        position: 'absolute',
+                        left: barStyle.left,
+                        width: barStyle.width,
+                        height: 12,
                           backgroundColor: isMilestone ? '#722ed1' : '#bfbfbf', // Purple for milestone checklists
-                          borderRadius: 2,
-                          cursor: 'pointer',
-                          top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
-                        }}>
-                          {/* Rebaselined portion overlay */}
-                          {barStyle.isRebaselined && (
-                            <div style={{
-                              position: 'absolute',
-                              left: `calc(${barStyle.rebaselinedLeft} - ${barStyle.left})`,
-                              width: barStyle.rebaselinedWidth,
-                              height: '100%',
-                              backgroundColor: getRebaselinedColor(item.task!.id),
-                              borderRadius: 2,
-                              opacity: 0.8
-                            }} />
-                          )}
-                        </div>
+                        borderRadius: 2,
+                        cursor: 'pointer',
+                        top: 20 // Position below the actual bar (6px top + 12px height + 2px gap = 20px)
+                      }}>
+                        {/* Rebaselined portion overlay */}
+                        {barStyle.isRebaselined && (
+                          <div style={{
+                            position: 'absolute',
+                            left: `calc(${barStyle.rebaselinedLeft} - ${barStyle.left})`,
+                            width: barStyle.rebaselinedWidth,
+                            height: '100%',
+                            backgroundColor: getRebaselinedColor(item.task!.id),
+                            borderRadius: 2,
+                            opacity: 0.8
+                          }} />
+                        )}
+                      </div>
                       )}
 
                       {/* Second part of split task (after hold period) */}
@@ -1353,7 +1330,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                   }
                 >
                   <div style={{
-                    position: 'absolute',
+                      position: 'absolute',
                     top: 0,
                     opacity: isHoldVisible ? 1 : 0.2,
                     transition: 'opacity 0.2s',
@@ -1364,12 +1341,12 @@ const GanttView: React.FC<GanttViewProps> = ({
                     borderLeft: '3px solid #8c8c8c',
                     borderRight: '3px solid #8c8c8c',
                     zIndex: 15, // Higher than task bars to be on top
-                    cursor: 'pointer',
-                    pointerEvents: 'auto',
+                      cursor: 'pointer',
+                        pointerEvents: 'auto',
                     boxSizing: 'border-box'
                   }} />
                 </Tooltip>
-              );
+                );
               })}
             </div>
           </div>
