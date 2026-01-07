@@ -8,6 +8,7 @@ import { colors, spacing } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
 import { mockChecklists, Checklist } from '../data/mockData';
+import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
@@ -90,21 +91,14 @@ const BoardView: React.FC<BoardViewProps> = ({
   };
 
   const formatDateRange = (startDate: string, endDate?: string) => {
-    const start = new Date(startDate);
-    const startDay = start.getDate();
-    const startMonth = start.toLocaleDateString('en-US', { month: 'short' });
-    const startYear = start.getFullYear().toString().slice(-2);
+    const start = dayjs(startDate);
     
     if (!endDate) {
-      return `${startDay} ${startMonth} '${startYear}`;
+      return start.format('DD MMM YYYY');
     }
     
-    const end = new Date(endDate);
-    const endDay = end.getDate();
-    const endMonth = end.toLocaleDateString('en-US', { month: 'short' });
-    const endYear = end.getFullYear().toString().slice(-2);
-    
-    return `${startDay} ${startMonth} '${startYear} - ${endDay} ${endMonth} '${endYear}`;
+    const end = dayjs(endDate);
+    return `${start.format('DD MMM YYYY')} - ${end.format('DD MMM YYYY')}`;
   };
 
   const isOverdue = (dueDate: string) => {

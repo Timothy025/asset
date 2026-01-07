@@ -1224,7 +1224,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       return 'No date range';
     }
 
-    return `${earliestStart.format('MMM DD')} - ${latestEnd.format('MMM DD')}`;
+    return `${earliestStart.format('DD MMM YYYY')} - ${latestEnd.format('DD MMM YYYY')}`;
   }, [checklists]);
 
   return (

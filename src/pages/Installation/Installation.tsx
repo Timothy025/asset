@@ -1110,11 +1110,7 @@ const Installation: React.FC = () => {
             return {
                 left: `${percent}%`,
                 milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
-                milestoneDate: milestoneDate.toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                }),
+                milestoneDate: dayjs(milestoneDate).format('DD MMM YYYY'),
                 color: '#722ed1', // Milestone color
                 isCrossed: milestoneDate <= today
             };
@@ -1156,11 +1152,7 @@ const Installation: React.FC = () => {
         return [{
             left: `${fcAbsolutePercent}%`,
             fcNumber: fcVersion,
-            fcDate: fcDate.toLocaleDateString('en-GB', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric'
-            }),
+            fcDate: dayjs(fcDate).format('DD MMM YYYY'),
             color: fcColor,
             isCrossed: isCrossed
         }];
@@ -1518,7 +1510,7 @@ const Installation: React.FC = () => {
             // Determine the primary month for this week
             // If week spans multiple months, use the month that contains the middle of the week
             const weekMiddle = new Date(week.startDate.getTime() + (week.endDate.getTime() - week.startDate.getTime()) / 2);
-            const monthYear = `${weekMiddle.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`;
+            const monthYear = `${dayjs(weekMiddle).format('MMM YYYY')}`;
 
             if (monthYear !== currentMonthYear) {
                 // Save previous month/year group
@@ -1716,11 +1708,7 @@ const Installation: React.FC = () => {
             return [{
                 left: `${fcTimelinePercent}%`,
                 fcNumber: fcVersion,
-                fcDate: fcDate.toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                }),
+                fcDate: dayjs(fcDate).format('DD MMM YYYY'),
                 color: fcColor,
                 isCrossed: isCrossed
             }];
@@ -1759,11 +1747,7 @@ const Installation: React.FC = () => {
                 return {
                     left: `${percent}%`,
                     milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
-                    milestoneDate: milestoneDate.toLocaleDateString('en-GB', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric'
-                    }),
+                    milestoneDate: dayjs(milestoneDate).format('DD MMM YYYY'),
                     color: '#722ed1', // Milestone color
                     isCrossed: milestoneDate <= today
                 };
@@ -2529,7 +2513,7 @@ const Installation: React.FC = () => {
                                                         </div>
                                                         <div style={{ fontSize: '10px', color: '#262626' }}>
                                                             {program.projects[0]?.plannedStart ? 
-                                                                `${new Date(program.projects[0].plannedStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} - ${new Date(program.projects[0].plannedEnd || program.projects[0].plannedStart).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` 
+                                                                `${dayjs(program.projects[0].plannedStart).format('DD MMM YYYY')} - ${dayjs(program.projects[0].plannedEnd || program.projects[0].plannedStart).format('DD MMM YYYY')}` 
                                                                 : 'TBD'
                                                             }
                                                         </div>
@@ -3440,11 +3424,7 @@ const Installation: React.FC = () => {
                                                             cpid: `CPID${String(record.key || index).padStart(3, '0')}`,
                                                             make: charger.make || 'ABB',
                                                             model: charger.model || 'Terra 184',
-                                                            liveDate: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB', {
-                                                                day: '2-digit',
-                                                                month: 'short',
-                                                                year: 'numeric'
-                                                            })
+                                                            liveDate: dayjs(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).format('DD MMM YYYY')
                                                         }));
 
                                                         return (
@@ -3746,11 +3726,7 @@ const Installation: React.FC = () => {
                                                             if (!baseDate) return <span>-</span>;
                                                             const date = new Date(baseDate);
                                                             if (Number.isNaN(date.getTime())) return <span>-</span>;
-                                                            const formatted = date.toLocaleDateString('en-GB', {
-                                                                day: '2-digit',
-                                                                month: 'short',
-                                                                year: 'numeric'
-                                                            });
+                                                            const formatted = dayjs(date).format('DD MMM YYYY');
                                                             return (
                                                                 <span>{formatted}</span>
                                                             );
@@ -3843,11 +3819,7 @@ const Installation: React.FC = () => {
                                                         const fcVersion = record.fcVersion || 1;
 
                                                         const date = new Date(fcDate);
-                                                        const formattedDate = date.toLocaleDateString('en-GB', {
-                                                            day: '2-digit',
-                                                            month: 'short',
-                                                            year: 'numeric'
-                                                        });
+                                                        const formattedDate = dayjs(date).format('DD MMM YYYY');
 
                                                         return (
                                                             <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
@@ -4255,7 +4227,7 @@ const Installation: React.FC = () => {
                                                     {timelineWeeks.map((weekData, index) => (
                                                         <div key={index} className={`timeline-week-header ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`}>
                                                             <Tooltip
-                                                                title={`${weekData.startDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} - ${weekData.endDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`}
+                                                                title={`${dayjs(weekData.startDate).format('DD MMM YYYY')} - ${dayjs(weekData.endDate).format('DD MMM YYYY')}`}
                                                                 placement="top"
                                                             >
                                                                 <Text style={{ fontSize: '10px', fontWeight: 'bold', color: '#262626', whiteSpace: 'nowrap' }}>

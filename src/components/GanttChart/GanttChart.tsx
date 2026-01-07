@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Typography, Tooltip } from 'antd';
 import { Task, ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
+import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
@@ -65,10 +66,7 @@ const GanttChart: React.FC<GanttChartProps> = ({
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric'
-    });
+    return dayjs(dateString).format('DD MMM YYYY');
   };
 
   // Group tasks by stage

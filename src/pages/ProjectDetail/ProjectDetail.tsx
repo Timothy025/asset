@@ -4755,7 +4755,7 @@ const ProjectDetail: React.FC = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
                         <Text style={{ fontSize: '11px' }}>
-                          {startDate.format('MMM DD')} - {endDate.format('MMM DD')}
+                          {startDate.format('DD MMM YYYY')} - {endDate.format('DD MMM YYYY')}
                         </Text>
                         <Button
                           type="text"

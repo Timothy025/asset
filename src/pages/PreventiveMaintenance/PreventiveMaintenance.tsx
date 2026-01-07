@@ -1221,7 +1221,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setMaintenanceDueFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('MMM DD')} - {maintenanceDueFilter[1].format('MMM DD')}
+                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('DD MMM YYYY')} - {maintenanceDueFilter[1].format('DD MMM YYYY')}
                     </Tag>
                   )}
                   {commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1] && (
@@ -1231,7 +1231,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setCommissionedOnFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('MMM DD')} - {commissionedOnFilter[1].format('MMM DD')}
+                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('DD MMM YYYY')} - {commissionedOnFilter[1].format('DD MMM YYYY')}
                     </Tag>
                   )}
                   {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
@@ -1241,7 +1241,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setLastMaintenanceFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('MMM DD')} - {lastMaintenanceFilter[1].format('MMM DD')}
+                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('DD MMM YYYY')} - {lastMaintenanceFilter[1].format('DD MMM YYYY')}
                     </Tag>
                   )}
                   {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
@@ -1251,7 +1251,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setLastServiceDateFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('MMM DD')} - {lastServiceDateFilter[1].format('MMM DD')}
+                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('DD MMM YYYY')} - {lastServiceDateFilter[1].format('DD MMM YYYY')}
                     </Tag>
                   )}
                   {/* Table Column Filters */}
@@ -1979,7 +1979,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setMaintenanceDueFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('MMM DD')} - {maintenanceDueFilter[1].format('MMM DD')}
+                      <span style={{ fontWeight: 600 }}>Maintenance Due:</span> {maintenanceDueFilter[0].format('DD MMM YYYY')} - {maintenanceDueFilter[1].format('DD MMM YYYY')}
                     </Tag>
                   )}
                   {commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1] && (
@@ -1989,7 +1989,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setCommissionedOnFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('MMM DD')} - {commissionedOnFilter[1].format('MMM DD')}
+                      <span style={{ fontWeight: 600 }}>Commissioned On:</span> {commissionedOnFilter[0].format('DD MMM YYYY')} - {commissionedOnFilter[1].format('DD MMM YYYY')}
                     </Tag>
                   )}
                   {lastMaintenanceFilter && lastMaintenanceFilter[0] && lastMaintenanceFilter[1] && (
@@ -1999,7 +1999,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setLastMaintenanceFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('MMM DD')} - {lastMaintenanceFilter[1].format('MMM DD')}
+                      <span style={{ fontWeight: 600 }}>Last Maintenance:</span> {lastMaintenanceFilter[0].format('DD MMM YYYY')} - {lastMaintenanceFilter[1].format('DD MMM YYYY')}
                     </Tag>
                   )}
                   {lastServiceDateFilter && lastServiceDateFilter[0] && lastServiceDateFilter[1] && (
@@ -2009,7 +2009,7 @@ const PreventiveMaintenance: React.FC = () => {
                       onClose={() => setLastServiceDateFilter(null)}
                       className="filter-tag"
                     >
-                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('MMM DD')} - {lastServiceDateFilter[1].format('MMM DD')}
+                      <span style={{ fontWeight: 600 }}>Last Service Date:</span> {lastServiceDateFilter[0].format('DD MMM YYYY')} - {lastServiceDateFilter[1].format('DD MMM YYYY')}
                     </Tag>
                   )}
                   {/* Table Column Filters */}

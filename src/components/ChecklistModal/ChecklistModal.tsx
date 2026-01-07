@@ -1448,7 +1448,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div>
               <Text strong>Scheduled Date:</Text>
               <div style={{ marginTop: 4 }}>
-                <Text>{task?.dueDate ? dayjs(task.dueDate).format('MMM DD, YYYY') : 'N/A'}</Text>
+                <Text>{task?.dueDate ? dayjs(task.dueDate).format('DD MMM YYYY') : 'N/A'}</Text>
               </div>
             </div>
           </Col>

@@ -5,6 +5,7 @@ import { faBolt, faSignal } from '@fortawesome/free-solid-svg-icons';
 import ReactECharts from 'echarts-for-react';
 import { ChargerHealthReportData } from '../../utils/chargerHealthReportMockData';
 import { colors } from '../../styles/theme';
+import dayjs from 'dayjs';
 import './ChargerHealthReportPreview.css';
 
 const { Text } = Typography;
@@ -663,7 +664,7 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
       {/* Footer */}
       <div className="report-footer">
         <Text type="secondary" style={{ fontSize: '10px' }}>
-          Report Generated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+          Report Generated: {dayjs().format('DD MMM YYYY')}
         </Text>
       </div>
     </div>

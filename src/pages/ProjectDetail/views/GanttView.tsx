@@ -1,6 +1,7 @@
 import React, { useMemo, useCallback, useRef, useState, useEffect } from 'react';
 import { Typography, Tooltip, Radio, Space } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faFilter } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
@@ -9,7 +10,7 @@ dayjs.extend(isoWeek);
 
 const { Text } = Typography;
 
-type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
+type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed' | 'delayed';
 
 interface GanttViewProps {
   tasks: Task[];
@@ -52,11 +53,12 @@ const GanttView: React.FC<GanttViewProps> = ({
     'accepted': '#8c8c8c', // Grey for Yet to start
     'working': '#52c41a', // Green for In progress
     'under-review': '#52c41a', // Green for In progress
-    'completed': '#1890ff' // Blue for Completed
+    'completed': '#1890ff', // Blue for Completed
+    'delayed': '#ff4d4f' // Red for Delayed
   };
 
   // Legend filter state - null means show all, otherwise filter by selected type
-  type LegendFilterType = 'yet-to-start' | 'in-progress' | 'completed' | 'milestone' | 'signature' | 'on-hold' | null;
+  type LegendFilterType = 'yet-to-start' | 'in-progress' | 'completed' | 'delayed' | 'milestone' | 'signature' | 'on-hold' | null;
   const [activeLegendFilter, setActiveLegendFilter] = useState<LegendFilterType>(null);
 
   // Toggle legend filter
@@ -67,6 +69,17 @@ const GanttView: React.FC<GanttViewProps> = ({
   // Function to determine task status (same as Kanban)
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
+
+    // Check if task is delayed (same logic as Kanban/Board views)
+    const delayedTaskIds = [
+      'task-001', 'task-003', 'task-005', 'task-007', 'task-008', 
+      'task-012', 'task-013', 'task-015', 'task-016', 'task-019', 
+      'task-020', 'task-021', 'task-022', 'task-025', 'task-027',
+      'task-030', 'task-032', 'task-035', 'task-038', 'task-040'
+    ];
+    if (delayedTaskIds.includes(task.id)) {
+      return 'delayed';
+    }
 
     const taskId = parseInt(task.id.split('-')[1]);
 
@@ -822,6 +835,14 @@ const GanttView: React.FC<GanttViewProps> = ({
           gap: 12,
           flexWrap: 'wrap'
         }}>
+          <FontAwesomeIcon 
+            icon={faFilter} 
+            style={{ 
+              fontSize: '14px', 
+              color: '#666',
+              marginRight: '4px'
+            }} 
+          />
           <div 
             onClick={() => toggleLegendFilter('yet-to-start')}
             style={{ 
@@ -873,6 +894,23 @@ const GanttView: React.FC<GanttViewProps> = ({
             <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'completed' ? '#1890ff' : undefined }}>Completed</Text>
                     </div>
+          <div 
+            onClick={() => toggleLegendFilter('delayed')}
+            style={{ 
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'delayed' ? '#fff1f0' : 'transparent',
+              border: activeLegendFilter === 'delayed' ? '1px solid #ff4d4f' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
+            <div style={{ width: 16, height: 8, backgroundColor: '#ff4d4f', borderRadius: 2 }} />
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'delayed' ? '#ff4d4f' : undefined }}>Delayed</Text>
+          </div>
           <div 
             onClick={() => toggleLegendFilter('milestone')}
             style={{ 
@@ -976,6 +1014,8 @@ const GanttView: React.FC<GanttViewProps> = ({
                   isVisible = taskStatus === 'working' || taskStatus === 'under-review';
                 } else if (activeLegendFilter === 'completed') {
                   isVisible = taskStatus === 'completed';
+                } else if (activeLegendFilter === 'delayed') {
+                  isVisible = taskStatus === 'delayed';
                 } else if (activeLegendFilter === 'milestone') {
                   isVisible = isMilestone;
                 } else if (activeLegendFilter === 'signature') {
@@ -1019,7 +1059,11 @@ const GanttView: React.FC<GanttViewProps> = ({
                       width: 6,
                       height: 6,
                       borderRadius: '2px',
-                        backgroundColor: isMilestoneChecklist(item.task!) ? '#722ed1' : statusColors[getTaskStatus(item.task!)]
+                        backgroundColor: (() => {
+                          const taskStatus = getTaskStatus(item.task!);
+                          // Delayed status takes precedence over milestone
+                          return statusColors[taskStatus];
+                        })()
                     }} />
                     <Text style={{ fontSize: '12px', flex: 1 }}>
                       {item.title}
@@ -1246,6 +1290,9 @@ const GanttView: React.FC<GanttViewProps> = ({
                     if (activeLegendFilter === 'completed') {
                       return taskStatus === 'completed';
                     }
+                    if (activeLegendFilter === 'delayed') {
+                      return taskStatus === 'delayed';
+                    }
                     if (activeLegendFilter === 'milestone') return isMilestone;
                     if (activeLegendFilter === 'signature') return barStyle.startsInPreKickOff;
                     if (activeLegendFilter === 'on-hold') return false; // Tasks hidden when on-hold filter active
@@ -1276,7 +1323,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                         left: barStyle.left,
                         width: barStyle.width,
                         height: 12,
-                          backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone, otherwise color based on task status
+                          backgroundColor: statusColors[taskStatus], // Use status colors for actual progress
                         borderRadius: 2,
                         cursor: 'pointer',
                         top: 6
@@ -1413,7 +1460,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                             left: barStyle.secondLeft,
                             width: barStyle.secondWidth,
                             height: 12,
-                            backgroundColor: isMilestone ? '#722ed1' : statusColors[taskStatus], // Purple for milestone, otherwise color based on task status
+                            backgroundColor: statusColors[taskStatus], // Use status colors for actual progress
                             borderRadius: 2,
                             cursor: 'pointer',
                             top: 6
@@ -1473,32 +1520,21 @@ const GanttView: React.FC<GanttViewProps> = ({
                         cursor: 'pointer',
                         backgroundColor: 'transparent'
                       }}>
-                        {/* Signature Date label - also hoverable */}
-                        <Tooltip
-                          title={
-                            <div>
-                              <div style={{ fontWeight: 600, marginBottom: 4 }}>Signature Date</div>
-                              <div style={{ fontSize: 12 }}>{signatureDate}</div>
-                            </div>
-                          }
-                          placement="right"
-                          mouseEnterDelay={0}
-                        >
-                          <div style={{
-                            position: 'absolute',
-                            top: '8px',
-                            left: '4px',
-                            color: '#E23151',
-                            padding: '2px 6px',
-                            fontSize: '10px',
-                            fontWeight: 'bold',
-                            whiteSpace: 'nowrap',
-                            zIndex: 11,
-                            cursor: 'pointer'
-                          }}>
-                            Signature Date
-                          </div>
-                        </Tooltip>
+                        {/* Signature Date label */}
+                        <div style={{
+                          position: 'absolute',
+                          top: '8px',
+                          left: '4px',
+                          color: '#E23151',
+                          padding: '2px 6px',
+                          fontSize: '10px',
+                          fontWeight: 'bold',
+                          whiteSpace: 'nowrap',
+                          zIndex: 11,
+                          pointerEvents: 'none'
+                        }}>
+                          Signature Date
+                        </div>
                       </div>
                     </Tooltip>
                   );

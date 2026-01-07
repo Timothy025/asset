@@ -2905,7 +2905,7 @@ function ChargePointDetailNew() {
                         dataIndex: 'date',
                         key: 'date',
                         sorter: (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-                        render: (text) => new Date(text).toLocaleDateString(),
+                        render: (text) => dayjs(text).format('DD MMM YYYY'),
                       },
                       {
                         title: 'Txn ID',

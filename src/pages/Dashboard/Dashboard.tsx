@@ -477,7 +477,7 @@ const Dashboard: React.FC = () => {
             case 'daily':
                 const currentDay = new Date(startDate);
                 while (currentDay <= endDate) {
-                    dates.push(currentDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                    dates.push(dayjs(currentDay).format('DD MMM YYYY'));
                     currentDay.setDate(currentDay.getDate() + 1);
                 }
                 break;
@@ -488,14 +488,14 @@ const Dashboard: React.FC = () => {
                 weekStart.setDate(weekStart.getDate() - dayOfWeek);
 
                 while (weekStart <= endDate) {
-                    dates.push(`Week of ${weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`);
+                    dates.push(`Week of ${dayjs(weekStart).format('DD MMM YYYY')}`);
                     weekStart.setDate(weekStart.getDate() + 7);
                 }
                 break;
             case 'monthly':
                 const currentMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
                 while (currentMonth <= endDate) {
-                    dates.push(currentMonth.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+                    dates.push(dayjs(currentMonth).format('DD MMM YYYY'));
                     currentMonth.setMonth(currentMonth.getMonth() + 1);
                 }
                 break;

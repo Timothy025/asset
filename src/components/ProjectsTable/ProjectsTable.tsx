@@ -5,6 +5,7 @@ import { faUser, faChartBar, faCheck, faCheckDouble, faHourglassStart, faFlag } 
 import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import { ProjectStage } from '../../pages/ProjectDetail/ProjectDetail';
 import useLocalStorage from '../../hooks/useLocalStorage';
+import dayjs from 'dayjs';
 
 const { Text, Title } = Typography;
 
@@ -188,11 +189,7 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
       return {
         left: `${milestonePercent}%`,
         milestoneName: milestone.name,
-        milestoneDate: milestoneDate.toLocaleDateString('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        }),
+        milestoneDate: dayjs(milestoneDate).format('DD MMM YYYY'),
         color: '#722ed1', // Milestone color
         isCrossed: isCrossed,
         index: index
@@ -385,10 +382,10 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
         marginTop: '2px'
       }}>
         <span>
-          {project.plannedStart ? new Date(project.plannedStart).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A'}
+          {project.plannedStart ? dayjs(project.plannedStart).format('DD MMM YYYY') : 'N/A'}
         </span>
         <span>
-          {project.plannedEnd ? new Date(project.plannedEnd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A'}
+          {project.plannedEnd ? dayjs(project.plannedEnd).format('DD MMM YYYY') : 'N/A'}
         </span>
       </div>
     </div>
@@ -625,11 +622,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
   const formatDate = (dateString: string) => {
     if (!dateString) return '-';
     try {
-      return new Date(dateString).toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
+      return dayjs(dateString).format('DD MMM YYYY');
     } catch {
       return '-';
     }
@@ -794,11 +787,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
                 borderRadius: '2px',
                 margin: '0 1px'
               }}>
-                {date.toLocaleDateString('en-GB', {
-                  day: '2-digit',
-                  month: '2-digit',
-                  year: 'numeric'
-                })}
+                {dayjs(date).format('DD MMM YYYY')}
               </div>
             ))}
           </div>

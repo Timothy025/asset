@@ -1893,7 +1893,7 @@ const TemplateBuilderPage: React.FC = () => {
                               onClick={(e) => e.stopPropagation()}
                             />
               </div>
-                    </>
+                          </>
                   ) : (
                     (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.isMilestoneChecklist) && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -1921,7 +1921,7 @@ const TemplateBuilderPage: React.FC = () => {
                           <FontAwesomeIcon
                             icon={faFlag}
                             style={{ fontSize: '12px', color: '#722ed1' }}
-                          />
+                      />
                         )}
                     </div>
                     )

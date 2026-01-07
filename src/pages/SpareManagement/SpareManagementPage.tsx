@@ -2820,7 +2820,7 @@ function SpareManagementPage() {
                         />
                       )
                     }
-                    return date ? dayjs(date).format('DD/MM/YYYY') : '-'
+                    return date ? dayjs(date).format('DD MMM YYYY') : '-'
                   }
                 },
                 {

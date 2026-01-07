@@ -84,6 +84,7 @@ const DraftProjectDetail: React.FC = () => {
   const [baselineSignatureDate, setBaselineSignatureDate] = useState<string>('');
   const [baselinePlannedStartDate, setBaselinePlannedStartDate] = useState<string>(mockProjectData.startDate || '');
   const [baselinePlannedEndDate, setBaselinePlannedEndDate] = useState<string>(mockProjectData.endDate || '');
+  const [tempBaselinePlannedStartDate, setTempBaselinePlannedStartDate] = useState<string>(mockProjectData.startDate || '');
   const [editingMilestone, setEditingMilestone] = useState<any>(null);
   const [isEditing, setIsEditing] = useState(false);
   
@@ -436,6 +437,8 @@ const DraftProjectDetail: React.FC = () => {
   const handleActionClick = (key: string) => {
     switch (key) {
       case 'baseline':
+        // Initialize temp start date with current confirmed start date when opening modal
+        setTempBaselinePlannedStartDate(baselinePlannedStartDate);
         setIsRebaselineModalVisible(true);
         break;
       case 'delete':
@@ -907,13 +910,17 @@ const DraftProjectDetail: React.FC = () => {
       {/* Baseline Modal */}
       <Modal
         title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ReloadOutlined style={{ color: '#E23151' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <ReloadOutlined style={{ color: '#E23151' }} />
             <span>Baseline Project - {project.name}</span>
           </div>
         }
         open={isRebaselineModalVisible}
-        onCancel={() => setIsRebaselineModalVisible(false)}
+        onCancel={() => {
+          setIsRebaselineModalVisible(false);
+          // Reset temp start date to confirmed start date when modal closes
+          setTempBaselinePlannedStartDate(baselinePlannedStartDate);
+        }}
         footer={null}
         width={700}
         centered={true}
@@ -1002,13 +1009,53 @@ const DraftProjectDetail: React.FC = () => {
           {/* Planned Start Date */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
             <Text style={{ fontSize: '12px', color: '#666' }}>Planned Start Date <span style={{ color: '#ff4d4f' }}>*</span></Text>
-            <DatePicker
-              value={baselinePlannedStartDate ? dayjs(baselinePlannedStartDate) : null}
-              onChange={(date) => setBaselinePlannedStartDate(date ? date.format('YYYY-MM-DD') : '')}
-              placeholder="Select date"
-              style={{ width: '100%' }}
-              format="DD MMM YYYY"
-            />
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <DatePicker
+                value={tempBaselinePlannedStartDate ? dayjs(tempBaselinePlannedStartDate) : null}
+                onChange={(date) => setTempBaselinePlannedStartDate(date ? date.format('YYYY-MM-DD') : '')}
+                placeholder="Select date"
+                style={{ flex: 1 }}
+                format="DD MMM YYYY"
+              />
+              <Button
+                type="primary"
+                icon={<FontAwesomeIcon icon={faCheck} style={{ fontSize: '12px' }} />}
+                onClick={() => {
+                  if (!tempBaselinePlannedStartDate) {
+                    message.warning('Please select a start date first');
+                    return;
+                  }
+                  
+                  // Confirm the start date
+                  setBaselinePlannedStartDate(tempBaselinePlannedStartDate);
+                  
+                  // Calculate end date based on original project duration
+                  const originalStart = dayjs(mockProjectData.startDate || project.startDate);
+                  const originalEnd = dayjs(mockProjectData.endDate || project.endDate);
+                  const durationDays = originalEnd.diff(originalStart, 'day');
+                  
+                  // Calculate new end date based on new start date and original duration
+                  const newStartDate = dayjs(tempBaselinePlannedStartDate);
+                  const newEndDate = newStartDate.add(durationDays, 'day');
+                  
+                  setBaselinePlannedEndDate(newEndDate.format('YYYY-MM-DD'));
+                  message.success('Start date confirmed. End date updated automatically.');
+                }}
+                disabled={!tempBaselinePlannedStartDate || tempBaselinePlannedStartDate === baselinePlannedStartDate}
+                style={{
+                  backgroundColor: tempBaselinePlannedStartDate && tempBaselinePlannedStartDate !== baselinePlannedStartDate ? '#52c41a' : '#d9d9d9',
+                  borderColor: tempBaselinePlannedStartDate && tempBaselinePlannedStartDate !== baselinePlannedStartDate ? '#52c41a' : '#d9d9d9',
+                  color: 'white',
+                  minWidth: '32px',
+                  width: '32px',
+                  height: '32px',
+                  padding: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              />
+            </div>
           </div>
 
           {/* Planned End Date */}
@@ -1032,7 +1079,11 @@ const DraftProjectDetail: React.FC = () => {
           marginTop: '16px'
         }}>
           <Button
-            onClick={() => setIsRebaselineModalVisible(false)}
+            onClick={() => {
+              setIsRebaselineModalVisible(false);
+              // Reset temp start date to confirmed start date when canceling
+              setTempBaselinePlannedStartDate(baselinePlannedStartDate);
+            }}
             style={{
               backgroundColor: '#f5f5f5',
               border: '1px solid #f0f0f0',

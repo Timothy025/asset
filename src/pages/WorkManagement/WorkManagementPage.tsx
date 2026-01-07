@@ -1280,11 +1280,7 @@ const WorkManagementPage: React.FC = () => {
       ),
       onFilter: (value: any, record: ServiceWork) => record.scheduledDate === value,
       render: (date: string) => (
-        <span>{new Date(date).toLocaleDateString('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        })}</span>
+        <span>{dayjs(date).format('DD MMM YYYY')}</span>
       ),
     },
     {
