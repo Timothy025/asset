@@ -1904,16 +1904,13 @@ const TemplateBuilderPage: React.FC = () => {
                           </Select.Option>
                               </Select>
                         {subStage.startDateType === 'project-date' && (
-                            <InputNumber
+                            <NumberInput
                               value={subStage.startDateDays}
-                              onChange={(value) => {
-                                onUpdateSubStage(stageId, subStage.id, { startDateDays: value || 0 })
+                              onSave={(value) => {
+                                onUpdateSubStage(stageId, subStage.id, { startDateDays: value ?? undefined })
                               }}
-                              min={0}
-                            style={{ width: 200 }}
-                              size="small"
-                            placeholder="Offset from Project Start (days)"
-                              onClick={(e) => e.stopPropagation()}
+                              placeholder="Offset from Project Start (days)"
+                              style={{ width: 200 }}
                             />
                         )}
                       </div>
@@ -1941,7 +1938,7 @@ const TemplateBuilderPage: React.FC = () => {
                             <Text type="secondary" style={{ fontSize: 12 }}>
                               {formatStartDate(subStage)}
                             </Text>
-                          </div>
+                      </div>
                         )}
                         {subStage.isMilestoneChecklist && (
                           <FontAwesomeIcon
