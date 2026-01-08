@@ -3603,16 +3603,35 @@ const Installation: React.FC = () => {
                                                     }]
                                                     : []),
                                                 {
-                                                    title: 'Progress',
+                                                    title: 'Progress FC',
                                                     dataIndex: 'progress',
                                                     key: 'progress',
-                                                    width: 100,
+                                                    width: 120,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'right' as const,
                                                     sorter: (a: any, b: any) => (a.progress || 0) - (b.progress || 0),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (_: any, record: any) => {
-                                                        const progressPercent = record.progress || 0;
+                                                        // Calculate progress based on FC date
+                                                        let progressPercent = record.progress || 0;
+                                                        
+                                                        // If FC date exists, calculate progress relative to FC date
+                                                        if (record.fcDate && record.plannedStart) {
+                                                            const fcDate = dayjs(record.fcDate);
+                                                            const plannedStart = dayjs(record.plannedStart);
+                                                            const today = dayjs();
+                                                            
+                                                            const totalDays = fcDate.diff(plannedStart, 'day');
+                                                            const elapsedDays = today.diff(plannedStart, 'day');
+                                                            
+                                                            if (totalDays > 0) {
+                                                                // Calculate progress as percentage of time elapsed towards FC
+                                                                const timeBasedProgress = Math.min(100, Math.max(0, (elapsedDays / totalDays) * 100));
+                                                                // Use the higher of actual progress or time-based progress
+                                                                progressPercent = Math.max(record.progress || 0, timeBasedProgress);
+                                                            }
+                                                        }
+                                                        
                                                         return (
                                                             <span>
                                                                 <Progress
@@ -3624,7 +3643,7 @@ const Installation: React.FC = () => {
                                                                     strokeWidth={8}
                                                                     style={{ width: '70px', display: 'inline-block' }}
                                                                 />
-                                                                <span style={{ fontSize: '13px', marginLeft: '4px' }}>{progressPercent}%</span>
+                                                                <span style={{ fontSize: '13px', marginLeft: '4px' }}>{Math.round(progressPercent)}%</span>
                                                             </span>
                                                         );
                                                     }
@@ -3704,17 +3723,65 @@ const Installation: React.FC = () => {
                                                             return <span style={{ fontSize: '12px', color: '#999' }}>-</span>;
                                                         }
 
-                                                        // Mock live chargers data (100% for completed tab, 70% for others)
-                                                        const liveChargers = selectedTab === 'completed' ? totalChargers : Math.floor(totalChargers * 0.7);
-                                                        const percentage = Math.round((liveChargers / totalChargers) * 100);
+                                                        // Calculate live chargers based on FC date
+                                                        let liveChargers = 0;
+                                                        const today = dayjs();
+                                                        
+                                                        if (record.fcDate && record.plannedStart) {
+                                                            const fcDate = dayjs(record.fcDate);
+                                                            const plannedStart = dayjs(record.plannedStart);
+                                                            
+                                                            const totalDays = fcDate.diff(plannedStart, 'day');
+                                                            const elapsedDays = today.diff(plannedStart, 'day');
+                                                            
+                                                            if (totalDays > 0 && elapsedDays >= 0) {
+                                                                // Calculate percentage of time elapsed towards FC
+                                                                const progressRatio = Math.min(1, Math.max(0, elapsedDays / totalDays));
+                                                                // Calculate live chargers based on progress towards FC
+                                                                liveChargers = Math.floor(totalChargers * progressRatio);
+                                                            } else if (elapsedDays < 0) {
+                                                                // Before planned start, no chargers live
+                                                                liveChargers = 0;
+                                                            } else {
+                                                                // Past FC date, all chargers should be live
+                                                                liveChargers = totalChargers;
+                                                            }
+                                                        } else {
+                                                            // Fallback: use progress percentage if no FC date
+                                                            const progressPercent = record.progress || 0;
+                                                            liveChargers = Math.floor(totalChargers * (progressPercent / 100));
+                                                        }
+                                                        
+                                                        // For completed projects, all chargers are live
+                                                        if (record.lifecycleStatus === 'completed' || selectedTab === 'completed') {
+                                                            liveChargers = totalChargers;
+                                                        }
+                                                        
+                                                        const percentage = totalChargers > 0 ? Math.round((liveChargers / totalChargers) * 100) : 0;
 
-                                                        // Generate mock live charger details
-                                                        const liveChargerDetails = chargers.slice(0, liveChargers).map((charger, index) => ({
+                                                        // Generate live charger details based on FC date
+                                                        const liveChargerDetails = chargers.slice(0, liveChargers).map((charger, index) => {
+                                                            // Calculate live date based on FC date and progress
+                                                            let liveDate = dayjs();
+                                                            if (record.fcDate && record.plannedStart) {
+                                                                const fcDate = dayjs(record.fcDate);
+                                                                const plannedStart = dayjs(record.plannedStart);
+                                                                const totalDays = fcDate.diff(plannedStart, 'day');
+                                                                // Distribute live dates evenly from planned start to FC date
+                                                                const chargerProgress = (index + 1) / liveChargers;
+                                                                liveDate = plannedStart.add(totalDays * chargerProgress, 'day');
+                                                            } else {
+                                                                // Fallback: random date in past 30 days
+                                                                liveDate = dayjs(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000);
+                                                            }
+                                                            
+                                                            return {
                                                             cpid: `CPID${String(record.key || index).padStart(3, '0')}`,
                                                             make: charger.make || 'ABB',
                                                             model: charger.model || 'Terra 184',
-                                                            liveDate: dayjs(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).format('DD MMM YYYY')
-                                                        }));
+                                                                liveDate: liveDate.format('DD MMM YYYY')
+                                                            };
+                                                        });
 
                                                         return (
                                                             <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
@@ -3933,14 +4000,19 @@ const Installation: React.FC = () => {
                                                                         onChange={(date) => {
                                                                             if (date) {
                                                                                 const newDate = date.format('YYYY-MM-DD');
-                                                                                // Update the project's FC date
+                                                                                // Update the project's FC date and increment FC version
                                                                                 const updatedProjects = projectsData.map(p =>
                                                                                     p.key === record.key
-                                                                                        ? { ...p, fcDate: newDate }
+                                                                                        ? { 
+                                                                                            ...p, 
+                                                                                            fcDate: newDate,
+                                                                                            fcVersion: (p.fcVersion || 1) + 1
+                                                                                        }
                                                                                         : p
                                                                                 );
+                                                                                setProjectsData(updatedProjects);
                                                                                 // Here you would typically save to backend
-                                                                                console.log(`Updated FC date for ${record.stationName} to ${newDate}`);
+                                                                                console.log(`Updated FC date for ${record.stationName} to ${newDate}, FC version: ${(record.fcVersion || 1) + 1}`);
                                                                             }
                                                                         }}
                                                                     />
@@ -3952,11 +4024,11 @@ const Installation: React.FC = () => {
                                                 }
                                             ];
 
-                                            // Filter columns based on selected tab - hide Stage, Progress, and FC columns for draft tab
+                                            // Filter columns based on selected tab - hide Stage, Progress FC, and FC columns for draft tab
                                             const visibleColumns = selectedTab === 'draft'
                                                 ? allColumns.filter(column =>
                                                     column.title !== 'Stage' &&
-                                                    column.title !== 'Progress' &&
+                                                    column.title !== 'Progress FC' &&
                                                     column.title !== 'FC'
                                                 )
                                                 : allColumns;
