@@ -58,7 +58,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   };
 
   // Legend filter state - null means show all, otherwise filter by selected type
-  type LegendFilterType = 'yet-to-start' | 'in-progress' | 'completed' | 'delayed' | 'milestone' | 'signature' | 'on-hold' | null;
+  type LegendFilterType = 'yet-to-start' | 'in-progress' | 'completed' | 'delayed' | 'milestone' | 'signature' | 'project-start' | 'on-hold' | null;
   const [activeLegendFilter, setActiveLegendFilter] = useState<LegendFilterType>(null);
 
   // Toggle legend filter
@@ -140,20 +140,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     }> = [];
 
     if (calendarView === 'days') {
-      // Show 30 days (including Pre Kick Off)
-      const kickOffStart = new Date(firstMonth);
-      kickOffStart.setDate(kickOffStart.getDate() - 7);
-      const kickOffEnd = new Date(firstMonth);
-      kickOffEnd.setDate(kickOffEnd.getDate() - 1);
-      
-      periods.push({
-        label: 'Pre Kick Off',
-        month: firstMonth.toLocaleDateString('en-US', { month: 'long' }),
-        startDate: kickOffStart,
-        endDate: kickOffEnd,
-        dateRange: `${dayjs(kickOffStart).format('DD MMM')} - ${dayjs(kickOffEnd).format('DD MMM')}`
-      });
-
+      // Show 30 days
       // Add 30 days
       for (let i = 0; i < 30; i++) {
         const dayDate = new Date(firstMonth);
@@ -167,20 +154,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         });
       }
     } else if (calendarView === 'weeks') {
-      // Show 8 weeks (including Pre Kick Off) with date ranges
-      const kickOffStart = new Date(firstMonth);
-      kickOffStart.setDate(kickOffStart.getDate() - 7);
-      const kickOffEnd = new Date(firstMonth);
-      kickOffEnd.setDate(kickOffEnd.getDate() - 1);
-      
-      periods.push({
-        label: 'Pre Kick Off',
-        month: firstMonth.toLocaleDateString('en-US', { month: 'long' }),
-        startDate: kickOffStart,
-        endDate: kickOffEnd,
-        dateRange: `${dayjs(kickOffStart).format('DD MMM')} - ${dayjs(kickOffEnd).format('DD MMM')}`
-      });
-    
+      // Show 8 weeks with date ranges
     for (let i = 1; i <= 8; i++) {
       const weekStart = new Date(firstMonth);
       weekStart.setDate(weekStart.getDate() + (i - 1) * 7);
@@ -197,20 +171,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         });
       }
     } else if (calendarView === 'months') {
-      // Show 6 months (including Pre Kick Off as a period)
-      const kickOffStart = new Date(firstMonth);
-      kickOffStart.setDate(kickOffStart.getDate() - 7);
-      const kickOffEnd = new Date(firstMonth);
-      kickOffEnd.setDate(kickOffEnd.getDate() - 1);
-      
-      periods.push({
-        label: 'Pre Kick Off',
-        month: firstMonth.toLocaleDateString('en-US', { month: 'long' }),
-        startDate: kickOffStart,
-        endDate: kickOffEnd,
-        dateRange: `${dayjs(kickOffStart).format('DD MMM')} - ${dayjs(kickOffEnd).format('DD MMM')}`
-      });
-
+      // Show 6 months
       for (let i = 0; i < 6; i++) {
         const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
         const monthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + i + 1, 0);
@@ -554,18 +515,16 @@ const GanttView: React.FC<GanttViewProps> = ({
   }, [project.milestoneHistory, project.startDate, project.endDate]);
 
   // Calculate task bar position and width based on weeks
-  // Timeline has 9 columns: Pre Kick Off (index 0) + Week 1-8 (index 1-8)
+  // Timeline has 8 columns: Week 1-8
   const getTaskBarStyle = (task: Task) => {
     // Use task ID to determine week position (for demo purposes)
     const taskId = parseInt(task.id.split('-')[1]);
-    // Allow some tasks to start at Pre Kick Off (week 0) - tasks with ID divisible by 5
-    const startsInPreKickOff = taskId % 5 === 0;
-    const startWeek = startsInPreKickOff ? 0 : (taskId % 8) + 1; // 0 = Pre Kick Off, 1-8 = Weeks
+    const startWeek = (taskId % 8) + 1; // 1-8 = Weeks
     const duration = Math.max(1, Math.min(3, (taskId % 3) + 1)); // 1-3 weeks duration
 
-    // Calculate base position based on 9 columns (Pre Kick Off + 8 weeks)
-    let left = (startWeek / 9) * 100;
-    let width = (duration / 9) * 100;
+    // Calculate base position based on 8 columns (8 weeks)
+    let left = ((startWeek - 1) / 8) * 100;
+    let width = (duration / 8) * 100;
     let isSplit = false;
     let secondLeft = 0;
     let secondWidth = 0;
@@ -658,8 +617,8 @@ const GanttView: React.FC<GanttViewProps> = ({
       const rebaselinedStartWeek = Math.max(1, startWeek + 1);
       const rebaselinedDuration = Math.max(1, duration + 1);
 
-      rebaselinedLeft = (rebaselinedStartWeek / 9) * 100;
-      rebaselinedWidth = (rebaselinedDuration / 9) * 100;
+      rebaselinedLeft = ((rebaselinedStartWeek - 1) / 8) * 100;
+      rebaselinedWidth = (rebaselinedDuration / 8) * 100;
     }
 
     return {
@@ -670,8 +629,7 @@ const GanttView: React.FC<GanttViewProps> = ({
       secondWidth: isSplit ? `${Math.min(secondWidth, 100 - secondLeft)}%` : '0%',
       isRebaselined,
       rebaselinedLeft: `${Math.max(0, rebaselinedLeft)}%`,
-      rebaselinedWidth: `${Math.min(rebaselinedWidth, 100 - rebaselinedLeft)}%`,
-      startsInPreKickOff
+      rebaselinedWidth: `${Math.min(rebaselinedWidth, 100 - rebaselinedLeft)}%`
     };
   };
 
@@ -951,6 +909,28 @@ const GanttView: React.FC<GanttViewProps> = ({
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'signature' ? '#E23151' : undefined }}>Signature Date</Text>
                             </div>
           <div 
+            onClick={() => toggleLegendFilter('project-start')}
+            style={{ 
+                  display: 'flex',
+                  alignItems: 'center',
+              gap: 8, 
+              cursor: 'pointer',
+              padding: '4px 8px',
+              borderRadius: 4,
+              backgroundColor: activeLegendFilter === 'project-start' ? '#e6f7ff' : 'transparent',
+              border: activeLegendFilter === 'project-start' ? '1px solid #1890ff' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+                      >
+                        <div style={{
+              width: 2,
+              height: 16,
+              backgroundColor: '#1890ff',
+              borderRadius: 1
+            }} />
+            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'project-start' ? '#1890ff' : undefined }}>Project Start Date</Text>
+                            </div>
+          <div 
             onClick={() => toggleLegendFilter('on-hold')}
             style={{ 
               display: 'flex', 
@@ -1019,7 +999,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                 } else if (activeLegendFilter === 'milestone') {
                   isVisible = isMilestone;
                 } else if (activeLegendFilter === 'signature') {
-                  isVisible = barStyle.startsInPreKickOff;
+                  isVisible = false; // Signature date filter not applicable without Pre Kick Off
                 } else if (activeLegendFilter === 'on-hold') {
                   isVisible = false; // Tasks hidden when on-hold filter active
                 } else {
@@ -1294,7 +1274,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                       return taskStatus === 'delayed';
                     }
                     if (activeLegendFilter === 'milestone') return isMilestone;
-                    if (activeLegendFilter === 'signature') return barStyle.startsInPreKickOff;
+                    if (activeLegendFilter === 'signature') return false; // Signature date filter not applicable without Pre Kick Off
                     if (activeLegendFilter === 'on-hold') return false; // Tasks hidden when on-hold filter active
                     
                     return true;
@@ -1354,7 +1334,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                             opacity: 0.8
                           }} />
                         )}
-                      </div>
+                        </div>
                       )}
 
                       {/* On-hold periods as striped bars in task area */}
@@ -1484,20 +1464,21 @@ const GanttView: React.FC<GanttViewProps> = ({
                 }
               })}
 
-              {/* Signature Date indicator line - at the front of Pre Kick Off column */}
-              {(() => {
-                // Check if any task starts in Pre Kick Off
-                const hasSignatureDateTasks = timelineData.some(item => 
-                  item.type === 'task' && item.task && getTaskBarStyle(item.task).startsInPreKickOff
-                );
 
-                if (hasSignatureDateTasks) {
-                  // Get signature date from project (use startDate as signature date)
-                  const signatureDate = project.startDate 
-                    ? dayjs(project.startDate).format('DD MMM YYYY')
-                    : 'Not set';
-                  
-                  return (
+              {/* Signature Date and Project Start Date indicator lines */}
+              {(() => {
+                // Get signature date from project (use startDate as signature date)
+                const signatureDate = project.startDate 
+                  ? dayjs(project.startDate).format('DD MMM YYYY')
+                  : 'Not set';
+                
+                const projectStartDate = project.startDate 
+                  ? dayjs(project.startDate).format('DD MMM YYYY')
+                  : 'Not set';
+
+                return (
+                  <>
+                    {/* Signature Date line */}
                     <Tooltip
                       title={
                         <div>
@@ -1537,9 +1518,50 @@ const GanttView: React.FC<GanttViewProps> = ({
                         </div>
                       </div>
                     </Tooltip>
-                  );
-                }
-                return null;
+
+                    {/* Project Start Date line - positioned next to signature date */}
+                    <Tooltip
+                      title={
+                        <div>
+                          <div style={{ fontWeight: 600, marginBottom: 4 }}>Project Start Date</div>
+                          <div style={{ fontSize: 12 }}>{projectStartDate}</div>
+                        </div>
+                      }
+                      placement="right"
+                      mouseEnterDelay={0}
+                    >
+                      <div style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: '0%',
+                        width: '2px',
+                        height: '100%',
+                        zIndex: 10,
+                        borderLeft: '1px dashed #1890ff',
+                        opacity: 0.8,
+                        cursor: 'pointer',
+                        backgroundColor: 'transparent',
+                        marginLeft: '4px'
+                      }}>
+                        {/* Project Start Date label */}
+                        <div style={{
+                          position: 'absolute',
+                          top: '24px',
+                          left: '4px',
+                          color: '#1890ff',
+                          padding: '2px 6px',
+                          fontSize: '10px',
+                          fontWeight: 'bold',
+                          whiteSpace: 'nowrap',
+                          zIndex: 11,
+                          pointerEvents: 'none'
+                        }}>
+                          Project Start
+                        </div>
+                      </div>
+                    </Tooltip>
+                  </>
+                );
               })()}
 
               {/* Today indicator line */}
@@ -1572,7 +1594,7 @@ const GanttView: React.FC<GanttViewProps> = ({
                       zIndex: 11
                     }}>
                       Today
-                    </div>
+            </div>
                   </div>
                 );
               })()}

@@ -34,7 +34,6 @@ import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { colors, spacing, typography } from '../../styles/theme';
-import BoardView from './views/BoardView';
 import KanbanView from './views/KanbanView';
 import ListView from './views/ListView';
 import GanttView from './views/GanttView';
@@ -183,7 +182,7 @@ const ProjectDetail: React.FC = () => {
 
   // Parse URL parameters for view and expanded stage
   const urlParams = new URLSearchParams(location.search);
-  const initialView = urlParams.get('view') || 'board';
+  const initialView = urlParams.get('view') || 'kanban';
   const expandAll = urlParams.get('expandAll') === 'true';
   const contextTab = urlParams.get('tab');
   const contextArchivedType = urlParams.get('archivedType');
@@ -522,6 +521,15 @@ const ProjectDetail: React.FC = () => {
   const [isFCConfirmModalVisible, setIsFCConfirmModalVisible] = useState(false);
   const [tempSelectedFCDate, setTempSelectedFCDate] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
+  const [editingSections, setEditingSections] = useState<{
+    stationDetails: boolean;
+    dsoDetails: boolean;
+    otherDetails: boolean;
+  }>({
+    stationDetails: false,
+    dsoDetails: false,
+    otherDetails: false
+  });
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
     serialNumber: 'Abb-10199',
@@ -540,7 +548,33 @@ const ProjectDetail: React.FC = () => {
     connectionOwnership: 'Company',
     voltageType: 'Low Voltage',
     requiredPower: 0,
-    locationPower: 0
+    locationPower: 0,
+    // Other Details fields
+    baseInformation: '',
+    landlord: '',
+    stellantis: '',
+    hubspotId: '',
+    planimetria: '',
+    convenzione: '',
+    progettoElettrico: '',
+    dico: '',
+    visuraCatastale: '',
+    proprietaParcheggio: '',
+    cpi: '',
+    pod: '',
+    projectStatus: '',
+    assignment: '',
+    pm: '',
+    status: '',
+    propostaKo: '',
+    dataKo: '',
+    motivazioneKo: '',
+    cpFirmatiTotali: 0,
+    ac: 0,
+    dc: 0,
+    dcPlus: 0,
+    hpc: 0,
+    totaleCpInstallati: 0
   });
   const [dsoValidationErrors, setDsoValidationErrors] = useState<DsoValidationErrors>({});
   const [filters, setFilters] = useState<FilterState>({
@@ -1392,6 +1426,19 @@ const ProjectDetail: React.FC = () => {
     setIsEditing(true);
   };
 
+  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+    setEditingSections(prev => ({ ...prev, [section]: true }));
+  };
+
+  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+    setEditingSections(prev => ({ ...prev, [section]: false }));
+    message.success(`${section === 'stationDetails' ? 'Station' : section === 'dsoDetails' ? 'DSO' : 'Other'} details updated successfully`);
+  };
+
+  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+    setEditingSections(prev => ({ ...prev, [section]: false }));
+  };
+
   const handleSaveDetails = () => {
     const nextErrors: DsoValidationErrors = {};
 
@@ -1979,19 +2026,6 @@ const ProjectDetail: React.FC = () => {
               project={project}
             />
           </TabPane>
-          <TabPane tab="Board" key="board">
-            <BoardView
-              tasks={filteredTasks}
-              tasksByStage={filteredTasksByStage}
-              stageOrder={stageOrder}
-              stageLabels={stageLabels}
-              getStageColor={getStageColor}
-              getPriorityColor={getPriorityColor}
-              onTaskUpdate={handleTaskUpdate}
-              onTaskMove={handleTaskMove}
-              project={project}
-            />
-          </TabPane>
           <TabPane tab="Timeline" key="gantt">
             <GanttView
               tasks={filteredTasks}
@@ -2175,10 +2209,17 @@ const ProjectDetail: React.FC = () => {
         destroyOnClose={false}
         centered={true}
         closeIcon={null}
+        bodyStyle={{
+          padding: 0,
+          maxHeight: 'calc(100vh - 200px)',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden'
+        }}
       >
-        <div style={{ background: '#fff', borderRadius: 8, padding: '4px', width: '100%', boxSizing: 'border-box', overflow: 'hidden', maxWidth: '100%' }}>
+        <div style={{ background: '#fff', borderRadius: 8, padding: '4px', width: '100%', boxSizing: 'border-box', overflow: 'hidden', maxWidth: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
           {/* Compact Header */}
-          <div style={{ padding: '2px 0 2px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative' }}>
+          <div style={{ padding: '2px 0 2px 0', borderBottom: '1px solid #f0f0f0', width: '100%', position: 'relative', flexShrink: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 2 }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2216,15 +2257,19 @@ const ProjectDetail: React.FC = () => {
           {/* Split Content */}
           <div style={{
             display: 'flex',
-            height: 'auto',
+            flex: 1,
             overflow: 'hidden',
-            maxWidth: '100%'
+            maxWidth: '100%',
+            minHeight: 0
           }}>
             {/* Left Side - Project Details */}
             <div style={{
               flex: '1.0',
               padding: '8px 0',
-              borderRight: '1px solid #f0f0f0'
+              borderRight: '1px solid #f0f0f0',
+              overflowY: 'auto',
+              overflowX: 'hidden',
+              minHeight: 0
             }}>
               {/* Station Details Section */}
               <div style={{ marginBottom: '12px' }}>
@@ -2247,6 +2292,56 @@ const ProjectDetail: React.FC = () => {
                     <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: '500' }}>
                       Active
                     </span>
+                    {!editingSections.stationDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('stationDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('stationDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('stationDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -2254,7 +2349,7 @@ const ProjectDetail: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
-                      {isEditing ? (
+                      {editingSections.stationDetails ? (
                         <Input
                           value={editableData.stationName}
                           onChange={(e) => handleFieldChange('stationName', e.target.value)}
@@ -2267,7 +2362,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>
-                      {isEditing ? (
+                      {editingSections.stationDetails ? (
                         <Input
                           value={editableData.scheduledDate}
                           onChange={(e) => handleFieldChange('scheduledDate', e.target.value)}
@@ -2280,7 +2375,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Signature Date</span>
-                      {isEditing ? (
+                      {editingSections.stationDetails ? (
                         <DatePicker
                           value={editableData.signatureDate ? dayjs(editableData.signatureDate) : null}
                           onChange={(date, dateString) => handleFieldChange('signatureDate', dateString as string)}
@@ -2439,6 +2534,56 @@ const ProjectDetail: React.FC = () => {
                     <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: 500 }}>
                       180/200 days
                     </span>
+                    {!editingSections.dsoDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('dsoDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('dsoDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('dsoDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -2446,7 +2591,7 @@ const ProjectDetail: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Application Number</span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <Input
                           value={editableData.dsoApplicationNumber}
                           onChange={(e) => setEditableData(prev => ({ ...prev, dsoApplicationNumber: e.target.value }))}
@@ -2459,7 +2604,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <Input
                           value={editableData.dsoName}
                           onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
@@ -2472,7 +2617,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Country</span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <Input
                           value={editableData.country}
                           onChange={(e) => setEditableData(prev => ({ ...prev, country: e.target.value }))}
@@ -2485,7 +2630,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <Input
                           value={editableData.processStartDate}
                           onChange={(e) => setEditableData(prev => ({ ...prev, processStartDate: e.target.value }))}
@@ -2498,7 +2643,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <Input
                           value={editableData.contactPerson}
                           onChange={(e) => setEditableData(prev => ({ ...prev, contactPerson: e.target.value }))}
@@ -2511,7 +2656,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <Input
                           value={editableData.contactNumber}
                           onChange={(e) => setEditableData(prev => ({ ...prev, contactNumber: e.target.value }))}
@@ -2527,7 +2672,7 @@ const ProjectDetail: React.FC = () => {
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
                         Connection Ownership
                       </span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <>
                           <Select
                             value={editableData.connectionOwnership || undefined}
@@ -2555,7 +2700,7 @@ const ProjectDetail: React.FC = () => {
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
                         Voltage Type
                       </span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <>
                           <Select
                             value={editableData.voltageType || undefined}
@@ -2584,7 +2729,7 @@ const ProjectDetail: React.FC = () => {
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
                         Required Power (kW)
                       </span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <>
                           <Input
                             type="number"
@@ -2612,7 +2757,7 @@ const ProjectDetail: React.FC = () => {
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
                         Location Power (kW)
                       </span>
-                      {isEditing ? (
+                      {editingSections.dsoDetails ? (
                         <>
                           <Input
                             type="number"
@@ -2634,6 +2779,465 @@ const ProjectDetail: React.FC = () => {
                           {editableData.locationPower} kW
                         </span>
                       )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Other Details Section */}
+              <div style={{ marginBottom: '12px', marginTop: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                    Other Details
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {!editingSections.otherDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('otherDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('otherDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('otherDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                    {/* BD - INFORMAZIONI BASE */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>BD - INFORMAZIONI BASE</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.baseInformation}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, baseInformation: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.baseInformation || '-'}</span>
+                      )}
+                    </div>
+                    {/* DATA DI FIRMA (Signature Date) */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DATA DI FIRMA</span>
+                      {editingSections.otherDetails ? (
+                        <DatePicker
+                          value={editableData.signatureDate ? dayjs(editableData.signatureDate) : null}
+                          onChange={(date) => setEditableData(prev => ({ ...prev, signatureDate: date ? date.format('YYYY-MM-DD') : '' }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                          size="small"
+                          format="DD MMM YYYY"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.signatureDate || '-'}</span>
+                      )}
+                    </div>
+                    {/* Landlord */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Landlord</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.landlord}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, landlord: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.landlord || '-'}</span>
+                      )}
+                    </div>
+                    {/* STELLANTIS */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>STELLANTIS</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.stellantis}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, stellantis: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stellantis || '-'}</span>
+                      )}
+                    </div>
+                    {/* ID Hubspot */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>ID Hubspot</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.hubspotId}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, hubspotId: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.hubspotId || '-'}</span>
+                      )}
+                    </div>
+                    {/* PLANIMETRIA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PLANIMETRIA</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.planimetria}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, planimetria: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.planimetria || '-'}</span>
+                      )}
+                    </div>
+                    {/* CONVENZIONE */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>CONVENZIONE</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.convenzione}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, convenzione: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.convenzione || '-'}</span>
+                      )}
+                    </div>
+                    {/* PROGETTO ELETTRICO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PROGETTO ELETTRICO</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.progettoElettrico}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, progettoElettrico: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.progettoElettrico || '-'}</span>
+                      )}
+                    </div>
+                    {/* DICO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DICO</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.dico}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, dico: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dico || '-'}</span>
+                      )}
+                    </div>
+                    {/* Visura Catastale */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Visura Catastale</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.visuraCatastale}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, visuraCatastale: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.visuraCatastale || '-'}</span>
+                      )}
+                    </div>
+                    {/* PROPRIETA' PARCHEGGIO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PROPRIETA' PARCHEGGIO</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.proprietaParcheggio}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, proprietaParcheggio: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.proprietaParcheggio || '-'}</span>
+                      )}
+                    </div>
+                    {/* CPI */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>CPI</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.cpi}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, cpi: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.cpi || '-'}</span>
+                      )}
+                    </div>
+                    {/* POD */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>POD</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.pod}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, pod: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.pod || '-'}</span>
+                      )}
+                    </div>
+                    {/* STATUS PROGETTO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>STATUS PROGETTO</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.projectStatus}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, projectStatus: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.projectStatus || '-'}</span>
+                      )}
+                    </div>
+                    {/* ASSEGNAZIONE */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>ASSEGNAZIONE</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.assignment}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, assignment: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.assignment || '-'}</span>
+                      )}
+                    </div>
+                    {/* PM */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PM</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.pm}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, pm: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.pm || '-'}</span>
+                      )}
+                    </div>
+                    {/* STATUS */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>STATUS</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.status}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, status: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.status || '-'}</span>
+                      )}
+                    </div>
+                    {/* PROPOSTA KO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PROPOSTA KO</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.propostaKo}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, propostaKo: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.propostaKo || '-'}</span>
+                      )}
+                    </div>
+                    {/* DATA KO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DATA KO</span>
+                      {editingSections.otherDetails ? (
+                        <DatePicker
+                          value={editableData.dataKo ? dayjs(editableData.dataKo) : null}
+                          onChange={(date) => setEditableData(prev => ({ ...prev, dataKo: date ? date.format('YYYY-MM-DD') : '' }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                          size="small"
+                          format="DD MMM YYYY"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dataKo || '-'}</span>
+                      )}
+                    </div>
+                    {/* MOTIVAZIONE KO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>MOTIVAZIONE KO</span>
+                      {editingSections.otherDetails ? (
+                        <Input
+                          value={editableData.motivazioneKo}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, motivazioneKo: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.motivazioneKo || '-'}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* TECNOLOGIA E VOLUMI CP Section */}
+                  <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #e9ecef' }}>
+                    <div style={{ marginBottom: '12px' }}>
+                      <span style={{ fontSize: '12px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                        TECNOLOGIA E VOLUMI CP
+                      </span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1fr', gap: '12px' }}>
+                      {/* CP FIRMATI TOTALI */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>CP FIRMATI TOTALI</span>
+                        {editingSections.otherDetails ? (
+                          <InputNumber
+                            value={editableData.cpFirmatiTotali}
+                            onChange={(value) => setEditableData(prev => ({ ...prev, cpFirmatiTotali: value || 0 }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                            size="small"
+                            min={0}
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.cpFirmatiTotali || 0}</span>
+                        )}
+                      </div>
+                      {/* AC */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>AC</span>
+                        {editingSections.otherDetails ? (
+                          <InputNumber
+                            value={editableData.ac}
+                            onChange={(value) => setEditableData(prev => ({ ...prev, ac: value || 0 }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                            size="small"
+                            min={0}
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ac || 0}</span>
+                        )}
+                      </div>
+                      {/* DC */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DC</span>
+                        {editingSections.otherDetails ? (
+                          <InputNumber
+                            value={editableData.dc}
+                            onChange={(value) => setEditableData(prev => ({ ...prev, dc: value || 0 }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                            size="small"
+                            min={0}
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dc || 0}</span>
+                        )}
+                      </div>
+                      {/* DC+ */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DC+</span>
+                        {editingSections.otherDetails ? (
+                          <InputNumber
+                            value={editableData.dcPlus}
+                            onChange={(value) => setEditableData(prev => ({ ...prev, dcPlus: value || 0 }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                            size="small"
+                            min={0}
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dcPlus || 0}</span>
+                        )}
+                      </div>
+                      {/* HPC */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>HPC</span>
+                        {editingSections.otherDetails ? (
+                          <InputNumber
+                            value={editableData.hpc}
+                            onChange={(value) => setEditableData(prev => ({ ...prev, hpc: value || 0 }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                            size="small"
+                            min={0}
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.hpc || 0}</span>
+                        )}
+                      </div>
+                      {/* TOTALE CP INSTALLATI */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>TOTALE CP INSTALLATI</span>
+                        {editingSections.otherDetails ? (
+                          <InputNumber
+                            value={editableData.totaleCpInstallati}
+                            onChange={(value) => setEditableData(prev => ({ ...prev, totaleCpInstallati: value || 0 }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
+                            size="small"
+                            min={0}
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.totaleCpInstallati || 0}</span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2704,7 +3308,7 @@ const ProjectDetail: React.FC = () => {
           </div>
 
           {/* Compact Action Buttons */}
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0', borderTop: '1px solid #f0f0f0' }}>
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '16px 0', borderTop: '1px solid #f0f0f0', flexShrink: 0 }}>
             {!isEditing ? (
               <>
                 <Button

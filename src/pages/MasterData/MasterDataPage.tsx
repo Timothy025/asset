@@ -121,6 +121,40 @@ const MasterDataPage: React.FC = () => {
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
+  const [kpiData, setKpiData] = useState<Array<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }>>([
+    { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' },
+    { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
+    { key: '3', name: 'Time to market', startMilestoneId: 'mt-1-m2', endMilestoneId: 'mt-1-m2' }
+  ])
+  
+  // Ensure "Time to ground" is always present - restore if missing
+  useEffect(() => {
+    const hasTimeToGround = kpiData.some(kpi => kpi.name === 'Time to ground' && kpi.key === '1')
+    if (!hasTimeToGround) {
+      const timeToGround = { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' }
+      setKpiData(prev => {
+        const withoutKey1 = prev.filter(kpi => kpi.key !== '1')
+        return [timeToGround, ...withoutKey1]
+      })
+    } else {
+      // Ensure "Time to ground" is always first in the array
+      const timeToGroundIndex = kpiData.findIndex(kpi => kpi.key === '1')
+      if (timeToGroundIndex > 0) {
+        setKpiData(prev => {
+          const timeToGround = prev.find(kpi => kpi.key === '1')
+          const withoutKey1 = prev.filter(kpi => kpi.key !== '1')
+          return timeToGround ? [timeToGround, ...withoutKey1] : prev
+        })
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kpiData.length]) // Only check when length changes to avoid infinite loop
+  
+  const [isAddKpiModalOpen, setIsAddKpiModalOpen] = useState(false)
+  const [editingKpi, setEditingKpi] = useState<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string } | null>(null)
+  const [kpiNameInput, setKpiNameInput] = useState('')
+  const [selectedStartMilestoneId, setSelectedStartMilestoneId] = useState<string | undefined>(undefined)
+  const [selectedEndMilestoneId, setSelectedEndMilestoneId] = useState<string | undefined>(undefined)
   const [addSupplierForm] = Form.useForm()
   const [addSpareForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
@@ -1143,6 +1177,48 @@ const MasterDataPage: React.FC = () => {
     )
   }, [searchValue, milestoneTemplates])
 
+  // Flatten all milestones from all templates into individual milestones
+  const allMilestones = useMemo(() => {
+    const flattened: Array<MilestoneTemplateMilestone & { templateId: string; templateName: string }> = []
+    milestoneTemplates.forEach(template => {
+      template.milestones.forEach(milestone => {
+        flattened.push({
+          ...milestone,
+          templateId: template.id,
+          templateName: template.name
+        })
+      })
+    })
+    return flattened
+  }, [milestoneTemplates])
+
+  const filteredMilestones = useMemo(() => {
+    if (!searchValue) return allMilestones
+    return allMilestones.filter(milestone =>
+      milestone.name.toLowerCase().includes(searchValue.toLowerCase())
+    )
+  }, [searchValue, allMilestones])
+
+  const filteredKpiData = useMemo(() => {
+    // Always ensure we have a valid array
+    if (!kpiData || kpiData.length === 0) {
+      return []
+    }
+    
+    if (!searchValue) {
+      // Ensure we always return an array, and ensure "Time to ground" is first
+      const sorted = [...kpiData].sort((a, b) => {
+        if (a.key === '1') return -1
+        if (b.key === '1') return 1
+        return 0
+      })
+      return sorted
+    }
+    return kpiData.filter(kpi =>
+      kpi.name.toLowerCase().includes(searchValue.toLowerCase())
+    )
+  }, [searchValue, kpiData])
+
   // Spare Parts columns
   const sparePartColumns: ColumnsType<SparePart> = [
     {
@@ -1743,6 +1819,80 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
+  const milestoneColumns: ColumnsType<MilestoneTemplateMilestone & { templateId: string; templateName: string }> = [
+    {
+      title: '#',
+      key: 'sno',
+      width: 60,
+      render: (_: any, __: any, index: number) => (
+        <Text style={{ fontSize: '12px', color: '#262626' }}>
+          {index + 1}
+        </Text>
+      )
+    },
+    {
+      title: 'Milestone Name',
+      key: 'milestoneName',
+      render: (_: any, record: MilestoneTemplateMilestone) => (
+        <Text style={{ fontWeight: 500, color: '#262626', fontSize: '13px' }}>
+          {record.name}
+        </Text>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_: any, record: MilestoneTemplateMilestone & { templateId: string }) => (
+        <Space size="small">
+          <Tooltip title="Edit Milestone">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation()
+                // TODO: Open edit milestone modal
+                message.info('Edit milestone functionality coming soon')
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Delete Milestone">
+            <Popconfirm
+              title="Are you sure you want to delete this milestone?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={(e) => {
+                e?.stopPropagation()
+                // Remove milestone from its template
+                setMilestoneTemplates(prev =>
+                  prev.map(template => {
+                    if (template.id === record.templateId) {
+                      return {
+                        ...template,
+                        milestones: template.milestones.filter(m => m.id !== record.id)
+                      }
+                    }
+                    return template
+                  })
+                )
+                message.success('Milestone deleted successfully.')
+              }}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </Popconfirm>
+          </Tooltip>
+        </Space>
+      )
+    }
+  ]
+
   const handleAddSupplier = (values: any) => {
     console.log('Add supplier:', values)
     message.success('Supplier added successfully')
@@ -2110,6 +2260,8 @@ const MasterDataPage: React.FC = () => {
     if (activeTab === 'suppliers') return 'Add Supplier'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
+    if (activeTab === 'milestone') return 'Add Milestone'
+    if (activeTab === 'kpi') return 'Add KPI'
     return 'Add Spare Part'
   }
 
@@ -2121,9 +2273,68 @@ const MasterDataPage: React.FC = () => {
     } else if (activeTab === 'milestone-templates') {
       setEditingMilestoneTemplate(null)
       setIsMilestoneTemplateModalOpen(true)
+    } else if (activeTab === 'milestone') {
+      // TODO: Open add milestone modal
+      message.info('Add milestone functionality coming soon')
+    } else if (activeTab === 'kpi') {
+      setEditingKpi(null)
+      setKpiNameInput('')
+      setSelectedStartMilestoneId(undefined)
+      setSelectedEndMilestoneId(undefined)
+      setIsAddKpiModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
+  }
+
+  const handleSaveKpi = () => {
+    const name = kpiNameInput.trim()
+    if (!name) {
+      message.error('Please enter a KPI name')
+      return
+    }
+
+    if (!selectedStartMilestoneId) {
+      message.error('Please select a start milestone')
+      return
+    }
+
+    if (!selectedEndMilestoneId) {
+      message.error('Please select an end milestone')
+      return
+    }
+
+    if (editingKpi) {
+      setKpiData(prev =>
+        prev.map(kpi =>
+          kpi.key === editingKpi.key
+            ? { ...kpi, name, startMilestoneId: selectedStartMilestoneId, endMilestoneId: selectedEndMilestoneId }
+            : kpi
+        )
+      )
+      message.success('KPI updated successfully')
+    } else {
+      const newKey = String(Date.now())
+      setKpiData(prev => [
+        ...prev,
+        { key: newKey, name, startMilestoneId: selectedStartMilestoneId, endMilestoneId: selectedEndMilestoneId }
+      ])
+      message.success('KPI added successfully')
+    }
+
+    setIsAddKpiModalOpen(false)
+    setEditingKpi(null)
+    setKpiNameInput('')
+    setSelectedStartMilestoneId(undefined)
+    setSelectedEndMilestoneId(undefined)
+  }
+
+  const handleEditKpi = (kpi: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+    setEditingKpi(kpi)
+    setKpiNameInput(kpi.name)
+    setSelectedStartMilestoneId(kpi.startMilestoneId)
+    setSelectedEndMilestoneId(kpi.endMilestoneId)
+    setIsAddKpiModalOpen(true)
   }
 
   // Handle category change to auto-generate series number
@@ -2216,8 +2427,8 @@ const MasterDataPage: React.FC = () => {
               icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddClick}
               style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: activeTab === 'milestone' ? '#E23151' : colors.primary.main, 
+                borderColor: activeTab === 'milestone' ? '#E23151' : colors.primary.main 
               }}
             >
               {getAddButtonText()}
@@ -2311,6 +2522,151 @@ const MasterDataPage: React.FC = () => {
                     showLessItems: true
                     }}
                     scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                  />
+                )
+              },
+              {
+              key: 'milestone',
+              label: 'Milestone',
+                children: (
+                  <Table
+                    columns={milestoneColumns}
+                    dataSource={filteredMilestones}
+                    rowKey="id"
+                    pagination={{
+                      total: filteredMilestones.length,
+                      pageSize: 15,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                      size: 'small',
+                      showLessItems: true
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    size="small"
+                    bordered={false}
+                    showHeader={true}
+                  />
+                )
+              },
+              {
+              key: 'kpi',
+              label: 'KPI',
+                children: (
+                  <Table
+                    columns={[
+                      {
+                        title: '#',
+                        key: 'sno',
+                        width: 60,
+                        render: (_: any, __: any, index: number) => (
+                          <Text style={{ fontSize: '12px', color: '#262626' }}>
+                            {index + 1}
+                          </Text>
+                        )
+                      },
+                      {
+                        title: 'KPI Name',
+                        key: 'name',
+                        dataIndex: 'name',
+                        render: (text: string) => (
+                          <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                            {text}
+                          </Text>
+                        )
+                      },
+                      {
+                        title: 'Start Milestone',
+                        key: 'startMilestone',
+                        width: 200,
+                        render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                          const startMilestone = record.startMilestoneId 
+                            ? allMilestones.find(m => m.id === record.startMilestoneId)
+                            : null
+                          
+                          if (!startMilestone) {
+                            return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                          }
+                          
+                          return (
+                            <Text style={{ fontSize: '12px', color: '#262626' }}>
+                              {startMilestone.name}
+                            </Text>
+                          )
+                        }
+                      },
+                      {
+                        title: 'End Milestone',
+                        key: 'endMilestone',
+                        width: 200,
+                        render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                          const endMilestone = record.endMilestoneId 
+                            ? allMilestones.find(m => m.id === record.endMilestoneId)
+                            : null
+                          
+                          if (!endMilestone) {
+                            return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                          }
+                          
+                          return (
+                            <Text style={{ fontSize: '12px', color: '#262626' }}>
+                              {endMilestone.name}
+                            </Text>
+                          )
+                        }
+                      },
+                      {
+                        title: 'Actions',
+                        key: 'actions',
+                        width: 100,
+                        render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => (
+                          <Space size="small">
+                            <Tooltip title="Edit KPI">
+                              <Button
+                                type="text"
+                                icon={<FontAwesomeIcon icon={faEdit} />}
+                                size="small"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleEditKpi(record)
+                                }}
+                              />
+                            </Tooltip>
+                            <Tooltip title="Delete KPI">
+                              <Popconfirm
+                                title="Are you sure you want to delete this KPI?"
+                                okText="Yes"
+                                cancelText="No"
+                                onConfirm={(e) => {
+                                  e?.stopPropagation()
+                                  // Prevent deleting "Time to ground"
+                                  if (record.name === 'Time to ground' && record.key === '1') {
+                                    message.warning('Cannot delete "Time to ground" KPI')
+                                    return
+                                  }
+                                  setKpiData(prev => prev.filter(kpi => kpi.key !== record.key))
+                                  message.success('KPI deleted successfully.')
+                                }}
+                              >
+                                <Button
+                                  type="text"
+                                  danger
+                                  icon={<FontAwesomeIcon icon={faTrash} />}
+                                  size="small"
+                                  onClick={(e) => e.stopPropagation()}
+                                />
+                              </Popconfirm>
+                            </Tooltip>
+                          </Space>
+                        )
+                      }
+                    ]}
+                    dataSource={filteredKpiData}
+                    rowKey={(record) => record.key}
+                    pagination={false}
                     size="small"
                     bordered={false}
                     showHeader={true}
@@ -2749,11 +3105,8 @@ const MasterDataPage: React.FC = () => {
                     }}
                   >
                     <div style={{ flex: 1 }}>
-                      <Text strong style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
+                      <Text strong style={{ fontSize: 12, display: 'block' }}>
                         {milestone.name}
-                      </Text>
-                      <Text type="secondary" style={{ fontSize: 12, lineHeight: 1.6 }}>
-                        {getMilestoneSentence(milestone)}
                       </Text>
                     </div>
                     <Space>
@@ -3556,6 +3909,129 @@ const MasterDataPage: React.FC = () => {
               ))}
             </div>
           )}
+        </div>
+      </Modal>
+
+      {/* Add/Edit KPI Modal */}
+      <Modal
+        title={editingKpi ? 'Edit KPI' : 'Add KPI'}
+        open={isAddKpiModalOpen}
+        onCancel={() => {
+          setIsAddKpiModalOpen(false)
+          setEditingKpi(null)
+          setKpiNameInput('')
+          setSelectedStartMilestoneId(undefined)
+          setSelectedEndMilestoneId(undefined)
+        }}
+        onOk={handleSaveKpi}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        width={600}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              KPI Name <span style={{ color: '#ff4d4f' }}>*</span>
+            </Text>
+            <Input
+              placeholder="Enter KPI name"
+              value={kpiNameInput}
+              onChange={(e) => setKpiNameInput(e.target.value)}
+              style={{ width: '100%' }}
+              autoFocus
+            />
+          </div>
+          
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              The KPI starts when this selected milestone ends <span style={{ color: '#ff4d4f' }}>*</span>
+            </Text>
+            <Select
+              placeholder="Select start milestone"
+              value={selectedStartMilestoneId}
+              onChange={setSelectedStartMilestoneId}
+              style={{ width: '100%' }}
+              showSearch
+              filterOption={(input, option) =>
+                String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              optionLabelProp="label"
+              allowClear
+            >
+              {allMilestones.map(milestone => (
+                <Select.Option
+                  key={milestone.id}
+                  value={milestone.id}
+                  label={milestone.name}
+                >
+                  <div>
+                    <div style={{ fontWeight: 500 }}>{milestone.name}</div>
+                    {milestone.templateName && (
+                      <div style={{ fontSize: '11px', color: '#8c8c8c', marginTop: 2 }}>
+                        From: {milestone.templateName}
+                      </div>
+                    )}
+                  </div>
+                </Select.Option>
+              ))}
+            </Select>
+            {allMilestones.length === 0 && (
+              <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+                No milestones available. Please create milestones in the Milestone tab first.
+              </Text>
+            )}
+          </div>
+
+          <div>
+            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              The KPI ends when this selected milestone ends <span style={{ color: '#ff4d4f' }}>*</span>
+            </Text>
+            <Select
+              placeholder="Select end milestone"
+              value={selectedEndMilestoneId}
+              onChange={setSelectedEndMilestoneId}
+              style={{ width: '100%' }}
+              showSearch
+              filterOption={(input, option) =>
+                String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              optionLabelProp="label"
+              allowClear
+            >
+              {allMilestones.map(milestone => (
+                <Select.Option
+                  key={milestone.id}
+                  value={milestone.id}
+                  label={milestone.name}
+                >
+                  <div>
+                    <div style={{ fontWeight: 500 }}>{milestone.name}</div>
+                    {milestone.templateName && (
+                      <div style={{ fontSize: '11px', color: '#8c8c8c', marginTop: 2 }}>
+                        From: {milestone.templateName}
+                      </div>
+                    )}
+                  </div>
+                </Select.Option>
+              ))}
+            </Select>
+            {allMilestones.length === 0 && (
+              <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+                No milestones available. Please create milestones in the Milestone tab first.
+              </Text>
+            )}
+            {selectedStartMilestoneId && selectedEndMilestoneId && (
+              <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+                This KPI measures the duration from the start milestone to the end milestone.
+              </Text>
+            )}
+          </div>
         </div>
       </Modal>
     </div>

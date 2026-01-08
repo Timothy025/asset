@@ -3341,6 +3341,139 @@ const Installation: React.FC = () => {
                                                         }
                                                     ]
                                                 }] : []),
+                                                // Finance Status column - only for in-progress and completed tabs
+                                                ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
+                                                    title: 'Finance Status',
+                                                    dataIndex: 'financeStatus',
+                                                    key: 'financeStatus',
+                                                    width: 140,
+                                                    ellipsis: { showTitle: false },
+                                                    filters: [
+                                                        { text: 'On Budget', value: 'on-budget' },
+                                                        { text: 'Over Budget', value: 'over-budget' }
+                                                    ],
+                                                    filterSearch: false,
+                                                    filteredValue: tableFilters.financeStatus ? [tableFilters.financeStatus] : null,
+                                                    onFilter: (value: boolean | React.Key, record: any) => {
+                                                        const totalBudget = record.totalBudget || 0;
+                                                        const actualSpent = record.actualSpent || 0;
+                                                        const isOverBudget = actualSpent > totalBudget;
+                                                        if (value === 'on-budget') return !isOverBudget;
+                                                        if (value === 'over-budget') return isOverBudget;
+                                                        return true;
+                                                    },
+                                                    render: (_: any, record: any) => {
+                                                        const totalBudget = record.totalBudget || 0;
+                                                        const actualSpent = record.actualSpent || 0;
+                                                        const isOverBudget = actualSpent > totalBudget;
+                                                        const formatCurrency = (amount: number) => {
+                                                            return new Intl.NumberFormat('en-IN', {
+                                                                style: 'currency',
+                                                                currency: 'INR',
+                                                                maximumFractionDigits: 0
+                                                            }).format(amount);
+                                                        };
+
+                                                        return (
+                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
+                                                                <Tag
+                                                                    style={{
+                                                                        margin: 0,
+                                                                        fontSize: '13px',
+                                                                        padding: '2px 8px',
+                                                                        height: '22px',
+                                                                        lineHeight: '18px',
+                                                                        backgroundColor: isOverBudget ? '#fff1f0' : '#f6ffed',
+                                                                        color: isOverBudget ? '#cf1322' : '#389e0d',
+                                                                        border: `1px solid ${isOverBudget ? '#ffccc7' : '#b7eb8f'}`,
+                                                                        cursor: 'pointer'
+                                                                    }}
+                                                                >
+                                                                    {isOverBudget ? 'Over Budget' : 'On Budget'}
+                                                                </Tag>
+                                                                <Tooltip
+                                                                    title={
+                                                                        <div style={{ maxWidth: '320px' }}>
+                                                                            <div style={{
+                                                                                color: '#666',
+                                                                                fontSize: '13px',
+                                                                                padding: '8px',
+                                                                                backgroundColor: '#f8f9fa',
+                                                                                borderRadius: '4px',
+                                                                                border: '1px solid #e9ecef'
+                                                                            }}>
+                                                                                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                                                                    Budget Details
+                                                                                </div>
+                                                                                <div style={{
+                                                                                    marginBottom: '4px',
+                                                                                    padding: '4px',
+                                                                                    backgroundColor: 'white',
+                                                                                    borderRadius: '3px',
+                                                                                    border: '1px solid #e9ecef'
+                                                                                }}>
+                                                                                    <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                                                                                        <div><strong>Total Budget:</strong> {formatCurrency(totalBudget)}</div>
+                                                                                        <div><strong>Actual Spent:</strong> {formatCurrency(actualSpent)}</div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                    placement="right"
+                                                                    overlayStyle={{ maxWidth: '320px' }}
+                                                                >
+                                                                    <span
+                                                                        style={{
+                                                                            display: 'inline-block',
+                                                                            width: '14px',
+                                                                            height: '14px',
+                                                                            borderRadius: '50%',
+                                                                            border: '1px solid #d9d9d9',
+                                                                            backgroundColor: '#f5f5f5',
+                                                                            fontSize: '9px',
+                                                                            color: '#666666',
+                                                                            cursor: 'pointer',
+                                                                            textAlign: 'center',
+                                                                            lineHeight: '14px',
+                                                                            fontWeight: 'bold',
+                                                                            flexShrink: 0
+                                                                        }}
+                                                                    >
+                                                                        i
+                                                                    </span>
+                                                                </Tooltip>
+                                                            </span>
+                                                        );
+                                                    }
+                                                }] : []),
+                                                {
+                                                    title: 'Progress',
+                                                    dataIndex: 'progress',
+                                                    key: 'progress',
+                                                    width: 100,
+                                                    ellipsis: { showTitle: false },
+                                                    fixed: 'right' as const,
+                                                    sorter: (a: any, b: any) => (a.progress || 0) - (b.progress || 0),
+                                                    sortDirections: ['ascend', 'descend'] as any[],
+                                                    render: (_: any, record: any) => {
+                                                        const progressPercent = record.progress || 0;
+                                                        return (
+                                                            <span>
+                                                                <Progress
+                                                                    percent={progressPercent}
+                                                                    size="small"
+                                                                    showInfo={false}
+                                                                    strokeColor="#1890ff"
+                                                                    trailColor="#f0f0f0"
+                                                                    strokeWidth={8}
+                                                                    style={{ width: '70px', display: 'inline-block' }}
+                                                                />
+                                                                <span style={{ fontSize: '13px', marginLeft: '4px' }}>{progressPercent}%</span>
+                                                            </span>
+                                                        );
+                                                    }
+                                                },
                                                 // Live Charger column - only for in-progress and completed tabs (not archived)
                                                 ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
                                                     title: (
@@ -3390,6 +3523,7 @@ const Installation: React.FC = () => {
                                                     width: 120,
                                                     align: 'center' as const,
                                                     ellipsis: { showTitle: false },
+                                                    fixed: 'right' as const,
 
                                                     render: (chargers: any[], record: any) => {
                                                         if (!chargers || chargers.length === 0) {
@@ -3515,224 +3649,6 @@ const Installation: React.FC = () => {
                                                         );
                                                     }
                                                 }] : []),
-                                                {
-                                                    title: 'Progress',
-                                                    dataIndex: 'progress',
-                                                    key: 'progress',
-                                                    width: 100,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => (a.progress || 0) - (b.progress || 0),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (_: any, record: any) => {
-                                                        const progressPercent = record.progress || 0;
-                                                        return (
-                                                            <span>
-                                                                <Progress
-                                                                    percent={progressPercent}
-                                                                    size="small"
-                                                                    showInfo={false}
-                                                                    strokeColor="#1890ff"
-                                                                    trailColor="#f0f0f0"
-                                                                    strokeWidth={8}
-                                                                    style={{ width: '70px', display: 'inline-block' }}
-                                                                />
-                                                                <span style={{ fontSize: '13px', marginLeft: '4px' }}>{progressPercent}%</span>
-                                                            </span>
-                                                        );
-                                                    }
-                                                },
-                                                // Finance Status column - only for in-progress and completed tabs
-                                                ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
-                                                    title: 'Finance Status',
-                                                    dataIndex: 'financeStatus',
-                                                    key: 'financeStatus',
-                                                    width: 140,
-                                                    ellipsis: { showTitle: false },
-                                                    filters: [
-                                                        { text: 'On Budget', value: 'on-budget' },
-                                                        { text: 'Over Budget', value: 'over-budget' }
-                                                    ],
-                                                    filterSearch: false,
-                                                    filteredValue: tableFilters.financeStatus ? [tableFilters.financeStatus] : null,
-                                                    onFilter: (value: boolean | React.Key, record: any) => {
-                                                        const totalBudget = record.totalBudget || 0;
-                                                        const actualSpent = record.actualSpent || 0;
-                                                        const isOverBudget = actualSpent > totalBudget;
-                                                        if (value === 'on-budget') return !isOverBudget;
-                                                        if (value === 'over-budget') return isOverBudget;
-                                                        return true;
-                                                    },
-                                                    render: (_: any, record: any) => {
-                                                        const totalBudget = record.totalBudget || 0;
-                                                        const actualSpent = record.actualSpent || 0;
-                                                        const isOverBudget = actualSpent > totalBudget;
-                                                        const formatCurrency = (amount: number) => {
-                                                            return new Intl.NumberFormat('en-IN', {
-                                                                style: 'currency',
-                                                                currency: 'INR',
-                                                                maximumFractionDigits: 0
-                                                            }).format(amount);
-                                                        };
-
-                                                        return (
-                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
-                                                                <Tag
-                                                                    style={{
-                                                                        margin: 0,
-                                                                        fontSize: '13px',
-                                                                        padding: '2px 8px',
-                                                                        height: '22px',
-                                                                        lineHeight: '18px',
-                                                                        backgroundColor: isOverBudget ? '#fff1f0' : '#f6ffed',
-                                                                        color: isOverBudget ? '#cf1322' : '#389e0d',
-                                                                        border: `1px solid ${isOverBudget ? '#ffccc7' : '#b7eb8f'}`,
-                                                                        cursor: 'pointer'
-                                                                    }}
-                                                                >
-                                                                    {isOverBudget ? 'Over Budget' : 'On Budget'}
-                                                                </Tag>
-                                                                <Tooltip
-                                                                    title={
-                                                                        <div style={{ maxWidth: '320px' }}>
-                                                                            <div style={{
-                                                                                color: '#666',
-                                                                                fontSize: '13px',
-                                                                                padding: '8px',
-                                                                                backgroundColor: '#f8f9fa',
-                                                                                borderRadius: '4px',
-                                                                                border: '1px solid #e9ecef'
-                                                                            }}>
-                                                                                <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                                                                                    Budget Details
-                                                                                </div>
-                                                                                <div style={{
-                                                                                    marginBottom: '4px',
-                                                                                    padding: '4px',
-                                                                                    backgroundColor: 'white',
-                                                                                    borderRadius: '3px',
-                                                                                    border: '1px solid #e9ecef'
-                                                                                }}>
-                                                                                    <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                                                                                        <div><strong>Total Budget:</strong> {formatCurrency(totalBudget)}</div>
-                                                                                        <div><strong>Actual Spent:</strong> {formatCurrency(actualSpent)}</div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    }
-                                                                    placement="right"
-                                                                    overlayStyle={{ maxWidth: '320px' }}
-                                                                >
-                                                                    <span
-                                                                        style={{
-                                                                            display: 'inline-block',
-                                                                            width: '14px',
-                                                                            height: '14px',
-                                                                            borderRadius: '50%',
-                                                                            border: '1px solid #d9d9d9',
-                                                                            backgroundColor: '#f5f5f5',
-                                                                            fontSize: '9px',
-                                                                            color: '#666666',
-                                                                            cursor: 'pointer',
-                                                                            textAlign: 'center',
-                                                                            lineHeight: '14px',
-                                                                            fontWeight: 'bold',
-                                                                            flexShrink: 0
-                                                                        }}
-                                                                    >
-                                                                        i
-                                                                    </span>
-                                                                </Tooltip>
-                                                            </span>
-                                                        );
-                                                    }
-                                                }] : []),
-                                                ...(selectedTab === 'archived'
-                                                    ? [{
-                                                        title: 'Archived Date',
-                                                        dataIndex: 'archivedDate',
-                                                        key: 'archivedDate',
-                                                        width: 160,
-                                                        ellipsis: { showTitle: false },
-                                                        sorter: (a: any, b: any) => {
-                                                            const getDate = (record: any) => {
-                                                                const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                                if (!baseDate) return 0;
-                                                                const time = new Date(baseDate).getTime();
-                                                                return Number.isNaN(time) ? 0 : time;
-                                                            };
-                                                            return getDate(a) - getDate(b);
-                                                        },
-                                                        sortDirections: ['ascend', 'descend'] as any[],
-                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-                                                            <div style={{ padding: 8 }}>
-                                                                <DatePicker.RangePicker
-                                                                    style={{ marginBottom: 8, display: 'block' }}
-                                                                    onChange={(dates) => {
-                                                                        if (!dates) {
-                                                                            setSelectedKeys([]);
-                                                                            confirm({ closeDropdown: false });
-                                                                            return;
-                                                                        }
-                                                                        const [start, end] = dates;
-                                                                        if (!start || !end) {
-                                                                            setSelectedKeys([]);
-                                                                            confirm({ closeDropdown: false });
-                                                                            return;
-                                                                        }
-                                                                        setSelectedKeys([JSON.stringify({
-                                                                            start: start.startOf('day').toISOString(),
-                                                                            end: end.endOf('day').toISOString()
-                                                                        })]);
-                                                                        confirm({ closeDropdown: false });
-                                                                    }}
-                                                                />
-                                                                <Space>
-                                                                    <Button
-                                                                        type="link"
-                                                                        size="small"
-                                                                        onClick={() => {
-                                                                            clearFilters?.();
-                                                                            confirm();
-                                                                        }}
-                                                                    >
-                                                                        Reset
-                                                                    </Button>
-                                                                </Space>
-                                                            </div>
-                                                        ),
-                                                        filterIcon: (filtered: boolean) => (
-                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
-                                                        ),
-                                                        onFilter: (value: boolean | React.Key, record: any) => {
-                                                            if (!value) return true;
-                                                            const raw = String(value);
-                                                            let range: { start: string; end: string } | null = null;
-                                                            try {
-                                                                range = JSON.parse(raw);
-                                                            } catch {
-                                                                return true;
-                                                            }
-                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                            if (!range || !baseDate) return false;
-                                                            const time = new Date(baseDate).getTime();
-                                                            const startTime = new Date(range.start).getTime();
-                                                            const endTime = new Date(range.end).getTime();
-                                                            if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
-                                                            return time >= startTime && time <= endTime;
-                                                        },
-                                                        render: (_: any, record: any) => {
-                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                            if (!baseDate) return <span>-</span>;
-                                                            const date = new Date(baseDate);
-                                                            if (Number.isNaN(date.getTime())) return <span>-</span>;
-                                                            const formatted = dayjs(date).format('DD MMM YYYY');
-                                                            return (
-                                                                <span>{formatted}</span>
-                                                            );
-                                                        }
-                                                    }]
-                                                    : []),
                                                 {
                                                     title: (
                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -3878,7 +3794,93 @@ const Installation: React.FC = () => {
                                                             </span>
                                                         );
                                                     }
-                                                }
+                                                },
+                                                ...(selectedTab === 'archived'
+                                                    ? [{
+                                                        title: 'Archived Date',
+                                                        dataIndex: 'archivedDate',
+                                                        key: 'archivedDate',
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) => {
+                                                            const getDate = (record: any) => {
+                                                                const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                                if (!baseDate) return 0;
+                                                                const time = new Date(baseDate).getTime();
+                                                                return Number.isNaN(time) ? 0 : time;
+                                                            };
+                                                            return getDate(a) - getDate(b);
+                                                        },
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'block' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
+                                                        filterIcon: (filtered: boolean) => (
+                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                        ),
+                                                        onFilter: (value: boolean | React.Key, record: any) => {
+                                                            if (!value) return true;
+                                                            const raw = String(value);
+                                                            let range: { start: string; end: string } | null = null;
+                                                            try {
+                                                                range = JSON.parse(raw);
+                                                            } catch {
+                                                                return true;
+                                                            }
+                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                            if (!range || !baseDate) return false;
+                                                            const time = new Date(baseDate).getTime();
+                                                            const startTime = new Date(range.start).getTime();
+                                                            const endTime = new Date(range.end).getTime();
+                                                            if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                            return time >= startTime && time <= endTime;
+                                                        },
+                                                        render: (_: any, record: any) => {
+                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                            if (!baseDate) return <span>-</span>;
+                                                            const date = new Date(baseDate);
+                                                            if (Number.isNaN(date.getTime())) return <span>-</span>;
+                                                            const formatted = dayjs(date).format('DD MMM YYYY');
+                                                            return (
+                                                                <span>{formatted}</span>
+                                                            );
+                                                        }
+                                                    }]
+                                                    : [])
                                             ];
 
                                             // Filter columns based on selected tab - hide Stage, Progress, and FC columns for draft tab

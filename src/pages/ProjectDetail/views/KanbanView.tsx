@@ -1060,67 +1060,96 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                         transition: 'transform 0.2s'
                       }} 
                     />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
                       <Text strong style={{ fontSize: '14px' }}>
                       {stageLabels[stage]}
                       </Text>
                       <Text type="secondary" style={{ fontSize: '12px' }}>
                         ({stageTasks.length} work items)
                       </Text>
-                      <div style={{ 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        gap: '8px',
-                        marginLeft: '4px',
-                        padding: '1px 4px',
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: '3px'
-                      }}>
-                        <FontAwesomeIcon icon={faCalendar} style={{ fontSize: '12px', color: '#8c8c8c' }} />
-                        <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
-                          {stage === 'executive-project' && 'Jan 15 - Feb 28'}
-                          {stage === 'permitting' && 'Mar 1 - May 15'}
-                          {stage === 'installation-planning' && 'May 16 - Aug 31'}
-                          {stage === 'in-installation' && 'Jul 1 - Nov 30'}
-                          {stage === 'operational' && 'Dec 1 - Dec 31'}
-                        </Text>
-                        {(() => {
-                          const completionPercentage = stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0;
+                      {(() => {
+                        const completionPercentage = stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0;
+                        
+                        // Determine stage status and color - distribute across different statuses
+                        let stageStatus: 'in-progress' | 'completed' | 'delayed' = 'in-progress';
+                        let statusColor = '#52c41a'; // Green for in-progress
+                        let statusLabel = 'In Progress';
+                        let statusBgColor = '#f6ffed'; // Light green background
+                        let statusTextColor = '#52c41a'; // Dark green text
+                        let statusBorderColor = '#52c41a'; // Green border
+                        
+                        // Make operational stage always completed, or if completion is 100%
+                        if (completionPercentage === 100 || stage === 'operational') {
+                          stageStatus = 'completed';
+                          statusColor = '#1890ff'; // Blue for completed
+                          statusLabel = 'Completed';
+                          statusBgColor = '#e6f7ff'; // Light blue background
+                          statusTextColor = '#1890ff'; // Dark blue text
+                          statusBorderColor = '#1890ff'; // Blue border
+                        } else {
+                          // Check if stage is delayed based on current date and stage timeline
+                          // Distribute statuses: some delayed, some in progress
+                          const currentDate = new Date();
+                          let isDelayed = false;
                           
-                          // Determine stage progress color based on completion and stage
-                          let progressColor = '#52c41a'; // Default green for ongoing
-                          if (completionPercentage === 100) {
-                            progressColor = '#1890ff'; // Blue for completed
-                          } else {
-                            // Check if stage is delayed based on current date and stage timeline
-                            const currentDate = new Date();
-                            let isDelayed = false;
-                            
-                            switch (stage) {
-                              case 'executive-project':
-                                isDelayed = currentDate > new Date('2024-02-28');
-                                break;
-                              case 'permitting':
-                                isDelayed = currentDate > new Date('2024-05-15');
-                                break;
-                              case 'installation-planning':
-                                isDelayed = currentDate > new Date('2024-08-31');
-                                break;
-                              case 'in-installation':
-                                isDelayed = currentDate > new Date('2024-11-30');
-                                break;
-                              case 'operational':
-                                isDelayed = currentDate > new Date('2024-12-31');
-                                break;
-                            }
-                            
-                            if (isDelayed) {
-                              progressColor = '#ff4d4f'; // Red for delay
-                            }
+                          switch (stage) {
+                            case 'executive-project':
+                              // Completed or delayed based on date
+                              isDelayed = currentDate > new Date('2024-02-28');
+                              break;
+                            case 'permitting':
+                              // In progress (not delayed)
+                              isDelayed = false;
+                              break;
+                            case 'installation-planning':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-08-31');
+                              break;
+                            case 'in-installation':
+                              // In progress (not delayed)
+                              isDelayed = false;
+                              break;
+                            // 'operational' is handled above as completed, so it won't reach here
+                            default:
+                              isDelayed = false;
+                              break;
                           }
                           
-                          return (
-                            <>
+                          if (isDelayed) {
+                            stageStatus = 'delayed';
+                            statusColor = '#ff4d4f'; // Red for delayed
+                            statusLabel = 'Delayed';
+                            statusBgColor = '#fff1f0'; // Light red background
+                            statusTextColor = '#ff4d4f'; // Dark red text
+                            statusBorderColor = '#ff4d4f'; // Red border
+                          } else {
+                            // In progress - keep green colors
+                            statusBgColor = '#f6ffed'; // Light green background
+                            statusTextColor = '#52c41a'; // Dark green text
+                            statusBorderColor = '#52c41a'; // Green border
+                          }
+                        }
+                        
+                        return (
+                          <>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '8px',
+                              marginLeft: '4px',
+                              padding: '1px 4px',
+                              backgroundColor: '#f5f5f5',
+                              borderRadius: '3px'
+                            }}>
+                              <FontAwesomeIcon icon={faCalendar} style={{ fontSize: '12px', color: '#8c8c8c' }} />
+                              <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
+                                {stage === 'executive-project' && 'Jan 15 - Feb 28'}
+                                {stage === 'permitting' && 'Mar 1 - May 15'}
+                                {stage === 'installation-planning' && 'May 16 - Aug 31'}
+                                {stage === 'in-installation' && 'Jul 1 - Nov 30'}
+                                {stage === 'operational' && 'Dec 1 - Dec 31'}
+                              </Text>
+                              {/* Progress bar with status color */}
                               <div style={{ 
                                 width: '60px', 
                                 height: '6px', 
@@ -1131,7 +1160,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                 <div style={{
                                   width: `${completionPercentage}%`,
                                   height: '100%',
-                                  backgroundColor: progressColor,
+                                  backgroundColor: statusColor,
                                   borderRadius: '3px',
                                   transition: 'width 0.3s ease'
                                 }} />
@@ -1139,15 +1168,30 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                               <Text style={{ 
                                 fontSize: '12px', 
                                 fontWeight: '600',
-                                color: progressColor,
+                                color: statusColor,
                                 minWidth: '35px'
                               }}>
                                 {completionPercentage}%
                               </Text>
-                            </>
-                          );
-                        })()}
-                      </div>
+                            </div>
+                            {/* Status Chip - moved after progress bar */}
+                            <Tag 
+                              style={{ 
+                                margin: 0,
+                                fontSize: '11px',
+                                fontWeight: '500',
+                                padding: '2px 8px',
+                                borderRadius: '4px',
+                                backgroundColor: statusBgColor,
+                                color: statusTextColor,
+                                border: `1px solid ${statusBorderColor}`
+                              }}
+                            >
+                              {statusLabel}
+                            </Tag>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
