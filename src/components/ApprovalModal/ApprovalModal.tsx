@@ -109,7 +109,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ visible, onClose }) => {
         title: 'Approval Process',
         assignee: 'John Smith',
         dueDate: new Date().toISOString(),
-        stage: 'executive-project' as const,
+        stage: 'executive-design' as const,
         completed: false,
         priority: 'medium' as const,
         createdAt: new Date().toISOString(),

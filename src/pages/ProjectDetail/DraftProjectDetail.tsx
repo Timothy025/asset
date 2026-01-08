@@ -127,22 +127,30 @@ const DraftProjectDetail: React.FC = () => {
   });
 
   // Stage configuration
-  const stageOrder: ProjectStage[] = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational'];
+  const stageOrder: ProjectStage[] = ['technical-site-survey', 'preliminary-quotation', 'executive-design', 'quotation', 'permitting', 'installation-planning', 'installation', 'grid-connection-waiting', 'commissioning'];
   const stageLabels: Record<ProjectStage, string> = {
-    'executive-project': 'Executive Project',
+    'technical-site-survey': 'Tech Survey',
+    'preliminary-quotation': 'Prelim Quote',
+    'executive-design': 'Exec Design',
+    'quotation': 'Quotation',
     'permitting': 'Permitting',
-    'installation-planning': 'Installation Planning',
-    'in-installation': 'In Installation',
-    'operational': 'Operational'
+    'installation-planning': 'Install Plan',
+    'installation': 'Installation',
+    'grid-connection-waiting': 'Grid Wait',
+    'commissioning': 'Commissioning'
   };
 
   const getStageColor = (stage: ProjectStage): string => {
-    const colors = {
-      'executive-project': '#1890ff',
-      'permitting': '#52c41a',
-      'installation-planning': '#faad14',
-      'in-installation': '#722ed1',
-      'operational': '#13c2c2'
+    const colors: Record<ProjectStage, string> = {
+      'technical-site-survey': '#1890ff',
+      'preliminary-quotation': '#52c41a',
+      'executive-design': '#faad14',
+      'quotation': '#722ed1',
+      'permitting': '#13c2c2',
+      'installation-planning': '#eb2f96',
+      'installation': '#f5222d',
+      'grid-connection-waiting': '#fa8c16',
+      'commissioning': '#2f54eb'
     };
     return colors[stage];
   };

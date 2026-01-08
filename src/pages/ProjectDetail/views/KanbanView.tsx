@@ -34,6 +34,331 @@ import { mockChecklists, Checklist } from '../data/mockData';
 
 const { Text } = Typography;
 
+// Mock tasks data for all 9 stages
+export const mockKanbanTasks: Task[] = [
+  // Technical Site Survey Stage
+  {
+    id: 'task-kanban-001',
+    title: 'Site Survey - Location Assessment',
+    description: 'Conduct comprehensive site survey for all 50 charging station locations',
+    stage: 'technical-site-survey',
+    completed: true,
+    dueDate: '2024-02-15',
+    assignee: 'Sarah Johnson',
+    priority: 'high',
+    tags: ['survey', 'assessment'],
+    estimatedHours: 40,
+    actualHours: 38,
+    workgroup: 'Site Survey Team',
+    createdAt: '2024-01-15',
+    updatedAt: '2024-02-15'
+  },
+  {
+    id: 'task-kanban-002',
+    title: 'Electrical Infrastructure Review',
+    description: 'Review existing electrical infrastructure at each site',
+    stage: 'technical-site-survey',
+    completed: true,
+    dueDate: '2024-02-20',
+    assignee: 'Mike Chen',
+    priority: 'urgent',
+    tags: ['electrical', 'infrastructure'],
+    estimatedHours: 32,
+    actualHours: 35,
+    workgroup: 'Technical Team',
+    createdAt: '2024-01-20',
+    updatedAt: '2024-02-20'
+  },
+  {
+    id: 'task-kanban-003',
+    title: 'Site Accessibility Analysis',
+    description: 'Analyze accessibility and parking layout for each location',
+    stage: 'technical-site-survey',
+    completed: false,
+    dueDate: '2024-02-28',
+    assignee: 'Alex Rodriguez',
+    priority: 'medium',
+    tags: ['accessibility', 'layout'],
+    estimatedHours: 24,
+    actualHours: 15,
+    workgroup: 'Planning Team',
+    createdAt: '2024-01-25',
+    updatedAt: '2024-02-10'
+  },
+
+  // Preliminary Quotation Stage
+  {
+    id: 'task-kanban-004',
+    title: 'Initial Cost Estimation',
+    description: 'Prepare preliminary cost estimates for all sites',
+    stage: 'preliminary-quotation',
+    completed: true,
+    dueDate: '2024-03-15',
+    assignee: 'Emily Davis',
+    priority: 'high',
+    tags: ['cost', 'estimation'],
+    estimatedHours: 48,
+    actualHours: 45,
+    workgroup: 'Finance Team',
+    createdAt: '2024-03-01',
+    updatedAt: '2024-03-15'
+  },
+  {
+    id: 'task-kanban-005',
+    title: 'Equipment Specification Review',
+    description: 'Review and finalize equipment specifications for quotation',
+    stage: 'preliminary-quotation',
+    completed: false,
+    dueDate: '2024-03-31',
+    assignee: 'David Kim',
+    priority: 'medium',
+    tags: ['equipment', 'specifications'],
+    estimatedHours: 32,
+    actualHours: 20,
+    workgroup: 'Technical Team',
+    createdAt: '2024-03-10',
+    updatedAt: '2024-03-20'
+  },
+
+  // Executive Design Stage
+  {
+    id: 'task-kanban-006',
+    title: 'System Architecture Design',
+    description: 'Design overall system architecture for charging network',
+    stage: 'executive-design',
+    completed: true,
+    dueDate: '2024-04-15',
+    assignee: 'Lisa Chen',
+    priority: 'urgent',
+    tags: ['architecture', 'design'],
+    estimatedHours: 60,
+    actualHours: 65,
+    workgroup: 'Design Team',
+    createdAt: '2024-04-01',
+    updatedAt: '2024-04-15'
+  },
+  {
+    id: 'task-kanban-007',
+    title: 'Network Integration Planning',
+    description: 'Plan network integration and connectivity requirements',
+    stage: 'executive-design',
+    completed: false,
+    dueDate: '2024-04-30',
+    assignee: 'John Smith',
+    priority: 'high',
+    tags: ['network', 'integration'],
+    estimatedHours: 40,
+    actualHours: 25,
+    workgroup: 'IT Team',
+    createdAt: '2024-04-10',
+    updatedAt: '2024-04-20'
+  },
+
+  // Quotation Stage
+  {
+    id: 'task-kanban-008',
+    title: 'Final Quotation Preparation',
+    description: 'Prepare final detailed quotation for client approval',
+    stage: 'quotation',
+    completed: true,
+    dueDate: '2024-05-10',
+    assignee: 'Sarah Johnson',
+    priority: 'urgent',
+    tags: ['quotation', 'client'],
+    estimatedHours: 32,
+    actualHours: 30,
+    workgroup: 'Sales Team',
+    createdAt: '2024-05-01',
+    updatedAt: '2024-05-10'
+  },
+  {
+    id: 'task-kanban-009',
+    title: 'Client Presentation Materials',
+    description: 'Prepare presentation materials for client review',
+    stage: 'quotation',
+    completed: false,
+    dueDate: '2024-05-15',
+    assignee: 'Mike Chen',
+    priority: 'medium',
+    tags: ['presentation', 'client'],
+    estimatedHours: 24,
+    actualHours: 12,
+    workgroup: 'Sales Team',
+    createdAt: '2024-05-05',
+    updatedAt: '2024-05-12'
+  },
+
+  // Permitting Stage
+  {
+    id: 'task-kanban-010',
+    title: 'Building Permits Application',
+    description: 'Submit building permits for all 50 charging station locations',
+    stage: 'permitting',
+    completed: true,
+    dueDate: '2024-06-15',
+    assignee: 'Emily Davis',
+    priority: 'urgent',
+    tags: ['permits', 'legal'],
+    estimatedHours: 60,
+    actualHours: 65,
+    workgroup: 'Legal & Permits',
+    createdAt: '2024-05-16',
+    updatedAt: '2024-06-15'
+  },
+  {
+    id: 'task-kanban-011',
+    title: 'Environmental Impact Assessment',
+    description: 'Complete environmental impact assessment for all sites',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-06-30',
+    assignee: 'Alex Rodriguez',
+    priority: 'high',
+    tags: ['environmental', 'assessment'],
+    estimatedHours: 48,
+    actualHours: 30,
+    workgroup: 'Environmental Team',
+    createdAt: '2024-05-20',
+    updatedAt: '2024-06-10'
+  },
+
+  // Installation Planning Stage
+  {
+    id: 'task-kanban-012',
+    title: 'Installation Schedule Development',
+    description: 'Create detailed installation schedule for all sites',
+    stage: 'installation-planning',
+    completed: true,
+    dueDate: '2024-08-15',
+    assignee: 'David Kim',
+    priority: 'high',
+    tags: ['scheduling', 'planning'],
+    estimatedHours: 40,
+    actualHours: 38,
+    workgroup: 'Project Management',
+    createdAt: '2024-07-01',
+    updatedAt: '2024-08-15'
+  },
+  {
+    id: 'task-kanban-013',
+    title: 'Contractor Selection',
+    description: 'Select and contract installation contractors',
+    stage: 'installation-planning',
+    completed: false,
+    dueDate: '2024-08-31',
+    assignee: 'Sarah Johnson',
+    priority: 'urgent',
+    tags: ['contractors', 'selection'],
+    estimatedHours: 48,
+    actualHours: 25,
+    workgroup: 'Procurement Team',
+    createdAt: '2024-07-15',
+    updatedAt: '2024-08-10'
+  },
+
+  // Installation Stage
+  {
+    id: 'task-kanban-014',
+    title: 'Site 1-10 Installation',
+    description: 'Install charging stations at sites 1-10',
+    stage: 'installation',
+    completed: true,
+    dueDate: '2024-09-30',
+    assignee: 'Contractor Team A, Contractor Team B',
+    priority: 'high',
+    tags: ['installation', 'sites-1-10'],
+    estimatedHours: 200,
+    actualHours: 210,
+    workgroup: 'Installation Team',
+    createdAt: '2024-09-01',
+    updatedAt: '2024-09-30'
+  },
+  {
+    id: 'task-kanban-015',
+    title: 'Site 11-20 Installation',
+    description: 'Install charging stations at sites 11-20',
+    stage: 'installation',
+    completed: false,
+    dueDate: '2024-10-31',
+    assignee: 'Contractor Team B',
+    priority: 'high',
+    tags: ['installation', 'sites-11-20'],
+    estimatedHours: 200,
+    actualHours: 120,
+    workgroup: 'Installation Team',
+    createdAt: '2024-09-15',
+    updatedAt: '2024-10-10'
+  },
+
+  // Grid Connection Waiting Stage
+  {
+    id: 'task-kanban-016',
+    title: 'Grid Connection Application',
+    description: 'Submit grid connection applications for all sites',
+    stage: 'grid-connection-waiting',
+    completed: true,
+    dueDate: '2024-11-15',
+    assignee: 'Emily Davis',
+    priority: 'urgent',
+    tags: ['grid', 'connection'],
+    estimatedHours: 40,
+    actualHours: 42,
+    workgroup: 'Utilities Team',
+    createdAt: '2024-11-01',
+    updatedAt: '2024-11-15'
+  },
+  {
+    id: 'task-kanban-017',
+    title: 'Grid Connection Approval Follow-up',
+    description: 'Follow up on grid connection approvals',
+    stage: 'grid-connection-waiting',
+    completed: false,
+    dueDate: '2024-11-30',
+    assignee: 'Alex Rodriguez',
+    priority: 'high',
+    tags: ['grid', 'approval'],
+    estimatedHours: 24,
+    actualHours: 10,
+    workgroup: 'Utilities Team',
+    createdAt: '2024-11-10',
+    updatedAt: '2024-11-20'
+  },
+
+  // Commissioning Stage
+  {
+    id: 'task-kanban-018',
+    title: 'System Testing & Commissioning',
+    description: 'Test and commission all charging stations',
+    stage: 'commissioning',
+    completed: true,
+    dueDate: '2024-12-15',
+    assignee: 'David Kim',
+    priority: 'urgent',
+    tags: ['testing', 'commissioning'],
+    estimatedHours: 80,
+    actualHours: 85,
+    workgroup: 'Technical Team',
+    createdAt: '2024-12-01',
+    updatedAt: '2024-12-15'
+  },
+  {
+    id: 'task-kanban-019',
+    title: 'Final Inspection & Handover',
+    description: 'Conduct final inspection and handover to client',
+    stage: 'commissioning',
+    completed: false,
+    dueDate: '2024-12-31',
+    assignee: 'Sarah Johnson',
+    priority: 'high',
+    tags: ['inspection', 'handover'],
+    estimatedHours: 48,
+    actualHours: 20,
+    workgroup: 'Project Management',
+    createdAt: '2024-12-10',
+    updatedAt: '2024-12-20'
+  }
+];
+
 type TaskStatus = 'unassigned' | 'accepted' | 'working' | 'under-review' | 'completed';
 
 interface KanbanViewProps {
@@ -713,12 +1038,12 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   const getStageFromStatus = (status: TaskStatus): ProjectStage => {
     switch (status) {
-      case 'unassigned': return 'executive-project';
-      case 'accepted': return 'permitting';
-      case 'working': return 'installation-planning';
-      case 'under-review': return 'in-installation';
-      case 'completed': return 'operational';
-      default: return 'executive-project';
+      case 'unassigned': return 'technical-site-survey';
+      case 'accepted': return 'preliminary-quotation';
+      case 'working': return 'executive-design';
+      case 'under-review': return 'quotation';
+      case 'completed': return 'commissioning';
+      default: return 'technical-site-survey';
     }
   };
 
@@ -799,22 +1124,22 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         let newStage: ProjectStage;
         switch (newStatus) {
           case 'unassigned':
-            newStage = 'executive-project';
+            newStage = 'technical-site-survey';
             break;
           case 'accepted':
-            newStage = 'permitting';
+            newStage = 'preliminary-quotation';
             break;
           case 'working':
-            newStage = 'installation-planning';
+            newStage = 'executive-design';
             break;
           case 'under-review':
-            newStage = 'in-installation';
+            newStage = 'quotation';
             break;
           case 'completed':
-            newStage = 'operational';
+            newStage = 'commissioning';
             break;
           default:
-            newStage = 'executive-project';
+            newStage = 'technical-site-survey';
         }
         onTaskMove(taskId, newStage);
       }
@@ -1078,8 +1403,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                         let statusTextColor = '#52c41a'; // Dark green text
                         let statusBorderColor = '#52c41a'; // Green border
                         
-                        // Make operational stage always completed, or if completion is 100%
-                        if (completionPercentage === 100 || stage === 'operational') {
+                        // Make commissioning stage always completed, or if completion is 100%
+                        if (completionPercentage === 100 || stage === 'commissioning') {
                           stageStatus = 'completed';
                           statusColor = '#1890ff'; // Blue for completed
                           statusLabel = 'Completed';
@@ -1093,23 +1418,39 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                           let isDelayed = false;
                           
                           switch (stage) {
-                            case 'executive-project':
+                            case 'technical-site-survey':
                               // Completed or delayed based on date
                               isDelayed = currentDate > new Date('2024-02-28');
                               break;
-                            case 'permitting':
+                            case 'preliminary-quotation':
                               // In progress (not delayed)
                               isDelayed = false;
+                              break;
+                            case 'executive-design':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-04-30');
+                              break;
+                            case 'quotation':
+                              // In progress (not delayed)
+                              isDelayed = false;
+                              break;
+                            case 'permitting':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-06-30');
                               break;
                             case 'installation-planning':
                               // Delayed if past end date
                               isDelayed = currentDate > new Date('2024-08-31');
                               break;
-                            case 'in-installation':
-                              // In progress (not delayed)
-                              isDelayed = false;
+                            case 'installation':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-10-31');
                               break;
-                            // 'operational' is handled above as completed, so it won't reach here
+                            case 'grid-connection-waiting':
+                              // Delayed if past end date
+                              isDelayed = currentDate > new Date('2024-11-30');
+                              break;
+                            // 'commissioning' is handled above as completed, so it won't reach here
                             default:
                               isDelayed = false;
                               break;
@@ -1143,11 +1484,15 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                             }}>
                               <FontAwesomeIcon icon={faCalendar} style={{ fontSize: '12px', color: '#8c8c8c' }} />
                               <Text style={{ fontSize: '12px', color: '#666', fontWeight: '500' }}>
-                                {stage === 'executive-project' && 'Jan 15 - Feb 28'}
-                                {stage === 'permitting' && 'Mar 1 - May 15'}
-                                {stage === 'installation-planning' && 'May 16 - Aug 31'}
-                                {stage === 'in-installation' && 'Jul 1 - Nov 30'}
-                                {stage === 'operational' && 'Dec 1 - Dec 31'}
+                                {stage === 'technical-site-survey' && 'Jan 15 - Feb 28'}
+                                {stage === 'preliminary-quotation' && 'Mar 1 - Mar 31'}
+                                {stage === 'executive-design' && 'Apr 1 - Apr 30'}
+                                {stage === 'quotation' && 'May 1 - May 15'}
+                                {stage === 'permitting' && 'May 16 - Jun 30'}
+                                {stage === 'installation-planning' && 'Jul 1 - Aug 31'}
+                                {stage === 'installation' && 'Sep 1 - Oct 31'}
+                                {stage === 'grid-connection-waiting' && 'Nov 1 - Nov 30'}
+                                {stage === 'commissioning' && 'Dec 1 - Dec 31'}
                               </Text>
                               {/* Progress bar with status color */}
                               <div style={{ 

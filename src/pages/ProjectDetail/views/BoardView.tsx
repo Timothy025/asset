@@ -56,11 +56,11 @@ const BoardView: React.FC<BoardViewProps> = ({
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
-    if (task.stage === 'executive-project') return 'unassigned';
+    if (task.stage === 'executive-design') return 'unassigned';
     if (task.stage === 'permitting') return 'accepted';
     if (task.stage === 'installation-planning') return 'working';
-    if (task.stage === 'in-installation') return 'under-review';
-    if (task.stage === 'operational') return 'completed';
+    if (task.stage === 'installation') return 'under-review';
+    if (task.stage === 'commissioning') return 'completed';
     return 'unassigned';
   };
 
@@ -176,7 +176,7 @@ const BoardView: React.FC<BoardViewProps> = ({
         let newStage: ProjectStage;
         switch (newStatus) {
           case 'unassigned':
-            newStage = 'executive-project';
+            newStage = 'executive-design';
             break;
           case 'accepted':
             newStage = 'permitting';
@@ -185,13 +185,13 @@ const BoardView: React.FC<BoardViewProps> = ({
             newStage = 'installation-planning';
             break;
           case 'under-review':
-            newStage = 'in-installation';
+            newStage = 'installation';
             break;
           case 'completed':
-            newStage = 'operational';
+            newStage = 'commissioning';
             break;
           default:
-            newStage = 'executive-project';
+            newStage = 'executive-design';
         }
         onTaskMove(taskId, newStage);
       }
@@ -759,11 +759,11 @@ const BoardView: React.FC<BoardViewProps> = ({
                   }}>
                     <CalendarOutlined style={{ fontSize: '10px', color: '#8c8c8c' }} />
                     <Text style={{ fontSize: '10px', color: '#666', fontWeight: '500' }}>
-                      {stage === 'executive-project' && 'Jan 15 - Feb 28'}
+                      {stage === 'executive-design' && 'Jan 15 - Feb 28'}
                       {stage === 'permitting' && 'Mar 1 - May 15'}
                       {stage === 'installation-planning' && 'May 16 - Aug 31'}
-                      {stage === 'in-installation' && 'Jul 1 - Nov 30'}
-                      {stage === 'operational' && 'Dec 1 - Dec 31'}
+                      {stage === 'installation' && 'Jul 1 - Nov 30'}
+                      {stage === 'commissioning' && 'Dec 1 - Dec 31'}
                     </Text>
                   </div>
                   <Text strong style={{ fontSize: '12px', color: getStageColor(stage) }}>

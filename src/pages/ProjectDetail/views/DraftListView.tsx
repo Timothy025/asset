@@ -104,11 +104,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     options: ''
   });
   const [showAddTaskForm, setShowAddTaskForm] = useState<Record<ProjectStage, boolean>>({
-    'executive-project': false,
+    'technical-site-survey': false,
+    'preliminary-quotation': false,
+    'executive-design': false,
+    'quotation': false,
     'permitting': false,
     'installation-planning': false,
-    'in-installation': false,
-    'operational': false
+    'installation': false,
+    'grid-connection-waiting': false,
+    'commissioning': false
   });
   const [newTask, setNewTask] = useState({
     title: '',
@@ -126,11 +130,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     assignees: string[];
     isMilestoneChecklist?: boolean;
   }>>>({
-    'executive-project': [],
+    'technical-site-survey': [],
+    'preliminary-quotation': [],
+    'executive-design': [],
+    'quotation': [],
     'permitting': [],
     'installation-planning': [],
-    'in-installation': [],
-    'operational': []
+    'installation': [],
+    'grid-connection-waiting': [],
+    'commissioning': []
   });
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([]);
   const [checklistTitles, setChecklistTitles] = useState<Record<string, string>>({});
@@ -277,11 +285,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
       }>> = {
-        'executive-project': [],
+        'technical-site-survey': [],
+        'preliminary-quotation': [],
+        'executive-design': [],
+        'quotation': [],
         'permitting': [],
         'installation-planning': [],
-        'in-installation': [],
-        'operational': []
+        'installation': [],
+        'grid-connection-waiting': [],
+        'commissioning': []
       };
       
       let hasChanges = false;
@@ -362,11 +374,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
       }>> = {
-        'executive-project': [],
+        'technical-site-survey': [],
+        'preliminary-quotation': [],
+        'executive-design': [],
+        'quotation': [],
         'permitting': [],
         'installation-planning': [],
-        'in-installation': [],
-        'operational': []
+        'installation': [],
+        'grid-connection-waiting': [],
+        'commissioning': []
       };
       
       Object.keys(prev).forEach(stage => {
@@ -389,11 +405,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
       }>> = {
-        'executive-project': [],
+        'technical-site-survey': [],
+        'preliminary-quotation': [],
+        'executive-design': [],
+        'quotation': [],
         'permitting': [],
         'installation-planning': [],
-        'in-installation': [],
-        'operational': []
+        'installation': [],
+        'grid-connection-waiting': [],
+        'commissioning': []
       };
       
       Object.keys(prev).forEach(stage => {
@@ -417,11 +437,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         assignees: string[];
         isMilestoneChecklist?: boolean;
       }>> = {
-        'executive-project': [],
+        'technical-site-survey': [],
+        'preliminary-quotation': [],
+        'executive-design': [],
+        'quotation': [],
         'permitting': [],
         'installation-planning': [],
-        'in-installation': [],
-        'operational': []
+        'installation': [],
+        'grid-connection-waiting': [],
+        'commissioning': []
       };
       
       Object.keys(prev).forEach(stage => {
@@ -445,11 +469,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         assignees: string[];
         isMilestoneChecklist?: boolean;
       }>> = {
-        'executive-project': [],
+        'technical-site-survey': [],
+        'preliminary-quotation': [],
+        'executive-design': [],
+        'quotation': [],
         'permitting': [],
         'installation-planning': [],
-        'in-installation': [],
-        'operational': []
+        'installation': [],
+        'grid-connection-waiting': [],
+        'commissioning': []
       };
       
       Object.keys(prev).forEach(stage => {
@@ -1030,12 +1058,16 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
   // Get stage date range (using the original logic)
   const getStageDateRange = (stage: ProjectStage) => {
-    const ranges = {
-      'executive-project': [dayjs('2024-01-15'), dayjs('2024-02-28')],
+    const ranges: Record<ProjectStage, [dayjs.Dayjs, dayjs.Dayjs]> = {
+      'technical-site-survey': [dayjs('2024-01-15'), dayjs('2024-01-30')],
+      'preliminary-quotation': [dayjs('2024-01-31'), dayjs('2024-02-10')],
+      'executive-design': [dayjs('2024-02-11'), dayjs('2024-02-28')],
+      'quotation': [dayjs('2024-02-28'), dayjs('2024-03-10')],
       'permitting': [dayjs('2024-03-01'), dayjs('2024-05-15')],
       'installation-planning': [dayjs('2024-05-16'), dayjs('2024-08-31')],
-      'in-installation': [dayjs('2024-07-01'), dayjs('2024-11-30')],
-      'operational': [dayjs('2024-12-01'), dayjs('2024-12-31')]
+      'installation': [dayjs('2024-07-01'), dayjs('2024-11-30')],
+      'grid-connection-waiting': [dayjs('2024-11-15'), dayjs('2024-11-30')],
+      'commissioning': [dayjs('2024-12-01'), dayjs('2024-12-31')]
     };
     return ranges[stage] || [dayjs('2020-11-08'), dayjs('2020-12-23')];
   };

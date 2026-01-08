@@ -28,7 +28,7 @@ import {
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine } from '@fortawesome/free-solid-svg-icons';
 import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -112,7 +112,7 @@ export interface Task {
   rebaselinedEndDate?: string;
 }
 
-export type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning' | 'in-installation' | 'operational';
+export type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | 'executive-design' | 'quotation' | 'permitting' | 'installation-planning' | 'installation' | 'grid-connection-waiting' | 'commissioning';
 
 export interface ProjectDetailData {
   id: string;
@@ -241,6 +241,7 @@ const ProjectDetail: React.FC = () => {
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false);
   const [isMilestoneCalendarModalVisible, setIsMilestoneCalendarModalVisible] = useState(false);
   const [isActivityModalVisible, setIsActivityModalVisible] = useState(false);
+  const [isKPIModalVisible, setIsKPIModalVisible] = useState(false);
   const [isArchiveModalVisible, setIsArchiveModalVisible] = useState(false);
   const [selectedFCDate, setSelectedFCDate] = useState<string>('');
   const [selectedMilestoneDate, setSelectedMilestoneDate] = useState<string>('');
@@ -614,11 +615,15 @@ const ProjectDetail: React.FC = () => {
 
   // Draft list view state variables
   const [showAddTaskForm, setShowAddTaskForm] = useState<Record<ProjectStage, boolean>>({
-    'executive-project': false,
+    'technical-site-survey': false,
+    'preliminary-quotation': false,
+    'executive-design': false,
+    'quotation': false,
     'permitting': false,
     'installation-planning': false,
-    'in-installation': false,
-    'operational': false
+    'installation': false,
+    'grid-connection-waiting': false,
+    'commissioning': false
   });
   const [newTask, setNewTask] = useState({
     title: '',
@@ -719,28 +724,40 @@ const ProjectDetail: React.FC = () => {
   }));
 
   const stageLabels: Record<ProjectStage, string> = {
-    'executive-project': 'Executive Project',
+    'technical-site-survey': 'Tech Survey',
+    'preliminary-quotation': 'Prelim Quote',
+    'executive-design': 'Exec Design',
+    'quotation': 'Quotation',
     'permitting': 'Permitting',
-    'installation-planning': 'Installation Planning',
-    'in-installation': 'In Installation',
-    'operational': 'Operational'
+    'installation-planning': 'Install Plan',
+    'installation': 'Installation',
+    'grid-connection-waiting': 'Grid Wait',
+    'commissioning': 'Commissioning'
   };
 
   const stageOrder: ProjectStage[] = [
-    'executive-project',
+    'technical-site-survey',
+    'preliminary-quotation',
+    'executive-design',
+    'quotation',
     'permitting',
     'installation-planning',
-    'in-installation',
-    'operational'
+    'installation',
+    'grid-connection-waiting',
+    'commissioning'
   ];
 
   const getStageColor = (stage: ProjectStage) => {
     const colors = {
-      'executive-project': '#1890ff',
-      'permitting': '#52c41a',
-      'installation-planning': '#faad14',
-      'in-installation': '#722ed1',
-      'operational': '#13c2c2'
+      'technical-site-survey': '#1890ff',
+      'preliminary-quotation': '#52c41a',
+      'executive-design': '#faad14',
+      'quotation': '#722ed1',
+      'permitting': '#13c2c2',
+      'installation-planning': '#ff4d4f',
+      'installation': '#f5222d',
+      'grid-connection-waiting': '#fa8c16',
+      'commissioning': '#2f54eb'
     };
     return colors[stage];
   };
@@ -910,9 +927,9 @@ const ProjectDetail: React.FC = () => {
             calculatedStartDate = refDate.format('YYYY-MM-DD');
           }
         }
-      } else {
-        // Fallback to stage date range
-        const [startDate, endDate] = getStageDateRange('executive-project')
+        } else {
+          // Fallback to stage date range
+         const [startDate, endDate] = getStageDateRange('technical-site-survey')
         const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
         if (milestoneOffsetDirection && milestoneOffsetDays != null) {
           calculatedStartDate = milestoneOffsetDirection === 'after'
@@ -1131,9 +1148,9 @@ const ProjectDetail: React.FC = () => {
             calculatedStartDate = refDate.format('YYYY-MM-DD');
           }
         }
-      } else {
-        // Fallback to stage date range
-        const [startDate, endDate] = getStageDateRange('executive-project')
+        } else {
+          // Fallback to stage date range
+         const [startDate, endDate] = getStageDateRange('technical-site-survey')
         const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
         if (milestoneOffsetDirection && milestoneOffsetDays != null) {
           calculatedStartDate = milestoneOffsetDirection === 'after'
@@ -1545,11 +1562,15 @@ const ProjectDetail: React.FC = () => {
   // Get stage date range (using the original logic)
   const getStageDateRange = (stage: ProjectStage) => {
     const ranges = {
-      'executive-project': [dayjs('2024-01-15'), dayjs('2024-02-28')],
-      'permitting': [dayjs('2024-03-01'), dayjs('2024-05-15')],
-      'installation-planning': [dayjs('2024-05-16'), dayjs('2024-08-31')],
-      'in-installation': [dayjs('2024-07-01'), dayjs('2024-11-30')],
-      'operational': [dayjs('2024-12-01'), dayjs('2024-12-31')]
+      'technical-site-survey': [dayjs('2024-01-15'), dayjs('2024-02-28')],
+      'preliminary-quotation': [dayjs('2024-03-01'), dayjs('2024-03-31')],
+      'executive-design': [dayjs('2024-04-01'), dayjs('2024-04-30')],
+      'quotation': [dayjs('2024-05-01'), dayjs('2024-05-15')],
+      'permitting': [dayjs('2024-05-16'), dayjs('2024-06-30')],
+      'installation-planning': [dayjs('2024-07-01'), dayjs('2024-08-31')],
+      'installation': [dayjs('2024-09-01'), dayjs('2024-10-31')],
+      'grid-connection-waiting': [dayjs('2024-11-01'), dayjs('2024-11-30')],
+      'commissioning': [dayjs('2024-12-01'), dayjs('2024-12-31')]
     };
     return ranges[stage] || [dayjs('2020-11-08'), dayjs('2020-12-23')];
   };
@@ -1817,6 +1838,35 @@ const ProjectDetail: React.FC = () => {
                       e.currentTarget.style.border = '1px solid #1890ff';
                       e.currentTarget.style.backgroundColor = '#f0f8ff';
                       e.currentTarget.style.color = '#1890ff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.border = '1px solid #d9d9d9';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.color = '#666666';
+                    }}
+                  />
+                </Tooltip>
+                <Tooltip title="KPI">
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faChartLine} style={{ fontSize: '16px' }} />}
+                    onClick={() => setIsKPIModalVisible(true)}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      padding: '0',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '8px',
+                      backgroundColor: '#ffffff',
+                      color: '#666666',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.border = '1px solid #722ed1';
+                      e.currentTarget.style.backgroundColor = '#f9f0ff';
+                      e.currentTarget.style.color = '#722ed1';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.border = '1px solid #d9d9d9';
@@ -3359,6 +3409,168 @@ const ProjectDetail: React.FC = () => {
               </>
             )}
           </div>
+        </div>
+      </Modal>
+
+      {/* KPI Modal */}
+      <Modal
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FontAwesomeIcon icon={faChartLine} style={{ color: '#722ed1', fontSize: '16px' }} />
+            <span>KPI</span>
+          </div>
+        }
+        open={isKPIModalVisible}
+        onCancel={() => setIsKPIModalVisible(false)}
+        footer={null}
+        width={800}
+        centered={true}
+        destroyOnClose={false}
+      >
+        <div style={{ padding: '8px' }}>
+          <Table
+            dataSource={[
+              {
+                id: '1',
+                kpiName: 'Project Completion',
+                status: 'In Progress',
+                target: '2024-12-31',
+                actual: '2024-12-28'
+              },
+              {
+                id: '2',
+                kpiName: 'Budget Approval',
+                status: 'Delayed',
+                target: '2024-11-15',
+                actual: '2024-11-20'
+              },
+              {
+                id: '3',
+                kpiName: 'Timeline Milestone',
+                status: 'In Progress',
+                target: '2024-12-15',
+                actual: '2024-12-12'
+              },
+              {
+                id: '4',
+                kpiName: 'Quality Inspection',
+                status: 'Completed',
+                target: '2024-12-20',
+                actual: '2024-12-18'
+              },
+              {
+                id: '5',
+                kpiName: 'Safety Compliance Check',
+                status: 'Completed',
+                target: '2024-12-10',
+                actual: '2024-12-10'
+              },
+              {
+                id: '6',
+                kpiName: 'Customer Sign-off',
+                status: 'Completed',
+                target: '2024-12-25',
+                actual: '2024-12-22'
+              },
+              {
+                id: '7',
+                kpiName: 'Resource Allocation',
+                status: 'Delayed',
+                target: '2024-11-30',
+                actual: '2024-12-05'
+              },
+              {
+                id: '8',
+                kpiName: 'Charger Installation',
+                status: 'In Progress',
+                target: '2024-12-30',
+                actual: '2024-12-28'
+              }
+            ]}
+            columns={[
+              {
+                title: 'KPI Name',
+                dataIndex: 'kpiName',
+                key: 'kpiName',
+                render: (text: string) => (
+                  <Text style={{ fontSize: '13px', color: '#172b4d', fontWeight: 500 }}>
+                    {text}
+                  </Text>
+                )
+              },
+              {
+                title: 'Status',
+                dataIndex: 'status',
+                key: 'status',
+                width: 150,
+                render: (status: string) => {
+                  const statusConfig: Record<string, { backgroundColor: string; color: string; borderColor: string }> = {
+                    'In Progress': {
+                      backgroundColor: '#e6f7ff',
+                      color: '#1890ff',
+                      borderColor: '#1890ff'
+                    },
+                    'Completed': {
+                      backgroundColor: '#f6ffed',
+                      color: '#52c41a',
+                      borderColor: '#52c41a'
+                    },
+                    'Delayed': {
+                      backgroundColor: '#fff2f0',
+                      color: '#ff4d4f',
+                      borderColor: '#ff4d4f'
+                    }
+                  };
+                  const config = statusConfig[status] || statusConfig['In Progress'];
+                  return (
+                    <Tag
+                      style={{
+                        backgroundColor: config.backgroundColor,
+                        color: config.color,
+                        borderColor: config.borderColor,
+                        border: `1px solid ${config.borderColor}`,
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        padding: '3px 10px',
+                        borderRadius: '4px',
+                        lineHeight: '18px',
+                        height: '24px',
+                        margin: 0
+                      }}
+                    >
+                      {status}
+                    </Tag>
+                  );
+                }
+              },
+              {
+                title: 'Target',
+                dataIndex: 'target',
+                key: 'target',
+                width: 150,
+                render: (text: string) => (
+                  <Text style={{ fontSize: '13px', color: '#172b4d' }}>
+                    {text ? dayjs(text).format('DD MMM YYYY') : '-'}
+                  </Text>
+                )
+              },
+              {
+                title: 'Actual',
+                dataIndex: 'actual',
+                key: 'actual',
+                width: 150,
+                render: (text: string) => (
+                  <Text style={{ fontSize: '13px', color: '#172b4d', fontWeight: 500 }}>
+                    {text ? dayjs(text).format('DD MMM YYYY') : '-'}
+                  </Text>
+                )
+              }
+            ]}
+            pagination={false}
+            size="small"
+            rowKey="id"
+            style={{ marginTop: '8px' }}
+          />
         </div>
       </Modal>
 

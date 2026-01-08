@@ -69,11 +69,15 @@ const ListView: React.FC<ListViewProps> = ({
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
   const [showAddTaskForm, setShowAddTaskForm] = useState<Record<ProjectStage, boolean>>({
-    'executive-project': false,
+    'technical-site-survey': false,
+    'preliminary-quotation': false,
+    'executive-design': false,
+    'quotation': false,
     'permitting': false,
     'installation-planning': false,
-    'in-installation': false,
-    'operational': false
+    'installation': false,
+    'grid-connection-waiting': false,
+    'commissioning': false
   });
   const [newTask, setNewTask] = useState({
     title: '',
@@ -84,11 +88,11 @@ const ListView: React.FC<ListViewProps> = ({
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
-    if (task.stage === 'executive-project') return 'unassigned';
+    if (task.stage === 'executive-design') return 'unassigned';
     if (task.stage === 'permitting') return 'accepted';
     if (task.stage === 'installation-planning') return 'working';
-    if (task.stage === 'in-installation') return 'under-review';
-    if (task.stage === 'operational') return 'completed';
+    if (task.stage === 'installation') return 'under-review';
+    if (task.stage === 'commissioning') return 'completed';
     return 'unassigned';
   };
 

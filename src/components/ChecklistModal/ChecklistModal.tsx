@@ -228,7 +228,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const handleMoveToReview = () => {
     if (onTaskUpdate && task) {
-      onTaskUpdate(task.id, { stage: 'operational' });
+      onTaskUpdate(task.id, { stage: 'commissioning' });
       message.success('Task moved to review');
       onClose();
     }
@@ -1404,7 +1404,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div>
               <Text strong>Status:</Text>
               <div style={{ marginTop: 4 }}>
-                <Tag color={task?.completed ? 'green' : task?.stage === 'in-installation' ? 'blue' : 'orange'}>
+                <Tag color={task?.completed ? 'green' : task?.stage === 'installation' ? 'blue' : 'orange'}>
                   {task?.completed ? 'Completed' : task?.stage || 'N/A'}
                 </Tag>
               </div>

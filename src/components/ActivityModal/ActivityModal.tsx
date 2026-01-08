@@ -1174,8 +1174,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     }
   ]
 
-  const underReviewTasks = tasks.filter(task => task.stage === 'in-installation').length > 0 
-    ? tasks.filter(task => task.stage === 'in-installation') 
+  const underReviewTasks = tasks.filter(task => task.stage === 'installation').length > 0 
+    ? tasks.filter(task => task.stage === 'installation') 
     : mockUnderReviewTasks
 
   // Mock checklist data for approval tasks

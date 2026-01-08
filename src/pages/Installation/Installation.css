@@ -714,12 +714,39 @@
 .installation-page .projects-table .ant-table-tbody > tr > td.ant-table-cell-fix-left,
 .installation-page .projects-table .ant-table-tbody > tr > td.ant-table-cell-fix-right {
   position: sticky !important;
-  z-index: 1 !important;
+  z-index: 10 !important;
 }
 
 .installation-page .projects-table .ant-table-thead > tr > th.ant-table-cell-fix-left,
 .installation-page .projects-table .ant-table-thead > tr > th.ant-table-cell-fix-right {
-  z-index: 2 !important;
+  z-index: 11 !important;
+}
+
+/* Ensure right-fixed columns stay visible */
+.installation-page .projects-table .ant-table-thead > tr > th.ant-table-cell-fix-right,
+.installation-page .projects-table .ant-table-tbody > tr > td.ant-table-cell-fix-right {
+  background-color: #fff !important;
+  position: sticky !important;
+}
+
+/* Ensure table container allows horizontal scrolling */
+.installation-page .projects-table .ant-table-container {
+  overflow-x: auto !important;
+}
+
+/* Ensure fixed right columns are properly positioned */
+.installation-page .projects-table .ant-table-fixed-right {
+  right: 0 !important;
+}
+
+/* Ensure fixed right columns have proper z-index */
+.installation-page .projects-table .ant-table-fixed-right .ant-table-thead > tr > th,
+.installation-page .projects-table .ant-table-fixed-right .ant-table-tbody > tr > td {
+  z-index: 10 !important;
+}
+
+.installation-page .projects-table .ant-table-fixed-right .ant-table-thead > tr > th {
+  z-index: 11 !important;
 }
 
 /* Gantt content removed */
@@ -1220,6 +1247,43 @@
 .projects-table .ant-table-tbody > tr > td:nth-child(8) {
   text-align: center !important;
   vertical-align: middle !important;
+}
+
+/* Ensure all stage columns have the same width */
+.projects-table .ant-table {
+  table-layout: auto !important;
+}
+
+/* Stage column group - ensure fixed width (targeting the parent Stage column) */
+.projects-table .ant-table-thead > tr > th[colspan="9"] {
+  width: 720px !important;
+  min-width: 720px !important;
+  max-width: 720px !important;
+}
+
+/* Individual stage columns - ensure uniform width */
+.projects-table .ant-table-thead > tr > th[data-index="stage1"],
+.projects-table .ant-table-thead > tr > th[data-index="stage2"],
+.projects-table .ant-table-thead > tr > th[data-index="stage3"],
+.projects-table .ant-table-thead > tr > th[data-index="stage4"],
+.projects-table .ant-table-thead > tr > th[data-index="stage5"],
+.projects-table .ant-table-thead > tr > th[data-index="stage6"],
+.projects-table .ant-table-thead > tr > th[data-index="stage7"],
+.projects-table .ant-table-thead > tr > th[data-index="stage8"],
+.projects-table .ant-table-thead > tr > th[data-index="stage9"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage1"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage2"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage3"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage4"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage5"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage6"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage7"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage8"],
+.projects-table .ant-table-tbody > tr > td[data-index="stage9"] {
+  width: 80px !important;
+  min-width: 80px !important;
+  max-width: 80px !important;
+  box-sizing: border-box !important;
 }
 
 /* Ensure stage column content is centered */

@@ -3253,15 +3253,16 @@ const Installation: React.FC = () => {
                                                 // Stage column - not shown in completed tab
                                                 ...(selectedTab !== 'completed' ? [{
                                                     title: 'Stage',
+                                                    width: 720, // 9 stages × 80px each
                                                     children: [
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Pre-installation</span>,
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Tech Survey</span>,
                                                             dataIndex: 'stage1',
                                                             key: 'stage1',
                                                             width: 80,
                                                             align: 'center' as const,
                                                             render: (_: any, record: any) => {
-                                                                const stageData = record.stages?.['pre-installation'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const stageData = record.stages?.['technical-site-survey'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
                                                                     <ProgressRing
                                                                         completionPercentage={stageData.progress}
@@ -3272,13 +3273,13 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Electrical</span>,
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Prelim Quote</span>,
                                                             dataIndex: 'stage2',
                                                             key: 'stage2',
                                                             width: 80,
                                                             align: 'center' as const,
                                                             render: (_: any, record: any) => {
-                                                                const stageData = record.stages?.['electrical'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const stageData = record.stages?.['preliminary-quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
                                                                     <ProgressRing
                                                                         completionPercentage={stageData.progress}
@@ -3289,13 +3290,64 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Civil</span>,
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Exec Design</span>,
                                                             dataIndex: 'stage3',
                                                             key: 'stage3',
                                                             width: 80,
                                                             align: 'center' as const,
                                                             render: (_: any, record: any) => {
-                                                                const stageData = record.stages?.['civil'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const stageData = record.stages?.['executive-design'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
+                                                        },
+                                                        {
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Quotation</span>,
+                                                            dataIndex: 'stage4',
+                                                            key: 'stage4',
+                                                            width: 80,
+                                                            align: 'center' as const,
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
+                                                        },
+                                                        {
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Permitting</span>,
+                                                            dataIndex: 'stage5',
+                                                            key: 'stage5',
+                                                            width: 80,
+                                                            align: 'center' as const,
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['permitting'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
+                                                        },
+                                                        {
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Install Plan</span>,
+                                                            dataIndex: 'stage6',
+                                                            key: 'stage6',
+                                                            width: 80,
+                                                            align: 'center' as const,
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['installation-planning'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
                                                                     <ProgressRing
                                                                         completionPercentage={stageData.progress}
@@ -3307,8 +3359,8 @@ const Installation: React.FC = () => {
                                                         },
                                                         {
                                                             title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Installation</span>,
-                                                            dataIndex: 'stage4',
-                                                            key: 'stage4',
+                                                            dataIndex: 'stage7',
+                                                            key: 'stage7',
                                                             width: 80,
                                                             align: 'center' as const,
                                                             render: (_: any, record: any) => {
@@ -3323,13 +3375,30 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Branding</span>,
-                                                            dataIndex: 'stage5',
-                                                            key: 'stage5',
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Grid Wait</span>,
+                                                            dataIndex: 'stage8',
+                                                            key: 'stage8',
                                                             width: 80,
                                                             align: 'center' as const,
                                                             render: (_: any, record: any) => {
-                                                                const stageData = record.stages?.['branding'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                const stageData = record.stages?.['grid-connection-waiting'] || { progress: 0, isCompleted: false, isDelayed: false };
+                                                                return (
+                                                                    <ProgressRing
+                                                                        completionPercentage={stageData.progress}
+                                                                        isCompleted={stageData.isCompleted}
+                                                                        isDelayed={stageData.isDelayed}
+                                                                    />
+                                                                );
+                                                            }
+                                                        },
+                                                        {
+                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Commissioning</span>,
+                                                            dataIndex: 'stage9',
+                                                            key: 'stage9',
+                                                            width: 80,
+                                                            align: 'center' as const,
+                                                            render: (_: any, record: any) => {
+                                                                const stageData = record.stages?.['commissioning'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
                                                                     <ProgressRing
                                                                         completionPercentage={stageData.progress}
@@ -3447,6 +3516,93 @@ const Installation: React.FC = () => {
                                                         );
                                                     }
                                                 }] : []),
+                                                ...(selectedTab === 'archived'
+                                                    ? [{
+                                                        title: 'Archived Date',
+                                                        dataIndex: 'archivedDate',
+                                                        key: 'archivedDate',
+                                                        width: 160,
+                                                        ellipsis: { showTitle: false },
+                                                        fixed: 'right' as const,
+                                                        sorter: (a: any, b: any) => {
+                                                            const getDate = (record: any) => {
+                                                                const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                                if (!baseDate) return 0;
+                                                                const time = new Date(baseDate).getTime();
+                                                                return Number.isNaN(time) ? 0 : time;
+                                                            };
+                                                            return getDate(a) - getDate(b);
+                                                        },
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
+                                                            <div style={{ padding: 8 }}>
+                                                                <DatePicker.RangePicker
+                                                                    style={{ marginBottom: 8, display: 'block' }}
+                                                                    onChange={(dates) => {
+                                                                        if (!dates) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        const [start, end] = dates;
+                                                                        if (!start || !end) {
+                                                                            setSelectedKeys([]);
+                                                                            confirm({ closeDropdown: false });
+                                                                            return;
+                                                                        }
+                                                                        setSelectedKeys([JSON.stringify({
+                                                                            start: start.startOf('day').toISOString(),
+                                                                            end: end.endOf('day').toISOString()
+                                                                        })]);
+                                                                        confirm({ closeDropdown: false });
+                                                                    }}
+                                                                />
+                                                                <Space>
+                                                                    <Button
+                                                                        type="link"
+                                                                        size="small"
+                                                                        onClick={() => {
+                                                                            clearFilters?.();
+                                                                            confirm();
+                                                                        }}
+                                                                    >
+                                                                        Reset
+                                                                    </Button>
+                                                                </Space>
+                                                            </div>
+                                                        ),
+                                                        filterIcon: (filtered: boolean) => (
+                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                        ),
+                                                        onFilter: (value: boolean | React.Key, record: any) => {
+                                                            if (!value) return true;
+                                                            const raw = String(value);
+                                                            let range: { start: string; end: string } | null = null;
+                                                            try {
+                                                                range = JSON.parse(raw);
+                                                            } catch {
+                                                                return true;
+                                                            }
+                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                            if (!range || !baseDate) return false;
+                                                            const time = new Date(baseDate).getTime();
+                                                            const startTime = new Date(range.start).getTime();
+                                                            const endTime = new Date(range.end).getTime();
+                                                            if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
+                                                            return time >= startTime && time <= endTime;
+                                                        },
+                                                        render: (_: any, record: any) => {
+                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
+                                                            if (!baseDate) return <span>-</span>;
+                                                            const date = new Date(baseDate);
+                                                            if (Number.isNaN(date.getTime())) return <span>-</span>;
+                                                            const formatted = dayjs(date).format('DD MMM YYYY');
+                                                            return (
+                                                                <span>{formatted}</span>
+                                                            );
+                                                        }
+                                                    }]
+                                                    : []),
                                                 {
                                                     title: 'Progress',
                                                     dataIndex: 'progress',
@@ -3794,93 +3950,7 @@ const Installation: React.FC = () => {
                                                             </span>
                                                         );
                                                     }
-                                                },
-                                                ...(selectedTab === 'archived'
-                                                    ? [{
-                                                        title: 'Archived Date',
-                                                        dataIndex: 'archivedDate',
-                                                        key: 'archivedDate',
-                                                        width: 160,
-                                                        ellipsis: { showTitle: false },
-                                                        sorter: (a: any, b: any) => {
-                                                            const getDate = (record: any) => {
-                                                                const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                                if (!baseDate) return 0;
-                                                                const time = new Date(baseDate).getTime();
-                                                                return Number.isNaN(time) ? 0 : time;
-                                                            };
-                                                            return getDate(a) - getDate(b);
-                                                        },
-                                                        sortDirections: ['ascend', 'descend'] as any[],
-                                                        filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-                                                            <div style={{ padding: 8 }}>
-                                                                <DatePicker.RangePicker
-                                                                    style={{ marginBottom: 8, display: 'block' }}
-                                                                    onChange={(dates) => {
-                                                                        if (!dates) {
-                                                                            setSelectedKeys([]);
-                                                                            confirm({ closeDropdown: false });
-                                                                            return;
-                                                                        }
-                                                                        const [start, end] = dates;
-                                                                        if (!start || !end) {
-                                                                            setSelectedKeys([]);
-                                                                            confirm({ closeDropdown: false });
-                                                                            return;
-                                                                        }
-                                                                        setSelectedKeys([JSON.stringify({
-                                                                            start: start.startOf('day').toISOString(),
-                                                                            end: end.endOf('day').toISOString()
-                                                                        })]);
-                                                                        confirm({ closeDropdown: false });
-                                                                    }}
-                                                                />
-                                                                <Space>
-                                                                    <Button
-                                                                        type="link"
-                                                                        size="small"
-                                                                        onClick={() => {
-                                                                            clearFilters?.();
-                                                                            confirm();
-                                                                        }}
-                                                                    >
-                                                                        Reset
-                                                                    </Button>
-                                                                </Space>
-                                                            </div>
-                                                        ),
-                                                        filterIcon: (filtered: boolean) => (
-                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
-                                                        ),
-                                                        onFilter: (value: boolean | React.Key, record: any) => {
-                                                            if (!value) return true;
-                                                            const raw = String(value);
-                                                            let range: { start: string; end: string } | null = null;
-                                                            try {
-                                                                range = JSON.parse(raw);
-                                                            } catch {
-                                                                return true;
-                                                            }
-                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                            if (!range || !baseDate) return false;
-                                                            const time = new Date(baseDate).getTime();
-                                                            const startTime = new Date(range.start).getTime();
-                                                            const endTime = new Date(range.end).getTime();
-                                                            if (Number.isNaN(time) || Number.isNaN(startTime) || Number.isNaN(endTime)) return false;
-                                                            return time >= startTime && time <= endTime;
-                                                        },
-                                                        render: (_: any, record: any) => {
-                                                            const baseDate = record.archivedDate || record.actualEnd || record.fcDate;
-                                                            if (!baseDate) return <span>-</span>;
-                                                            const date = new Date(baseDate);
-                                                            if (Number.isNaN(date.getTime())) return <span>-</span>;
-                                                            const formatted = dayjs(date).format('DD MMM YYYY');
-                                                            return (
-                                                                <span>{formatted}</span>
-                                                            );
-                                                        }
-                                                    }]
-                                                    : [])
+                                                }
                                             ];
 
                                             // Filter columns based on selected tab - hide Stage, Progress, and FC columns for draft tab
@@ -3891,6 +3961,29 @@ const Installation: React.FC = () => {
                                                     column.title !== 'FC'
                                                 )
                                                 : allColumns;
+                                            
+                                            // Calculate scroll width: sum of all column widths
+                                            const calculateScrollWidth = (): number => {
+                                                if (!visibleColumns || visibleColumns.length === 0) {
+                                                    return 2000; // Default minimum width
+                                                }
+                                                let totalWidth = 0;
+                                                visibleColumns.forEach((col: any) => {
+                                                    if (col.width) {
+                                                        totalWidth += typeof col.width === 'number' ? col.width : 0;
+                                                    } else if (col.children && Array.isArray(col.children)) {
+                                                        // For grouped columns, sum children widths
+                                                        col.children.forEach((child: any) => {
+                                                            if (child.width) {
+                                                                totalWidth += typeof child.width === 'number' ? child.width : 0;
+                                                            }
+                                                        });
+                                                    }
+                                                });
+                                                // Ensure minimum width to trigger horizontal scrolling for fixed columns
+                                                // Add padding for borders and spacing, and ensure it's wider than viewport
+                                                return Math.max(totalWidth + 200, 2000);
+                                            };
 
                                             return (
                                                 groupByProgram ? (
@@ -3962,7 +4055,7 @@ const Installation: React.FC = () => {
                                                                                         showQuickJumper: true,
                                                                                         showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                                                                                     }}
-                                                                                    scroll={{ x: 'max-content' }}
+                                                                                    scroll={{ x: calculateScrollWidth() }}
                                                                                     style={{ borderRadius: 4 }}
                                                                                     size="small"
                                                                                     sortDirections={['ascend', 'descend']}
@@ -4032,7 +4125,7 @@ const Installation: React.FC = () => {
                                                             },
                                                             showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                                                         }}
-                                                        scroll={{ x: 'max-content' }}
+                                                        scroll={{ x: calculateScrollWidth() }}
                                                         style={{ borderRadius: 4 }}
                                                         size="small"
                                                         sortDirections={['ascend', 'descend']}

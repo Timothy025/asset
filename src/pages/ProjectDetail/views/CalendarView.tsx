@@ -31,11 +31,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   const getTaskStatus = (task: Task): TaskStatus => {
     if (task.completed) return 'completed';
-    if (task.stage === 'executive-project') return 'na';
+    if (task.stage === 'executive-design') return 'na';
     if (task.stage === 'permitting') return 'on-track';
     if (task.stage === 'installation-planning') return 'at-risk';
-    if (task.stage === 'in-installation') return 'delayed';
-    if (task.stage === 'operational') return 'waiting-for-approval';
+    if (task.stage === 'installation') return 'delayed';
+    if (task.stage === 'commissioning') return 'waiting-for-approval';
     return 'na';
   };
 
