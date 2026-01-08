@@ -108,6 +108,7 @@ interface Stage {
 interface KPITargetItem {
   id: string
   name: string
+  targetDays?: number
   dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
@@ -270,9 +271,32 @@ const TemplateBuilderPage: React.FC = () => {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [tempTitle, setTempTitle] = useState(templateData.templateTitle)
   const [stages, setStages] = useState<Stage[]>(getInitialStages())
-  const [kpiTargets, setKpiTargets] = useState<KPITargetItem[]>(
-    (location.state?.templateData?.kpiTargets as KPITargetItem[] | undefined) || []
-  )
+  const getInitialKpiTargets = (): KPITargetItem[] => {
+    if (location.state?.templateData?.kpiTargets) {
+      return location.state.templateData.kpiTargets as KPITargetItem[]
+    }
+    
+    // Default KPI targets
+    return [
+      {
+        id: 'kpi_time_to_ground',
+        name: 'Time to ground',
+        targetDays: undefined
+      },
+      {
+        id: 'kpi_time_to_market',
+        name: 'Time to market',
+        targetDays: undefined
+      },
+      {
+        id: 'kpi_awaiting_connection',
+        name: 'Awaiting connection',
+        targetDays: undefined
+      }
+    ]
+  }
+
+  const [kpiTargets, setKpiTargets] = useState<KPITargetItem[]>(getInitialKpiTargets())
   const [milestones, setMilestones] = useState<MilestoneItem[]>(
     (location.state?.templateData?.milestones as MilestoneItem[] | undefined) || []
   )
@@ -1291,6 +1315,143 @@ const TemplateBuilderPage: React.FC = () => {
     setMilestones(prev => prev.filter(milestone => milestone.id !== milestoneId))
   }
 
+  // KPI Target handlers (similar to milestone handlers)
+  const handleAddKpiTargetClick = () => {
+    if (!isEditMode) return
+    setIsKpiTargetModalOpen(true)
+    setEditingKpiTarget(null)
+    setKpiTargetNameInput('')
+    setKpiTargetDateType('signature-date')
+    setKpiTargetStartDateSource('actual')
+    setKpiTargetReferenceDateType('signature')
+    setKpiTargetReferenceDateSource(null)
+    setKpiTargetReferenceChecklistId(null)
+    setKpiTargetReferenceStageKey(null)
+    setKpiTargetOffsetDirection(null)
+    setKpiTargetOffsetDays(null)
+    setKpiTargetEndRuleDirection('after')
+    setKpiTargetEndRuleDays(150)
+    setKpiTargetEndRuleUnit('days')
+    setKpiTargetEndDateMode('duration')
+    setKpiTargetEndReferenceDateType('start-date')
+    setKpiTargetEndReferenceDateSource('actual')
+    setKpiTargetEndReferenceChecklistId(null)
+    setKpiTargetEndReferenceStageKey(null)
+    setKpiTargetEndMode('duration')
+    setKpiTargetLinkedStageKeys([])
+    setKpiTargetLinkedChecklistIds([])
+    setKpiTargetCompletionTargetType('stage')
+    setKpiTargetCompletionTrigger('end-date')
+  }
+
+  const handleEditKpiTargetClick = (kpiTarget: KPITargetItem) => {
+    setEditingKpiTarget(kpiTarget)
+    setKpiTargetNameInput(kpiTarget.name)
+    setKpiTargetDateType(kpiTarget.dateType || 'signature-date')
+    setKpiTargetStartDateSource(kpiTarget.startDateSource || 'actual')
+    
+    if (kpiTarget.dateType === 'signature-date') {
+      setKpiTargetReferenceDateType('signature')
+      setKpiTargetReferenceDateSource(null)
+    } else if (kpiTarget.dateType === 'checklist-start-date') {
+      setKpiTargetReferenceDateType('checklist-start-date')
+      setKpiTargetReferenceDateSource(kpiTarget.startDateSource || 'actual')
+      setKpiTargetReferenceChecklistId(kpiTarget.linkedChecklistItemIds?.[0] || null)
+    } else {
+      setKpiTargetReferenceDateType('start-date')
+      setKpiTargetReferenceDateSource(kpiTarget.startDateSource || 'actual')
+    }
+    setKpiTargetReferenceStageKey(kpiTarget.linkedStageKeys?.[0] || null)
+    setKpiTargetOffsetDirection(kpiTarget.offsetDirection || null)
+    setKpiTargetOffsetDays(typeof kpiTarget.offsetDays === 'number' ? kpiTarget.offsetDays : null)
+    setKpiTargetEndRuleDirection('after')
+    setKpiTargetEndRuleDays(150)
+    setKpiTargetEndRuleUnit('days')
+    setKpiTargetEndDateMode('duration')
+    setKpiTargetEndReferenceDateType('start-date')
+    setKpiTargetEndReferenceDateSource('actual')
+    setKpiTargetEndReferenceChecklistId(null)
+    setKpiTargetEndReferenceStageKey(null)
+    setKpiTargetEndMode(typeof kpiTarget.offsetDays === 'number' ? 'duration' : 'completion')
+    setKpiTargetLinkedStageKeys(kpiTarget.linkedStageKeys || [])
+    setKpiTargetLinkedChecklistIds(kpiTarget.linkedChecklistItemIds || [])
+    
+    if (kpiTarget.completionTargetType) {
+      setKpiTargetCompletionTargetType(kpiTarget.completionTargetType)
+    } else if (kpiTarget.linkedChecklistItemIds && kpiTarget.linkedChecklistItemIds.length > 0) {
+      setKpiTargetCompletionTargetType('checklist')
+    } else if (kpiTarget.linkedStageKeys && kpiTarget.linkedStageKeys.length > 0) {
+      setKpiTargetCompletionTargetType('stage')
+    } else {
+      setKpiTargetCompletionTargetType('project')
+    }
+    setKpiTargetCompletionTrigger(kpiTarget.completionTrigger || 'end-date')
+    setIsKpiTargetModalOpen(true)
+  }
+
+  const handleSaveKpiTarget = () => {
+    const name = kpiTargetNameInput.trim()
+    if (!name) {
+      message.error('Please enter a KPI target name')
+      return
+    }
+
+    const offsetDirectionToSave = kpiTargetEndMode === 'duration' ? kpiTargetOffsetDirection || undefined : undefined
+    const offsetDaysToSave = kpiTargetEndMode === 'duration' ? kpiTargetOffsetDays || undefined : undefined
+
+    if (editingKpiTarget) {
+      setKpiTargets(prev =>
+        prev.map(k =>
+          k.id === editingKpiTarget.id
+            ? {
+                ...k,
+                name,
+                targetDays: k.targetDays, // Preserve existing targetDays
+                dateType: kpiTargetDateType,
+                startDateSource: kpiTargetDateType === 'start-date' ? kpiTargetStartDateSource : undefined,
+                offsetDirection: offsetDirectionToSave,
+                offsetDays: offsetDaysToSave,
+                linkedStageKeys: kpiTargetLinkedStageKeys.length ? kpiTargetLinkedStageKeys : undefined,
+                linkedChecklistItemIds: kpiTargetLinkedChecklistIds.length ? kpiTargetLinkedChecklistIds : undefined,
+                completionTargetType: kpiTargetCompletionTargetType,
+                completionTrigger: kpiTargetCompletionTrigger
+              }
+            : k
+        )
+      )
+    } else {
+      setKpiTargets(prev => [
+        ...prev,
+        {
+          id: `kpi_target_${Date.now()}`,
+          name,
+          dateType: kpiTargetDateType,
+          startDateSource: kpiTargetDateType === 'start-date' ? kpiTargetStartDateSource : undefined,
+          offsetDirection: offsetDirectionToSave,
+          offsetDays: offsetDaysToSave,
+          linkedStageKeys: kpiTargetLinkedStageKeys.length ? kpiTargetLinkedStageKeys : undefined,
+          linkedChecklistItemIds: kpiTargetLinkedChecklistIds.length ? kpiTargetLinkedChecklistIds : undefined,
+          completionTargetType: kpiTargetCompletionTargetType,
+          completionTrigger: kpiTargetCompletionTrigger
+        }
+      ])
+    }
+
+    setIsKpiTargetModalOpen(false)
+    setEditingKpiTarget(null)
+    setKpiTargetNameInput('')
+    setKpiTargetDateType('start-date')
+    setKpiTargetStartDateSource('actual')
+    setKpiTargetOffsetDirection(null)
+    setKpiTargetOffsetDays(null)
+    setKpiTargetLinkedStageKeys([])
+    setKpiTargetLinkedChecklistIds([])
+  }
+
+  const handleDeleteKpiTarget = (kpiTargetId: string) => {
+    setKpiTargets(prev => prev.filter(kpiTarget => kpiTarget.id !== kpiTargetId))
+  }
+
   const handleChecklistDragStart = (event: DragStartEvent) => {
     const activeId = event.active.id as string
     // Check if it's a task/item (contains -item-)
@@ -2126,6 +2287,95 @@ const TemplateBuilderPage: React.FC = () => {
           items={[...allStageIds, ...allChecklistIds, ...allTaskIds]}
           strategy={verticalListSortingStrategy}
         >
+        {/* KPI Target Definition Section - Accordion */}
+        <Collapse
+          ghost
+          className="template-stages-collapse"
+          expandIconPosition="end"
+          expandIcon={({ isActive }) => (
+            <FontAwesomeIcon 
+              icon={faChevronDown} 
+              style={{ 
+                transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.3s'
+              }} 
+            />
+          )}
+          style={{ marginBottom: 16 }}
+        >
+          <Panel
+            key="kpi-target-definition"
+            header={
+              <Title level={4} className="stage-title" style={{ margin: 0, color: '#262626' }}>
+                KPI Target Definition
+              </Title>
+            }
+            className="template-stage-panel"
+          >
+            <Table
+              dataSource={kpiTargets}
+              rowKey="id"
+              pagination={false}
+              size="small"
+              bordered={false}
+              columns={[
+                {
+                  title: '#',
+                  key: 'sno',
+                  width: 60,
+                  render: (_: any, __: any, index: number) => (
+                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                      {index + 1}
+                    </Text>
+                  )
+                },
+                {
+                  title: 'KPI Target Name',
+                  key: 'name',
+                  dataIndex: 'name',
+                  render: (text: string) => (
+                    <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                      {text}
+                    </Text>
+                  )
+                },
+                {
+                  title: 'Target Days',
+                  key: 'targetDays',
+                  width: 150,
+                  render: (_: any, record: KPITargetItem) => {
+                    if (!isEditMode) {
+                      return (
+                        <Text style={{ fontSize: '13px', color: '#262626' }}>
+                          {record.targetDays != null ? record.targetDays : '-'}
+                        </Text>
+                      )
+                    }
+                    
+                    return (
+                      <InputNumber
+                        min={0}
+                        placeholder="Enter days"
+                        value={record.targetDays ?? undefined}
+                        onChange={(value) => {
+                          setKpiTargets(prev =>
+                            prev.map(kpiTarget =>
+                              kpiTarget.id === record.id
+                                ? { ...kpiTarget, targetDays: typeof value === 'number' ? value : undefined }
+                                : kpiTarget
+                            )
+                          )
+                        }}
+                        style={{ width: '100%' }}
+                        size="small"
+                      />
+                    )
+                  }
+                }
+              ]}
+            />
+          </Panel>
+        </Collapse>
         {/* Milestone Definition Section - Accordion */}
         <Collapse
           ghost
@@ -3005,6 +3255,242 @@ const TemplateBuilderPage: React.FC = () => {
             </Button>
           </div>
           {renderProjectTemplateContent()}
+
+      {/* KPI Target Modal */}
+      <Modal
+        title={editingKpiTarget ? 'Edit KPI Target' : 'Add KPI Target'}
+        open={isKpiTargetModalOpen}
+        centered
+        width={820}
+        onCancel={() => {
+          setIsKpiTargetModalOpen(false)
+          setEditingKpiTarget(null)
+          setKpiTargetNameInput('')
+        }}
+        onOk={handleSaveKpiTarget}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        destroyOnClose
+      >
+        <div style={{ marginTop: 8 }}>
+          <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
+            {/* KPI Target name */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsKpiTargetNameModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {kpiTargetNameInput || 'KPI Target name'}
+            </Button>
+            {' KPI target starts '}
+            {/* Start rule: exactly / before n days / after n days */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsKpiTargetStartRuleModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (!kpiTargetOffsetDirection || kpiTargetOffsetDays == null) return 'exactly'
+                const days = kpiTargetOffsetDays
+                const directionLabel =
+                  kpiTargetOffsetDirection === 'after' ? 'after' : 'before'
+                return `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
+              })()}
+            </Button>
+            {' '}
+            {/* Start reference date: hierarchical dropdown */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsKpiTargetStartReferenceModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (kpiTargetReferenceDateType === 'signature') {
+                  return 'on project signature date'
+                }
+                
+                const sourceLabel = kpiTargetReferenceDateSource === 'planned' ? 'planned' : 'actual'
+                
+                if (kpiTargetReferenceDateType === 'start-date') {
+                  return `on project ${sourceLabel} start date`
+                }
+                
+                if (kpiTargetReferenceDateType === 'end-date') {
+                  return `on project ${sourceLabel} end date`
+                }
+                
+                if (kpiTargetReferenceDateType === 'checklist-start-date' || kpiTargetReferenceDateType === 'checklist-end-date') {
+                  const dateType = kpiTargetReferenceDateType === 'checklist-start-date' ? 'start' : 'end'
+                  if (kpiTargetReferenceChecklistId) {
+                    const foundStage = stages.find(stage =>
+                      stage.subStages.some(sub => sub.id === kpiTargetReferenceChecklistId)
+                    )
+                    const foundSub = foundStage?.subStages.find(
+                      sub => sub.id === kpiTargetReferenceChecklistId
+                    )
+                    return `on ${foundSub?.title || 'checklist'} ${sourceLabel} ${dateType} date`
+                  }
+                  return `on checklist ${sourceLabel} ${dateType} date`
+                }
+                
+                if (kpiTargetReferenceDateType === 'stage-start-date' || kpiTargetReferenceDateType === 'stage-end-date') {
+                  const dateType = kpiTargetReferenceDateType === 'stage-start-date' ? 'start' : 'end'
+                  if (kpiTargetReferenceStageKey) {
+                    const stage = stages.find(s => s.stageKey === kpiTargetReferenceStageKey)
+                    return `on ${stage?.stageLabel || 'stage'} ${sourceLabel} ${dateType} date`
+                  }
+                  return `on stage ${sourceLabel} ${dateType} date`
+                }
+                
+                // Fallback to old logic
+                if (kpiTargetDateType === 'signature-date') {
+                  return 'on project signature date'
+                }
+                if (kpiTargetStartDateSource === 'planned') {
+                  return 'on project planned start date'
+                }
+                return 'on project actual start date'
+              })()}
+            </Button>
+            {' and ends '}
+            {/* End date configuration - opens modal */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsKpiTargetEndDateModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                if (kpiTargetEndDateMode === 'duration') {
+                  if (!kpiTargetEndRuleDirection || kpiTargetEndRuleDays == null) return 'exactly from start'
+                  const value = kpiTargetEndRuleDays
+                  const directionLabel =
+                    kpiTargetEndRuleDirection === 'after' ? 'after' : 'before'
+                  const unitLabel = kpiTargetEndRuleUnit === 'days' 
+                    ? `day${value === 1 ? '' : 's'}`
+                    : kpiTargetEndRuleUnit === 'weeks'
+                    ? `week${value === 1 ? '' : 's'}`
+                    : `month${value === 1 ? '' : 's'}`
+                  return `${directionLabel} ${value} ${unitLabel} from start`
+                } else {
+                  if (!kpiTargetEndRuleDirection || kpiTargetEndRuleDays == null) {
+                    if (kpiTargetEndReferenceDateType === 'signature') {
+                      return 'exactly on project signature date'
+                    }
+                    const sourceLabel = kpiTargetEndReferenceDateSource === 'planned' ? 'planned' : 'actual'
+                    if (kpiTargetEndReferenceDateType === 'start-date') {
+                      return `exactly on project ${sourceLabel} start date`
+                    }
+                    if (kpiTargetEndReferenceDateType === 'end-date') {
+                      return `exactly on project ${sourceLabel} end date`
+                    }
+                    return 'exactly on date'
+                  }
+                  const days = kpiTargetEndRuleDays
+                  const directionLabel =
+                    kpiTargetEndRuleDirection === 'after' ? 'after' : 'before'
+                  if (kpiTargetEndReferenceDateType === 'signature') {
+                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project signature date`
+                  }
+                  const sourceLabel = kpiTargetEndReferenceDateSource === 'planned' ? 'planned' : 'actual'
+                  if (kpiTargetEndReferenceDateType === 'start-date') {
+                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project ${sourceLabel} start date`
+                  }
+                  if (kpiTargetEndReferenceDateType === 'end-date') {
+                    return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on project ${sourceLabel} end date`
+                  }
+                  return `${directionLabel} ${days} day${days === 1 ? '' : 's'} on date`
+                }
+              })()}
+            </Button>
+            {'.'}
+            <div style={{ marginTop: 12 }}>
+              {'The KPI target is considered to be completed when '}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsKpiTargetCompletionTargetModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {(() => {
+                const completionChecklistId = kpiTargetLinkedChecklistIds[0]
+                const completionStageKey = kpiTargetLinkedStageKeys[0]
+                
+                if (kpiTargetCompletionTargetType === 'project') {
+                  return 'project (project)'
+                }
+                
+                if (completionChecklistId) {
+                  const foundStage = stages.find(stage =>
+                    stage.subStages.some(sub => sub.id === completionChecklistId)
+                  )
+                  const foundSub = foundStage?.subStages.find(
+                    sub => sub.id === completionChecklistId
+                  )
+                  return `${foundSub?.title || 'checklist group'} (checklist)`
+                }
+                
+                if (completionStageKey) {
+                  const stage = stages.find(s => s.stageKey === completionStageKey)
+                  return `${stage?.stageLabel || 'stage'} (stage)`
+                }
+                
+                return 'site survey (stage/checklist)'
+              })()}
+            </Button>
+            {' is completed.'}
+            </div>
+          </Typography.Paragraph>
+        </div>
+      </Modal>
 
       <Modal
         title={editingMilestone ? 'Edit Milestone' : 'Add Milestone'}

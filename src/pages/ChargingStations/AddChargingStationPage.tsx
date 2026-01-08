@@ -279,152 +279,152 @@ function AddChargingStationPage() {
                     label: 'General',
                     children: (
                       <div>
-                        <Form.Item
-                          label="Charging Station Name"
-                          name="stationName"
-                          rules={[{ required: true, message: 'Please enter charging station name' }]}
-                        >
-                          <Input placeholder="Charging station name" />
-                        </Form.Item>
+            <Form.Item
+              label="Charging Station Name"
+              name="stationName"
+              rules={[{ required: true, message: 'Please enter charging station name' }]}
+            >
+              <Input placeholder="Charging station name" />
+            </Form.Item>
 
-                        <Form.Item
-                          label="Business Unit"
-                          name="businessUnit"
-                          rules={[{ required: true, message: 'Please select business unit' }]}
-                        >
-                          <Select placeholder="Select Business Unit">
-                            <Select.Option value="unit1">Business Unit 1</Select.Option>
-                            <Select.Option value="unit2">Business Unit 2</Select.Option>
-                            <Select.Option value="unit3">Business Unit 3</Select.Option>
-                          </Select>
-                        </Form.Item>
+            <Form.Item
+              label="Business Unit"
+              name="businessUnit"
+              rules={[{ required: true, message: 'Please select business unit' }]}
+            >
+              <Select placeholder="Select Business Unit">
+                <Select.Option value="unit1">Business Unit 1</Select.Option>
+                <Select.Option value="unit2">Business Unit 2</Select.Option>
+                <Select.Option value="unit3">Business Unit 3</Select.Option>
+              </Select>
+            </Form.Item>
 
-                        <Form.Item
-                          label="Hierarchy Levels"
-                          name="hierarchyLevels"
-                          rules={[{ required: true, message: 'Please select assigned group' }]}
-                        >
-                          <Select placeholder="Select Assigned Group">
-                            <Select.Option value="group1">Group 1</Select.Option>
-                            <Select.Option value="group2">Group 2</Select.Option>
-                            <Select.Option value="group3">Group 3</Select.Option>
-                          </Select>
-                        </Form.Item>
+            <Form.Item
+              label="Hierarchy Levels"
+              name="hierarchyLevels"
+              rules={[{ required: true, message: 'Please select assigned group' }]}
+            >
+              <Select placeholder="Select Assigned Group">
+                <Select.Option value="group1">Group 1</Select.Option>
+                <Select.Option value="group2">Group 2</Select.Option>
+                <Select.Option value="group3">Group 3</Select.Option>
+              </Select>
+            </Form.Item>
 
-                        {/* Coordinates Section */}
-                        <Form.Item
-                          label="Coordinates (Latitude, Longitude)"
-                          name="coordinates"
-                          rules={[
-                            { required: true, message: 'Please enter coordinates' },
-                            { 
-                              pattern: /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/, 
-                              message: 'Please enter coordinates in format: latitude, longitude (e.g., 12.9716, 77.5946)' 
-                            }
-                          ]}
-                        >
-                          <Input 
-                            placeholder="Enter coordinates (e.g., 12.9716, 77.5946)" 
-                            onBlur={handleCoordinateChange}
-                            onPressEnter={handleCoordinateChange}
-                          />
-                        </Form.Item>
+            {/* Coordinates Section */}
+            <Form.Item
+              label="Coordinates (Latitude, Longitude)"
+              name="coordinates"
+              rules={[
+                { required: true, message: 'Please enter coordinates' },
+                { 
+                  pattern: /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/, 
+                  message: 'Please enter coordinates in format: latitude, longitude (e.g., 12.9716, 77.5946)' 
+                }
+              ]}
+            >
+              <Input 
+                placeholder="Enter coordinates (e.g., 12.9716, 77.5946)" 
+                onBlur={handleCoordinateChange}
+                onPressEnter={handleCoordinateChange}
+              />
+            </Form.Item>
 
-                        {/* Address Section */}
-                        <div style={{ marginBottom: 16 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16 }}>
-                            <h4 style={{ margin: 0, fontWeight: 600 }}>Address</h4>
-                          
-                          </div>
-                          
-                          <Form.Item
-                            name="mainAddress"
-                            rules={[{ required: true, message: 'Please enter address' }]}
-                          >
-                            <Input placeholder="Enter address" />
-                          </Form.Item>
-                          
-                          <Row gutter={16}>
-                            <Col span={12}>
-                              <Form.Item
-                                name="area"
-                                rules={[{ required: true, message: 'Please enter area' }]}
-                              >
-                                <Input placeholder="Area" />
-                              </Form.Item>
-                            </Col>
-                            <Col span={12}>
-                              <Form.Item
-                                name="city"
-                                rules={[{ required: true, message: 'Please enter city' }]}
-                              >
-                                <Input placeholder="City" />
-                              </Form.Item>
-                            </Col>
-                          </Row>
-                          <Row gutter={16}>
-                            <Col span={12}>
-                              <Form.Item
-                                name="state"
-                                rules={[{ required: true, message: 'Please enter state' }]}
-                              >
-                                <Input placeholder="State" />
-                              </Form.Item>
-                            </Col>
-                            <Col span={12}>
-                              <Form.Item
-                                name="country"
-                                rules={[{ required: true, message: 'Please enter country' }]}
-                              >
-                                <Input placeholder="Country" />
-                              </Form.Item>
-                            </Col>
-                          </Row>
-                          <Form.Item
-                            name="pincode"
-                            rules={[{ required: true, message: 'Please enter pincode' }]}
-                          >
-                            <Input placeholder="Enter Pincode" />
-                          </Form.Item>
-                        </div>
+            {/* Address Section */}
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16 }}>
+                <h4 style={{ margin: 0, fontWeight: 600 }}>Address</h4>
+              
+              </div>
+              
+              <Form.Item
+                name="mainAddress"
+                rules={[{ required: true, message: 'Please enter address' }]}
+              >
+                <Input placeholder="Enter address" />
+              </Form.Item>
+              
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item
+                    name="area"
+                    rules={[{ required: true, message: 'Please enter area' }]}
+                  >
+                    <Input placeholder="Area" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="city"
+                    rules={[{ required: true, message: 'Please enter city' }]}
+                  >
+                    <Input placeholder="City" />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item
+                    name="state"
+                    rules={[{ required: true, message: 'Please enter state' }]}
+                  >
+                    <Input placeholder="State" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="country"
+                    rules={[{ required: true, message: 'Please enter country' }]}
+                  >
+                    <Input placeholder="Country" />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Form.Item
+                name="pincode"
+                rules={[{ required: true, message: 'Please enter pincode' }]}
+              >
+                <Input placeholder="Enter Pincode" />
+              </Form.Item>
+            </div>
 
-                        <Form.Item
-                          label="Landmark"
-                          name="landmark"
-                          rules={[{message: 'Please enter landmark' }]}
-                        >
-                          <Input placeholder="Enter Landmark" />
-                        </Form.Item>
+            <Form.Item
+              label="Landmark"
+              name="landmark"
+              rules={[{message: 'Please enter landmark' }]}
+            >
+              <Input placeholder="Enter Landmark" />
+            </Form.Item>
 
-                        <Form.Item
-                          label="Contact Person Name"
-                          name="contactPersonName"
-                          rules={[{ required: true, message: 'Please enter contact person name' }]}
-                        >
-                          <Input placeholder="Contact Person Name" />
-                        </Form.Item>
+            <Form.Item
+              label="Contact Person Name"
+              name="contactPersonName"
+              rules={[{ required: true, message: 'Please enter contact person name' }]}
+            >
+              <Input placeholder="Contact Person Name" />
+            </Form.Item>
 
-                        <Form.Item
-                          label="Contact Person Number"
-                          name="contactPersonNumber"
-                          rules={[{ required: true, message: 'Please enter contact person number' }]}
-                        >
-                          <Input 
-                            addonBefore="+91" 
-                            placeholder="Contact Person Number"
-                          />
-                        </Form.Item>
+            <Form.Item
+              label="Contact Person Number"
+              name="contactPersonNumber"
+              rules={[{ required: true, message: 'Please enter contact person number' }]}
+            >
+              <Input 
+                addonBefore="+91" 
+                placeholder="Contact Person Number"
+              />
+            </Form.Item>
 
-                        <Form.Item
-                          label="Site Capacity"
-                          name="siteCapacity"
-                          rules={[{ required: true, message: 'Please enter site capacity' }]}
-                        >
-                          <Input 
-                            addonAfter="kWh" 
-                            placeholder="Site Capacity"
-                          />
-                        </Form.Item>
+            <Form.Item
+              label="Site Capacity"
+              name="siteCapacity"
+              rules={[{ required: true, message: 'Please enter site capacity' }]}
+            >
+              <Input 
+                addonAfter="kWh" 
+                placeholder="Site Capacity"
+              />
+            </Form.Item>
                       </div>
                     )
                   },
