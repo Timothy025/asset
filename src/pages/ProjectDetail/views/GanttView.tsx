@@ -58,7 +58,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   };
 
   // Legend filter state - null means show all, otherwise filter by selected type
-  type LegendFilterType = 'yet-to-start' | 'in-progress' | 'completed' | 'delayed' | 'milestone' | 'signature' | 'project-start' | 'on-hold' | null;
+  type LegendFilterType = 'yet-to-start' | 'in-progress' | 'completed' | 'delayed' | 'milestone' | 'signature' | 'on-hold' | null;
   const [activeLegendFilter, setActiveLegendFilter] = useState<LegendFilterType>(null);
 
   // Toggle legend filter
@@ -909,28 +909,6 @@ const GanttView: React.FC<GanttViewProps> = ({
             <Text style={{ fontSize: '12px', color: activeLegendFilter === 'signature' ? '#E23151' : undefined }}>Signature Date</Text>
                             </div>
           <div 
-            onClick={() => toggleLegendFilter('project-start')}
-            style={{ 
-                  display: 'flex',
-                  alignItems: 'center',
-              gap: 8, 
-              cursor: 'pointer',
-              padding: '4px 8px',
-              borderRadius: 4,
-              backgroundColor: activeLegendFilter === 'project-start' ? '#e6f7ff' : 'transparent',
-              border: activeLegendFilter === 'project-start' ? '1px solid #1890ff' : '1px solid transparent',
-              transition: 'all 0.2s'
-            }}
-                      >
-                        <div style={{
-              width: 2,
-              height: 16,
-              backgroundColor: '#1890ff',
-              borderRadius: 1
-            }} />
-            <Text style={{ fontSize: '12px', color: activeLegendFilter === 'project-start' ? '#1890ff' : undefined }}>Project Start Date</Text>
-                            </div>
-          <div 
             onClick={() => toggleLegendFilter('on-hold')}
             style={{ 
               display: 'flex', 
@@ -1122,10 +1100,10 @@ const GanttView: React.FC<GanttViewProps> = ({
               {/* Timeline bars */}
               {timelineData.map((item, index) => {
                 if (item.type === 'stage') {
-                  // Stage progress bar - shows completion percentage with on-hold periods as dark grey segments
+                  // Stage progress bars - two bars: actual (top) and planned (bottom)
                   const isHoldVisible = !activeLegendFilter || activeLegendFilter === 'on-hold';
                   
-                  // Calculate progress segments: before hold, during hold, after hold
+                  // Calculate actual progress segments: before hold, during hold, after hold
                   const progressPercent = item.progress || 0;
                   let progressBeforeHold = progressPercent;
                   let progressAfterHold = 0;
@@ -1149,6 +1127,36 @@ const GanttView: React.FC<GanttViewProps> = ({
                     }
                   }
                   
+                  // Calculate planned progress based on time elapsed in stage
+                  const getStageDateRange = (stage: ProjectStage): [Date, Date] => {
+                    const ranges: Record<ProjectStage, [Date, Date]> = {
+                      'technical-site-survey': [new Date('2024-01-15'), new Date('2024-02-28')],
+                      'preliminary-quotation': [new Date('2024-03-01'), new Date('2024-03-31')],
+                      'executive-design': [new Date('2024-04-01'), new Date('2024-04-30')],
+                      'quotation': [new Date('2024-05-01'), new Date('2024-05-15')],
+                      'permitting': [new Date('2024-05-16'), new Date('2024-06-30')],
+                      'installation-planning': [new Date('2024-07-01'), new Date('2024-08-31')],
+                      'installation': [new Date('2024-09-01'), new Date('2024-10-31')],
+                      'grid-connection-waiting': [new Date('2024-11-01'), new Date('2024-11-30')],
+                      'commissioning': [new Date('2024-12-01'), new Date('2024-12-31')]
+                    };
+                    return ranges[stage] || [new Date(), new Date()];
+                  };
+                  
+                  const [stageStart, stageEnd] = getStageDateRange(item.stage!);
+                  const currentDate = new Date();
+                  const totalDays = (stageEnd.getTime() - stageStart.getTime()) / (1000 * 60 * 60 * 24);
+                  const daysElapsed = (currentDate.getTime() - stageStart.getTime()) / (1000 * 60 * 60 * 24);
+                  const plannedPercentage = totalDays > 0 ? Math.min(100, Math.max(0, (daysElapsed / totalDays) * 100)) : 0;
+                  
+                  // Determine stage status and color
+                  let stageStatusColor = '#8c8c8c'; // Default: Yet to start (grey)
+                  if (progressPercent === 100) {
+                    stageStatusColor = '#1890ff'; // Completed (blue)
+                  } else if (progressPercent > 0) {
+                    stageStatusColor = '#52c41a'; // In progress (green)
+                  }
+                  
                   return (
                     <div key={item.id} style={{
                       position: 'absolute',
@@ -1157,96 +1165,173 @@ const GanttView: React.FC<GanttViewProps> = ({
                       right: 0,
                       height: 40,
                       display: 'flex',
-                      alignItems: 'center'
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      gap: 2
                     }}>
-                      {/* Background bar (100% width) */}
+                      {/* Top bar - Actual progress bar */}
                       <div style={{
-                        position: 'absolute',
-                        left: '0%',
+                        position: 'relative',
                         width: '100%',
-                        height: 20,
+                        height: 12,
                         backgroundColor: '#f0f0f0',
-                        borderRadius: 4,
-                        border: '1px solid #d9d9d9'
-                      }} />
-                      
-                      {/* Progress bar before on-hold (green) */}
-                      {progressBeforeHold > 0 && (
-                      <div style={{
-                        position: 'absolute',
-                        left: '0%',
-                          width: `${progressBeforeHold}%`,
-                        height: 20,
-                        backgroundColor: '#52c41a',
-                        borderRadius: 4,
-                        cursor: 'pointer',
-                          zIndex: 1
-                        }} />
-                      )}
-                      
-                      {/* On-hold periods as dark grey segments */}
-                      {holdPeriodPositions.length > 0 && holdPeriodPositions.map((hold) => (
-                        <Tooltip
-                          key={hold.id}
-                          title={
-                            <div>
-                              <div style={{ fontWeight: 600, marginBottom: 4 }}>
-                                On-Hold Period
-                              </div>
-                              <div style={{ fontSize: 12 }}>{hold.formattedStart} - {hold.formattedEnd}</div>
-                              {hold.reason && <div style={{ fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.8)' }}>{hold.reason}</div>}
-                            </div>
-                          }
-                        >
-                          <div style={{
-                            position: 'absolute',
-                            left: hold.left,
-                            width: hold.width,
-                            height: 20,
-                            background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 4px, #e8e8e8 4px, #e8e8e8 8px)',
-                            borderRadius: 4,
-                            cursor: 'pointer',
-                            opacity: isHoldVisible ? 1 : 0.2,
-                            transition: 'opacity 0.2s',
-                            zIndex: 2
-                          }} />
-                        </Tooltip>
-                      ))}
-                      
-                      {/* Progress bar after on-hold (green) - continues after hold period */}
-                      {progressAfterHold > 0 && holdPeriodPositions.length > 0 && (
+                        borderRadius: 2,
+                        overflow: 'hidden'
+                      }}>
+                        {/* Background bar (100% width) */}
                         <div style={{
                           position: 'absolute',
-                          left: `${Math.max(...holdPeriodPositions.map(h => parseFloat(h.left.replace('%', '')) + parseFloat(h.width.replace('%', ''))))}%`,
-                          width: `${progressAfterHold}%`,
-                          height: 20,
-                          backgroundColor: '#52c41a',
-                          borderRadius: 4,
-                          cursor: 'pointer',
-                          zIndex: 1
+                          left: '0%',
+                          width: '100%',
+                          height: '100%',
+                          backgroundColor: '#f0f0f0',
+                          borderRadius: 2
                         }} />
-                      )}
+                        
+                        {/* Actual progress bar before on-hold */}
+                        {progressBeforeHold > 0 && (
+                          <div style={{
+                            position: 'absolute',
+                            left: '0%',
+                            width: `${progressBeforeHold}%`,
+                            height: '100%',
+                            backgroundColor: stageStatusColor,
+                            borderRadius: 2,
+                            cursor: 'pointer',
+                            zIndex: 1
+                          }} />
+                        )}
+                        
+                        {/* On-hold periods as striped bars */}
+                        {holdPeriodPositions.length > 0 && holdPeriodPositions.map((hold) => (
+                          <Tooltip
+                            key={hold.id}
+                            title={
+                              <div>
+                                <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                                  On-Hold Period
+                                </div>
+                                <div style={{ fontSize: 12 }}>{hold.formattedStart} - {hold.formattedEnd}</div>
+                                {hold.reason && <div style={{ fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.8)' }}>{hold.reason}</div>}
+                              </div>
+                            }
+                          >
+                            <div style={{
+                              position: 'absolute',
+                              left: hold.left,
+                              width: hold.width,
+                              height: '100%',
+                              background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 4px, #e8e8e8 4px, #e8e8e8 8px)',
+                              borderRadius: 2,
+                              cursor: 'pointer',
+                              opacity: isHoldVisible ? 1 : 0.2,
+                              transition: 'opacity 0.2s',
+                              zIndex: 2
+                            }} />
+                          </Tooltip>
+                        ))}
+                        
+                        {/* Actual progress bar after on-hold - continues after hold period */}
+                        {progressAfterHold > 0 && holdPeriodPositions.length > 0 && (
+                          <div style={{
+                            position: 'absolute',
+                            left: `${Math.max(...holdPeriodPositions.map(h => parseFloat(h.left.replace('%', '')) + parseFloat(h.width.replace('%', ''))))}%`,
+                            width: `${progressAfterHold}%`,
+                            height: '100%',
+                            backgroundColor: stageStatusColor,
+                            borderRadius: 2,
+                            cursor: 'pointer',
+                            zIndex: 1
+                          }} />
+                        )}
+                        
+                        {/* Percentage text in actual bar - shown over the entire progress area */}
+                        {progressPercent > 0 && (
+                          <div style={{
+                            position: 'absolute',
+                            left: '0%',
+                            width: `${Math.min(progressPercent, 100)}%`,
+                            height: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            zIndex: 10,
+                            pointerEvents: 'none'
+                          }}>
+                            <Text style={{
+                              fontSize: '9px',
+                              fontWeight: 'bold',
+                              color: progressPercent > 25 && stageStatusColor !== '#8c8c8c' ? 'white' : stageStatusColor,
+                              textShadow: progressPercent > 25 && stageStatusColor !== '#8c8c8c' ? '0 1px 2px rgba(0,0,0,0.5)' : 'none',
+                              whiteSpace: 'nowrap'
+                            }}>
+                              {progressPercent}%
+                            </Text>
+                          </div>
+                        )}
+                      </div>
                       
-                      {/* Progress percentage text - positioned over the entire progress bar area */}
+                      {/* Bottom bar - Planned/baseline progress bar */}
                       <div style={{
-                        position: 'absolute',
-                        left: '0%',
+                        position: 'relative',
                         width: '100%',
-                        height: 20,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        zIndex: 10,
-                        pointerEvents: 'none'
+                        height: 12,
+                        backgroundColor: '#f0f0f0',
+                        borderRadius: 2,
+                        overflow: 'hidden'
                       }}>
-                        <Text style={{
-                          fontSize: '11px',
-                          color: progressPercent > 50 ? 'white' : '#262626',
-                          fontWeight: 'bold',
-                          textShadow: progressPercent > 50 ? '0 1px 2px rgba(0,0,0,0.3)' : 'none'
-                        }}>
-                          {item.progress}%
-                        </Text>
+                        {/* Background bar (100% width) */}
+                        <div style={{
+                          position: 'absolute',
+                          left: '0%',
+                          width: '100%',
+                          height: '100%',
+                          backgroundColor: '#f0f0f0',
+                          borderRadius: 2
+                        }} />
+                        
+                        {/* Planned progress bar (grey) */}
+                        {plannedPercentage > 0 && (
+                          <div style={{
+                            position: 'absolute',
+                            left: '0%',
+                            width: `${plannedPercentage}%`,
+                            height: '100%',
+                            backgroundColor: '#bfbfbf',
+                            borderRadius: 2,
+                            cursor: 'pointer',
+                            zIndex: 1
+                          }} />
+                        )}
+                        
+                        {/* On-hold periods as striped bars in planned bar */}
+                        {holdPeriodPositions.length > 0 && holdPeriodPositions.map((hold) => (
+                          <Tooltip
+                            key={hold.id}
+                            title={
+                              <div>
+                                <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                                  On-Hold Period
+                                </div>
+                                <div style={{ fontSize: 12 }}>{hold.formattedStart} - {hold.formattedEnd}</div>
+                                {hold.reason && <div style={{ fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.8)' }}>{hold.reason}</div>}
+                              </div>
+                            }
+                          >
+                            <div style={{
+                              position: 'absolute',
+                              left: hold.left,
+                              width: hold.width,
+                              height: '100%',
+                              background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 4px, #e8e8e8 4px, #e8e8e8 8px)',
+                              borderRadius: 2,
+                              cursor: 'pointer',
+                              opacity: isHoldVisible ? 1 : 0.2,
+                              transition: 'opacity 0.2s',
+                              zIndex: 2
+                            }} />
+                          </Tooltip>
+                        ))}
                       </div>
                     </div>
                   );
@@ -1465,102 +1550,53 @@ const GanttView: React.FC<GanttViewProps> = ({
               })}
 
 
-              {/* Signature Date and Project Start Date indicator lines */}
+              {/* Signature Date indicator line */}
               {(() => {
                 // Get signature date from project (use startDate as signature date)
                 const signatureDate = project.startDate 
                   ? dayjs(project.startDate).format('DD MMM YYYY')
                   : 'Not set';
-                
-                const projectStartDate = project.startDate 
-                  ? dayjs(project.startDate).format('DD MMM YYYY')
-                  : 'Not set';
 
                 return (
-                  <>
-                    {/* Signature Date line */}
-                    <Tooltip
-                      title={
-                        <div>
-                          <div style={{ fontWeight: 600, marginBottom: 4 }}>Signature Date</div>
-                          <div style={{ fontSize: 12 }}>{signatureDate}</div>
-                        </div>
-                      }
-                      placement="right"
-                      mouseEnterDelay={0}
-                    >
+                  <Tooltip
+                    title={
+                      <div>
+                        <div style={{ fontWeight: 600, marginBottom: 4 }}>Signature Date</div>
+                        <div style={{ fontSize: 12 }}>{signatureDate}</div>
+                      </div>
+                    }
+                    placement="right"
+                    mouseEnterDelay={0}
+                  >
+                    <div style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: '0%',
+                      width: '2px',
+                      height: '100%',
+                      zIndex: 10,
+                      borderLeft: '1px dashed #E23151',
+                      opacity: 0.8,
+                      cursor: 'pointer',
+                      backgroundColor: 'transparent'
+                    }}>
+                      {/* Signature Date label */}
                       <div style={{
                         position: 'absolute',
-                        top: 0,
-                        left: '0%',
-                        width: '2px',
-                        height: '100%',
-                        zIndex: 10,
-                        borderLeft: '1px dashed #E23151',
-                        opacity: 0.8,
-                        cursor: 'pointer',
-                        backgroundColor: 'transparent'
+                        top: '8px',
+                        left: '4px',
+                        color: '#E23151',
+                        padding: '2px 6px',
+                        fontSize: '10px',
+                        fontWeight: 'bold',
+                        whiteSpace: 'nowrap',
+                        zIndex: 11,
+                        pointerEvents: 'none'
                       }}>
-                        {/* Signature Date label */}
-                        <div style={{
-                          position: 'absolute',
-                          top: '8px',
-                          left: '4px',
-                          color: '#E23151',
-                          padding: '2px 6px',
-                          fontSize: '10px',
-                          fontWeight: 'bold',
-                          whiteSpace: 'nowrap',
-                          zIndex: 11,
-                          pointerEvents: 'none'
-                        }}>
-                          Signature Date
-                        </div>
+                        Signature Date
                       </div>
-                    </Tooltip>
-
-                    {/* Project Start Date line - positioned next to signature date */}
-                    <Tooltip
-                      title={
-                        <div>
-                          <div style={{ fontWeight: 600, marginBottom: 4 }}>Project Start Date</div>
-                          <div style={{ fontSize: 12 }}>{projectStartDate}</div>
-                        </div>
-                      }
-                      placement="right"
-                      mouseEnterDelay={0}
-                    >
-                      <div style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: '0%',
-                        width: '2px',
-                        height: '100%',
-                        zIndex: 10,
-                        borderLeft: '1px dashed #1890ff',
-                        opacity: 0.8,
-                        cursor: 'pointer',
-                        backgroundColor: 'transparent',
-                        marginLeft: '4px'
-                      }}>
-                        {/* Project Start Date label */}
-                        <div style={{
-                          position: 'absolute',
-                          top: '24px',
-                          left: '4px',
-                          color: '#1890ff',
-                          padding: '2px 6px',
-                          fontSize: '10px',
-                          fontWeight: 'bold',
-                          whiteSpace: 'nowrap',
-                          zIndex: 11,
-                          pointerEvents: 'none'
-                        }}>
-                          Project Start
-                        </div>
-                      </div>
-                    </Tooltip>
-                  </>
+                    </div>
+                  </Tooltip>
                 );
               })()}
 

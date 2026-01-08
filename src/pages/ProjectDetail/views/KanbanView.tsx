@@ -356,6 +356,418 @@ export const mockKanbanTasks: Task[] = [
     workgroup: 'Project Management',
     createdAt: '2024-12-10',
     updatedAt: '2024-12-20'
+  },
+
+  // Additional tasks for Unassigned status (IDs ending in 0, 5, 10, 15, 20, etc.)
+  {
+    id: 'task-kanban-020',
+    title: 'Site Documentation Review',
+    description: 'Review and organize all site documentation',
+    stage: 'technical-site-survey',
+    completed: false,
+    dueDate: '2024-02-25',
+    priority: 'medium',
+    tags: ['documentation', 'review'],
+    estimatedHours: 16,
+    workgroup: 'Documentation Team',
+    createdAt: '2024-02-01',
+    updatedAt: '2024-02-10'
+  },
+  {
+    id: 'task-kanban-025',
+    title: 'Vendor Qualification Process',
+    description: 'Qualify vendors for equipment supply',
+    stage: 'preliminary-quotation',
+    completed: false,
+    dueDate: '2024-03-25',
+    priority: 'high',
+    tags: ['vendor', 'qualification'],
+    estimatedHours: 24,
+    workgroup: 'Procurement Team',
+    createdAt: '2024-03-05',
+    updatedAt: '2024-03-15'
+  },
+  {
+    id: 'task-kanban-030',
+    title: 'Safety Protocol Development',
+    description: 'Develop safety protocols for installation',
+    stage: 'installation-planning',
+    completed: false,
+    dueDate: '2024-08-20',
+    priority: 'urgent',
+    tags: ['safety', 'protocols'],
+    estimatedHours: 32,
+    workgroup: 'Safety Team',
+    createdAt: '2024-07-20',
+    updatedAt: '2024-08-05'
+  },
+
+  // Additional tasks for Assigned status (IDs ending in 1, 6, 11, 16, 21, etc.)
+  {
+    id: 'task-kanban-021',
+    title: 'Site Visit Coordination',
+    description: 'Coordinate site visits for all locations',
+    stage: 'technical-site-survey',
+    completed: false,
+    dueDate: '2024-02-18',
+    assignee: 'Mike Chen',
+    priority: 'high',
+    tags: ['coordination', 'site-visit'],
+    estimatedHours: 20,
+    workgroup: 'Coordination Team',
+    createdAt: '2024-02-05',
+    updatedAt: '2024-02-12'
+  },
+  {
+    id: 'task-kanban-026',
+    title: 'Cost Breakdown Analysis',
+    description: 'Prepare detailed cost breakdown for quotation',
+    stage: 'preliminary-quotation',
+    completed: false,
+    dueDate: '2024-03-28',
+    assignee: 'Emily Davis',
+    priority: 'medium',
+    tags: ['cost', 'analysis'],
+    estimatedHours: 28,
+    workgroup: 'Finance Team',
+    createdAt: '2024-03-08',
+    updatedAt: '2024-03-18'
+  },
+  {
+    id: 'task-kanban-031',
+    title: 'Material Procurement Planning',
+    description: 'Plan material procurement for installation',
+    stage: 'installation-planning',
+    completed: false,
+    dueDate: '2024-08-25',
+    assignee: 'David Kim',
+    priority: 'high',
+    tags: ['procurement', 'materials'],
+    estimatedHours: 36,
+    workgroup: 'Procurement Team',
+    createdAt: '2024-07-25',
+    updatedAt: '2024-08-10'
+  },
+  {
+    id: 'task-kanban-036',
+    title: 'Quality Assurance Setup',
+    description: 'Setup quality assurance processes',
+    stage: 'installation',
+    completed: false,
+    dueDate: '2024-10-15',
+    assignee: 'Lisa Chen',
+    priority: 'urgent',
+    tags: ['quality', 'assurance'],
+    estimatedHours: 40,
+    workgroup: 'QA Team',
+    createdAt: '2024-09-20',
+    updatedAt: '2024-10-05'
+  },
+
+  // Additional tasks for Working status (IDs ending in 2, 7, 12, 17, 22, etc.)
+  {
+    id: 'task-kanban-022',
+    title: 'Technical Specifications Draft',
+    description: 'Draft technical specifications document',
+    stage: 'executive-design',
+    completed: false,
+    dueDate: '2024-04-20',
+    assignee: 'John Smith',
+    priority: 'high',
+    tags: ['specifications', 'technical'],
+    estimatedHours: 32,
+    actualHours: 18,
+    workgroup: 'Technical Team',
+    createdAt: '2024-04-05',
+    updatedAt: '2024-04-15'
+  },
+  {
+    id: 'task-kanban-027',
+    title: 'Client Requirements Gathering',
+    description: 'Gather and document client requirements',
+    stage: 'quotation',
+    completed: false,
+    dueDate: '2024-05-12',
+    assignee: 'Sarah Johnson',
+    priority: 'medium',
+    tags: ['requirements', 'client'],
+    estimatedHours: 24,
+    actualHours: 12,
+    workgroup: 'Business Analysis',
+    createdAt: '2024-05-02',
+    updatedAt: '2024-05-08'
+  },
+  {
+    id: 'task-kanban-032',
+    title: 'Permit Status Tracking',
+    description: 'Track status of all permit applications',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-06-25',
+    assignee: 'Emily Davis',
+    priority: 'high',
+    tags: ['permits', 'tracking'],
+    estimatedHours: 20,
+    actualHours: 10,
+    workgroup: 'Legal & Permits',
+    createdAt: '2024-06-05',
+    updatedAt: '2024-06-15'
+  },
+  {
+    id: 'task-kanban-037',
+    title: 'Installation Progress Monitoring',
+    description: 'Monitor installation progress across all sites',
+    stage: 'installation',
+    completed: false,
+    dueDate: '2024-10-20',
+    assignee: 'David Kim',
+    priority: 'high',
+    tags: ['monitoring', 'progress'],
+    estimatedHours: 48,
+    actualHours: 25,
+    workgroup: 'Project Management',
+    createdAt: '2024-09-25',
+    updatedAt: '2024-10-10'
+  },
+
+  // Additional tasks for Under Review status (IDs ending in 3, 8, 13, 18, 23, etc.)
+  {
+    id: 'task-kanban-023',
+    title: 'Design Review & Approval',
+    description: 'Review and approve system design documents',
+    stage: 'executive-design',
+    completed: false,
+    dueDate: '2024-04-25',
+    assignee: 'Lisa Chen',
+    priority: 'urgent',
+    tags: ['review', 'approval'],
+    estimatedHours: 16,
+    workgroup: 'Design Team',
+    createdAt: '2024-04-10',
+    updatedAt: '2024-04-20'
+  },
+  {
+    id: 'task-kanban-028',
+    title: 'Quotation Review Meeting',
+    description: 'Conduct review meeting for quotation details',
+    stage: 'quotation',
+    completed: false,
+    dueDate: '2024-05-14',
+    assignee: 'Mike Chen',
+    priority: 'high',
+    tags: ['review', 'meeting'],
+    estimatedHours: 8,
+    workgroup: 'Sales Team',
+    createdAt: '2024-05-06',
+    updatedAt: '2024-05-11'
+  },
+  {
+    id: 'task-kanban-033',
+    title: 'Environmental Compliance Review',
+    description: 'Review environmental compliance documentation',
+    stage: 'permitting',
+    completed: false,
+    dueDate: '2024-06-28',
+    assignee: 'Alex Rodriguez',
+    priority: 'medium',
+    tags: ['environmental', 'compliance'],
+    estimatedHours: 24,
+    workgroup: 'Environmental Team',
+    createdAt: '2024-06-10',
+    updatedAt: '2024-06-20'
+  },
+  {
+    id: 'task-kanban-038',
+    title: 'Installation Quality Review',
+    description: 'Review installation quality at completed sites',
+    stage: 'installation',
+    completed: false,
+    dueDate: '2024-10-25',
+    assignee: 'Sarah Johnson',
+    priority: 'high',
+    tags: ['quality', 'review'],
+    estimatedHours: 32,
+    workgroup: 'QA Team',
+    createdAt: '2024-10-01',
+    updatedAt: '2024-10-15'
+  },
+  {
+    id: 'task-kanban-043',
+    title: 'Grid Connection Documentation Review',
+    description: 'Review grid connection documentation',
+    stage: 'grid-connection-waiting',
+    completed: false,
+    dueDate: '2024-11-25',
+    assignee: 'Emily Davis',
+    priority: 'medium',
+    tags: ['documentation', 'review'],
+    estimatedHours: 16,
+    workgroup: 'Utilities Team',
+    createdAt: '2024-11-15',
+    updatedAt: '2024-11-22'
+  }
+];
+
+// Mock checklist data for all stages (empty items - just titles)
+export const mockKanbanChecklists: Checklist[] = [
+  // Technical Site Survey Stage
+  {
+    taskId: 'task-kanban-001',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-002',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-003',
+    items: []
+  },
+
+  // Preliminary Quotation Stage
+  {
+    taskId: 'task-kanban-004',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-005',
+    items: []
+  },
+
+  // Executive Design Stage
+  {
+    taskId: 'task-kanban-006',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-007',
+    items: []
+  },
+
+  // Quotation Stage
+  {
+    taskId: 'task-kanban-008',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-009',
+    items: []
+  },
+
+  // Permitting Stage
+  {
+    taskId: 'task-kanban-010',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-011',
+    items: []
+  },
+
+  // Installation Planning Stage
+  {
+    taskId: 'task-kanban-012',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-013',
+    items: []
+  },
+
+  // Installation Stage
+  {
+    taskId: 'task-kanban-014',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-015',
+    items: []
+  },
+
+  // Grid Connection Waiting Stage
+  {
+    taskId: 'task-kanban-016',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-017',
+    items: []
+  },
+
+  // Commissioning Stage
+  {
+    taskId: 'task-kanban-018',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-019',
+    items: []
+  },
+
+  // Additional checklists for new tasks
+  {
+    taskId: 'task-kanban-020',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-021',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-022',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-023',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-025',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-026',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-027',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-028',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-030',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-031',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-032',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-033',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-036',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-037',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-038',
+    items: []
+  },
+  {
+    taskId: 'task-kanban-043',
+    items: []
   }
 ];
 
@@ -492,7 +904,8 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
 
   // Check if task has attachments in checklist
   const hasAttachments = (taskId: string): boolean => {
-    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === taskId);
+    const checklist = mockKanbanChecklists.find((cl: Checklist) => cl.taskId === taskId)
+      || mockChecklists.find((cl: Checklist) => cl.taskId === taskId);
     if (!checklist) return false;
     
     return checklist.items.some((item: any) => 
@@ -1048,7 +1461,9 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   const handleCardClick = (task: Task) => {
-    const checklist = mockChecklists.find((cl: Checklist) => cl.taskId === task.id);
+    // First check mockKanbanChecklists, then fallback to mockChecklists
+    const checklist = mockKanbanChecklists.find((cl: Checklist) => cl.taskId === task.id)
+      || mockChecklists.find((cl: Checklist) => cl.taskId === task.id);
     setSelectedTask(task);
     setSelectedChecklist(checklist || null);
     setIsChecklistModalVisible(true);
