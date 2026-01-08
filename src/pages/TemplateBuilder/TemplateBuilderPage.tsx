@@ -695,6 +695,50 @@ const TemplateBuilderPage: React.FC = () => {
     )
   })
 
+  // Number Input Component with local state for auto-save on blur/enter
+  const NumberInput = React.memo(({ 
+    value, 
+    placeholder, 
+    onSave,
+    style
+  }: { 
+    value: number | undefined
+    placeholder: string
+    onSave: (newValue: number | null) => void
+    style?: React.CSSProperties
+  }) => {
+    const [localValue, setLocalValue] = useState<number | null>(value ?? null)
+    
+    useEffect(() => {
+      setLocalValue(value ?? null)
+    }, [value])
+    
+    const handleBlur = () => {
+      if (localValue !== value) {
+        onSave(localValue)
+      }
+    }
+    
+    const handlePressEnter = () => {
+      if (localValue !== value) {
+        onSave(localValue)
+      }
+    }
+    
+    return (
+      <InputNumber
+        value={localValue ?? undefined}
+        onChange={(val) => setLocalValue(typeof val === 'number' ? val : null)}
+        onBlur={handleBlur}
+        onPressEnter={handlePressEnter}
+        placeholder={placeholder}
+        size="small"
+        style={style}
+        onClick={(e) => e.stopPropagation()}
+      />
+    )
+  })
+
   const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => {
     return (
       <div
@@ -1660,11 +1704,6 @@ const TemplateBuilderPage: React.FC = () => {
     const formatMilestoneText = (subStage: SubStage): string => {
       const parts: string[] = []
       
-      const startText = formatStartDate(subStage)
-      if (startText) {
-        parts.push(`Start: ${startText}`)
-      }
-      
       const endText = formatEndDate(subStage)
       if (endText) {
         parts.push(`End: ${endText}`)
@@ -1881,16 +1920,13 @@ const TemplateBuilderPage: React.FC = () => {
                       
                       {/* Checklist duration (days only) */}
                       <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-                            <InputNumber
+                            <NumberInput
                               value={subStage.endDateDays}
-                              onChange={(value) => {
-                                onUpdateSubStage(stageId, subStage.id, { endDateDays: value || 0 })
+                              onSave={(value) => {
+                                onUpdateSubStage(stageId, subStage.id, { endDateDays: value ?? undefined })
                               }}
-                              min={0}
-                          style={{ width: 140 }}
-                              size="small"
-                          placeholder="Checklist duration (days)"
-                              onClick={(e) => e.stopPropagation()}
+                              placeholder="Checklist duration (days)"
+                              style={{ width: 140 }}
                             />
               </div>
                           </>
@@ -1906,16 +1942,6 @@ const TemplateBuilderPage: React.FC = () => {
                               {formatStartDate(subStage)}
                             </Text>
                           </div>
-                        )}
-                        {subStage.startDateType && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <Text type="secondary" style={{ fontSize: 12, fontWeight: 500 }}>
-                              End:
-                            </Text>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              {formatEndDate(subStage) || 'Not set'}
-                            </Text>
-                      </div>
                         )}
                         {subStage.isMilestoneChecklist && (
                           <FontAwesomeIcon
@@ -2109,23 +2135,6 @@ const TemplateBuilderPage: React.FC = () => {
                 <Title level={4} className="stage-title" style={{ color: getStageColor(stage.stageKey), margin: 0 }}>
                   {stage.stageLabel}
                 </Title>
-                {isEditMode && (
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                    <DatePicker.RangePicker
-                      value={stage.dateRange}
-                      onChange={(dates) => {
-                        if (dates) {
-                          handleUpdateStage(stage.id, { dateRange: [dates[0], dates[1]] })
-                        } else {
-                          handleUpdateStage(stage.id, { dateRange: null })
-                        }
-                      }}
-                      size="small"
-                      style={{ width: 240 }}
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                  </div>
-                )}
               </div>
             }
           >
