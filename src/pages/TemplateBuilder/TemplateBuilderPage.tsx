@@ -105,6 +105,20 @@ interface Stage {
   subStages: SubStage[]
 }
 
+interface KPITargetItem {
+  id: string
+  name: string
+  dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
+  startDateSource?: 'actual' | 'planned'
+  offsetDirection?: 'after' | 'before'
+  offsetDays?: number
+  linkedStageKeys?: ProjectStage[]
+  linkedChecklistItemIds?: string[]
+  linkedMilestoneId?: string
+  completionTargetType?: 'checklist' | 'stage' | 'project'
+  completionTrigger?: 'start-date' | 'end-date'
+}
+
 interface MilestoneItem {
   id: string
   name: string
@@ -125,6 +139,7 @@ interface TemplateData {
   templateType: 'Installation' | 'Service' | 'Preventive'
   stages?: Stage[]
   checklistGroups?: any[] // Legacy support
+  kpiTargets?: KPITargetItem[]
   milestones?: MilestoneItem[]
 }
 
@@ -247,6 +262,7 @@ const TemplateBuilderPage: React.FC = () => {
     templateTitle: 'New Template',
     templateType: 'Installation',
     stages: [],
+    kpiTargets: [],
     milestones: []
   }
 
@@ -254,9 +270,14 @@ const TemplateBuilderPage: React.FC = () => {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [tempTitle, setTempTitle] = useState(templateData.templateTitle)
   const [stages, setStages] = useState<Stage[]>(getInitialStages())
+  const [kpiTargets, setKpiTargets] = useState<KPITargetItem[]>(
+    (location.state?.templateData?.kpiTargets as KPITargetItem[] | undefined) || []
+  )
   const [milestones, setMilestones] = useState<MilestoneItem[]>(
     (location.state?.templateData?.milestones as MilestoneItem[] | undefined) || []
   )
+  // Track which checklist is selected for each KPI target
+  const [kpiTargetChecklistMap, setKpiTargetChecklistMap] = useState<Record<string, string>>({})
   // Track which checklist is selected for each milestone
   const [milestoneChecklistMap, setMilestoneChecklistMap] = useState<Record<string, string>>({})
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null)
@@ -1051,6 +1072,43 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
+  // KPI Target state
+  const [isKpiTargetModalOpen, setIsKpiTargetModalOpen] = useState(false)
+  const [isKpiTargetEndDateModalOpen, setIsKpiTargetEndDateModalOpen] = useState(false)
+  const [isKpiTargetStartRuleModalOpen, setIsKpiTargetStartRuleModalOpen] = useState(false)
+  const [isKpiTargetStartReferenceModalOpen, setIsKpiTargetStartReferenceModalOpen] = useState(false)
+  const [isKpiTargetCompletionTargetModalOpen, setIsKpiTargetCompletionTargetModalOpen] = useState(false)
+  const [isKpiTargetNameModalOpen, setIsKpiTargetNameModalOpen] = useState(false)
+  const [isChecklistKpiTargetModalOpen, setIsChecklistKpiTargetModalOpen] = useState(false)
+  const [editingChecklistForKpiTarget, setEditingChecklistForKpiTarget] = useState<{ stageId: string; subStageId: string } | null>(null)
+  const [selectedChecklistKpiTargetId, setSelectedChecklistKpiTargetId] = useState<string | null>(null)
+  const [editingKpiTarget, setEditingKpiTarget] = useState<KPITargetItem | null>(null)
+  const [kpiTargetNameInput, setKpiTargetNameInput] = useState('')
+  const [kpiTargetDateType, setKpiTargetDateType] = useState<'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'>('signature-date')
+  const [kpiTargetStartDateSource, setKpiTargetStartDateSource] = useState<'actual' | 'planned'>('actual')
+  const [kpiTargetReferenceDateType, setKpiTargetReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('signature')
+  const [kpiTargetReferenceDateSource, setKpiTargetReferenceDateSource] = useState<'actual' | 'planned' | null>(null)
+  const [kpiTargetReferenceChecklistId, setKpiTargetReferenceChecklistId] = useState<string | null>(null)
+  const [kpiTargetReferenceStageKey, setKpiTargetReferenceStageKey] = useState<ProjectStage | null>(null)
+  const [kpiTargetReferenceMilestoneId, setKpiTargetReferenceMilestoneId] = useState<string | null>(null)
+  const [kpiTargetOffsetDirection, setKpiTargetOffsetDirection] = useState<'after' | 'before' | null>('after')
+  const [kpiTargetOffsetDays, setKpiTargetOffsetDays] = useState<number | null>(150)
+  const [kpiTargetEndRuleDirection, setKpiTargetEndRuleDirection] = useState<'after' | 'before' | null>('after')
+  const [kpiTargetEndRuleDays, setKpiTargetEndRuleDays] = useState<number | null>(150)
+  const [kpiTargetEndRuleUnit, setKpiTargetEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days')
+  const [kpiTargetEndDateMode, setKpiTargetEndDateMode] = useState<'duration' | 'date-reference'>('duration')
+  const [kpiTargetEndReferenceDateType, setKpiTargetEndReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'milestone-start-date' | 'milestone-end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date'>('start-date')
+  const [kpiTargetEndReferenceDateSource, setKpiTargetEndReferenceDateSource] = useState<'actual' | 'planned' | null>('actual')
+  const [kpiTargetEndReferenceChecklistId, setKpiTargetEndReferenceChecklistId] = useState<string | null>(null)
+  const [kpiTargetEndReferenceStageKey, setKpiTargetEndReferenceStageKey] = useState<ProjectStage | null>(null)
+  const [kpiTargetEndReferenceMilestoneId, setKpiTargetEndReferenceMilestoneId] = useState<string | null>(null)
+  const [kpiTargetEndMode, setKpiTargetEndMode] = useState<'duration' | 'completion'>('duration')
+  const [kpiTargetLinkedStageKeys, setKpiTargetLinkedStageKeys] = useState<ProjectStage[]>([])
+  const [kpiTargetLinkedChecklistIds, setKpiTargetLinkedChecklistIds] = useState<string[]>([])
+  const [kpiTargetCompletionTargetType, setKpiTargetCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage')
+  const [kpiTargetCompletionTrigger, setKpiTargetCompletionTrigger] = useState<'start-date' | 'end-date'>('end-date')
+
+  // Milestone state
   const [isMilestoneModalOpen, setIsMilestoneModalOpen] = useState(false)
   const [isEndDateModalOpen, setIsEndDateModalOpen] = useState(false)
   const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false)

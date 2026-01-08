@@ -2970,7 +2970,7 @@ const Installation: React.FC = () => {
                                                             title: 'Assignees',
                                                             dataIndex: 'assignees',
                                                             key: 'assignees',
-                                                            width: 200,
+                                                            width: 300,
                                                             ellipsis: { showTitle: false },
                                                             sorter: (a: any, b: any) => (a.assignees?.length || 0) - (b.assignees?.length || 0),
                                                             sortDirections: ['ascend', 'descend'] as any[],
@@ -2987,11 +2987,10 @@ const Installation: React.FC = () => {
                                                                 return record.assignees?.includes(value.toString()) || false;
                                                             },
                                                             render: (assignees: string[]) => {
-                                                                if (!assignees || assignees.length <= 1) return <span>-</span>;
+                                                                if (!assignees || assignees.length === 0) return <span>-</span>;
 
-                                                                const remainingAssignees = assignees.slice(1);
-                                                                const displayAssignees = remainingAssignees.slice(0, 3);
-                                                                const remainingCount = remainingAssignees.length - displayAssignees.length;
+                                                                const displayAssignees = assignees.slice(0, 2);
+                                                                const remainingCount = assignees.length - displayAssignees.length;
 
                                                                 return (
                                                                     <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
@@ -3021,7 +3020,7 @@ const Installation: React.FC = () => {
                                                                             <Tooltip
                                                                                 title={
                                                                                     <div>
-                                                                                        {remainingAssignees.slice(3).map((assignee, index) => (
+                                                                                        {assignees.slice(2).map((assignee, index) => (
                                                                                             <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
                                                                                                 {assignee}
                                                                                             </div>
@@ -3059,7 +3058,7 @@ const Installation: React.FC = () => {
                                                     title: 'Assignees',
                                                     dataIndex: 'assignees',
                                                     key: 'assignees',
-                                                    width: selectedTab === 'draft' ? 300 : 160,
+                                                    width: selectedTab === 'draft' ? 350 : 250,
                                                     ellipsis: { showTitle: false },
                                                     sorter: (a: any, b: any) => (a.assignees?.length || 0) - (b.assignees?.length || 0),
                                                     sortDirections: ['ascend', 'descend'] as any[],
@@ -3982,7 +3981,8 @@ const Installation: React.FC = () => {
                                                 });
                                                 // Ensure minimum width to trigger horizontal scrolling for fixed columns
                                                 // Add padding for borders and spacing, and ensure it's wider than viewport
-                                                return Math.max(totalWidth + 200, 2000);
+                                                // Fixed columns need the table to be scrollable, so make sure width is sufficient
+                                                return Math.max(totalWidth + 300, window.innerWidth + 100);
                                             };
 
                                             return (

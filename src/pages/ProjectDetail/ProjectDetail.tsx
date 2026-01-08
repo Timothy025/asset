@@ -24,12 +24,13 @@ import {
   Collapse,
   Radio,
   Table,
-  Checkbox
+  Checkbox,
+  Upload
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine } from '@fortawesome/free-solid-svg-icons';
-import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined } from '@ant-design/icons';
+import { faArrowLeft, faGear, faUser, faCalendar, faCircleCheck, faClock, faCircleExclamation, faCircleInfo, faMapMarkerAlt, faBell, faCirclePlay, faRotateRight, faInbox, faChevronDown, faEdit, faHome, faPlus, faTrash, faEye, faArrowUp, faFlag, faBars, faBolt, faInfoCircle, faImage, faCheck, faXmark, faChartLine, faPaperclip } from '@fortawesome/free-solid-svg-icons';
+import { ClockCircleOutlined, FlagFilled, PlusOutlined, MenuOutlined, InboxOutlined, PlayCircleOutlined, ArrowUpOutlined, ReloadOutlined, DownOutlined, UploadOutlined } from '@ant-design/icons';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -554,7 +555,7 @@ const ProjectDetail: React.FC = () => {
     baseInformation: '',
     landlord: '',
     stellantis: '',
-    hubspotId: '',
+    idHubspot: '',
     planimetria: '',
     convenzione: '',
     progettoElettrico: '',
@@ -2932,7 +2933,9 @@ const ProjectDetail: React.FC = () => {
                           format="DD MMM YYYY"
                         />
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.signatureDate || '-'}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                          {editableData.signatureDate ? dayjs(editableData.signatureDate).format('DD MMM YYYY') : '-'}
+                        </span>
                       )}
                     </div>
                     {/* Landlord */}
@@ -2953,11 +2956,15 @@ const ProjectDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>STELLANTIS</span>
                       {editingSections.otherDetails ? (
-                        <Input
+                        <Select
                           value={editableData.stellantis}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, stellantis: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          onChange={(value) => setEditableData(prev => ({ ...prev, stellantis: value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
+                          options={[
+                            { label: 'SI', value: 'SI' },
+                            { label: 'NO', value: 'NO' }
+                          ]}
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stellantis || '-'}</span>
@@ -2967,67 +2974,120 @@ const ProjectDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>ID Hubspot</span>
                       {editingSections.otherDetails ? (
-                        <Input
-                          value={editableData.hubspotId}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, hubspotId: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        <InputNumber
+                          value={editableData.idHubspot ? Number(editableData.idHubspot) : undefined}
+                          onChange={(value) => setEditableData(prev => ({ ...prev, idHubspot: value ? value.toString() : '' }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
+                          min={0}
                         />
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.hubspotId || '-'}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.idHubspot || '-'}</span>
                       )}
                     </div>
                     {/* PLANIMETRIA */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PLANIMETRIA</span>
                       {editingSections.otherDetails ? (
-                        <Input
-                          value={editableData.planimetria}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, planimetria: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                        />
+                        <Upload
+                          beforeUpload={() => false}
+                          onChange={(info) => {
+                            if (info.fileList.length > 0) {
+                              setEditableData(prev => ({ ...prev, planimetria: info.fileList[0].name }));
+                            }
+                          }}
+                          maxCount={1}
+                        >
+                          <Button icon={<UploadOutlined />} size="small" style={{ fontSize: '12px', width: '100%' }}>
+                            Upload File
+                          </Button>
+                        </Upload>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.planimetria || '-'}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {editableData.planimetria ? (
+                            <>
+                              <FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '12px', color: '#1890ff' }} />
+                              <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.planimetria}</span>
+                            </>
+                          ) : (
+                            <span style={{ fontSize: '13px', color: '#8c8c8c', fontFamily: 'IBM Plex Sans, sans-serif' }}>-</span>
+                          )}
+                        </div>
                       )}
                     </div>
                     {/* CONVENZIONE */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>CONVENZIONE</span>
                       {editingSections.otherDetails ? (
-                        <Input
-                          value={editableData.convenzione}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, convenzione: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                        />
+                        <Upload
+                          beforeUpload={() => false}
+                          onChange={(info) => {
+                            if (info.fileList.length > 0) {
+                              setEditableData(prev => ({ ...prev, convenzione: info.fileList[0].name }));
+                            }
+                          }}
+                          maxCount={1}
+                        >
+                          <Button icon={<UploadOutlined />} size="small" style={{ fontSize: '12px', width: '100%' }}>
+                            Upload File
+                          </Button>
+                        </Upload>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.convenzione || '-'}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {editableData.convenzione ? (
+                            <>
+                              <FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '12px', color: '#1890ff' }} />
+                              <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.convenzione}</span>
+                            </>
+                          ) : (
+                            <span style={{ fontSize: '13px', color: '#8c8c8c', fontFamily: 'IBM Plex Sans, sans-serif' }}>-</span>
+                          )}
+                        </div>
                       )}
                     </div>
                     {/* PROGETTO ELETTRICO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PROGETTO ELETTRICO</span>
                       {editingSections.otherDetails ? (
-                        <Input
-                          value={editableData.progettoElettrico}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, progettoElettrico: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                        />
+                        <Upload
+                          beforeUpload={() => false}
+                          onChange={(info) => {
+                            if (info.fileList.length > 0) {
+                              setEditableData(prev => ({ ...prev, progettoElettrico: info.fileList[0].name }));
+                            }
+                          }}
+                          maxCount={1}
+                        >
+                          <Button icon={<UploadOutlined />} size="small" style={{ fontSize: '12px', width: '100%' }}>
+                            Upload File
+                          </Button>
+                        </Upload>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.progettoElettrico || '-'}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {editableData.progettoElettrico ? (
+                            <>
+                              <FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '12px', color: '#1890ff' }} />
+                              <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.progettoElettrico}</span>
+                            </>
+                          ) : (
+                            <span style={{ fontSize: '13px', color: '#8c8c8c', fontFamily: 'IBM Plex Sans, sans-serif' }}>-</span>
+                          )}
+                        </div>
                       )}
                     </div>
                     {/* DICO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DICO</span>
                       {editingSections.otherDetails ? (
-                        <Input
+                        <Select
                           value={editableData.dico}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, dico: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          onChange={(value) => setEditableData(prev => ({ ...prev, dico: value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
+                          options={[
+                            { label: 'SI', value: 'SI' },
+                            { label: 'NO', value: 'NO' }
+                          ]}
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dico || '-'}</span>
@@ -3037,25 +3097,45 @@ const ProjectDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Visura Catastale</span>
                       {editingSections.otherDetails ? (
-                        <Input
-                          value={editableData.visuraCatastale}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, visuraCatastale: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                        />
+                        <Upload
+                          beforeUpload={() => false}
+                          onChange={(info) => {
+                            if (info.fileList.length > 0) {
+                              setEditableData(prev => ({ ...prev, visuraCatastale: info.fileList[0].name }));
+                            }
+                          }}
+                          maxCount={1}
+                        >
+                          <Button icon={<UploadOutlined />} size="small" style={{ fontSize: '12px', width: '100%' }}>
+                            Upload File
+                          </Button>
+                        </Upload>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.visuraCatastale || '-'}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {editableData.visuraCatastale ? (
+                            <>
+                              <FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '12px', color: '#1890ff' }} />
+                              <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.visuraCatastale}</span>
+                            </>
+                          ) : (
+                            <span style={{ fontSize: '13px', color: '#8c8c8c', fontFamily: 'IBM Plex Sans, sans-serif' }}>-</span>
+                          )}
+                        </div>
                       )}
                     </div>
                     {/* PROPRIETA' PARCHEGGIO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PROPRIETA' PARCHEGGIO</span>
                       {editingSections.otherDetails ? (
-                        <Input
+                        <Select
                           value={editableData.proprietaParcheggio}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, proprietaParcheggio: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          onChange={(value) => setEditableData(prev => ({ ...prev, proprietaParcheggio: value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
+                          options={[
+                            { label: 'PUBBLICO', value: 'PUBBLICO' },
+                            { label: 'PRIVATO', value: 'PRIVATO' }
+                          ]}
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.proprietaParcheggio || '-'}</span>
@@ -3065,11 +3145,15 @@ const ProjectDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>CPI</span>
                       {editingSections.otherDetails ? (
-                        <Input
+                        <Select
                           value={editableData.cpi}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, cpi: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          onChange={(value) => setEditableData(prev => ({ ...prev, cpi: value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
+                          options={[
+                            { label: 'SI', value: 'SI' },
+                            { label: 'NO', value: 'NO' }
+                          ]}
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.cpi || '-'}</span>
@@ -3079,11 +3163,15 @@ const ProjectDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>POD</span>
                       {editingSections.otherDetails ? (
-                        <Input
+                        <Select
                           value={editableData.pod}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, pod: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          onChange={(value) => setEditableData(prev => ({ ...prev, pod: value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
+                          options={[
+                            { label: 'SHARED', value: 'SHARED' },
+                            { label: 'DEDICATED', value: 'DEDICATED' }
+                          ]}
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.pod || '-'}</span>
@@ -3190,106 +3278,6 @@ const ProjectDetail: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* TECNOLOGIA E VOLUMI CP Section */}
-                  <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #e9ecef' }}>
-                    <div style={{ marginBottom: '12px' }}>
-                      <span style={{ fontSize: '12px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                        TECNOLOGIA E VOLUMI CP
-                      </span>
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr 1fr', gap: '12px' }}>
-                      {/* CP FIRMATI TOTALI */}
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>CP FIRMATI TOTALI</span>
-                        {editingSections.otherDetails ? (
-                          <InputNumber
-                            value={editableData.cpFirmatiTotali}
-                            onChange={(value) => setEditableData(prev => ({ ...prev, cpFirmatiTotali: value || 0 }))}
-                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
-                            size="small"
-                            min={0}
-                          />
-                        ) : (
-                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.cpFirmatiTotali || 0}</span>
-                        )}
-                      </div>
-                      {/* AC */}
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>AC</span>
-                        {editingSections.otherDetails ? (
-                          <InputNumber
-                            value={editableData.ac}
-                            onChange={(value) => setEditableData(prev => ({ ...prev, ac: value || 0 }))}
-                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
-                            size="small"
-                            min={0}
-                          />
-                        ) : (
-                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ac || 0}</span>
-                        )}
-                      </div>
-                      {/* DC */}
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DC</span>
-                        {editingSections.otherDetails ? (
-                          <InputNumber
-                            value={editableData.dc}
-                            onChange={(value) => setEditableData(prev => ({ ...prev, dc: value || 0 }))}
-                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
-                            size="small"
-                            min={0}
-                          />
-                        ) : (
-                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dc || 0}</span>
-                        )}
-                      </div>
-                      {/* DC+ */}
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DC+</span>
-                        {editingSections.otherDetails ? (
-                          <InputNumber
-                            value={editableData.dcPlus}
-                            onChange={(value) => setEditableData(prev => ({ ...prev, dcPlus: value || 0 }))}
-                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
-                            size="small"
-                            min={0}
-                          />
-                        ) : (
-                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dcPlus || 0}</span>
-                        )}
-                      </div>
-                      {/* HPC */}
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>HPC</span>
-                        {editingSections.otherDetails ? (
-                          <InputNumber
-                            value={editableData.hpc}
-                            onChange={(value) => setEditableData(prev => ({ ...prev, hpc: value || 0 }))}
-                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
-                            size="small"
-                            min={0}
-                          />
-                        ) : (
-                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.hpc || 0}</span>
-                        )}
-                      </div>
-                      {/* TOTALE CP INSTALLATI */}
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>TOTALE CP INSTALLATI</span>
-                        {editingSections.otherDetails ? (
-                          <InputNumber
-                            value={editableData.totaleCpInstallati}
-                            onChange={(value) => setEditableData(prev => ({ ...prev, totaleCpInstallati: value || 0 }))}
-                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
-                            size="small"
-                            min={0}
-                          />
-                        ) : (
-                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.totaleCpInstallati || 0}</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -3423,7 +3411,7 @@ const ProjectDetail: React.FC = () => {
         open={isKPIModalVisible}
         onCancel={() => setIsKPIModalVisible(false)}
         footer={null}
-        width={800}
+        width={1200}
         centered={true}
         destroyOnClose={false}
       >
@@ -3435,56 +3423,88 @@ const ProjectDetail: React.FC = () => {
                 kpiName: 'Project Completion',
                 status: 'In Progress',
                 target: '2024-12-31',
-                actual: '2024-12-28'
+                actual: '2024-12-28',
+                milestones: [
+                  { name: 'Start Milestone: Project Kickoff', assignee: 'Sarah Johnson' },
+                  { name: 'End Milestone: Final Review', assignee: 'Mike Chen' }
+                ]
               },
               {
                 id: '2',
                 kpiName: 'Budget Approval',
                 status: 'Delayed',
                 target: '2024-11-15',
-                actual: '2024-11-20'
+                actual: '2024-11-20',
+                milestones: [
+                  { name: 'Start Milestone: Budget Planning', assignee: 'Emily Davis' },
+                  { name: 'End Milestone: Approval Process', assignee: 'David Kim' }
+                ]
               },
               {
                 id: '3',
                 kpiName: 'Timeline Milestone',
                 status: 'In Progress',
                 target: '2024-12-15',
-                actual: '2024-12-12'
+                actual: '2024-12-12',
+                milestones: [
+                  { name: 'Start Milestone: Timeline Setup', assignee: 'Alex Rodriguez' },
+                  { name: 'End Milestone: Timeline Review', assignee: 'Lisa Chen' }
+                ]
               },
               {
                 id: '4',
                 kpiName: 'Quality Inspection',
                 status: 'Completed',
                 target: '2024-12-20',
-                actual: '2024-12-18'
+                actual: '2024-12-18',
+                milestones: [
+                  { name: 'Start Milestone: Quality Check', assignee: 'John Smith' },
+                  { name: 'End Milestone: Final Inspection', assignee: 'Sarah Johnson' }
+                ]
               },
               {
                 id: '5',
                 kpiName: 'Safety Compliance Check',
                 status: 'Completed',
                 target: '2024-12-10',
-                actual: '2024-12-10'
+                actual: '2024-12-10',
+                milestones: [
+                  { name: 'Start Milestone: Safety Audit', assignee: 'Mike Chen' },
+                  { name: 'End Milestone: Compliance Review', assignee: 'Emily Davis' }
+                ]
               },
               {
                 id: '6',
                 kpiName: 'Customer Sign-off',
                 status: 'Completed',
                 target: '2024-12-25',
-                actual: '2024-12-22'
+                actual: '2024-12-22',
+                milestones: [
+                  { name: 'Start Milestone: Client Meeting', assignee: 'David Kim' },
+                  { name: 'End Milestone: Sign-off Process', assignee: 'Sarah Johnson' }
+                ]
               },
               {
                 id: '7',
                 kpiName: 'Resource Allocation',
                 status: 'Delayed',
                 target: '2024-11-30',
-                actual: '2024-12-05'
+                actual: '2024-12-05',
+                milestones: [
+                  { name: 'Start Milestone: Resource Planning', assignee: 'Alex Rodriguez' },
+                  { name: 'End Milestone: Allocation Review', assignee: 'Lisa Chen' }
+                ]
               },
               {
                 id: '8',
                 kpiName: 'Charger Installation',
                 status: 'In Progress',
                 target: '2024-12-30',
-                actual: '2024-12-28'
+                actual: '2024-12-28',
+                milestones: [
+                  { name: 'Start Milestone: Installation Start', assignee: 'John Smith' },
+                  { name: 'End Milestone: Installation Complete', assignee: 'Mike Chen' }
+                ]
               }
             ]}
             columns={[
@@ -3496,6 +3516,44 @@ const ProjectDetail: React.FC = () => {
                   <Text style={{ fontSize: '13px', color: '#172b4d', fontWeight: 500 }}>
                     {text}
                   </Text>
+                )
+              },
+              {
+                title: 'Assigned Milestones',
+                dataIndex: 'milestones',
+                key: 'milestones',
+                width: 300,
+                render: (milestones: Array<{ name: string; assignee: string }>) => (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {milestones && milestones.length > 0 ? (
+                      milestones.map((milestone, index) => (
+                        <Text key={index} style={{ fontSize: '12px', color: '#172b4d', fontWeight: 500 }}>
+                          {milestone.name}
+                        </Text>
+                      ))
+                    ) : (
+                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>-</Text>
+                    )}
+                  </div>
+                )
+              },
+              {
+                title: 'Assignee',
+                dataIndex: 'milestones',
+                key: 'assignees',
+                width: 200,
+                render: (milestones: Array<{ name: string; assignee: string }>) => (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {milestones && milestones.length > 0 ? (
+                      milestones.map((milestone, index) => (
+                        <Text key={index} style={{ fontSize: '12px', color: '#172b4d' }}>
+                          {milestone.assignee}
+                        </Text>
+                      ))
+                    ) : (
+                      <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>-</Text>
+                    )}
+                  </div>
                 )
               },
               {
@@ -3547,23 +3605,56 @@ const ProjectDetail: React.FC = () => {
                 title: 'Target',
                 dataIndex: 'target',
                 key: 'target',
-                width: 150,
-                render: (text: string) => (
-                  <Text style={{ fontSize: '13px', color: '#172b4d' }}>
-                    {text ? dayjs(text).format('DD MMM YYYY') : '-'}
-                  </Text>
-                )
+                width: 120,
+                render: (text: string, record: any) => {
+                  if (!text) return null;
+                  
+                  // Calculate days from project start date
+                  const projectStartDate = project?.startDate ? dayjs(project.startDate) : dayjs('2024-01-15');
+                  const targetDate = dayjs(text);
+                  const targetDays = Math.abs(targetDate.diff(projectStartDate, 'day'));
+                  
+                  return (
+                    <Text style={{ fontSize: '13px', color: '#172b4d' }}>
+                      {targetDays} days
+                    </Text>
+                  );
+                }
               },
               {
                 title: 'Actual',
                 dataIndex: 'actual',
                 key: 'actual',
                 width: 150,
-                render: (text: string) => (
-                  <Text style={{ fontSize: '13px', color: '#172b4d', fontWeight: 500 }}>
-                    {text ? dayjs(text).format('DD MMM YYYY') : '-'}
-                  </Text>
-                )
+                render: (text: string, record: any) => {
+                  const status = record.status;
+                  
+                  // If in progress, don't show actual
+                  if (status === 'In Progress') {
+                    return null;
+                  }
+                  
+                  if (!text || !record.target) {
+                    return null;
+                  }
+                  
+                  // Calculate days from project start date
+                  const projectStartDate = project?.startDate ? dayjs(project.startDate) : dayjs('2024-01-15');
+                  const actualDate = dayjs(text);
+                  const actualDays = Math.abs(actualDate.diff(projectStartDate, 'day'));
+                  
+                  // Determine color based on delay status
+                  const targetDate = dayjs(record.target);
+                  const targetDays = Math.abs(targetDate.diff(projectStartDate, 'day'));
+                  const isDelayed = actualDays > targetDays;
+                  const textColor = isDelayed ? '#ff4d4f' : '#52c41a';
+                  
+                  return (
+                    <Text style={{ fontSize: '13px', color: textColor, fontWeight: 500 }}>
+                      {actualDays} days
+                    </Text>
+                  );
+                }
               }
             ]}
             pagination={false}
