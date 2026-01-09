@@ -375,7 +375,7 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
         const spentPercentage = 0.7 + (projectKeyHash % 4) * 0.1; // 70% to 100%
         const totalBudget = baseBudget;
         const actualSpent = Math.round(totalBudget * spentPercentage);
-        
+
         return {
             ...p,
             status: p.status as StatusType,
@@ -570,7 +570,7 @@ const Installation: React.FC = () => {
     const [newFCDate, setNewFCDate] = useState<string>('');
     const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
     const [tempSelectedFCDate, setTempSelectedFCDate] = useState<string>('');
-    
+
     // Drag and drop state
     const [isMoveConfirmModalVisible, setIsMoveConfirmModalVisible] = useState(false);
     const [moveProjectData, setMoveProjectData] = useState<{ project: ProjectData; fromProgram: string; toProgram: string } | null>(null);
@@ -1079,17 +1079,17 @@ const Installation: React.FC = () => {
         // Generate mock milestone data based on actual bar position
         const actualBarLeft = parseFloat(barStyle.actualLeft);
         const actualBarWidth = parseFloat(barStyle.actualWidth);
-        
+
         // If bar is too small or doesn't exist, return empty
         if (actualBarWidth < 5) return [];
-        
+
         // Mock milestone names
         const milestoneNames = [
             'Site Preparation Complete',
             'Installation Started',
             'Testing & Commissioning'
         ];
-        
+
         // Generate 3 milestones at 30%, 60%, and 85% of the actual bar
         const milestonePercentages = [
             actualBarLeft + (actualBarWidth * 0.3),
@@ -1101,12 +1101,12 @@ const Installation: React.FC = () => {
         const timelineStart = timelineRangeStart;
         const timelineEnd = timelineRangeEnd;
         const totalTimelineDays = Math.max(1, (timelineEnd.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24));
-        
+
         return milestonePercentages.map((percent, index) => {
             // Calculate the date for this milestone
             const leftDays = (percent / 100) * totalTimelineDays;
             const milestoneDate = new Date(timelineStart.getTime() + (leftDays * 24 * 60 * 60 * 1000));
-            
+
             return {
                 left: `${percent}%`,
                 milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
@@ -1718,18 +1718,18 @@ const Installation: React.FC = () => {
             // Generate mock milestone data for all projects - use actual bar position
             // Calculate milestones based on the actual bar position and width
             const totalTimelineDays = Math.max(1, (timelineRangeEnd.getTime() - timelineRangeStart.getTime()) / 86400000);
-            
+
             // Use actual bar start and width to position milestones
             const barStartPercent = actualStart;
             const barEndPercent = actualStart + actualWidth;
-            
+
             // Mock milestone names
             const milestoneNames = [
                 'Site Preparation Complete',
                 'Installation Started',
                 'Testing & Commissioning'
             ];
-            
+
             // Generate 3 milestones at 30%, 60%, and 85% of the actual bar
             const milestonePercentages = [
                 barStartPercent + (actualWidth * 0.3),
@@ -1738,12 +1738,12 @@ const Installation: React.FC = () => {
             ];
 
             const today = new Date();
-            
+
             return milestonePercentages.map((percent, index) => {
                 // Calculate the date for this milestone
                 const leftDays = (percent / 100) * totalTimelineDays;
                 const milestoneDate = new Date(timelineRangeStart.getTime() + (leftDays * 24 * 60 * 60 * 1000));
-                
+
                 return {
                     left: `${percent}%`,
                     milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
@@ -2004,15 +2004,15 @@ const Installation: React.FC = () => {
                                                                 justifyContent: 'center'
                                                             }}
                                                         >
-                                                            <FontAwesomeIcon 
-                                                                icon={faFlag} 
-                                                                style={{ 
-                                                                    fontSize: '16px', 
+                                                            <FontAwesomeIcon
+                                                                icon={faFlag}
+                                                                style={{
+                                                                    fontSize: '16px',
                                                                     color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
                                                                     filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
                                                                     WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
-                                                            }}
-                                                        />
+                                                                }}
+                                                            />
                                                         </div>
                                                     </Tooltip>
                                                 ))}
@@ -2645,23 +2645,23 @@ const Installation: React.FC = () => {
                                     <div className="table-panel">
                                         {(() => {
                                             // Define all columns with conditional widths for draft tab
-                                                    const allVisibleSelected = tabFilteredProjects.length > 0 &&
-                                                        tabFilteredProjects.every(project => selectedProjectKeys.includes(project.key));
+                                            const allVisibleSelected = tabFilteredProjects.length > 0 &&
+                                                tabFilteredProjects.every(project => selectedProjectKeys.includes(project.key));
 
-                                                    const someVisibleSelected = tabFilteredProjects.some(project =>
-                                                        selectedProjectKeys.includes(project.key)
-                                                    ) && !allVisibleSelected;
+                                            const someVisibleSelected = tabFilteredProjects.some(project =>
+                                                selectedProjectKeys.includes(project.key)
+                                            ) && !allVisibleSelected;
 
-                                                    const handleToggleSelectAllVisible = (checked: boolean) => {
-                                                        if (checked) {
-                                                            const visibleKeys = tabFilteredProjects.map(project => project.key);
-                                                            setSelectedProjectKeys(prev => Array.from(new Set([...prev, ...visibleKeys])));
-                                                            return;
-                                                        }
-                                                        setSelectedProjectKeys(prev =>
-                                                            prev.filter(key => !tabFilteredProjects.some(project => project.key === key))
-                                                        );
-                                                    };
+                                            const handleToggleSelectAllVisible = (checked: boolean) => {
+                                                if (checked) {
+                                                    const visibleKeys = tabFilteredProjects.map(project => project.key);
+                                                    setSelectedProjectKeys(prev => Array.from(new Set([...prev, ...visibleKeys])));
+                                                    return;
+                                                }
+                                                setSelectedProjectKeys(prev =>
+                                                    prev.filter(key => !tabFilteredProjects.some(project => project.key === key))
+                                                );
+                                            };
 
                                             const selectionColumn = groupByProgram ? [{
                                                 title: (
@@ -2698,12 +2698,12 @@ const Installation: React.FC = () => {
                                                     width: 40,
                                                     fixed: 'left' as const,
                                                     render: () => (
-                                                        <FontAwesomeIcon icon={faGripVertical} 
-                                                            style={{ 
+                                                        <FontAwesomeIcon icon={faGripVertical}
+                                                            style={{
                                                                 cursor: 'grab',
                                                                 color: '#999',
                                                                 fontSize: '12px'
-                                                            }} 
+                                                            }}
                                                         />
                                                     )
                                                 }] : []),
@@ -2750,164 +2750,164 @@ const Installation: React.FC = () => {
                                                 },
                                                 ...(selectedTab !== 'archived'
                                                     ? [{
-                                                    title: 'Charger',
-                                                    dataIndex: 'chargers',
-                                                    key: 'chargers',
-                                                    width: selectedTab === 'draft' ? 200 : 80,
-                                                    align: 'left' as const,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => {
-                                                        const aTotal = a.chargers?.reduce((sum: number, c: any) => sum + c.count, 0) || 0;
-                                                        const bTotal = b.chargers?.reduce((sum: number, c: any) => sum + c.count, 0) || 0;
-                                                        return aTotal - bTotal;
-                                                    },
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    filters: [
-                                                        { text: 'AC Only', value: 'AC' },
-                                                        { text: 'DC Only', value: 'DC' },
-                                                        { text: 'Mixed', value: 'Mixed' },
-                                                        { text: 'No Chargers', value: 'None' }
-                                                    ],
-                                                    onFilter: (value: boolean | React.Key, record: any) => {
-                                                        if (!record.chargers || record.chargers.length === 0) {
-                                                            return value === 'None';
-                                                        }
-
-                                                        const hasAC = record.chargers.some((c: any) => c.type.toUpperCase() === 'AC');
-                                                        const hasDC = record.chargers.some((c: any) => c.type.toUpperCase() === 'DC');
-
-                                                        if (value === 'AC') return hasAC && !hasDC;
-                                                        if (value === 'DC') return hasDC && !hasAC;
-                                                        if (value === 'Mixed') return hasAC && hasDC;
-                                                        return false;
-                                                    },
-                                                        render: (chargers: any[]) => {
-                                                        if (!chargers || chargers.length === 0) {
-                                                            return <span>-</span>;
-                                                        }
-
-                                                        const groupedByType = chargers.reduce((acc, charger) => {
-                                                            const type = charger.type.toUpperCase();
-                                                            if (type === 'AC' || type === 'DC') {
-                                                                    if (!acc[type]) acc[type] = 0;
-                                                                acc[type] += charger.count;
+                                                        title: 'Charger',
+                                                        dataIndex: 'chargers',
+                                                        key: 'chargers',
+                                                        width: selectedTab === 'draft' ? 200 : 80,
+                                                        align: 'left' as const,
+                                                        ellipsis: { showTitle: false },
+                                                        sorter: (a: any, b: any) => {
+                                                            const aTotal = a.chargers?.reduce((sum: number, c: any) => sum + c.count, 0) || 0;
+                                                            const bTotal = b.chargers?.reduce((sum: number, c: any) => sum + c.count, 0) || 0;
+                                                            return aTotal - bTotal;
+                                                        },
+                                                        sortDirections: ['ascend', 'descend'] as any[],
+                                                        filters: [
+                                                            { text: 'AC Only', value: 'AC' },
+                                                            { text: 'DC Only', value: 'DC' },
+                                                            { text: 'Mixed', value: 'Mixed' },
+                                                            { text: 'No Chargers', value: 'None' }
+                                                        ],
+                                                        onFilter: (value: boolean | React.Key, record: any) => {
+                                                            if (!record.chargers || record.chargers.length === 0) {
+                                                                return value === 'None';
                                                             }
-                                                            return acc;
-                                                        }, {} as Record<string, number>);
+
+                                                            const hasAC = record.chargers.some((c: any) => c.type.toUpperCase() === 'AC');
+                                                            const hasDC = record.chargers.some((c: any) => c.type.toUpperCase() === 'DC');
+
+                                                            if (value === 'AC') return hasAC && !hasDC;
+                                                            if (value === 'DC') return hasDC && !hasAC;
+                                                            if (value === 'Mixed') return hasAC && hasDC;
+                                                            return false;
+                                                        },
+                                                        render: (chargers: any[]) => {
+                                                            if (!chargers || chargers.length === 0) {
+                                                                return <span>-</span>;
+                                                            }
+
+                                                            const groupedByType = chargers.reduce((acc, charger) => {
+                                                                const type = charger.type.toUpperCase();
+                                                                if (type === 'AC' || type === 'DC') {
+                                                                    if (!acc[type]) acc[type] = 0;
+                                                                    acc[type] += charger.count;
+                                                                }
+                                                                return acc;
+                                                            }, {} as Record<string, number>);
 
                                                             if (Object.keys(groupedByType).length === 0) return <span>-</span>;
 
-                                                        const groupedChargers = chargers.reduce((acc, charger) => {
-                                                            const key = `${charger.make}-${charger.model}-${charger.capacity}`;
-                                                            if (!acc[key]) {
-                                                                acc[key] = {
-                                                                    make: charger.make,
-                                                                    model: charger.model,
-                                                                    capacity: charger.capacity,
-                                                                    type: charger.type,
-                                                                    count: 0
-                                                                };
-                                                            }
-                                                            acc[key].count += charger.count;
-                                                            return acc;
-                                                        }, {} as Record<string, any>);
+                                                            const groupedChargers = chargers.reduce((acc, charger) => {
+                                                                const key = `${charger.make}-${charger.model}-${charger.capacity}`;
+                                                                if (!acc[key]) {
+                                                                    acc[key] = {
+                                                                        make: charger.make,
+                                                                        model: charger.model,
+                                                                        capacity: charger.capacity,
+                                                                        type: charger.type,
+                                                                        count: 0
+                                                                    };
+                                                                }
+                                                                acc[key].count += charger.count;
+                                                                return acc;
+                                                            }, {} as Record<string, any>);
 
-                                                        const uniqueChargers = Object.values(groupedChargers).sort((a: any, b: any) => {
-                                                            if (a.make !== b.make) return a.make.localeCompare(b.make);
-                                                            if (a.model !== b.model) return a.model.localeCompare(b.model);
-                                                            return a.capacity.localeCompare(b.capacity);
-                                                        });
+                                                            const uniqueChargers = Object.values(groupedChargers).sort((a: any, b: any) => {
+                                                                if (a.make !== b.make) return a.make.localeCompare(b.make);
+                                                                if (a.model !== b.model) return a.model.localeCompare(b.model);
+                                                                return a.capacity.localeCompare(b.capacity);
+                                                            });
 
-                                                        const tooltipContent = (
-                                                            <div style={{ maxWidth: '320px' }}>
-                                                                <div style={{
-                                                                    color: '#666',
-                                                                    fontSize: '13px',
-                                                                    padding: '8px',
-                                                                    backgroundColor: '#f8f9fa',
-                                                                    borderRadius: '4px',
-                                                                    border: '1px solid #e9ecef'
-                                                                }}>
-                                                                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                                                                        Charger Configuration
-                                                                    </div>
-                                                                    {uniqueChargers.map((charger: any, index) => (
-                                                                        <div key={index} style={{
-                                                                            marginBottom: '4px',
-                                                                            padding: '4px',
-                                                                            backgroundColor: 'white',
-                                                                            borderRadius: '3px',
-                                                                            border: '1px solid #e9ecef'
-                                                                        }}>
-                                                                            <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                                                                                <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
-                                                                                <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
-                                                                                <div><strong>Type:</strong> {charger.type.toUpperCase()}</div>
-                                                                                <div><strong>Count:</strong> {charger.count}</div>
-                                                                            </div>
-                                                                        </div>
-                                                                    ))}
+                                                            const tooltipContent = (
+                                                                <div style={{ maxWidth: '320px' }}>
                                                                     <div style={{
-                                                                        marginTop: '6px',
-                                                                        paddingTop: '4px',
-                                                                        borderTop: '1px solid #e9ecef',
-                                                                        fontWeight: 'bold',
-                                                                        color: '#333',
-                                                                        fontSize: '13px'
+                                                                        color: '#666',
+                                                                        fontSize: '13px',
+                                                                        padding: '8px',
+                                                                        backgroundColor: '#f8f9fa',
+                                                                        borderRadius: '4px',
+                                                                        border: '1px solid #e9ecef'
                                                                     }}>
-                                                                        Total: {chargers.reduce((sum, c) => sum + c.count, 0)} chargers
+                                                                        <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                                                            Charger Configuration
+                                                                        </div>
+                                                                        {uniqueChargers.map((charger: any, index) => (
+                                                                            <div key={index} style={{
+                                                                                marginBottom: '4px',
+                                                                                padding: '4px',
+                                                                                backgroundColor: 'white',
+                                                                                borderRadius: '3px',
+                                                                                border: '1px solid #e9ecef'
+                                                                            }}>
+                                                                                <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                                                                                    <div><strong>Make:</strong> {charger.make || 'N/A'}</div>
+                                                                                    <div><strong>Model:</strong> {charger.model || 'N/A'}</div>
+                                                                                    <div><strong>Type:</strong> {charger.type.toUpperCase()}</div>
+                                                                                    <div><strong>Count:</strong> {charger.count}</div>
+                                                                                </div>
+                                                                            </div>
+                                                                        ))}
+                                                                        <div style={{
+                                                                            marginTop: '6px',
+                                                                            paddingTop: '4px',
+                                                                            borderTop: '1px solid #e9ecef',
+                                                                            fontWeight: 'bold',
+                                                                            color: '#333',
+                                                                            fontSize: '13px'
+                                                                        }}>
+                                                                            Total: {chargers.reduce((sum, c) => sum + c.count, 0)} chargers
+                                                                        </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        );
+                                                            );
 
-                                                        return (
-                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
-                                                                <span style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
-                                                                    {Object.entries(groupedByType).map(([type, count]) => (
-                                                                        <Tag
-                                                                            key={type}
+                                                            return (
+                                                                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap' }}>
+                                                                    <span style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
+                                                                        {Object.entries(groupedByType).map(([type, count]) => (
+                                                                            <Tag
+                                                                                key={type}
+                                                                                style={{
+                                                                                    margin: 0,
+                                                                                    fontSize: '13px',
+                                                                                    padding: '1px 4px',
+                                                                                    height: '18px',
+                                                                                    lineHeight: '16px',
+                                                                                    backgroundColor: '#f5f5f5',
+                                                                                    color: '#666666',
+                                                                                    border: '1px solid #d9d9d9',
+                                                                                    borderRadius: '3px'
+                                                                                }}
+                                                                            >
+                                                                                {type}-{count as number}
+                                                                            </Tag>
+                                                                        ))}
+                                                                    </span>
+                                                                    <Tooltip
+                                                                        title={tooltipContent}
+                                                                        placement="right"
+                                                                        overlayStyle={{ maxWidth: '320px' }}
+                                                                    >
+                                                                        <span
                                                                             style={{
-                                                                                margin: 0,
-                                                                                fontSize: '13px',
-                                                                                padding: '1px 4px',
-                                                                                height: '18px',
-                                                                                lineHeight: '16px',
-                                                                                backgroundColor: '#f5f5f5',
-                                                                                color: '#666666',
+                                                                                display: 'inline-block',
+                                                                                width: '14px',
+                                                                                height: '14px',
+                                                                                borderRadius: '50%',
                                                                                 border: '1px solid #d9d9d9',
-                                                                                borderRadius: '3px'
+                                                                                backgroundColor: '#f5f5f5',
+                                                                                fontSize: '9px',
+                                                                                color: '#666666',
+                                                                                cursor: 'pointer',
+                                                                                textAlign: 'center',
+                                                                                lineHeight: '14px',
+                                                                                flexShrink: 0
                                                                             }}
                                                                         >
-                                                                            {type}-{count as number}
-                                                                        </Tag>
-                                                                    ))}
+                                                                            i
+                                                                        </span>
+                                                                    </Tooltip>
                                                                 </span>
-                                                                <Tooltip
-                                                                    title={tooltipContent}
-                                                                    placement="right"
-                                                                    overlayStyle={{ maxWidth: '320px' }}
-                                                                >
-                                                                    <span
-                                                                        style={{
-                                                                            display: 'inline-block',
-                                                                            width: '14px',
-                                                                            height: '14px',
-                                                                            borderRadius: '50%',
-                                                                            border: '1px solid #d9d9d9',
-                                                                            backgroundColor: '#f5f5f5',
-                                                                            fontSize: '9px',
-                                                                            color: '#666666',
-                                                                            cursor: 'pointer',
-                                                                            textAlign: 'center',
-                                                                            lineHeight: '14px',
-                                                                            flexShrink: 0
-                                                                        }}
-                                                                    >
-                                                                        i
-                                                                    </span>
-                                                                </Tooltip>
-                                                            </span>
                                                             );
                                                         }
                                                     }]
@@ -2963,9 +2963,9 @@ const Installation: React.FC = () => {
                                                                     >
                                                                         {lead}
                                                                     </Tag>
-                                                        );
-                                                    }
-                                                },
+                                                                );
+                                                            }
+                                                        },
                                                         {
                                                             title: 'Assignees',
                                                             dataIndex: 'assignees',
@@ -3054,114 +3054,114 @@ const Installation: React.FC = () => {
                                                         }
                                                     ]
                                                     : [
-                                                {
-                                                    title: 'Assignees',
-                                                    dataIndex: 'assignees',
-                                                    key: 'assignees',
-                                                    width: selectedTab === 'draft' ? 350 : 250,
-                                                    ellipsis: { showTitle: false },
-                                                    sorter: (a: any, b: any) => (a.assignees?.length || 0) - (b.assignees?.length || 0),
-                                                    sortDirections: ['ascend', 'descend'] as any[],
-                                                    filters: [
-                                                        { text: 'Sarah Johnson', value: 'Sarah Johnson' },
-                                                        { text: 'Mike Chen', value: 'Mike Chen' },
-                                                        { text: 'Emma Davis', value: 'Emma Davis' },
-                                                        { text: 'David Wilson', value: 'David Wilson' },
-                                                        { text: 'Lisa Rodriguez', value: 'Lisa Rodriguez' },
-                                                        { text: 'Alex Thompson', value: 'Alex Thompson' },
-                                                        { text: 'Maria Garcia', value: 'Maria Garcia' },
-                                                        { text: 'John Smith', value: 'John Smith' },
-                                                        { text: 'Anna Lee', value: 'Anna Lee' },
-                                                        { text: 'Robert Brown', value: 'Robert Brown' },
-                                                        { text: 'Jennifer White', value: 'Jennifer White' },
-                                                        { text: 'Dr. Michael Chang', value: 'Dr. Michael Chang' },
-                                                        { text: 'Nurse Sarah Park', value: 'Nurse Sarah Park' },
-                                                        { text: 'Carlos Mendez', value: 'Carlos Mendez' },
-                                                        { text: 'Sophie Turner', value: 'Sophie Turner' },
-                                                        { text: 'Ryan Adams', value: 'Ryan Adams' },
-                                                        { text: 'Tom Anderson', value: 'Tom Anderson' },
-                                                        { text: 'Jessica Kim', value: 'Jessica Kim' },
-                                                        { text: 'Amanda Foster', value: 'Amanda Foster' },
-                                                        { text: 'Daniel Lee', value: 'Daniel Lee' },
-                                                        { text: 'Rachel Green', value: 'Rachel Green' },
-                                                        { text: 'Kevin Martinez', value: 'Kevin Martinez' },
-                                                        { text: 'Lisa Wang', value: 'Lisa Wang' },
-                                                        { text: 'Mark Johnson', value: 'Mark Johnson' },
-                                                        { text: 'Patricia Davis', value: 'Patricia Davis' },
-                                                        { text: 'Steve Wilson', value: 'Steve Wilson' },
-                                                        { text: 'Karen Brown', value: 'Karen Brown' }
-                                                    ],
+                                                        {
+                                                            title: 'Assignees',
+                                                            dataIndex: 'assignees',
+                                                            key: 'assignees',
+                                                            width: selectedTab === 'draft' ? 350 : 250,
+                                                            ellipsis: { showTitle: false },
+                                                            sorter: (a: any, b: any) => (a.assignees?.length || 0) - (b.assignees?.length || 0),
+                                                            sortDirections: ['ascend', 'descend'] as any[],
+                                                            filters: [
+                                                                { text: 'Sarah Johnson', value: 'Sarah Johnson' },
+                                                                { text: 'Mike Chen', value: 'Mike Chen' },
+                                                                { text: 'Emma Davis', value: 'Emma Davis' },
+                                                                { text: 'David Wilson', value: 'David Wilson' },
+                                                                { text: 'Lisa Rodriguez', value: 'Lisa Rodriguez' },
+                                                                { text: 'Alex Thompson', value: 'Alex Thompson' },
+                                                                { text: 'Maria Garcia', value: 'Maria Garcia' },
+                                                                { text: 'John Smith', value: 'John Smith' },
+                                                                { text: 'Anna Lee', value: 'Anna Lee' },
+                                                                { text: 'Robert Brown', value: 'Robert Brown' },
+                                                                { text: 'Jennifer White', value: 'Jennifer White' },
+                                                                { text: 'Dr. Michael Chang', value: 'Dr. Michael Chang' },
+                                                                { text: 'Nurse Sarah Park', value: 'Nurse Sarah Park' },
+                                                                { text: 'Carlos Mendez', value: 'Carlos Mendez' },
+                                                                { text: 'Sophie Turner', value: 'Sophie Turner' },
+                                                                { text: 'Ryan Adams', value: 'Ryan Adams' },
+                                                                { text: 'Tom Anderson', value: 'Tom Anderson' },
+                                                                { text: 'Jessica Kim', value: 'Jessica Kim' },
+                                                                { text: 'Amanda Foster', value: 'Amanda Foster' },
+                                                                { text: 'Daniel Lee', value: 'Daniel Lee' },
+                                                                { text: 'Rachel Green', value: 'Rachel Green' },
+                                                                { text: 'Kevin Martinez', value: 'Kevin Martinez' },
+                                                                { text: 'Lisa Wang', value: 'Lisa Wang' },
+                                                                { text: 'Mark Johnson', value: 'Mark Johnson' },
+                                                                { text: 'Patricia Davis', value: 'Patricia Davis' },
+                                                                { text: 'Steve Wilson', value: 'Steve Wilson' },
+                                                                { text: 'Karen Brown', value: 'Karen Brown' }
+                                                            ],
                                                             filterSearch: true,
-                                                    onFilter: (value: boolean | React.Key, record: any) => {
-                                                        return record.assignees?.includes(value.toString()) || false;
-                                                    },
-                                                    render: (assignees: string[]) => {
-                                                        if (!assignees || assignees.length === 0) {
-                                                            return <span>-</span>;
-                                                        }
+                                                            onFilter: (value: boolean | React.Key, record: any) => {
+                                                                return record.assignees?.includes(value.toString()) || false;
+                                                            },
+                                                            render: (assignees: string[]) => {
+                                                                if (!assignees || assignees.length === 0) {
+                                                                    return <span>-</span>;
+                                                                }
 
-                                                        const displayAssignees = assignees.slice(0, 3);
-                                                        const remainingCount = assignees.length - 3;
+                                                                const displayAssignees = assignees.slice(0, 3);
+                                                                const remainingCount = assignees.length - 3;
 
-                                                        return (
-                                                            <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
-                                                                {displayAssignees.map((assignee, index) => (
-                                                                    <Tag
-                                                                        key={index}
-                                                                        style={{
-                                                                            margin: 0,
-                                                                            fontSize: '13px',
-                                                                            padding: '2px 6px',
-                                                                            height: '20px',
-                                                                            lineHeight: '16px',
-                                                                            backgroundColor: index === 0 ? '#1890ff' : '#e6f7ff',
-                                                                            color: index === 0 ? '#ffffff' : '#1890ff',
-                                                                            border: index === 0 ? '1px solid #1890ff' : '1px solid #91d5ff',
-                                                                            flexShrink: 0,
-                                                                            whiteSpace: 'nowrap',
-                                                                            overflow: 'hidden',
-                                                                            textOverflow: 'ellipsis',
-                                                                            maxWidth: index === 0 ? '80px' : '60px'
-                                                                        }}
-                                                                    >
-                                                                        {assignee}
-                                                                    </Tag>
-                                                                ))}
-                                                                {remainingCount > 0 && (
-                                                                    <Tooltip
-                                                                        title={
-                                                                            <div>
-                                                                                {assignees.slice(3).map((assignee, index) => (
-                                                                                    <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
-                                                                                        {assignee}
+                                                                return (
+                                                                    <span style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
+                                                                        {displayAssignees.map((assignee, index) => (
+                                                                            <Tag
+                                                                                key={index}
+                                                                                style={{
+                                                                                    margin: 0,
+                                                                                    fontSize: '13px',
+                                                                                    padding: '2px 6px',
+                                                                                    height: '20px',
+                                                                                    lineHeight: '16px',
+                                                                                    backgroundColor: index === 0 ? '#1890ff' : '#e6f7ff',
+                                                                                    color: index === 0 ? '#ffffff' : '#1890ff',
+                                                                                    border: index === 0 ? '1px solid #1890ff' : '1px solid #91d5ff',
+                                                                                    flexShrink: 0,
+                                                                                    whiteSpace: 'nowrap',
+                                                                                    overflow: 'hidden',
+                                                                                    textOverflow: 'ellipsis',
+                                                                                    maxWidth: index === 0 ? '80px' : '60px'
+                                                                                }}
+                                                                            >
+                                                                                {assignee}
+                                                                            </Tag>
+                                                                        ))}
+                                                                        {remainingCount > 0 && (
+                                                                            <Tooltip
+                                                                                title={
+                                                                                    <div>
+                                                                                        {assignees.slice(3).map((assignee, index) => (
+                                                                                            <div key={index} style={{ fontSize: '12px', marginBottom: '2px' }}>
+                                                                                                {assignee}
+                                                                                            </div>
+                                                                                        ))}
                                                                                     </div>
-                                                                                ))}
-                                                                            </div>
-                                                                        }
-                                                                        placement="top"
-                                                                    >
-                                                                        <Tag
-                                                                            style={{
-                                                                                margin: 0,
-                                                                                fontSize: '13px',
-                                                                                padding: '2px 6px',
-                                                                                height: '20px',
-                                                                                lineHeight: '16px',
-                                                                                cursor: 'pointer',
-                                                                                backgroundColor: '#f0f0f0',
-                                                                                color: '#666666',
-                                                                                border: '1px solid #d9d9d9',
-                                                                                flexShrink: 0,
-                                                                                whiteSpace: 'nowrap'
-                                                                            }}
-                                                                        >
-                                                                            +{remainingCount}
-                                                                        </Tag>
-                                                                    </Tooltip>
-                                                                )}
-                                                            </span>
-                                                        );
-                                                    }
+                                                                                }
+                                                                                placement="top"
+                                                                            >
+                                                                                <Tag
+                                                                                    style={{
+                                                                                        margin: 0,
+                                                                                        fontSize: '13px',
+                                                                                        padding: '2px 6px',
+                                                                                        height: '20px',
+                                                                                        lineHeight: '16px',
+                                                                                        cursor: 'pointer',
+                                                                                        backgroundColor: '#f0f0f0',
+                                                                                        color: '#666666',
+                                                                                        border: '1px solid #d9d9d9',
+                                                                                        flexShrink: 0,
+                                                                                        whiteSpace: 'nowrap'
+                                                                                    }}
+                                                                                >
+                                                                                    +{remainingCount}
+                                                                                </Tag>
+                                                                            </Tooltip>
+                                                                        )}
+                                                                    </span>
+                                                                );
+                                                            }
                                                         }
                                                     ]),
                                                 // Status column for archived tab
@@ -3614,24 +3614,32 @@ const Installation: React.FC = () => {
                                                     render: (_: any, record: any) => {
                                                         // Calculate progress based on FC date
                                                         let progressPercent = record.progress || 0;
-                                                        
-                                                        // If FC date exists, calculate progress relative to FC date
-                                                        if (record.fcDate && record.plannedStart) {
-                                                            const fcDate = dayjs(record.fcDate);
-                                                            const plannedStart = dayjs(record.plannedStart);
-                                                            const today = dayjs();
-                                                            
-                                                            const totalDays = fcDate.diff(plannedStart, 'day');
-                                                            const elapsedDays = today.diff(plannedStart, 'day');
-                                                            
-                                                            if (totalDays > 0) {
-                                                                // Calculate progress as percentage of time elapsed towards FC
-                                                                const timeBasedProgress = Math.min(100, Math.max(0, (elapsedDays / totalDays) * 100));
-                                                                // Use the higher of actual progress or time-based progress
-                                                                progressPercent = Math.max(record.progress || 0, timeBasedProgress);
-                                                            }
+
+                                                        const stageKeys = [
+                                                            'technical-site-survey',
+                                                            'preliminary-quotation',
+                                                            'executive-design',
+                                                            'quotation',
+                                                            'permitting',
+                                                            'installation-planning',
+                                                            'installation',
+                                                            'grid-connection-waiting',
+                                                            'commissioning'
+                                                        ];
+
+                                                        if (record.stages) {
+                                                            let totalStageProgress = 0;
+                                                            stageKeys.forEach(key => {
+                                                                const stage = record.stages[key];
+                                                                if (stage) {
+                                                                    totalStageProgress += stage.progress || 0;
+                                                                }
+                                                            });
+
+                                                            // Calculate average progress across all 9 stages
+                                                            progressPercent = Math.round(totalStageProgress / stageKeys.length);
                                                         }
-                                                        
+
                                                         return (
                                                             <span>
                                                                 <Progress
@@ -3723,40 +3731,44 @@ const Installation: React.FC = () => {
                                                             return <span style={{ fontSize: '12px', color: '#999' }}>-</span>;
                                                         }
 
-                                                        // Calculate live chargers based on FC date
+                                                        // Calculate live chargers based on stage progress
                                                         let liveChargers = 0;
-                                                        const today = dayjs();
-                                                        
-                                                        if (record.fcDate && record.plannedStart) {
-                                                            const fcDate = dayjs(record.fcDate);
-                                                            const plannedStart = dayjs(record.plannedStart);
-                                                            
-                                                            const totalDays = fcDate.diff(plannedStart, 'day');
-                                                            const elapsedDays = today.diff(plannedStart, 'day');
-                                                            
-                                                            if (totalDays > 0 && elapsedDays >= 0) {
-                                                                // Calculate percentage of time elapsed towards FC
-                                                                const progressRatio = Math.min(1, Math.max(0, elapsedDays / totalDays));
-                                                                // Calculate live chargers based on progress towards FC
-                                                                liveChargers = Math.floor(totalChargers * progressRatio);
-                                                            } else if (elapsedDays < 0) {
-                                                                // Before planned start, no chargers live
-                                                                liveChargers = 0;
-                                                            } else {
-                                                                // Past FC date, all chargers should be live
-                                                                liveChargers = totalChargers;
-                                                            }
+
+                                                        // Calculate progress based on stages (same logic as Progress FC column)
+                                                        const stageKeys = [
+                                                            'technical-site-survey',
+                                                            'preliminary-quotation',
+                                                            'executive-design',
+                                                            'quotation',
+                                                            'permitting',
+                                                            'installation-planning',
+                                                            'installation',
+                                                            'grid-connection-waiting',
+                                                            'commissioning'
+                                                        ];
+
+                                                        let progressPercent = 0;
+                                                        if (record.stages) {
+                                                            let totalStageProgress = 0;
+                                                            stageKeys.forEach(key => {
+                                                                const stage = record.stages[key];
+                                                                if (stage) {
+                                                                    totalStageProgress += stage.progress || 0;
+                                                                }
+                                                            });
+                                                            progressPercent = totalStageProgress / stageKeys.length;
                                                         } else {
-                                                            // Fallback: use progress percentage if no FC date
-                                                            const progressPercent = record.progress || 0;
-                                                            liveChargers = Math.floor(totalChargers * (progressPercent / 100));
+                                                            progressPercent = record.progress || 0;
                                                         }
-                                                        
+
+                                                        // Calculate live chargers based on calculated progress percentage
+                                                        liveChargers = Math.floor(totalChargers * (progressPercent / 100));
+
                                                         // For completed projects, all chargers are live
                                                         if (record.lifecycleStatus === 'completed' || selectedTab === 'completed') {
                                                             liveChargers = totalChargers;
                                                         }
-                                                        
+
                                                         const percentage = totalChargers > 0 ? Math.round((liveChargers / totalChargers) * 100) : 0;
 
                                                         // Generate live charger details based on FC date
@@ -3774,11 +3786,11 @@ const Installation: React.FC = () => {
                                                                 // Fallback: random date in past 30 days
                                                                 liveDate = dayjs(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000);
                                                             }
-                                                            
+
                                                             return {
-                                                            cpid: `CPID${String(record.key || index).padStart(3, '0')}`,
-                                                            make: charger.make || 'ABB',
-                                                            model: charger.model || 'Terra 184',
+                                                                cpid: `CPID${String(record.key || index).padStart(3, '0')}`,
+                                                                make: charger.make || 'ABB',
+                                                                model: charger.model || 'Terra 184',
                                                                 liveDate: liveDate.format('DD MMM YYYY')
                                                             };
                                                         });
@@ -4003,8 +4015,8 @@ const Installation: React.FC = () => {
                                                                                 // Update the project's FC date and increment FC version
                                                                                 const updatedProjects = projectsData.map(p =>
                                                                                     p.key === record.key
-                                                                                        ? { 
-                                                                                            ...p, 
+                                                                                        ? {
+                                                                                            ...p,
                                                                                             fcDate: newDate,
                                                                                             fcVersion: (p.fcVersion || 1) + 1
                                                                                         }
@@ -4032,7 +4044,7 @@ const Installation: React.FC = () => {
                                                     column.title !== 'FC'
                                                 )
                                                 : allColumns;
-                                            
+
                                             // Calculate scroll width: sum of all column widths
                                             const calculateScrollWidth = (): number => {
                                                 if (!visibleColumns || visibleColumns.length === 0) {
@@ -4114,46 +4126,46 @@ const Installation: React.FC = () => {
                                                                             style={{ minHeight: '50px' }}
                                                                         >
                                                                             <Table
-                                                                                    className="projects-table"
-                                                                                    columns={visibleColumns}
-                                                                                    dataSource={programProjects}
-                                                                                    rowKey="key"
-                                                                                    onChange={(pagination, filters, sorter) => {
-                                                                                        handleTableFilterChange(filters);
-                                                                                    }}
-                                                                                    pagination={{
-                                                                                        pageSize: 10,
-                                                                                        showSizeChanger: true,
-                                                                                        showQuickJumper: true,
-                                                                                        showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                                                                                    }}
-                                                                                    scroll={{ x: calculateScrollWidth() }}
-                                                                                    style={{ borderRadius: 4 }}
-                                                                                    size="small"
-                                                                                    sortDirections={['ascend', 'descend']}
-                                                                                    components={{
-                                                                                        body: {
-                                                                                            row: DraggableBodyRow,
-                                                                                        }
-                                                                                    }}
-                                                                                    locale={{
-                                                                                        emptyText: (
-                                                                                            <div style={{ textAlign: 'center', padding: '24px 12px', color: '#666' }}>
-                                                                                                No projects in this program
-                                                                                            </div>
-                                                                                        )
-                                                                                    }}
-                                                                                    onRow={(record, index) => {
-                                                                                        const isRecordSelected = selectedProjectKeys.includes(record.key);
-                                                                                        const dragProjects = isRecordSelected
-                                                                                            ? programProjects.filter(p => selectedProjectKeys.includes(p.key))
-                                                                                            : [record];
+                                                                                className="projects-table"
+                                                                                columns={visibleColumns}
+                                                                                dataSource={programProjects}
+                                                                                rowKey="key"
+                                                                                onChange={(pagination, filters, sorter) => {
+                                                                                    handleTableFilterChange(filters);
+                                                                                }}
+                                                                                pagination={{
+                                                                                    pageSize: 10,
+                                                                                    showSizeChanger: true,
+                                                                                    showQuickJumper: true,
+                                                                                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                                                                                }}
+                                                                                scroll={{ x: calculateScrollWidth() }}
+                                                                                style={{ borderRadius: 4 }}
+                                                                                size="small"
+                                                                                sortDirections={['ascend', 'descend']}
+                                                                                components={{
+                                                                                    body: {
+                                                                                        row: DraggableBodyRow,
+                                                                                    }
+                                                                                }}
+                                                                                locale={{
+                                                                                    emptyText: (
+                                                                                        <div style={{ textAlign: 'center', padding: '24px 12px', color: '#666' }}>
+                                                                                            No projects in this program
+                                                                                        </div>
+                                                                                    )
+                                                                                }}
+                                                                                onRow={(record, index) => {
+                                                                                    const isRecordSelected = selectedProjectKeys.includes(record.key);
+                                                                                    const dragProjects = isRecordSelected
+                                                                                        ? programProjects.filter(p => selectedProjectKeys.includes(p.key))
+                                                                                        : [record];
 
-                                                                                        return {
+                                                                                    return {
                                                                                         index,
                                                                                         programName: program.name,
                                                                                         projectKey: record.key,
-                                                                                            projectsForDrag: dragProjects,
+                                                                                        projectsForDrag: dragProjects,
                                                                                         moveRow: createMoveRow(program.name, programProjects),
                                                                                         onClick: (e: any) => {
                                                                                             // Don't navigate if clicking on drag handle or selection checkbox
@@ -4167,9 +4179,9 @@ const Installation: React.FC = () => {
                                                                                             handleProjectClick(record);
                                                                                         },
                                                                                         className: 'clickable-row project-row'
-                                                                                        };
-                                                                                    }}
-                                                                                />
+                                                                                    };
+                                                                                }}
+                                                                            />
                                                                         </DroppableProgramPanel>
                                                                     </Collapse.Panel>
                                                                 );
@@ -4216,11 +4228,11 @@ const Installation: React.FC = () => {
                                                             )
                                                         }}
                                                         onRow={(record) => ({
-                                                        onClick: (e: any) => {
-                                                            const target = e.target as HTMLElement;
-                                                            if (target.closest('.project-select-checkbox')) return;
-                                                            handleProjectClick(record);
-                                                        },
+                                                            onClick: (e: any) => {
+                                                                const target = e.target as HTMLElement;
+                                                                if (target.closest('.project-select-checkbox')) return;
+                                                                handleProjectClick(record);
+                                                            },
                                                             style: { cursor: 'pointer' },
                                                             className: 'clickable-row project-row'
                                                         })}
@@ -4527,15 +4539,15 @@ const Installation: React.FC = () => {
                                                                                     justifyContent: 'center'
                                                                                 }}
                                                                             >
-                                                                                <FontAwesomeIcon 
-                                                                                    icon={faFlag} 
-                                                                                    style={{ 
-                                                                                        fontSize: '12px', 
+                                                                                <FontAwesomeIcon
+                                                                                    icon={faFlag}
+                                                                                    style={{
+                                                                                        fontSize: '12px',
                                                                                         color: '#722ed1', // Purple color for milestones (distinct from On Track, Delayed, Completed, Baseline)
                                                                                         filter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)',
                                                                                         WebkitFilter: 'drop-shadow(-1px -1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(-1px 1px 0 white) drop-shadow(1px 1px 0 white) drop-shadow(0 -1px 0 white) drop-shadow(0 1px 0 white) drop-shadow(-1px 0 0 white) drop-shadow(1px 0 0 white)'
-                                                                                }}
-                                                                            />
+                                                                                    }}
+                                                                                />
                                                                             </div>
                                                                         </Tooltip>
                                                                     ))}
@@ -4654,10 +4666,10 @@ const Installation: React.FC = () => {
                 defaultProgram={undefined}
                 onSave={(projectData) => {
                     console.log('New project data:', projectData);
-                    
+
                     // Generate a unique key for the new project
                     const newKey = `project-${Date.now()}`;
-                    
+
                     // Create new project object with draft status
                     const newProject: ProjectData & { totalBudget?: number; actualSpent?: number } = {
                         key: newKey,
@@ -4682,17 +4694,17 @@ const Installation: React.FC = () => {
                         totalBudget: 0,
                         actualSpent: 0
                     };
-                    
+
                     // Add to the top of projectsData array
                     setProjectsData(prev => [newProject, ...prev]);
-                    
+
                     // Switch to draft tab to show the newly created project
                     setSelectedTab('draft');
-                    
+
                     message.success('Project created successfully and added to Draft tab!');
                     setCreateProjectModalVisible(false);
                     setPrefillProgram(undefined);
-                    
+
                     // Optionally navigate to the draft project detail page
                     // navigate(`/installation/${newKey}`);
                 }}

@@ -1,15 +1,15 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { 
-  Breadcrumb, 
-  Button, 
-  Input, 
+import {
+  Breadcrumb,
+  Button,
+  Input,
   InputNumber,
-  Table, 
-  Tag, 
-  message, 
-  Select, 
-  Modal, 
+  Table,
+  Tag,
+  message,
+  Select,
+  Modal,
   Form,
   Tabs,
   Popconfirm,
@@ -41,6 +41,7 @@ export type ProjectStage =
 export interface MilestoneTemplateMilestone {
   id: string
   name: string
+  description?: string
   dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'
   startDateSource?: 'actual' | 'planned'
   offsetDirection?: 'after' | 'before'
@@ -126,7 +127,7 @@ const MasterDataPage: React.FC = () => {
     { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
     { key: '3', name: 'Time to market', startMilestoneId: 'mt-1-m2', endMilestoneId: 'mt-1-m2' }
   ])
-  
+
   // Ensure "Time to ground" is always present - restore if missing
   useEffect(() => {
     const hasTimeToGround = kpiData.some(kpi => kpi.name === 'Time to ground' && kpi.key === '1')
@@ -149,7 +150,7 @@ const MasterDataPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kpiData.length]) // Only check when length changes to avoid infinite loop
-  
+
   const [isAddKpiModalOpen, setIsAddKpiModalOpen] = useState(false)
   const [editingKpi, setEditingKpi] = useState<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string } | null>(null)
   const [kpiNameInput, setKpiNameInput] = useState('')
@@ -160,14 +161,15 @@ const MasterDataPage: React.FC = () => {
   const [addTemplateForm] = Form.useForm()
   const [milestoneTemplateForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
-  
+
   // Milestone configuration state (matching Project Detail)
   const [templateNameInput, setTemplateNameInput] = useState<string>('')
   const [templateMilestones, setTemplateMilestones] = useState<MilestoneTemplateMilestone[]>([])
   const [editingMilestoneIndex, setEditingMilestoneIndex] = useState<number | null>(null)
-  
+
   // Milestone form state
   const [milestoneNameInput, setMilestoneNameInput] = useState('')
+  const [milestoneDescriptionInput, setMilestoneDescriptionInput] = useState('')
   const [milestoneOffsetDirection, setMilestoneOffsetDirection] = useState<'after' | 'before' | null>(null)
   const [milestoneOffsetDays, setMilestoneOffsetDays] = useState<number | null>(null)
   const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'>('signature')
@@ -182,7 +184,7 @@ const MasterDataPage: React.FC = () => {
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([])
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([])
   const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage')
-  
+
   // Modal visibility states
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false)
   const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false)
@@ -190,13 +192,13 @@ const MasterDataPage: React.FC = () => {
   const [isStartReferenceModalOpen, setIsStartReferenceModalOpen] = useState(false)
   const [isEndDateModalOpen, setIsEndDateModalOpen] = useState(false)
   const [isCompletionTargetModalOpen, setIsCompletionTargetModalOpen] = useState(false)
-  
+
   // Filter states
   const [categoryFilter, setCategoryFilter] = useState<string>('')
   const [skuFilter, setSkuFilter] = useState<string>('')
   const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
   const [createdByFilter, setCreatedByFilter] = useState<string[]>([])
-  
+
   // Stage labels and order (matching Project Detail)
   const stageLabels: Record<ProjectStage, string> = {
     'executive-project': 'Executive Project',
@@ -205,7 +207,7 @@ const MasterDataPage: React.FC = () => {
     'in-installation': 'In Installation',
     'operational': 'Operational'
   }
-  
+
   const stageOrder: ProjectStage[] = [
     'executive-project',
     'permitting',
@@ -213,7 +215,7 @@ const MasterDataPage: React.FC = () => {
     'in-installation',
     'operational'
   ]
-  
+
   // Mock stages for checklist selection (similar to MilestoneTemplateModal)
   const mockStages = [
     {
@@ -252,25 +254,25 @@ const MasterDataPage: React.FC = () => {
       ]
     }
   ]
-  
+
   // Handle template type filter toggle
   const handleTemplateTypeToggle = (type: string) => {
-    setTemplateTypeFilter(prev => 
-      prev.includes(type) 
-        ? prev.filter(t => t !== type) 
+    setTemplateTypeFilter(prev =>
+      prev.includes(type)
+        ? prev.filter(t => t !== type)
         : [...prev, type]
     )
   }
 
   // Handle created by filter toggle
   const handleCreatedByToggle = (createdBy: string) => {
-    setCreatedByFilter(prev => 
-      prev.includes(createdBy) 
-        ? prev.filter(c => c !== createdBy) 
+    setCreatedByFilter(prev =>
+      prev.includes(createdBy)
+        ? prev.filter(c => c !== createdBy)
         : [...prev, createdBy]
     )
   }
-  
+
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
 
@@ -346,7 +348,7 @@ const MasterDataPage: React.FC = () => {
       linkedProjectCount: 0
     }
   ])
-  
+
   // Mock data
   const suppliersData: Supplier[] = [
     {
@@ -1204,7 +1206,7 @@ const MasterDataPage: React.FC = () => {
     if (!kpiData || kpiData.length === 0) {
       return []
     }
-    
+
     if (!searchValue) {
       // Ensure we always return an array, and ensure "Time to ground" is first
       const sorted = [...kpiData].sort((a, b) => {
@@ -1277,12 +1279,12 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter} 
-              style={{ 
-                color: categoryFilter ? '#1890ff' : '#999', 
+            <FontAwesomeIcon icon={faFilter}
+              style={{
+                color: categoryFilter ? '#1890ff' : '#999',
                 cursor: 'pointer',
                 fontSize: '12px'
-              }} 
+              }}
             />
           </Popover>
         </div>
@@ -1326,12 +1328,12 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter} 
-              style={{ 
-                color: skuFilter ? '#1890ff' : '#999', 
+            <FontAwesomeIcon icon={faFilter}
+              style={{
+                color: skuFilter ? '#1890ff' : '#999',
                 cursor: 'pointer',
                 fontSize: '12px'
-              }} 
+              }}
             />
           </Popover>
         </div>
@@ -1437,10 +1439,10 @@ const MasterDataPage: React.FC = () => {
       render: (_, record) => (
         <Space size="small">
           <Tooltip title="Edit">
-          <Button 
-            type="text" 
+            <Button
+              type="text"
               icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
-            size="small"
+              size="small"
             />
           </Tooltip>
           <Popconfirm
@@ -1449,10 +1451,10 @@ const MasterDataPage: React.FC = () => {
             cancelText="No"
           >
             <Tooltip title="Delete">
-          <Button 
-            type="text" 
+              <Button
+                type="text"
                 icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
-            size="small"
+                size="small"
               />
             </Tooltip>
           </Popconfirm>
@@ -1480,9 +1482,9 @@ const MasterDataPage: React.FC = () => {
             content={
               <div style={{ width: 150 }}>
                 <div style={{ padding: '4px 0' }}>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
+                  <div
+                    style={{
+                      padding: '6px 12px',
                       cursor: 'pointer',
                       backgroundColor: templateTypeFilter.includes('Installation') ? '#e6f7ff' : 'transparent',
                       color: templateTypeFilter.includes('Installation') ? '#1890ff' : '#262626',
@@ -1494,9 +1496,9 @@ const MasterDataPage: React.FC = () => {
                     }}
                     onClick={() => handleTemplateTypeToggle('Installation')}
                   >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
+                    <span style={{
+                      width: '12px',
+                      height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
                       backgroundColor: templateTypeFilter.includes('Installation') ? '#1890ff' : 'transparent',
@@ -1510,9 +1512,9 @@ const MasterDataPage: React.FC = () => {
                     </span>
                     Installation
                   </div>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
+                  <div
+                    style={{
+                      padding: '6px 12px',
                       cursor: 'pointer',
                       backgroundColor: templateTypeFilter.includes('Service') ? '#e6f7ff' : 'transparent',
                       color: templateTypeFilter.includes('Service') ? '#1890ff' : '#262626',
@@ -1524,9 +1526,9 @@ const MasterDataPage: React.FC = () => {
                     }}
                     onClick={() => handleTemplateTypeToggle('Service')}
                   >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
+                    <span style={{
+                      width: '12px',
+                      height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
                       backgroundColor: templateTypeFilter.includes('Service') ? '#1890ff' : 'transparent',
@@ -1540,9 +1542,9 @@ const MasterDataPage: React.FC = () => {
                     </span>
                     Service
                   </div>
-                  <div 
-                    style={{ 
-                      padding: '6px 12px', 
+                  <div
+                    style={{
+                      padding: '6px 12px',
                       cursor: 'pointer',
                       backgroundColor: templateTypeFilter.includes('Preventive') ? '#e6f7ff' : 'transparent',
                       color: templateTypeFilter.includes('Preventive') ? '#1890ff' : '#262626',
@@ -1554,9 +1556,9 @@ const MasterDataPage: React.FC = () => {
                     }}
                     onClick={() => handleTemplateTypeToggle('Preventive')}
                   >
-                    <span style={{ 
-                      width: '12px', 
-                      height: '12px', 
+                    <span style={{
+                      width: '12px',
+                      height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
                       backgroundColor: templateTypeFilter.includes('Preventive') ? '#1890ff' : 'transparent',
@@ -1571,9 +1573,9 @@ const MasterDataPage: React.FC = () => {
                     Preventive
                   </div>
                   {templateTypeFilter.length > 0 && (
-                    <div 
-                      style={{ 
-                        padding: '6px 12px', 
+                    <div
+                      style={{
+                        padding: '6px 12px',
                         cursor: 'pointer',
                         color: '#ff4d4f',
                         fontSize: '12px',
@@ -1592,12 +1594,12 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter} 
-              style={{ 
-                color: templateTypeFilter.length > 0 ? '#1890ff' : '#999', 
+            <FontAwesomeIcon icon={faFilter}
+              style={{
+                color: templateTypeFilter.length > 0 ? '#1890ff' : '#999',
                 cursor: 'pointer',
                 fontSize: '12px'
-              }} 
+              }}
             />
           </Popover>
         </div>
@@ -1630,10 +1632,10 @@ const MasterDataPage: React.FC = () => {
               <div style={{ width: 200, maxHeight: 300, overflowY: 'auto' }}>
                 <div style={{ padding: '4px 0' }}>
                   {uniqueCreatedByValues.map((createdBy) => (
-                    <div 
+                    <div
                       key={createdBy}
-                      style={{ 
-                        padding: '6px 12px', 
+                      style={{
+                        padding: '6px 12px',
                         cursor: 'pointer',
                         backgroundColor: createdByFilter.includes(createdBy) ? '#e6f7ff' : 'transparent',
                         color: createdByFilter.includes(createdBy) ? '#1890ff' : '#262626',
@@ -1645,9 +1647,9 @@ const MasterDataPage: React.FC = () => {
                       }}
                       onClick={() => handleCreatedByToggle(createdBy)}
                     >
-                      <span style={{ 
-                        width: '12px', 
-                        height: '12px', 
+                      <span style={{
+                        width: '12px',
+                        height: '12px',
                         border: '1px solid #d9d9d9',
                         borderRadius: '2px',
                         backgroundColor: createdByFilter.includes(createdBy) ? '#1890ff' : 'transparent',
@@ -1663,9 +1665,9 @@ const MasterDataPage: React.FC = () => {
                     </div>
                   ))}
                   {createdByFilter.length > 0 && (
-                    <div 
-                      style={{ 
-                        padding: '6px 12px', 
+                    <div
+                      style={{
+                        padding: '6px 12px',
                         cursor: 'pointer',
                         color: '#ff4d4f',
                         fontSize: '12px',
@@ -1684,12 +1686,12 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter} 
-              style={{ 
-                color: createdByFilter.length > 0 ? '#1890ff' : '#999', 
+            <FontAwesomeIcon icon={faFilter}
+              style={{
+                color: createdByFilter.length > 0 ? '#1890ff' : '#999',
                 cursor: 'pointer',
                 fontSize: '12px'
-              }} 
+              }}
             />
           </Popover>
         </div>
@@ -1734,11 +1736,11 @@ const MasterDataPage: React.FC = () => {
               onClick={(e) => {
                 e.stopPropagation()
                 console.log('Edit template:', record.templateId)
-                navigate('/template-builder', { 
-                  state: { 
+                navigate('/template-builder', {
+                  state: {
                     templateData: buildMockTemplateData(record),
                     isEditMode: true
-                  } 
+                  }
                 })
               }}
             />
@@ -1840,6 +1842,15 @@ const MasterDataPage: React.FC = () => {
       )
     },
     {
+      title: 'Description',
+      key: 'description',
+      render: (_: any, record: MilestoneTemplateMilestone) => (
+        <Text style={{ color: '#595959', fontSize: '13px' }}>
+          {record.description || '-'}
+        </Text>
+      )
+    },
+    {
       title: 'Actions',
       key: 'actions',
       width: 100,
@@ -1906,7 +1917,7 @@ const MasterDataPage: React.FC = () => {
       ...values,
       sequenceStart: values.sequenceStart
     }
-    
+
     console.log('Add spare part:', sparePartData)
     message.success('Spare part added successfully')
     setIsAddSpareModalOpen(false)
@@ -1920,7 +1931,7 @@ const MasterDataPage: React.FC = () => {
     addTemplateForm.resetFields()
     // Redirect to the Template Builder page with template data
   }
-  
+
   // Helper function to generate declarative sentence for milestone (without name)
   const getMilestoneSentence = (milestone: MilestoneTemplateMilestone): string => {
     // Start rule: exactly / before n days / after n days
@@ -1930,7 +1941,7 @@ const MasterDataPage: React.FC = () => {
       const directionLabel = milestone.offsetDirection === 'after' ? 'after' : 'before'
       startRule = `${directionLabel} ${days} day${days === 1 ? '' : 's'}`
     }
-    
+
     // Start reference date
     let startReference = 'on project signature date'
     const sourceLabel = milestone.startDateSource === 'planned' ? 'planned' : 'actual'
@@ -1951,14 +1962,14 @@ const MasterDataPage: React.FC = () => {
     } else if (milestone.dateType === 'stage-end-date') {
       startReference = `on stage ${sourceLabel} end date`
     }
-    
+
     // End date rule
     let endRule = 'exactly from start'
     if (milestone.duration != null) {
       const days = milestone.duration
       endRule = `after ${days} day${days === 1 ? '' : 's'} from start`
     }
-    
+
     // Completion target
     let completionTarget = 'site survey (stage/checklist)'
     if (milestone.linkedSubStageIds && milestone.linkedSubStageIds.length > 0) {
@@ -1967,13 +1978,14 @@ const MasterDataPage: React.FC = () => {
       const stage = stageOrder.find(key => milestone.linkedStageKeys?.includes(key))
       completionTarget = `${stage ? stageLabels[stage] : 'stage'} (stage)`
     }
-    
+
     return `Milestone starts ${startRule} ${startReference} and ends ${endRule}. The milestone is considered to be completed when ${completionTarget} is completed.`
   }
-  
+
   // Reset milestone form state
   const resetMilestoneForm = () => {
     setMilestoneNameInput('')
+    setMilestoneDescriptionInput('')
     setMilestoneOffsetDirection(null)
     setMilestoneOffsetDays(null)
     setMilestoneReferenceDateType('signature')
@@ -1990,7 +2002,7 @@ const MasterDataPage: React.FC = () => {
     setCompletionTargetType('stage')
     setEditingMilestoneIndex(null)
   }
-  
+
   // Initialize template modal when opened
   useEffect(() => {
     if (isMilestoneTemplateModalOpen) {
@@ -2004,7 +2016,7 @@ const MasterDataPage: React.FC = () => {
       resetMilestoneForm()
     }
   }, [isMilestoneTemplateModalOpen, editingMilestoneTemplate])
-  
+
   // Handle adding/editing milestone
   const handleAddMilestoneSave = () => {
     const name = milestoneNameInput.trim()
@@ -2012,7 +2024,7 @@ const MasterDataPage: React.FC = () => {
       message.warning('Please enter a milestone name')
       return
     }
-    
+
     // Build milestone rules object
     let dateType: string = 'signature-date'
     if (milestoneReferenceDateType === 'signature') {
@@ -2032,32 +2044,33 @@ const MasterDataPage: React.FC = () => {
     } else if (milestoneReferenceDateType === 'stage-end-date') {
       dateType = 'stage-end-date'
     }
-    
+
     const milestone: MilestoneTemplateMilestone = {
-      id: editingMilestoneIndex !== null 
-        ? templateMilestones[editingMilestoneIndex].id 
+      id: editingMilestoneIndex !== null
+        ? templateMilestones[editingMilestoneIndex].id
         : `mt-${Date.now()}-${templateMilestones.length + 1}`,
       name: name,
+      description: milestoneDescriptionInput.trim() || undefined,
       dateType: dateType as any,
       startDateSource: milestoneReferenceDateSource || 'actual',
       offsetDirection: milestoneOffsetDirection || undefined,
       offsetDays: milestoneOffsetDays || undefined,
-      linkedStageKeys: milestoneLinkedStageKeys.length > 0 
-        ? milestoneLinkedStageKeys 
+      linkedStageKeys: milestoneLinkedStageKeys.length > 0
+        ? milestoneLinkedStageKeys
         : (milestoneReferenceStageKey ? [milestoneReferenceStageKey] : undefined),
-      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 
-        ? milestoneLinkedChecklistIds 
+      linkedSubStageIds: milestoneLinkedChecklistIds.length > 0
+        ? milestoneLinkedChecklistIds
         : (milestoneReferenceChecklistId ? [milestoneReferenceChecklistId] : undefined),
       linkedMilestoneId: milestoneReferenceMilestoneId || undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
-        ? (milestoneEndRuleUnit === 'days' 
-            ? milestoneEndRuleDays
-            : milestoneEndRuleUnit === 'weeks'
+        ? (milestoneEndRuleUnit === 'days'
+          ? milestoneEndRuleDays
+          : milestoneEndRuleUnit === 'weeks'
             ? milestoneEndRuleDays * 7
             : milestoneEndRuleDays * 30)
         : undefined,
     }
-    
+
     if (editingMilestoneIndex !== null) {
       // Update existing milestone
       const updated = [...templateMilestones]
@@ -2067,18 +2080,19 @@ const MasterDataPage: React.FC = () => {
       // Add new milestone
       setTemplateMilestones([...templateMilestones, milestone])
     }
-    
+
     setIsAddMilestoneModalVisible(false)
     resetMilestoneForm()
   }
-  
+
   // Handle editing milestone
   const handleEditMilestone = (index: number) => {
     const milestone = templateMilestones[index]
     setMilestoneNameInput(milestone.name || '')
+    setMilestoneDescriptionInput(milestone.description || '')
     setMilestoneOffsetDirection(milestone.offsetDirection || null)
     setMilestoneOffsetDays(milestone.offsetDays || null)
-    
+
     if (milestone.dateType === 'signature-date') {
       setMilestoneReferenceDateType('signature')
       setMilestoneReferenceDateSource(null)
@@ -2110,19 +2124,19 @@ const MasterDataPage: React.FC = () => {
       setMilestoneReferenceDateSource(milestone.startDateSource || 'actual')
       setMilestoneReferenceStageKey(milestone.linkedStageKeys?.[0] || null)
     }
-    
+
     setMilestoneLinkedStageKeys(milestone.linkedStageKeys || [])
     setMilestoneLinkedChecklistIds(milestone.linkedSubStageIds || [])
     setEditingMilestoneIndex(index)
     setIsAddMilestoneModalVisible(true)
   }
-  
+
   // Handle deleting milestone
   const handleDeleteMilestone = (index: number) => {
     const updated = templateMilestones.filter((_, i) => i !== index)
     setTemplateMilestones(updated)
   }
-  
+
   // Handle saving template
   const handleSaveTemplate = () => {
     const trimmedName = templateNameInput.trim()
@@ -2130,16 +2144,16 @@ const MasterDataPage: React.FC = () => {
       message.error('Please enter a template name.')
       return
     }
-    
+
     if (templateMilestones.length === 0) {
       message.error('Please add at least one milestone.')
       return
     }
-    
+
     const existingWithSameName = milestoneTemplates.find(
       template => template.name.toLowerCase() === trimmedName.toLowerCase()
     )
-    
+
     if (
       existingWithSameName &&
       existingWithSameName.id !== editingMilestoneTemplate?.id
@@ -2147,16 +2161,16 @@ const MasterDataPage: React.FC = () => {
       message.error('Template name must be unique.')
       return
     }
-    
+
     if (editingMilestoneTemplate) {
       setMilestoneTemplates(previous =>
         previous.map(template =>
           template.id === editingMilestoneTemplate.id
             ? {
-                ...template,
-                name: trimmedName,
-                milestones: templateMilestones
-              }
+              ...template,
+              name: trimmedName,
+              milestones: templateMilestones
+            }
             : template
         )
       )
@@ -2169,7 +2183,7 @@ const MasterDataPage: React.FC = () => {
           id: milestone.id || `${newTemplateId}-m${index + 1}`
         })
       )
-      
+
       setMilestoneTemplates(previous => [
         ...previous,
         {
@@ -2181,7 +2195,7 @@ const MasterDataPage: React.FC = () => {
       ])
       message.success('Milestone template created successfully.')
     }
-    
+
     setIsMilestoneTemplateModalOpen(false)
     setEditingMilestoneTemplate(null)
     setTemplateNameInput('')
@@ -2207,7 +2221,7 @@ const MasterDataPage: React.FC = () => {
     }
 
     const prefix = categoryPrefixes[category] || 'GEN-SERIES-'
-    
+
     // Find existing series numbers for this category
     const existingSeries = sparePartsData
       .filter(part => part.partNumberSeries.startsWith(prefix))
@@ -2267,9 +2281,9 @@ const MasterDataPage: React.FC = () => {
 
   const handleAddClick = () => {
     if (activeTab === 'suppliers') {
-        setIsAddSupplierModalOpen(true)
+      setIsAddSupplierModalOpen(true)
     } else if (activeTab === 'templates') {
-        setIsAddTemplateModalOpen(true)
+      setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
       setEditingMilestoneTemplate(null)
       setIsMilestoneTemplateModalOpen(true)
@@ -2383,12 +2397,12 @@ const MasterDataPage: React.FC = () => {
     <div className="master-data-page">
       {/* Page Header */}
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -2401,11 +2415,11 @@ const MasterDataPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <h1>Master Data</h1>
           </div>
-          
+
           {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
@@ -2420,15 +2434,15 @@ const MasterDataPage: React.FC = () => {
               allowClear
             />
           </div>
-          
+
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <Button
               type="primary"
               icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddClick}
-              style={{ 
-                backgroundColor: activeTab === 'milestone' ? '#E23151' : colors.primary.main, 
-                borderColor: activeTab === 'milestone' ? '#E23151' : colors.primary.main 
+              style={{
+                backgroundColor: activeTab === 'milestone' ? '#E23151' : colors.primary.main,
+                borderColor: activeTab === 'milestone' ? '#E23151' : colors.primary.main
               }}
             >
               {getAddButtonText()}
@@ -2439,242 +2453,242 @@ const MasterDataPage: React.FC = () => {
 
       {/* Page Content with Tabs */}
       <div className="page-content">
-          <Tabs 
-            activeKey={activeTab} 
-            onChange={setActiveTab}
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
           size="small"
-            items={[
-              {
+          items={[
+            {
               key: 'templates',
               label: 'Template',
-                children: (
-                  <Table
+              children: (
+                <Table
                   columns={templateColumns}
                   dataSource={filteredTemplates}
                   rowKey="key"
-                    pagination={{
+                  pagination={{
                     total: filteredTemplates.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
                     showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                    onRow={(record) => ({
-                      onClick: () => {
-                        navigate('/template-builder', { 
-                          state: { 
-                            templateData: buildMockTemplateData(record),
-                            // Open in preview mode first; user can click "Edit Template" to switch
-                            isEditMode: false
-                          } 
-                        })
-                      },
-                      style: { cursor: 'pointer' }
-                    })}
-                  />
-                )
-              },
-              {
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  onRow={(record) => ({
+                    onClick: () => {
+                      navigate('/template-builder', {
+                        state: {
+                          templateData: buildMockTemplateData(record),
+                          // Open in preview mode first; user can click "Edit Template" to switch
+                          isEditMode: false
+                        }
+                      })
+                    },
+                    style: { cursor: 'pointer' }
+                  })}
+                />
+              )
+            },
+            {
               key: 'spares',
               label: 'Spares',
-                children: (
-                  <Table
+              children: (
+                <Table
                   columns={sparePartColumns}
                   dataSource={filteredSpareParts}
                   rowKey="key"
-                    pagination={{
+                  pagination={{
                     total: filteredSpareParts.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
                     showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                  />
-                )
-              },
-              {
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                />
+              )
+            },
+            {
               key: 'suppliers',
               label: 'Suppliers',
-                children: (
-                  <Table
+              children: (
+                <Table
                   columns={supplierColumns}
                   dataSource={filteredSuppliers}
                   rowKey="key"
-                    pagination={{
+                  pagination={{
                     total: filteredSuppliers.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
                     showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                  />
-                )
-              },
-              {
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                />
+              )
+            },
+            {
               key: 'milestone',
               label: 'Milestone',
-                children: (
-                  <Table
-                    columns={milestoneColumns}
-                    dataSource={filteredMilestones}
-                    rowKey="id"
-                    pagination={{
-                      total: filteredMilestones.length,
-                      pageSize: 15,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                      size: 'small',
-                      showLessItems: true
-                    }}
-                    scroll={{ x: 'max-content' }}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                  />
-                )
-              },
-              {
+              children: (
+                <Table
+                  columns={milestoneColumns}
+                  dataSource={filteredMilestones}
+                  rowKey="id"
+                  pagination={{
+                    total: filteredMilestones.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                />
+              )
+            },
+            {
               key: 'kpi',
               label: 'KPI',
-                children: (
-                  <Table
-                    columns={[
-                      {
-                        title: '#',
-                        key: 'sno',
-                        width: 60,
-                        render: (_: any, __: any, index: number) => (
+              children: (
+                <Table
+                  columns={[
+                    {
+                      title: '#',
+                      key: 'sno',
+                      width: 60,
+                      render: (_: any, __: any, index: number) => (
+                        <Text style={{ fontSize: '12px', color: '#262626' }}>
+                          {index + 1}
+                        </Text>
+                      )
+                    },
+                    {
+                      title: 'KPI Name',
+                      key: 'name',
+                      dataIndex: 'name',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                          {text}
+                        </Text>
+                      )
+                    },
+                    {
+                      title: 'Start Milestone',
+                      key: 'startMilestone',
+                      width: 200,
+                      render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                        const startMilestone = record.startMilestoneId
+                          ? allMilestones.find(m => m.id === record.startMilestoneId)
+                          : null
+
+                        if (!startMilestone) {
+                          return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                        }
+
+                        return (
                           <Text style={{ fontSize: '12px', color: '#262626' }}>
-                            {index + 1}
+                            {startMilestone.name}
                           </Text>
-                        )
-                      },
-                      {
-                        title: 'KPI Name',
-                        key: 'name',
-                        dataIndex: 'name',
-                        render: (text: string) => (
-                          <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                            {text}
-                          </Text>
-                        )
-                      },
-                      {
-                        title: 'Start Milestone',
-                        key: 'startMilestone',
-                        width: 200,
-                        render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
-                          const startMilestone = record.startMilestoneId 
-                            ? allMilestones.find(m => m.id === record.startMilestoneId)
-                            : null
-                          
-                          if (!startMilestone) {
-                            return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
-                          }
-                          
-                          return (
-                            <Text style={{ fontSize: '12px', color: '#262626' }}>
-                              {startMilestone.name}
-                            </Text>
-                          )
-                        }
-                      },
-                      {
-                        title: 'End Milestone',
-                        key: 'endMilestone',
-                        width: 200,
-                        render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
-                          const endMilestone = record.endMilestoneId 
-                            ? allMilestones.find(m => m.id === record.endMilestoneId)
-                            : null
-                          
-                          if (!endMilestone) {
-                            return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
-                          }
-                          
-                          return (
-                            <Text style={{ fontSize: '12px', color: '#262626' }}>
-                              {endMilestone.name}
-                            </Text>
-                          )
-                        }
-                      },
-                      {
-                        title: 'Actions',
-                        key: 'actions',
-                        width: 100,
-                        render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => (
-                          <Space size="small">
-                            <Tooltip title="Edit KPI">
-                              <Button
-                                type="text"
-                                icon={<FontAwesomeIcon icon={faEdit} />}
-                                size="small"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  handleEditKpi(record)
-                                }}
-                              />
-                            </Tooltip>
-                            <Tooltip title="Delete KPI">
-                              <Popconfirm
-                                title="Are you sure you want to delete this KPI?"
-                                okText="Yes"
-                                cancelText="No"
-                                onConfirm={(e) => {
-                                  e?.stopPropagation()
-                                  // Prevent deleting "Time to ground"
-                                  if (record.name === 'Time to ground' && record.key === '1') {
-                                    message.warning('Cannot delete "Time to ground" KPI')
-                                    return
-                                  }
-                                  setKpiData(prev => prev.filter(kpi => kpi.key !== record.key))
-                                  message.success('KPI deleted successfully.')
-                                }}
-                              >
-                                <Button
-                                  type="text"
-                                  danger
-                                  icon={<FontAwesomeIcon icon={faTrash} />}
-                                  size="small"
-                                  onClick={(e) => e.stopPropagation()}
-                                />
-                              </Popconfirm>
-                            </Tooltip>
-                          </Space>
                         )
                       }
-                    ]}
-                    dataSource={filteredKpiData}
-                    rowKey={(record) => record.key}
-                    pagination={false}
-                    size="small"
-                    bordered={false}
-                    showHeader={true}
-                  />
-                )
-              }
-            ]}
-          />
+                    },
+                    {
+                      title: 'End Milestone',
+                      key: 'endMilestone',
+                      width: 200,
+                      render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                        const endMilestone = record.endMilestoneId
+                          ? allMilestones.find(m => m.id === record.endMilestoneId)
+                          : null
+
+                        if (!endMilestone) {
+                          return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                        }
+
+                        return (
+                          <Text style={{ fontSize: '12px', color: '#262626' }}>
+                            {endMilestone.name}
+                          </Text>
+                        )
+                      }
+                    },
+                    {
+                      title: 'Actions',
+                      key: 'actions',
+                      width: 100,
+                      render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => (
+                        <Space size="small">
+                          <Tooltip title="Edit KPI">
+                            <Button
+                              type="text"
+                              icon={<FontAwesomeIcon icon={faEdit} />}
+                              size="small"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleEditKpi(record)
+                              }}
+                            />
+                          </Tooltip>
+                          <Tooltip title="Delete KPI">
+                            <Popconfirm
+                              title="Are you sure you want to delete this KPI?"
+                              okText="Yes"
+                              cancelText="No"
+                              onConfirm={(e) => {
+                                e?.stopPropagation()
+                                // Prevent deleting "Time to ground"
+                                if (record.name === 'Time to ground' && record.key === '1') {
+                                  message.warning('Cannot delete "Time to ground" KPI')
+                                  return
+                                }
+                                setKpiData(prev => prev.filter(kpi => kpi.key !== record.key))
+                                message.success('KPI deleted successfully.')
+                              }}
+                            >
+                              <Button
+                                type="text"
+                                danger
+                                icon={<FontAwesomeIcon icon={faTrash} />}
+                                size="small"
+                                onClick={(e) => e.stopPropagation()}
+                              />
+                            </Popconfirm>
+                          </Tooltip>
+                        </Space>
+                      )
+                    }
+                  ]}
+                  dataSource={filteredKpiData}
+                  rowKey={(record) => record.key}
+                  pagination={false}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                />
+              )
+            }
+          ]}
+        />
       </div>
 
       {/* Add Supplier Modal */}
@@ -2785,9 +2799,9 @@ const MasterDataPage: React.FC = () => {
               name="gstNumber"
               label="GST Number"
               rules={[
-                { 
-                  pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, 
-                  message: 'Please enter valid GST number format (e.g., 22ABCDE1234F1Z5)' 
+                {
+                  pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
+                  message: 'Please enter valid GST number format (e.g., 22ABCDE1234F1Z5)'
                 }
               ]}
             >
@@ -2795,26 +2809,26 @@ const MasterDataPage: React.FC = () => {
             </Form.Item>
           </div>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
           }}>
             <Button onClick={() => {
-                setIsAddSupplierModalOpen(false)
-                addSupplierForm.resetFields()
+              setIsAddSupplierModalOpen(false)
+              addSupplierForm.resetFields()
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Add Supplier
@@ -2841,95 +2855,95 @@ const MasterDataPage: React.FC = () => {
           onFinish={handleAddSparePart}
           style={{ marginTop: 16 }}
         >
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item
-                name="partName"
-                label="Part Name"
-                rules={[{ required: true, message: 'Please enter part name' }]}
-              >
-                <Input placeholder="Enter part name" />
-              </Form.Item>
-
-              <Form.Item
-                name="category"
-                label="Category"
-                rules={[{ required: true, message: 'Please select category' }]}
-              >
-                <Select placeholder="Select category" onChange={handleCategoryChange}>
-                  <Select.Option value="Cables">Cables</Select.Option>
-                  <Select.Option value="Power Components">Power Components</Select.Option>
-                  <Select.Option value="Display Components">Display Components</Select.Option>
-                  <Select.Option value="Connectors">Connectors</Select.Option>
-                  <Select.Option value="Control Components">Control Components</Select.Option>
-                  <Select.Option value="Safety Systems">Safety Systems</Select.Option>
-                  <Select.Option value="Charging Modules">Charging Modules</Select.Option>
-                  <Select.Option value="Communication Modules">Communication Modules</Select.Option>
-                  <Select.Option value="Cooling Systems">Cooling Systems</Select.Option>
-                  <Select.Option value="Protection Devices">Protection Devices</Select.Option>
-                  <Select.Option value="Metering Components">Metering Components</Select.Option>
-                  <Select.Option value="Enclosure Components">Enclosure Components</Select.Option>
-                </Select>
-              </Form.Item>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <Form.Item label="Part Number" required>
-                <Input.Group compact>
-                  <Form.Item name="partPrefix" noStyle>
-                    <Input style={{ width: '30%' }} placeholder="Prefix" />
-                  </Form.Item>
-                  <Form.Item
-                    name="sequenceStart"
-                    noStyle
-                    rules={[{ required: true, message: 'Please enter sequence start' }]}
-                  >
-                    <InputNumber
-                      style={{ width: '70%' }}
-                      placeholder="Numeric part number"
-                      min={1}
-                      max={999}
-                      value={sequenceNumber}
-                      onChange={(value) => handleSequenceChange(value || 1)}
-                    />
-                  </Form.Item>
-                </Input.Group>
-              </Form.Item>
-
-              <Form.Item
-                name="skuUnits"
-                label="Stock Keeping Units"
-                rules={[{ required: true, message: 'Please select stock keeping units' }]}
-              >
-                <Select placeholder="Select stock keeping units">
-                  <Select.Option value="Nos">Nos</Select.Option>
-                  <Select.Option value="mts">Meters</Select.Option>
-                  <Select.Option value="units">Units</Select.Option>
-                  <Select.Option value="pieces">Pieces</Select.Option>
-                  <Select.Option value="boards">Boards</Select.Option>
-                  <Select.Option value="sets">Sets</Select.Option>
-                  <Select.Option value="pairs">Pairs</Select.Option>
-                  <Select.Option value="kg">Kilograms</Select.Option>
-                  <Select.Option value="liters">Liters</Select.Option>
-                </Select>
-              </Form.Item>
-            </div>
-
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <Form.Item
-              name="minStock"
-              label="Min Quantity"
-              rules={[{ required: true, message: 'Please enter minimum quantity' }]}
+              name="partName"
+              label="Part Name"
+              rules={[{ required: true, message: 'Please enter part name' }]}
             >
-              <InputNumber
-                placeholder="Enter minimum quantity"
-                min={0}
-                style={{ width: '100%' }}
-              />
+              <Input placeholder="Enter part name" />
             </Form.Item>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+            <Form.Item
+              name="category"
+              label="Category"
+              rules={[{ required: true, message: 'Please select category' }]}
+            >
+              <Select placeholder="Select category" onChange={handleCategoryChange}>
+                <Select.Option value="Cables">Cables</Select.Option>
+                <Select.Option value="Power Components">Power Components</Select.Option>
+                <Select.Option value="Display Components">Display Components</Select.Option>
+                <Select.Option value="Connectors">Connectors</Select.Option>
+                <Select.Option value="Control Components">Control Components</Select.Option>
+                <Select.Option value="Safety Systems">Safety Systems</Select.Option>
+                <Select.Option value="Charging Modules">Charging Modules</Select.Option>
+                <Select.Option value="Communication Modules">Communication Modules</Select.Option>
+                <Select.Option value="Cooling Systems">Cooling Systems</Select.Option>
+                <Select.Option value="Protection Devices">Protection Devices</Select.Option>
+                <Select.Option value="Metering Components">Metering Components</Select.Option>
+                <Select.Option value="Enclosure Components">Enclosure Components</Select.Option>
+              </Select>
+            </Form.Item>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <Form.Item label="Part Number" required>
+              <Input.Group compact>
+                <Form.Item name="partPrefix" noStyle>
+                  <Input style={{ width: '30%' }} placeholder="Prefix" />
+                </Form.Item>
+                <Form.Item
+                  name="sequenceStart"
+                  noStyle
+                  rules={[{ required: true, message: 'Please enter sequence start' }]}
+                >
+                  <InputNumber
+                    style={{ width: '70%' }}
+                    placeholder="Numeric part number"
+                    min={1}
+                    max={999}
+                    value={sequenceNumber}
+                    onChange={(value) => handleSequenceChange(value || 1)}
+                  />
+                </Form.Item>
+              </Input.Group>
+            </Form.Item>
+
+            <Form.Item
+              name="skuUnits"
+              label="Stock Keeping Units"
+              rules={[{ required: true, message: 'Please select stock keeping units' }]}
+            >
+              <Select placeholder="Select stock keeping units">
+                <Select.Option value="Nos">Nos</Select.Option>
+                <Select.Option value="mts">Meters</Select.Option>
+                <Select.Option value="units">Units</Select.Option>
+                <Select.Option value="pieces">Pieces</Select.Option>
+                <Select.Option value="boards">Boards</Select.Option>
+                <Select.Option value="sets">Sets</Select.Option>
+                <Select.Option value="pairs">Pairs</Select.Option>
+                <Select.Option value="kg">Kilograms</Select.Option>
+                <Select.Option value="liters">Liters</Select.Option>
+              </Select>
+            </Form.Item>
+          </div>
+
+          <Form.Item
+            name="minStock"
+            label="Min Quantity"
+            rules={[{ required: true, message: 'Please enter minimum quantity' }]}
+          >
+            <InputNumber
+              placeholder="Enter minimum quantity"
+              min={0}
+              style={{ width: '100%' }}
+            />
+          </Form.Item>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -2940,12 +2954,12 @@ const MasterDataPage: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Add Spare Part
@@ -2996,10 +3010,10 @@ const MasterDataPage: React.FC = () => {
             </Select>
           </Form.Item>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -3010,12 +3024,12 @@ const MasterDataPage: React.FC = () => {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Create
@@ -3058,7 +3072,7 @@ const MasterDataPage: React.FC = () => {
               onChange={(e) => setTemplateNameInput(e.target.value)}
             />
           </div>
-          
+
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <Text strong style={{ fontSize: 14 }}>
@@ -3080,12 +3094,12 @@ const MasterDataPage: React.FC = () => {
                 Add Milestone
               </Button>
             </div>
-            
+
             {templateMilestones.length === 0 ? (
-              <div style={{ 
-                padding: 24, 
-                textAlign: 'center', 
-                border: '1px dashed #d9d9d9', 
+              <div style={{
+                padding: 24,
+                textAlign: 'center',
+                border: '1px dashed #d9d9d9',
                 borderRadius: 4,
                 backgroundColor: '#fafafa'
               }}>
@@ -3138,7 +3152,7 @@ const MasterDataPage: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Add Milestone Modal - Declarative Sentence Style (Matching Project Detail) */}
+      {/* Add Milestone Modal */}
       <Modal
         title={editingMilestoneIndex !== null ? 'Edit Milestone' : 'Add Milestone'}
         open={isAddMilestoneModalVisible}
@@ -3157,29 +3171,53 @@ const MasterDataPage: React.FC = () => {
             borderColor: colors.primary.main
           }
         }}
-        width={820}
+        width={600}
         centered
         destroyOnClose
       >
         <div style={{ marginTop: 8 }}>
-          <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
-            {/* Milestone name */}
-            <Button
-              type="link"
-              size="small"
-              onClick={() => setIsMilestoneNameModalOpen(true)}
-              style={{
-                padding: '0 6px',
-                height: 'auto',
-                fontSize: 16,
-                color: colors.primary.main,
-                fontWeight: 500,
-                backgroundColor: '#f5f5f5',
-                borderRadius: 4
-              }}
-            >
-              {milestoneNameInput || 'Milestone name'}
-            </Button>
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ display: 'block', marginBottom: 8, fontSize: '14px', fontWeight: 500, color: '#262626' }}>
+              Milestone Name <span style={{ color: '#ff4d4f' }}>*</span>
+            </label>
+            <Input
+              value={milestoneNameInput}
+              placeholder="Enter milestone name"
+              onChange={(e) => setMilestoneNameInput(e.target.value)}
+              style={{ fontSize: '14px' }}
+            />
+          </div>
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ display: 'block', marginBottom: 8, fontSize: '14px', fontWeight: 500, color: '#262626' }}>
+              Description
+            </label>
+            <Input.TextArea
+              value={milestoneDescriptionInput}
+              placeholder="Enter milestone description"
+              onChange={(e) => setMilestoneDescriptionInput(e.target.value)}
+              rows={4}
+              style={{ fontSize: '14px' }}
+            />
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
+              {/* Milestone name */}
+              <Button
+                type="link"
+                size="small"
+                onClick={() => setIsMilestoneNameModalOpen(true)}
+                style={{
+                  padding: '0 6px',
+                  height: 'auto',
+                  fontSize: 16,
+                  color: colors.primary.main,
+                  fontWeight: 500,
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: 4
+                }}
+              >
+                {milestoneNameInput || 'Milestone name'}
+              </Button>
             {' milestone starts '}
             {/* Start rule: exactly / before n days / after n days */}
             <Button
@@ -3271,11 +3309,11 @@ const MasterDataPage: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 }
                 return 'exactly from start'
@@ -3315,6 +3353,7 @@ const MasterDataPage: React.FC = () => {
               {' is completed.'}
             </div>
           </Typography.Paragraph>
+          </div>
         </div>
       </Modal>
 
@@ -3383,7 +3422,7 @@ const MasterDataPage: React.FC = () => {
                 if (nextRule === 'exactly') {
                   setMilestoneOffsetDirection(null)
                   setMilestoneOffsetDays(null)
-          } else {
+                } else {
                   setMilestoneOffsetDirection(nextRule)
                   if (milestoneOffsetDays == null) setMilestoneOffsetDays(150)
                 }
@@ -3449,20 +3488,20 @@ const MasterDataPage: React.FC = () => {
                 milestoneReferenceDateType === 'signature'
                   ? 'signature'
                   : milestoneReferenceDateType === 'start-date'
-                  ? `start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-start-date'
-                  ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-end-date'
-                  ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-start-date'
-                  ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-end-date'
-                  ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-start-date'
-                  ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-end-date'
-                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : undefined
+                    ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                    : milestoneReferenceDateType === 'milestone-start-date'
+                      ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
+                      : milestoneReferenceDateType === 'milestone-end-date'
+                        ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
+                        : milestoneReferenceDateType === 'checklist-start-date'
+                          ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
+                          : milestoneReferenceDateType === 'checklist-end-date'
+                            ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
+                            : milestoneReferenceDateType === 'stage-start-date'
+                              ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
+                              : milestoneReferenceDateType === 'stage-end-date'
+                                ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
+                                : undefined
               }
               onChange={(value) => {
                 if (value === 'signature') {
@@ -3473,7 +3512,7 @@ const MasterDataPage: React.FC = () => {
                   const source = parts[parts.length - 1]
                   const dateSource = source === 'planned' ? 'planned' : 'actual'
                   const typePart = parts.slice(0, -1).join('-')
-                  
+
                   if (typePart === 'start-date') {
                     setMilestoneReferenceDateType('start-date')
                     setMilestoneReferenceDateSource(dateSource)
@@ -3567,7 +3606,7 @@ const MasterDataPage: React.FC = () => {
                 </Select.Option>
               </Select.OptGroup>
             </Select>
-            
+
             {/* Dependent dropdown for checklist selection */}
             {(milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -3600,7 +3639,7 @@ const MasterDataPage: React.FC = () => {
                 </Select>
               </div>
             )}
-            
+
             {/* Dependent dropdown for stage selection */}
             {(milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -3629,7 +3668,7 @@ const MasterDataPage: React.FC = () => {
                 </Select>
               </div>
             )}
-            
+
             {/* Dependent dropdown for milestone selection */}
             {(milestoneReferenceDateType === 'milestone-start-date' || milestoneReferenceDateType === 'milestone-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -3649,14 +3688,14 @@ const MasterDataPage: React.FC = () => {
                   {templateMilestones
                     .filter((m, idx) => editingMilestoneIndex === null || idx !== editingMilestoneIndex)
                     .map(milestone => (
-                    <Select.Option
-                      key={milestone.id}
-                      value={milestone.id}
-                      label={milestone.name}
-                    >
-                      {milestone.name}
-                    </Select.Option>
-                  ))}
+                      <Select.Option
+                        key={milestone.id}
+                        value={milestone.id}
+                        label={milestone.name}
+                      >
+                        {milestone.name}
+                      </Select.Option>
+                    ))}
                 </Select>
               </div>
             )}
@@ -3813,7 +3852,7 @@ const MasterDataPage: React.FC = () => {
                         setMilestoneLinkedStageKeys(prev => prev.filter(key => key !== stageKey))
                       } else {
                         setMilestoneLinkedStageKeys(prev => [...prev, stageKey])
-          }
+                      }
                     }}
                     style={{ fontSize: 14 }}
                   >
@@ -3838,7 +3877,7 @@ const MasterDataPage: React.FC = () => {
                     const isSelected = milestoneLinkedChecklistIds.includes(subStage.id)
                     const milestoneName = milestoneNameInput || (editingMilestoneIndex !== null && templateMilestones[editingMilestoneIndex]?.name) || 'this milestone'
                     const currentMilestone = editingMilestoneIndex !== null ? templateMilestones[editingMilestoneIndex] : null
-                    const tooltipText = isSelected 
+                    const tooltipText = isSelected
                       ? (
                         <div>
                           <div style={{ fontWeight: 600, marginBottom: 4 }}>Linked to milestone: {milestoneName}</div>
@@ -3851,10 +3890,10 @@ const MasterDataPage: React.FC = () => {
                       )
                       : `Click to link this checklist to ${milestoneName}`
                     return (
-                      <div 
-                        key={subStage.id} 
-                        style={{ 
-                          marginLeft: 16, 
+                      <div
+                        key={subStage.id}
+                        style={{
+                          marginLeft: 16,
                           marginBottom: 4,
                           borderLeft: isSelected ? '3px solid #722ed1' : 'none',
                           paddingLeft: isSelected ? '8px' : '0',
@@ -3865,10 +3904,10 @@ const MasterDataPage: React.FC = () => {
                         }}
                       >
                         <Tooltip title={tooltipText}>
-                          <FontAwesomeIcon 
-                            icon={faFlag} 
+                          <FontAwesomeIcon
+                            icon={faFlag}
                             className="milestone-flag-icon"
-                            style={{ 
+                            style={{
                               fontSize: '12px',
                               color: isSelected ? '#722ed1' : '#595959',
                               background: isSelected ? 'rgba(114, 46, 209, 0.06)' : 'rgba(0, 0, 0, 0.06)',
@@ -3947,7 +3986,7 @@ const MasterDataPage: React.FC = () => {
               autoFocus
             />
           </div>
-          
+
           <div>
             <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
               The KPI starts when this selected milestone ends <span style={{ color: '#ff4d4f' }}>*</span>
