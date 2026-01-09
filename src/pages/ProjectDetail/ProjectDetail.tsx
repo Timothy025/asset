@@ -2042,6 +2042,207 @@ const ProjectDetail: React.FC = () => {
         </Space>
       </div>
 
+      {/* KPI Metrics and Timeline Section */}
+      <div style={{
+        marginTop: '12px',
+        marginBottom: '12px',
+        padding: '12px 16px',
+        backgroundColor: '#fafafa',
+        borderRadius: '8px',
+        border: '1px solid #e8e8e8',
+        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)'
+      }}>
+        <Row gutter={[16, 16]}>
+          {/* KPI Metric Cards */}
+          <Col xs={24}>
+            <div style={{ marginBottom: '10px' }}>
+              <Title level={5} style={{ margin: 0, marginBottom: 0 }}>KPI Metrics</Title>
+            </div>
+            <Row gutter={[12, 12]}>
+              {(() => {
+                // Get KPI targets from master data (localStorage) or use defaults
+                const getKpiTargets = (): Array<{ id: string; name: string; targetDays: number }> => {
+                  try {
+                    // Try to get templates from localStorage (where master data stores them)
+                    const templatesData = localStorage.getItem('templatesData');
+                    if (templatesData) {
+                      const templates = JSON.parse(templatesData);
+                      // Find the first template with KPI targets (assuming projects use Installation template)
+                      const template = templates.find((t: any) => 
+                        t.templateType === 'Installation' && t.kpiTargets && t.kpiTargets.length > 0
+                      );
+                      if (template && template.kpiTargets) {
+                        return template.kpiTargets.map((kpi: any) => ({
+                          id: kpi.id || `kpi_${kpi.name.toLowerCase().replace(/\s+/g, '_')}`,
+                          name: kpi.name,
+                          targetDays: kpi.targetDays || 0
+                        }));
+                      }
+                    }
+                  } catch (error) {
+                    console.error('Error loading KPI targets from master data:', error);
+                  }
+                  
+                  // Default KPI targets from master data
+                  return [
+                    { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
+                    { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
+                    { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 }
+                  ];
+                };
+
+                const kpiTargets = getKpiTargets();
+
+                // Calculate actual days for each KPI based on milestones
+                const calculateKPIDays = (kpiId: string, targetDays: number): { actualDays: number | null; status: 'on-track' | 'delayed' | 'not-started' } => {
+                  if (!project.milestoneHistory || project.milestoneHistory.length === 0) {
+                    return { actualDays: null, status: 'not-started' };
+                  }
+
+                  // For Time to ground: from project start to first milestone completion
+                  if (kpiId === 'kpi_time_to_ground') {
+                    const projectStart = dayjs(project.startDate);
+                    const firstMilestone = project.milestoneHistory
+                      .filter(m => m.date)
+                      .sort((a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf())[0];
+                    
+                    if (firstMilestone && firstMilestone.date) {
+                      const actualDays = dayjs(firstMilestone.date).diff(projectStart, 'day');
+                      return {
+                        actualDays,
+                        status: actualDays <= targetDays ? 'on-track' : 'delayed'
+                      };
+                    }
+                  }
+
+                  // For Time to market: from project start to last milestone or current date
+                  if (kpiId === 'kpi_time_to_market') {
+                    const projectStart = dayjs(project.startDate);
+                    const lastMilestone = project.milestoneHistory
+                      .filter(m => m.date)
+                      .sort((a, b) => dayjs(b.date).valueOf() - dayjs(a.date).valueOf())[0];
+                    
+                    if (lastMilestone && lastMilestone.date) {
+                      const actualDays = dayjs(lastMilestone.date).diff(projectStart, 'day');
+                      return {
+                        actualDays,
+                        status: actualDays <= targetDays ? 'on-track' : 'delayed'
+                      };
+                    }
+                  }
+
+                  // For Awaiting connection: from grid connection waiting stage start to completion
+                  if (kpiId === 'kpi_awaiting_connection') {
+                    const gridStage = project.stages['grid-connection-waiting'];
+                    if (gridStage && gridStage.startDate && gridStage.endDate) {
+                      const actualDays = dayjs(gridStage.endDate).diff(dayjs(gridStage.startDate), 'day');
+                      return {
+                        actualDays,
+                        status: actualDays <= targetDays ? 'on-track' : 'delayed'
+                      };
+                    } else if (gridStage && gridStage.startDate) {
+                      // If stage started but not completed, calculate from start to today
+                      const actualDays = dayjs().diff(dayjs(gridStage.startDate), 'day');
+                      return {
+                        actualDays,
+                        status: actualDays <= targetDays ? 'on-track' : 'delayed'
+                      };
+                    }
+                  }
+
+                  return { actualDays: null, status: 'not-started' };
+                };
+
+                return kpiTargets.map((kpi) => {
+                  const { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
+                  const isDelayed = status === 'delayed';
+                  const isNotStarted = status === 'not-started';
+
+                  // Calculate target date based on project start date and target days
+                  const getTargetDate = (kpiId: string, targetDays: number): string | null => {
+                    const projectStart = dayjs(project.startDate);
+                    
+                    // For Time to ground: from project start
+                    if (kpiId === 'kpi_time_to_ground') {
+                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
+                    }
+                    
+                    // For Time to market: from project start
+                    if (kpiId === 'kpi_time_to_market') {
+                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
+                    }
+                    
+                    // For Awaiting connection: from grid connection waiting stage start
+                    if (kpiId === 'kpi_awaiting_connection') {
+                      const gridStage = project.stages['grid-connection-waiting'];
+                      if (gridStage && gridStage.startDate) {
+                        return dayjs(gridStage.startDate).add(targetDays, 'day').format('MMM DD, YYYY');
+                      }
+                      // If stage hasn't started, calculate from project start as fallback
+                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
+                    }
+                    
+                    return null;
+                  };
+
+                  const targetDate = getTargetDate(kpi.id, kpi.targetDays);
+
+                  return (
+                    <Col xs={24} sm={8} key={kpi.id}>
+                      <Card
+                        style={{
+                          height: '100%',
+                          border: isDelayed ? '1px solid #ff4d4f' : '1px solid #d9d9d9',
+                          borderRadius: '8px'
+                        }}
+                        bodyStyle={{ padding: '10px 12px' }}
+                      >
+                        <div style={{ marginBottom: '4px' }}>
+                          <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
+                            {kpi.name}
+                          </Text>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                            {actualDays !== null ? (
+                              <>
+                                <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : '#52c41a' }}>
+                                  {actualDays}
+                                </Text>
+                                <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
+                              </>
+                            ) : (
+                              <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
+                            )}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                              <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
+                                Target: {kpi.targetDays} days
+                              </Text>
+                              {targetDate && (
+                                <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
+                                  ({targetDate})
+                                </Text>
+                              )}
+                            </div>
+                            {!isNotStarted && (
+                              <Tag color={isDelayed ? 'red' : 'green'} style={{ fontSize: '11px', padding: '2px 8px' }}>
+                                {isDelayed ? 'Delayed' : 'On Track'}
+                              </Tag>
+                            )}
+                          </div>
+                        </div>
+                      </Card>
+                    </Col>
+                  );
+                });
+              })()}
+            </Row>
+          </Col>
+        </Row>
+      </div>
+
       {/* Tabs with Search */}
       <div style={{
         marginTop: '0px',

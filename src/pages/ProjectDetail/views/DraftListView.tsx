@@ -17,7 +17,9 @@ import {
   Dropdown,
   Checkbox,
   Collapse,
-  Tooltip
+  Tooltip,
+  Table,
+  InputNumber
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
@@ -144,6 +146,26 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   const [checklistTitles, setChecklistTitles] = useState<Record<string, string>>({});
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+
+  // KPI Target and Milestone state
+  interface KPITargetItem {
+    id: string;
+    name: string;
+    targetDays?: number;
+  }
+
+  interface MilestoneItem {
+    id: string;
+    name: string;
+  }
+
+  const [kpiTargets, setKpiTargets] = useState<KPITargetItem[]>([
+    { id: 'kpi-1', name: 'Time to ground' },
+    { id: 'kpi-2', name: 'Awaiting connection' },
+    { id: 'kpi-3', name: 'Time to market' }
+  ]);
+  const [milestones, setMilestones] = useState<MilestoneItem[]>([]);
+  const [milestoneChecklistMap, setMilestoneChecklistMap] = useState<Record<string, string>>({});
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -1261,6 +1283,165 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
   return (
     <>
+      {/* KPI Target Definition and Milestone Definition Section - Accordion */}
+      <Collapse
+        ghost
+        className="template-stages-collapse"
+        expandIconPosition="end"
+        expandIcon={({ isActive }) => (
+          <FontAwesomeIcon 
+            icon={faChevronDown} 
+            style={{ 
+              transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+              transition: 'transform 0.3s'
+            }} 
+          />
+        )}
+        style={{ marginBottom: 16 }}
+      >
+        <Panel
+          key="kpi-milestone-definition"
+          header={
+            <Title level={4} className="stage-title" style={{ margin: 0, color: '#262626' }}>
+              KPI Target Definition & Milestone Definition
+            </Title>
+          }
+          className="template-stage-panel"
+        >
+          <div style={{ display: 'flex', flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
+            {/* KPI Target Definition Table */}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
+                KPI Target Definition
+              </Title>
+              <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+                <Table
+                  dataSource={kpiTargets}
+                  rowKey="id"
+                  pagination={false}
+                  size="small"
+                  bordered={false}
+                  scroll={{ x: 'max-content' }}
+                  columns={[
+                    {
+                      title: '#',
+                      key: 'sno',
+                      width: 60,
+                      render: (_: any, __: any, index: number) => (
+                        <Text style={{ fontSize: '12px', color: '#262626' }}>
+                          {index + 1}
+                        </Text>
+                      )
+                    },
+                    {
+                      title: 'KPI Target Name',
+                      key: 'name',
+                      dataIndex: 'name',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                          {text}
+                        </Text>
+                      )
+                    },
+                    {
+                      title: 'Target Days',
+                      key: 'targetDays',
+                      width: 150,
+                      render: (_: any, record: KPITargetItem) => {
+                        return (
+                          <InputNumber
+                            min={0}
+                            placeholder="Enter days"
+                            value={record.targetDays ?? undefined}
+                            onChange={(value) => {
+                              setKpiTargets(prev =>
+                                prev.map(kpiTarget =>
+                                  kpiTarget.id === record.id
+                                    ? { ...kpiTarget, targetDays: typeof value === 'number' ? value : undefined }
+                                    : kpiTarget
+                                )
+                              )
+                            }}
+                            style={{ width: '100%' }}
+                            size="small"
+                          />
+                        )
+                      }
+                    }
+                  ]}
+                />
+              </div>
+            </div>
+
+            {/* Milestone Definition Table */}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
+                Milestone Definition
+              </Title>
+              <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+                <Table
+                  dataSource={milestones}
+                  rowKey="id"
+                  pagination={false}
+                  size="small"
+                  bordered={false}
+                  scroll={{ x: 'max-content' }}
+                  columns={[
+                    {
+                      title: '#',
+                      key: 'sno',
+                      width: 60,
+                      render: (_: any, __: any, index: number) => (
+                        <Text style={{ fontSize: '12px', color: '#262626' }}>
+                          {index + 1}
+                        </Text>
+                      )
+                    },
+                    {
+                      title: 'Milestone Name',
+                      key: 'name',
+                      dataIndex: 'name',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                          {text}
+                        </Text>
+                      )
+                    },
+                    {
+                      title: 'Checklist',
+                      key: 'checklist',
+                      width: 300,
+                      render: (_: any, record: MilestoneItem) => {
+                        // Get all checklists from all stages
+                        const allChecklists = Object.entries(checklists).flatMap(([stage, stageChecklists]) =>
+                          stageChecklists.map(checklist => ({
+                            id: checklist.id,
+                            title: checklist.title || 'Untitled checklist',
+                            stageLabel: stageLabels[stage as ProjectStage],
+                            stageId: stage
+                          }))
+                        )
+                        
+                        // Show selected checklist name
+                        const selectedChecklistId = milestoneChecklistMap[record.id]
+                        const selectedChecklist = allChecklists.find(c => c.id === selectedChecklistId)
+                        return selectedChecklist ? (
+                          <Text style={{ fontSize: '13px', color: '#262626' }}>
+                            {selectedChecklist.stageLabel} - {selectedChecklist.title}
+                          </Text>
+                        ) : (
+                          <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>
+                        )
+                      }
+                    }
+                  ]}
+                />
+              </div>
+            </div>
+          </div>
+        </Panel>
+      </Collapse>
+
       {/* Stages Accordion */}
       <DndContext
         sensors={sensors}

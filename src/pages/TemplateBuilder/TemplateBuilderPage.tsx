@@ -1944,7 +1944,7 @@ const TemplateBuilderPage: React.FC = () => {
         ref={setNodeRef} 
         style={style} 
         {...attributes}
-        className={subStage.isMilestoneChecklist ? 'milestone-checklist-wrapper' : ''}
+        className={subStage.linkedMilestoneId ? 'milestone-checklist-wrapper' : ''}
       >
         <Collapse
           ghost
@@ -1965,7 +1965,7 @@ const TemplateBuilderPage: React.FC = () => {
         >
           <Collapse.Panel
             key={subStage.id}
-            className={`checklist-panel ${subStage.isMilestoneChecklist ? 'milestone-checklist' : ''}`}
+            className={`checklist-panel ${subStage.linkedMilestoneId ? 'milestone-checklist' : ''}`}
             header={
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 8 }}>
                 <div className="checklist-header-wrapper" style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2067,7 +2067,7 @@ const TemplateBuilderPage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      {subStage.isMilestoneChecklist && (
+                      {subStage.linkedMilestoneId && (
                         <Tooltip title={formatMilestoneText(subStage) || "Milestone Checklist"}>
                           <FontAwesomeIcon 
                             icon={faFlag} 
@@ -2120,7 +2120,7 @@ const TemplateBuilderPage: React.FC = () => {
               </div>
                           </>
                   ) : (
-                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.isMilestoneChecklist || subStage.linkedMilestoneId) && (
+                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId) && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                         {subStage.startDateType && (
                           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -2132,7 +2132,7 @@ const TemplateBuilderPage: React.FC = () => {
                             </Text>
                       </div>
                         )}
-                        {(subStage.isMilestoneChecklist || subStage.linkedMilestoneId) && (
+                        {subStage.linkedMilestoneId && (
                           <FontAwesomeIcon
                             icon={faFlag}
                             style={{ fontSize: '12px', color: '#722ed1' }}
@@ -2287,7 +2287,7 @@ const TemplateBuilderPage: React.FC = () => {
           items={[...allStageIds, ...allChecklistIds, ...allTaskIds]}
           strategy={verticalListSortingStrategy}
         >
-        {/* KPI Target Definition Section - Accordion */}
+        {/* KPI Target Definition and Milestone Definition Section - Accordion */}
         <Collapse
           ghost
           className="template-stages-collapse"
@@ -2304,21 +2304,29 @@ const TemplateBuilderPage: React.FC = () => {
           style={{ marginBottom: 16 }}
         >
           <Panel
-            key="kpi-target-definition"
+            key="kpi-milestone-definition"
             header={
               <Title level={4} className="stage-title" style={{ margin: 0, color: '#262626' }}>
-                KPI Target Definition
+                KPI Target Definition & Milestone Definition
               </Title>
             }
             className="template-stage-panel"
           >
-            <Table
-              dataSource={kpiTargets}
-              rowKey="id"
-              pagination={false}
-              size="small"
-              bordered={false}
-              columns={[
+            <div style={{ display: 'flex', flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
+              {/* KPI Target Definition Table */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
+                  KPI Target Definition
+                </Title>
+                <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+                  <Table
+                    dataSource={kpiTargets}
+                    rowKey="id"
+                    pagination={false}
+                    size="small"
+                    bordered={false}
+                    scroll={{ x: 'max-content' }}
+                    columns={[
                 {
                   title: '#',
                   key: 'sno',
@@ -2373,41 +2381,24 @@ const TemplateBuilderPage: React.FC = () => {
                   }
                 }
               ]}
-            />
-          </Panel>
-        </Collapse>
-        {/* Milestone Definition Section - Accordion */}
-        <Collapse
-          ghost
-          className="template-stages-collapse"
-          expandIconPosition="end"
-          expandIcon={({ isActive }) => (
-            <FontAwesomeIcon 
-              icon={faChevronDown} 
-              style={{ 
-                transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.3s'
-              }} 
-            />
-          )}
-          style={{ marginBottom: 16 }}
-        >
-          <Panel
-            key="milestone-definition"
-            header={
-              <Title level={4} className="stage-title" style={{ margin: 0, color: '#262626' }}>
-                Milestone Definition
-              </Title>
-            }
-            className="template-stage-panel"
-          >
-            <Table
-              dataSource={milestones}
-              rowKey="id"
-              pagination={false}
-              size="small"
-              bordered={false}
-              columns={[
+                  />
+                </div>
+              </div>
+
+              {/* Milestone Definition Table */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
+                  Milestone Definition
+                </Title>
+                <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+                  <Table
+                    dataSource={milestones}
+                    rowKey="id"
+                    pagination={false}
+                    size="small"
+                    bordered={false}
+                    scroll={{ x: 'max-content' }}
+                    columns={[
                 {
                   title: '#',
                   key: 'sno',
@@ -2507,7 +2498,10 @@ const TemplateBuilderPage: React.FC = () => {
                   }
                 }
               ]}
-            />
+                  />
+                </div>
+              </div>
+            </div>
           </Panel>
         </Collapse>
     <Collapse 
@@ -3059,7 +3053,7 @@ const TemplateBuilderPage: React.FC = () => {
                   )
                   
                   // Check if this is a milestone checklist or task in a milestone checklist
-                  const isMilestone = item.subStage?.isMilestoneChecklist === true || !!item.subStage?.linkedMilestoneId
+                  const isMilestone = !!item.subStage?.linkedMilestoneId
 
     return (
                     <div key={item.id} style={{
@@ -4688,6 +4682,37 @@ const TemplateBuilderPage: React.FC = () => {
           <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
             Select Milestone
           </Text>
+          {(() => {
+            // Get all checklists that currently have a milestone assigned
+            const assignedMilestoneIds = new Set<string>()
+            stages.forEach(stage => {
+              stage.subStages.forEach(subStage => {
+                // Skip the current checklist being edited
+                if (editingChecklistForMilestone && 
+                    subStage.id === editingChecklistForMilestone.subStageId) {
+                  return
+                }
+                if (subStage.linkedMilestoneId) {
+                  assignedMilestoneIds.add(subStage.linkedMilestoneId)
+                }
+              })
+            })
+            
+            // Get the current milestone for this checklist (if any)
+            const currentChecklist = editingChecklistForMilestone 
+              ? stages
+                  .find(s => s.id === editingChecklistForMilestone.stageId)
+                  ?.subStages.find(sub => sub.id === editingChecklistForMilestone.subStageId)
+              : null
+            const currentMilestoneId = currentChecklist?.linkedMilestoneId
+            
+            // Filter milestones: show only unassigned ones OR the one currently assigned to this checklist
+            const availableMilestones = milestones.filter(milestone => 
+              !assignedMilestoneIds.has(milestone.id) || milestone.id === currentMilestoneId
+            )
+            
+            return (
+              <>
           <Select
             placeholder="Select milestone"
             value={selectedChecklistMilestoneId || undefined}
@@ -4699,7 +4724,7 @@ const TemplateBuilderPage: React.FC = () => {
               String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
             }
           >
-            {milestones.map(milestone => (
+                  {availableMilestones.map(milestone => (
               <Select.Option
                 key={milestone.id}
                 value={milestone.id}
@@ -4709,11 +4734,16 @@ const TemplateBuilderPage: React.FC = () => {
               </Select.Option>
             ))}
           </Select>
-          {milestones.length === 0 && (
+                {availableMilestones.length === 0 && (
             <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
-              No milestones available. Please create milestones first.
+                    {milestones.length === 0 
+                      ? 'No milestones available. Please create milestones first.'
+                      : 'All milestones are already assigned to other checklists.'}
             </Text>
           )}
+              </>
+            )
+          })()}
         </div>
       </Modal>
     </div>

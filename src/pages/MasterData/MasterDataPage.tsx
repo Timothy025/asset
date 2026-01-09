@@ -290,6 +290,7 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-1-m1',
           name: 'Project Start',
+          description: 'Official start date of the project when all initial approvals are in place',
           dateType: 'start-date',
           startDateSource: 'planned',
           offsetDirection: 'after',
@@ -300,6 +301,7 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-1-m2',
           name: 'Permits approved',
+          description: 'All necessary permits and approvals have been obtained from relevant authorities',
           dateType: 'signature-date',
           offsetDirection: 'before',
           offsetDays: 5,
@@ -309,6 +311,7 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-1-m3',
           name: 'Installation completed',
+          description: 'Physical installation of all charging equipment has been finished',
           dateType: 'checklist-start-date',
           linkedStageKeys: ['in-installation'],
           linkedSubStageIds: ['substage_installation-field']
@@ -316,6 +319,7 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-1-m4',
           name: 'Go-live',
+          description: 'Charging station is operational and ready for public use',
           dateType: 'checklist-start-date',
           linkedStageKeys: ['operational'],
           linkedSubStageIds: ['substage_operational-handover']
@@ -330,6 +334,7 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-2-m1',
           name: 'Site readiness confirmed',
+          description: 'Site preparation and infrastructure are ready for installation',
           dateType: 'start-date',
           startDateSource: 'planned',
           offsetDirection: 'after',
@@ -339,6 +344,7 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-2-m2',
           name: 'Charger installed',
+          description: 'Charging equipment has been physically installed at the site',
           dateType: 'checklist-start-date',
           linkedStageKeys: ['in-installation'],
           linkedSubStageIds: ['substage_installation-field']
@@ -346,6 +352,7 @@ const MasterDataPage: React.FC = () => {
         {
           id: 'mt-2-m3',
           name: 'Commissioning completed',
+          description: 'Final testing and commissioning of the charging station is complete',
           dateType: 'checklist-start-date',
           linkedStageKeys: ['operational'],
           linkedSubStageIds: ['substage_operational-handover']
@@ -1842,18 +1849,16 @@ const MasterDataPage: React.FC = () => {
       title: 'Milestone Name',
       key: 'milestoneName',
       render: (_: any, record: MilestoneTemplateMilestone) => (
-        <Text style={{ fontWeight: 500, color: '#262626', fontSize: '13px' }}>
-          {record.name}
-        </Text>
-      )
-    },
-    {
-      title: 'Description',
-      key: 'description',
-      render: (_: any, record: MilestoneTemplateMilestone) => (
-        <Text style={{ color: '#262626', fontSize: '13px' }}>
-          {record.description || '-'}
-        </Text>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <Text style={{ fontWeight: 500, color: '#262626', fontSize: '13px' }}>
+            {record.name}
+          </Text>
+          {record.description && (
+            <Text style={{ color: '#8c8c8c', fontSize: '12px' }}>
+              {record.description}
+            </Text>
+          )}
+        </div>
       )
     },
     {
@@ -2151,8 +2156,14 @@ const MasterDataPage: React.FC = () => {
       return
     }
 
-    if (!standaloneMilestoneTemplateId) {
-      message.warning('Please select a template')
+    // Use first available template or create a default one if none exists
+    let targetTemplateId = standaloneMilestoneTemplateId
+    if (!targetTemplateId && milestoneTemplates.length > 0) {
+      targetTemplateId = milestoneTemplates[0].id
+    }
+
+    if (!targetTemplateId) {
+      message.warning('No template available. Please create a milestone template first.')
       return
     }
 
@@ -2164,10 +2175,10 @@ const MasterDataPage: React.FC = () => {
       startDateSource: 'actual'
     }
 
-    // Add milestone to the selected template
+    // Add milestone to the template
     setMilestoneTemplates(prev =>
       prev.map(template => {
-        if (template.id === standaloneMilestoneTemplateId) {
+        if (template.id === targetTemplateId) {
           return {
             ...template,
             milestones: [...template.milestones, newMilestone]
@@ -2181,7 +2192,6 @@ const MasterDataPage: React.FC = () => {
     setIsStandaloneAddMilestoneModalVisible(false)
     setStandaloneMilestoneName('')
     setStandaloneMilestoneDescription('')
-    setStandaloneMilestoneTemplateId(milestoneTemplates.length > 0 ? milestoneTemplates[0].id : null)
   }
 
   // Handle saving template
@@ -4064,14 +4074,7 @@ const MasterDataPage: React.FC = () => {
                   value={milestone.id}
                   label={milestone.name}
                 >
-                  <div>
-                    <div style={{ fontWeight: 500 }}>{milestone.name}</div>
-                    {milestone.templateName && (
-                      <div style={{ fontSize: '11px', color: '#8c8c8c', marginTop: 2 }}>
-                        From: {milestone.templateName}
-                      </div>
-                    )}
-                  </div>
+                  {milestone.name}
                 </Select.Option>
               ))}
             </Select>
@@ -4104,14 +4107,7 @@ const MasterDataPage: React.FC = () => {
                   value={milestone.id}
                   label={milestone.name}
                 >
-                  <div>
-                    <div style={{ fontWeight: 500 }}>{milestone.name}</div>
-                    {milestone.templateName && (
-                      <div style={{ fontSize: '11px', color: '#8c8c8c', marginTop: 2 }}>
-                        From: {milestone.templateName}
-                      </div>
-                    )}
-                  </div>
+                  {milestone.name}
                 </Select.Option>
               ))}
             </Select>
@@ -4151,30 +4147,6 @@ const MasterDataPage: React.FC = () => {
         destroyOnClose
       >
         <div style={{ marginTop: 16 }}>
-          <div style={{ marginBottom: 16 }}>
-            <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
-              Template <span style={{ color: '#ff4d4f' }}>*</span>
-            </Typography.Text>
-            <Select
-              value={standaloneMilestoneTemplateId}
-              onChange={(value) => setStandaloneMilestoneTemplateId(value)}
-              style={{ width: '100%' }}
-              placeholder="Select a template"
-              size="large"
-            >
-              {milestoneTemplates.map(template => (
-                <Select.Option key={template.id} value={template.id}>
-                  {template.name}
-                </Select.Option>
-              ))}
-            </Select>
-            {milestoneTemplates.length === 0 && (
-              <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
-                No templates available. Please create a milestone template first.
-              </Text>
-            )}
-          </div>
-
           <div style={{ marginBottom: 16 }}>
             <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
               Milestone Name <span style={{ color: '#ff4d4f' }}>*</span>

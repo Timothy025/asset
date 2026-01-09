@@ -2,11 +2,14 @@ import React from 'react';
 import { Card, Row, Col, Breadcrumb, Button, Typography, Space } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faChartBar } from '@fortawesome/free-solid-svg-icons';
+import { useNavigate } from 'react-router-dom';
 import './Analytics.css';
 
 const { Title } = Typography;
 
 const Dashboard: React.FC = () => {
+    const navigate = useNavigate();
+    
     return (
         <div className="dashboard-page">
             {/* Page Header */}
@@ -16,7 +19,7 @@ const Dashboard: React.FC = () => {
                         <Button
                             type="text"
                             icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
-                            onClick={() => window.location.href = '/'}
+                            onClick={() => navigate('/dashboard')}
                             style={{ padding: 0, height: 'auto', color: '#666666' }}
                         />
                     </Breadcrumb.Item>
