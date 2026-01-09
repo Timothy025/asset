@@ -85,7 +85,7 @@ const App = () => {
             <Header />
             <Content className="app-content">
               <Routes>
-                    <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/installation" element={<Installation />} />
                 <Route path="/installation/project/:projectId" element={<Installation />} />
@@ -113,6 +113,7 @@ const App = () => {
                 <Route path="/serial-numbers/:serialNumber" element={<ChargePointDetailNew />} />
                 <Route path="/client-operated/:serialNumber" element={<ClientOperatedSerial />} />
                 <Route path="/activity-demo" element={<ActivityModalDemo />} />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </Content>
           </Layout>
