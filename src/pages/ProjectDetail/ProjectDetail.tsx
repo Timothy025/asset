@@ -2044,8 +2044,8 @@ const ProjectDetail: React.FC = () => {
 
       {/* KPI Metrics and Timeline Section */}
       <div style={{
-        marginTop: '12px',
-        marginBottom: '12px',
+        marginTop: '0px',
+        marginBottom: '0px',
         padding: '12px 16px',
         backgroundColor: '#fafafa',
         borderRadius: '8px',
