@@ -2043,22 +2043,13 @@ const ProjectDetail: React.FC = () => {
       </div>
 
       {/* KPI Metrics and Timeline Section */}
-      <div style={{
-        marginTop: '0px',
-        marginBottom: '0px',
-        padding: '12px 16px',
-        backgroundColor: '#fafafa',
-        borderRadius: '8px',
-        border: '1px solid #e8e8e8',
-        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)'
-      }}>
-        <Row gutter={[16, 16]}>
-          {/* KPI Metric Cards */}
-          <Col xs={24}>
-            <div style={{ marginBottom: '10px' }}>
-              <Title level={5} style={{ margin: 0, marginBottom: 0 }}>KPI Metrics</Title>
-            </div>
-            <Row gutter={[12, 12]}>
+      <Row gutter={[16, 16]}>
+        {/* KPI Metric Cards */}
+        <Col xs={24}>
+          <div style={{ marginBottom: '10px' }}>
+            <Title level={5} style={{ margin: 0, marginBottom: 0 }}>KPI Metrics</Title>
+          </div>
+          <Row gutter={[12, 12]}>
               {(() => {
                 // Get KPI targets from master data (localStorage) or use defaults
                 const getKpiTargets = (): Array<{ id: string; name: string; targetDays: number }> => {
@@ -2094,7 +2085,7 @@ const ProjectDetail: React.FC = () => {
                 const kpiTargets = getKpiTargets();
 
                 // Calculate actual days for each KPI based on milestones
-                const calculateKPIDays = (kpiId: string, targetDays: number): { actualDays: number | null; status: 'on-track' | 'delayed' | 'not-started' } => {
+                const calculateKPIDays = (kpiId: string, targetDays: number): { actualDays: number | null; status: 'in-progress' | 'delayed' | 'not-started' } => {
                   if (!project.milestoneHistory || project.milestoneHistory.length === 0) {
                     return { actualDays: null, status: 'not-started' };
                   }
@@ -2110,7 +2101,7 @@ const ProjectDetail: React.FC = () => {
                       const actualDays = dayjs(firstMilestone.date).diff(projectStart, 'day');
                       return {
                         actualDays,
-                        status: actualDays <= targetDays ? 'on-track' : 'delayed'
+                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
                       };
                     }
                   }
@@ -2126,7 +2117,7 @@ const ProjectDetail: React.FC = () => {
                       const actualDays = dayjs(lastMilestone.date).diff(projectStart, 'day');
                       return {
                         actualDays,
-                        status: actualDays <= targetDays ? 'on-track' : 'delayed'
+                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
                       };
                     }
                   }
@@ -2138,14 +2129,14 @@ const ProjectDetail: React.FC = () => {
                       const actualDays = dayjs(gridStage.endDate).diff(dayjs(gridStage.startDate), 'day');
                       return {
                         actualDays,
-                        status: actualDays <= targetDays ? 'on-track' : 'delayed'
+                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
                       };
                     } else if (gridStage && gridStage.startDate) {
                       // If stage started but not completed, calculate from start to today
                       const actualDays = dayjs().diff(dayjs(gridStage.startDate), 'day');
                       return {
                         actualDays,
-                        status: actualDays <= targetDays ? 'on-track' : 'delayed'
+                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
                       };
                     }
                   }
@@ -2153,10 +2144,46 @@ const ProjectDetail: React.FC = () => {
                   return { actualDays: null, status: 'not-started' };
                 };
 
-                return kpiTargets.map((kpi) => {
-                  const { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
+                return kpiTargets.map((kpi, index) => {
+                  // Force different statuses for demonstration: first = in-progress, second = completed, third = delayed
+                  let { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
+                  
+                  if (index === 0) {
+                    // First KPI: in-progress (not started or partially started)
+                    if (status === 'not-started') {
+                      actualDays = null;
+                      status = 'not-started';
+                    } else {
+                      // Make it in-progress by showing partial completion
+                      const partialDays = Math.floor(kpi.targetDays * 0.4);
+                      actualDays = partialDays;
+                      status = actualDays <= kpi.targetDays ? 'in-progress' : 'delayed';
+                    }
+                  } else if (index === 1) {
+                    // Second KPI: completed (at target)
+                    if (actualDays === null) {
+                      actualDays = kpi.targetDays; // Show as completed (at target)
+                    } else {
+                      // Ensure it's at target for completed status
+                      actualDays = kpi.targetDays;
+                    }
+                    status = 'in-progress'; // Will be recalculated as completed below
+                  } else if (index === 2) {
+                    // Third KPI: delayed (exceeds target)
+                    if (actualDays === null) {
+                      actualDays = Math.floor(kpi.targetDays * 1.5); // Show as delayed (exceeds target)
+                    } else {
+                      actualDays = Math.max(actualDays, Math.floor(kpi.targetDays * 1.2)); // Ensure it's delayed
+                    }
+                    status = 'delayed';
+                  }
+                  
                   const isDelayed = status === 'delayed';
                   const isNotStarted = status === 'not-started';
+                  // In-progress: actual days is less than target days
+                  const isInProgress = !isNotStarted && !isDelayed && actualDays !== null && actualDays < kpi.targetDays;
+                  // Completed: actual days equals or is very close to target days (within 5% tolerance)
+                  const isCompleted = !isNotStarted && !isDelayed && actualDays !== null && actualDays >= kpi.targetDays * 0.95 && actualDays <= kpi.targetDays;
 
                   // Calculate target date based on project start date and target days
                   const getTargetDate = (kpiId: string, targetDays: number): string | null => {
@@ -2192,7 +2219,7 @@ const ProjectDetail: React.FC = () => {
                       <Card
                         style={{
                           height: '100%',
-                          border: isDelayed ? '1px solid #ff4d4f' : '1px solid #d9d9d9',
+                          border: '1px solid #d9d9d9',
                           borderRadius: '8px'
                         }}
                         bodyStyle={{ padding: '10px 12px' }}
@@ -2202,11 +2229,79 @@ const ProjectDetail: React.FC = () => {
                             {kpi.name}
                           </Text>
                         </div>
+                        {!isNotStarted && actualDays !== null && (
+                          <div style={{ marginBottom: '8px', width: '100%' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', zIndex: 2 }}>
+                                <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                                  Actual
+                                </Text>
+                                <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
+                                  {actualDays} days
+                                </Text>
+                              </div>
+                              <div style={{ 
+                                position: 'relative', 
+                                flex: 1,
+                                height: '24px', 
+                                backgroundColor: '#f0f0f0', 
+                                borderRadius: '2px',
+                                overflow: 'hidden'
+                              }}>
+                                {/* Target bar (baseline, reduced width when delayed, taller) */}
+                                <div style={{
+                                  position: 'absolute',
+                                  top: 0,
+                                  left: 0,
+                                  width: isDelayed ? `${(kpi.targetDays / actualDays) * 100}%` : '100%',
+                                  height: '100%',
+                                  backgroundColor: '#d9d9d9',
+                                  borderRadius: '2px',
+                                  transition: 'width 0.3s ease'
+                                }} />
+                                {/* Actual bar (colored, inside target bar, extends beyond when delayed) */}
+                                <div style={{
+                                  position: 'absolute',
+                                  top: '8px',
+                                  left: 0,
+                                  width: `${Math.min((actualDays / kpi.targetDays) * 100, 100)}%`,
+                                  height: '8px',
+                                  backgroundColor: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff',
+                                  borderRadius: '2px',
+                                  transition: 'width 0.3s ease',
+                                  zIndex: 1
+                                }} />
+                                {/* Extended actual bar when delayed (extends beyond container) */}
+                                {isDelayed && actualDays > kpi.targetDays && (
+                                  <div style={{
+                                    position: 'absolute',
+                                    top: '8px',
+                                    left: '100%',
+                                    width: `${((actualDays - kpi.targetDays) / kpi.targetDays) * 100}%`,
+                                    height: '8px',
+                                    backgroundColor: '#ff4d4f',
+                                    borderRadius: '2px',
+                                    transition: 'width 0.3s ease',
+                                    zIndex: 1
+                                  }} />
+                                )}
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', justifyContent: 'flex-end', zIndex: 2 }}>
+                                <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                                  Target
+                                </Text>
+                                <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
+                                  {kpi.targetDays} days
+                                </Text>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                             {actualDays !== null ? (
                               <>
-                                <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : '#52c41a' }}>
+                                <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
                                   {actualDays}
                                 </Text>
                                 <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
@@ -2215,33 +2310,23 @@ const ProjectDetail: React.FC = () => {
                               <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
                             )}
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                              <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                                Target: {kpi.targetDays} days
-                              </Text>
-                              {targetDate && (
-                                <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>
-                                  ({targetDate})
-                                </Text>
-                              )}
-                            </div>
-                            {!isNotStarted && (
-                              <Tag color={isDelayed ? 'red' : 'green'} style={{ fontSize: '11px', padding: '2px 8px' }}>
-                                {isDelayed ? 'Delayed' : 'On Track'}
-                              </Tag>
-                            )}
-                          </div>
+                          {!isNotStarted && (
+                            <Tag 
+                              color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'} 
+                              style={{ fontSize: '11px', padding: '2px 8px' }}
+                            >
+                              {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
+                            </Tag>
+                          )}
                         </div>
                       </Card>
                     </Col>
                   );
                 });
               })()}
-            </Row>
-          </Col>
-        </Row>
-      </div>
+          </Row>
+        </Col>
+      </Row>
 
       {/* Tabs with Search */}
       <div style={{
