@@ -928,8 +928,8 @@ const ProjectDetail: React.FC = () => {
             calculatedStartDate = refDate.format('YYYY-MM-DD');
           }
         }
-        } else {
-          // Fallback to stage date range
+      } else {
+        // Fallback to stage date range
          const [startDate, endDate] = getStageDateRange('technical-site-survey')
         const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
         if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1149,8 +1149,8 @@ const ProjectDetail: React.FC = () => {
             calculatedStartDate = refDate.format('YYYY-MM-DD');
           }
         }
-        } else {
-          // Fallback to stage date range
+      } else {
+        // Fallback to stage date range
          const [startDate, endDate] = getStageDateRange('technical-site-survey')
         const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
         if (milestoneOffsetDirection && milestoneOffsetDays != null) {

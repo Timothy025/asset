@@ -27,6 +27,7 @@ import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import './MasterDataPage.css'
 
+const { TextArea } = Input
 const { Text } = Typography
 
 // ProjectStage type definition
@@ -170,6 +171,10 @@ const MasterDataPage: React.FC = () => {
   // Milestone form state
   const [milestoneNameInput, setMilestoneNameInput] = useState('')
   const [milestoneDescriptionInput, setMilestoneDescriptionInput] = useState('')
+  // Standalone milestone form state (for milestone tab)
+  const [standaloneMilestoneName, setStandaloneMilestoneName] = useState('')
+  const [standaloneMilestoneDescription, setStandaloneMilestoneDescription] = useState('')
+  const [standaloneMilestoneTemplateId, setStandaloneMilestoneTemplateId] = useState<string | null>(null)
   const [milestoneOffsetDirection, setMilestoneOffsetDirection] = useState<'after' | 'before' | null>(null)
   const [milestoneOffsetDays, setMilestoneOffsetDays] = useState<number | null>(null)
   const [milestoneReferenceDateType, setMilestoneReferenceDateType] = useState<'signature' | 'start-date' | 'end-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date'>('signature')
@@ -187,6 +192,7 @@ const MasterDataPage: React.FC = () => {
 
   // Modal visibility states
   const [isAddMilestoneModalVisible, setIsAddMilestoneModalVisible] = useState(false)
+  const [isStandaloneAddMilestoneModalVisible, setIsStandaloneAddMilestoneModalVisible] = useState(false)
   const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false)
   const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false)
   const [isStartReferenceModalOpen, setIsStartReferenceModalOpen] = useState(false)
@@ -1845,7 +1851,7 @@ const MasterDataPage: React.FC = () => {
       title: 'Description',
       key: 'description',
       render: (_: any, record: MilestoneTemplateMilestone) => (
-        <Text style={{ color: '#595959', fontSize: '13px' }}>
+        <Text style={{ color: '#262626', fontSize: '13px' }}>
           {record.description || '-'}
         </Text>
       )
@@ -2137,6 +2143,47 @@ const MasterDataPage: React.FC = () => {
     setTemplateMilestones(updated)
   }
 
+  // Handle saving standalone milestone (from milestone tab)
+  const handleStandaloneMilestoneSave = () => {
+    const name = standaloneMilestoneName.trim()
+    if (!name) {
+      message.warning('Please enter a milestone name')
+      return
+    }
+
+    if (!standaloneMilestoneTemplateId) {
+      message.warning('Please select a template')
+      return
+    }
+
+    const newMilestone: MilestoneTemplateMilestone = {
+      id: `mt-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      name: name,
+      description: standaloneMilestoneDescription.trim() || undefined,
+      dateType: 'signature-date',
+      startDateSource: 'actual'
+    }
+
+    // Add milestone to the selected template
+    setMilestoneTemplates(prev =>
+      prev.map(template => {
+        if (template.id === standaloneMilestoneTemplateId) {
+          return {
+            ...template,
+            milestones: [...template.milestones, newMilestone]
+          }
+        }
+        return template
+      })
+    )
+
+    message.success('Milestone added successfully')
+    setIsStandaloneAddMilestoneModalVisible(false)
+    setStandaloneMilestoneName('')
+    setStandaloneMilestoneDescription('')
+    setStandaloneMilestoneTemplateId(milestoneTemplates.length > 0 ? milestoneTemplates[0].id : null)
+  }
+
   // Handle saving template
   const handleSaveTemplate = () => {
     const trimmedName = templateNameInput.trim()
@@ -2288,8 +2335,10 @@ const MasterDataPage: React.FC = () => {
       setEditingMilestoneTemplate(null)
       setIsMilestoneTemplateModalOpen(true)
     } else if (activeTab === 'milestone') {
-      // TODO: Open add milestone modal
-      message.info('Add milestone functionality coming soon')
+      setStandaloneMilestoneName('')
+      setStandaloneMilestoneDescription('')
+      setStandaloneMilestoneTemplateId(milestoneTemplates.length > 0 ? milestoneTemplates[0].id : null)
+      setIsStandaloneAddMilestoneModalVisible(true)
     } else if (activeTab === 'kpi') {
       setEditingKpi(null)
       setKpiNameInput('')
@@ -3152,7 +3201,7 @@ const MasterDataPage: React.FC = () => {
         </div>
       </Modal>
 
-      {/* Add Milestone Modal */}
+      {/* Add Milestone Modal - Declarative Sentence Style (Matching Project Detail) */}
       <Modal
         title={editingMilestoneIndex !== null ? 'Edit Milestone' : 'Add Milestone'}
         open={isAddMilestoneModalVisible}
@@ -3171,37 +3220,14 @@ const MasterDataPage: React.FC = () => {
             borderColor: colors.primary.main
           }
         }}
-        width={600}
+        width={820}
         centered
         destroyOnClose
       >
         <div style={{ marginTop: 8 }}>
           <div style={{ marginBottom: 16 }}>
-            <label style={{ display: 'block', marginBottom: 8, fontSize: '14px', fontWeight: 500, color: '#262626' }}>
-              Milestone Name <span style={{ color: '#ff4d4f' }}>*</span>
-            </label>
-            <Input
-              value={milestoneNameInput}
-              placeholder="Enter milestone name"
-              onChange={(e) => setMilestoneNameInput(e.target.value)}
-              style={{ fontSize: '14px' }}
-            />
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: 'block', marginBottom: 8, fontSize: '14px', fontWeight: 500, color: '#262626' }}>
-              Description
-            </label>
-            <Input.TextArea
-              value={milestoneDescriptionInput}
-              placeholder="Enter milestone description"
-              onChange={(e) => setMilestoneDescriptionInput(e.target.value)}
-              rows={4}
-              style={{ fontSize: '14px' }}
-            />
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
-              {/* Milestone name */}
+            <div style={{ marginBottom: 8 }}>
+              <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>Milestone Name</Typography.Text>
               <Button
                 type="link"
                 size="small"
@@ -3218,6 +3244,36 @@ const MasterDataPage: React.FC = () => {
               >
                 {milestoneNameInput || 'Milestone name'}
               </Button>
+            </div>
+            <div>
+              <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 4 }}>Description</Typography.Text>
+              <TextArea
+                value={milestoneDescriptionInput}
+                onChange={(e) => setMilestoneDescriptionInput(e.target.value)}
+                placeholder="Enter milestone description"
+                rows={3}
+                style={{ fontSize: 13 }}
+              />
+            </div>
+          </div>
+          <Typography.Paragraph style={{ fontSize: 16, lineHeight: 1.9, marginBottom: 0 }}>
+            {/* Milestone name */}
+            <Button
+              type="link"
+              size="small"
+              onClick={() => setIsMilestoneNameModalOpen(true)}
+              style={{
+                padding: '0 6px',
+                height: 'auto',
+                fontSize: 16,
+                color: colors.primary.main,
+                fontWeight: 500,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 4
+              }}
+            >
+              {milestoneNameInput || 'Milestone name'}
+            </Button>
             {' milestone starts '}
             {/* Start rule: exactly / before n days / after n days */}
             <Button
@@ -3353,7 +3409,6 @@ const MasterDataPage: React.FC = () => {
               {' is completed.'}
             </div>
           </Typography.Paragraph>
-          </div>
         </div>
       </Modal>
 
@@ -4070,6 +4125,79 @@ const MasterDataPage: React.FC = () => {
                 This KPI measures the duration from the start milestone to the end milestone.
               </Text>
             )}
+          </div>
+        </div>
+      </Modal>
+
+      {/* Standalone Add Milestone Modal (for Milestone tab) */}
+      <Modal
+        title="Add Milestone"
+        open={isStandaloneAddMilestoneModalVisible}
+        onCancel={() => {
+          setIsStandaloneAddMilestoneModalVisible(false)
+          setStandaloneMilestoneName('')
+          setStandaloneMilestoneDescription('')
+        }}
+        onOk={handleStandaloneMilestoneSave}
+        okText="Save"
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+        width={600}
+        centered
+        destroyOnClose
+      >
+        <div style={{ marginTop: 16 }}>
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Template <span style={{ color: '#ff4d4f' }}>*</span>
+            </Typography.Text>
+            <Select
+              value={standaloneMilestoneTemplateId}
+              onChange={(value) => setStandaloneMilestoneTemplateId(value)}
+              style={{ width: '100%' }}
+              placeholder="Select a template"
+              size="large"
+            >
+              {milestoneTemplates.map(template => (
+                <Select.Option key={template.id} value={template.id}>
+                  {template.name}
+                </Select.Option>
+              ))}
+            </Select>
+            {milestoneTemplates.length === 0 && (
+              <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+                No templates available. Please create a milestone template first.
+              </Text>
+            )}
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Milestone Name <span style={{ color: '#ff4d4f' }}>*</span>
+            </Typography.Text>
+            <Input
+              value={standaloneMilestoneName}
+              onChange={(e) => setStandaloneMilestoneName(e.target.value)}
+              placeholder="Enter milestone name"
+              size="large"
+            />
+          </div>
+
+          <div>
+            <Typography.Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Description
+            </Typography.Text>
+            <TextArea
+              value={standaloneMilestoneDescription}
+              onChange={(e) => setStandaloneMilestoneDescription(e.target.value)}
+              placeholder="Enter milestone description"
+              rows={4}
+              style={{ fontSize: 13 }}
+            />
           </div>
         </div>
       </Modal>
