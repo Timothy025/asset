@@ -26,7 +26,7 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faImage, faVideo, faFile, faList } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faImage, faVideo, faFile, faList, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { Task, ProjectDetailData, ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -75,7 +75,7 @@ interface Supplier {
 
 interface DSOContact {
   contactPersonName: string
-  contactNumbers: string[]
+  contactNumber: string
 }
 
 interface DSO {
@@ -518,121 +518,121 @@ const MasterDataPage: React.FC = () => {
       key: '1',
       dsoName: 'North America Distribution',
       region: 'United States',
-      contacts: [{ contactPersonName: 'James Anderson', contactNumbers: ['+1-555-234-5678'] }]
+      contacts: [{ contactPersonName: 'James Anderson', contactNumber: '+1-555-234-5678' }]
     },
     {
       key: '2',
       dsoName: 'European Operations Center',
       region: 'United Kingdom',
-      contacts: [{ contactPersonName: 'Emma Thompson', contactNumbers: ['+44-20-7946-0958'] }]
+      contacts: [{ contactPersonName: 'Emma Thompson', contactNumber: '+44-20-7946-0958' }]
     },
     {
       key: '3',
       dsoName: 'Asia Pacific Hub',
       region: 'Singapore',
-      contacts: [{ contactPersonName: 'Wei Chen', contactNumbers: ['+65-6123-4567'] }]
+      contacts: [{ contactPersonName: 'Wei Chen', contactNumber: '+65-6123-4567' }]
     },
     {
       key: '4',
       dsoName: 'Middle East Distribution',
       region: 'United Arab Emirates',
-      contacts: [{ contactPersonName: 'Ahmed Al-Mansoori', contactNumbers: ['+971-4-123-4567'] }]
+      contacts: [{ contactPersonName: 'Ahmed Al-Mansoori', contactNumber: '+971-4-123-4567' }]
     },
     {
       key: '5',
       dsoName: 'Latin America Network',
       region: 'Brazil',
-      contacts: [{ contactPersonName: 'Maria Silva', contactNumbers: ['+55-11-9876-5432'] }]
+      contacts: [{ contactPersonName: 'Maria Silva', contactNumber: '+55-11-9876-5432' }]
     },
     {
       key: '6',
       dsoName: 'Nordic Region Office',
       region: 'Sweden',
-      contacts: [{ contactPersonName: 'Erik Johansson', contactNumbers: ['+46-8-123-4567'] }]
+      contacts: [{ contactPersonName: 'Erik Johansson', contactNumber: '+46-8-123-4567' }]
     },
     {
       key: '7',
       dsoName: 'Central Europe Division',
       region: 'Germany',
-      contacts: [{ contactPersonName: 'Klaus Mueller', contactNumbers: ['+49-30-1234-5678'] }]
+      contacts: [{ contactPersonName: 'Klaus Mueller', contactNumber: '+49-30-1234-5678' }]
     },
     {
       key: '8',
       dsoName: 'South Asia Operations',
       region: 'India',
-      contacts: [{ contactPersonName: 'Priya Sharma', contactNumbers: ['+91-11-2345-6789'] }]
+      contacts: [{ contactPersonName: 'Priya Sharma', contactNumber: '+91-11-2345-6789' }]
     },
     {
       key: '9',
       dsoName: 'East Asia Distribution',
       region: 'Japan',
-      contacts: [{ contactPersonName: 'Yuki Tanaka', contactNumbers: ['+81-3-1234-5678'] }]
+      contacts: [{ contactPersonName: 'Yuki Tanaka', contactNumber: '+81-3-1234-5678' }]
     },
     {
       key: '10',
       dsoName: 'Oceania Regional Office',
       region: 'Australia',
-      contacts: [{ contactPersonName: 'Sarah Mitchell', contactNumbers: ['+61-2-9876-5432'] }]
+      contacts: [{ contactPersonName: 'Sarah Mitchell', contactNumber: '+61-2-9876-5432' }]
     },
     {
       key: '11',
       dsoName: 'Southern Europe Hub',
       region: 'Spain',
-      contacts: [{ contactPersonName: 'Carlos Rodriguez', contactNumbers: ['+34-91-123-4567'] }]
+      contacts: [{ contactPersonName: 'Carlos Rodriguez', contactNumber: '+34-91-123-4567' }]
     },
     {
       key: '12',
       dsoName: 'Eastern Europe Network',
       region: 'Poland',
-      contacts: [{ contactPersonName: 'Anna Kowalski', contactNumbers: ['+48-22-123-4567'] }]
+      contacts: [{ contactPersonName: 'Anna Kowalski', contactNumber: '+48-22-123-4567' }]
     },
     {
       key: '13',
       dsoName: 'African Operations',
       region: 'South Africa',
-      contacts: [{ contactPersonName: 'Thabo Mbeki', contactNumbers: ['+27-11-234-5678'] }]
+      contacts: [{ contactPersonName: 'Thabo Mbeki', contactNumber: '+27-11-234-5678' }]
     },
     {
       key: '14',
       dsoName: 'Southeast Asia Division',
       region: 'Thailand',
-      contacts: [{ contactPersonName: 'Somsak Chai', contactNumbers: ['+66-2-123-4567'] }]
+      contacts: [{ contactPersonName: 'Somsak Chai', contactNumber: '+66-2-123-4567' }]
     },
     {
       key: '15',
       dsoName: 'Canadian Distribution',
       region: 'Canada',
-      contacts: [{ contactPersonName: 'Michael Brown', contactNumbers: ['+1-416-555-1234'] }]
+      contacts: [{ contactPersonName: 'Michael Brown', contactNumber: '+1-416-555-1234' }]
     },
     {
       key: '16',
       dsoName: 'Benelux Regional Office',
       region: 'Netherlands',
-      contacts: [{ contactPersonName: 'Sophie van der Berg', contactNumbers: ['+31-20-123-4567'] }]
+      contacts: [{ contactPersonName: 'Sophie van der Berg', contactNumber: '+31-20-123-4567' }]
     },
     {
       key: '17',
       dsoName: 'Scandinavian Network',
       region: 'Norway',
-      contacts: [{ contactPersonName: 'Lars Hansen', contactNumbers: ['+47-22-123-4567'] }]
+      contacts: [{ contactPersonName: 'Lars Hansen', contactNumber: '+47-22-123-4567' }]
     },
     {
       key: '18',
       dsoName: 'Mediterranean Operations',
       region: 'Italy',
-      contacts: [{ contactPersonName: 'Giuseppe Rossi', contactNumbers: ['+39-02-1234-5678'] }]
+      contacts: [{ contactPersonName: 'Giuseppe Rossi', contactNumber: '+39-02-1234-5678' }]
     },
     {
       key: '19',
       dsoName: 'Central Asia Hub',
       region: 'Turkey',
-      contacts: [{ contactPersonName: 'Mehmet Yılmaz', contactNumbers: ['+90-212-123-4567'] }]
+      contacts: [{ contactPersonName: 'Mehmet Yılmaz', contactNumber: '+90-212-123-4567' }]
     },
     {
       key: '20',
       dsoName: 'Caribbean Distribution',
       region: 'Mexico',
-      contacts: [{ contactPersonName: 'Roberto Martinez', contactNumbers: ['+52-55-1234-5678'] }]
+      contacts: [{ contactPersonName: 'Roberto Martinez', contactNumber: '+52-55-1234-5678' }]
     }
   ])
 
@@ -1351,7 +1351,7 @@ const MasterDataPage: React.FC = () => {
     if (searchValue) {
       filtered = filtered.filter(dso => {
         const contactPersons = dso.contacts.map(c => c.contactPersonName).join(' ')
-        const contactNumbers = dso.contacts.flatMap(c => c.contactNumbers).join(' ')
+        const contactNumbers = dso.contacts.map(c => c.contactNumber).join(' ')
         return dso.dsoName.toLowerCase().includes(searchValue.toLowerCase()) ||
           dso.region.toLowerCase().includes(searchValue.toLowerCase()) ||
           contactPersons.toLowerCase().includes(searchValue.toLowerCase()) ||
@@ -1383,7 +1383,7 @@ const MasterDataPage: React.FC = () => {
 
     if (contactNumberFilter) {
       filtered = filtered.filter(dso =>
-        dso.contacts.some(c => c.contactNumbers.some(n => n.toLowerCase().includes(contactNumberFilter.toLowerCase())))
+        dso.contacts.some(c => c.contactNumber.toLowerCase().includes(contactNumberFilter.toLowerCase()))
       )
     }
 
@@ -1441,13 +1441,6 @@ const MasterDataPage: React.FC = () => {
     return filtered
   }, [searchValue, templateTypeFilter, createdByFilter, templatesData])
 
-  const filteredMilestoneTemplates = useMemo(() => {
-    if (!searchValue) return milestoneTemplates
-    return milestoneTemplates.filter(template =>
-      template.name.toLowerCase().includes(searchValue.toLowerCase())
-    )
-  }, [searchValue, milestoneTemplates])
-
   // Flatten all milestones from all templates into individual milestones
   const allMilestones = useMemo(() => {
     const flattened: Array<MilestoneTemplateMilestone & { templateId: string; templateName: string }> = []
@@ -1469,83 +1462,6 @@ const MasterDataPage: React.FC = () => {
       milestone.name.toLowerCase().includes(searchValue.toLowerCase())
     )
   }, [searchValue, allMilestones])
-
-  // Convert milestone templates to tasks for GanttView
-  const timelineTasks = useMemo((): Task[] => {
-    const tasks: Task[] = []
-    const baseDate = dayjs().startOf('month').toDate()
-    
-    milestoneTemplates.forEach((template, templateIndex) => {
-      template.milestones.forEach((milestone, milestoneIndex) => {
-        const startDate = dayjs(baseDate).add(templateIndex * 30 + milestoneIndex * 5, 'day').format('YYYY-MM-DD')
-        const endDate = milestone.duration 
-          ? dayjs(startDate).add(milestone.duration, 'day').format('YYYY-MM-DD')
-          : dayjs(startDate).add(7, 'day').format('YYYY-MM-DD')
-        
-        tasks.push({
-          id: milestone.id,
-          title: `${template.name} - ${milestone.name}`,
-          description: milestone.description,
-          stage: (milestone.linkedStageKeys?.[0] || 'executive-design') as ProjectStage,
-          completed: false,
-          dueDate: endDate,
-          startDate: startDate,
-          priority: 'medium',
-          tags: [],
-          createdAt: startDate,
-          updatedAt: startDate
-        })
-      })
-    })
-    
-    return tasks
-  }, [milestoneTemplates])
-
-  // Mock project data for GanttView
-  const timelineProject: ProjectDetailData = useMemo(() => ({
-    id: 'masterdata-timeline',
-    name: 'Master Data Timeline',
-    description: 'Timeline view of milestone templates',
-    status: 'active',
-    startDate: dayjs().startOf('month').format('YYYY-MM-DD'),
-    endDate: dayjs().add(6, 'month').endOf('month').format('YYYY-MM-DD'),
-    progress: 0,
-    manager: 'System',
-    team: [],
-    budget: 0,
-    actualCost: 0,
-    isLive: false,
-    fcVersion: 1,
-    fcDate: dayjs().format('YYYY-MM-DD'),
-    fcHistory: [],
-    milestoneHistory: [],
-    stages: {
-      'technical-site-survey': { status: 'not-started', progress: 0 },
-      'preliminary-quotation': { status: 'not-started', progress: 0 },
-      'executive-design': { status: 'not-started', progress: 0 },
-      'quotation': { status: 'not-started', progress: 0 },
-      'permitting': { status: 'not-started', progress: 0 },
-      'installation-planning': { status: 'not-started', progress: 0 },
-      'installation': { status: 'not-started', progress: 0 },
-      'grid-connection-waiting': { status: 'not-started', progress: 0 },
-      'commissioning': { status: 'not-started', progress: 0 }
-    }
-  }), [])
-
-  const getStageColor = (stage: ProjectStage): string => {
-    const stageColors: Record<ProjectStage, string> = {
-      'technical-site-survey': '#722ed1',
-      'preliminary-quotation': '#13c2c2',
-      'executive-design': '#52c41a',
-      'quotation': '#fa8c16',
-      'permitting': '#1890ff',
-      'installation-planning': '#eb2f96',
-      'installation': '#2f54eb',
-      'grid-connection-waiting': '#faad14',
-      'commissioning': '#52c41a'
-    }
-    return stageColors[stage] || '#8c8c8c'
-  }
 
   const filteredKpiData = useMemo(() => {
     // Always ensure we have a valid array
@@ -1933,67 +1849,123 @@ const MasterDataPage: React.FC = () => {
         const bNames = b.contacts.map(c => c.contactPersonName).join(', ')
         return aNames.localeCompare(bNames)
       },
-      render: (_: any, record: DSO) => (
-        <div>
-          {record.contacts.map((contact, idx) => (
-            <div key={idx} style={{ fontSize: '13px', color: '#262626', marginBottom: idx < record.contacts.length - 1 ? '4px' : 0 }}>
-              {contact.contactPersonName}
-            </div>
-          ))}
-        </div>
-      )
-    },
-    {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Contact Number</span>
-          <Popover
-            content={
-              <div style={{ width: 200 }}>
-                <Input
-                  placeholder="Filter by Contact Number"
-                  value={contactNumberFilter}
-                  onChange={(e) => setContactNumberFilter(e.target.value)}
-                  size="small"
-                  allowClear
-                  prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999', fontSize: '12px' }} />}
-                />
+      render: (_: any, record: DSO) => {
+        const firstContact = record.contacts[0]
+        const additionalCount = record.contacts.length - 1
+        
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                {firstContact.contactPersonName}
               </div>
-            }
-            title="Filter by Contact Number"
-            trigger="click"
-            placement="bottomRight"
-          >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: contactNumberFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
-          </Popover>
-        </div>
-      ),
-      dataIndex: 'contactNumber',
-      key: 'contactNumber',
-      sorter: (a, b) => {
-        const aNumbers = a.contacts.flatMap(c => c.contactNumbers).join(', ')
-        const bNumbers = b.contacts.flatMap(c => c.contactNumbers).join(', ')
-        return aNumbers.localeCompare(bNumbers)
-      },
-      render: (_: any, record: DSO) => (
-        <div>
-          {record.contacts.map((contact, contactIdx) => (
-            <div key={contactIdx} style={{ marginBottom: contactIdx < record.contacts.length - 1 ? '4px' : 0 }}>
-              {contact.contactNumbers.map((number, numIdx) => (
-                <div key={numIdx} style={{ fontSize: '13px', color: '#262626', marginBottom: numIdx < contact.contactNumbers.length - 1 ? '2px' : 0 }}>
-                  {number}
-                </div>
-              ))}
+              <div style={{ fontSize: '12px', color: '#666' }}>
+                {firstContact.contactNumber}
+              </div>
             </div>
-          ))}
-        </div>
-      )
+            {additionalCount > 0 && (
+              <Popover
+                content={
+                  <div style={{ padding: '8px 0' }}>
+                    {record.contacts.slice(1).map((contact, idx) => (
+                      <div key={idx} style={{ marginBottom: idx < record.contacts.length - 2 ? '12px' : 0 }}>
+                        <div style={{ fontSize: '13px', fontWeight: 500, color: '#262626', marginBottom: '4px' }}>
+                          {contact.contactPersonName}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#666' }}>
+                          {contact.contactNumber}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                }
+                title="Additional Contacts"
+                trigger="hover"
+                placement="right"
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '24px',
+                    height: '24px',
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '4px',
+                    backgroundColor: '#ffffff',
+                    color: '#666666',
+                    fontSize: '11px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.border = '1px solid #1890ff'
+                    e.currentTarget.style.backgroundColor = '#f0f8ff'
+                    e.currentTarget.style.color = '#1890ff'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.border = '1px solid #d9d9d9'
+                    e.currentTarget.style.backgroundColor = '#ffffff'
+                    e.currentTarget.style.color = '#666666'
+                  }}
+                >
+                  +{additionalCount}
+                </div>
+              </Popover>
+            )}
+            {record.contacts.length > 1 && (
+              <Popover
+                content={
+                  <div style={{ padding: '8px 0', minWidth: '200px' }}>
+                    {record.contacts.map((contact, idx) => (
+                      <div key={idx} style={{ marginBottom: idx < record.contacts.length - 1 ? '12px' : 0 }}>
+                        <div style={{ fontSize: '13px', fontWeight: 500, color: '#262626', marginBottom: '4px' }}>
+                          {contact.contactPersonName}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#666' }}>
+                          {contact.contactNumber}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                }
+                title="All Contacts"
+                trigger="hover"
+                placement="right"
+              >
+                <Button
+                  type="text"
+                  icon={<FontAwesomeIcon icon={faCircleInfo} style={{ fontSize: '14px' }} />}
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    padding: '0',
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '4px',
+                    backgroundColor: '#ffffff',
+                    color: '#666666',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minWidth: '24px'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.border = '1px solid #1890ff'
+                    e.currentTarget.style.backgroundColor = '#f0f8ff'
+                    e.currentTarget.style.color = '#1890ff'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.border = '1px solid #d9d9d9'
+                    e.currentTarget.style.backgroundColor = '#ffffff'
+                    e.currentTarget.style.color = '#666666'
+                  }}
+                />
+              </Popover>
+            )}
+          </div>
+        )
+      }
     },
     {
       title: 'Actions',
@@ -2313,77 +2285,6 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  const milestoneTemplateColumns: ColumnsType<MilestoneTemplate> = [
-    {
-      title: 'Template Name',
-      dataIndex: 'name',
-      key: 'name',
-      render: (text: string) => (
-        <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
-      )
-    },
-    {
-      title: 'Milestones',
-      key: 'milestonesCount',
-      render: (_, record) => (
-        <span>{record.milestones.length}</span>
-      )
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => {
-        const canDelete = record.linkedProjectCount === 0
-
-        return (
-          <Space size="small">
-            <Tooltip title="Edit Milestone Template">
-              <Button
-                type="text"
-                icon={<FontAwesomeIcon icon={faEdit} />}
-                size="small"
-                onClick={() => {
-                  setEditingMilestoneTemplate(record)
-                  setIsMilestoneTemplateModalOpen(true)
-                }}
-              />
-            </Tooltip>
-            <Tooltip
-              title={
-                canDelete
-                  ? 'Delete Milestone Template'
-                  : 'This milestone template is already linked to a project and cannot be deleted.'
-              }
-            >
-              <span>
-                <Popconfirm
-                  title="Are you sure you want to delete this milestone template?"
-                  disabled={!canDelete}
-                  okText="Yes"
-                  cancelText="No"
-                  onConfirm={() => {
-                    setMilestoneTemplates(prev =>
-                      prev.filter(t => t.id !== record.id)
-                    )
-                    message.success('Milestone template deleted successfully.')
-                  }}
-                >
-                  <Button
-                    type="text"
-                    danger
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    size="small"
-                    disabled={!canDelete}
-                  />
-                </Popconfirm>
-              </span>
-            </Tooltip>
-          </Space>
-        )
-      }
-    }
-  ]
-
   const milestoneColumns: ColumnsType<MilestoneTemplateMilestone & { templateId: string; templateName: string }> = [
     {
       title: '#',
@@ -2473,28 +2374,18 @@ const MasterDataPage: React.FC = () => {
   }
 
   const handleAddDso = (values: any) => {
-    // Group contacts by contact person name (primary key)
-    const contactsMap = new Map<string, string[]>()
-    
-    dsoContacts.forEach(contact => {
-      if (contact.contactPersonName.trim()) {
+    // Filter out empty contacts and build contacts array
+    const contacts: DSOContact[] = dsoContacts
+      .filter(contact => contact.contactPersonName.trim() && contact.contactNumber.trim())
+      .map(contact => {
         const fullNumber = contact.countryCode && contact.contactNumber 
           ? `${contact.countryCode}${contact.contactNumber}` 
           : contact.contactNumber
-        if (fullNumber.trim()) {
-          if (!contactsMap.has(contact.contactPersonName)) {
-            contactsMap.set(contact.contactPersonName, [])
-          }
-          contactsMap.get(contact.contactPersonName)!.push(fullNumber)
+        return {
+          contactPersonName: contact.contactPersonName.trim(),
+          contactNumber: fullNumber.trim()
         }
-      }
-    })
-
-    // Convert map to array
-    const contacts: DSOContact[] = Array.from(contactsMap.entries()).map(([name, numbers]) => ({
-      contactPersonName: name,
-      contactNumbers: numbers
-    }))
+      })
 
     if (contacts.length === 0) {
       message.error('Please add at least one contact person with a contact number')
@@ -3471,9 +3362,9 @@ const MasterDataPage: React.FC = () => {
                   {customFields.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '40px 0', color: '#999' }}>
                       <Text type="secondary">No custom fields added yet. Click "Add Field" to create one.</Text>
-                    </div>
+                      </div>
                   ) : (
-                    <div>
+                      <div>
                       {customFields.map((field) => (
                         <div
                           key={field.id}
@@ -3526,23 +3417,23 @@ const MasterDataPage: React.FC = () => {
                                   onClick={() => setEditingCustomFieldId(field.id)}
                                 >
                                   {field.title || 'Untitled Field'}
-                                </div>
+                      </div>
                               )}
                             </Col>
                             <Col style={{ width: '160px' }}>
-                              <Select
+                        <Select
                                 placeholder="Data Type"
-                                style={{ width: '100%' }}
+                          style={{ width: '100%' }}
                                 value={field.datatype}
                                 onChange={(value) => handleUpdateCustomField(field.id, { datatype: value })}
-                                size="small"
+                          size="small"
                               >
                                 {getDataTypeOptions().map(opt => (
                                   <Select.Option key={opt.value} value={opt.value}>
                                     {opt.label}
                                   </Select.Option>
                                 ))}
-                              </Select>
+                        </Select>
                             </Col>
                             <Col>
                               <Tag
@@ -3564,7 +3455,7 @@ const MasterDataPage: React.FC = () => {
                                 type="text"
                                 icon={<FontAwesomeIcon icon={faTrash} />}
                                 onClick={() => handleDeleteCustomField(field.id)}
-                                size="small"
+                          size="small"
                                 style={{
                                   color: '#E23151',
                                   border: 'none',
@@ -3577,7 +3468,7 @@ const MasterDataPage: React.FC = () => {
                           {/* Editable inputs based on datatype */}
                           <div style={{ marginTop: '6px' }}>
                             {(field.datatype === 'text' || field.datatype === 'textarea') && (
-                              <div>
+                      <div>
                                 {field.datatype === 'textarea' ? (
                                   <Input.TextArea
                                     placeholder="Enter value"
@@ -3596,7 +3487,7 @@ const MasterDataPage: React.FC = () => {
                                     bordered={false}
                                   />
                                 )}
-                              </div>
+                      </div>
                             )}
                             
                             {field.datatype === 'number' && (
@@ -3624,15 +3515,15 @@ const MasterDataPage: React.FC = () => {
                             )}
                             
                             {field.datatype === 'image' && (
-                              <Upload
-                                beforeUpload={() => false}
+                        <Upload
+                          beforeUpload={() => false}
                                 onChange={(info) => {
                                   if (info.fileList.length > 0) {
                                     handleUpdateCustomField(field.id, { value: info.fileList[0].name })
                                   }
                                 }}
-                                maxCount={1}
-                              >
+                          maxCount={1}
+                        >
                                 <Button 
                                   type="dashed" 
                                   size="small" 
@@ -3640,20 +3531,20 @@ const MasterDataPage: React.FC = () => {
                                   icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '12px' }} />}
                                 >
                                   Upload Image
-                                </Button>
-                              </Upload>
+                          </Button>
+                        </Upload>
                             )}
                             
                             {field.datatype === 'video' && (
-                              <Upload
-                                beforeUpload={() => false}
+                        <Upload
+                          beforeUpload={() => false}
                                 onChange={(info) => {
                                   if (info.fileList.length > 0) {
                                     handleUpdateCustomField(field.id, { value: info.fileList[0].name })
                                   }
                                 }}
-                                maxCount={1}
-                              >
+                          maxCount={1}
+                        >
                                 <Button 
                                   type="dashed" 
                                   size="small" 
@@ -3661,20 +3552,20 @@ const MasterDataPage: React.FC = () => {
                                   icon={<FontAwesomeIcon icon={faVideo} style={{ fontSize: '12px' }} />}
                                 >
                                   Upload Video
-                                </Button>
-                              </Upload>
+                          </Button>
+                        </Upload>
                             )}
                             
                             {field.datatype === 'document' && (
-                              <Upload
-                                beforeUpload={() => false}
+                        <Upload
+                          beforeUpload={() => false}
                                 onChange={(info) => {
                                   if (info.fileList.length > 0) {
                                     handleUpdateCustomField(field.id, { value: info.fileList[0].name })
                                   }
                                 }}
-                                maxCount={1}
-                              >
+                          maxCount={1}
+                        >
                                 <Button 
                                   type="dashed" 
                                   size="small" 
@@ -3682,18 +3573,18 @@ const MasterDataPage: React.FC = () => {
                                   icon={<FontAwesomeIcon icon={faFile} style={{ fontSize: '12px' }} />}
                                 >
                                   Upload Document
-                                </Button>
-                              </Upload>
+                          </Button>
+                        </Upload>
                             )}
                             
                             {field.datatype === 'select' && (
-                              <div>
-                                <Select
-                                  placeholder="Select option"
+                      <div>
+                        <Select
+                          placeholder="Select option"
                                   value={field.value}
                                   onChange={(value) => handleUpdateCustomField(field.id, { value })}
                                   style={{ width: '100%', fontSize: '12px', marginBottom: '6px' }}
-                                  size="small"
+                          size="small"
                                   dropdownStyle={{ background: '#fff' }}
                                 >
                                   {(field.options || []).map((option, idx) => (
@@ -3701,7 +3592,7 @@ const MasterDataPage: React.FC = () => {
                                       {option}
                                     </Select.Option>
                                   ))}
-                                </Select>
+                        </Select>
                                 <div style={{ marginTop: '6px' }}>
                                   <Space direction="vertical" style={{ width: '100%' }} size={4}>
                                     {((field.options || []).length === 0 ? [''] : field.options || []).map((option, optionIndex) => (
@@ -3715,7 +3606,7 @@ const MasterDataPage: React.FC = () => {
                                             handleUpdateCustomField(field.id, { options: newOptions })
                                           }}
                                           placeholder="Option text"
-                                          size="small"
+                          size="small"
                                           bordered={false}
                                           style={{ flex: 1, fontSize: '12px', cursor: 'text' }}
                                         />
@@ -3723,7 +3614,7 @@ const MasterDataPage: React.FC = () => {
                                           <Button
                                             type="text"
                                             danger
-                                            size="small"
+                          size="small"
                                             icon={<FontAwesomeIcon icon={faTrash} />}
                                             onClick={() => {
                                               const newOptions = (field.options || []).filter((_, i) => i !== optionIndex)
@@ -3757,12 +3648,12 @@ const MasterDataPage: React.FC = () => {
                                       + Add Option
                                     </Button>
                                   </Space>
-                                </div>
-                              </div>
+                      </div>
+                      </div>
                             )}
                             
                             {(field.datatype === 'checkbox' || field.datatype === 'radio') && (
-                              <div>
+                      <div>
                                 <div style={{ padding: '4px 0', marginBottom: '6px' }}>
                                   {(field.options || []).map((option, idx) => (
                                     <div key={idx} style={{ fontSize: '12px', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -3784,9 +3675,9 @@ const MasterDataPage: React.FC = () => {
                                         />
                                       )}
                                       <span>{option}</span>
-                                    </div>
+                      </div>
                                   ))}
-                                </div>
+                      </div>
                                 <div style={{ marginTop: '6px' }}>
                                   <Space direction="vertical" style={{ width: '100%' }} size={4}>
                                     {((field.options || []).length === 0 ? [''] : field.options || []).map((option, optionIndex) => (
@@ -3804,7 +3695,7 @@ const MasterDataPage: React.FC = () => {
                                             handleUpdateCustomField(field.id, { options: newOptions })
                                           }}
                                           placeholder="Option text"
-                                          size="small"
+                          size="small"
                                           bordered={false}
                                           style={{ flex: 1, fontSize: '12px', cursor: 'text' }}
                                         />
@@ -3820,7 +3711,7 @@ const MasterDataPage: React.FC = () => {
                                             }}
                                           />
                                         )}
-                                      </div>
+                      </div>
                                     ))}
                                     <Button
                                       type="text"
@@ -3846,8 +3737,8 @@ const MasterDataPage: React.FC = () => {
                                       + Add {field.datatype === 'checkbox' ? 'Item' : 'Option'}
                                     </Button>
                                   </Space>
-                                </div>
-                              </div>
+                      </div>
+                    </div>
                             )}
                           </div>
                         </div>
@@ -4144,22 +4035,6 @@ const MasterDataPage: React.FC = () => {
                     }}
                     style={{ flex: 1 }}
                   />
-                  <Button
-                    type="dashed"
-                    size="small"
-                    icon={<FontAwesomeIcon icon={faPlus} />}
-                    onClick={() => {
-                      const newContacts = [...dsoContacts]
-                      newContacts[index].contactNumber = contact.contactNumber
-                      // Add another number for the same person
-                      const newContact = { ...contact, contactNumber: '' }
-                      newContacts.splice(index + 1, 0, newContact)
-                      setDsoContacts(newContacts)
-                    }}
-                    title="Add another number for this person"
-                  >
-                    Add Number
-                  </Button>
                 </div>
               </div>
             ))}
