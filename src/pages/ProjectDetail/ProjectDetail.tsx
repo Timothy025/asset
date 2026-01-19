@@ -111,6 +111,17 @@ export interface Task {
   updatedAt: string;
   rebaselinedStartDate?: string;
   rebaselinedEndDate?: string;
+  startDate?: string; // Task start date for dependency calculations
+  baselineStartDate?: string; // Baseline start date
+  baselineEndDate?: string; // Baseline end date
+  dependencies?: Array<{
+    taskId: string;
+    type: 'FS' | 'FF' | 'SS' | 'SF'; // Finish-to-Start, Finish-to-Finish, Start-to-Start, Start-to-Finish
+    leadTime?: number; // Positive for lead (overlap)
+    lagTime?: number; // Positive for lag (delay)
+    leadLagUnit?: 'days' | 'hours' | 'weeks' | 'months';
+  }>;
+  isCritical?: boolean; // Calculated field for critical path
 }
 
 export type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | 'executive-design' | 'quotation' | 'permitting' | 'installation-planning' | 'installation' | 'grid-connection-waiting' | 'commissioning';
@@ -3564,7 +3575,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                   </div>
 
-                </div>
+                    </div>
               </div>
             </div>
 

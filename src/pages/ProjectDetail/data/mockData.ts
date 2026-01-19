@@ -210,6 +210,7 @@ export const mockTasksData: Task[] = [
     stage: 'executive-design',
     completed: true,
     dueDate: '2024-02-15',
+    startDate: '2024-01-15',
     assignee: 'Sarah Johnson',
     priority: 'high',
     tags: ['planning', 'documentation'],
@@ -217,7 +218,9 @@ export const mockTasksData: Task[] = [
     actualHours: 38,
     workgroup: 'Project Management',
     createdAt: '2024-01-15',
-    updatedAt: '2024-02-15'
+    updatedAt: '2024-02-15',
+    baselineStartDate: '2024-01-15',
+    baselineEndDate: '2024-02-15'
   },
   {
     id: 'task-002',
@@ -226,6 +229,7 @@ export const mockTasksData: Task[] = [
     stage: 'executive-design',
     completed: true,
     dueDate: '2024-02-20',
+    startDate: '2024-02-16',
     assignee: 'Mike Chen',
     priority: 'medium',
     tags: ['analysis', 'stakeholders'],
@@ -233,7 +237,15 @@ export const mockTasksData: Task[] = [
     actualHours: 22,
     workgroup: 'Business Analysis',
     createdAt: '2024-01-20',
-    updatedAt: '2024-02-20'
+    updatedAt: '2024-02-20',
+    baselineStartDate: '2024-02-16',
+    baselineEndDate: '2024-02-20',
+    dependencies: [
+      {
+        taskId: 'task-001',
+        type: 'FS' // Finish-to-Start: Starts after task-001 finishes
+      }
+    ]
   },
   {
     id: 'task-003',
@@ -242,6 +254,7 @@ export const mockTasksData: Task[] = [
     stage: 'executive-design',
     completed: true,
     dueDate: '2024-02-25',
+    startDate: '2024-02-16',
     assignee: 'Alex Rodriguez',
     priority: 'high',
     tags: ['risk', 'planning'],
@@ -249,7 +262,17 @@ export const mockTasksData: Task[] = [
     actualHours: 35,
     workgroup: 'Risk Management',
     createdAt: '2024-01-25',
-    updatedAt: '2024-02-25'
+    updatedAt: '2024-02-25',
+    baselineStartDate: '2024-02-16',
+    baselineEndDate: '2024-02-25',
+    dependencies: [
+      {
+        taskId: 'task-001',
+        type: 'SS', // Start-to-Start: Starts when task-001 starts
+        leadTime: 1,
+        leadLagUnit: 'days'
+      }
+    ]
   },
 
   // Permitting Stage
@@ -260,6 +283,7 @@ export const mockTasksData: Task[] = [
     stage: 'permitting',
     completed: true,
     dueDate: '2024-04-15',
+    startDate: '2024-03-01',
     assignee: 'Emily Davis',
     priority: 'urgent',
     tags: ['permits', 'legal'],
@@ -267,7 +291,15 @@ export const mockTasksData: Task[] = [
     actualHours: 65,
     workgroup: 'Legal & Permits',
     createdAt: '2024-03-01',
-    updatedAt: '2024-04-15'
+    updatedAt: '2024-04-15',
+    baselineStartDate: '2024-03-01',
+    baselineEndDate: '2024-04-15',
+    dependencies: [
+      {
+        taskId: 'task-003',
+        type: 'FS' // Finish-to-Start: Starts after risk assessment finishes
+      }
+    ]
   },
   {
     id: 'task-005',
@@ -376,13 +408,22 @@ export const mockTasksData: Task[] = [
     stage: 'installation',
     completed: true,
     dueDate: '2024-08-31',
+    startDate: '2024-07-01',
     assignee: 'Contractor Team A, Contractor Team B',
     priority: 'high',
     tags: ['installation', 'sites-1-10'],
     estimatedHours: 200,
     actualHours: 210,
     createdAt: '2024-07-01',
-    updatedAt: '2024-08-31'
+    updatedAt: '2024-08-31',
+    baselineStartDate: '2024-07-01',
+    baselineEndDate: '2024-08-31',
+    dependencies: [
+      {
+        taskId: 'task-008',
+        type: 'FS' // Finish-to-Start: Starts after equipment procurement
+      }
+    ]
   },
   {
     id: 'task-012',
@@ -391,13 +432,24 @@ export const mockTasksData: Task[] = [
     stage: 'installation',
     completed: true,
     dueDate: '2024-09-30',
+    startDate: '2024-09-01',
     assignee: 'Contractor Team B',
     priority: 'high',
     tags: ['installation', 'sites-11-20'],
     estimatedHours: 200,
     actualHours: 195,
     createdAt: '2024-08-01',
-    updatedAt: '2024-09-30'
+    updatedAt: '2024-09-30',
+    baselineStartDate: '2024-09-01',
+    baselineEndDate: '2024-09-30',
+    dependencies: [
+      {
+        taskId: 'task-011',
+        type: 'FS', // Finish-to-Start: Starts after sites 1-10 complete
+        lagTime: 1,
+        leadLagUnit: 'days'
+      }
+    ]
   },
   {
     id: 'task-013',
@@ -406,6 +458,7 @@ export const mockTasksData: Task[] = [
     stage: 'installation',
     completed: false,
     dueDate: '2024-10-31',
+    startDate: '2024-10-01',
     assignee: 'Contractor Team A, Contractor Team B, Alex Rodriguez',
     priority: 'high',
     tags: ['installation', 'sites-21-30'],
@@ -414,7 +467,15 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-09-01',
     updatedAt: '2024-09-15',
     rebaselinedStartDate: '2024-11-15',
-    rebaselinedEndDate: '2024-12-10'
+    rebaselinedEndDate: '2024-12-10',
+    baselineStartDate: '2024-10-01',
+    baselineEndDate: '2024-10-31',
+    dependencies: [
+      {
+        taskId: 'task-012',
+        type: 'FS' // Finish-to-Start: Starts after sites 11-20 complete
+      }
+    ]
   },
   {
     id: 'task-014',
@@ -457,6 +518,7 @@ export const mockTasksData: Task[] = [
     stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-20',
+    startDate: '2024-12-01',
     assignee: 'Alex Rodriguez',
     priority: 'urgent',
     tags: ['testing', 'commissioning'],
@@ -465,7 +527,17 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-12-01',
     updatedAt: '2024-12-01',
     rebaselinedStartDate: '2024-12-25',
-    rebaselinedEndDate: '2025-01-10'
+    rebaselinedEndDate: '2025-01-10',
+    baselineStartDate: '2024-12-01',
+    baselineEndDate: '2024-12-20',
+    dependencies: [
+      {
+        taskId: 'task-015',
+        type: 'FF', // Finish-to-Finish: Finishes when site 41-50 installation finishes
+        lagTime: 5,
+        leadLagUnit: 'days'
+      }
+    ]
   },
   {
     id: 'task-017',

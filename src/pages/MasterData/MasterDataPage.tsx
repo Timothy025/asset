@@ -18,25 +18,22 @@ import {
   Typography,
   Popover,
   Radio,
-  Checkbox
+  Checkbox,
+  DatePicker,
+  Upload,
+  Row,
+  Col
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faImage, faVideo, faFile, faList } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
+import type { Task, ProjectDetailData, ProjectStage } from '../ProjectDetail/ProjectDetail'
 import './MasterDataPage.css'
 
 const { TextArea } = Input
 const { Text } = Typography
-
-// ProjectStage type definition
-export type ProjectStage =
-  | 'executive-project'
-  | 'permitting'
-  | 'installation-planning'
-  | 'in-installation'
-  | 'operational'
 
 // MilestoneTemplateMilestone interface (matching Project Detail structure)
 export interface MilestoneTemplateMilestone {
@@ -74,6 +71,18 @@ interface Supplier {
   totalOrders: number
   paymentTerms: string
   notes?: string
+}
+
+interface DSOContact {
+  contactPersonName: string
+  contactNumbers: string[]
+}
+
+interface DSO {
+  key: string
+  dsoName: string
+  region: string
+  contacts: DSOContact[]
 }
 
 interface SparePart {
@@ -115,6 +124,14 @@ interface MilestoneTemplate {
   linkedProjectCount: number
 }
 
+interface CustomField {
+  id: string
+  title: string
+  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio'
+  value?: any
+  options?: string[] // For select, checkbox, radio
+}
+
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<string>('templates')
@@ -123,6 +140,7 @@ const MasterDataPage: React.FC = () => {
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
+  const [isAddDsoModalOpen, setIsAddDsoModalOpen] = useState(false)
   const [kpiData, setKpiData] = useState<Array<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }>>([
     { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' },
     { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
@@ -160,8 +178,31 @@ const MasterDataPage: React.FC = () => {
   const [addSupplierForm] = Form.useForm()
   const [addSpareForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
-  const [milestoneTemplateForm] = Form.useForm()
+  const [addDsoForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
+  const [customFields, setCustomFields] = useState<CustomField[]>([
+    { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', value: '' },
+    { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: null },
+    { id: 'field-3', title: 'Landlord', datatype: 'text', value: '' },
+    { id: 'field-4', title: 'STELLANTIS', datatype: 'select', value: undefined, options: ['SI', 'NO'] },
+    { id: 'field-5', title: 'ID Hubspot', datatype: 'number', value: undefined },
+    { id: 'field-6', title: 'PLANIMETRIA', datatype: 'document', value: null },
+    { id: 'field-7', title: 'CONVENZIONE', datatype: 'document', value: null },
+    { id: 'field-8', title: 'PROGETTO ELETTRICO', datatype: 'document', value: null },
+    { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'] },
+    { id: 'field-10', title: 'Visura Catastale', datatype: 'document', value: null },
+    { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'] },
+    { id: 'field-12', title: 'CPI', datatype: 'select', value: undefined, options: ['SI', 'NO'] },
+    { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'] },
+    { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', value: '' },
+    { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', value: '' },
+    { id: 'field-16', title: 'PM', datatype: 'text', value: '' },
+    { id: 'field-17', title: 'STATUS', datatype: 'text', value: '' },
+    { id: 'field-18', title: 'PROPOSTA KO', datatype: 'text', value: '' },
+    { id: 'field-19', title: 'DATA KO', datatype: 'date', value: null },
+    { id: 'field-20', title: 'MOTIVAZIONE KO', datatype: 'text', value: '' }
+  ])
+  const [editingCustomFieldId, setEditingCustomFieldId] = useState<string | null>(null)
 
   // Milestone configuration state (matching Project Detail)
   const [templateNameInput, setTemplateNameInput] = useState<string>('')
@@ -204,31 +245,66 @@ const MasterDataPage: React.FC = () => {
   const [skuFilter, setSkuFilter] = useState<string>('')
   const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
   const [createdByFilter, setCreatedByFilter] = useState<string[]>([])
+  const [regionFilter, setRegionFilter] = useState<string>('')
+  // DSO column filters
+  const [dsoNameFilter, setDsoNameFilter] = useState<string>('')
+  const [regionFilterColumn, setRegionFilterColumn] = useState<string>('')
+  const [contactPersonFilter, setContactPersonFilter] = useState<string>('')
+  const [contactNumberFilter, setContactNumberFilter] = useState<string>('')
 
   // Stage labels and order (matching Project Detail)
   const stageLabels: Record<ProjectStage, string> = {
-    'executive-project': 'Executive Project',
+    'technical-site-survey': 'Technical Site Survey',
+    'preliminary-quotation': 'Preliminary Quotation',
+    'executive-design': 'Executive Design',
+    'quotation': 'Quotation',
     'permitting': 'Permitting',
     'installation-planning': 'Installation Planning',
-    'in-installation': 'In Installation',
-    'operational': 'Operational'
+    'installation': 'Installation',
+    'grid-connection-waiting': 'Grid Connection Waiting',
+    'commissioning': 'Commissioning'
   }
 
   const stageOrder: ProjectStage[] = [
-    'executive-project',
+    'technical-site-survey',
+    'preliminary-quotation',
+    'executive-design',
+    'quotation',
     'permitting',
     'installation-planning',
-    'in-installation',
-    'operational'
+    'installation',
+    'grid-connection-waiting',
+    'commissioning'
   ]
 
   // Mock stages for checklist selection (similar to MilestoneTemplateModal)
   const mockStages = [
     {
-      key: 'executive-project' as ProjectStage,
-      label: 'Executive Project',
+      key: 'technical-site-survey' as ProjectStage,
+      label: 'Technical Site Survey',
+      subStages: [
+        { id: 'substage_site-survey', title: 'Site Survey' }
+      ]
+    },
+    {
+      key: 'preliminary-quotation' as ProjectStage,
+      label: 'Preliminary Quotation',
+      subStages: [
+        { id: 'substage_preliminary-quote', title: 'Preliminary Quote' }
+      ]
+    },
+    {
+      key: 'executive-design' as ProjectStage,
+      label: 'Executive Design',
       subStages: [
         { id: 'substage_executive-charter', title: 'Project Charter Development' }
+      ]
+    },
+    {
+      key: 'quotation' as ProjectStage,
+      label: 'Quotation',
+      subStages: [
+        { id: 'substage_quotation', title: 'Quotation' }
       ]
     },
     {
@@ -246,15 +322,22 @@ const MasterDataPage: React.FC = () => {
       ]
     },
     {
-      key: 'in-installation' as ProjectStage,
-      label: 'In Installation',
+      key: 'installation' as ProjectStage,
+      label: 'Installation',
       subStages: [
         { id: 'substage_installation-field', title: 'Field Installation Checklist' }
       ]
     },
     {
-      key: 'operational' as ProjectStage,
-      label: 'Operational',
+      key: 'grid-connection-waiting' as ProjectStage,
+      label: 'Grid Connection Waiting',
+      subStages: [
+        { id: 'substage_grid-connection', title: 'Grid Connection' }
+      ]
+    },
+    {
+      key: 'commissioning' as ProjectStage,
+      label: 'Commissioning',
       subStages: [
         { id: 'substage_operational-handover', title: 'Handover & Go-Live' }
       ]
@@ -295,7 +378,7 @@ const MasterDataPage: React.FC = () => {
           startDateSource: 'planned',
           offsetDirection: 'after',
           offsetDays: 0,
-          linkedStageKeys: ['executive-project'],
+          linkedStageKeys: ['executive-design'],
           linkedSubStageIds: ['substage_executive-charter']
         },
         {
@@ -313,7 +396,7 @@ const MasterDataPage: React.FC = () => {
           name: 'Installation completed',
           description: 'Physical installation of all charging equipment has been finished',
           dateType: 'checklist-start-date',
-          linkedStageKeys: ['in-installation'],
+          linkedStageKeys: ['installation'],
           linkedSubStageIds: ['substage_installation-field']
         },
         {
@@ -321,7 +404,7 @@ const MasterDataPage: React.FC = () => {
           name: 'Go-live',
           description: 'Charging station is operational and ready for public use',
           dateType: 'checklist-start-date',
-          linkedStageKeys: ['operational'],
+          linkedStageKeys: ['commissioning'],
           linkedSubStageIds: ['substage_operational-handover']
         }
       ],
@@ -339,14 +422,14 @@ const MasterDataPage: React.FC = () => {
           startDateSource: 'planned',
           offsetDirection: 'after',
           offsetDays: 2,
-          linkedStageKeys: ['executive-project']
+          linkedStageKeys: ['executive-design']
         },
         {
           id: 'mt-2-m2',
           name: 'Charger installed',
           description: 'Charging equipment has been physically installed at the site',
           dateType: 'checklist-start-date',
-          linkedStageKeys: ['in-installation'],
+          linkedStageKeys: ['installation'],
           linkedSubStageIds: ['substage_installation-field']
         },
         {
@@ -354,7 +437,7 @@ const MasterDataPage: React.FC = () => {
           name: 'Commissioning completed',
           description: 'Final testing and commissioning of the charging station is complete',
           dateType: 'checklist-start-date',
-          linkedStageKeys: ['operational'],
+          linkedStageKeys: ['commissioning'],
           linkedSubStageIds: ['substage_operational-handover']
         }
       ],
@@ -363,7 +446,7 @@ const MasterDataPage: React.FC = () => {
   ])
 
   // Mock data
-  const suppliersData: Supplier[] = [
+  const suppliersData: Supplier[] = useMemo(() => [
     {
       key: '1',
       supplierId: 'SUP001',
@@ -424,9 +507,136 @@ const MasterDataPage: React.FC = () => {
       paymentTerms: 'COD',
       notes: 'Temporarily suspended due to quality issues'
     }
-  ]
+  ], [])
 
-  const sparePartsData: SparePart[] = [
+  const [dsoContacts, setDsoContacts] = useState<Array<{ contactPersonName: string; countryCode: string; contactNumber: string }>>([
+    { contactPersonName: '', countryCode: '+91', contactNumber: '' }
+  ])
+
+  const [dsoData, setDsoData] = useState<DSO[]>([
+    {
+      key: '1',
+      dsoName: 'North America Distribution',
+      region: 'United States',
+      contacts: [{ contactPersonName: 'James Anderson', contactNumbers: ['+1-555-234-5678'] }]
+    },
+    {
+      key: '2',
+      dsoName: 'European Operations Center',
+      region: 'United Kingdom',
+      contacts: [{ contactPersonName: 'Emma Thompson', contactNumbers: ['+44-20-7946-0958'] }]
+    },
+    {
+      key: '3',
+      dsoName: 'Asia Pacific Hub',
+      region: 'Singapore',
+      contacts: [{ contactPersonName: 'Wei Chen', contactNumbers: ['+65-6123-4567'] }]
+    },
+    {
+      key: '4',
+      dsoName: 'Middle East Distribution',
+      region: 'United Arab Emirates',
+      contacts: [{ contactPersonName: 'Ahmed Al-Mansoori', contactNumbers: ['+971-4-123-4567'] }]
+    },
+    {
+      key: '5',
+      dsoName: 'Latin America Network',
+      region: 'Brazil',
+      contacts: [{ contactPersonName: 'Maria Silva', contactNumbers: ['+55-11-9876-5432'] }]
+    },
+    {
+      key: '6',
+      dsoName: 'Nordic Region Office',
+      region: 'Sweden',
+      contacts: [{ contactPersonName: 'Erik Johansson', contactNumbers: ['+46-8-123-4567'] }]
+    },
+    {
+      key: '7',
+      dsoName: 'Central Europe Division',
+      region: 'Germany',
+      contacts: [{ contactPersonName: 'Klaus Mueller', contactNumbers: ['+49-30-1234-5678'] }]
+    },
+    {
+      key: '8',
+      dsoName: 'South Asia Operations',
+      region: 'India',
+      contacts: [{ contactPersonName: 'Priya Sharma', contactNumbers: ['+91-11-2345-6789'] }]
+    },
+    {
+      key: '9',
+      dsoName: 'East Asia Distribution',
+      region: 'Japan',
+      contacts: [{ contactPersonName: 'Yuki Tanaka', contactNumbers: ['+81-3-1234-5678'] }]
+    },
+    {
+      key: '10',
+      dsoName: 'Oceania Regional Office',
+      region: 'Australia',
+      contacts: [{ contactPersonName: 'Sarah Mitchell', contactNumbers: ['+61-2-9876-5432'] }]
+    },
+    {
+      key: '11',
+      dsoName: 'Southern Europe Hub',
+      region: 'Spain',
+      contacts: [{ contactPersonName: 'Carlos Rodriguez', contactNumbers: ['+34-91-123-4567'] }]
+    },
+    {
+      key: '12',
+      dsoName: 'Eastern Europe Network',
+      region: 'Poland',
+      contacts: [{ contactPersonName: 'Anna Kowalski', contactNumbers: ['+48-22-123-4567'] }]
+    },
+    {
+      key: '13',
+      dsoName: 'African Operations',
+      region: 'South Africa',
+      contacts: [{ contactPersonName: 'Thabo Mbeki', contactNumbers: ['+27-11-234-5678'] }]
+    },
+    {
+      key: '14',
+      dsoName: 'Southeast Asia Division',
+      region: 'Thailand',
+      contacts: [{ contactPersonName: 'Somsak Chai', contactNumbers: ['+66-2-123-4567'] }]
+    },
+    {
+      key: '15',
+      dsoName: 'Canadian Distribution',
+      region: 'Canada',
+      contacts: [{ contactPersonName: 'Michael Brown', contactNumbers: ['+1-416-555-1234'] }]
+    },
+    {
+      key: '16',
+      dsoName: 'Benelux Regional Office',
+      region: 'Netherlands',
+      contacts: [{ contactPersonName: 'Sophie van der Berg', contactNumbers: ['+31-20-123-4567'] }]
+    },
+    {
+      key: '17',
+      dsoName: 'Scandinavian Network',
+      region: 'Norway',
+      contacts: [{ contactPersonName: 'Lars Hansen', contactNumbers: ['+47-22-123-4567'] }]
+    },
+    {
+      key: '18',
+      dsoName: 'Mediterranean Operations',
+      region: 'Italy',
+      contacts: [{ contactPersonName: 'Giuseppe Rossi', contactNumbers: ['+39-02-1234-5678'] }]
+    },
+    {
+      key: '19',
+      dsoName: 'Central Asia Hub',
+      region: 'Turkey',
+      contacts: [{ contactPersonName: 'Mehmet Yılmaz', contactNumbers: ['+90-212-123-4567'] }]
+    },
+    {
+      key: '20',
+      dsoName: 'Caribbean Distribution',
+      region: 'Mexico',
+      contacts: [{ contactPersonName: 'Roberto Martinez', contactNumbers: ['+52-55-1234-5678'] }]
+    }
+  ])
+
+  const sparePartsData: SparePart[] = useMemo(() => [
     {
       key: '1',
       partNumberSeries: 'CBL-SERIES-A',
@@ -731,9 +941,9 @@ const MasterDataPage: React.FC = () => {
       compatibleChargers: ['CP029', 'CP030'],
       nextDelivery: '2024-03-25'
     }
-  ]
+  ], [])
 
-  const templatesData: Template[] = [
+  const templatesData: Template[] = useMemo(() => [
     {
       key: '1',
       templateId: 'TMP002',
@@ -822,7 +1032,7 @@ const MasterDataPage: React.FC = () => {
       lastModified: '2024-02-03',
       createdBy: 'Mike Wilson'
     }
-  ]
+  ], [])
 
   // Get unique created by values
   const uniqueCreatedByValues = useMemo(() => {
@@ -835,9 +1045,9 @@ const MasterDataPage: React.FC = () => {
     const baseStages = [
       // Executive Project
       {
-        id: 'stage_executive-project',
-        stageKey: 'executive-project',
-        stageLabel: 'Executive Project',
+        id: 'stage_executive-design',
+        stageKey: 'executive-design',
+        stageLabel: 'Executive Design',
         dateRange: null,
         subStages: [
           {
@@ -984,9 +1194,9 @@ const MasterDataPage: React.FC = () => {
       },
       // In Installation
       {
-        id: 'stage_in-installation',
-        stageKey: 'in-installation',
-        stageLabel: 'In Installation',
+        id: 'stage_installation',
+        stageKey: 'installation',
+        stageLabel: 'Installation',
         dateRange: null,
         subStages: [
           {
@@ -1034,9 +1244,9 @@ const MasterDataPage: React.FC = () => {
       },
       // Operational
       {
-        id: 'stage_operational',
-        stageKey: 'operational',
-        stageLabel: 'Operational',
+        id: 'stage_commissioning',
+        stageKey: 'commissioning',
+        stageLabel: 'Commissioning',
         dateRange: null,
         subStages: [
           {
@@ -1085,7 +1295,7 @@ const MasterDataPage: React.FC = () => {
         startDateSource: 'planned',
         offsetDirection: 'after',
         offsetDays: 0,
-        linkedStageKeys: ['executive-project'],
+        linkedStageKeys: ['executive-design'],
         linkedChecklistItemIds: ['substage_executive-charter']
       },
       {
@@ -1101,14 +1311,14 @@ const MasterDataPage: React.FC = () => {
         id: 'ms-3',
         name: 'Installation completed',
         dateType: 'checklist-start-date',
-        linkedStageKeys: ['in-installation'],
+        linkedStageKeys: ['installation'],
         linkedChecklistItemIds: ['substage_installation-field']
       },
       {
         id: 'ms-4',
         name: 'Go-live',
         dateType: 'checklist-start-date',
-        linkedStageKeys: ['operational'],
+        linkedStageKeys: ['commissioning'],
         linkedChecklistItemIds: ['substage_operational-handover']
       }
     ]
@@ -1133,6 +1343,52 @@ const MasterDataPage: React.FC = () => {
       supplier.gstNumber.toLowerCase().includes(searchValue.toLowerCase())
     )
   }, [searchValue, suppliersData])
+
+  const filteredDSOs = useMemo(() => {
+    let filtered = dsoData
+
+    // Apply search filter
+    if (searchValue) {
+      filtered = filtered.filter(dso => {
+        const contactPersons = dso.contacts.map(c => c.contactPersonName).join(' ')
+        const contactNumbers = dso.contacts.flatMap(c => c.contactNumbers).join(' ')
+        return dso.dsoName.toLowerCase().includes(searchValue.toLowerCase()) ||
+          dso.region.toLowerCase().includes(searchValue.toLowerCase()) ||
+          contactPersons.toLowerCase().includes(searchValue.toLowerCase()) ||
+          contactNumbers.toLowerCase().includes(searchValue.toLowerCase())
+      })
+    }
+
+    // Apply header region filter (from header dropdown)
+    if (regionFilter) {
+      filtered = filtered.filter(dso => dso.region === regionFilter)
+    }
+
+    // Apply column filters
+    if (dsoNameFilter) {
+      filtered = filtered.filter(dso =>
+        dso.dsoName.toLowerCase().includes(dsoNameFilter.toLowerCase())
+      )
+    }
+
+    if (regionFilterColumn) {
+      filtered = filtered.filter(dso => dso.region === regionFilterColumn)
+    }
+
+    if (contactPersonFilter) {
+      filtered = filtered.filter(dso =>
+        dso.contacts.some(c => c.contactPersonName.toLowerCase().includes(contactPersonFilter.toLowerCase()))
+      )
+    }
+
+    if (contactNumberFilter) {
+      filtered = filtered.filter(dso =>
+        dso.contacts.some(c => c.contactNumbers.some(n => n.toLowerCase().includes(contactNumberFilter.toLowerCase())))
+      )
+    }
+
+    return filtered
+  }, [searchValue, regionFilter, dsoNameFilter, regionFilterColumn, contactPersonFilter, contactNumberFilter, dsoData])
 
   const filteredSpareParts = useMemo(() => {
     let filtered = sparePartsData
@@ -1213,6 +1469,83 @@ const MasterDataPage: React.FC = () => {
       milestone.name.toLowerCase().includes(searchValue.toLowerCase())
     )
   }, [searchValue, allMilestones])
+
+  // Convert milestone templates to tasks for GanttView
+  const timelineTasks = useMemo((): Task[] => {
+    const tasks: Task[] = []
+    const baseDate = dayjs().startOf('month').toDate()
+    
+    milestoneTemplates.forEach((template, templateIndex) => {
+      template.milestones.forEach((milestone, milestoneIndex) => {
+        const startDate = dayjs(baseDate).add(templateIndex * 30 + milestoneIndex * 5, 'day').format('YYYY-MM-DD')
+        const endDate = milestone.duration 
+          ? dayjs(startDate).add(milestone.duration, 'day').format('YYYY-MM-DD')
+          : dayjs(startDate).add(7, 'day').format('YYYY-MM-DD')
+        
+        tasks.push({
+          id: milestone.id,
+          title: `${template.name} - ${milestone.name}`,
+          description: milestone.description,
+          stage: (milestone.linkedStageKeys?.[0] || 'executive-design') as ProjectStage,
+          completed: false,
+          dueDate: endDate,
+          startDate: startDate,
+          priority: 'medium',
+          tags: [],
+          createdAt: startDate,
+          updatedAt: startDate
+        })
+      })
+    })
+    
+    return tasks
+  }, [milestoneTemplates])
+
+  // Mock project data for GanttView
+  const timelineProject: ProjectDetailData = useMemo(() => ({
+    id: 'masterdata-timeline',
+    name: 'Master Data Timeline',
+    description: 'Timeline view of milestone templates',
+    status: 'active',
+    startDate: dayjs().startOf('month').format('YYYY-MM-DD'),
+    endDate: dayjs().add(6, 'month').endOf('month').format('YYYY-MM-DD'),
+    progress: 0,
+    manager: 'System',
+    team: [],
+    budget: 0,
+    actualCost: 0,
+    isLive: false,
+    fcVersion: 1,
+    fcDate: dayjs().format('YYYY-MM-DD'),
+    fcHistory: [],
+    milestoneHistory: [],
+    stages: {
+      'technical-site-survey': { status: 'not-started', progress: 0 },
+      'preliminary-quotation': { status: 'not-started', progress: 0 },
+      'executive-design': { status: 'not-started', progress: 0 },
+      'quotation': { status: 'not-started', progress: 0 },
+      'permitting': { status: 'not-started', progress: 0 },
+      'installation-planning': { status: 'not-started', progress: 0 },
+      'installation': { status: 'not-started', progress: 0 },
+      'grid-connection-waiting': { status: 'not-started', progress: 0 },
+      'commissioning': { status: 'not-started', progress: 0 }
+    }
+  }), [])
+
+  const getStageColor = (stage: ProjectStage): string => {
+    const stageColors: Record<ProjectStage, string> = {
+      'technical-site-survey': '#722ed1',
+      'preliminary-quotation': '#13c2c2',
+      'executive-design': '#52c41a',
+      'quotation': '#fa8c16',
+      'permitting': '#1890ff',
+      'installation-planning': '#eb2f96',
+      'installation': '#2f54eb',
+      'grid-connection-waiting': '#faad14',
+      'commissioning': '#52c41a'
+    }
+    return stageColors[stage] || '#8c8c8c'
+  }
 
   const filteredKpiData = useMemo(() => {
     // Always ensure we have a valid array
@@ -1460,6 +1793,223 @@ const MasterDataPage: React.FC = () => {
           </Tooltip>
           <Popconfirm
             title="Delete this supplier?"
+            okText="Yes"
+            cancelText="No"
+          >
+            <Tooltip title="Delete">
+              <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
+                size="small"
+              />
+            </Tooltip>
+          </Popconfirm>
+        </Space>
+      )
+    }
+  ]
+
+  // DSO columns
+  const dsoColumns: ColumnsType<DSO> = [
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>DSO Name</span>
+          <Popover
+            content={
+              <div style={{ width: 200 }}>
+                <Input
+                  placeholder="Filter by DSO Name"
+                  value={dsoNameFilter}
+                  onChange={(e) => setDsoNameFilter(e.target.value)}
+                  size="small"
+                  allowClear
+                  prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999', fontSize: '12px' }} />}
+                />
+              </div>
+            }
+            title="Filter by DSO Name"
+            trigger="click"
+            placement="bottomRight"
+          >
+            <FontAwesomeIcon icon={faFilter}
+              style={{
+                color: dsoNameFilter ? '#1890ff' : '#999',
+                cursor: 'pointer',
+                fontSize: '12px'
+              }}
+            />
+          </Popover>
+        </div>
+      ),
+      dataIndex: 'dsoName',
+      key: 'dsoName',
+      sorter: (a, b) => a.dsoName.localeCompare(b.dsoName),
+      render: (text: string) => (
+        <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
+      )
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>Region</span>
+          <Popover
+            content={
+              <div style={{ width: 200 }}>
+                <Select
+                  placeholder="Filter by Region"
+                  value={regionFilterColumn || undefined}
+                  onChange={(value) => setRegionFilterColumn(value || '')}
+                  style={{ width: '100%' }}
+                  size="small"
+                  allowClear
+                  showSearch
+                  filterOption={(input, option) =>
+                    (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+                  }
+                >
+                  {Array.from(new Set(dsoData.map(dso => dso.region))).map(region => (
+                    <Select.Option key={region} value={region}>{region}</Select.Option>
+                  ))}
+                </Select>
+              </div>
+            }
+            title="Filter by Region"
+            trigger="click"
+            placement="bottomRight"
+          >
+            <FontAwesomeIcon icon={faFilter}
+              style={{
+                color: regionFilterColumn ? '#1890ff' : '#999',
+                cursor: 'pointer',
+                fontSize: '12px'
+              }}
+            />
+          </Popover>
+        </div>
+      ),
+      dataIndex: 'region',
+      key: 'region',
+      sorter: (a, b) => a.region.localeCompare(b.region),
+      render: (text: string) => (
+        <div style={{ fontSize: '13px', color: '#262626' }}>{text}</div>
+      )
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>Contact Person Name</span>
+          <Popover
+            content={
+              <div style={{ width: 200 }}>
+                <Input
+                  placeholder="Filter by Contact Person"
+                  value={contactPersonFilter}
+                  onChange={(e) => setContactPersonFilter(e.target.value)}
+                  size="small"
+                  allowClear
+                  prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999', fontSize: '12px' }} />}
+                />
+              </div>
+            }
+            title="Filter by Contact Person Name"
+            trigger="click"
+            placement="bottomRight"
+          >
+            <FontAwesomeIcon icon={faFilter}
+              style={{
+                color: contactPersonFilter ? '#1890ff' : '#999',
+                cursor: 'pointer',
+                fontSize: '12px'
+              }}
+            />
+          </Popover>
+        </div>
+      ),
+      dataIndex: 'contactPersonName',
+      key: 'contactPersonName',
+      sorter: (a, b) => {
+        const aNames = a.contacts.map(c => c.contactPersonName).join(', ')
+        const bNames = b.contacts.map(c => c.contactPersonName).join(', ')
+        return aNames.localeCompare(bNames)
+      },
+      render: (_: any, record: DSO) => (
+        <div>
+          {record.contacts.map((contact, idx) => (
+            <div key={idx} style={{ fontSize: '13px', color: '#262626', marginBottom: idx < record.contacts.length - 1 ? '4px' : 0 }}>
+              {contact.contactPersonName}
+            </div>
+          ))}
+        </div>
+      )
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>Contact Number</span>
+          <Popover
+            content={
+              <div style={{ width: 200 }}>
+                <Input
+                  placeholder="Filter by Contact Number"
+                  value={contactNumberFilter}
+                  onChange={(e) => setContactNumberFilter(e.target.value)}
+                  size="small"
+                  allowClear
+                  prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999', fontSize: '12px' }} />}
+                />
+              </div>
+            }
+            title="Filter by Contact Number"
+            trigger="click"
+            placement="bottomRight"
+          >
+            <FontAwesomeIcon icon={faFilter}
+              style={{
+                color: contactNumberFilter ? '#1890ff' : '#999',
+                cursor: 'pointer',
+                fontSize: '12px'
+              }}
+            />
+          </Popover>
+        </div>
+      ),
+      dataIndex: 'contactNumber',
+      key: 'contactNumber',
+      sorter: (a, b) => {
+        const aNumbers = a.contacts.flatMap(c => c.contactNumbers).join(', ')
+        const bNumbers = b.contacts.flatMap(c => c.contactNumbers).join(', ')
+        return aNumbers.localeCompare(bNumbers)
+      },
+      render: (_: any, record: DSO) => (
+        <div>
+          {record.contacts.map((contact, contactIdx) => (
+            <div key={contactIdx} style={{ marginBottom: contactIdx < record.contacts.length - 1 ? '4px' : 0 }}>
+              {contact.contactNumbers.map((number, numIdx) => (
+                <div key={numIdx} style={{ fontSize: '13px', color: '#262626', marginBottom: numIdx < contact.contactNumbers.length - 1 ? '2px' : 0 }}>
+                  {number}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 100,
+      render: (_, record) => (
+        <Space size="small">
+          <Tooltip title="Edit">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
+              size="small"
+            />
+          </Tooltip>
+          <Popconfirm
+            title="Delete this DSO?"
             okText="Yes"
             cancelText="No"
           >
@@ -1922,6 +2472,48 @@ const MasterDataPage: React.FC = () => {
     addSupplierForm.resetFields()
   }
 
+  const handleAddDso = (values: any) => {
+    // Group contacts by contact person name (primary key)
+    const contactsMap = new Map<string, string[]>()
+    
+    dsoContacts.forEach(contact => {
+      if (contact.contactPersonName.trim()) {
+        const fullNumber = contact.countryCode && contact.contactNumber 
+          ? `${contact.countryCode}${contact.contactNumber}` 
+          : contact.contactNumber
+        if (fullNumber.trim()) {
+          if (!contactsMap.has(contact.contactPersonName)) {
+            contactsMap.set(contact.contactPersonName, [])
+          }
+          contactsMap.get(contact.contactPersonName)!.push(fullNumber)
+        }
+      }
+    })
+
+    // Convert map to array
+    const contacts: DSOContact[] = Array.from(contactsMap.entries()).map(([name, numbers]) => ({
+      contactPersonName: name,
+      contactNumbers: numbers
+    }))
+
+    if (contacts.length === 0) {
+      message.error('Please add at least one contact person with a contact number')
+      return
+    }
+
+    const newDso: DSO = {
+      key: String(dsoData.length + 1),
+      dsoName: values.dsoName,
+      region: values.region,
+      contacts: contacts
+    }
+    setDsoData([...dsoData, newDso])
+    message.success('DSO added successfully')
+    setIsAddDsoModalOpen(false)
+    addDsoForm.resetFields()
+    setDsoContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
+  }
+
 
   const handleAddSparePart = (values: any) => {
     const sparePartData = {
@@ -2329,16 +2921,95 @@ const MasterDataPage: React.FC = () => {
 
   const getAddButtonText = () => {
     if (activeTab === 'suppliers') return 'Add Supplier'
+    if (activeTab === 'dso') return 'Add DSO'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     if (activeTab === 'milestone') return 'Add Milestone'
     if (activeTab === 'kpi') return 'Add KPI'
+    if (activeTab === 'custom-fields') return 'Add Field'
     return 'Add Spare Part'
+  }
+
+  const getDataTypeOptions = () => [
+    { value: 'text', label: 'Text' },
+    { value: 'number', label: 'Number' },
+    { value: 'textarea', label: 'Long Text' },
+    { value: 'date', label: 'Date' },
+    { value: 'select', label: 'Dropdown' },
+    { value: 'image', label: 'Image' },
+    { value: 'video', label: 'Video' },
+    { value: 'document', label: 'Document' },
+    { value: 'checkbox', label: 'Checkbox' },
+    { value: 'radio', label: 'Radio' }
+  ]
+
+  const getDataTypeLabel = (dataType: string): string => {
+    const option = getDataTypeOptions().find(opt => opt.value === dataType)
+    return option ? option.label : dataType.charAt(0).toUpperCase() + dataType.slice(1).replace(/_/g, ' ')
+  }
+
+  const getDataTypeColor = (dataType: string): string => {
+    const colorMap: Record<string, string> = {
+      'text': 'blue',
+      'textarea': 'cyan',
+      'select': 'purple',
+      'radio': 'purple',
+      'checkbox': 'purple',
+      'image': 'green',
+      'video': 'green',
+      'document': 'green',
+      'number': 'orange',
+      'date': 'magenta'
+    }
+    return colorMap[dataType] || 'default'
+  }
+
+  const handleAddCustomField = () => {
+    const newField: CustomField = {
+      id: `field-${Date.now()}`,
+      title: '',
+      datatype: 'text',
+      value: ''
+    }
+    setCustomFields([...customFields, newField])
+    setEditingCustomFieldId(newField.id)
+  }
+
+  const handleUpdateCustomField = (id: string, updates: Partial<CustomField>) => {
+    setCustomFields(prev => prev.map(field => {
+      if (field.id === id) {
+        const updatedField = { ...field, ...updates }
+        // If datatype is being changed to select/checkbox/radio, initialize options if not present
+        if (updates.datatype && (updates.datatype === 'select' || updates.datatype === 'checkbox' || updates.datatype === 'radio')) {
+          if (!updatedField.options || updatedField.options.length === 0) {
+            updatedField.options = ['']
+          }
+        }
+        // If datatype is being changed away from select/checkbox/radio, clear options
+        if (updates.datatype && updates.datatype !== 'select' && updates.datatype !== 'checkbox' && updates.datatype !== 'radio') {
+          if (field.datatype === 'select' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+            updatedField.options = undefined
+            updatedField.value = undefined
+          }
+        }
+        return updatedField
+      }
+      return field
+    }))
+  }
+
+  const handleDeleteCustomField = (id: string) => {
+    setCustomFields(prev => prev.filter(field => field.id !== id))
+    if (editingCustomFieldId === id) {
+      setEditingCustomFieldId(null)
+    }
   }
 
   const handleAddClick = () => {
     if (activeTab === 'suppliers') {
       setIsAddSupplierModalOpen(true)
+    } else if (activeTab === 'dso') {
+      setIsAddDsoModalOpen(true)
     } else if (activeTab === 'templates') {
       setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
@@ -2355,6 +3026,8 @@ const MasterDataPage: React.FC = () => {
       setSelectedStartMilestoneId(undefined)
       setSelectedEndMilestoneId(undefined)
       setIsAddKpiModalOpen(true)
+    } else if (activeTab === 'custom-fields') {
+      handleAddCustomField()
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -2450,6 +3123,11 @@ const MasterDataPage: React.FC = () => {
     setSearchValue('')
     setCategoryFilter('')
     setSkuFilter('')
+    setRegionFilter('')
+    setDsoNameFilter('')
+    setRegionFilterColumn('')
+    setContactPersonFilter('')
+    setContactNumberFilter('')
   }
 
   return (
@@ -2473,6 +3151,21 @@ const MasterDataPage: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <h1>Master Data</h1>
+            {activeTab === 'dso' && (
+              <Select
+                placeholder="Region"
+                value={regionFilter || undefined}
+                onChange={(value) => setRegionFilter(value || '')}
+                style={{ width: 200 }}
+                size="middle"
+                allowClear
+                suffixIcon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '12px' }} />}
+              >
+                {Array.from(new Set(dsoData.map(dso => dso.region))).map(region => (
+                  <Select.Option key={region} value={region}>{region}</Select.Option>
+                ))}
+              </Select>
+            )}
           </div>
 
           {/* Search Bar - Center aligned */}
@@ -2484,7 +3177,7 @@ const MasterDataPage: React.FC = () => {
             margin: '0 24px'
           }}>
             <Input
-              placeholder="Search master data..."
+              placeholder={activeTab === 'dso' ? "Search for all fields" : "Search master data..."}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               style={{ width: 400 }}
@@ -2591,6 +3284,30 @@ const MasterDataPage: React.FC = () => {
                     showSizeChanger: true,
                     showQuickJumper: true,
                     showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                />
+              )
+            },
+            {
+              key: 'dso',
+              label: 'DSO',
+              children: (
+                <Table
+                  columns={dsoColumns}
+                  dataSource={filteredDSOs}
+                  rowKey="key"
+                  pagination={{
+                    total: filteredDSOs.length,
+                    pageSize: 10,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total) => `Total ${total} items`,
                     size: 'small',
                     showLessItems: true
                   }}
@@ -2745,6 +3462,400 @@ const MasterDataPage: React.FC = () => {
                   showHeader={true}
                 />
               )
+            },
+            {
+              key: 'custom-fields',
+              label: 'Custom Fields',
+              children: (
+                <div style={{ padding: '8px 0' }}>
+                  {customFields.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '40px 0', color: '#999' }}>
+                      <Text type="secondary">No custom fields added yet. Click "Add Field" to create one.</Text>
+                    </div>
+                  ) : (
+                    <div>
+                      {customFields.map((field) => (
+                        <div
+                          key={field.id}
+                          style={{
+                            background: '#ffffff',
+                            border: '1px solid rgba(0, 0, 0, 0.04)',
+                            borderRadius: '6px',
+                            marginBottom: '4px',
+                            padding: '8px 12px',
+                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = '#f8f9fa'
+                            e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.08)'
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = '#ffffff'
+                            e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.04)'
+                          }}
+                        >
+                          <Row gutter={[6, 6]} align="middle">
+                            <Col flex="1">
+                              {editingCustomFieldId === field.id ? (
+                                <Input
+                                  placeholder="Enter field title"
+                                  value={field.title}
+                                  onChange={(e) => handleUpdateCustomField(field.id, { title: e.target.value })}
+                                  onBlur={() => {
+                                    if (field.title.trim()) {
+                                      setEditingCustomFieldId(null)
+                                    }
+                                  }}
+                                  onPressEnter={() => {
+                                    if (field.title.trim()) {
+                                      setEditingCustomFieldId(null)
+                                    }
+                                  }}
+                                  style={{ fontSize: '13px', fontWeight: 500 }}
+                                  bordered={false}
+                                  autoFocus
+                                />
+                              ) : (
+                                <div
+                                  style={{
+                                    fontSize: '13px',
+                                    fontWeight: 500,
+                                    padding: '4px 0',
+                                    cursor: 'text'
+                                  }}
+                                  onClick={() => setEditingCustomFieldId(field.id)}
+                                >
+                                  {field.title || 'Untitled Field'}
+                                </div>
+                              )}
+                            </Col>
+                            <Col style={{ width: '160px' }}>
+                              <Select
+                                placeholder="Data Type"
+                                style={{ width: '100%' }}
+                                value={field.datatype}
+                                onChange={(value) => handleUpdateCustomField(field.id, { datatype: value })}
+                                size="small"
+                              >
+                                {getDataTypeOptions().map(opt => (
+                                  <Select.Option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </Select.Option>
+                                ))}
+                              </Select>
+                            </Col>
+                            <Col>
+                              <Tag
+                                color={getDataTypeColor(field.datatype)}
+                                style={{
+                                  fontSize: '11px',
+                                  fontWeight: 500,
+                                  padding: '2px 8px',
+                                  borderRadius: '4px',
+                                  border: 'none',
+                                  margin: 0
+                                }}
+                              >
+                                {getDataTypeLabel(field.datatype) || '-'}
+                              </Tag>
+                            </Col>
+                            <Col>
+                              <Button
+                                type="text"
+                                icon={<FontAwesomeIcon icon={faTrash} />}
+                                onClick={() => handleDeleteCustomField(field.id)}
+                                size="small"
+                                style={{
+                                  color: '#E23151',
+                                  border: 'none',
+                                  boxShadow: 'none'
+                                }}
+                              />
+                            </Col>
+                          </Row>
+                          
+                          {/* Editable inputs based on datatype */}
+                          <div style={{ marginTop: '6px' }}>
+                            {(field.datatype === 'text' || field.datatype === 'textarea') && (
+                              <div>
+                                {field.datatype === 'textarea' ? (
+                                  <Input.TextArea
+                                    placeholder="Enter value"
+                                    rows={3}
+                                    value={field.value || ''}
+                                    onChange={(e) => handleUpdateCustomField(field.id, { value: e.target.value })}
+                                    style={{ fontSize: '12px', minHeight: '60px', background: '#f5f5f5', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '3px', padding: '6px 8px 6px 10px', cursor: 'text' }}
+                                    bordered={false}
+                                  />
+                                ) : (
+                                  <Input
+                                    placeholder="Enter value"
+                                    value={field.value || ''}
+                                    onChange={(e) => handleUpdateCustomField(field.id, { value: e.target.value })}
+                                    style={{ fontSize: '12px', background: '#f5f5f5', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '3px', paddingLeft: '10px', cursor: 'text' }}
+                                    bordered={false}
+                                  />
+                                )}
+                              </div>
+                            )}
+                            
+                            {field.datatype === 'number' && (
+                              <Input
+                                type="number"
+                                placeholder="Enter number"
+                                value={field.value}
+                                onChange={(e) => handleUpdateCustomField(field.id, { value: e.target.value ? Number(e.target.value) : undefined })}
+                                style={{ fontSize: '12px', background: '#f5f5f5', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '3px', paddingLeft: '10px', cursor: 'text' }}
+                                bordered={false}
+                                size="small"
+                                min={0}
+                              />
+                            )}
+                            
+                            {field.datatype === 'date' && (
+                              <DatePicker
+                                placeholder="Select date"
+                                value={field.value ? dayjs(field.value) : null}
+                                onChange={(date) => handleUpdateCustomField(field.id, { value: date ? date.format('YYYY-MM-DD') : null })}
+                                style={{ width: '100%', fontSize: '12px', background: '#f5f5f5', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '3px' }}
+                                size="small"
+                                format="DD MMM YYYY"
+                              />
+                            )}
+                            
+                            {field.datatype === 'image' && (
+                              <Upload
+                                beforeUpload={() => false}
+                                onChange={(info) => {
+                                  if (info.fileList.length > 0) {
+                                    handleUpdateCustomField(field.id, { value: info.fileList[0].name })
+                                  }
+                                }}
+                                maxCount={1}
+                              >
+                                <Button 
+                                  type="dashed" 
+                                  size="small" 
+                                  style={{ width: '100%' }}
+                                  icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '12px' }} />}
+                                >
+                                  Upload Image
+                                </Button>
+                              </Upload>
+                            )}
+                            
+                            {field.datatype === 'video' && (
+                              <Upload
+                                beforeUpload={() => false}
+                                onChange={(info) => {
+                                  if (info.fileList.length > 0) {
+                                    handleUpdateCustomField(field.id, { value: info.fileList[0].name })
+                                  }
+                                }}
+                                maxCount={1}
+                              >
+                                <Button 
+                                  type="dashed" 
+                                  size="small" 
+                                  style={{ width: '100%' }}
+                                  icon={<FontAwesomeIcon icon={faVideo} style={{ fontSize: '12px' }} />}
+                                >
+                                  Upload Video
+                                </Button>
+                              </Upload>
+                            )}
+                            
+                            {field.datatype === 'document' && (
+                              <Upload
+                                beforeUpload={() => false}
+                                onChange={(info) => {
+                                  if (info.fileList.length > 0) {
+                                    handleUpdateCustomField(field.id, { value: info.fileList[0].name })
+                                  }
+                                }}
+                                maxCount={1}
+                              >
+                                <Button 
+                                  type="dashed" 
+                                  size="small" 
+                                  style={{ width: '100%' }}
+                                  icon={<FontAwesomeIcon icon={faFile} style={{ fontSize: '12px' }} />}
+                                >
+                                  Upload Document
+                                </Button>
+                              </Upload>
+                            )}
+                            
+                            {field.datatype === 'select' && (
+                              <div>
+                                <Select
+                                  placeholder="Select option"
+                                  value={field.value}
+                                  onChange={(value) => handleUpdateCustomField(field.id, { value })}
+                                  style={{ width: '100%', fontSize: '12px', marginBottom: '6px' }}
+                                  size="small"
+                                  dropdownStyle={{ background: '#fff' }}
+                                >
+                                  {(field.options || []).map((option, idx) => (
+                                    <Select.Option key={idx} value={option}>
+                                      {option}
+                                    </Select.Option>
+                                  ))}
+                                </Select>
+                                <div style={{ marginTop: '6px' }}>
+                                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                                    {((field.options || []).length === 0 ? [''] : field.options || []).map((option, optionIndex) => (
+                                      <div key={optionIndex} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 6px', background: 'rgba(255, 255, 255, 0.6)', borderRadius: '4px', border: '1px solid transparent' }}>
+                                        <FontAwesomeIcon icon={faList} style={{ fontSize: '12px', color: '#999', flexShrink: 0 }} />
+                                        <Input
+                                          value={option}
+                                          onChange={(e) => {
+                                            const newOptions = [...(field.options || [''])]
+                                            newOptions[optionIndex] = e.target.value
+                                            handleUpdateCustomField(field.id, { options: newOptions })
+                                          }}
+                                          placeholder="Option text"
+                                          size="small"
+                                          bordered={false}
+                                          style={{ flex: 1, fontSize: '12px', cursor: 'text' }}
+                                        />
+                                        {((field.options || []).length > 1 || (field.options || []).length === 0) && (
+                                          <Button
+                                            type="text"
+                                            danger
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faTrash} />}
+                                            onClick={() => {
+                                              const newOptions = (field.options || []).filter((_, i) => i !== optionIndex)
+                                              handleUpdateCustomField(field.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                                            }}
+                                          />
+                                        )}
+                                      </div>
+                                    ))}
+                                    <Button
+                                      type="text"
+                                      onClick={() => {
+                                        const newOptions = [...(field.options || ['']), '']
+                                        handleUpdateCustomField(field.id, { options: newOptions })
+                                      }}
+                                      style={{
+                                        color: '#E23151',
+                                        padding: '4px 6px',
+                                        fontSize: '11px',
+                                        border: 'none',
+                                        boxShadow: 'none',
+                                        marginTop: '4px',
+                                        height: 'auto',
+                                        background: 'rgba(226, 49, 81, 0.06)',
+                                        borderRadius: '4px',
+                                        width: '100%',
+                                        textAlign: 'left',
+                                        fontWeight: 500
+                                      }}
+                                    >
+                                      + Add Option
+                                    </Button>
+                                  </Space>
+                                </div>
+                              </div>
+                            )}
+                            
+                            {(field.datatype === 'checkbox' || field.datatype === 'radio') && (
+                              <div>
+                                <div style={{ padding: '4px 0', marginBottom: '6px' }}>
+                                  {(field.options || []).map((option, idx) => (
+                                    <div key={idx} style={{ fontSize: '12px', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                      {field.datatype === 'checkbox' ? (
+                                        <Checkbox
+                                          checked={Array.isArray(field.value) && field.value.includes(option)}
+                                          onChange={(e) => {
+                                            const currentValues = Array.isArray(field.value) ? field.value : []
+                                            const newValues = e.target.checked
+                                              ? [...currentValues, option]
+                                              : currentValues.filter(v => v !== option)
+                                            handleUpdateCustomField(field.id, { value: newValues })
+                                          }}
+                                        />
+                                      ) : (
+                                        <Radio
+                                          checked={field.value === option}
+                                          onChange={() => handleUpdateCustomField(field.id, { value: option })}
+                                        />
+                                      )}
+                                      <span>{option}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                                <div style={{ marginTop: '6px' }}>
+                                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                                    {((field.options || []).length === 0 ? [''] : field.options || []).map((option, optionIndex) => (
+                                      <div key={optionIndex} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 6px', background: 'rgba(255, 255, 255, 0.6)', borderRadius: '4px', border: '1px solid transparent' }}>
+                                        {field.datatype === 'checkbox' ? (
+                                          <input type="checkbox" disabled style={{ margin: 0, cursor: 'not-allowed', flexShrink: 0, opacity: 0.5 }} />
+                                        ) : (
+                                          <input type="radio" disabled style={{ margin: 0, cursor: 'not-allowed', flexShrink: 0, opacity: 0.5 }} />
+                                        )}
+                                        <Input
+                                          value={option}
+                                          onChange={(e) => {
+                                            const newOptions = [...(field.options || [''])]
+                                            newOptions[optionIndex] = e.target.value
+                                            handleUpdateCustomField(field.id, { options: newOptions })
+                                          }}
+                                          placeholder="Option text"
+                                          size="small"
+                                          bordered={false}
+                                          style={{ flex: 1, fontSize: '12px', cursor: 'text' }}
+                                        />
+                                        {((field.options || []).length > 1 || (field.options || []).length === 0) && (
+                                          <Button
+                                            type="text"
+                                            danger
+                                            size="small"
+                                            icon={<FontAwesomeIcon icon={faTrash} />}
+                                            onClick={() => {
+                                              const newOptions = (field.options || []).filter((_, i) => i !== optionIndex)
+                                              handleUpdateCustomField(field.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                                            }}
+                                          />
+                                        )}
+                                      </div>
+                                    ))}
+                                    <Button
+                                      type="text"
+                                      onClick={() => {
+                                        const newOptions = [...(field.options || ['']), '']
+                                        handleUpdateCustomField(field.id, { options: newOptions })
+                                      }}
+                                      style={{
+                                        color: '#E23151',
+                                        padding: '4px 6px',
+                                        fontSize: '11px',
+                                        border: 'none',
+                                        boxShadow: 'none',
+                                        marginTop: '4px',
+                                        height: 'auto',
+                                        background: 'rgba(226, 49, 81, 0.06)',
+                                        borderRadius: '4px',
+                                        width: '100%',
+                                        textAlign: 'left',
+                                        fontWeight: 500
+                                      }}
+                                    >
+                                      + Add {field.datatype === 'checkbox' ? 'Item' : 'Option'}
+                                    </Button>
+                                  </Space>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
             }
           ]}
         />
@@ -2891,6 +4002,192 @@ const MasterDataPage: React.FC = () => {
               }}
             >
               Add Supplier
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Add DSO Modal */}
+      <Modal
+        title="Create New DSO"
+        open={isAddDsoModalOpen}
+        onCancel={() => {
+          setIsAddDsoModalOpen(false)
+          addDsoForm.resetFields()
+          setDsoContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
+        }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={addDsoForm}
+          layout="vertical"
+          onFinish={handleAddDso}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="dsoName"
+            label={
+              <span>
+                <span style={{ color: '#ff4d4f' }}>*</span> DSO Name
+              </span>
+            }
+            rules={[{ required: true, message: 'Please enter DSO name' }]}
+            style={{ marginBottom: '16px' }}
+          >
+            <Input
+              placeholder="Enter DSO name"
+              maxLength={150}
+              showCount
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="region"
+            label={
+              <span>
+                <span style={{ color: '#ff4d4f' }}>*</span> Region
+              </span>
+            }
+            rules={[{ required: true, message: 'Please enter region' }]}
+            style={{ marginBottom: '16px' }}
+          >
+            <Input
+              placeholder="Enter region"
+              maxLength={100}
+              showCount
+            />
+          </Form.Item>
+
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontWeight: 500 }}>
+                <span style={{ color: '#ff4d4f' }}>*</span> Contact Persons
+              </span>
+              <Button
+                type="dashed"
+                size="small"
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={() => {
+                  setDsoContacts([...dsoContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '' }])
+                }}
+              >
+                Add Contact
+              </Button>
+            </div>
+            {dsoContacts.map((contact, index) => (
+              <div key={index} style={{ marginBottom: '12px', padding: '12px', border: '1px solid #d9d9d9', borderRadius: '4px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                  <Input
+                    placeholder="Contact Person Name"
+                    value={contact.contactPersonName}
+                    onChange={(e) => {
+                      const newContacts = [...dsoContacts]
+                      newContacts[index].contactPersonName = e.target.value
+                      setDsoContacts(newContacts)
+                    }}
+                    style={{ flex: 1 }}
+                  />
+                  {dsoContacts.length > 1 && (
+                    <Button
+                      type="text"
+                      danger
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={() => {
+                        setDsoContacts(dsoContacts.filter((_, i) => i !== index))
+                      }}
+                    />
+                  )}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Select
+                    value={contact.countryCode}
+                    onChange={(value) => {
+                      const newContacts = [...dsoContacts]
+                      newContacts[index].countryCode = value
+                      setDsoContacts(newContacts)
+                    }}
+                    style={{ width: '120px' }}
+                    showSearch
+                    filterOption={(input, option) =>
+                      (option?.label as string)?.toLowerCase().includes(input.toLowerCase())
+                    }
+                  >
+                    <Select.Option value="+1" label="🇺🇸 +1">🇺🇸 +1</Select.Option>
+                    <Select.Option value="+44" label="🇬🇧 +44">🇬🇧 +44</Select.Option>
+                    <Select.Option value="+91" label="🇮🇳 +91">🇮🇳 +91</Select.Option>
+                    <Select.Option value="+65" label="🇸🇬 +65">🇸🇬 +65</Select.Option>
+                    <Select.Option value="+971" label="🇦🇪 +971">🇦🇪 +971</Select.Option>
+                    <Select.Option value="+55" label="🇧🇷 +55">🇧🇷 +55</Select.Option>
+                    <Select.Option value="+46" label="🇸🇪 +46">🇸🇪 +46</Select.Option>
+                    <Select.Option value="+49" label="🇩🇪 +49">🇩🇪 +49</Select.Option>
+                    <Select.Option value="+81" label="🇯🇵 +81">🇯🇵 +81</Select.Option>
+                    <Select.Option value="+61" label="🇦🇺 +61">🇦🇺 +61</Select.Option>
+                    <Select.Option value="+34" label="🇪🇸 +34">🇪🇸 +34</Select.Option>
+                    <Select.Option value="+48" label="🇵🇱 +48">🇵🇱 +48</Select.Option>
+                    <Select.Option value="+27" label="🇿🇦 +27">🇿🇦 +27</Select.Option>
+                    <Select.Option value="+66" label="🇹🇭 +66">🇹🇭 +66</Select.Option>
+                    <Select.Option value="+31" label="🇳🇱 +31">🇳🇱 +31</Select.Option>
+                    <Select.Option value="+47" label="🇳🇴 +47">🇳🇴 +47</Select.Option>
+                    <Select.Option value="+39" label="🇮🇹 +39">🇮🇹 +39</Select.Option>
+                    <Select.Option value="+90" label="🇹🇷 +90">🇹🇷 +90</Select.Option>
+                    <Select.Option value="+52" label="🇲🇽 +52">🇲🇽 +52</Select.Option>
+                  </Select>
+                  <Input
+                    placeholder="Contact Number"
+                    value={contact.contactNumber}
+                    onChange={(e) => {
+                      const newContacts = [...dsoContacts]
+                      newContacts[index].contactNumber = e.target.value
+                      setDsoContacts(newContacts)
+                    }}
+                    style={{ flex: 1 }}
+                  />
+                  <Button
+                    type="dashed"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faPlus} />}
+                    onClick={() => {
+                      const newContacts = [...dsoContacts]
+                      newContacts[index].contactNumber = contact.contactNumber
+                      // Add another number for the same person
+                      const newContact = { ...contact, contactNumber: '' }
+                      newContacts.splice(index + 1, 0, newContact)
+                      setDsoContacts(newContacts)
+                    }}
+                    title="Add another number for this person"
+                  >
+                    Add Number
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
+            marginTop: '24px',
+            paddingTop: '16px',
+            borderTop: '1px solid #f0f0f0'
+          }}>
+            <Button onClick={() => {
+              setIsAddDsoModalOpen(false)
+              addDsoForm.resetFields()
+            }}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              htmlType="submit"
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
+              }}
+            >
+              Save DSO
             </Button>
           </div>
         </Form>

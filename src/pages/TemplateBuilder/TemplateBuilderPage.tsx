@@ -20,7 +20,8 @@ import {
   Tooltip,
   Checkbox,
   Popconfirm,
-  Table
+  Table,
+  Tabs
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { 
@@ -64,6 +65,7 @@ dayjs.extend(isoWeek)
 
 const { Title, Text } = Typography
 const { Panel } = Collapse
+const { TabPane } = Tabs
 
 type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning' | 'in-installation' | 'operational'
 
@@ -147,6 +149,7 @@ interface TemplateData {
 const TemplateBuilderPage: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
+  const [activeTab, setActiveTab] = useState<string>('template')
   
   // Stage configuration
   const stageOrder: ProjectStage[] = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational']
@@ -177,7 +180,12 @@ const TemplateBuilderPage: React.FC = () => {
       'in-installation': ['2024-07-01', '2024-11-30'],
       'operational': ['2024-12-01', '2024-12-31']
     }
-    const [start, end] = ranges[stage]
+    const range = ranges[stage]
+    if (!range) {
+      // Fallback for unknown stages - return a default date range
+      return [dayjs('2024-01-01'), dayjs('2024-12-31')]
+    }
+    const [start, end] = range
     return [dayjs(start), dayjs(end)]
   }
 
@@ -3232,23 +3240,37 @@ const TemplateBuilderPage: React.FC = () => {
       </div>
       </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0', marginTop: '-4px' }}>
-            <Button 
-              type="link"
-              onClick={handleToggleExpandCollapseAll}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', marginTop: '-4px' }}>
+            <Tabs
+              activeKey={activeTab}
+              onChange={setActiveTab}
               size="small"
-              icon={<FontAwesomeIcon icon={areAllExpanded ? faChevronUp : faChevronDown} style={{ fontSize: '10px' }} />}
-              style={{ 
-                padding: '0',
-                height: 'auto',
-                fontSize: '11px',
-                color: colors.primary.main
-              }}
+              style={{ margin: 0, flex: 1 }}
             >
-              {areAllExpanded ? 'Collapse All' : 'Expand All'}
-            </Button>
+              <TabPane tab="Template" key="template">
+                <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 0' }}>
+                  <Button 
+                    type="link"
+                    onClick={handleToggleExpandCollapseAll}
+                    size="small"
+                    icon={<FontAwesomeIcon icon={areAllExpanded ? faChevronUp : faChevronDown} style={{ fontSize: '10px' }} />}
+                    style={{ 
+                      padding: '0',
+                      height: 'auto',
+                      fontSize: '11px',
+                      color: colors.primary.main
+                    }}
+                  >
+                    {areAllExpanded ? 'Collapse All' : 'Expand All'}
+                  </Button>
+                </div>
+                {renderProjectTemplateContent()}
+              </TabPane>
+              <TabPane tab="Timeline" key="timeline">
+                {renderMilestoneTemplateContent()}
+              </TabPane>
+            </Tabs>
           </div>
-          {renderProjectTemplateContent()}
 
       {/* KPI Target Modal */}
       <Modal
