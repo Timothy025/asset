@@ -69,7 +69,7 @@ function ChargingSessionsPage() {
             
             setActiveFilters(initialFilters)
         }
-    }, [])
+    }, [defaultFilters.error, defaultFilters.reason])
     
     // Helper function to set default filter
     const setAsDefaultFilter = (filterType: 'reason' | 'error', values: string[]) => {

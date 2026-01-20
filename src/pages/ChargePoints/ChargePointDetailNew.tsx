@@ -1021,7 +1021,7 @@ function ChargePointDetailNew() {
     };
     
     fetchAddress();
-  }, []);
+  }, [chargePointData.location.coordinates]);
 
   // Connector status colors (matching alerts modal)
   const CONNECTOR_STATUS_COLORS: Record<string, string> = {
@@ -1035,7 +1035,7 @@ function ChargePointDetailNew() {
   };
 
   // Mock uptime data for different CPIDs over time
-  const cpidUptimeData = {
+  const cpidUptimeData = useMemo(() => ({
     'CPID001': {
       periods: ['2024-Jan', '2024-Feb', '2024-Mar', '2024-Apr', '2024-May', '2024-Jun', '2024-Jul', '2024-Aug', '2024-Sep', '2024-Oct', '2024-Nov', '2024-Dec'],
       data: [96, 98, 94, 97, 95, 99, 96, 98, 97, 99, 98, 96],
@@ -1051,7 +1051,7 @@ function ChargePointDetailNew() {
       data: [96, 98, 94, 97, 95, 99],
       isCurrent: false
     }
-  };
+  }), []);
 
   // Uptime history (improved ECharts line with SLA line and area shading)
   const uptimeVerticalOptions = useMemo(() => {
@@ -1133,7 +1133,7 @@ function ChargePointDetailNew() {
         }
       ]
     };
-  }, [selectedCpid, effectiveDetails.chargeStation]);
+  }, [selectedCpid, effectiveDetails.chargeStation, cpidUptimeData]);
 
   // Mock data for 7 days - each day has different status patterns
   const mockDailyStatus = [
@@ -1829,7 +1829,7 @@ function ChargePointDetailNew() {
     };
 
     loadSerialNumberData();
-  }, [serialParam]);
+  }, [serialParam, chargePointData.location.coordinates]);
 
   // Show error state
   if (error) {
@@ -2548,6 +2548,7 @@ function ChargePointDetailNew() {
               <Card title="Location" size="small" style={{ height: '100%' }}>
                 <div style={{ height: '150px', width: '100%' }}>
                   <iframe
+                    title="Google Maps Embed"
                     width="100%"
                     height="100%"
                     style={{ border: 0, borderRadius: '4px' }}
