@@ -977,46 +977,6 @@ function ChargingStationDetail() {
                   </div>
                 </div>
 
-                {/* Other Details Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    Other Details
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Ownership:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.ownership}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Operations:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.operations}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Codice Operation:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.codiceOperation}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Landlord Type:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlordType}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>PNRR:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.pnrr}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Landlord:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlord}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Contatto Landlord:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.contattoLandlord}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Mail Landlord:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.mailLandlord}</span>
-                    </div>
-                  </div>
-                </div>
               </div>
             </Card>
           </Col>
