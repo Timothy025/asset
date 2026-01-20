@@ -489,6 +489,25 @@
   color: #F04161 !important;
 }
 
+/* Reduce spacing for nested tabs within Rules tab */
+.master-data-page .ant-tabs-content-holder .ant-tabs-content .ant-tabs-tabpane .ant-tabs {
+  margin-top: 0 !important;
+}
+
+.master-data-page .ant-tabs-content-holder .ant-tabs-content .ant-tabs-tabpane .ant-tabs-nav {
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+}
+
+.master-data-page .ant-tabs-content-holder .ant-tabs-content .ant-tabs-tabpane .ant-tabs-nav-wrap {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.master-data-page .ant-tabs-content-holder .ant-tabs-content .ant-tabs-tabpane .ant-tabs-nav::before {
+  display: none !important;
+}
+
 /* Responsive adjustments for table row height */
 /* Responsive Header Styles */
 @media (max-width: 1400px) {

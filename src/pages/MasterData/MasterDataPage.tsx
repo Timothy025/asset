@@ -3197,11 +3197,12 @@ const MasterDataPage: React.FC = () => {
               key: 'rules',
               label: 'Rules',
               children: (
-                <Tabs
-                  activeKey={rulesSubTab}
-                  onChange={setRulesSubTab}
-                  size="small"
-                  items={[
+                <div style={{ marginTop: '-16px' }}>
+                  <Tabs
+                    activeKey={rulesSubTab}
+                    onChange={setRulesSubTab}
+                    size="small"
+                    items={[
                     {
                       key: 'milestone',
                       label: 'Milestone',
@@ -3349,6 +3350,7 @@ const MasterDataPage: React.FC = () => {
                     }
                   ]}
                 />
+                </div>
               )
             },
             {
