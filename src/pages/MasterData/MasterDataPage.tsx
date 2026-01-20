@@ -3437,7 +3437,7 @@ const MasterDataPage: React.FC = () => {
                                 key: 'mandatory',
                                 dataIndex: 'mandatory',
                                 render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#999' }}>
+                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
                                     {mandatory ? 'Yes' : 'No'}
                                   </Text>
                                 )
@@ -3453,7 +3453,7 @@ const MasterDataPage: React.FC = () => {
                                         icon={<FontAwesomeIcon icon={faEdit} />}
                                         onClick={() => handleEditCustomField(record)}
                                         size="small"
-                                        style={{ color: '#1890ff' }}
+                                        style={{ color: '#000000' }}
                                       />
                                     </Tooltip>
                                     <Tooltip title="Delete Field">
@@ -3517,7 +3517,7 @@ const MasterDataPage: React.FC = () => {
                                 key: 'mandatory',
                                 dataIndex: 'mandatory',
                                 render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#999' }}>
+                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
                                     {mandatory ? 'Yes' : 'No'}
                                   </Text>
                                 )
@@ -3533,7 +3533,7 @@ const MasterDataPage: React.FC = () => {
                                         icon={<FontAwesomeIcon icon={faEdit} />}
                                         onClick={() => handleEditCustomField(record)}
                                         size="small"
-                                        style={{ color: '#1890ff' }}
+                                        style={{ color: '#000000' }}
                                       />
                                     </Tooltip>
                                     <Tooltip title="Delete Field">
@@ -3597,7 +3597,7 @@ const MasterDataPage: React.FC = () => {
                                 key: 'mandatory',
                                 dataIndex: 'mandatory',
                                 render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#999' }}>
+                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
                                     {mandatory ? 'Yes' : 'No'}
                                   </Text>
                                 )
@@ -3613,7 +3613,7 @@ const MasterDataPage: React.FC = () => {
                                         icon={<FontAwesomeIcon icon={faEdit} />}
                                         onClick={() => handleEditCustomField(record)}
                                         size="small"
-                                        style={{ color: '#1890ff' }}
+                                        style={{ color: '#000000' }}
                                       />
                                     </Tooltip>
                                     <Tooltip title="Delete Field">
