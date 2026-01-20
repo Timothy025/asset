@@ -897,9 +897,9 @@ function ChargingStationDetail() {
             <Card 
               title="Station Details" 
               size="small"
-              bodyStyle={{ padding: '16px' }}
+              bodyStyle={{ padding: '12px' }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Basic Information Section */}
                 <div>
                   <div style={{ marginBottom: '8px' }}>
@@ -919,11 +919,11 @@ function ChargingStationDetail() {
                 </div>
 
                 {/* Contact Information Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Contact Information
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ fontSize: '12px', color: '#262626' }}>
                       <span style={{ fontWeight: 500 }}>Contact Person:</span> {stationDetails.contactPerson}
                     </div>
@@ -943,8 +943,8 @@ function ChargingStationDetail() {
                 </div>
 
                 {/* Station Information Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Station Information
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
@@ -978,8 +978,8 @@ function ChargingStationDetail() {
                 </div>
 
                 {/* Other Details Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Other Details
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
@@ -1000,11 +1000,11 @@ function ChargingStationDetail() {
             <Card 
               title="Location" 
               size="small"
-              bodyStyle={{ padding: '16px' }}
+              bodyStyle={{ padding: '12px' }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Map Section */}
-                <div style={{ height: '150px', width: '100%' }}>
+                <div style={{ height: '120px', width: '100%' }}>
                   <iframe
                     title="Charging station location map"
                     width="100%"
@@ -1018,11 +1018,11 @@ function ChargingStationDetail() {
                 </div>
 
                 {/* Location Details Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Location Details
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px' }}>
                     <div style={{ color: '#262626' }}>
                       <Space size={4}>
                         <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '11px', color: '#666' }} />
@@ -1038,8 +1038,8 @@ function ChargingStationDetail() {
                 </div>
 
                 {/* Address Breakdown Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Address Breakdown
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
