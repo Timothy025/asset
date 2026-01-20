@@ -1899,41 +1899,40 @@ const MasterDataPage: React.FC = () => {
             {additionalCount > 0 && (
               <Popover
                 content={
-                  <div style={{ padding: '0' }}>
-                    {record.contacts.map((contact, idx) => (
-                      <div key={idx} style={{ 
-                        marginBottom: idx < record.contacts.length - 1 ? '12px' : '8px',
-                        paddingBottom: idx < record.contacts.length - 1 ? '12px' : 0,
-                        borderBottom: idx < record.contacts.length - 1 ? '1px solid #f0f0f0' : 'none'
-                      }}>
-                        <div style={{ marginBottom: '4px' }}>
-                          <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>Name: </span>
-                          <span style={{ fontSize: '13px', fontWeight: 400, color: '#262626' }}>{contact.contactPersonName}</span>
-                        </div>
-                        <div>
-                          <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>Phone: </span>
-                          <span style={{ fontSize: '13px', fontWeight: 400, color: '#262626' }}>{contact.contactNumber}</span>
-                        </div>
-                      </div>
-                    ))}
-                    <div style={{ 
-                      marginTop: '8px',
-                      paddingTop: '8px',
-                      borderTop: '1px solid #f0f0f0'
+                  <div style={{ maxWidth: '320px' }}>
+                    <div style={{
+                      color: '#666',
+                      fontSize: '13px',
+                      padding: '8px',
+                      backgroundColor: '#f8f9fa',
+                      borderRadius: '4px',
+                      border: '1px solid #e9ecef'
                     }}>
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>
-                        Total: {record.contacts.length} {record.contacts.length === 1 ? 'contact' : 'contacts'}
-                      </span>
+                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                        Contact Person Details
+                      </div>
+                      {record.contacts.map((contact, idx) => (
+                        <div key={idx} style={{
+                          marginBottom: idx < record.contacts.length - 1 ? '4px' : 0,
+                          padding: '4px',
+                          backgroundColor: 'white',
+                          borderRadius: '3px',
+                          border: '1px solid #e9ecef'
+                        }}>
+                          <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
+                            <div><strong>Name:</strong> {contact.contactPersonName}</div>
+                            <div><strong>Phone:</strong> {contact.contactNumber}</div>
+                          </div>
+                        </div>
+                      ))}
+                      <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #e9ecef' }}>
+                        <strong>Total: {record.contacts.length} {record.contacts.length === 1 ? 'contact' : 'contacts'}</strong>
+                      </div>
                     </div>
                   </div>
                 }
-                title={<span style={{ fontWeight: 600 }}>Contact Person Details</span>}
                 trigger="hover"
                 placement="right"
-                overlayStyle={{
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
-                }}
               >
                 <Tag
                   style={{
