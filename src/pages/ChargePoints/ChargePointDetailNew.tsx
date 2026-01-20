@@ -12,31 +12,21 @@ import {
   Col,
   Descriptions,
   Tabs,
-  Progress,
-  Timeline,
-  Statistic,
-  Badge,
-  Tooltip,
   Modal,
   Dropdown,
   Form,
   Input,
-  InputNumber,
   Select,
   DatePicker,
   message,
-  Divider,
-  Collapse,
-  Radio,
-  Checkbox,
-  Drawer,
   Popconfirm,
-  Segmented,
-  Avatar,
-  Spin
+  Spin,
+  Tooltip,
+  Checkbox,
+  Collapse
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faTriangleExclamation, faCircleCheck, faCircleXmark, faClock, faCircleInfo, faEdit, faRotateRight, faDownload, faBell, faArrowLeft, faBolt, faWifi, faShield, faWrench, faUser, faCalendar, faChartBar, faChartLine, faChartPie, faFileLines, faPrint, faShare, faStar, faHeart, faEye, faSearch, faArrowUp, faPlus, faMinus, faXmark, faCheck, faTrash, faFloppyDisk, faPaperPlane, faUpload, faFolder, faFile, faFolderOpen, faGear, faChevronDown, faImage, faFilePdf, faFileExcel, faFileWord, faFilePowerpoint, faFileZipper, faCirclePlay, faCirclePause, faStop, faPowerOff, faRotate, faBug, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faTriangleExclamation, faCircleCheck, faCircleXmark, faCircleInfo, faEdit, faRotateRight, faDownload, faGear, faChevronDown, faCircleExclamation, faBell, faPlus, faFilePdf } from '@fortawesome/free-solid-svg-icons';
 import './ChargePointDetailNew.css';
 import '../ChargingSessions/ChargingSessionsPage.css';
 import { colors } from '../../styles/theme';

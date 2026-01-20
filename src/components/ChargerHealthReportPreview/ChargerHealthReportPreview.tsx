@@ -33,8 +33,6 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
 
 
   // Calculate session data for breakdown chart
-  const remoteStartTotal = data.sessions.byType.remoteStart.total;
-  const autoChargeTotal = data.sessions.byType.autoChargeRfid.total;
   const remoteStartPositive = data.sessions.byType.remoteStart.positive;
   const autoChargePositive = data.sessions.byType.autoChargeRfid.positive;
   const remoteStartNegative = data.sessions.byType.remoteStart.negative;
@@ -272,125 +270,6 @@ const ChargerHealthReportPreview: React.FC<ChargerHealthReportPreviewProps> = ({
           fontWeight: 600,
         },
         barWidth: '30%',
-      },
-    ],
-  };
-
-  // Session Breakdown Chart Options (single horizontal stacked bar)
-  const sessionBreakdownOptions = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: 'rgba(50, 50, 50, 0.9)',
-      borderColor: colors.primary.main,
-      borderWidth: 1,
-      textStyle: { color: '#fff', fontSize: 10 },
-      formatter: (params: any) => {
-        let result = params[0].name + '<br/>';
-        params.forEach((param: any) => {
-          result += param.marker + param.seriesName + ': ' + param.value;
-          if (param.seriesName === 'Positive') {
-            result += ` (${positivePercentage}%)`;
-          } else if (param.seriesName === 'Negative') {
-            result += ` (${negativePercentage}%)`;
-          }
-          result += '<br/>';
-        });
-        return result;
-      },
-    },
-    legend: {
-      show: true,
-      top: 2,
-      left: 'center',
-      orient: 'horizontal',
-      textStyle: {
-        color: '#333333',
-        fontSize: 10,
-        fontFamily: 'IBM Plex Sans, sans-serif',
-        fontWeight: 500,
-      },
-      itemWidth: 12,
-      itemHeight: 12,
-      itemGap: 16,
-    },
-    grid: {
-      left: '2%',
-      right: '2%',
-      bottom: '2%',
-      top: '12%',
-      containLabel: false,
-    },
-    xAxis: {
-      type: 'value',
-      max: totalSessions,
-      axisLine: { 
-        show: false,
-      },
-      axisTick: { show: false },
-      axisLabel: { 
-        show: false,
-      },
-      splitLine: { 
-        show: false,
-      },
-    },
-    yAxis: {
-      type: 'category',
-      data: [''],
-      axisLine: { 
-        show: false,
-        lineStyle: { color: colors.neutral[300] },
-      },
-      axisTick: { show: false },
-      axisLabel: {
-        show: false,
-        fontSize: 11,
-        color: colors.text.secondary,
-        fontFamily: 'IBM Plex Sans, sans-serif',
-        fontWeight: 500,
-      },
-    },
-    series: [
-      {
-        name: 'Positive',
-        type: 'bar',
-        stack: 'sessions',
-        data: [totalPositive],
-        itemStyle: {
-          color: colors.semantic.success.main,
-          borderRadius: [0, 0, 0, 0],
-        },
-        label: {
-          show: true,
-          position: 'inside',
-          formatter: () => `${totalPositive} (${positivePercentage}%)`,
-          fontSize: 11,
-          color: '#fff',
-          fontFamily: 'IBM Plex Sans, sans-serif',
-          fontWeight: 600,
-        },
-        barWidth: 25,
-      },
-      {
-        name: 'Negative',
-        type: 'bar',
-        stack: 'sessions',
-        data: [totalNegative],
-        itemStyle: {
-          color: colors.semantic.error.main,
-          borderRadius: [0, 3, 3, 0],
-        },
-        label: {
-          show: true,
-          position: 'inside',
-          formatter: () => `${totalNegative} (${negativePercentage}%)`,
-          fontSize: 11,
-          color: '#fff',
-          fontFamily: 'IBM Plex Sans, sans-serif',
-          fontWeight: 600,
-        },
-        barWidth: 25,
       },
     ],
   };

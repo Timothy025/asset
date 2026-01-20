@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Typography,
@@ -13,24 +13,20 @@ import {
   Descriptions,
   Tabs,
   Progress,
-  Timeline,
   Statistic,
-  Badge,
-  Tooltip,
   Modal,
   Form,
-  Input,
   Select,
   DatePicker,
   message
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faGear, faTriangleExclamation, faCircleCheck, faClock, faCircleInfo, faEdit, faRotateRight, faDownload, faBell } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faTriangleExclamation, faEdit, faRotateRight, faDownload } from '@fortawesome/free-solid-svg-icons';
 // Google Maps API integration
 import './ChargePointDetail.css';
 import dayjs from 'dayjs';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { TabPane } = Tabs;
 
 // Google Maps API configuration
@@ -210,7 +206,7 @@ function ChargePointDetail() {
     };
     
     fetchAddress();
-  }, []);
+  }, [chargePointData.location.coordinates]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -500,6 +496,7 @@ function ChargePointDetail() {
                     <iframe
                       width="100%"
                       height="100%"
+                      title="Google Maps Embed"
                       style={{ border: 0, borderRadius: '4px' }}
                       src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${chargePointData.location.coordinates[0]},${chargePointData.location.coordinates[1]}&zoom=15`}
                       allowFullScreen
