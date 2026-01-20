@@ -910,7 +910,7 @@ function ChargingStationDetail() {
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Contact Information Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
+                <div style={{ paddingTop: '0px' }}>
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Contact Information
                   </div>
