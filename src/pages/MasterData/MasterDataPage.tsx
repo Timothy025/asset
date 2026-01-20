@@ -22,7 +22,7 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faFile, faList, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
 import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
@@ -2837,11 +2837,6 @@ const MasterDataPage: React.FC = () => {
     { value: 'checkbox', label: 'Checkbox' },
     { value: 'radio', label: 'Radio' }
   ]
-
-  const getDataTypeLabel = (dataType: string): string => {
-    const option = getDataTypeOptions().find(opt => opt.value === dataType)
-    return option ? option.label : dataType.charAt(0).toUpperCase() + dataType.slice(1).replace(/_/g, ' ')
-  }
 
   const getDataTypeColor = (dataType: string): string => {
     const colorMap: Record<string, string> = {
