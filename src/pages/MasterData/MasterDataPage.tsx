@@ -538,7 +538,11 @@ const MasterDataPage: React.FC = () => {
       key: '2',
       dsoName: 'European Operations Center',
       region: 'United Kingdom',
-      contacts: [{ contactPersonName: 'Emma Thompson', contactNumber: '+44-20-7946-0958' }]
+      contacts: [
+        { contactPersonName: 'Emma Thompson', contactNumber: '+44-20-7946-0958' },
+        { contactPersonName: 'David Williams', contactNumber: '+44-20-7946-0959' },
+        { contactPersonName: 'Sarah Johnson', contactNumber: '+44-20-7946-0960' }
+      ]
     },
     {
       key: '3',
@@ -556,7 +560,10 @@ const MasterDataPage: React.FC = () => {
       key: '5',
       dsoName: 'Latin America Network',
       region: 'Brazil',
-      contacts: [{ contactPersonName: 'Maria Silva', contactNumber: '+55-11-9876-5432' }]
+      contacts: [
+        { contactPersonName: 'Maria Silva', contactNumber: '+55-11-9876-5432' },
+        { contactPersonName: 'Carlos Mendez', contactNumber: '+55-11-9876-5433' }
+      ]
     },
     {
       key: '6',
@@ -568,7 +575,12 @@ const MasterDataPage: React.FC = () => {
       key: '7',
       dsoName: 'Central Europe Division',
       region: 'Germany',
-      contacts: [{ contactPersonName: 'Klaus Mueller', contactNumber: '+49-30-1234-5678' }]
+      contacts: [
+        { contactPersonName: 'Klaus Mueller', contactNumber: '+49-30-1234-5678' },
+        { contactPersonName: 'Anna Schmidt', contactNumber: '+49-30-1234-5679' },
+        { contactPersonName: 'Thomas Weber', contactNumber: '+49-30-1234-5680' },
+        { contactPersonName: 'Lisa Fischer', contactNumber: '+49-30-1234-5681' }
+      ]
     },
     {
       key: '8',
@@ -592,7 +604,10 @@ const MasterDataPage: React.FC = () => {
       key: '11',
       dsoName: 'Southern Europe Hub',
       region: 'Spain',
-      contacts: [{ contactPersonName: 'Carlos Rodriguez', contactNumber: '+34-91-123-4567' }]
+      contacts: [
+        { contactPersonName: 'Carlos Rodriguez', contactNumber: '+34-91-123-4567' },
+        { contactPersonName: 'Isabella Garcia', contactNumber: '+34-91-123-4568' }
+      ]
     },
     {
       key: '12',
@@ -616,7 +631,11 @@ const MasterDataPage: React.FC = () => {
       key: '15',
       dsoName: 'Canadian Distribution',
       region: 'Canada',
-      contacts: [{ contactPersonName: 'Michael Brown', contactNumber: '+1-416-555-1234' }]
+      contacts: [
+        { contactPersonName: 'Michael Brown', contactNumber: '+1-416-555-1234' },
+        { contactPersonName: 'Jennifer Lee', contactNumber: '+1-416-555-1235' },
+        { contactPersonName: 'Robert Wilson', contactNumber: '+1-416-555-1236' }
+      ]
     },
     {
       key: '16',
@@ -634,7 +653,11 @@ const MasterDataPage: React.FC = () => {
       key: '18',
       dsoName: 'Mediterranean Operations',
       region: 'Italy',
-      contacts: [{ contactPersonName: 'Giuseppe Rossi', contactNumber: '+39-02-1234-5678' }]
+      contacts: [
+        { contactPersonName: 'Giuseppe Rossi', contactNumber: '+39-02-1234-5678' },
+        { contactPersonName: 'Francesca Bianchi', contactNumber: '+39-02-1234-5679' },
+        { contactPersonName: 'Marco Romano', contactNumber: '+39-02-1234-5680' }
+      ]
     },
     {
       key: '19',
