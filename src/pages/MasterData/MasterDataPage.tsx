@@ -3068,21 +3068,6 @@ const MasterDataPage: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <h1>Master Data</h1>
-            {activeTab === 'dso' && (
-              <Select
-                placeholder="Region"
-                value={regionFilter || undefined}
-                onChange={(value) => setRegionFilter(value || '')}
-                style={{ width: 200 }}
-                size="middle"
-                allowClear
-                suffixIcon={<FontAwesomeIcon icon={faFilter} style={{ fontSize: '12px' }} />}
-              >
-                {Array.from(new Set(dsoData.map(dso => dso.region))).map(region => (
-                  <Select.Option key={region} value={region}>{region}</Select.Option>
-                ))}
-              </Select>
-            )}
           </div>
 
           {/* Search Bar - Center aligned */}
