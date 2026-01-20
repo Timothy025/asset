@@ -1887,116 +1887,39 @@ const MasterDataPage: React.FC = () => {
         const additionalCount = record.contacts.length - 1
         
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{ flex: 1 }}>
+          <Popover
+            content={
+              <div style={{ padding: '8px 0' }}>
+                {record.contacts.map((contact, idx) => (
+                  <div key={idx} style={{ marginBottom: idx < record.contacts.length - 1 ? '12px' : 0 }}>
+                    <div style={{ fontSize: '13px', fontWeight: 500, color: '#262626', marginBottom: '4px' }}>
+                      {contact.contactPersonName}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#666' }}>
+                      {contact.contactNumber}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            }
+            title="All Contacts"
+            trigger="hover"
+            placement="right"
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
               <div style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
                 {firstContact.contactPersonName}
+                {additionalCount > 0 && (
+                  <span style={{ fontSize: '13px', color: '#666', marginLeft: '4px' }}>
+                    +{additionalCount}
+                  </span>
+                )}
               </div>
               <div style={{ fontSize: '12px', color: '#666' }}>
                 {firstContact.contactNumber}
               </div>
             </div>
-            {additionalCount > 0 && (
-              <Popover
-                content={
-                  <div style={{ padding: '8px 0' }}>
-                    {record.contacts.slice(1).map((contact, idx) => (
-                      <div key={idx} style={{ marginBottom: idx < record.contacts.length - 2 ? '12px' : 0 }}>
-                        <div style={{ fontSize: '13px', fontWeight: 500, color: '#262626', marginBottom: '4px' }}>
-                          {contact.contactPersonName}
-                        </div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>
-                          {contact.contactNumber}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                }
-                title="Additional Contacts"
-                trigger="hover"
-                placement="right"
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '24px',
-                    height: '24px',
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '4px',
-                    backgroundColor: '#ffffff',
-                    color: '#666666',
-                    fontSize: '11px',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    transition: 'all 0.2s'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.border = '1px solid #1890ff'
-                    e.currentTarget.style.backgroundColor = '#f0f8ff'
-                    e.currentTarget.style.color = '#1890ff'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.border = '1px solid #d9d9d9'
-                    e.currentTarget.style.backgroundColor = '#ffffff'
-                    e.currentTarget.style.color = '#666666'
-                  }}
-                >
-                  +{additionalCount}
-                </div>
-              </Popover>
-            )}
-            {record.contacts.length > 1 && (
-              <Popover
-                content={
-                  <div style={{ padding: '8px 0', minWidth: '200px' }}>
-                    {record.contacts.map((contact, idx) => (
-                      <div key={idx} style={{ marginBottom: idx < record.contacts.length - 1 ? '12px' : 0 }}>
-                        <div style={{ fontSize: '13px', fontWeight: 500, color: '#262626', marginBottom: '4px' }}>
-                          {contact.contactPersonName}
-                        </div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>
-                          {contact.contactNumber}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                }
-                title="All Contacts"
-                trigger="hover"
-                placement="right"
-              >
-                <Button
-                  type="text"
-                  icon={<FontAwesomeIcon icon={faCircleInfo} style={{ fontSize: '14px' }} />}
-                  style={{
-                    width: '24px',
-                    height: '24px',
-                    padding: '0',
-                    border: '1px solid #d9d9d9',
-                    borderRadius: '4px',
-                    backgroundColor: '#ffffff',
-                    color: '#666666',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minWidth: '24px'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.border = '1px solid #1890ff'
-                    e.currentTarget.style.backgroundColor = '#f0f8ff'
-                    e.currentTarget.style.color = '#1890ff'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.border = '1px solid #d9d9d9'
-                    e.currentTarget.style.backgroundColor = '#ffffff'
-                    e.currentTarget.style.color = '#666666'
-                  }}
-                />
-              </Popover>
-            )}
-          </div>
+          </Popover>
         )
       }
     },
