@@ -130,12 +130,15 @@ interface CustomField {
   datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio'
   value?: any
   options?: string[] // For select, checkbox, radio
+  mandatory?: boolean
+  category: 'charging-stations' | 'project-details' | 'dso-details'
 }
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<string>('templates')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
+  const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
   const [searchValue, setSearchValue] = useState<string>('')
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
@@ -182,26 +185,38 @@ const MasterDataPage: React.FC = () => {
   const [addDsoForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
   const [customFields, setCustomFields] = useState<CustomField[]>([
-    { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', value: '' },
-    { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: null },
-    { id: 'field-3', title: 'Landlord', datatype: 'text', value: '' },
-    { id: 'field-4', title: 'STELLANTIS', datatype: 'select', value: undefined, options: ['SI', 'NO'] },
-    { id: 'field-5', title: 'ID Hubspot', datatype: 'number', value: undefined },
-    { id: 'field-6', title: 'PLANIMETRIA', datatype: 'document', value: null },
-    { id: 'field-7', title: 'CONVENZIONE', datatype: 'document', value: null },
-    { id: 'field-8', title: 'PROGETTO ELETTRICO', datatype: 'document', value: null },
-    { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'] },
-    { id: 'field-10', title: 'Visura Catastale', datatype: 'document', value: null },
-    { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'] },
-    { id: 'field-12', title: 'CPI', datatype: 'select', value: undefined, options: ['SI', 'NO'] },
-    { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'] },
-    { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', value: '' },
-    { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', value: '' },
-    { id: 'field-16', title: 'PM', datatype: 'text', value: '' },
-    { id: 'field-17', title: 'STATUS', datatype: 'text', value: '' },
-    { id: 'field-18', title: 'PROPOSTA KO', datatype: 'text', value: '' },
-    { id: 'field-19', title: 'DATA KO', datatype: 'date', value: null },
-    { id: 'field-20', title: 'MOTIVAZIONE KO', datatype: 'text', value: '' }
+    // Project Details fields
+    { id: 'field-1', title: 'BD - INFORMAZIONI BASE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-2', title: 'DATA DI FIRMA', datatype: 'date', value: null, mandatory: true, category: 'project-details' },
+    { id: 'field-3', title: 'Landlord', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-4', title: 'STELLANTIS', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
+    { id: 'field-5', title: 'ID Hubspot', datatype: 'number', value: undefined, mandatory: false, category: 'project-details' },
+    { id: 'field-6', title: 'PLANIMETRIA', datatype: 'document', value: null, mandatory: true, category: 'project-details' },
+    { id: 'field-7', title: 'CONVENZIONE', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-8', title: 'PROGETTO ELETTRICO', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
+    { id: 'field-10', title: 'Visura Catastale', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'], mandatory: false, category: 'project-details' },
+    { id: 'field-12', title: 'CPI', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
+    { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'], mandatory: false, category: 'project-details' },
+    { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', value: '', mandatory: true, category: 'project-details' },
+    { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-16', title: 'PM', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-17', title: 'STATUS', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-18', title: 'PROPOSTA KO', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    { id: 'field-19', title: 'DATA KO', datatype: 'date', value: null, mandatory: false, category: 'project-details' },
+    { id: 'field-20', title: 'MOTIVAZIONE KO', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
+    // Charging Stations fields
+    { id: 'field-21', title: 'Serial Number', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+    { id: 'field-22', title: 'Manufacturer', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+    { id: 'field-23', title: 'Model', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
+    { id: 'field-24', title: 'Power Rating', datatype: 'number', value: undefined, mandatory: false, category: 'charging-stations' },
+    { id: 'field-25', title: 'Installation Date', datatype: 'date', value: null, mandatory: false, category: 'charging-stations' },
+    // DSO Details fields
+    { id: 'field-26', title: 'DSO Name', datatype: 'text', value: '', mandatory: true, category: 'dso-details' },
+    { id: 'field-27', title: 'Region', datatype: 'text', value: '', mandatory: true, category: 'dso-details' },
+    { id: 'field-28', title: 'Contact Person', datatype: 'text', value: '', mandatory: false, category: 'dso-details' },
+    { id: 'field-29', title: 'Contact Number', datatype: 'text', value: '', mandatory: false, category: 'dso-details' }
   ])
   const [editingCustomFieldId, setEditingCustomFieldId] = useState<string | null>(null)
 
@@ -2853,7 +2868,9 @@ const MasterDataPage: React.FC = () => {
       id: `field-${Date.now()}`,
       title: '',
       datatype: 'text',
-      value: ''
+      value: '',
+      mandatory: false,
+      category: customFieldsSubTab as 'charging-stations' | 'project-details' | 'dso-details'
     }
     setCustomFields([...customFields, newField])
     setEditingCustomFieldId(newField.id)
@@ -3357,393 +3374,296 @@ const MasterDataPage: React.FC = () => {
               key: 'custom-fields',
               label: 'Custom Fields',
               children: (
-                <div style={{ padding: '8px 0' }}>
-                  {customFields.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px 0', color: '#999' }}>
-                      <Text type="secondary">No custom fields added yet. Click "Add Field" to create one.</Text>
-                      </div>
-                  ) : (
-                      <div>
-                      {customFields.map((field) => (
-                        <div
-                          key={field.id}
-                          style={{
-                            background: '#ffffff',
-                            border: '1px solid rgba(0, 0, 0, 0.04)',
-                            borderRadius: '6px',
-                            marginBottom: '4px',
-                            padding: '8px 12px',
-                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.background = '#f8f9fa'
-                            e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.08)'
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.background = '#ffffff'
-                            e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.04)'
-                          }}
-                        >
-                          <Row gutter={[6, 6]} align="middle">
-                            <Col flex="1">
-                              {editingCustomFieldId === field.id ? (
-                                <Input
-                                  placeholder="Enter field title"
-                                  value={field.title}
-                                  onChange={(e) => handleUpdateCustomField(field.id, { title: e.target.value })}
-                                  onBlur={() => {
-                                    if (field.title.trim()) {
-                                      setEditingCustomFieldId(null)
-                                    }
-                                  }}
-                                  onPressEnter={() => {
-                                    if (field.title.trim()) {
-                                      setEditingCustomFieldId(null)
-                                    }
-                                  }}
-                                  style={{ fontSize: '13px', fontWeight: 500 }}
-                                  bordered={false}
-                                  autoFocus
-                                />
-                              ) : (
-                                <div
-                                  style={{
-                                    fontSize: '13px',
-                                    fontWeight: 500,
-                                    padding: '4px 0',
-                                    cursor: 'text'
-                                  }}
-                                  onClick={() => setEditingCustomFieldId(field.id)}
-                                >
-                                  {field.title || 'Untitled Field'}
-                      </div>
-                              )}
-                            </Col>
-                            <Col style={{ width: '160px' }}>
-                        <Select
-                                placeholder="Data Type"
-                          style={{ width: '100%' }}
-                                value={field.datatype}
-                                onChange={(value) => handleUpdateCustomField(field.id, { datatype: value })}
-                          size="small"
-                              >
-                                {getDataTypeOptions().map(opt => (
-                                  <Select.Option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                  </Select.Option>
-                                ))}
-                        </Select>
-                            </Col>
-                            <Col>
-                              <Tag
-                                color={getDataTypeColor(field.datatype)}
-                                style={{
-                                  fontSize: '11px',
-                                  fontWeight: 500,
-                                  padding: '2px 8px',
-                                  borderRadius: '4px',
-                                  border: 'none',
-                                  margin: 0
-                                }}
-                              >
-                                {getDataTypeLabel(field.datatype) || '-'}
-                              </Tag>
-                            </Col>
-                            <Col>
-                              <Button
-                                type="text"
-                                icon={<FontAwesomeIcon icon={faTrash} />}
-                                onClick={() => handleDeleteCustomField(field.id)}
-                          size="small"
-                                style={{
-                                  color: '#E23151',
-                                  border: 'none',
-                                  boxShadow: 'none'
-                                }}
-                              />
-                            </Col>
-                          </Row>
-                          
-                          {/* Editable inputs based on datatype */}
-                          <div style={{ marginTop: '6px' }}>
-                            {(field.datatype === 'text' || field.datatype === 'textarea') && (
-                      <div>
-                                {field.datatype === 'textarea' ? (
-                                  <Input.TextArea
-                                    placeholder="Enter value"
-                                    rows={3}
-                                    value={field.value || ''}
-                                    onChange={(e) => handleUpdateCustomField(field.id, { value: e.target.value })}
-                                    style={{ fontSize: '12px', minHeight: '60px', background: '#f5f5f5', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '3px', padding: '6px 8px 6px 10px', cursor: 'text' }}
-                                    bordered={false}
-                                  />
-                                ) : (
-                                  <Input
-                                    placeholder="Enter value"
-                                    value={field.value || ''}
-                                    onChange={(e) => handleUpdateCustomField(field.id, { value: e.target.value })}
-                                    style={{ fontSize: '12px', background: '#f5f5f5', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '3px', paddingLeft: '10px', cursor: 'text' }}
-                                    bordered={false}
-                                  />
-                                )}
-                      </div>
-                            )}
-                            
-                            {field.datatype === 'number' && (
-                              <Input
-                                type="number"
-                                placeholder="Enter number"
-                                value={field.value}
-                                onChange={(e) => handleUpdateCustomField(field.id, { value: e.target.value ? Number(e.target.value) : undefined })}
-                                style={{ fontSize: '12px', background: '#f5f5f5', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '3px', paddingLeft: '10px', cursor: 'text' }}
-                                bordered={false}
-                                size="small"
-                                min={0}
-                              />
-                            )}
-                            
-                            {field.datatype === 'date' && (
-                              <DatePicker
-                                placeholder="Select date"
-                                value={field.value ? dayjs(field.value) : null}
-                                onChange={(date) => handleUpdateCustomField(field.id, { value: date ? date.format('YYYY-MM-DD') : null })}
-                                style={{ width: '100%', fontSize: '12px', background: '#f5f5f5', border: '1px solid rgba(0,0,0,0.06)', borderRadius: '3px' }}
-                                size="small"
-                                format="DD MMM YYYY"
-                              />
-                            )}
-                            
-                            {field.datatype === 'image' && (
-                        <Upload
-                          beforeUpload={() => false}
-                                onChange={(info) => {
-                                  if (info.fileList.length > 0) {
-                                    handleUpdateCustomField(field.id, { value: info.fileList[0].name })
-                                  }
-                                }}
-                          maxCount={1}
-                        >
-                                <Button 
-                                  type="dashed" 
-                                  size="small" 
-                                  style={{ width: '100%' }}
-                                  icon={<FontAwesomeIcon icon={faImage} style={{ fontSize: '12px' }} />}
-                                >
-                                  Upload Image
-                          </Button>
-                        </Upload>
-                            )}
-                            
-                            {field.datatype === 'video' && (
-                        <Upload
-                          beforeUpload={() => false}
-                                onChange={(info) => {
-                                  if (info.fileList.length > 0) {
-                                    handleUpdateCustomField(field.id, { value: info.fileList[0].name })
-                                  }
-                                }}
-                          maxCount={1}
-                        >
-                                <Button 
-                                  type="dashed" 
-                                  size="small" 
-                                  style={{ width: '100%' }}
-                                  icon={<FontAwesomeIcon icon={faVideo} style={{ fontSize: '12px' }} />}
-                                >
-                                  Upload Video
-                          </Button>
-                        </Upload>
-                            )}
-                            
-                            {field.datatype === 'document' && (
-                        <Upload
-                          beforeUpload={() => false}
-                                onChange={(info) => {
-                                  if (info.fileList.length > 0) {
-                                    handleUpdateCustomField(field.id, { value: info.fileList[0].name })
-                                  }
-                                }}
-                          maxCount={1}
-                        >
-                                <Button 
-                                  type="dashed" 
-                                  size="small" 
-                                  style={{ width: '100%' }}
-                                  icon={<FontAwesomeIcon icon={faFile} style={{ fontSize: '12px' }} />}
-                                >
-                                  Upload Document
-                          </Button>
-                        </Upload>
-                            )}
-                            
-                            {field.datatype === 'select' && (
-                      <div>
-                        <Select
-                          placeholder="Select option"
-                                  value={field.value}
-                                  onChange={(value) => handleUpdateCustomField(field.id, { value })}
-                                  style={{ width: '100%', fontSize: '12px', marginBottom: '6px' }}
-                          size="small"
-                                  dropdownStyle={{ background: '#fff' }}
-                                >
-                                  {(field.options || []).map((option, idx) => (
-                                    <Select.Option key={idx} value={option}>
-                                      {option}
-                                    </Select.Option>
-                                  ))}
-                        </Select>
-                                <div style={{ marginTop: '6px' }}>
-                                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
-                                    {((field.options || []).length === 0 ? [''] : field.options || []).map((option, optionIndex) => (
-                                      <div key={optionIndex} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 6px', background: 'rgba(255, 255, 255, 0.6)', borderRadius: '4px', border: '1px solid transparent' }}>
-                                        <FontAwesomeIcon icon={faList} style={{ fontSize: '12px', color: '#999', flexShrink: 0 }} />
-                                        <Input
-                                          value={option}
-                                          onChange={(e) => {
-                                            const newOptions = [...(field.options || [''])]
-                                            newOptions[optionIndex] = e.target.value
-                                            handleUpdateCustomField(field.id, { options: newOptions })
-                                          }}
-                                          placeholder="Option text"
-                          size="small"
-                                          bordered={false}
-                                          style={{ flex: 1, fontSize: '12px', cursor: 'text' }}
-                                        />
-                                        {((field.options || []).length > 1 || (field.options || []).length === 0) && (
-                                          <Button
-                                            type="text"
-                                            danger
-                          size="small"
-                                            icon={<FontAwesomeIcon icon={faTrash} />}
-                                            onClick={() => {
-                                              const newOptions = (field.options || []).filter((_, i) => i !== optionIndex)
-                                              handleUpdateCustomField(field.id, { options: newOptions.length > 0 ? newOptions : [''] })
-                                            }}
-                                          />
-                                        )}
-                                      </div>
-                                    ))}
-                                    <Button
-                                      type="text"
-                                      onClick={() => {
-                                        const newOptions = [...(field.options || ['']), '']
-                                        handleUpdateCustomField(field.id, { options: newOptions })
+                <div style={{ marginTop: '-16px' }}>
+                  <Tabs
+                    activeKey={customFieldsSubTab}
+                    onChange={setCustomFieldsSubTab}
+                    size="small"
+                    items={[
+                      {
+                        key: 'charging-stations',
+                        label: 'Charging Stations',
+                        children: (
+                          <Table
+                            columns={[
+                              {
+                                title: 'Name',
+                                key: 'name',
+                                dataIndex: 'title',
+                                render: (text: string, record: CustomField) => (
+                                  editingCustomFieldId === record.id ? (
+                                    <Input
+                                      placeholder="Enter field name"
+                                      value={text}
+                                      onChange={(e) => handleUpdateCustomField(record.id, { title: e.target.value })}
+                                      onBlur={() => {
+                                        if (text.trim()) {
+                                          setEditingCustomFieldId(null)
+                                        }
                                       }}
-                                      style={{
-                                        color: '#E23151',
-                                        padding: '4px 6px',
-                                        fontSize: '11px',
-                                        border: 'none',
-                                        boxShadow: 'none',
-                                        marginTop: '4px',
-                                        height: 'auto',
-                                        background: 'rgba(226, 49, 81, 0.06)',
-                                        borderRadius: '4px',
-                                        width: '100%',
-                                        textAlign: 'left',
-                                        fontWeight: 500
+                                      onPressEnter={() => {
+                                        if (text.trim()) {
+                                          setEditingCustomFieldId(null)
+                                        }
                                       }}
+                                      style={{ fontSize: '13px' }}
+                                      size="small"
+                                      autoFocus
+                                    />
+                                  ) : (
+                                    <div
+                                      style={{ fontSize: '13px', cursor: 'text', padding: '4px 0' }}
+                                      onClick={() => setEditingCustomFieldId(record.id)}
                                     >
-                                      + Add Option
-                                    </Button>
-                                  </Space>
-                      </div>
-                      </div>
-                            )}
-                            
-                            {(field.datatype === 'checkbox' || field.datatype === 'radio') && (
-                      <div>
-                                <div style={{ padding: '4px 0', marginBottom: '6px' }}>
-                                  {(field.options || []).map((option, idx) => (
-                                    <div key={idx} style={{ fontSize: '12px', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                      {field.datatype === 'checkbox' ? (
-                                        <Checkbox
-                                          checked={Array.isArray(field.value) && field.value.includes(option)}
-                                          onChange={(e) => {
-                                            const currentValues = Array.isArray(field.value) ? field.value : []
-                                            const newValues = e.target.checked
-                                              ? [...currentValues, option]
-                                              : currentValues.filter(v => v !== option)
-                                            handleUpdateCustomField(field.id, { value: newValues })
-                                          }}
-                                        />
-                                      ) : (
-                                        <Radio
-                                          checked={field.value === option}
-                                          onChange={() => handleUpdateCustomField(field.id, { value: option })}
-                                        />
-                                      )}
-                                      <span>{option}</span>
-                      </div>
-                                  ))}
-                      </div>
-                                <div style={{ marginTop: '6px' }}>
-                                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
-                                    {((field.options || []).length === 0 ? [''] : field.options || []).map((option, optionIndex) => (
-                                      <div key={optionIndex} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 6px', background: 'rgba(255, 255, 255, 0.6)', borderRadius: '4px', border: '1px solid transparent' }}>
-                                        {field.datatype === 'checkbox' ? (
-                                          <input type="checkbox" disabled style={{ margin: 0, cursor: 'not-allowed', flexShrink: 0, opacity: 0.5 }} />
-                                        ) : (
-                                          <input type="radio" disabled style={{ margin: 0, cursor: 'not-allowed', flexShrink: 0, opacity: 0.5 }} />
-                                        )}
-                                        <Input
-                                          value={option}
-                                          onChange={(e) => {
-                                            const newOptions = [...(field.options || [''])]
-                                            newOptions[optionIndex] = e.target.value
-                                            handleUpdateCustomField(field.id, { options: newOptions })
-                                          }}
-                                          placeholder="Option text"
-                          size="small"
-                                          bordered={false}
-                                          style={{ flex: 1, fontSize: '12px', cursor: 'text' }}
-                                        />
-                                        {((field.options || []).length > 1 || (field.options || []).length === 0) && (
-                                          <Button
-                                            type="text"
-                                            danger
-                                            size="small"
-                                            icon={<FontAwesomeIcon icon={faTrash} />}
-                                            onClick={() => {
-                                              const newOptions = (field.options || []).filter((_, i) => i !== optionIndex)
-                                              handleUpdateCustomField(field.id, { options: newOptions.length > 0 ? newOptions : [''] })
-                                            }}
-                                          />
-                                        )}
-                      </div>
+                                      {text || 'Untitled Field'}
+                                    </div>
+                                  )
+                                )
+                              },
+                              {
+                                title: 'Type',
+                                key: 'type',
+                                dataIndex: 'datatype',
+                                render: (datatype: string, record: CustomField) => (
+                                  <Select
+                                    value={datatype}
+                                    onChange={(value) => handleUpdateCustomField(record.id, { datatype: value as CustomField['datatype'] })}
+                                    style={{ width: '100%' }}
+                                    size="small"
+                                  >
+                                    {getDataTypeOptions().map(opt => (
+                                      <Select.Option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                      </Select.Option>
                                     ))}
-                                    <Button
-                                      type="text"
-                                      onClick={() => {
-                                        const newOptions = [...(field.options || ['']), '']
-                                        handleUpdateCustomField(field.id, { options: newOptions })
+                                  </Select>
+                                )
+                              },
+                              {
+                                title: 'Mandatory',
+                                key: 'mandatory',
+                                dataIndex: 'mandatory',
+                                render: (mandatory: boolean | undefined, record: CustomField) => (
+                                  <Checkbox
+                                    checked={mandatory || false}
+                                    onChange={(e) => handleUpdateCustomField(record.id, { mandatory: e.target.checked })}
+                                  />
+                                )
+                              },
+                              {
+                                title: 'Action',
+                                key: 'action',
+                                render: (_: any, record: CustomField) => (
+                                  <Button
+                                    type="text"
+                                    danger
+                                    icon={<FontAwesomeIcon icon={faTrash} />}
+                                    onClick={() => handleDeleteCustomField(record.id)}
+                                    size="small"
+                                    style={{ color: '#E23151' }}
+                                  />
+                                )
+                              }
+                            ]}
+                            dataSource={customFields.filter(f => f.category === 'charging-stations')}
+                            rowKey="id"
+                            pagination={false}
+                            size="small"
+                            bordered={false}
+                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
+                          />
+                        )
+                      },
+                      {
+                        key: 'project-details',
+                        label: 'Project Details',
+                        children: (
+                          <Table
+                            columns={[
+                              {
+                                title: 'Name',
+                                key: 'name',
+                                dataIndex: 'title',
+                                render: (text: string, record: CustomField) => (
+                                  editingCustomFieldId === record.id ? (
+                                    <Input
+                                      placeholder="Enter field name"
+                                      value={text}
+                                      onChange={(e) => handleUpdateCustomField(record.id, { title: e.target.value })}
+                                      onBlur={() => {
+                                        if (text.trim()) {
+                                          setEditingCustomFieldId(null)
+                                        }
                                       }}
-                                      style={{
-                                        color: '#E23151',
-                                        padding: '4px 6px',
-                                        fontSize: '11px',
-                                        border: 'none',
-                                        boxShadow: 'none',
-                                        marginTop: '4px',
-                                        height: 'auto',
-                                        background: 'rgba(226, 49, 81, 0.06)',
-                                        borderRadius: '4px',
-                                        width: '100%',
-                                        textAlign: 'left',
-                                        fontWeight: 500
+                                      onPressEnter={() => {
+                                        if (text.trim()) {
+                                          setEditingCustomFieldId(null)
+                                        }
                                       }}
+                                      style={{ fontSize: '13px' }}
+                                      size="small"
+                                      autoFocus
+                                    />
+                                  ) : (
+                                    <div
+                                      style={{ fontSize: '13px', cursor: 'text', padding: '4px 0' }}
+                                      onClick={() => setEditingCustomFieldId(record.id)}
                                     >
-                                      + Add {field.datatype === 'checkbox' ? 'Item' : 'Option'}
-                                    </Button>
-                                  </Space>
-                      </div>
-                    </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                                      {text || 'Untitled Field'}
+                                    </div>
+                                  )
+                                )
+                              },
+                              {
+                                title: 'Type',
+                                key: 'type',
+                                dataIndex: 'datatype',
+                                render: (datatype: string, record: CustomField) => (
+                                  <Select
+                                    value={datatype}
+                                    onChange={(value) => handleUpdateCustomField(record.id, { datatype: value as CustomField['datatype'] })}
+                                    style={{ width: '100%' }}
+                                    size="small"
+                                  >
+                                    {getDataTypeOptions().map(opt => (
+                                      <Select.Option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                      </Select.Option>
+                                    ))}
+                                  </Select>
+                                )
+                              },
+                              {
+                                title: 'Mandatory',
+                                key: 'mandatory',
+                                dataIndex: 'mandatory',
+                                render: (mandatory: boolean | undefined, record: CustomField) => (
+                                  <Checkbox
+                                    checked={mandatory || false}
+                                    onChange={(e) => handleUpdateCustomField(record.id, { mandatory: e.target.checked })}
+                                  />
+                                )
+                              },
+                              {
+                                title: 'Action',
+                                key: 'action',
+                                render: (_: any, record: CustomField) => (
+                                  <Button
+                                    type="text"
+                                    danger
+                                    icon={<FontAwesomeIcon icon={faTrash} />}
+                                    onClick={() => handleDeleteCustomField(record.id)}
+                                    size="small"
+                                    style={{ color: '#E23151' }}
+                                  />
+                                )
+                              }
+                            ]}
+                            dataSource={customFields.filter(f => f.category === 'project-details')}
+                            rowKey="id"
+                            pagination={false}
+                            size="small"
+                            bordered={false}
+                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
+                          />
+                        )
+                      },
+                      {
+                        key: 'dso-details',
+                        label: 'DSO Details',
+                        children: (
+                          <Table
+                            columns={[
+                              {
+                                title: 'Name',
+                                key: 'name',
+                                dataIndex: 'title',
+                                render: (text: string, record: CustomField) => (
+                                  editingCustomFieldId === record.id ? (
+                                    <Input
+                                      placeholder="Enter field name"
+                                      value={text}
+                                      onChange={(e) => handleUpdateCustomField(record.id, { title: e.target.value })}
+                                      onBlur={() => {
+                                        if (text.trim()) {
+                                          setEditingCustomFieldId(null)
+                                        }
+                                      }}
+                                      onPressEnter={() => {
+                                        if (text.trim()) {
+                                          setEditingCustomFieldId(null)
+                                        }
+                                      }}
+                                      style={{ fontSize: '13px' }}
+                                      size="small"
+                                      autoFocus
+                                    />
+                                  ) : (
+                                    <div
+                                      style={{ fontSize: '13px', cursor: 'text', padding: '4px 0' }}
+                                      onClick={() => setEditingCustomFieldId(record.id)}
+                                    >
+                                      {text || 'Untitled Field'}
+                                    </div>
+                                  )
+                                )
+                              },
+                              {
+                                title: 'Type',
+                                key: 'type',
+                                dataIndex: 'datatype',
+                                render: (datatype: string, record: CustomField) => (
+                                  <Select
+                                    value={datatype}
+                                    onChange={(value) => handleUpdateCustomField(record.id, { datatype: value as CustomField['datatype'] })}
+                                    style={{ width: '100%' }}
+                                    size="small"
+                                  >
+                                    {getDataTypeOptions().map(opt => (
+                                      <Select.Option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                      </Select.Option>
+                                    ))}
+                                  </Select>
+                                )
+                              },
+                              {
+                                title: 'Mandatory',
+                                key: 'mandatory',
+                                dataIndex: 'mandatory',
+                                render: (mandatory: boolean | undefined, record: CustomField) => (
+                                  <Checkbox
+                                    checked={mandatory || false}
+                                    onChange={(e) => handleUpdateCustomField(record.id, { mandatory: e.target.checked })}
+                                  />
+                                )
+                              },
+                              {
+                                title: 'Action',
+                                key: 'action',
+                                render: (_: any, record: CustomField) => (
+                                  <Button
+                                    type="text"
+                                    danger
+                                    icon={<FontAwesomeIcon icon={faTrash} />}
+                                    onClick={() => handleDeleteCustomField(record.id)}
+                                    size="small"
+                                    style={{ color: '#E23151' }}
+                                  />
+                                )
+                              }
+                            ]}
+                            dataSource={customFields.filter(f => f.category === 'dso-details')}
+                            rowKey="id"
+                            pagination={false}
+                            size="small"
+                            bordered={false}
+                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
+                          />
+                        )
+                      }
+                    ]}
+                  />
                 </div>
               )
             }
