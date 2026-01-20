@@ -1906,7 +1906,7 @@ const MasterDataPage: React.FC = () => {
             trigger="hover"
             placement="right"
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', cursor: 'pointer' }}>
               <div style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
                 {firstContact.contactPersonName}
                 {additionalCount > 0 && (
