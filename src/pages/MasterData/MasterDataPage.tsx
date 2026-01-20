@@ -1887,39 +1887,52 @@ const MasterDataPage: React.FC = () => {
         const additionalCount = record.contacts.length - 1
         
         return (
-          <Popover
-            content={
-              <div style={{ padding: '8px 0' }}>
-                {record.contacts.map((contact, idx) => (
-                  <div key={idx} style={{ marginBottom: idx < record.contacts.length - 1 ? '12px' : 0 }}>
-                    <div style={{ fontSize: '13px', fontWeight: 500, color: '#262626', marginBottom: '4px' }}>
-                      {contact.contactPersonName}
-                    </div>
-                    <div style={{ fontSize: '12px', color: '#666' }}>
-                      {contact.contactNumber}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            }
-            title="All Contacts"
-            trigger="hover"
-            placement="right"
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', cursor: 'pointer' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ flex: 1 }}>
               <div style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
                 {firstContact.contactPersonName}
-                {additionalCount > 0 && (
-                  <span style={{ fontSize: '13px', color: '#666', marginLeft: '4px' }}>
-                    +{additionalCount}
-                  </span>
-                )}
               </div>
               <div style={{ fontSize: '12px', color: '#666' }}>
                 {firstContact.contactNumber}
               </div>
             </div>
-          </Popover>
+            {additionalCount > 0 && (
+              <Popover
+                content={
+                  <div style={{ padding: '8px 0' }}>
+                    {record.contacts.map((contact, idx) => (
+                      <div key={idx} style={{ marginBottom: idx < record.contacts.length - 1 ? '12px' : 0 }}>
+                        <div style={{ fontSize: '13px', fontWeight: 500, color: '#262626', marginBottom: '4px' }}>
+                          {contact.contactPersonName}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#666' }}>
+                          {contact.contactNumber}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                }
+                title="All Contacts"
+                trigger="hover"
+                placement="right"
+              >
+                <Tag
+                  style={{
+                    margin: 0,
+                    cursor: 'pointer',
+                    fontSize: '11px',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    backgroundColor: '#f0f0f0',
+                    color: '#666',
+                    border: '1px solid #d9d9d9'
+                  }}
+                >
+                  +{additionalCount}
+                </Tag>
+              </Popover>
+            )}
+          </div>
         )
       }
     },
