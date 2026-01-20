@@ -221,7 +221,13 @@ function ChargingStationDetail() {
     city: 'City',
     state: 'State',
     country: 'United States',
-    coordinates: '40.7128, -74.0060'
+    coordinates: '40.7128, -74.0060',
+    codiceOperation: 'OP-12345',
+    landlordType: 'Company',
+    pnrr: 'PNRR-2024-001',
+    landlord: 'ABC Properties Ltd',
+    contattoLandlord: '+1 (555) 987-6543',
+    mailLandlord: 'contact@abcproperties.com'
   };
 
   // Map coordinates (example coordinates for downtown area)
@@ -984,6 +990,30 @@ function ChargingStationDetail() {
                     <div>
                       <span style={{ color: '#8c8c8c' }}>Operations:</span>
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.operations}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Codice Operation:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.codiceOperation}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Landlord Type:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlordType}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>PNRR:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.pnrr}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landlord}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Contatto Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.contattoLandlord}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Mail Landlord:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.mailLandlord}</span>
                     </div>
                   </div>
                 </div>
