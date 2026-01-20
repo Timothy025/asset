@@ -833,8 +833,11 @@ function ChargingStationDetail() {
           style={{ color: '#666666' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h1>{chargerData[0]?.station || `Station ${stationId}`}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <h1 style={{ margin: 0 }}>{chargerData[0]?.station || `Station ${stationId}`}</h1>
+            <Tag color="green" style={{ fontSize: '12px', padding: '2px 8px' }}>
+              {stationDetails.status}
+            </Tag>
           </div>
           <Button
             type="primary"
@@ -906,14 +909,6 @@ function ChargingStationDetail() {
               bodyStyle={{ padding: '12px' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {/* Station Name with Status */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <strong style={{ fontSize: '14px', color: '#262626' }}>{stationDetails.name}</strong>
-                  <Tag color="green" style={{ fontSize: '11px', padding: '0 6px' }}>
-                    {stationDetails.status}
-                  </Tag>
-                </div>
-
                 {/* Contact Information Section */}
                 <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
