@@ -905,14 +905,8 @@ function ChargingStationDetail() {
                   <div style={{ marginBottom: '8px' }}>
                     <strong style={{ fontSize: '14px', color: '#262626' }}>{stationDetails.name}</strong>
                   </div>
-                  <div style={{ marginBottom: '4px', fontSize: '12px', color: '#666' }}>
-                    <Space size={4}>
-                      <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '11px' }} />
-                      <span>{stationDetails.address}</span>
-                    </Space>
-                  </div>
                   {stationDetails.landmark && (
-                    <div style={{ fontSize: '12px', color: '#666', marginTop: '2px' }}>
+                    <div style={{ fontSize: '12px', color: '#666' }}>
                       <span style={{ fontWeight: 500 }}>Landmark:</span> {stationDetails.landmark}
                     </div>
                   )}
