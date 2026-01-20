@@ -3199,7 +3199,7 @@ const MasterDataPage: React.FC = () => {
             },
             {
               key: 'rules',
-              label: 'Rules',
+              label: 'Project Metrics',
               children: (
                 <div style={{ marginTop: '-16px' }}>
                   <Tabs
