@@ -2838,22 +2838,6 @@ const MasterDataPage: React.FC = () => {
     { value: 'radio', label: 'Radio' }
   ]
 
-  const getDataTypeColor = (dataType: string): string => {
-    const colorMap: Record<string, string> = {
-      'text': 'blue',
-      'textarea': 'cyan',
-      'select': 'purple',
-      'radio': 'purple',
-      'checkbox': 'purple',
-      'image': 'green',
-      'video': 'green',
-      'document': 'green',
-      'number': 'orange',
-      'date': 'magenta'
-    }
-    return colorMap[dataType] || 'default'
-  }
-
   const handleAddCustomField = () => {
     const newField: CustomField = {
       id: `field-${Date.now()}`,
