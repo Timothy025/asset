@@ -901,14 +901,15 @@ function ChargingStationDetail() {
 
       <div className="page-content">
         {/* Station Details and Map Cards */}
-        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-          <Col xs={24} lg={12}>
+        <Row gutter={[16, 16]} style={{ marginBottom: 16, display: 'flex' }}>
+          <Col xs={24} lg={12} style={{ display: 'flex' }}>
             <Card 
               title="Station Details"
               size="small"
-              bodyStyle={{ padding: '12px' }}
+              bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column' }}
+              style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
                 {/* Contact Information Section */}
                 <div style={{ paddingTop: '0px' }}>
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
@@ -998,11 +999,12 @@ function ChargingStationDetail() {
               </div>
             </Card>
           </Col>
-          <Col xs={24} lg={12}>
+          <Col xs={24} lg={12} style={{ display: 'flex' }}>
             <Card 
               title="Location" 
               size="small"
-              bodyStyle={{ padding: '12px' }}
+              bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 }}
+              style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Map Section */}
