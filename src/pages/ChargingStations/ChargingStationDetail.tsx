@@ -1037,16 +1037,18 @@ function ChargingStationDetail() {
                         <span>{stationDetails.address}</span>
                       </Space>
                     </div>
-                    <div style={{ color: '#666', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '12px' }}>
                       {stationDetails.landmark && (
-                        <span>
-                          <span style={{ fontWeight: 500 }}>Landmark:</span> {stationDetails.landmark}
-                        </span>
+                        <div style={{ color: '#262626' }}>
+                          <span style={{ color: '#8c8c8c' }}>Landmark:</span>
+                          <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.landmark}</span>
+                        </div>
                       )}
                       {stationDetails.hierarchyLevel && (
-                        <span>
-                          <span style={{ fontWeight: 500 }}>Hierarchy Level:</span> {stationDetails.hierarchyLevel}
-                        </span>
+                        <div style={{ color: '#262626' }}>
+                          <span style={{ color: '#8c8c8c' }}>Hierarchy Level:</span>
+                          <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.hierarchyLevel}</span>
+                        </div>
                       )}
                     </div>
                   </div>
