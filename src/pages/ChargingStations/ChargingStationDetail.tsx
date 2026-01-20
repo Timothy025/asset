@@ -914,21 +914,28 @@ function ChargingStationDetail() {
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Contact Information
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <div style={{ fontSize: '12px', color: '#262626' }}>
-                      <span style={{ fontWeight: 500 }}>Contact Person:</span> {stationDetails.contactPerson}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Contact Person:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.contactPerson}</span>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#262626' }}>
-                      <Space size={4}>
-                        <FontAwesomeIcon icon={faPhone} style={{ fontSize: '11px', color: '#666' }} />
-                        <span>{stationDetails.phone}</span>
-                      </Space>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Phone:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>
+                        <Space size={4}>
+                          <FontAwesomeIcon icon={faPhone} style={{ fontSize: '11px', color: '#666' }} />
+                          <span>{stationDetails.phone}</span>
+                        </Space>
+                      </span>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#262626' }}>
-                      <Space size={4}>
-                        <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#666' }} />
-                        <span>{stationDetails.email}</span>
-                      </Space>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Email:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>
+                        <Space size={4}>
+                          <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#666' }} />
+                          <span>{stationDetails.email}</span>
+                        </Space>
+                      </span>
                     </div>
                   </div>
                 </div>
