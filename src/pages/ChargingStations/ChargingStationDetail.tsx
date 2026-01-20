@@ -212,7 +212,17 @@ function ChargingStationDetail() {
     createdOn: '2023-12-15',
     businessUnit: 'North America Operations',
     landmark: 'Near Central Park',
-    hierarchyLevel: 'India > South > Tamil Nadu > Coimbatore'
+    hierarchyLevel: 'India > South > Tamil Nadu > Coimbatore',
+    // Other details
+    siteCapacity: '12',
+    ownership: 'Company',
+    operations: 'Company',
+    pincode: '12345',
+    area: 'Downtown Area',
+    city: 'City',
+    state: 'State',
+    country: 'United States',
+    coordinates: '40.7128, -74.0060'
   };
 
   // Map coordinates (example coordinates for downtown area)
@@ -888,50 +898,123 @@ function ChargingStationDetail() {
             <Card 
               title="Station Details" 
               size="small"
-              style={{ height: '220px' }}
-              bodyStyle={{ padding: '12px' }}
+              bodyStyle={{ padding: '16px' }}
             >
-              <Descriptions column={2} size="small" labelStyle={{ fontSize: '12px' }} contentStyle={{ fontSize: '12px' }}>
-                <Descriptions.Item label="Station Name" span={2}>
-                  <strong style={{ fontSize: '13px' }}>{stationDetails.name}</strong>
-                </Descriptions.Item>
-                <Descriptions.Item label="Address" span={2}>
-                  <Space size={4}>
-                    <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '12px' }} />
-                    <span style={{ fontSize: '12px' }}>{stationDetails.address}</span>
-                  </Space>
-                </Descriptions.Item>
-                <Descriptions.Item label="Contact" span={2}>
-                  <Space size={16} wrap>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {/* Basic Information Section */}
+                <div>
+                  <div style={{ marginBottom: '8px' }}>
+                    <strong style={{ fontSize: '14px', color: '#262626' }}>{stationDetails.name}</strong>
+                  </div>
+                  <div style={{ marginBottom: '4px', fontSize: '12px', color: '#666' }}>
                     <Space size={4}>
-                      <span style={{ fontSize: '12px' }}>{stationDetails.contactPerson}</span>
+                      <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '11px' }} />
+                      <span>{stationDetails.address}</span>
                     </Space>
-                    <Space size={4}>
-                      <FontAwesomeIcon icon={faPhone} style={{ fontSize: '12px' }} />
-                      <span style={{ fontSize: '12px' }}>{stationDetails.phone}</span>
-                    </Space>
-                    <Space size={4}>
-                      <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '12px' }} />
-                      <span style={{ fontSize: '12px' }}>{stationDetails.email}</span>
-                    </Space>
-                  </Space>
-                </Descriptions.Item>
-                <Descriptions.Item label="Created On">
-                  <span style={{ fontSize: '12px' }}>{dayjs(stationDetails.createdOn).format('DD MMM YYYY')}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Business Unit">
-                  <span style={{ fontSize: '12px' }}>{stationDetails.businessUnit}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Landmark">
-                  <span style={{ fontSize: '12px' }}>{stationDetails.landmark}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Hierarchy Level">
-                  <span style={{ fontSize: '12px' }}>{stationDetails.hierarchyLevel}</span>
-                </Descriptions.Item>
-                <Descriptions.Item label="Total Chargers" span={2}>
-                  <span style={{ fontSize: '12px' }}>{stationDetails.totalChargers}</span>
-                </Descriptions.Item>
-              </Descriptions>
+                  </div>
+                  {stationDetails.landmark && (
+                    <div style={{ fontSize: '12px', color: '#666', marginTop: '2px' }}>
+                      <span style={{ fontWeight: 500 }}>Landmark:</span> {stationDetails.landmark}
+                    </div>
+                  )}
+                </div>
+
+                {/* Contact Information Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Contact Information
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <div style={{ fontSize: '12px', color: '#262626' }}>
+                      <span style={{ fontWeight: 500 }}>Contact Person:</span> {stationDetails.contactPerson}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#262626' }}>
+                      <Space size={4}>
+                        <FontAwesomeIcon icon={faPhone} style={{ fontSize: '11px', color: '#666' }} />
+                        <span>{stationDetails.phone}</span>
+                      </Space>
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#262626' }}>
+                      <Space size={4}>
+                        <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#666' }} />
+                        <span>{stationDetails.email}</span>
+                      </Space>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Station Information Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Station Information
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Status:</span>
+                      <Tag color="green" style={{ marginLeft: '4px', fontSize: '11px', padding: '0 6px' }}>
+                        {stationDetails.status}
+                      </Tag>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Total Chargers:</span>
+                      <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetails.totalChargers}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Site Capacity:</span>
+                      <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetails.siteCapacity}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Operational Since:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.operationalSince).format('DD MMM YYYY')}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Created On:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.createdOn).format('DD MMM YYYY')}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Business Unit:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.businessUnit}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Other Details Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Other Details
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Ownership:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.ownership}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Operations:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.operations}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>City:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.city}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>State:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.state}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Country:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.country}</span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#8c8c8c' }}>Pincode:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.pincode}</span>
+                    </div>
+                    <div style={{ gridColumn: '1 / -1' }}>
+                      <span style={{ color: '#8c8c8c' }}>Hierarchy Level:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.hierarchyLevel}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </Card>
           </Col>
           <Col xs={24} lg={12}>
