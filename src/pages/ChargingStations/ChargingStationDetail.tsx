@@ -991,6 +991,58 @@ function ChargingStationDetail() {
                       <span style={{ color: '#8c8c8c' }}>Operations:</span>
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.operations}</span>
                     </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </Col>
+          <Col xs={24} lg={12}>
+            <Card 
+              title="Location" 
+              size="small"
+              bodyStyle={{ padding: '16px' }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {/* Map Section */}
+                <div style={{ height: '150px', width: '100%' }}>
+                  <iframe
+                    title="Charging station location map"
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0, borderRadius: '4px' }}
+                    src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${mapCenter[0]},${mapCenter[1]}&zoom=15`}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+
+                {/* Location Details Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Location Details
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                    <div style={{ color: '#262626' }}>
+                      <Space size={4}>
+                        <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '11px', color: '#666' }} />
+                        <span>{stationDetails.address}</span>
+                      </Space>
+                    </div>
+                    {stationDetails.landmark && (
+                      <div style={{ color: '#666', marginTop: '2px' }}>
+                        <span style={{ fontWeight: 500 }}>Landmark:</span> {stationDetails.landmark}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Address Breakdown Section */}
+                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Address Breakdown
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
                     <div>
                       <span style={{ color: '#8c8c8c' }}>City:</span>
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.city}</span>
@@ -1008,32 +1060,15 @@ function ChargingStationDetail() {
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.pincode}</span>
                     </div>
                     <div style={{ gridColumn: '1 / -1' }}>
+                      <span style={{ color: '#8c8c8c' }}>Coordinates:</span>
+                      <span style={{ marginLeft: '4px', color: '#262626', fontFamily: 'monospace', fontSize: '11px' }}>{stationDetails.coordinates}</span>
+                    </div>
+                    <div style={{ gridColumn: '1 / -1' }}>
                       <span style={{ color: '#8c8c8c' }}>Hierarchy Level:</span>
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.hierarchyLevel}</span>
                     </div>
                   </div>
                 </div>
-              </div>
-            </Card>
-          </Col>
-          <Col xs={24} lg={12}>
-            <Card 
-              title="Location" 
-              size="small"
-              style={{ height: '220px' }}
-              bodyStyle={{ padding: '12px' }}
-            >
-              <div style={{ height: '120px', width: '100%' }}>
-                <iframe
-                  title="Charging station location map"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0, borderRadius: '4px' }}
-                  src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${mapCenter[0]},${mapCenter[1]}&zoom=15`}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
               </div>
             </Card>
           </Col>
