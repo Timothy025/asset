@@ -906,18 +906,6 @@ function ChargingStationDetail() {
               bodyStyle={{ padding: '12px' }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {/* Basic Information Section */}
-                <div>
-                  <div style={{ marginBottom: '8px' }}>
-                    <strong style={{ fontSize: '14px', color: '#262626' }}>{stationDetails.name}</strong>
-                  </div>
-                  {stationDetails.landmark && (
-                    <div style={{ fontSize: '12px', color: '#666' }}>
-                      <span style={{ fontWeight: 500 }}>Landmark:</span> {stationDetails.landmark}
-                    </div>
-                  )}
-                </div>
-
                 {/* Contact Information Section */}
                 <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
