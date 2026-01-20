@@ -1035,43 +1035,17 @@ function ChargingStationDetail() {
                         <span>{stationDetails.address}</span>
                       </Space>
                     </div>
-                    {stationDetails.landmark && (
-                      <div style={{ color: '#666', marginTop: '2px' }}>
-                        <span style={{ fontWeight: 500 }}>Landmark:</span> {stationDetails.landmark}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Address Breakdown Section */}
-                <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '10px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    Address Breakdown
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>City:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.city}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>State:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.state}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Country:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.country}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Pincode:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.pincode}</span>
-                    </div>
-                    <div style={{ gridColumn: '1 / -1' }}>
-                      <span style={{ color: '#8c8c8c' }}>Coordinates:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626', fontFamily: 'monospace', fontSize: '11px' }}>{stationDetails.coordinates}</span>
-                    </div>
-                    <div style={{ gridColumn: '1 / -1' }}>
-                      <span style={{ color: '#8c8c8c' }}>Hierarchy Level:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.hierarchyLevel}</span>
+                    <div style={{ color: '#666', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      {stationDetails.landmark && (
+                        <span>
+                          <span style={{ fontWeight: 500 }}>Landmark:</span> {stationDetails.landmark}
+                        </span>
+                      )}
+                      {stationDetails.hierarchyLevel && (
+                        <span>
+                          <span style={{ fontWeight: 500 }}>Hierarchy Level:</span> {stationDetails.hierarchyLevel}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
