@@ -901,7 +901,14 @@ function ChargingStationDetail() {
         <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
           <Col xs={24} lg={12}>
             <Card 
-              title="Station Details" 
+              title={
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>Station Details</span>
+                  <Tag color="green" style={{ fontSize: '11px', padding: '0 6px' }}>
+                    {stationDetails.status}
+                  </Tag>
+                </div>
+              }
               size="small"
               bodyStyle={{ padding: '12px' }}
             >
@@ -936,12 +943,6 @@ function ChargingStationDetail() {
                     Station Information
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
-                    <div>
-                      <span style={{ color: '#8c8c8c' }}>Status:</span>
-                      <Tag color="green" style={{ marginLeft: '4px', fontSize: '11px', padding: '0 6px' }}>
-                        {stationDetails.status}
-                      </Tag>
-                    </div>
                     <div>
                       <span style={{ color: '#8c8c8c' }}>Total Chargers:</span>
                       <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetails.totalChargers}</span>
