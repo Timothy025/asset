@@ -25,7 +25,8 @@ import {
   Radio,
   Table,
   Checkbox,
-  Upload
+  Upload,
+  Switch
 } from 'antd';
 import AttachmentGallery from '../../components/AttachmentGallery';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -543,6 +544,8 @@ const ProjectDetail: React.FC = () => {
     dsoDetails: false,
     otherDetails: false
   });
+  const [showDSOOtherFields, setShowDSOOtherFields] = useState(false);
+  const [showOtherDetailsFields, setShowOtherDetailsFields] = useState(false);
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
     serialNumber: 'Abb-10199',
@@ -2878,6 +2881,12 @@ const ProjectDetail: React.FC = () => {
                     DSO Details
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Show Other Fields</span>
+                    <Switch
+                      size="small"
+                      checked={showDSOOtherFields}
+                      onChange={setShowDSOOtherFields}
+                    />
                     <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Progress</span>
                     <span style={{ fontSize: '11px', color: '#52c41a', fontWeight: 500 }}>
                       180/200 days
@@ -3015,8 +3024,10 @@ const ProjectDetail: React.FC = () => {
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactNumber}</span>
                       )}
                     </div>
-                    {/* Connection Ownership */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    {showDSOOtherFields && (
+                      <>
+                        {/* Connection Ownership */}
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
                         Connection Ownership
                       </span>
@@ -3128,6 +3139,8 @@ const ProjectDetail: React.FC = () => {
                         </span>
                       )}
                     </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -3149,6 +3162,12 @@ const ProjectDetail: React.FC = () => {
                     Other Details
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Show Other Fields</span>
+                    <Switch
+                      size="small"
+                      checked={showOtherDetailsFields}
+                      onChange={setShowOtherDetailsFields}
+                    />
                     {!editingSections.otherDetails ? (
                       <Button
                         type="text"
@@ -3282,7 +3301,9 @@ const ProjectDetail: React.FC = () => {
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.idHubspot || '-'}</span>
                       )}
                     </div>
-                    {/* PLANIMETRIA */}
+                    {showOtherDetailsFields && (
+                      <>
+                        {/* PLANIMETRIA */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PLANIMETRIA</span>
                       {editingSections.otherDetails ? (
@@ -3573,6 +3594,8 @@ const ProjectDetail: React.FC = () => {
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.motivazioneKo || '-'}</span>
                       )}
                     </div>
+                      </>
+                    )}
                   </div>
 
                     </div>
