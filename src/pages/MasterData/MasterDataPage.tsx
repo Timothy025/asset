@@ -3408,6 +3408,18 @@ const MasterDataPage: React.FC = () => {
                                 title: 'Type',
                                 key: 'type',
                                 dataIndex: 'datatype',
+                                sorter: (a: CustomField, b: CustomField) => {
+                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+                                  const aLabel = aOption ? aOption.label : a.datatype
+                                  const bLabel = bOption ? bOption.label : b.datatype
+                                  return aLabel.localeCompare(bLabel)
+                                },
+                                filters: getDataTypeOptions().map(opt => ({
+                                  text: opt.label,
+                                  value: opt.value
+                                })),
+                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
                                 render: (datatype: string) => {
                                   const option = getDataTypeOptions().find(opt => opt.value === datatype)
                                   return (
@@ -3421,6 +3433,15 @@ const MasterDataPage: React.FC = () => {
                                 title: 'Mandatory',
                                 key: 'mandatory',
                                 dataIndex: 'mandatory',
+                                filters: [
+                                  { text: 'Yes', value: true },
+                                  { text: 'No', value: false }
+                                ],
+                                onFilter: (value: boolean | React.Key, record: CustomField) => {
+                                  if (value === true) return record.mandatory === true
+                                  if (value === false) return record.mandatory !== true
+                                  return true
+                                },
                                 render: (mandatory: boolean | undefined) => (
                                   <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
                                     {mandatory ? 'Yes' : 'No'}
@@ -3488,6 +3509,18 @@ const MasterDataPage: React.FC = () => {
                                 title: 'Type',
                                 key: 'type',
                                 dataIndex: 'datatype',
+                                sorter: (a: CustomField, b: CustomField) => {
+                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+                                  const aLabel = aOption ? aOption.label : a.datatype
+                                  const bLabel = bOption ? bOption.label : b.datatype
+                                  return aLabel.localeCompare(bLabel)
+                                },
+                                filters: getDataTypeOptions().map(opt => ({
+                                  text: opt.label,
+                                  value: opt.value
+                                })),
+                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
                                 render: (datatype: string) => {
                                   const option = getDataTypeOptions().find(opt => opt.value === datatype)
                                   return (
@@ -3501,6 +3534,15 @@ const MasterDataPage: React.FC = () => {
                                 title: 'Mandatory',
                                 key: 'mandatory',
                                 dataIndex: 'mandatory',
+                                filters: [
+                                  { text: 'Yes', value: true },
+                                  { text: 'No', value: false }
+                                ],
+                                onFilter: (value: boolean | React.Key, record: CustomField) => {
+                                  if (value === true) return record.mandatory === true
+                                  if (value === false) return record.mandatory !== true
+                                  return true
+                                },
                                 render: (mandatory: boolean | undefined) => (
                                   <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
                                     {mandatory ? 'Yes' : 'No'}
@@ -3568,6 +3610,18 @@ const MasterDataPage: React.FC = () => {
                                 title: 'Type',
                                 key: 'type',
                                 dataIndex: 'datatype',
+                                sorter: (a: CustomField, b: CustomField) => {
+                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
+                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
+                                  const aLabel = aOption ? aOption.label : a.datatype
+                                  const bLabel = bOption ? bOption.label : b.datatype
+                                  return aLabel.localeCompare(bLabel)
+                                },
+                                filters: getDataTypeOptions().map(opt => ({
+                                  text: opt.label,
+                                  value: opt.value
+                                })),
+                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
                                 render: (datatype: string) => {
                                   const option = getDataTypeOptions().find(opt => opt.value === datatype)
                                   return (
@@ -3581,6 +3635,15 @@ const MasterDataPage: React.FC = () => {
                                 title: 'Mandatory',
                                 key: 'mandatory',
                                 dataIndex: 'mandatory',
+                                filters: [
+                                  { text: 'Yes', value: true },
+                                  { text: 'No', value: false }
+                                ],
+                                onFilter: (value: boolean | React.Key, record: CustomField) => {
+                                  if (value === true) return record.mandatory === true
+                                  if (value === false) return record.mandatory !== true
+                                  return true
+                                },
                                 render: (mandatory: boolean | undefined) => (
                                   <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
                                     {mandatory ? 'Yes' : 'No'}
