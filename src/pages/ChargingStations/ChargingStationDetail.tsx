@@ -938,7 +938,7 @@ function ChargingStationDetail() {
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Station Information
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
                     <div>
                       <span style={{ color: '#8c8c8c' }}>Total Chargers:</span>
                       <span style={{ marginLeft: '4px', fontWeight: 500, color: '#262626' }}>{stationDetails.totalChargers}</span>
@@ -967,7 +967,7 @@ function ChargingStationDetail() {
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#8c8c8c', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Other Details
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', fontSize: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px', fontSize: '12px' }}>
                     <div>
                       <span style={{ color: '#8c8c8c' }}>Codice Operation:</span>
                       <span style={{ marginLeft: '4px', color: '#262626' }}>{stationDetails.codiceOperation}</span>
