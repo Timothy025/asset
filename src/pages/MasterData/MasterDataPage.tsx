@@ -29,7 +29,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faImage, faVideo, faFile, faList, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../styles/theme'
 import dayjs from 'dayjs'
-import type { Task, ProjectDetailData, ProjectStage } from '../ProjectDetail/ProjectDetail'
+import type { ProjectStage } from '../ProjectDetail/ProjectDetail'
 import './MasterDataPage.css'
 
 const { TextArea } = Input
@@ -135,6 +135,7 @@ interface CustomField {
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<string>('templates')
+  const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [searchValue, setSearchValue] = useState<string>('')
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
@@ -250,7 +251,7 @@ const MasterDataPage: React.FC = () => {
   const [dsoNameFilter, setDsoNameFilter] = useState<string>('')
   const [regionFilterColumn, setRegionFilterColumn] = useState<string>('')
   const [contactPersonFilter, setContactPersonFilter] = useState<string>('')
-  const [contactNumberFilter, setContactNumberFilter] = useState<string>('')
+  // const [contactNumberFilter, setContactNumberFilter] = useState<string>('') // Unused - filter UI removed
 
   // Stage labels and order (matching Project Detail)
   const stageLabels: Record<ProjectStage, string> = {
@@ -1381,14 +1382,10 @@ const MasterDataPage: React.FC = () => {
       )
     }
 
-    if (contactNumberFilter) {
-      filtered = filtered.filter(dso =>
-        dso.contacts.some(c => c.contactNumber.toLowerCase().includes(contactNumberFilter.toLowerCase()))
-      )
-    }
+    // Contact number filter removed - can be re-added if needed
 
     return filtered
-  }, [searchValue, regionFilter, dsoNameFilter, regionFilterColumn, contactPersonFilter, contactNumberFilter, dsoData])
+  }, [searchValue, regionFilter, dsoNameFilter, regionFilterColumn, contactPersonFilter, dsoData])
 
   const filteredSpareParts = useMemo(() => {
     let filtered = sparePartsData
@@ -2804,19 +2801,15 @@ const MasterDataPage: React.FC = () => {
     return prefix + nextNum.toString()
   }
 
-  // Function to generate series number from prefix and sequence
-  const generateSeriesFromPrefixAndSequence = (prefix: string, sequence: number) => {
-    if (!prefix.trim()) return ''
-    return `${prefix.trim()}-${sequence.toString().padStart(3, '0')}`
-  }
-
   const getAddButtonText = () => {
     if (activeTab === 'suppliers') return 'Add Supplier'
     if (activeTab === 'dso') return 'Add DSO'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
-    if (activeTab === 'milestone') return 'Add Milestone'
-    if (activeTab === 'kpi') return 'Add KPI'
+    if (activeTab === 'rules') {
+      if (rulesSubTab === 'milestone') return 'Add Milestone'
+      if (rulesSubTab === 'kpi') return 'Add KPI'
+    }
     if (activeTab === 'custom-fields') return 'Add Field'
     return 'Add Spare Part'
   }
@@ -2906,17 +2899,19 @@ const MasterDataPage: React.FC = () => {
     } else if (activeTab === 'milestone-templates') {
       setEditingMilestoneTemplate(null)
       setIsMilestoneTemplateModalOpen(true)
-    } else if (activeTab === 'milestone') {
-      setStandaloneMilestoneName('')
-      setStandaloneMilestoneDescription('')
-      setStandaloneMilestoneTemplateId(milestoneTemplates.length > 0 ? milestoneTemplates[0].id : null)
-      setIsStandaloneAddMilestoneModalVisible(true)
-    } else if (activeTab === 'kpi') {
-      setEditingKpi(null)
-      setKpiNameInput('')
-      setSelectedStartMilestoneId(undefined)
-      setSelectedEndMilestoneId(undefined)
-      setIsAddKpiModalOpen(true)
+    } else if (activeTab === 'rules') {
+      if (rulesSubTab === 'milestone') {
+        setStandaloneMilestoneName('')
+        setStandaloneMilestoneDescription('')
+        setStandaloneMilestoneTemplateId(milestoneTemplates.length > 0 ? milestoneTemplates[0].id : null)
+        setIsStandaloneAddMilestoneModalVisible(true)
+      } else if (rulesSubTab === 'kpi') {
+        setEditingKpi(null)
+        setKpiNameInput('')
+        setSelectedStartMilestoneId(undefined)
+        setSelectedEndMilestoneId(undefined)
+        setIsAddKpiModalOpen(true)
+      }
     } else if (activeTab === 'custom-fields') {
       handleAddCustomField()
     } else {
@@ -3009,17 +3004,6 @@ const MasterDataPage: React.FC = () => {
     // Just update the sequence number, don't set part number
   }
 
-  // Clear all filters
-  const clearAllFilters = () => {
-    setSearchValue('')
-    setCategoryFilter('')
-    setSkuFilter('')
-    setRegionFilter('')
-    setDsoNameFilter('')
-    setRegionFilterColumn('')
-    setContactPersonFilter('')
-    setContactNumberFilter('')
-  }
 
   return (
     <div className="master-data-page">
@@ -3084,8 +3068,8 @@ const MasterDataPage: React.FC = () => {
               icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddClick}
               style={{
-                backgroundColor: activeTab === 'milestone' ? '#E23151' : colors.primary.main,
-                borderColor: activeTab === 'milestone' ? '#E23151' : colors.primary.main
+                backgroundColor: activeTab === 'rules' ? '#E23151' : colors.primary.main,
+                borderColor: activeTab === 'rules' ? '#E23151' : colors.primary.main
               }}
             >
               {getAddButtonText()}
@@ -3210,147 +3194,160 @@ const MasterDataPage: React.FC = () => {
               )
             },
             {
-              key: 'milestone',
-              label: 'Milestone',
+              key: 'rules',
+              label: 'Rules',
               children: (
-                <Table
-                  columns={milestoneColumns}
-                  dataSource={filteredMilestones}
-                  rowKey="id"
-                  pagination={{
-                    total: filteredMilestones.length,
-                    pageSize: 15,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    size: 'small',
-                    showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
+                <Tabs
+                  activeKey={rulesSubTab}
+                  onChange={setRulesSubTab}
                   size="small"
-                  bordered={false}
-                  showHeader={true}
-                />
-              )
-            },
-            {
-              key: 'kpi',
-              label: 'KPI',
-              children: (
-                <Table
-                  columns={[
+                  items={[
                     {
-                      title: '#',
-                      key: 'sno',
-                      width: 60,
-                      render: (_: any, __: any, index: number) => (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {index + 1}
-                        </Text>
+                      key: 'milestone',
+                      label: 'Milestone',
+                      children: (
+                        <Table
+                          columns={milestoneColumns}
+                          dataSource={filteredMilestones}
+                          rowKey="id"
+                          pagination={{
+                            total: filteredMilestones.length,
+                            pageSize: 15,
+                            showSizeChanger: true,
+                            showQuickJumper: true,
+                            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                            size: 'small',
+                            showLessItems: true
+                          }}
+                          scroll={{ x: 'max-content' }}
+                          size="small"
+                          bordered={false}
+                          showHeader={true}
+                        />
                       )
                     },
                     {
-                      title: 'KPI Name',
-                      key: 'name',
-                      dataIndex: 'name',
-                      render: (text: string) => (
-                        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                          {text}
-                        </Text>
-                      )
-                    },
-                    {
-                      title: 'Start Milestone',
-                      key: 'startMilestone',
-                      width: 200,
-                      render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
-                        const startMilestone = record.startMilestoneId
-                          ? allMilestones.find(m => m.id === record.startMilestoneId)
-                          : null
+                      key: 'kpi',
+                      label: 'KPI',
+                      children: (
+                        <Table
+                          columns={[
+                            {
+                              title: '#',
+                              key: 'sno',
+                              width: 60,
+                              render: (_: any, __: any, index: number) => (
+                                <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                  {index + 1}
+                                </Text>
+                              )
+                            },
+                            {
+                              title: 'KPI Name',
+                              key: 'name',
+                              dataIndex: 'name',
+                              render: (text: string) => (
+                                <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
+                                  {text}
+                                </Text>
+                              )
+                            },
+                            {
+                              title: 'Start Milestone',
+                              key: 'startMilestone',
+                              width: 200,
+                              render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                                const startMilestone = record.startMilestoneId
+                                  ? allMilestones.find(m => m.id === record.startMilestoneId)
+                                  : null
 
-                        if (!startMilestone) {
-                          return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
-                        }
-
-                        return (
-                          <Text style={{ fontSize: '12px', color: '#262626' }}>
-                            {startMilestone.name}
-                          </Text>
-                        )
-                      }
-                    },
-                    {
-                      title: 'End Milestone',
-                      key: 'endMilestone',
-                      width: 200,
-                      render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
-                        const endMilestone = record.endMilestoneId
-                          ? allMilestones.find(m => m.id === record.endMilestoneId)
-                          : null
-
-                        if (!endMilestone) {
-                          return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
-                        }
-
-                        return (
-                          <Text style={{ fontSize: '12px', color: '#262626' }}>
-                            {endMilestone.name}
-                          </Text>
-                        )
-                      }
-                    },
-                    {
-                      title: 'Actions',
-                      key: 'actions',
-                      width: 100,
-                      render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => (
-                        <Space size="small">
-                          <Tooltip title="Edit KPI">
-                            <Button
-                              type="text"
-                              icon={<FontAwesomeIcon icon={faEdit} />}
-                              size="small"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleEditKpi(record)
-                              }}
-                            />
-                          </Tooltip>
-                          <Tooltip title="Delete KPI">
-                            <Popconfirm
-                              title="Are you sure you want to delete this KPI?"
-                              okText="Yes"
-                              cancelText="No"
-                              onConfirm={(e) => {
-                                e?.stopPropagation()
-                                // Prevent deleting "Time to ground"
-                                if (record.name === 'Time to ground' && record.key === '1') {
-                                  message.warning('Cannot delete "Time to ground" KPI')
-                                  return
+                                if (!startMilestone) {
+                                  return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
                                 }
-                                setKpiData(prev => prev.filter(kpi => kpi.key !== record.key))
-                                message.success('KPI deleted successfully.')
-                              }}
-                            >
-                              <Button
-                                type="text"
-                                danger
-                                icon={<FontAwesomeIcon icon={faTrash} />}
-                                size="small"
-                                onClick={(e) => e.stopPropagation()}
-                              />
-                            </Popconfirm>
-                          </Tooltip>
-                        </Space>
+
+                                return (
+                                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                    {startMilestone.name}
+                                  </Text>
+                                )
+                              }
+                            },
+                            {
+                              title: 'End Milestone',
+                              key: 'endMilestone',
+                              width: 200,
+                              render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => {
+                                const endMilestone = record.endMilestoneId
+                                  ? allMilestones.find(m => m.id === record.endMilestoneId)
+                                  : null
+
+                                if (!endMilestone) {
+                                  return <Text type="secondary" style={{ fontSize: '12px' }}>-</Text>
+                                }
+
+                                return (
+                                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                                    {endMilestone.name}
+                                  </Text>
+                                )
+                              }
+                            },
+                            {
+                              title: 'Actions',
+                              key: 'actions',
+                              width: 100,
+                              render: (_: any, record: { key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }) => (
+                                <Space size="small">
+                                  <Tooltip title="Edit KPI">
+                                    <Button
+                                      type="text"
+                                      icon={<FontAwesomeIcon icon={faEdit} />}
+                                      size="small"
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        handleEditKpi(record)
+                                      }}
+                                    />
+                                  </Tooltip>
+                                  <Tooltip title="Delete KPI">
+                                    <Popconfirm
+                                      title="Are you sure you want to delete this KPI?"
+                                      okText="Yes"
+                                      cancelText="No"
+                                      onConfirm={(e) => {
+                                        e?.stopPropagation()
+                                        // Prevent deleting "Time to ground"
+                                        if (record.name === 'Time to ground' && record.key === '1') {
+                                          message.warning('Cannot delete "Time to ground" KPI')
+                                          return
+                                        }
+                                        setKpiData(prev => prev.filter(kpi => kpi.key !== record.key))
+                                        message.success('KPI deleted successfully.')
+                                      }}
+                                    >
+                                      <Button
+                                        type="text"
+                                        danger
+                                        icon={<FontAwesomeIcon icon={faTrash} />}
+                                        size="small"
+                                        onClick={(e) => e.stopPropagation()}
+                                      />
+                                    </Popconfirm>
+                                  </Tooltip>
+                                </Space>
+                              )
+                            }
+                          ]}
+                          dataSource={filteredKpiData}
+                          rowKey={(record) => record.key}
+                          pagination={false}
+                          size="small"
+                          bordered={false}
+                          showHeader={true}
+                        />
                       )
                     }
                   ]}
-                  dataSource={filteredKpiData}
-                  rowKey={(record) => record.key}
-                  pagination={false}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
                 />
               )
             },
