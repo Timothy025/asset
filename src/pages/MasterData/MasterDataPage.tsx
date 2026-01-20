@@ -1887,7 +1887,7 @@ const MasterDataPage: React.FC = () => {
         const additionalCount = record.contacts.length - 1
         
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
                 {firstContact.contactPersonName}
