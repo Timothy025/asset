@@ -1899,22 +1899,41 @@ const MasterDataPage: React.FC = () => {
             {additionalCount > 0 && (
               <Popover
                 content={
-                  <div style={{ padding: '8px 0' }}>
+                  <div style={{ padding: '0' }}>
                     {record.contacts.map((contact, idx) => (
-                      <div key={idx} style={{ marginBottom: idx < record.contacts.length - 1 ? '12px' : 0 }}>
-                        <div style={{ fontSize: '13px', fontWeight: 500, color: '#262626', marginBottom: '4px' }}>
-                          {contact.contactPersonName}
+                      <div key={idx} style={{ 
+                        marginBottom: idx < record.contacts.length - 1 ? '12px' : '8px',
+                        paddingBottom: idx < record.contacts.length - 1 ? '12px' : 0,
+                        borderBottom: idx < record.contacts.length - 1 ? '1px solid #f0f0f0' : 'none'
+                      }}>
+                        <div style={{ marginBottom: '4px' }}>
+                          <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>Name: </span>
+                          <span style={{ fontSize: '13px', fontWeight: 400, color: '#262626' }}>{contact.contactPersonName}</span>
                         </div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>
-                          {contact.contactNumber}
+                        <div>
+                          <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>Phone: </span>
+                          <span style={{ fontSize: '13px', fontWeight: 400, color: '#262626' }}>{contact.contactNumber}</span>
                         </div>
                       </div>
                     ))}
+                    <div style={{ 
+                      marginTop: '8px',
+                      paddingTop: '8px',
+                      borderTop: '1px solid #f0f0f0'
+                    }}>
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#262626' }}>
+                        Total: {record.contacts.length} {record.contacts.length === 1 ? 'contact' : 'contacts'}
+                      </span>
+                    </div>
                   </div>
                 }
-                title="All Contacts"
+                title={<span style={{ fontWeight: 600 }}>Contact Person Details</span>}
                 trigger="hover"
                 placement="right"
+                overlayStyle={{
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
+                }}
               >
                 <Tag
                   style={{
