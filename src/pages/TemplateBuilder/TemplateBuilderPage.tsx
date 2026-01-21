@@ -72,7 +72,7 @@ type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning'
 interface ChecklistItem {
   id: string
   description: string
-  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea'
+  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown'
   required?: boolean
   options?: string[]
 }
@@ -552,16 +552,17 @@ const TemplateBuilderPage: React.FC = () => {
                       ...sub,
                       items: sub.items.map(item => {
                         if (item.id === itemId) {
-                          // If dataType is being changed to multiple_choice, radio, or checkbox, initialize options
-                          if ((updates.dataType === 'multiple_choice' || updates.dataType === 'radio' || updates.dataType === 'checkbox') && !item.options) {
+                          // If dataType is being changed to multiple_choice, radio, checkbox, or dropdown, initialize options
+                          if ((updates.dataType === 'multiple_choice' || updates.dataType === 'radio' || updates.dataType === 'checkbox' || updates.dataType === 'dropdown') && !item.options) {
                             return { ...item, ...updates, options: [''] }
                           }
-                          // If dataType is being changed away from multiple_choice, radio, or checkbox, remove options
+                          // If dataType is being changed away from multiple_choice, radio, checkbox, or dropdown, remove options
                           if (updates.dataType && 
                               updates.dataType !== 'multiple_choice' && 
                               updates.dataType !== 'radio' && 
                               updates.dataType !== 'checkbox' &&
-                              (item.dataType === 'multiple_choice' || item.dataType === 'radio' || item.dataType === 'checkbox')) {
+                              updates.dataType !== 'dropdown' &&
+                              (item.dataType === 'multiple_choice' || item.dataType === 'radio' || item.dataType === 'checkbox' || item.dataType === 'dropdown')) {
                             const { options, ...rest } = item
                             return { ...rest, ...updates }
                           }
@@ -620,6 +621,7 @@ const TemplateBuilderPage: React.FC = () => {
     { value: 'date', label: 'Date' },
     { value: 'checkbox', label: 'Checkbox' },
     { value: 'radio', label: 'Radio' },
+    { value: 'dropdown', label: 'Dropdown' },
     { value: 'textarea', label: 'Long Text' }
   ]
 
@@ -635,6 +637,7 @@ const TemplateBuilderPage: React.FC = () => {
       'multiple_choice': 'purple',
       'radio': 'purple',
       'checkbox': 'purple',
+      'dropdown': 'purple',
       'image': 'green',
       'number': 'orange',
       'date': 'magenta'
@@ -1087,6 +1090,67 @@ const TemplateBuilderPage: React.FC = () => {
                     ○ {option || 'Empty option'}
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+        )}
+        
+        {/* Show dropdown options for dropdown data type */}
+        {item.dataType === 'dropdown' && (
+          <div className="task-options-container">
+            {editMode ? (
+            <Space direction="vertical" style={{ width: '100%' }} size={4}>
+              {(item.options || ['']).map((option, optionIndex) => (
+                <div key={optionIndex} className="task-option-item">
+                  <OptionInput
+                    value={option}
+                    optionIndex={optionIndex}
+                    placeholder="Option text"
+                    onSave={(newValue) => {
+                      const newOptions = [...(item.options || [''])]
+                      newOptions[optionIndex] = newValue
+                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                    }}
+                  />
+                  {(item.options || []).length > 1 && (
+                    <Button
+                      type="text"
+                      danger
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={() => {
+                        const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                      }}
+                    />
+                  )}
+                </div>
+              ))}
+              <Button
+                type="text"
+                onClick={() => {
+                  const newOptions = [...(item.options || ['']), '']
+                  handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                }}
+                className="add-option-button"
+              >
+                + Add Option
+              </Button>
+            </Space>
+            ) : (
+              <div style={{ padding: '4px 0' }}>
+                <Select
+                  placeholder="Select an option"
+                  style={{ width: '100%', fontSize: '12px' }}
+                  size="small"
+                  disabled
+                >
+                  {(item.options || []).map((option, idx) => (
+                    <Select.Option key={idx} value={option}>
+                      {option || 'Empty option'}
+                    </Select.Option>
+                  ))}
+                </Select>
               </div>
             )}
           </div>
