@@ -5327,14 +5327,6 @@ const MasterDataPage: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            name="mandatory"
-            valuePropName="checked"
-            label="Mandatory"
-          >
-            <Checkbox>This field is mandatory</Checkbox>
-          </Form.Item>
-
-          <Form.Item
             noStyle
             shouldUpdate={(prevValues, currentValues) => prevValues.datatype !== currentValues.datatype}
           >
@@ -5398,6 +5390,14 @@ const MasterDataPage: React.FC = () => {
               }
               return null
             }}
+          </Form.Item>
+
+          <Form.Item
+            name="mandatory"
+            valuePropName="checked"
+            label="Mandatory"
+          >
+            <Checkbox>This field is mandatory</Checkbox>
           </Form.Item>
 
           <div style={{
