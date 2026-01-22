@@ -14,6 +14,9 @@ declare module 'iris-gantt' {
     owner?: string
     priority?: 'low' | 'medium' | 'high'
     details?: string
+    open?: boolean
+    segments?: Array<{ start: Date; end: Date; duration: number }>
+    dependencies?: string[]
   }
 
   export type LinkType = 'e2s' | 's2s' | 'e2e' | 's2e'
@@ -23,11 +26,20 @@ declare module 'iris-gantt' {
     source: string
     target: string
     type: LinkType
+    lag?: number
+    lagUnit?: 'day' | 'hour' | 'week' | 'month'
+  }
+
+  export interface Marker {
+    id: string
+    date: Date
+    text: string
+    css?: string
   }
 
   export interface GanttConfig {
     columns?: any[]
-    scales?: any[]
+    scales?: Array<{ unit: string; step: number; format?: string }>
     readonly?: boolean
     editable?: boolean
     taskHeight?: number
@@ -36,20 +48,32 @@ declare module 'iris-gantt' {
     weekends?: boolean
     holidays?: Date[]
     theme?: 'light' | 'dark'
+    baselines?: boolean
+    markers?: Marker[]
+    scaleHeight?: number
+  }
+
+  export interface GanttUIConfig {
+    showHeader?: boolean
+    showAddTaskButton?: boolean
+    showBaselineButton?: boolean
+    showZoomButtons?: boolean
+    showExportButtons?: boolean
+    showFilterSearch?: boolean
   }
 
   export interface GanttProps {
     tasks: Task[]
     links?: Link[]
     config?: GanttConfig
+    uiConfig?: Partial<GanttUIConfig>
     onTaskUpdate?: (task: Task) => void
     onTaskCreate?: (task: Task) => void
     onTaskDelete?: (id: string) => void
   }
 
-  const Gantt: FC<GanttProps>
-
-  export default Gantt
+  export const Gantt: FC<GanttProps>
+  export { Gantt as default }
 }
 
 declare module 'iris-gantt/dist/iris-gantt.js' {
@@ -60,4 +84,3 @@ declare module 'iris-gantt/dist/iris-gantt.js' {
 
   export const Gantt: FC<GanttProps>
 }
-
