@@ -42,6 +42,10 @@ interface MaintenanceTask {
   make: string;
   model: string;
   assignee?: string;
+  chargerType: 'AC' | 'DC';
+  chargerOwnership: 'Company' | 'Client';
+  soldBy: 'Company' | 'Third Party';
+  charger: string; // Charger name (make + model)
 }
 
 const PreventiveMaintenance: React.FC = () => {
@@ -61,6 +65,9 @@ const PreventiveMaintenance: React.FC = () => {
     station?: string | string[];
     status?: string | string[];
     charger?: string | string[];
+    chargerType?: string | string[];
+    soldBy?: string | string[];
+    chargerOwnership?: string | string[];
   }>({});
 
   // Handle table filter changes
@@ -75,6 +82,12 @@ const PreventiveMaintenance: React.FC = () => {
           newTableFilters.status = filters[key];
         } else if (key === 'charger') {
           newTableFilters.charger = filters[key];
+        } else if (key === 'chargerType') {
+          newTableFilters.chargerType = filters[key];
+        } else if (key === 'soldBy') {
+          newTableFilters.soldBy = filters[key];
+        } else if (key === 'chargerOwnership') {
+          newTableFilters.chargerOwnership = filters[key];
         }
       }
     });
@@ -100,7 +113,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Erode',
       make: 'ABB',
-      model: 'Terra 44'
+      model: 'Terra 44',
+      charger: 'ABB Terra 44',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '2',
@@ -118,7 +135,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Vienna',
       make: 'Delta',
-      model: 'ModelZ'
+      model: 'ModelZ',
+      charger: 'Delta ModelZ',
+      chargerType: 'AC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '3',
@@ -137,7 +158,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Salzburg',
       make: 'Exicom',
       assignee: 'Tom Anderson',
-      model: 'ModelY'
+      model: 'ModelY',
+      charger: 'Exicom ModelY',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '4',
@@ -155,7 +180,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Graz',
       make: 'Ador',
-      model: 'ModelC'
+      model: 'ModelC',
+      charger: 'Ador ModelC',
+      chargerType: 'AC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '5',
@@ -173,7 +202,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Linz',
       make: 'Siemens',
-      model: 'ModelX'
+      model: 'ModelX',
+      charger: 'Siemens ModelX',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '6',
@@ -192,7 +225,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Vienna',
       make: 'Kempower',
       assignee: 'David Chen',
-      model: 'ModelB'
+      model: 'ModelB',
+      charger: 'Kempower ModelB',
+      chargerType: 'DC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '7',
@@ -211,7 +248,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Graz',
       make: 'ABB',
       assignee: 'John Smith',
-      model: 'Tera 7'
+      model: 'Tera 7',
+      charger: 'ABB Tera 7',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '8',
@@ -230,7 +271,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Salzburg',
       make: 'Delta',
       assignee: 'Jennifer Lee',
-      model: 'ModelA'
+      model: 'ModelA',
+      charger: 'Delta ModelA',
+      chargerType: 'AC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '9',
@@ -248,7 +293,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Linz',
       make: 'Exicom',
-      model: 'ModelZ'
+      model: 'ModelZ',
+      charger: 'Exicom ModelZ',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '10',
@@ -267,7 +316,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Vienna',
       make: 'Ador',
       assignee: 'Robert Kim',
-      model: 'ModelY'
+      model: 'ModelY',
+      charger: 'Ador ModelY',
+      chargerType: 'AC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '11',
@@ -285,7 +338,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Graz',
       make: 'Siemens',
-      model: 'ModelC'
+      model: 'ModelC',
+      charger: 'Siemens ModelC',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '12',
@@ -304,7 +361,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Salzburg',
       make: 'Kempower',
       assignee: 'Emma Davis',
-      model: 'ModelX'
+      model: 'ModelX',
+      charger: 'Kempower ModelX',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '13',
@@ -322,7 +383,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Linz',
       make: 'ABB',
-      model: 'ModelA'
+      model: 'ModelA',
+      charger: 'ABB ModelA',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '14',
@@ -341,7 +406,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Vienna',
       make: 'Delta',
       assignee: 'Sarah Johnson',
-      model: 'ModelB'
+      model: 'ModelB',
+      charger: 'Delta ModelB',
+      chargerType: 'AC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '15',
@@ -359,7 +428,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Graz',
       make: 'Exicom',
-      model: 'ModelC'
+      model: 'ModelC',
+      charger: 'Exicom ModelC',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '16',
@@ -377,7 +450,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Salzburg',
       make: 'Ador',
-      model: 'ModelX'
+      model: 'ModelX',
+      charger: 'Ador ModelX',
+      chargerType: 'AC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '17',
@@ -396,7 +473,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Linz',
       make: 'Siemens',
       assignee: 'Alex Rodriguez',
-      model: 'ModelY'
+      model: 'ModelY',
+      charger: 'Siemens ModelY',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '18',
@@ -414,7 +495,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Vienna',
       make: 'Kempower',
-      model: 'ModelZ'
+      model: 'ModelZ',
+      charger: 'Kempower ModelZ',
+      chargerType: 'DC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '19',
@@ -433,7 +518,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Graz',
       make: 'ABB',
       assignee: 'Mike Wilson',
-      model: 'ModelB'
+      model: 'ModelB',
+      charger: 'ABB ModelB',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '20',
@@ -451,7 +540,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 2,
       location: 'Salzburg',
       make: 'Delta',
-      model: 'ModelC'
+      model: 'ModelC',
+      charger: 'Delta ModelC',
+      chargerType: 'AC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '21',
@@ -469,7 +562,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Linz',
       make: 'Exicom',
-      model: 'ModelX'
+      model: 'ModelX',
+      charger: 'Exicom ModelX',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '22',
@@ -488,7 +585,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Vienna',
       make: 'Ador',
       assignee: 'Maria Garcia',
-      model: 'ModelY'
+      model: 'ModelY',
+      charger: 'Ador ModelY',
+      chargerType: 'AC',
+      chargerOwnership: 'Client',
+      soldBy: 'Third Party'
     },
     {
       key: '23',
@@ -506,7 +607,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 3,
       location: 'Graz',
       make: 'Siemens',
-      model: 'ModelZ'
+      model: 'ModelZ',
+      charger: 'Siemens ModelZ',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '24',
@@ -525,7 +630,11 @@ const PreventiveMaintenance: React.FC = () => {
       location: 'Salzburg',
       make: 'Kempower',
       assignee: 'Lisa Brown',
-      model: 'ModelA'
+      model: 'ModelA',
+      charger: 'Kempower ModelA',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     },
     {
       key: '25',
@@ -543,7 +652,11 @@ const PreventiveMaintenance: React.FC = () => {
       priority: 1,
       location: 'Linz',
       make: 'ABB',
-      model: 'ModelB'
+      model: 'ModelB',
+      charger: 'ABB ModelB',
+      chargerType: 'DC',
+      chargerOwnership: 'Company',
+      soldBy: 'Company'
     }
   ]);
 
@@ -1051,7 +1164,11 @@ const PreventiveMaintenance: React.FC = () => {
       task.maintenanceDue.toLowerCase().includes(searchTerm) ||
       task.lastService.toLowerCase().includes(searchTerm) ||
       task.workAge.toLowerCase().includes(searchTerm) ||
-      task.sla.toLowerCase().includes(searchTerm)
+      task.sla.toLowerCase().includes(searchTerm) ||
+      task.chargerType.toLowerCase().includes(searchTerm) ||
+      task.chargerOwnership.toLowerCase().includes(searchTerm) ||
+      task.soldBy.toLowerCase().includes(searchTerm) ||
+      task.charger.toLowerCase().includes(searchTerm)
     );
     }
 
@@ -1063,6 +1180,42 @@ const PreventiveMaintenance: React.FC = () => {
         const taskDate = task.maintenanceDue;
         return taskDate >= startDate && taskDate <= endDate;
       });
+    }
+
+    // Apply charger type filter (case-insensitive, multiple selection)
+    if (tableFilters.chargerType && tableFilters.chargerType.length > 0) {
+      const filterValues = Array.isArray(tableFilters.chargerType) 
+        ? tableFilters.chargerType 
+        : [tableFilters.chargerType];
+      filtered = filtered.filter(task => 
+        filterValues.some(filterValue => 
+          task.chargerType.toLowerCase() === String(filterValue).toLowerCase()
+        )
+      );
+    }
+
+    // Apply sold by filter (case-insensitive, multiple selection)
+    if (tableFilters.soldBy && tableFilters.soldBy.length > 0) {
+      const filterValues = Array.isArray(tableFilters.soldBy) 
+        ? tableFilters.soldBy 
+        : [tableFilters.soldBy];
+      filtered = filtered.filter(task => 
+        filterValues.some(filterValue => 
+          task.soldBy.toLowerCase() === String(filterValue).toLowerCase()
+        )
+      );
+    }
+
+    // Apply charger ownership filter (case-insensitive, multiple selection)
+    if (tableFilters.chargerOwnership && tableFilters.chargerOwnership.length > 0) {
+      const filterValues = Array.isArray(tableFilters.chargerOwnership) 
+        ? tableFilters.chargerOwnership 
+        : [tableFilters.chargerOwnership];
+      filtered = filtered.filter(task => 
+        filterValues.some(filterValue => 
+          task.chargerOwnership.toLowerCase() === String(filterValue).toLowerCase()
+        )
+      );
     }
 
     // Apply commissioned on filter
@@ -1096,7 +1249,7 @@ const PreventiveMaintenance: React.FC = () => {
     }
 
     return filtered;
-  }, [maintenanceTasks, globalSearch, maintenanceDueFilter, commissionedOnFilter, lastMaintenanceFilter, lastServiceDateFilter]);
+  }, [maintenanceTasks, globalSearch, maintenanceDueFilter, commissionedOnFilter, lastMaintenanceFilter, lastServiceDateFilter, tableFilters]);
 
   return (
     <div className="preventive-maintenance">
@@ -1348,6 +1501,99 @@ const PreventiveMaintenance: React.FC = () => {
                       )}
                     </>
                   )}
+                  {tableFilters.chargerType && (
+                    <>
+                      {Array.isArray(tableFilters.chargerType) ? tableFilters.chargerType.map((value: string, index: number) => (
+                        <Tag
+                          key={`charger-type-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.chargerType)) {
+                              const newValues = tableFilters.chargerType.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                chargerType: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger Type:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`charger-type-filter-${tableFilters.chargerType}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, chargerType: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger Type:</span> {tableFilters.chargerType}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.soldBy && (
+                    <>
+                      {Array.isArray(tableFilters.soldBy) ? tableFilters.soldBy.map((value: string, index: number) => (
+                        <Tag
+                          key={`sold-by-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.soldBy)) {
+                              const newValues = tableFilters.soldBy.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                soldBy: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Sold By:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`sold-by-filter-${tableFilters.soldBy}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, soldBy: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Sold By:</span> {tableFilters.soldBy}
+                        </Tag>
+                      )}
+                    </>
+                  )}
+                  {tableFilters.chargerOwnership && (
+                    <>
+                      {Array.isArray(tableFilters.chargerOwnership) ? tableFilters.chargerOwnership.map((value: string, index: number) => (
+                        <Tag
+                          key={`charger-ownership-filter-${value}-${index}`}
+                          closable
+                          onClose={() => {
+                            if (Array.isArray(tableFilters.chargerOwnership)) {
+                              const newValues = tableFilters.chargerOwnership.filter((v: string, i: number) => i !== index)
+                              setTableFilters(prev => ({
+                                ...prev,
+                                chargerOwnership: newValues.length > 0 ? newValues : undefined
+                              }))
+                            }
+                          }}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger Ownership:</span> {value}
+                        </Tag>
+                      )) : (
+                        <Tag
+                          key={`charger-ownership-filter-${tableFilters.chargerOwnership}`}
+                          closable
+                          onClose={() => setTableFilters(prev => ({ ...prev, chargerOwnership: undefined }))}
+                          className="filter-tag"
+                        >
+                          <span style={{ fontWeight: 600 }}>Charger Ownership:</span> {tableFilters.chargerOwnership}
+                        </Tag>
+                      )}
+                    </>
+                  )}
                   {(globalSearch || (maintenanceDueFilter && maintenanceDueFilter[0] && maintenanceDueFilter[1]) || (commissionedOnFilter && commissionedOnFilter[0] && commissionedOnFilter[1]) || Object.keys(tableFilters).some(key => tableFilters[key as keyof typeof tableFilters])) && (
                     <Tag
                       key="clear-all-filters"
@@ -1396,6 +1642,25 @@ const PreventiveMaintenance: React.FC = () => {
                       {cpId}
                     </span>
                   ),
+                },
+                {
+                  title: 'Charger Type',
+                  dataIndex: 'chargerType',
+                  key: 'chargerType',
+                  width: 120,
+                  sorter: (a, b) => a.chargerType.localeCompare(b.chargerType),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  filters: [
+                    { text: 'AC', value: 'AC' },
+                    { text: 'DC', value: 'DC' }
+                  ],
+                  filterMultiple: true,
+                  onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+                    // Ant Design calls onFilter for each selected value when filterMultiple is true
+                    // So value is a single value, not an array
+                    return record.chargerType.toLowerCase() === String(value).toLowerCase();
+                  },
+                  render: (chargerType: string) => chargerType,
                 },
                 {
                   title: 'Station',
@@ -1447,10 +1712,10 @@ const PreventiveMaintenance: React.FC = () => {
                   ),
                 },
                 {
-                  title: 'Serial #',
+                  title: 'Serial Number',
                   dataIndex: 'serialNumber',
                   key: 'serialNumber',
-                  width: 150,
+                  width: 180,
                   sorter: (a, b) => a.serialNumber.localeCompare(b.serialNumber),
                   sortDirections: ['ascend', 'descend'] as SortOrder[],
                   render: (serialNumber: string) => (
@@ -1467,6 +1732,44 @@ const PreventiveMaintenance: React.FC = () => {
                       {serialNumber}
                     </a>
                   ),
+                },
+                {
+                  title: 'Charger Ownership',
+                  dataIndex: 'chargerOwnership',
+                  key: 'chargerOwnership',
+                  width: 150,
+                  sorter: (a, b) => a.chargerOwnership.localeCompare(b.chargerOwnership),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  filters: [
+                    { text: 'Company', value: 'Company' },
+                    { text: 'Client', value: 'Client' }
+                  ],
+                  filterMultiple: true,
+                  onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+                    // Ant Design calls onFilter for each selected value when filterMultiple is true
+                    // So value is a single value, not an array
+                    return record.chargerOwnership.toLowerCase() === String(value).toLowerCase();
+                  },
+                  render: (ownership: string) => ownership,
+                },
+                {
+                  title: 'Sold By',
+                  dataIndex: 'soldBy',
+                  key: 'soldBy',
+                  width: 130,
+                  sorter: (a, b) => a.soldBy.localeCompare(b.soldBy),
+                  sortDirections: ['ascend', 'descend'] as SortOrder[],
+                  filters: [
+                    { text: 'Company', value: 'Company' },
+                    { text: 'Third Party', value: 'Third Party' }
+                  ],
+                  filterMultiple: true,
+                  onFilter: (value: boolean | React.Key, record: MaintenanceTask) => {
+                    // Ant Design calls onFilter for each selected value when filterMultiple is true
+                    // So value is a single value, not an array
+                    return record.soldBy.toLowerCase() === String(value).toLowerCase();
+                  },
+                  render: (soldBy: string) => soldBy,
                 },
                 {
                   title: 'Commissioned on',
