@@ -405,6 +405,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     } else if (calendarView === 'weeks') {
       // Week view: show exactly 8 weeks with consistent spacing
       scales.push(
+        { unit: 'month', step: 1, format: 'MMM YYYY' },
         { unit: 'week', step: 1, format: 'DD MMM' }
       );
     } else if (calendarView === 'months') {
@@ -413,9 +414,21 @@ const GanttView: React.FC<GanttViewProps> = ({
         { unit: 'week', step: 1, format: 'DD MMM' }
       );
     }
+    
+    // Ensure scales array is never empty and has valid entries
+    if (scales.length === 0) {
+      scales.push(
+        { unit: 'week', step: 1, format: 'DD MMM' }
+      );
+    }
 
-        return {
-      scales,
+    // Ensure scales array is valid and not empty
+    const validScales = scales.length > 0 ? scales : [
+      { unit: 'week', step: 1, format: 'DD MMM' }
+    ];
+    
+    return {
+      scales: validScales,
       taskHeight: 30,
       rowHeight: 40,
       baselines: true, // Enable baseline bars
