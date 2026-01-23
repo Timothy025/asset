@@ -110,225 +110,6 @@ const GanttView: React.FC<GanttViewProps> = ({
     return 'completed';
   };
 
-  // Transform tasks to iris-gantt format
-  const irisGanttTasks = useMemo(() => {
-    // Get the 8-week visible range for filtering
-    const visibleStart = visibleDateRange.start;
-    const visibleEnd = visibleDateRange.end;
-    
-    // Function to check if a task is linked to a milestone
-    const isMilestoneChecklist = (task: Task): boolean => {
-      if (!project.milestoneHistory || project.milestoneHistory.length === 0) return false;
-      
-      return project.milestoneHistory.some(milestone => 
-        milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)
-      );
-    };
-    
-    const ganttTasks: IrisGanttTask[] = [];
-    const projectStart = project.startDate ? dayjs(project.startDate).toDate() : new Date();
-    const projectEnd = project.endDate ? dayjs(project.endDate).toDate() : new Date();
-
-    // Create stage tasks (as top-level items, no project root)
-    // Process all stages, even if they have no tasks
-    Object.keys(stageLabels).forEach((stage) => {
-      const stageTasks = tasksByStage[stage as ProjectStage] || [];
-      
-      // Calculate stage date range from tasks - ensure we always have valid dates
-      // Default task duration: 6 weeks (42 days)
-      const defaultTaskDurationDays = 42;
-      
-      const stageDates = stageTasks
-        .map(task => {
-          let start: Date;
-          let end: Date;
-          
-          if (task.startDate) {
-            start = dayjs(task.startDate).toDate();
-          } else if (task.dueDate) {
-            // Default to 6 weeks before due date if no start date
-            start = dayjs(task.dueDate).subtract(defaultTaskDurationDays, 'days').toDate();
-          } else {
-            // Fallback to project start
-            start = projectStart;
-          }
-          
-          if (task.dueDate) {
-            end = dayjs(task.dueDate).toDate();
-          } else if (task.startDate) {
-            // Default to 6 weeks after start date if no due date
-            end = dayjs(task.startDate).add(defaultTaskDurationDays, 'days').toDate();
-          } else {
-            // Fallback to project end
-            end = projectEnd;
-          }
-          
-          return { start, end };
-        })
-        .filter(d => d.start && d.end && !isNaN(d.start.getTime()) && !isNaN(d.end.getTime()));
-
-      // If no valid dates, use project dates as fallback
-      let stageStart: Date;
-      let stageEnd: Date;
-      
-      if (stageDates.length > 0) {
-        stageStart = new Date(Math.min(...stageDates.map(d => d.start.getTime())));
-        stageEnd = new Date(Math.max(...stageDates.map(d => d.end.getTime())));
-      } else {
-        // Fallback to project dates - ensure valid dates
-        stageStart = projectStart;
-        stageEnd = projectEnd;
-        // If project dates are invalid, use current date range
-        if (isNaN(stageStart.getTime()) || isNaN(stageEnd.getTime())) {
-          const now = new Date();
-          stageStart = new Date(now.getFullYear(), now.getMonth(), 1);
-          stageEnd = new Date(now.getFullYear(), now.getMonth() + 3, 0);
-        }
-      }
-      
-      // Ensure end is after start - default to 2 months (60 days) for stages
-      if (stageEnd.getTime() <= stageStart.getTime()) {
-        stageEnd = new Date(stageStart.getTime() + 60 * 24 * 60 * 60 * 1000); // Add 2 months (60 days)
-      }
-      
-      const stageDuration = Math.max(1, Math.ceil((stageEnd.getTime() - stageStart.getTime()) / (1000 * 60 * 60 * 24)));
-
-      const completedTasks = stageTasks.filter(t => t.completed).length;
-      const stageProgress = stageTasks.length > 0 ? Math.round((completedTasks / stageTasks.length) * 100) : 0;
-
-      const stageId = `stage-${stage}`;
-      ganttTasks.push({
-        id: stageId,
-        text: stageLabels[stage as ProjectStage],
-        start: stageStart,
-        end: stageEnd,
-        duration: stageDuration,
-        progress: stageProgress,
-        type: 'project',
-        color: getStageColor(stage as ProjectStage),
-        open: true // Ensure stages are expanded to show their tasks
-      });
-
-      // Create individual task items - ensure all tasks have valid dates and bars
-      stageTasks.forEach(task => {
-        // Calculate task start date
-        let taskStart: Date;
-        if (task.startDate) {
-          taskStart = dayjs(task.startDate).toDate();
-        } else if (task.dueDate) {
-          // Default to 6 weeks before due date
-          taskStart = dayjs(task.dueDate).subtract(defaultTaskDurationDays, 'days').toDate();
-        } else {
-          // Fallback to stage start
-          taskStart = stageStart;
-        }
-        
-        // Calculate task end date
-        let taskEnd: Date;
-        if (task.dueDate) {
-          taskEnd = dayjs(task.dueDate).toDate();
-        } else if (task.startDate) {
-          // Default to 6 weeks after start date
-          taskEnd = dayjs(task.startDate).add(defaultTaskDurationDays, 'days').toDate();
-        } else {
-          // Fallback to stage end
-          taskEnd = stageEnd;
-        }
-        
-        // Ensure end is after start - default to 6 weeks for tasks
-        if (taskEnd.getTime() <= taskStart.getTime()) {
-          taskEnd = new Date(taskStart.getTime() + defaultTaskDurationDays * 24 * 60 * 60 * 1000); // Add 6 weeks
-        }
-        
-        const taskDuration = Math.max(1, Math.ceil((taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24)));
-
-        const taskStatus = getTaskStatus(task);
-        const isMilestone = isMilestoneChecklist(task);
-
-        // Determine task color based on status
-        let taskColor = '#52c41a'; // Default green
-        if (taskStatus === 'completed') {
-          taskColor = '#1890ff'; // Blue
-        } else if (taskStatus === 'delayed') {
-          taskColor = '#ff4d4f'; // Red
-        } else if (taskStatus === 'unassigned' || taskStatus === 'accepted') {
-          taskColor = '#8c8c8c'; // Grey
-        }
-
-        // Handle on-hold periods - create segments
-        const segments: Array<{ start: Date; end: Date; duration: number }> = [];
-        if (project.holdHistory && project.holdHistory.length > 0) {
-          project.holdHistory
-            .filter(hold => hold.type === 'on-hold')
-            .forEach(hold => {
-              const holdStart = dayjs(hold.startDate).toDate();
-              const holdEnd = hold.endDate ? dayjs(hold.endDate).toDate() : new Date();
-              
-              // Check if hold period overlaps with task
-              if (holdStart < taskEnd && holdEnd > taskStart) {
-                segments.push({
-                  start: holdStart > taskStart ? holdStart : taskStart,
-                  end: holdEnd < taskEnd ? holdEnd : taskEnd,
-                  duration: Math.max(1, Math.ceil((Math.min(holdEnd.getTime(), taskEnd.getTime()) - Math.max(holdStart.getTime(), taskStart.getTime())) / (1000 * 60 * 60 * 24)))
-                });
-              }
-            });
-        }
-
-        // Handle baseline bars - use rebaselined dates if available, otherwise use baseline dates
-        const baselines: Baseline[] = [];
-        if (task.rebaselinedStartDate && task.rebaselinedEndDate) {
-          const baselineStart = dayjs(task.rebaselinedStartDate).toDate();
-          const baselineEnd = dayjs(task.rebaselinedEndDate).toDate();
-          baselines.push({
-            id: `baseline-${task.id}`,
-            start: baselineStart,
-            end: baselineEnd,
-            color: '#8c8c8c' // Grey color for baseline bars
-          });
-        } else if (task.baselineStartDate && task.baselineEndDate) {
-          const baselineStart = dayjs(task.baselineStartDate).toDate();
-          const baselineEnd = dayjs(task.baselineEndDate).toDate();
-          baselines.push({
-            id: `baseline-${task.id}`,
-            start: baselineStart,
-            end: baselineEnd,
-            color: '#8c8c8c' // Grey color for baseline bars
-          });
-        }
-
-        ganttTasks.push({
-          id: task.id,
-          text: task.title,
-          start: taskStart,
-          end: taskEnd,
-          duration: taskDuration,
-          progress: task.completed ? 100 : 0,
-          type: isMilestone ? 'milestone' : 'task',
-          parent: stageId,
-          color: taskColor,
-          owner: task.assignee,
-          priority: task.priority === 'urgent' ? 'high' : task.priority === 'high' ? 'high' : task.priority === 'medium' ? 'medium' : 'low',
-          segments: segments.length > 0 ? segments : undefined,
-          baselines: baselines.length > 0 ? baselines : undefined
-        });
-      });
-    });
-
-    // Filter tasks to only show those within the 8-week visible range
-    // But keep all stages visible (they're parent tasks)
-    const filteredTasks = ganttTasks.filter(task => {
-      // Always include parent/stage tasks
-      if (task.type === 'project') {
-        return true;
-      }
-      // For regular tasks, include if they overlap with the visible range
-      return task.start <= visibleEnd && task.end >= visibleStart;
-    });
-
-    return filteredTasks;
-  }, [tasksByStage, project, stageLabels, getStageColor, visibleDateRange]);
-
   // Transform dependencies to links
   const links = useMemo(() => {
     const ganttLinks: IrisGanttLink[] = [];
@@ -397,6 +178,38 @@ const GanttView: React.FC<GanttViewProps> = ({
     return ganttMarkers;
   }, [project]);
 
+  // Calculate 8-week date range from project start
+  const visibleDateRange = useMemo(() => {
+    const projectStart = project.startDate ? dayjs(project.startDate) : dayjs();
+    // Start from beginning of current week
+    const projectStartDate = projectStart.startOf('week').toDate();
+    // Exactly 8 weeks from start (not end of week, just 8 weeks)
+    const projectEndDate = projectStart.startOf('week').add(8, 'weeks').toDate();
+    
+    return {
+      start: projectStartDate,
+      end: projectEndDate
+    };
+  }, [project.startDate]);
+
+  // Transform tasks to iris-gantt format
+  const irisGanttTasks = useMemo(() => {
+    // Get the 8-week visible range for filtering
+    const visibleStart = visibleDateRange.start;
+    const visibleEnd = visibleDateRange.end;
+    
+    // Function to check if a task is linked to a milestone
+    const isMilestoneChecklist = (task: Task): boolean => {
+      if (!project.milestoneHistory || project.milestoneHistory.length === 0) return false;
+      
+      return project.milestoneHistory.some(milestone => 
+        milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)
+      );
+    };
+    
+    const ganttTasks: IrisGanttTask[] = [];
+    const projectStart = project.startDate ? dayjs(project.startDate).toDate() : new Date();
+    const projectEnd = project.endDate ? dayjs(project.endDate).toDate() : new Date();
 
     // Create stage tasks (as top-level items, no project root)
     // Process all stages, even if they have no tasks
@@ -640,7 +453,7 @@ const GanttView: React.FC<GanttViewProps> = ({
       // Note: iris-gantt may not support startDate/endDate directly
       // We'll filter tasks instead to show only those within 8 weeks
     };
-  }, [calendarView, markers, visibleDateRange]);
+  }, [calendarView, markers]);
 
   // UI Configuration to hide default header/toolbar
   const uiConfig = {
