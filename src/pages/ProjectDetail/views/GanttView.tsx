@@ -429,8 +429,13 @@ const GanttView: React.FC<GanttViewProps> = ({
       finalScales.push({ unit: 'week', step: 1, format: 'DD MMM' });
     }
     
+    // Ensure week/month views have at least 2 scales
+    if ((calendarView === 'weeks' || calendarView === 'months') && finalScales.length === 1) {
+      finalScales.push({ unit: 'week', step: 1, format: 'DD MMM' });
+    }
+    
     return {
-      scales: validScales,
+      scales: finalScales,
       taskHeight: 30,
       rowHeight: 40,
       baselines: true, // Enable baseline bars
