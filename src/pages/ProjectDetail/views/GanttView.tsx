@@ -125,21 +125,64 @@ const GanttView: React.FC<GanttViewProps> = ({
     const projectEnd = project.endDate ? dayjs(project.endDate).toDate() : new Date();
 
     // Create stage tasks (as top-level items, no project root)
-    Object.entries(tasksByStage).forEach(([stage, stageTasks]) => {
-      if (stageTasks.length === 0) return;
-
-      // Calculate stage date range from tasks
+    // Process all stages, even if they have no tasks
+    Object.keys(stageLabels).forEach((stage) => {
+      const stageTasks = tasksByStage[stage as ProjectStage] || [];
+      
+      // Calculate stage date range from tasks - ensure we always have valid dates
       const stageDates = stageTasks
-        .map(task => ({
-          start: task.startDate ? dayjs(task.startDate).toDate() : (task.dueDate ? dayjs(task.dueDate).subtract(7, 'days').toDate() : projectStart),
-          end: task.dueDate ? dayjs(task.dueDate).toDate() : projectEnd
-        }))
-        .filter(d => d.start && d.end);
+        .map(task => {
+          let start: Date;
+          let end: Date;
+          
+          if (task.startDate) {
+            start = dayjs(task.startDate).toDate();
+          } else if (task.dueDate) {
+            // Default to 7 days before due date if no start date
+            start = dayjs(task.dueDate).subtract(7, 'days').toDate();
+          } else {
+            // Fallback to project start
+            start = projectStart;
+          }
+          
+          if (task.dueDate) {
+            end = dayjs(task.dueDate).toDate();
+          } else if (task.startDate) {
+            // Default to 7 days after start date if no due date
+            end = dayjs(task.startDate).add(7, 'days').toDate();
+          } else {
+            // Fallback to project end
+            end = projectEnd;
+          }
+          
+          return { start, end };
+        })
+        .filter(d => d.start && d.end && !isNaN(d.start.getTime()) && !isNaN(d.end.getTime()));
 
-      if (stageDates.length === 0) return;
-
-      const stageStart = new Date(Math.min(...stageDates.map(d => d.start.getTime())));
-      const stageEnd = new Date(Math.max(...stageDates.map(d => d.end.getTime())));
+      // If no valid dates, use project dates as fallback
+      let stageStart: Date;
+      let stageEnd: Date;
+      
+      if (stageDates.length > 0) {
+        stageStart = new Date(Math.min(...stageDates.map(d => d.start.getTime())));
+        stageEnd = new Date(Math.max(...stageDates.map(d => d.end.getTime())));
+      } else {
+        // Fallback to project dates - ensure valid dates
+        stageStart = projectStart;
+        stageEnd = projectEnd;
+        // If project dates are invalid, use current date range
+        if (isNaN(stageStart.getTime()) || isNaN(stageEnd.getTime())) {
+          const now = new Date();
+          stageStart = new Date(now.getFullYear(), now.getMonth(), 1);
+          stageEnd = new Date(now.getFullYear(), now.getMonth() + 3, 0);
+        }
+      }
+      
+      // Ensure end is after start
+      if (stageEnd.getTime() <= stageStart.getTime()) {
+        stageEnd = new Date(stageStart.getTime() + 30 * 24 * 60 * 60 * 1000); // Add 30 days
+      }
+      
       const stageDuration = Math.max(1, Math.ceil((stageEnd.getTime() - stageStart.getTime()) / (1000 * 60 * 60 * 24)));
 
       const completedTasks = stageTasks.filter(t => t.completed).length;
@@ -158,12 +201,37 @@ const GanttView: React.FC<GanttViewProps> = ({
         open: true // Ensure stages are expanded to show their tasks
       });
 
-      // Create individual task items
+      // Create individual task items - ensure all tasks have valid dates and bars
       stageTasks.forEach(task => {
-        const taskStart = task.startDate 
-          ? dayjs(task.startDate).toDate() 
-          : (task.dueDate ? dayjs(task.dueDate).subtract(7, 'days').toDate() : stageStart);
-        const taskEnd = task.dueDate ? dayjs(task.dueDate).toDate() : stageEnd;
+        // Calculate task start date
+        let taskStart: Date;
+        if (task.startDate) {
+          taskStart = dayjs(task.startDate).toDate();
+        } else if (task.dueDate) {
+          // Default to 7 days before due date
+          taskStart = dayjs(task.dueDate).subtract(7, 'days').toDate();
+        } else {
+          // Fallback to stage start
+          taskStart = stageStart;
+        }
+        
+        // Calculate task end date
+        let taskEnd: Date;
+        if (task.dueDate) {
+          taskEnd = dayjs(task.dueDate).toDate();
+        } else if (task.startDate) {
+          // Default to 7 days after start date
+          taskEnd = dayjs(task.startDate).add(7, 'days').toDate();
+        } else {
+          // Fallback to stage end
+          taskEnd = stageEnd;
+        }
+        
+        // Ensure end is after start
+        if (taskEnd.getTime() <= taskStart.getTime()) {
+          taskEnd = new Date(taskStart.getTime() + 7 * 24 * 60 * 60 * 1000); // Add 7 days
+        }
+        
         const taskDuration = Math.max(1, Math.ceil((taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24)));
 
         const taskStatus = getTaskStatus(task);
