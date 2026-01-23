@@ -205,9 +205,6 @@ const GanttView: React.FC<GanttViewProps> = ({
       });
 
       // Create individual task items - ensure all tasks have valid dates and bars
-      // Default task duration: 6 weeks (42 days)
-      const defaultTaskDurationDays = 42;
-      
       stageTasks.forEach(task => {
         // Calculate task start date
         let taskStart: Date;
@@ -393,9 +390,10 @@ const GanttView: React.FC<GanttViewProps> = ({
         { unit: 'day', step: 1, format: 'DD MMM' }
       );
     } else if (calendarView === 'weeks') {
+      // Week view: show weeks as primary scale, format as week range
       scales.push(
-        { unit: 'week', step: 1, format: 'DD MMM' },
-        { unit: 'day', step: 1, format: 'DD' }
+        { unit: 'month', step: 1, format: 'MMM YYYY' },
+        { unit: 'week', step: 1, format: 'DD MMM' }
       );
     } else if (calendarView === 'months') {
       scales.push(
