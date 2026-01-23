@@ -14,6 +14,13 @@ dayjs.extend(isoWeek);
 const { Text } = Typography;
 
 // Import types from the actual package
+type Baseline = {
+  id?: string;
+  start: Date;
+  end: Date;
+  color?: string;
+};
+
 type IrisGanttTask = {
   id: string;
   text: string;
@@ -30,6 +37,8 @@ type IrisGanttTask = {
   segments?: Array<{ start: Date; end: Date; duration: number }>;
   dependencies?: string[];
   open?: boolean;
+  baseline?: Baseline;
+  baselines?: Baseline[];
 };
 
 type IrisGanttLink = {
@@ -190,6 +199,28 @@ const GanttView: React.FC<GanttViewProps> = ({
             });
         }
 
+        // Handle baseline bars - use rebaselined dates if available, otherwise use baseline dates
+        const baselines: Baseline[] = [];
+        if (task.rebaselinedStartDate && task.rebaselinedEndDate) {
+          const baselineStart = dayjs(task.rebaselinedStartDate).toDate();
+          const baselineEnd = dayjs(task.rebaselinedEndDate).toDate();
+          baselines.push({
+            id: `baseline-${task.id}`,
+            start: baselineStart,
+            end: baselineEnd,
+            color: '#8c8c8c' // Grey color for baseline bars
+          });
+        } else if (task.baselineStartDate && task.baselineEndDate) {
+          const baselineStart = dayjs(task.baselineStartDate).toDate();
+          const baselineEnd = dayjs(task.baselineEndDate).toDate();
+          baselines.push({
+            id: `baseline-${task.id}`,
+            start: baselineStart,
+            end: baselineEnd,
+            color: '#8c8c8c' // Grey color for baseline bars
+          });
+        }
+
         ganttTasks.push({
           id: task.id,
           text: task.title,
@@ -202,7 +233,8 @@ const GanttView: React.FC<GanttViewProps> = ({
           color: taskColor,
           owner: task.assignee,
           priority: task.priority === 'urgent' ? 'high' : task.priority === 'high' ? 'high' : task.priority === 'medium' ? 'medium' : 'low',
-          segments: segments.length > 0 ? segments : undefined
+          segments: segments.length > 0 ? segments : undefined,
+          baselines: baselines.length > 0 ? baselines : undefined
         });
       });
     });
@@ -302,7 +334,7 @@ const GanttView: React.FC<GanttViewProps> = ({
       scales,
       taskHeight: 30,
       rowHeight: 40,
-      baselines: false,
+      baselines: true, // Enable baseline bars
       markers: markers
     };
   }, [calendarView, markers]);

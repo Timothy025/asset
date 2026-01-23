@@ -1,6 +1,13 @@
 declare module 'iris-gantt' {
   import type { FC } from 'react'
 
+  export interface Baseline {
+    id?: string
+    start: Date
+    end: Date
+    color?: string
+  }
+
   export interface Task {
     id: string
     text: string
@@ -17,6 +24,8 @@ declare module 'iris-gantt' {
     open?: boolean
     segments?: Array<{ start: Date; end: Date; duration: number }>
     dependencies?: string[]
+    baseline?: Baseline
+    baselines?: Baseline[]
   }
 
   export type LinkType = 'e2s' | 's2s' | 'e2e' | 's2e'
