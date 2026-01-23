@@ -60,6 +60,8 @@ declare module 'iris-gantt' {
     baselines?: boolean
     markers?: Marker[]
     scaleHeight?: number
+    startDate?: Date
+    endDate?: Date
   }
 
   export interface GanttUIConfig {

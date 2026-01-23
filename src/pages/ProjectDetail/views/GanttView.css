@@ -156,3 +156,19 @@ div[class*="gantt"] > div > div {
   margin-right: 0 !important;
   padding-right: 0 !important;
 }
+
+/* Ensure consistent week spacing - 8 weeks with equal width */
+[class*="gantt"] [class*="scale"],
+[class*="gantt"] [class*="time-scale"],
+[class*="gantt"] [class*="week"] {
+  width: calc(100% / 8) !important;
+  min-width: calc(100% / 8) !important;
+  max-width: calc(100% / 8) !important;
+}
+
+/* Ensure week columns have consistent spacing */
+[class*="gantt"] [class*="scale-cell"],
+[class*="gantt"] [class*="time-cell"] {
+  flex: 0 0 calc(100% / 8) !important;
+  width: calc(100% / 8) !important;
+}

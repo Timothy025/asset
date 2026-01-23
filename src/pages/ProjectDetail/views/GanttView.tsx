@@ -382,6 +382,18 @@ const GanttView: React.FC<GanttViewProps> = ({
     return ganttMarkers;
   }, [project]);
 
+  // Calculate 8-week date range from project start
+  const visibleDateRange = useMemo(() => {
+    const projectStart = project.startDate ? dayjs(project.startDate) : dayjs();
+    const projectStartDate = projectStart.startOf('week').toDate(); // Start from beginning of week
+    const projectEndDate = projectStart.add(8, 'weeks').endOf('week').toDate(); // 8 weeks from start
+    
+    return {
+      start: projectStartDate,
+      end: projectEndDate
+    };
+  }, [project.startDate]);
+
   // Configure Gantt scales based on calendar view
   const ganttConfig = useMemo(() => {
     const scales: Array<{ unit: string; step: number; format?: string }> = [];
@@ -391,9 +403,8 @@ const GanttView: React.FC<GanttViewProps> = ({
         { unit: 'day', step: 1, format: 'DD MMM' }
       );
     } else if (calendarView === 'weeks') {
-      // Week view: show weeks as primary scale, format as week range
+      // Week view: show exactly 8 weeks with consistent spacing
       scales.push(
-        { unit: 'month', step: 1, format: 'MMM YYYY' },
         { unit: 'week', step: 1, format: 'DD MMM' }
       );
     } else if (calendarView === 'months') {
@@ -408,9 +419,12 @@ const GanttView: React.FC<GanttViewProps> = ({
       taskHeight: 30,
       rowHeight: 40,
       baselines: true, // Enable baseline bars
-      markers: markers
+      markers: markers,
+      // Limit visible range to 8 weeks
+      startDate: visibleDateRange.start,
+      endDate: visibleDateRange.end
     };
-  }, [calendarView, markers]);
+  }, [calendarView, markers, visibleDateRange]);
 
   // UI Configuration to hide default header/toolbar
   const uiConfig = {
