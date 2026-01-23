@@ -1,17 +1,13 @@
-/* Marker indicators - arrows/triangles at top and bottom of vertical lines */
+/* Marker Styles */
 
-/* Signature date marker - red line with indicators */
-.marker-signature-line,
-[class*="marker-signature"],
-[data-marker-id="marker-signature"] {
+/* Signature Marker (Red) */
+.marker-signature {
   border-left: 2px solid #E23151 !important;
   position: relative !important;
   z-index: 10 !important;
 }
 
-.marker-signature-line::before,
-[class*="marker-signature"]::before,
-[data-marker-id="marker-signature"]::before {
+.marker-signature::before {
   content: '';
   position: absolute;
   top: -8px;
@@ -24,9 +20,7 @@
   z-index: 11;
 }
 
-.marker-signature-line::after,
-[class*="marker-signature"]::after,
-[data-marker-id="marker-signature"]::after {
+.marker-signature::after {
   content: '';
   position: absolute;
   bottom: -8px;
@@ -39,57 +33,14 @@
   z-index: 11;
 }
 
-/* Today line marker - blue line with indicators */
-.marker-today-line,
-[class*="marker-today"],
-[data-marker-id="marker-today"] {
-  border-left: 2px solid #1890ff !important;
-  position: relative !important;
-  z-index: 10 !important;
-}
-
-.marker-today-line::before,
-[class*="marker-today"]::before,
-[data-marker-id="marker-today"]::before {
-  content: '';
-  position: absolute;
-  top: -8px;
-  left: -6px;
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-bottom: 8px solid #1890ff;
-  z-index: 11;
-}
-
-.marker-today-line::after,
-[class*="marker-today"]::after,
-[data-marker-id="marker-today"]::after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: -6px;
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 8px solid #1890ff;
-  z-index: 11;
-}
-
-/* Milestone markers - green line with indicators */
-.marker-milestone-line,
-[class*="marker-milestone"],
-[data-marker-id^="marker-"]:not([data-marker-id="marker-signature"]):not([data-marker-id="marker-today"]) {
+/* Milestone Marker (Green) */
+.marker-milestone {
   border-left: 2px solid #52c41a !important;
   position: relative !important;
   z-index: 10 !important;
 }
 
-.marker-milestone-line::before,
-[class*="marker-milestone"]::before,
-[data-marker-id^="marker-"]:not([data-marker-id="marker-signature"]):not([data-marker-id="marker-today"])::before {
+.marker-milestone::before {
   content: '';
   position: absolute;
   top: -8px;
@@ -102,9 +53,7 @@
   z-index: 11;
 }
 
-.marker-milestone-line::after,
-[class*="marker-milestone"]::after,
-[data-marker-id^="marker-"]:not([data-marker-id="marker-signature"]):not([data-marker-id="marker-today"])::after {
+.marker-milestone::after {
   content: '';
   position: absolute;
   bottom: -8px;
@@ -117,138 +66,34 @@
   z-index: 11;
 }
 
-/* Manually added indicator elements */
-.marker-indicator-top,
-.marker-indicator-bottom {
-  pointer-events: none;
-}
-
-/* Alternative selectors for iris-gantt internal structure */
-.gantt_marker_line,
-[class*="gantt"][class*="marker"],
-div[style*="border-left"] {
-  position: relative !important;
-}
-
-/* Fix Gantt chart right margin to align with page style */
+/* General Layout Fixes */
 .gantt-container,
 [class*="gantt-container"],
 [class*="iris-gantt"],
-[class*="gantt"] {
+[class*="gantt-wrapper"] {
   width: 100% !important;
-  margin-right: 0 !important;
-  padding-right: 0 !important;
-}
-
-/* Ensure Gantt chart fills container width */
-div[class*="gantt"] > div,
-div[class*="gantt"] > div > div {
-  width: 100% !important;
-  margin-right: 0 !important;
-  padding-right: 0 !important;
-}
-
-/* Fix any internal Gantt chart margins */
-[class*="gantt"] [class*="timeline"],
-[class*="gantt"] [class*="chart"],
-[class*="gantt"] [class*="grid"] {
-  width: 100% !important;
-  margin-right: 0 !important;
-  padding-right: 0 !important;
-}
-
-/* Ensure consistent week spacing - 8 weeks with equal width */
-[class*="gantt"] [class*="scale"],
-[class*="gantt"] [class*="time-scale"],
-[class*="gantt"] [class*="week"] {
-  width: calc(100% / 8) !important;
-  min-width: calc(100% / 8) !important;
-  max-width: calc(100% / 8) !important;
-}
-
-/* Ensure week columns have consistent spacing */
-[class*="gantt"] [class*="scale-cell"],
-[class*="gantt"] [class*="time-cell"] {
-  flex: 0 0 calc(100% / 8) !important;
-  width: calc(100% / 8) !important;
-}
-
-/* Improve Gantt chart overall UI */
-[class*="iris-gantt"],
-[class*="gantt"] {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
-  background: #ffffff !important;
-}
-
-/* Ensure Gantt chart has proper height */
-[class*="iris-gantt"] > div,
-[class*="gantt"] > div {
-  min-height: 400px !important;
-  height: 100% !important;
-}
-
-/* Style task bars for better visibility */
-[class*="gantt"] [class*="task"],
-[class*="gantt"] [class*="task-bar"],
-[class*="gantt"] [class*="bar"] {
-  border-radius: 4px !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
-  transition: all 0.2s ease !important;
-}
-
-[class*="gantt"] [class*="task"]:hover,
-[class*="gantt"] [class*="task-bar"]:hover,
-[class*="gantt"] [class*="bar"]:hover {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
-  transform: translateY(-1px) !important;
-}
-
-/* Improve timeline grid appearance */
-[class*="gantt"] [class*="grid"],
-[class*="gantt"] [class*="timeline-grid"] {
-  border-color: #f0f0f0 !important;
-  background: #fafafa !important;
-}
-
-/* Style task rows */
-[class*="gantt"] [class*="row"],
-[class*="gantt"] [class*="task-row"] {
-  border-bottom: 1px solid #f0f0f0 !important;
-  min-height: 40px !important;
-}
-
-/* Improve text readability */
-[class*="gantt"] [class*="task"] [class*="text"],
-[class*="gantt"] [class*="task-label"] {
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  color: #262626 !important;
-  padding: 2px 6px !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-
-/* Style scale headers */
-[class*="gantt"] [class*="scale-header"],
-[class*="gantt"] [class*="time-header"] {
-  background: #fafafa !important;
-  border-bottom: 2px solid #e8e8e8 !important;
-  font-weight: 600 !important;
-  color: #595959 !important;
-  padding: 8px 4px !important;
-}
-
-/* Ensure proper spacing and alignment */
-[class*="gantt"] [class*="container"] {
   padding: 0 !important;
   margin: 0 !important;
+  box-sizing: border-box !important;
 }
 
-/* Fix baseline bars styling */
-[class*="gantt"] [class*="baseline"],
-[class*="gantt"] [class*="baseline-bar"] {
-  opacity: 0.6 !important;
-  border-style: dashed !important;
-  border-width: 1px !important;
+/* Fix overflow issues */
+[class*="gantt"]>div,
+[class*="gantt"] [class*="layout"],
+[class*="gantt"] [class*="main"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Font Consistency */
+[class*="iris-gantt"],
+[class*="gantt"] {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+/* Hide internal toolbar wrapper */
+.gantt-toolbar-wrapper,
+[class*="toolbar-wrapper"] {
+  display: none !important;
 }

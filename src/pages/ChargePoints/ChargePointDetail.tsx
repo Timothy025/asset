@@ -39,7 +39,7 @@ const getAddressFromCoordinates = async (latitude: number, longitude: number): P
       `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAPS_API_KEY}`
     );
     const data = await response.json();
-    
+
     if (data.status === 'OK' && data.results.length > 0) {
       return data.results[0].formatted_address;
     }
@@ -85,6 +85,7 @@ interface ChargePointDetailData {
     efficiency: number;
     averageSessionTime: number;
     peakPowerUsage: number;
+    nextAirFilterChange: string;
   };
   maintenanceHistory: Array<{
     date: string;
@@ -145,7 +146,8 @@ function ChargePointDetail() {
       uptime: 95.2,
       efficiency: 92.8,
       averageSessionTime: 45,
-      peakPowerUsage: 240
+      peakPowerUsage: 240,
+      nextAirFilterChange: '2024-10-15'
     },
     maintenanceHistory: [
       {
@@ -204,7 +206,7 @@ function ChargePointDetail() {
       );
       setDynamicAddress(address);
     };
-    
+
     fetchAddress();
   }, [chargePointData.location.coordinates]);
 
@@ -357,19 +359,19 @@ function ChargePointDetail() {
   return (
     <div className="charge-point-detail-page">
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             },
-            { 
-              title: <Button 
-                type="text" 
+            {
+              title: <Button
+                type="text"
                 onClick={() => navigate('/charge-points')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
@@ -546,8 +548,8 @@ function ChargePointDetail() {
                   <Space direction="vertical" style={{ width: '100%' }} size="small">
                     <div>
                       <Text style={{ fontSize: '11px' }}>Uptime</Text>
-                      <Progress 
-                        percent={chargePointData.performanceMetrics.uptime} 
+                      <Progress
+                        percent={chargePointData.performanceMetrics.uptime}
                         size="small"
                         strokeColor="#52c41a"
                         showInfo={false}
@@ -555,8 +557,8 @@ function ChargePointDetail() {
                     </div>
                     <div>
                       <Text style={{ fontSize: '11px' }}>Efficiency</Text>
-                      <Progress 
-                        percent={chargePointData.performanceMetrics.efficiency} 
+                      <Progress
+                        percent={chargePointData.performanceMetrics.efficiency}
                         size="small"
                         strokeColor="#1890ff"
                         showInfo={false}
@@ -567,6 +569,12 @@ function ChargePointDetail() {
                     </div>
                     <div>
                       <Text style={{ fontSize: '11px' }}>Peak Power Usage: {chargePointData.performanceMetrics.peakPowerUsage}kW</Text>
+                    </div>
+                    <div>
+                      <Text style={{ fontSize: '11px' }}>Next Air Filter Change</Text>
+                      <div style={{ marginTop: 4 }}>
+                        <Tag color="cyan">{dayjs(chargePointData.performanceMetrics.nextAirFilterChange).format('DD MMM YYYY')}</Tag>
+                      </div>
                     </div>
                   </Space>
                 </Card>
@@ -634,9 +642,9 @@ function ChargePointDetail() {
                   <Space direction="vertical" style={{ width: '100%' }} size="small">
                     <div>
                       <Text style={{ fontSize: '11px' }}>7-Day Failure Probability:</Text>
-                      <Tag 
-                        color={chargePointData.failureProbability7Days === 'High' ? 'red' : 
-                               chargePointData.failureProbability7Days === 'Medium' ? 'orange' : 'green'}
+                      <Tag
+                        color={chargePointData.failureProbability7Days === 'High' ? 'red' :
+                          chargePointData.failureProbability7Days === 'Medium' ? 'orange' : 'green'}
                         style={{ marginLeft: 8, fontSize: '10px' }}
                       >
                         {chargePointData.failureProbability7Days}
@@ -644,9 +652,9 @@ function ChargePointDetail() {
                     </div>
                     <div>
                       <Text style={{ fontSize: '11px' }}>21-Day Failure Probability:</Text>
-                      <Tag 
-                        color={chargePointData.failureProbability21Days === 'High' ? 'red' : 
-                               chargePointData.failureProbability21Days === 'Medium' ? 'orange' : 'green'}
+                      <Tag
+                        color={chargePointData.failureProbability21Days === 'High' ? 'red' :
+                          chargePointData.failureProbability21Days === 'Medium' ? 'orange' : 'green'}
                         style={{ marginLeft: 8, fontSize: '10px' }}
                       >
                         {chargePointData.failureProbability21Days}
@@ -720,10 +728,10 @@ function ChargePointDetail() {
             <DatePicker style={{ width: '100%' }} />
           </Form.Item>
 
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            gap: '12px', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: '12px',
             marginTop: '24px',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
@@ -731,8 +739,8 @@ function ChargePointDetail() {
             <Button onClick={() => setIsEditModalOpen(false)}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               style={{
                 backgroundColor: '#E23151',

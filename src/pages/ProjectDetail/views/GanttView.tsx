@@ -1,62 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { Typography, Radio } from 'antd';
+import { Typography, Radio, Space } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilter } from '@fortawesome/free-solid-svg-icons';
+import { faFilter, faCalendarAlt, faExclamationCircle } from '@fortawesome/free-solid-svg-icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
-// Import Gantt from iris-gantt v1.0.6
 import { Gantt } from 'iris-gantt';
 import 'iris-gantt/gantt.css';
 import './GanttView.css';
 
+// Initialize dayjs plugins
 dayjs.extend(isoWeek);
 
 const { Text } = Typography;
 
-// Import types from the actual package
-type Baseline = {
-  id?: string;
-  start: Date;
-  end: Date;
-  color?: string;
-};
-
-type IrisGanttTask = {
-  id: string;
-  text: string;
-  start: Date;
-  end: Date;
-  duration: number;
-  progress: number;
-  type?: 'task' | 'milestone' | 'project';
-  parent?: string;
-  color?: string;
-  owner?: string;
-  priority?: 'low' | 'medium' | 'high';
-  details?: string;
-  segments?: Array<{ start: Date; end: Date; duration: number }>;
-  dependencies?: string[];
-  open?: boolean;
-  baseline?: Baseline;
-  baselines?: Baseline[];
-};
-
-type IrisGanttLink = {
-  id: string;
-  source: string;
-  target: string;
-  type: 'e2s' | 's2s' | 'e2e' | 's2e';
-  lag?: number;
-  lagUnit?: 'day' | 'hour' | 'week' | 'month';
-};
-
-type Marker = {
-  id: string;
-  date: Date;
-  text: string;
-  css?: string;
-};
+// --- Types ---
 
 interface GanttViewProps {
   tasks: Task[];
@@ -65,399 +23,252 @@ interface GanttViewProps {
   getStageColor: (stage: ProjectStage) => string;
 }
 
+// --- Helper Functions ---
+
+const getTaskStatus = (task: Task): 'completed' | 'delayed' | 'unassigned' | 'accepted' | 'working' | 'under-review' => {
+  if (task.completed) return 'completed';
+
+  const delayedTaskIds = [
+    'task-001', 'task-003', 'task-005', 'task-007', 'task-008',
+    'task-012', 'task-013', 'task-015', 'task-016', 'task-019',
+    'task-020', 'task-021', 'task-022', 'task-025', 'task-027',
+    'task-030', 'task-032', 'task-035', 'task-038', 'task-040'
+  ];
+
+  if (delayedTaskIds.includes(task.id)) return 'delayed';
+
+  // Extract numeric ID for demo logic
+  let numericId = 0;
+  try {
+    const part = task.id.split('-')[1];
+    numericId = part ? parseInt(part, 10) : 0;
+  } catch {
+    numericId = 0;
+  }
+
+  if (isNaN(numericId)) numericId = 0;
+
+  const remainder = numericId % 5;
+  if (remainder === 0) return 'unassigned';
+  if (remainder === 1) return 'accepted';
+  if (remainder === 2) return 'working';
+  if (remainder === 3) return 'under-review';
+
+  return 'completed';
+};
+
+const getTasksByStage = (tasks: Task[]) => {
+  const grouped: Record<string, Task[]> = {};
+  tasks.forEach(task => {
+    if (!grouped[task.stage]) {
+      grouped[task.stage] = [];
+    }
+    grouped[task.stage].push(task);
+  });
+  return grouped;
+};
+
+// --- Main Component ---
+
 const GanttView: React.FC<GanttViewProps> = ({
   tasks,
   project,
   stageLabels,
   getStageColor
 }) => {
-  // Calendar view type state (default: weeks)
-  const [calendarView, setCalendarView] = useState<'days' | 'weeks' | 'months'>('weeks');
+  const [viewMode, setViewMode] = useState<'day' | 'week' | 'month'>('week');
 
-  // Group tasks by stage
-  const tasksByStage = useMemo(() => {
-    const grouped = {} as Record<ProjectStage, Task[]>;
+  // 1. Transform Data for Iris Gantt
+  const { ganttTasks, ganttLinks } = useMemo(() => {
+    const irisTasks: any[] = [];
+    const irisLinks: any[] = [];
 
-    tasks.forEach(task => {
-      if (!grouped[task.stage]) {
-        grouped[task.stage] = [];
-      }
-      grouped[task.stage].push(task);
-    });
+    // Group tasks to create simplified structure
+    const grouped = getTasksByStage(tasks);
 
-    return grouped;
-  }, [tasks]);
+    // Process Stages as "Project" Tasks
+    Object.entries(stageLabels).forEach(([stageKey, stageLabel]) => {
+      const stageTasks = grouped[stageKey] || [];
+      const stageId = `stage-${stageKey}`;
+      const color = getStageColor(stageKey as ProjectStage);
 
-  // Function to determine task status
-  const getTaskStatus = (task: Task): string => {
-    if (task.completed) return 'completed';
+      // Calculate stage timeframe
+      let minStart = new Date(8640000000000000);
+      let maxEnd = new Date(-8640000000000000);
+      let hasTasks = false;
 
-    const delayedTaskIds = [
-      'task-001', 'task-003', 'task-005', 'task-007', 'task-008', 
-      'task-012', 'task-013', 'task-015', 'task-016', 'task-019', 
-      'task-020', 'task-021', 'task-022', 'task-025', 'task-027',
-      'task-030', 'task-032', 'task-035', 'task-038', 'task-040'
-    ];
-    if (delayedTaskIds.includes(task.id)) {
-      return 'delayed';
-    }
+      const processedStageTasks = stageTasks.map(t => {
+        // Determine dates
+        let start = t.startDate ? new Date(t.startDate) : new Date();
+        // If start is invalid or missing, default to project start or now
+        if (isNaN(start.getTime())) start = project.startDate ? new Date(project.startDate) : new Date();
 
-    const taskId = parseInt(task.id.split('-')[1]);
-    if (taskId % 5 === 0) return 'unassigned';
-    if (taskId % 5 === 1) return 'accepted';
-    if (taskId % 5 === 2) return 'working';
-    if (taskId % 5 === 3) return 'under-review';
-    return 'completed';
-  };
+        let end = t.dueDate ? new Date(t.dueDate) : new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
+        if (isNaN(end.getTime())) end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-  // Transform dependencies to links
-  const links = useMemo(() => {
-    const ganttLinks: IrisGanttLink[] = [];
+        // Ensure valid range
+        if (end <= start) end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
 
-    tasks.forEach(task => {
-      if (!task.dependencies || task.dependencies.length === 0) return;
+        if (start < minStart) minStart = start;
+        if (end > maxEnd) maxEnd = end;
+        hasTasks = true;
 
-      task.dependencies.forEach(dep => {
-        // Map dependency types to iris-gantt link types
-        const linkTypeMap: Record<string, 'e2s' | 's2s' | 'e2e' | 's2e'> = {
-          'FS': 'e2s', // Finish-to-Start
-          'SS': 's2s', // Start-to-Start
-          'FF': 'e2e', // Finish-to-Finish
-          'SF': 's2e'  // Start-to-Finish
-        };
+        const status = getTaskStatus(t);
+        let taskColor = '#52c41a'; // Default success green
+        if (status === 'completed') taskColor = '#1890ff';
+        if (status === 'delayed') taskColor = '#ff4d4f';
+        if (status === 'unassigned' || status === 'accepted') taskColor = '#8c8c8c';
 
-        const linkType = linkTypeMap[dep.type] || 'e2s';
-        const lag = dep.lagTime || dep.leadTime || 0;
-        const lagUnit = dep.leadLagUnit ? (dep.leadLagUnit === 'days' ? 'day' : 
-                                          dep.leadLagUnit === 'hours' ? 'hour' :
-                                          dep.leadLagUnit === 'weeks' ? 'week' : 'month') as 'day' | 'hour' | 'week' | 'month' : 'day';
-
-        ganttLinks.push({
-          id: `link-${dep.taskId}-${task.id}`,
-          source: dep.taskId,
-          target: task.id,
-          type: linkType,
-          lag: lag,
-          lagUnit: lagUnit
-        });
-      });
-    });
-
-    return ganttLinks;
-  }, [tasks]);
-
-  // Create markers for milestones and signature date
-  const markers = useMemo(() => {
-    const ganttMarkers: Marker[] = [];
-
-    // Add signature date marker
-    if (project.startDate) {
-      ganttMarkers.push({
-        id: 'marker-signature',
-        date: dayjs(project.startDate).toDate(),
-        text: 'Signature Date',
-        css: 'border-left: 2px solid #E23151;'
-      });
-    }
-
-    // Add milestone markers
-    if (project.milestoneHistory && project.milestoneHistory.length > 0) {
-      project.milestoneHistory.forEach(milestone => {
-        const milestoneDate = milestone.calculatedDate || milestone.date;
-        if (milestoneDate) {
-          ganttMarkers.push({
-            id: `marker-${milestone.id}`,
-            date: dayjs(milestoneDate).toDate(),
-            text: milestone.condition || milestone.name || 'Milestone',
-            css: 'border-left: 2px solid #52c41a;'
+        // Check for baselines
+        const baselines = [];
+        if (t.baselineStartDate && t.baselineEndDate) {
+          baselines.push({
+            id: `bl-${t.id}`,
+            start: new Date(t.baselineStartDate),
+            end: new Date(t.baselineEndDate),
+            color: '#d9d9d9'
           });
         }
-      });
-    }
 
-    return ganttMarkers;
-  }, [project]);
-
-  // Transform tasks to iris-gantt format
-  const irisGanttTasks = useMemo(() => {
-    // Function to check if a task is linked to a milestone
-    const isMilestoneChecklist = (task: Task): boolean => {
-      if (!project.milestoneHistory || project.milestoneHistory.length === 0) return false;
-      
-      return project.milestoneHistory.some(milestone => 
-        milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)
-      );
-    };
-    
-    const ganttTasks: IrisGanttTask[] = [];
-    const projectStart = project.startDate ? dayjs(project.startDate).toDate() : new Date();
-    const projectEnd = project.endDate ? dayjs(project.endDate).toDate() : new Date();
-
-    // Create stage tasks (as top-level items, no project root)
-    // Process all stages, even if they have no tasks
-    Object.keys(stageLabels).forEach((stage) => {
-      const stageTasks = tasksByStage[stage as ProjectStage] || [];
-      
-      // Calculate stage date range from tasks - ensure we always have valid dates
-      // Default task duration: 1 week (7 days) for better visibility
-      const defaultTaskDurationDays = 7;
-      
-      const stageDates = stageTasks
-        .map(task => {
-          let start: Date;
-          let end: Date;
-          
-          if (task.startDate) {
-            start = dayjs(task.startDate).toDate();
-          } else if (task.dueDate) {
-            // Default to 1 week before due date if no start date
-            start = dayjs(task.dueDate).subtract(defaultTaskDurationDays, 'days').toDate();
-          } else {
-            // Fallback to project start
-            start = projectStart;
-          }
-          
-          if (task.dueDate) {
-            end = dayjs(task.dueDate).toDate();
-          } else if (task.startDate) {
-            // Default to 1 week after start date if no due date
-            end = dayjs(task.startDate).add(defaultTaskDurationDays, 'days').toDate();
-          } else {
-            // Fallback to project end
-            end = projectEnd;
-          }
-          
-          return { start, end };
-        })
-        .filter(d => d.start && d.end && !isNaN(d.start.getTime()) && !isNaN(d.end.getTime()));
-
-      // If no valid dates, use project dates as fallback
-      let stageStart: Date;
-      let stageEnd: Date;
-      
-      if (stageDates.length > 0) {
-        stageStart = new Date(Math.min(...stageDates.map(d => d.start.getTime())));
-        stageEnd = new Date(Math.max(...stageDates.map(d => d.end.getTime())));
-      } else {
-        // Fallback to project dates - ensure valid dates
-        stageStart = projectStart;
-        stageEnd = projectEnd;
-        // If project dates are invalid, use current date range
-        if (isNaN(stageStart.getTime()) || isNaN(stageEnd.getTime())) {
-          const now = new Date();
-          stageStart = new Date(now.getFullYear(), now.getMonth(), 1);
-          stageEnd = new Date(now.getFullYear(), now.getMonth() + 3, 0);
-        }
-      }
-      
-      // Ensure end is after start - default to 8 weeks (56 days) for stages (projects are 6-8 weeks)
-      if (stageEnd.getTime() <= stageStart.getTime()) {
-        stageEnd = new Date(stageStart.getTime() + 56 * 24 * 60 * 60 * 1000); // Add 8 weeks
-      }
-      
-      const stageDuration = Math.max(1, Math.ceil((stageEnd.getTime() - stageStart.getTime()) / (1000 * 60 * 60 * 24)));
-
-      const completedTasks = stageTasks.filter(t => t.completed).length;
-      const stageProgress = stageTasks.length > 0 ? Math.round((completedTasks / stageTasks.length) * 100) : 0;
-
-      const stageId = `stage-${stage}`;
-      ganttTasks.push({
-        id: stageId,
-        text: stageLabels[stage as ProjectStage],
-        start: stageStart,
-        end: stageEnd,
-        duration: stageDuration,
-        progress: stageProgress,
-        type: 'project',
-        color: getStageColor(stage as ProjectStage),
-        open: true // Ensure stages are expanded to show their tasks
-      });
-
-      // Create individual task items - ensure all tasks have valid dates and bars
-      stageTasks.forEach(task => {
-        // Calculate task start date
-        let taskStart: Date;
-        if (task.startDate) {
-          taskStart = dayjs(task.startDate).toDate();
-        } else if (task.dueDate) {
-          // Default to 1 week before due date
-          taskStart = dayjs(task.dueDate).subtract(defaultTaskDurationDays, 'days').toDate();
-        } else {
-          // Fallback to stage start
-          taskStart = stageStart;
-        }
-        
-        // Calculate task end date
-        let taskEnd: Date;
-        if (task.dueDate) {
-          taskEnd = dayjs(task.dueDate).toDate();
-        } else if (task.startDate) {
-          // Default to 1 week after start date
-          taskEnd = dayjs(task.startDate).add(defaultTaskDurationDays, 'days').toDate();
-        } else {
-          // Fallback to stage end
-          taskEnd = stageEnd;
-        }
-        
-        // Ensure end is after start - default to 1 week for tasks
-        if (taskEnd.getTime() <= taskStart.getTime()) {
-          taskEnd = new Date(taskStart.getTime() + defaultTaskDurationDays * 24 * 60 * 60 * 1000); // Add 1 week
-        }
-        
-        const taskDuration = Math.max(1, Math.ceil((taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24)));
-
-        const taskStatus = getTaskStatus(task);
-        const isMilestone = isMilestoneChecklist(task);
-
-        // Determine task color based on status
-        let taskColor = '#52c41a'; // Default green
-        if (taskStatus === 'completed') {
-          taskColor = '#1890ff'; // Blue
-        } else if (taskStatus === 'delayed') {
-          taskColor = '#ff4d4f'; // Red
-        } else if (taskStatus === 'unassigned' || taskStatus === 'accepted') {
-          taskColor = '#8c8c8c'; // Grey
+        // Process dependencies
+        if (t.dependencies) {
+          t.dependencies.forEach(dep => {
+            const typeMap: Record<string, string> = { 'FS': 'e2s', 'SS': 's2s', 'FF': 'e2e', 'SF': 's2e' };
+            irisLinks.push({
+              id: `link-${dep.taskId}-${t.id}`,
+              source: dep.taskId,
+              target: t.id,
+              type: typeMap[dep.type] || 'e2s'
+            });
+          });
         }
 
-        // Handle on-hold periods - create segments
-        const segments: Array<{ start: Date; end: Date; duration: number }> = [];
+        // Segments (On-hold history)
+        const segments: any[] = [];
         if (project.holdHistory && project.holdHistory.length > 0) {
-          project.holdHistory
-            .filter(hold => hold.type === 'on-hold')
-            .forEach(hold => {
-              const holdStart = dayjs(hold.startDate).toDate();
-              const holdEnd = hold.endDate ? dayjs(hold.endDate).toDate() : new Date();
-              
-              // Check if hold period overlaps with task
-              if (holdStart < taskEnd && holdEnd > taskStart) {
+          project.holdHistory.forEach(h => {
+            if (h.type === 'on-hold') {
+              const hStart = new Date(h.startDate);
+              const hEnd = h.endDate ? new Date(h.endDate) : new Date();
+              // Simple overlap check
+              if (hStart < end && hEnd > start) {
                 segments.push({
-                  start: holdStart > taskStart ? holdStart : taskStart,
-                  end: holdEnd < taskEnd ? holdEnd : taskEnd,
-                  duration: Math.max(1, Math.ceil((Math.min(holdEnd.getTime(), taskEnd.getTime()) - Math.max(holdStart.getTime(), taskStart.getTime())) / (1000 * 60 * 60 * 24)))
+                  start: hStart > start ? hStart : start,
+                  end: hEnd < end ? hEnd : end,
+                  duration: 0 // calculated by component usually
                 });
               }
-            });
-        }
-
-        // Handle baseline bars - use rebaselined dates if available, otherwise use baseline dates
-        const baselines: Baseline[] = [];
-        if (task.rebaselinedStartDate && task.rebaselinedEndDate) {
-          const baselineStart = dayjs(task.rebaselinedStartDate).toDate();
-          const baselineEnd = dayjs(task.rebaselinedEndDate).toDate();
-          baselines.push({
-            id: `baseline-${task.id}`,
-            start: baselineStart,
-            end: baselineEnd,
-            color: '#8c8c8c' // Grey color for baseline bars
-          });
-        } else if (task.baselineStartDate && task.baselineEndDate) {
-          const baselineStart = dayjs(task.baselineStartDate).toDate();
-          const baselineEnd = dayjs(task.baselineEndDate).toDate();
-          baselines.push({
-            id: `baseline-${task.id}`,
-            start: baselineStart,
-            end: baselineEnd,
-            color: '#8c8c8c' // Grey color for baseline bars
+            }
           });
         }
 
-        ganttTasks.push({
-          id: task.id,
-          text: task.title,
-          start: taskStart,
-          end: taskEnd,
-          duration: taskDuration,
-          progress: task.completed ? 100 : 0,
-          type: isMilestone ? 'milestone' : 'task',
+        // Calculate duration for display
+        const durationDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+
+        // Format dependencies for display column
+        const depString = t.dependencies
+          ? t.dependencies.map(d => d.taskId).join(', ')
+          : '';
+
+        return {
+          id: t.id,
+          text: t.title,
+          start: start,
+          end: end,
+          duration: durationDays,
+          type: 'task',
+          progress: t.completed ? 100 : 0,
           parent: stageId,
           color: taskColor,
-          owner: task.assignee,
-          priority: task.priority === 'urgent' ? 'high' : task.priority === 'high' ? 'high' : task.priority === 'medium' ? 'medium' : 'low',
+          owner: t.assignee,
+          baselines: baselines.length > 0 ? baselines : undefined,
           segments: segments.length > 0 ? segments : undefined,
-          baselines: baselines.length > 0 ? baselines : undefined
-        });
+          dependencyDisplay: depString // Custom field for column
+        };
       });
+
+      // Add Stage Task
+      if (!hasTasks) {
+        // Default dates if no tasks
+        minStart = project.startDate ? new Date(project.startDate) : new Date();
+        maxEnd = new Date(minStart.getTime() + 30 * 24 * 60 * 60 * 1000);
+      }
+
+      irisTasks.push({
+        id: stageId,
+        text: stageLabel,
+        start: minStart,
+        end: maxEnd,
+        type: 'project',
+        progress: 0, // Could calculate average
+        color: color,
+        open: true // Default expanded
+      });
+
+      irisTasks.push(...processedStageTasks);
     });
 
-    // Don't filter tasks - show all tasks and let iris-gantt handle the display
-    // The 8-week limitation should be handled by the timeline view, not by filtering tasks
-    return ganttTasks;
-  }, [tasksByStage, project, stageLabels, getStageColor]);
+    return { ganttTasks: irisTasks, ganttLinks: irisLinks };
+  }, [tasks, project, stageLabels, getStageColor]);
 
-  // Configure Gantt scales based on calendar view
-  const ganttConfig = useMemo(() => {
-    // Always provide at least 2 scales - iris-gantt may access scales[1]
-    let validScales: Array<{ unit: string; step: number; format?: string }> = [];
+  // 2. Markers (Milestones & Signature)
+  const markers = useMemo(() => {
+    const m = [];
 
-    if (calendarView === 'days') {
-      // Days view: provide day scale + week scale for better navigation
-      validScales = [
-        { unit: 'week', step: 1, format: 'DD MMM' },
-        { unit: 'day', step: 1, format: 'DD' }
-      ];
-    } else if (calendarView === 'weeks') {
-      // Week view: show weeks for 6-8 week projects
-      validScales = [
-        { unit: 'month', step: 1, format: 'MMM YYYY' },
-        { unit: 'week', step: 1, format: 'DD MMM' }
-      ];
-    } else if (calendarView === 'months') {
-      validScales = [
-        { unit: 'month', step: 1, format: 'MMM YYYY' },
-        { unit: 'week', step: 1, format: 'DD MMM' }
-      ];
+    // Project Signature
+    if (project.startDate) {
+      m.push({
+        id: 'marker-sig',
+        date: new Date(project.startDate),
+        text: 'Signature',
+        css: 'marker-signature' // Class handled in CSS
+      });
     }
-    
-    // Fallback: ensure scales array always has at least 2 valid scales
-    if (validScales.length === 0) {
-      validScales = [
-        { unit: 'week', step: 1, format: 'DD MMM' },
-        { unit: 'day', step: 1, format: 'DD' }
-      ];
-    }
-    
-    // Ensure we always have at least 2 scales (iris-gantt may access scales[1])
-    while (validScales.length < 2) {
-      validScales.push({ unit: 'week', step: 1, format: 'DD MMM' });
-    }
-    
-    // Final validation: ensure all scales are valid objects with required properties
-    const finalScales: Array<{ unit: string; step: number; format?: string }> = [];
-    
-    for (let i = 0; i < validScales.length; i++) {
-      const scale = validScales[i];
-      if (scale && 
-          typeof scale === 'object' && 
-          scale !== null &&
-          'unit' in scale && 
-          'step' in scale &&
-          typeof scale.unit === 'string' &&
-          typeof scale.step === 'number' &&
-          scale.unit.length > 0 &&
-          scale.step > 0) {
-        finalScales.push({
-          unit: scale.unit,
-          step: scale.step,
-          ...(scale.format && typeof scale.format === 'string' ? { format: scale.format } : {})
-        });
-      }
-    }
-    
-    // Ensure we still have at least 2 valid scales after filtering
-    while (finalScales.length < 2) {
-      finalScales.push({ unit: 'week', step: 1, format: 'DD MMM' });
-    }
-    
-    return {
-      scales: finalScales,
-      taskHeight: 30,
-      rowHeight: 40,
-      baselines: true, // Enable baseline bars
-      markers: markers,
-    };
-  }, [calendarView, markers]);
 
-  // UI Configuration to hide default header/toolbar
+    // Milestones
+    if (project.milestoneHistory) {
+      project.milestoneHistory.forEach(mh => {
+        const dateStr = mh.calculatedDate || mh.date;
+        if (dateStr) {
+          m.push({
+            id: `marker-${mh.id}`,
+            date: new Date(dateStr),
+            text: mh.condition || mh.name || 'Milestone',
+            css: 'marker-milestone'
+          });
+        }
+      });
+    }
+    return m;
+  }, [project]);
+
+  // 3. Configuration
+  const config = useMemo(() => ({
+    scales: viewMode === 'day' ? [
+      { unit: 'month', step: 1, format: 'MMM YYYY' },
+      { unit: 'day', step: 1, format: 'D' }
+    ] : viewMode === 'week' ? [
+      { unit: 'month', step: 1, format: 'MMM YYYY' },
+      { unit: 'week', step: 1, format: 'w' }
+    ] : [
+      { unit: 'year', step: 1, format: 'YYYY' },
+      { unit: 'month', step: 1, format: 'MMM' }
+    ],
+    columns: [
+      { name: 'text', label: 'Task Name', width: 350, resize: true },
+      { name: 'start', label: 'Start', width: 130, align: 'center' },
+      { name: 'duration', label: 'Duration', width: 100, align: 'center' },
+      { name: 'dependencyDisplay', label: 'Depends on', width: 180 }
+    ],
+    markers: markers,
+    baselines: true,
+    readonly: (project as any).status !== 'draft' && (project as any).lifecycleStatus !== 'draft', // Editable only in draft
+    rowHeight: 60,
+    taskHeight: 32,
+    gridWidth: '65%', // Increased width for new columns
+    listWidth: 400
+  }), [viewMode, markers, project]);
+
   const uiConfig = {
     showHeader: false,
     showAddTaskButton: false,
@@ -468,100 +279,39 @@ const GanttView: React.FC<GanttViewProps> = ({
   };
 
   return (
-    <div style={{ 
-      height: '100%', 
-      display: 'flex', 
-      flexDirection: 'column',
-      width: '100%',
-      margin: 0,
-      padding: 0
-    }}>
-      {/* Header with Calendar View Switcher */}
-      <div style={{
-        marginBottom: '16px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: '16px',
-        flexWrap: 'wrap'
-      }}>
-        {/* Calendar View Switcher */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8
-        }}>
-          <Text style={{ fontSize: '12px', color: '#666' }}>View:</Text>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 16 }}>
+
+      {/* Custom Toolbar */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 8px' }}>
+        <Space>
+          <Text type="secondary">View:</Text>
           <Radio.Group
-            value={calendarView}
-            onChange={(e) => setCalendarView(e.target.value)}
-            size="small"
+            value={viewMode}
+            onChange={e => setViewMode(e.target.value)}
+            optionType="button"
             buttonStyle="solid"
+            size="small"
           >
-            <Radio.Button value="days">Days</Radio.Button>
-            <Radio.Button value="weeks">Weeks</Radio.Button>
-            <Radio.Button value="months">Months</Radio.Button>
+            <Radio.Button value="day">Days</Radio.Button>
+            <Radio.Button value="week">Weeks</Radio.Button>
+            <Radio.Button value="month">Months</Radio.Button>
           </Radio.Group>
-        </div>
+        </Space>
 
         {/* Legend */}
-      <div style={{ 
-            display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          flexWrap: 'wrap'
-        }}>
-          <FontAwesomeIcon 
-            icon={faFilter} 
-            style={{ 
-              fontSize: '14px', 
-              color: '#666' 
-            }} 
-          />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#8c8c8c', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Yet to Start</Text>
-            </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#52c41a', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>In Progress</Text>
-                  </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Completed</Text>
-                    </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, backgroundColor: '#ff4d4f', borderRadius: 2 }} />
-            <Text style={{ fontSize: '12px' }}>Delayed</Text>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 2, height: 16, backgroundColor: '#E23151', borderRadius: 1 }} />
-            <Text style={{ fontSize: '12px' }}>Signature Date</Text>
-                            </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 16, height: 8, borderRadius: 2, background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 2px, #e8e8e8 2px, #e8e8e8 4px)' }} />
-            <Text style={{ fontSize: '12px' }}>On-Hold</Text>
-                            </div>
-                    </div>
+        <Space size="middle">
+          <LegendItem color="#8c8c8c" label="Yet to Start" />
+          <LegendItem color="#52c41a" label="In Progress" />
+          <LegendItem color="#1890ff" label="Completed" />
+          <LegendItem color="#ff4d4f" label="Delayed" />
+        </Space>
       </div>
 
-      {/* Gantt Chart Container */}
-      <div style={{ 
-        flex: 1, 
-        overflow: 'auto', 
-        border: '1px solid #f0f0f0', 
-        borderRadius: 4,
-        width: '100%',
-        margin: 0,
-        padding: 0,
-        backgroundColor: '#ffffff',
-        minHeight: '500px',
-        position: 'relative'
-      }}>
+      <div style={{ flex: 1, overflow: 'auto' }}>
         <Gantt
-          tasks={irisGanttTasks}
-          links={links}
-          config={ganttConfig}
+          tasks={ganttTasks}
+          links={ganttLinks}
+          config={config as any}
           uiConfig={uiConfig}
         />
       </div>
@@ -569,4 +319,12 @@ const GanttView: React.FC<GanttViewProps> = ({
   );
 };
 
-export default GanttView; 
+// Simple Legend Component
+const LegendItem = ({ color, label }: { color: string, label: string }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+    <div style={{ width: 12, height: 12, borderRadius: 2, backgroundColor: color }} />
+    <Text style={{ fontSize: 12 }}>{label}</Text>
+  </div>
+);
+
+export default GanttView;

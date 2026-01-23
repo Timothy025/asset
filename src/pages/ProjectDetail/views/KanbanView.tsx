@@ -1356,7 +1356,9 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const getTaskStatus = (task: Task): string => {
     if (task.completed) return 'completed';
     
-    const taskId = parseInt(task.id.split('-')[1]);
+    // Extract numeric part from task ID (e.g., 'task-kanban-001' -> 1, 'task-001' -> 1)
+    const numericMatch = task.id.match(/\d+/);
+    const taskId = numericMatch ? parseInt(numericMatch[0], 10) : 0;
     
     // Distribute tasks across different statuses based on ID
     if (taskId % 5 === 0) return 'unassigned';
