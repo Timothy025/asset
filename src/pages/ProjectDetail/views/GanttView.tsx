@@ -250,9 +250,9 @@ const GanttView: React.FC<GanttViewProps> = ({
         }
       }
       
-      // Ensure end is after start - default to 2 months (60 days) for stages
+      // Ensure end is after start - default to 8 weeks (56 days) for stages (projects are 6-8 weeks)
       if (stageEnd.getTime() <= stageStart.getTime()) {
-        stageEnd = new Date(stageStart.getTime() + 60 * 24 * 60 * 60 * 1000); // Add 2 months (60 days)
+        stageEnd = new Date(stageStart.getTime() + 56 * 24 * 60 * 60 * 1000); // Add 8 weeks
       }
       
       const stageDuration = Math.max(1, Math.ceil((stageEnd.getTime() - stageStart.getTime()) / (1000 * 60 * 60 * 24)));
@@ -393,9 +393,8 @@ const GanttView: React.FC<GanttViewProps> = ({
         { unit: 'day', step: 1, format: 'DD MMM' }
       );
     } else if (calendarView === 'weeks') {
-      // Week view: show exactly 8 weeks with consistent spacing
+      // Week view: show weeks for 6-8 week projects
       scales.push(
-        { unit: 'month', step: 1, format: 'MMM YYYY' },
         { unit: 'week', step: 1, format: 'DD MMM' }
       );
     } else if (calendarView === 'months') {
