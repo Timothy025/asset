@@ -432,17 +432,27 @@ const GanttView: React.FC<GanttViewProps> = ({
       );
     }
     
-    // Ensure scales array is never empty and has valid entries
-    if (scales.length === 0) {
-      scales.push(
+    // Filter out any undefined, null, or invalid scale entries
+    // Ensure all required properties exist and are valid
+    const validScales = scales
+      .filter((scale): scale is { unit: string; step: number; format?: string } => {
+        if (!scale || typeof scale !== 'object') return false;
+        if (!('unit' in scale) || typeof scale.unit !== 'string') return false;
+        if (!('step' in scale) || typeof scale.step !== 'number') return false;
+        return true;
+      })
+      .map(scale => ({
+        unit: scale.unit,
+        step: scale.step,
+        ...(scale.format && { format: scale.format })
+      }));
+    
+    // Ensure scales array is never empty - provide default
+    if (validScales.length === 0) {
+      validScales.push(
         { unit: 'week', step: 1, format: 'DD MMM' }
       );
     }
-
-    // Ensure scales array is valid and not empty
-    const validScales = scales.length > 0 ? scales : [
-      { unit: 'week', step: 1, format: 'DD MMM' }
-    ];
     
     return {
       scales: validScales,
