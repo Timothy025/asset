@@ -29,6 +29,7 @@ type IrisGanttTask = {
   details?: string;
   segments?: Array<{ start: Date; end: Date; duration: number }>;
   dependencies?: string[];
+  open?: boolean;
 };
 
 type IrisGanttLink = {
