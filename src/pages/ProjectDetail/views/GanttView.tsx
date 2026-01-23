@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Typography, Radio } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilter } from '@fortawesome/free-solid-svg-icons';
@@ -8,7 +8,6 @@ import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 // Import Gantt from iris-gantt v1.0.6
 import { Gantt } from 'iris-gantt';
 import 'iris-gantt/gantt.css';
-import './GanttView.css';
 
 dayjs.extend(isoWeek);
 
@@ -110,23 +109,12 @@ const GanttView: React.FC<GanttViewProps> = ({
         milestone.linkedSubStageIds && milestone.linkedSubStageIds.includes(task.id)
       );
     };
+    
     const ganttTasks: IrisGanttTask[] = [];
     const projectStart = project.startDate ? dayjs(project.startDate).toDate() : new Date();
     const projectEnd = project.endDate ? dayjs(project.endDate).toDate() : new Date();
 
-    // Create project-level task (parent for all stages)
-    ganttTasks.push({
-      id: 'project-root',
-      text: project.name,
-      start: projectStart,
-      end: projectEnd,
-      duration: Math.max(1, Math.ceil((projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24))),
-      progress: project.progress || 0,
-      type: 'project',
-      color: '#1890ff'
-    });
-
-    // Create stage tasks (as children of project)
+    // Create stage tasks (as top-level items, no project root)
     Object.entries(tasksByStage).forEach(([stage, stageTasks]) => {
       if (stageTasks.length === 0) return;
 
@@ -156,8 +144,8 @@ const GanttView: React.FC<GanttViewProps> = ({
         duration: stageDuration,
         progress: stageProgress,
         type: 'project',
-        parent: 'project-root',
-        color: getStageColor(stage as ProjectStage)
+        color: getStageColor(stage as ProjectStage),
+        open: true // Ensure stages are expanded to show their tasks
       });
 
       // Create individual task items
@@ -257,29 +245,19 @@ const GanttView: React.FC<GanttViewProps> = ({
     return ganttLinks;
   }, [tasks]);
 
-  // Create markers for milestones, signature date, and today
+  // Create markers for milestones and signature date
   const markers = useMemo(() => {
     const ganttMarkers: Marker[] = [];
 
-    // Add signature date marker (start line) with visual indicator
+    // Add signature date marker
     if (project.startDate) {
       ganttMarkers.push({
         id: 'marker-signature',
         date: dayjs(project.startDate).toDate(),
         text: 'Signature Date',
-        css: 'marker-signature-line'
+        css: 'border-left: 2px solid #E23151;'
       });
     }
-
-    // Add today line marker with visual indicator
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    ganttMarkers.push({
-      id: 'marker-today',
-      date: today,
-      text: 'Today',
-      css: 'marker-today-line'
-    });
 
     // Add milestone markers
     if (project.milestoneHistory && project.milestoneHistory.length > 0) {
@@ -290,7 +268,7 @@ const GanttView: React.FC<GanttViewProps> = ({
             id: `marker-${milestone.id}`,
             date: dayjs(milestoneDate).toDate(),
             text: milestone.condition || milestone.name || 'Milestone',
-            css: 'marker-milestone-line'
+            css: 'border-left: 2px solid #52c41a;'
           });
         }
       });
@@ -319,7 +297,7 @@ const GanttView: React.FC<GanttViewProps> = ({
       );
     }
 
-    return {
+        return {
       scales,
       taskHeight: 30,
       rowHeight: 40,
@@ -337,117 +315,6 @@ const GanttView: React.FC<GanttViewProps> = ({
     showExportButtons: false,
     showFilterSearch: false
   };
-
-  // Ref for Gantt container to add custom marker indicators
-  const ganttContainerRef = useRef<HTMLDivElement>(null);
-
-  // Add visual indicators to markers after render
-  useEffect(() => {
-    if (!ganttContainerRef.current) return;
-
-    const addMarkerIndicators = () => {
-      // Find all marker elements - try multiple selectors
-      const selectors = [
-        '[class*="marker-"]',
-        '[style*="border-left"]',
-        '[data-marker-id]',
-        '.gantt_marker_line',
-        '[class*="gantt"][class*="marker"]'
-      ];
-      
-      let markerElements: NodeListOf<Element> | null = null;
-      for (const selector of selectors) {
-        markerElements = ganttContainerRef.current?.querySelectorAll(selector) || null;
-        if (markerElements && markerElements.length > 0) break;
-      }
-      
-      if (!markerElements) return;
-      
-      markerElements.forEach((markerEl) => {
-        const element = markerEl as HTMLElement;
-        
-        // Skip if indicators already added
-        if (element.querySelector('.marker-indicator-top')) return;
-
-        // Determine marker type and color based on various attributes
-        let color = '#1890ff'; // Default blue
-        const className = element.className || '';
-        const markerId = element.getAttribute('data-marker-id') || '';
-        const style = element.getAttribute('style') || '';
-        
-        if (className.includes('marker-signature') || markerId === 'marker-signature' || style.includes('#E23151')) {
-          color = '#E23151'; // Red for signature
-        } else if (className.includes('marker-today') || markerId === 'marker-today' || style.includes('#1890ff')) {
-          color = '#1890ff'; // Blue for today
-        } else if (className.includes('marker-milestone') || (markerId.startsWith('marker-') && markerId !== 'marker-signature' && markerId !== 'marker-today') || style.includes('#52c41a')) {
-          color = '#52c41a'; // Green for milestones
-        }
-
-        // Create top indicator (triangle pointing down)
-        const topIndicator = document.createElement('div');
-        topIndicator.className = 'marker-indicator-top';
-        topIndicator.style.cssText = `
-          position: absolute;
-          top: -8px;
-          left: -6px;
-          width: 0;
-          height: 0;
-          border-left: 6px solid transparent;
-          border-right: 6px solid transparent;
-          border-bottom: 8px solid ${color};
-          z-index: 11;
-          pointer-events: none;
-        `;
-
-        // Create bottom indicator (triangle pointing up)
-        const bottomIndicator = document.createElement('div');
-        bottomIndicator.className = 'marker-indicator-bottom';
-        bottomIndicator.style.cssText = `
-          position: absolute;
-          bottom: -8px;
-          left: -6px;
-          width: 0;
-          height: 0;
-          border-left: 6px solid transparent;
-          border-right: 6px solid transparent;
-          border-top: 8px solid ${color};
-          z-index: 11;
-          pointer-events: none;
-        `;
-
-        // Ensure parent has relative positioning
-        const computedStyle = getComputedStyle(element);
-        if (computedStyle.position === 'static') {
-          element.style.position = 'relative';
-        }
-
-        element.appendChild(topIndicator);
-        element.appendChild(bottomIndicator);
-      });
-    };
-
-    // Add indicators after a short delay to ensure Gantt has rendered
-    const timeoutId = setTimeout(addMarkerIndicators, 200);
-    
-    // Also try on DOM changes
-    const observer = new MutationObserver(() => {
-      setTimeout(addMarkerIndicators, 50);
-    });
-    
-    if (ganttContainerRef.current) {
-      observer.observe(ganttContainerRef.current, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['class', 'style']
-      });
-    }
-
-    return () => {
-      clearTimeout(timeoutId);
-      observer.disconnect();
-    };
-  }, [irisGanttTasks, markers, calendarView]);
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -480,8 +347,8 @@ const GanttView: React.FC<GanttViewProps> = ({
         </div>
 
         {/* Legend */}
-        <div style={{ 
-          display: 'flex',
+      <div style={{ 
+            display: 'flex',
           alignItems: 'center',
           gap: 12,
           flexWrap: 'wrap'
@@ -496,15 +363,15 @@ const GanttView: React.FC<GanttViewProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#8c8c8c', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px' }}>Yet to Start</Text>
-          </div>
+            </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#52c41a', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px' }}>In Progress</Text>
-          </div>
+                  </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#1890ff', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px' }}>Completed</Text>
-          </div>
+                    </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#ff4d4f', borderRadius: 2 }} />
             <Text style={{ fontSize: '12px' }}>Delayed</Text>
@@ -512,32 +379,25 @@ const GanttView: React.FC<GanttViewProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 2, height: 16, backgroundColor: '#E23151', borderRadius: 1 }} />
             <Text style={{ fontSize: '12px' }}>Signature Date</Text>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 2, height: 16, backgroundColor: '#1890ff', borderRadius: 1 }} />
-            <Text style={{ fontSize: '12px' }}>Today</Text>
-          </div>
+                            </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, borderRadius: 2, background: 'repeating-linear-gradient(45deg, #8c8c8c, #8c8c8c 2px, #e8e8e8 2px, #e8e8e8 4px)' }} />
             <Text style={{ fontSize: '12px' }}>On-Hold</Text>
-          </div>
-        </div>
+                            </div>
+                    </div>
       </div>
 
       {/* Gantt Chart Container */}
-      <div 
-        ref={ganttContainerRef}
-        style={{ flex: 1, overflow: 'auto', border: '1px solid #f0f0f0', borderRadius: 4, position: 'relative' }}
-      >
+      <div style={{ flex: 1, overflow: 'auto', border: '1px solid #f0f0f0', borderRadius: 4 }}>
         <Gantt
           tasks={irisGanttTasks}
           links={links}
           config={ganttConfig}
           uiConfig={uiConfig}
         />
-      </div>
+          </div>
     </div>
   );
 };
 
-export default GanttView;
+export default GanttView; 
