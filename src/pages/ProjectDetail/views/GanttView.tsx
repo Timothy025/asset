@@ -536,7 +536,10 @@ const GanttView: React.FC<GanttViewProps> = ({
         borderRadius: 4,
         width: '100%',
         margin: 0,
-        padding: 0
+        padding: 0,
+        backgroundColor: '#ffffff',
+        minHeight: '500px',
+        position: 'relative'
       }}>
         <Gantt
           tasks={irisGanttTasks}
