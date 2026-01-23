@@ -129,3 +129,30 @@
 div[style*="border-left"] {
   position: relative !important;
 }
+
+/* Fix Gantt chart right margin to align with page style */
+.gantt-container,
+[class*="gantt-container"],
+[class*="iris-gantt"],
+[class*="gantt"] {
+  width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Ensure Gantt chart fills container width */
+div[class*="gantt"] > div,
+div[class*="gantt"] > div > div {
+  width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Fix any internal Gantt chart margins */
+[class*="gantt"] [class*="timeline"],
+[class*="gantt"] [class*="chart"],
+[class*="gantt"] [class*="grid"] {
+  width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}

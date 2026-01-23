@@ -8,6 +8,7 @@ import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 // Import Gantt from iris-gantt v1.0.6
 import { Gantt } from 'iris-gantt';
 import 'iris-gantt/gantt.css';
+import './GanttView.css';
 
 dayjs.extend(isoWeek);
 
@@ -422,7 +423,14 @@ const GanttView: React.FC<GanttViewProps> = ({
   };
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ 
+      height: '100%', 
+      display: 'flex', 
+      flexDirection: 'column',
+      width: '100%',
+      margin: 0,
+      padding: 0
+    }}>
       {/* Header with Calendar View Switcher */}
       <div style={{
         marginBottom: '16px',
@@ -493,14 +501,22 @@ const GanttView: React.FC<GanttViewProps> = ({
       </div>
 
       {/* Gantt Chart Container */}
-      <div style={{ flex: 1, overflow: 'auto', border: '1px solid #f0f0f0', borderRadius: 4 }}>
+      <div style={{ 
+        flex: 1, 
+        overflow: 'auto', 
+        border: '1px solid #f0f0f0', 
+        borderRadius: 4,
+        width: '100%',
+        margin: 0,
+        padding: 0
+      }}>
         <Gantt
           tasks={irisGanttTasks}
           links={links}
           config={ganttConfig}
           uiConfig={uiConfig}
         />
-          </div>
+      </div>
     </div>
   );
 };

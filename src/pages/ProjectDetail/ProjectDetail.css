@@ -27,6 +27,17 @@
 }
 
 .project-detail .ant-tabs-content-holder {
+  width: 100%;
+}
+
+.project-detail .ant-tabs-content {
+  width: 100%;
+}
+
+.project-detail .ant-tabs-tabpane {
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 .project-detail .ant-card {
