@@ -178,26 +178,8 @@ const GanttView: React.FC<GanttViewProps> = ({
     return ganttMarkers;
   }, [project]);
 
-  // Calculate 8-week date range from project start
-  const visibleDateRange = useMemo(() => {
-    const projectStart = project.startDate ? dayjs(project.startDate) : dayjs();
-    // Start from beginning of current week
-    const projectStartDate = projectStart.startOf('week').toDate();
-    // Exactly 8 weeks from start (not end of week, just 8 weeks)
-    const projectEndDate = projectStart.startOf('week').add(8, 'weeks').toDate();
-    
-    return {
-      start: projectStartDate,
-      end: projectEndDate
-    };
-  }, [project.startDate]);
-
   // Transform tasks to iris-gantt format
   const irisGanttTasks = useMemo(() => {
-    // Get the 8-week visible range for filtering
-    const visibleStart = visibleDateRange.start;
-    const visibleEnd = visibleDateRange.end;
-    
     // Function to check if a task is linked to a milestone
     const isMilestoneChecklist = (task: Task): boolean => {
       if (!project.milestoneHistory || project.milestoneHistory.length === 0) return false;
@@ -397,19 +379,10 @@ const GanttView: React.FC<GanttViewProps> = ({
       });
     });
 
-    // Filter tasks to only show those within the 8-week visible range
-    // But keep all stages visible (they're parent tasks)
-    const filteredTasks = ganttTasks.filter(task => {
-      // Always include parent/stage tasks
-      if (task.type === 'project') {
-        return true;
-      }
-      // For regular tasks, include if they overlap with the visible range
-      return task.start <= visibleEnd && task.end >= visibleStart;
-    });
-
-    return filteredTasks;
-  }, [tasksByStage, project, stageLabels, getStageColor, visibleDateRange]);
+    // Don't filter tasks - show all tasks and let iris-gantt handle the display
+    // The 8-week limitation should be handled by the timeline view, not by filtering tasks
+    return ganttTasks;
+  }, [tasksByStage, project, stageLabels, getStageColor]);
 
   // Configure Gantt scales based on calendar view
   const ganttConfig = useMemo(() => {
