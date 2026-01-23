@@ -1,0 +1,131 @@
+/* Marker indicators - arrows/triangles at top and bottom of vertical lines */
+
+/* Signature date marker - red line with indicators */
+.marker-signature-line,
+[class*="marker-signature"],
+[data-marker-id="marker-signature"] {
+  border-left: 2px solid #E23151 !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.marker-signature-line::before,
+[class*="marker-signature"]::before,
+[data-marker-id="marker-signature"]::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 8px solid #E23151;
+  z-index: 11;
+}
+
+.marker-signature-line::after,
+[class*="marker-signature"]::after,
+[data-marker-id="marker-signature"]::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #E23151;
+  z-index: 11;
+}
+
+/* Today line marker - blue line with indicators */
+.marker-today-line,
+[class*="marker-today"],
+[data-marker-id="marker-today"] {
+  border-left: 2px solid #1890ff !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.marker-today-line::before,
+[class*="marker-today"]::before,
+[data-marker-id="marker-today"]::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 8px solid #1890ff;
+  z-index: 11;
+}
+
+.marker-today-line::after,
+[class*="marker-today"]::after,
+[data-marker-id="marker-today"]::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #1890ff;
+  z-index: 11;
+}
+
+/* Milestone markers - green line with indicators */
+.marker-milestone-line,
+[class*="marker-milestone"],
+[data-marker-id^="marker-"]:not([data-marker-id="marker-signature"]):not([data-marker-id="marker-today"]) {
+  border-left: 2px solid #52c41a !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.marker-milestone-line::before,
+[class*="marker-milestone"]::before,
+[data-marker-id^="marker-"]:not([data-marker-id="marker-signature"]):not([data-marker-id="marker-today"])::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 8px solid #52c41a;
+  z-index: 11;
+}
+
+.marker-milestone-line::after,
+[class*="marker-milestone"]::after,
+[data-marker-id^="marker-"]:not([data-marker-id="marker-signature"]):not([data-marker-id="marker-today"])::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #52c41a;
+  z-index: 11;
+}
+
+/* Manually added indicator elements */
+.marker-indicator-top,
+.marker-indicator-bottom {
+  pointer-events: none;
+}
+
+/* Alternative selectors for iris-gantt internal structure */
+.gantt_marker_line,
+[class*="gantt"][class*="marker"],
+div[style*="border-left"] {
+  position: relative !important;
+}
