@@ -130,6 +130,9 @@ const GanttView: React.FC<GanttViewProps> = ({
       const stageTasks = tasksByStage[stage as ProjectStage] || [];
       
       // Calculate stage date range from tasks - ensure we always have valid dates
+      // Default task duration: 6 weeks (42 days)
+      const defaultTaskDurationDays = 42;
+      
       const stageDates = stageTasks
         .map(task => {
           let start: Date;
@@ -138,8 +141,8 @@ const GanttView: React.FC<GanttViewProps> = ({
           if (task.startDate) {
             start = dayjs(task.startDate).toDate();
           } else if (task.dueDate) {
-            // Default to 7 days before due date if no start date
-            start = dayjs(task.dueDate).subtract(7, 'days').toDate();
+            // Default to 6 weeks before due date if no start date
+            start = dayjs(task.dueDate).subtract(defaultTaskDurationDays, 'days').toDate();
           } else {
             // Fallback to project start
             start = projectStart;
@@ -148,8 +151,8 @@ const GanttView: React.FC<GanttViewProps> = ({
           if (task.dueDate) {
             end = dayjs(task.dueDate).toDate();
           } else if (task.startDate) {
-            // Default to 7 days after start date if no due date
-            end = dayjs(task.startDate).add(7, 'days').toDate();
+            // Default to 6 weeks after start date if no due date
+            end = dayjs(task.startDate).add(defaultTaskDurationDays, 'days').toDate();
           } else {
             // Fallback to project end
             end = projectEnd;
@@ -178,9 +181,9 @@ const GanttView: React.FC<GanttViewProps> = ({
         }
       }
       
-      // Ensure end is after start
+      // Ensure end is after start - default to 2 months (60 days) for stages
       if (stageEnd.getTime() <= stageStart.getTime()) {
-        stageEnd = new Date(stageStart.getTime() + 30 * 24 * 60 * 60 * 1000); // Add 30 days
+        stageEnd = new Date(stageStart.getTime() + 60 * 24 * 60 * 60 * 1000); // Add 2 months (60 days)
       }
       
       const stageDuration = Math.max(1, Math.ceil((stageEnd.getTime() - stageStart.getTime()) / (1000 * 60 * 60 * 24)));
@@ -202,14 +205,17 @@ const GanttView: React.FC<GanttViewProps> = ({
       });
 
       // Create individual task items - ensure all tasks have valid dates and bars
+      // Default task duration: 6 weeks (42 days)
+      const defaultTaskDurationDays = 42;
+      
       stageTasks.forEach(task => {
         // Calculate task start date
         let taskStart: Date;
         if (task.startDate) {
           taskStart = dayjs(task.startDate).toDate();
         } else if (task.dueDate) {
-          // Default to 7 days before due date
-          taskStart = dayjs(task.dueDate).subtract(7, 'days').toDate();
+          // Default to 6 weeks before due date
+          taskStart = dayjs(task.dueDate).subtract(defaultTaskDurationDays, 'days').toDate();
         } else {
           // Fallback to stage start
           taskStart = stageStart;
@@ -220,16 +226,16 @@ const GanttView: React.FC<GanttViewProps> = ({
         if (task.dueDate) {
           taskEnd = dayjs(task.dueDate).toDate();
         } else if (task.startDate) {
-          // Default to 7 days after start date
-          taskEnd = dayjs(task.startDate).add(7, 'days').toDate();
+          // Default to 6 weeks after start date
+          taskEnd = dayjs(task.startDate).add(defaultTaskDurationDays, 'days').toDate();
         } else {
           // Fallback to stage end
           taskEnd = stageEnd;
         }
         
-        // Ensure end is after start
+        // Ensure end is after start - default to 6 weeks for tasks
         if (taskEnd.getTime() <= taskStart.getTime()) {
-          taskEnd = new Date(taskStart.getTime() + 7 * 24 * 60 * 60 * 1000); // Add 7 days
+          taskEnd = new Date(taskStart.getTime() + defaultTaskDurationDays * 24 * 60 * 60 * 1000); // Add 6 weeks
         }
         
         const taskDuration = Math.max(1, Math.ceil((taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24)));
