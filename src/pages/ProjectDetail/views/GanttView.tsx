@@ -386,15 +386,17 @@ const GanttView: React.FC<GanttViewProps> = ({
 
   // Configure Gantt scales based on calendar view
   const ganttConfig = useMemo(() => {
+    // Always provide at least 2 scales - iris-gantt may access scales[1]
     let validScales: Array<{ unit: string; step: number; format?: string }> = [];
 
     if (calendarView === 'days') {
+      // Days view: provide day scale + week scale for better navigation
       validScales = [
-        { unit: 'day', step: 1, format: 'DD MMM' }
+        { unit: 'week', step: 1, format: 'DD MMM' },
+        { unit: 'day', step: 1, format: 'DD' }
       ];
     } else if (calendarView === 'weeks') {
       // Week view: show weeks for 6-8 week projects
-      // iris-gantt needs at least 2 scales for week/month views
       validScales = [
         { unit: 'month', step: 1, format: 'MMM YYYY' },
         { unit: 'week', step: 1, format: 'DD MMM' }
@@ -406,31 +408,43 @@ const GanttView: React.FC<GanttViewProps> = ({
       ];
     }
     
-    // Fallback: ensure scales array is never empty
+    // Fallback: ensure scales array always has at least 2 valid scales
     if (validScales.length === 0) {
       validScales = [
-        { unit: 'week', step: 1, format: 'DD MMM' }
+        { unit: 'week', step: 1, format: 'DD MMM' },
+        { unit: 'day', step: 1, format: 'DD' }
       ];
     }
     
-    // Final validation: ensure all scales are valid objects
-    const finalScales = validScales.filter((scale): scale is { unit: string; step: number; format?: string } => {
-      return scale !== null && 
-             scale !== undefined && 
-             typeof scale === 'object' && 
-             'unit' in scale && 
-             'step' in scale &&
-             typeof scale.unit === 'string' &&
-             typeof scale.step === 'number';
-    });
-    
-    // If validation removed scales, add default
-    if (finalScales.length === 0) {
-      finalScales.push({ unit: 'week', step: 1, format: 'DD MMM' });
+    // Ensure we always have at least 2 scales (iris-gantt may access scales[1])
+    while (validScales.length < 2) {
+      validScales.push({ unit: 'week', step: 1, format: 'DD MMM' });
     }
     
-    // Ensure week/month views have at least 2 scales
-    if ((calendarView === 'weeks' || calendarView === 'months') && finalScales.length === 1) {
+    // Final validation: ensure all scales are valid objects with required properties
+    const finalScales: Array<{ unit: string; step: number; format?: string }> = [];
+    
+    for (let i = 0; i < validScales.length; i++) {
+      const scale = validScales[i];
+      if (scale && 
+          typeof scale === 'object' && 
+          scale !== null &&
+          'unit' in scale && 
+          'step' in scale &&
+          typeof scale.unit === 'string' &&
+          typeof scale.step === 'number' &&
+          scale.unit.length > 0 &&
+          scale.step > 0) {
+        finalScales.push({
+          unit: scale.unit,
+          step: scale.step,
+          ...(scale.format && typeof scale.format === 'string' ? { format: scale.format } : {})
+        });
+      }
+    }
+    
+    // Ensure we still have at least 2 valid scales after filtering
+    while (finalScales.length < 2) {
       finalScales.push({ unit: 'week', step: 1, format: 'DD MMM' });
     }
     
@@ -440,8 +454,6 @@ const GanttView: React.FC<GanttViewProps> = ({
       rowHeight: 40,
       baselines: true, // Enable baseline bars
       markers: markers,
-      // Note: iris-gantt may not support startDate/endDate directly
-      // We'll filter tasks instead to show only those within 8 weeks
     };
   }, [calendarView, markers]);
 
