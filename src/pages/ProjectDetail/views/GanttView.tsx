@@ -199,8 +199,8 @@ const GanttView: React.FC<GanttViewProps> = ({
       const stageTasks = tasksByStage[stage as ProjectStage] || [];
       
       // Calculate stage date range from tasks - ensure we always have valid dates
-      // Default task duration: 6 weeks (42 days)
-      const defaultTaskDurationDays = 42;
+      // Default task duration: 1 week (7 days) for better visibility
+      const defaultTaskDurationDays = 7;
       
       const stageDates = stageTasks
         .map(task => {
@@ -210,7 +210,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           if (task.startDate) {
             start = dayjs(task.startDate).toDate();
           } else if (task.dueDate) {
-            // Default to 6 weeks before due date if no start date
+            // Default to 1 week before due date if no start date
             start = dayjs(task.dueDate).subtract(defaultTaskDurationDays, 'days').toDate();
           } else {
             // Fallback to project start
@@ -220,7 +220,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           if (task.dueDate) {
             end = dayjs(task.dueDate).toDate();
           } else if (task.startDate) {
-            // Default to 6 weeks after start date if no due date
+            // Default to 1 week after start date if no due date
             end = dayjs(task.startDate).add(defaultTaskDurationDays, 'days').toDate();
           } else {
             // Fallback to project end
@@ -280,7 +280,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         if (task.startDate) {
           taskStart = dayjs(task.startDate).toDate();
         } else if (task.dueDate) {
-          // Default to 6 weeks before due date
+          // Default to 1 week before due date
           taskStart = dayjs(task.dueDate).subtract(defaultTaskDurationDays, 'days').toDate();
         } else {
           // Fallback to stage start
@@ -292,16 +292,16 @@ const GanttView: React.FC<GanttViewProps> = ({
         if (task.dueDate) {
           taskEnd = dayjs(task.dueDate).toDate();
         } else if (task.startDate) {
-          // Default to 6 weeks after start date
+          // Default to 1 week after start date
           taskEnd = dayjs(task.startDate).add(defaultTaskDurationDays, 'days').toDate();
         } else {
           // Fallback to stage end
           taskEnd = stageEnd;
         }
         
-        // Ensure end is after start - default to 6 weeks for tasks
+        // Ensure end is after start - default to 1 week for tasks
         if (taskEnd.getTime() <= taskStart.getTime()) {
-          taskEnd = new Date(taskStart.getTime() + defaultTaskDurationDays * 24 * 60 * 60 * 1000); // Add 6 weeks
+          taskEnd = new Date(taskStart.getTime() + defaultTaskDurationDays * 24 * 60 * 60 * 1000); // Add 1 week
         }
         
         const taskDuration = Math.max(1, Math.ceil((taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24)));
