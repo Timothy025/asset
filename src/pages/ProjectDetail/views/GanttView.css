@@ -214,7 +214,18 @@
 }
 
 [class*="iris-gantt"] ::-webkit-scrollbar-thumb:hover,
-[class*="gantt"] ::-webkit-scrollbar-thumb:hover {}
+[class*="gantt"] ::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
+
+/* Gantt Grid Cell Styling */
+.gantt-stage-cell,
+.gantt-task-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
 
 .gantt-status-dot {
   width: 8px;
@@ -254,4 +265,10 @@
 
 [class*="gantt"] .timescale-row {
   height: 20px !important;
+}
+
+[class*="gantt"] .timescale-cell {
+  border-right: 1px solid #f0f0f0 !important;
+  font-size: 11px !important;
+  color: #666 !important;
 }
