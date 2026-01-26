@@ -92,6 +92,11 @@ const GanttView: React.FC<GanttViewProps> = ({
       const stageId = `stage-${stageKey}`;
       const color = getStageColor(stageKey as ProjectStage);
 
+      // Calculate completion count for design (e.g., 5/9)
+      const completedCount = stageTasks.filter(t => t.completed).length;
+      const totalCount = stageTasks.length;
+      const countLabel = totalCount > 0 ? `${completedCount}/${totalCount}` : '';
+
       // Calculate stage timeframe
       let minStart = new Date(8640000000000000);
       let maxEnd = new Date(-8640000000000000);
@@ -119,77 +124,21 @@ const GanttView: React.FC<GanttViewProps> = ({
         if (status === 'delayed') taskColor = '#ff4d4f';
         if (status === 'unassigned' || status === 'accepted') taskColor = '#8c8c8c';
 
-        // Check for baselines
-        const baselines = [];
-        if (t.baselineStartDate && t.baselineEndDate) {
-          baselines.push({
-            id: `bl-${t.id}`,
-            start: new Date(t.baselineStartDate),
-            end: new Date(t.baselineEndDate),
-            color: '#d9d9d9'
-          });
-        }
-
-        // Process dependencies
-        if (t.dependencies) {
-          t.dependencies.forEach(dep => {
-            const typeMap: Record<string, string> = { 'FS': 'e2s', 'SS': 's2s', 'FF': 'e2e', 'SF': 's2e' };
-            irisLinks.push({
-              id: `link-${dep.taskId}-${t.id}`,
-              source: dep.taskId,
-              target: t.id,
-              type: typeMap[dep.type] || 'e2s'
-            });
-          });
-        }
-
-        // Segments (On-hold history)
-        const segments: any[] = [];
-        if (project.holdHistory && project.holdHistory.length > 0) {
-          project.holdHistory.forEach(h => {
-            if (h.type === 'on-hold') {
-              const hStart = new Date(h.startDate);
-              const hEnd = h.endDate ? new Date(h.endDate) : new Date();
-              // Simple overlap check
-              if (hStart < end && hEnd > start) {
-                segments.push({
-                  start: hStart > start ? hStart : start,
-                  end: hEnd < end ? hEnd : end,
-                  duration: 0 // calculated by component usually
-                });
-              }
-            }
-          });
-        }
-
-        // Calculate duration for display
-        const durationDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-
-        // Format dependencies for display column
-        const depString = t.dependencies
-          ? t.dependencies.map(d => d.taskId).join(', ')
-          : '';
-
         return {
           id: t.id,
           text: t.title,
           start: start,
           end: end,
-          duration: durationDays,
           type: 'task',
           progress: t.completed ? 100 : 0,
           parent: stageId,
           color: taskColor,
-          owner: t.assignee,
-          baselines: baselines.length > 0 ? baselines : undefined,
-          segments: segments.length > 0 ? segments : undefined,
-          dependencyDisplay: depString // Custom field for column
+          status: status // Track for symbol/dot
         };
       });
 
       // Add Stage Task
       if (!hasTasks) {
-        // Default dates if no tasks
         minStart = project.startDate ? new Date(project.startDate) : new Date();
         maxEnd = new Date(minStart.getTime() + 30 * 24 * 60 * 60 * 1000);
       }
@@ -200,9 +149,10 @@ const GanttView: React.FC<GanttViewProps> = ({
         start: minStart,
         end: maxEnd,
         type: 'project',
-        progress: 0, // Could calculate average
+        progress: totalCount > 0 ? (completedCount / totalCount) * 100 : 0,
         color: color,
-        open: true // Default expanded
+        countLabel: countLabel, // For Stage header display
+        open: true
       });
 
       irisTasks.push(...processedStageTasks);
@@ -249,26 +199,62 @@ const GanttView: React.FC<GanttViewProps> = ({
       { unit: 'day', step: 1, format: 'D' }
     ] : viewMode === 'week' ? [
       { unit: 'month', step: 1, format: 'MMM YYYY' },
-      { unit: 'week', step: 1, format: 'w' }
+      {
+        unit: 'week', step: 1, format: (date: Date) => {
+          // Custom week labeling: "Week 1", "Week 2"...
+          // Assuming fixed 6-week window logic logic later
+          const start = project.startDate ? dayjs(project.startDate) : dayjs();
+          const current = dayjs(date);
+          const diff = current.diff(start, 'week') + 1;
+          return `Week ${diff}`;
+        }
+      },
+      {
+        unit: 'week', step: 1, format: (date: Date) => {
+          // Range formatting: "01 Jan - 07 Jan"
+          const start = dayjs(date).startOf('week');
+          const end = dayjs(date).endOf('week');
+          return `${start.format('DD MMM')} - ${end.format('DD MMM')}`;
+        }
+      }
     ] : [
       { unit: 'year', step: 1, format: 'YYYY' },
       { unit: 'month', step: 1, format: 'MMM' }
     ],
     columns: [
-      { name: 'text', label: 'Task Name', width: 200, resize: false },
-      { name: 'start', label: 'Start', width: 90, align: 'center', resize: false },
-      { name: 'duration', label: 'Duration', width: 70, align: 'center', resize: false },
-      { name: 'dependencyDisplay', label: 'Depends on', width: 90, resize: false }
+      {
+        name: 'text',
+        label: 'Stages',
+        width: 300,
+        tree: true,
+        template: (task: any) => {
+          if (task.type === 'project') {
+            return `
+              <div class="gantt-stage-cell">
+                <span class="gantt-status-dot" style="background-color: ${task.color}"></span>
+                <span class="gantt-task-text">${task.text}</span>
+                <span class="gantt-count-label">${task.countLabel || ''}</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="gantt-task-cell">
+              <span class="gantt-status-dot-small" style="background-color: ${task.color}"></span>
+              <span class="gantt-task-text">${task.text}</span>
+            </div>
+          `;
+        }
+      }
     ],
     markers: markers,
     baselines: true,
-    readonly: (project as any).status !== 'draft' && (project as any).lifecycleStatus !== 'draft', // Editable only in draft
+    readonly: (project as any).status !== 'draft' && (project as any).lifecycleStatus !== 'draft',
     rowHeight: 38,
     taskHeight: 24,
-    scaleHeight: 30,
+    scaleHeight: 60, // 3 rows of scale
     cellHeight: 38,
-    gridWidth: 450, // Fixed pixel width matching listWidth
-    listWidth: 450
+    gridWidth: 300,
+    listWidth: 300
   }), [viewMode, markers, project]);
 
   const uiConfig = {
@@ -301,11 +287,17 @@ const GanttView: React.FC<GanttViewProps> = ({
         </Space>
 
         {/* Legend */}
-        <Space size="middle">
-          <LegendItem color="#8c8c8c" label="Yet to Start" />
-          <LegendItem color="#52c41a" label="In Progress" />
+        <Space size="middle" wrap>
+          <LegendItem color="#8c8c8c" label="Yet to start" />
+          <LegendItem color="#52c41a" label="In progress" />
           <LegendItem color="#1890ff" label="Completed" />
           <LegendItem color="#ff4d4f" label="Delayed" />
+          <LegendItem color="#9254de" label="Milestone" boxStyle={{ borderRadius: '50%' }} />
+          <LegendItem color="#ff4d4f" label="Signature Date" icon={true} />
+          <LegendItem color="#8c8c8c" label="On-Hold" striped={true} />
+          <div style={{ marginLeft: 8 }}>
+            <FontAwesomeIcon icon={faFilter} style={{ color: '#666', cursor: 'pointer' }} />
+          </div>
         </Space>
       </div>
 
@@ -322,9 +314,27 @@ const GanttView: React.FC<GanttViewProps> = ({
 };
 
 // Simple Legend Component
-const LegendItem = ({ color, label }: { color: string, label: string }) => (
+const LegendItem = ({ color, label, boxStyle = {}, striped = false, icon = false }: {
+  color: string,
+  label: string,
+  boxStyle?: React.CSSProperties,
+  striped?: boolean,
+  icon?: boolean
+}) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-    <div style={{ width: 12, height: 12, borderRadius: 2, backgroundColor: color }} />
+    {icon ? (
+      <div style={{ width: 1.5, height: 14, backgroundColor: color }} />
+    ) : (
+      <div style={{
+        width: 12,
+        height: 12,
+        borderRadius: 2,
+        backgroundColor: striped ? 'transparent' : color,
+        border: striped ? `1px solid ${color}` : 'none',
+        backgroundImage: striped ? `repeating-linear-gradient(45deg, ${color}, ${color} 1px, transparent 1px, transparent 5px)` : 'none',
+        ...boxStyle
+      }} />
+    )}
     <Text style={{ fontSize: 12 }}>{label}</Text>
   </div>
 );
