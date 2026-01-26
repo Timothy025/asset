@@ -124,11 +124,14 @@ const GanttView: React.FC<GanttViewProps> = ({
         if (status === 'delayed') taskColor = '#ff4d4f';
         if (status === 'unassigned' || status === 'accepted') taskColor = '#8c8c8c';
 
+        const durationDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+
         return {
           id: t.id,
           text: t.title,
           start: start,
           end: end,
+          duration: durationDays,
           type: 'task',
           progress: t.completed ? 100 : 0,
           parent: stageId,
@@ -143,11 +146,14 @@ const GanttView: React.FC<GanttViewProps> = ({
         maxEnd = new Date(minStart.getTime() + 30 * 24 * 60 * 60 * 1000);
       }
 
+      const stageDuration = Math.ceil((maxEnd.getTime() - minStart.getTime()) / (1000 * 60 * 60 * 24));
+
       irisTasks.push({
         id: stageId,
         text: stageLabel,
         start: minStart,
         end: maxEnd,
+        duration: stageDuration,
         type: 'project',
         progress: totalCount > 0 ? (completedCount / totalCount) * 100 : 0,
         color: color,
@@ -207,71 +213,26 @@ const GanttView: React.FC<GanttViewProps> = ({
       { unit: 'day', step: 1, format: 'D' }
     ] : viewMode === 'week' ? [
       { unit: 'month', step: 1, format: 'MMM YYYY' },
-      {
-        unit: 'week', step: 1, format: (date: Date) => {
-          // Custom week labeling: "Week 1", "Week 2"...
-          // Assuming fixed 6-week window logic logic later
-          const start = project.startDate ? dayjs(project.startDate) : dayjs();
-          const current = dayjs(date);
-          const diff = current.diff(start, 'week') + 1;
-          return `Week ${diff}`;
-        }
-      },
-      {
-        unit: 'week', step: 1, format: (date: Date) => {
-          // Range formatting: "01 Jan - 07 Jan"
-          const start = dayjs(date).startOf('week');
-          const end = dayjs(date).endOf('week');
-          return `${start.format('DD MMM')} - ${end.format('DD MMM')}`;
-        }
-      }
+      { unit: 'week', step: 1, format: 'Week' }, // Library might not support custom functions
+      { unit: 'week', step: 1, format: 'range' } // Try standard keywords or format strings
     ] : [
       { unit: 'year', step: 1, format: 'YYYY' },
       { unit: 'month', step: 1, format: 'MMM' }
     ],
     columns: [
-      {
-        name: 'text',
-        label: 'Stages',
-        width: 300,
-        tree: true,
-        template: (task: any) => {
-          if (task.type === 'project') {
-            return `
-              <div class="gantt-stage-cell">
-                <span class="gantt-status-dot" style="background-color: ${task.color}"></span>
-                <span class="gantt-task-text">${task.text}</span>
-                <span class="gantt-count-label">${task.countLabel || ''}</span>
-              </div>
-            `;
-          }
-          return `
-            <div class="gantt-task-cell">
-              <span class="gantt-status-dot-small" style="background-color: ${task.color}"></span>
-              <span class="gantt-task-text">${task.text}</span>
-            </div>
-          `;
-        }
-      }
+      { name: 'text', label: 'Stages', width: 250, tree: true }
     ],
     markers: markers,
     baselines: true,
     readonly: (project as any).status !== 'draft' && (project as any).lifecycleStatus !== 'draft',
     start: project.startDate ? dayjs(project.startDate).toDate() : dayjs().toDate(),
-    end: project.startDate ? dayjs(project.startDate).add(8, 'week').toDate() : dayjs().add(8, 'week').toDate(), // Showing slightly more to match image's Week 8
+    end: project.startDate ? dayjs(project.startDate).add(8, 'week').toDate() : dayjs().add(8, 'week').toDate(),
     rowHeight: 38,
     taskHeight: 24,
     scaleHeight: 60,
     cellHeight: 38,
-    gridWidth: 300,
-    listWidth: 300,
-    // Add templates for bar text and progress
-    task_text: (start: Date, end: Date, task: any) => {
-      if (task.type === 'project') {
-        return `<div class="gantt-bar-progress-text">${Math.round(task.progress)}%</div>`;
-      }
-      return `<div class="gantt-bar-internal-text">${task.text}</div>`;
-    }
+    gridWidth: 250,
+    listWidth: 250
   }), [viewMode, markers, project]);
 
   const uiConfig = {
