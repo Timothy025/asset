@@ -255,18 +255,20 @@ const GanttView: React.FC<GanttViewProps> = ({
       { unit: 'month', step: 1, format: 'MMM' }
     ],
     columns: [
-      { name: 'text', label: 'Task Name', width: 350, resize: true },
-      { name: 'start', label: 'Start', width: 130, align: 'center' },
-      { name: 'duration', label: 'Duration', width: 100, align: 'center' },
-      { name: 'dependencyDisplay', label: 'Depends on', width: 180 }
+      { name: 'text', label: 'Task Name', width: 200, resize: true },
+      { name: 'start', label: 'Start', width: 90, align: 'center' },
+      { name: 'duration', label: 'Duration', width: 70, align: 'center' },
+      { name: 'dependencyDisplay', label: 'Depends on', width: 90 }
     ],
     markers: markers,
     baselines: true,
     readonly: (project as any).status !== 'draft' && (project as any).lifecycleStatus !== 'draft', // Editable only in draft
-    rowHeight: 60,
-    taskHeight: 32,
-    gridWidth: '65%', // Increased width for new columns
-    listWidth: 400
+    rowHeight: 38,
+    taskHeight: 24,
+    scaleHeight: 30,
+    cellHeight: 38,
+    gridWidth: '45%', // Balanced width for columns and chart
+    listWidth: 450
   }), [viewMode, markers, project]);
 
   const uiConfig = {

@@ -72,9 +72,11 @@
 [class*="iris-gantt"],
 [class*="gantt-wrapper"] {
   width: 100% !important;
+  max-width: 100% !important;
   padding: 0 !important;
   margin: 0 !important;
   box-sizing: border-box !important;
+  overflow-x: auto !important;
 }
 
 /* Fix overflow issues */
@@ -96,4 +98,116 @@
 .gantt-toolbar-wrapper,
 [class*="toolbar-wrapper"] {
   display: none !important;
+}
+
+/* Compact Row Heights and Cell Styling */
+[class*="iris-gantt"] .wx-row,
+[class*="gantt"] .wx-row {
+  height: 38px !important;
+  min-height: 38px !important;
+}
+
+/* Grid Cell Padding - Match Installation table */
+[class*="iris-gantt"] .wx-cell,
+[class*="gantt"] .wx-cell {
+  padding: 4px 8px !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+/* Header Cell Styling */
+[class*="iris-gantt"] .wx-cell.wx-RsQD74qC,
+[class*="gantt"] .wx-header .wx-cell {
+  padding: 6px 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  height: 30px !important;
+  line-height: 18px !important;
+}
+
+/* Time Scale Height */
+[class*="iris-gantt"] .wx-scale,
+[class*="gantt"] .timescale-container,
+[class*="gantt"] .wx-scale {
+  height: 30px !important;
+  min-height: 30px !important;
+}
+
+[class*="iris-gantt"] .timescale-cell,
+[class*="gantt"] .timescale-cell {
+  font-size: 12px !important;
+  padding: 4px 6px !important;
+}
+
+/* Task Bar Styling */
+[class*="iris-gantt"] .wx-bar,
+[class*="gantt"] .wx-bar {
+  height: 24px !important;
+}
+
+/* Chart Row Height */
+[class*="iris-gantt"] .chart-row,
+[class*="gantt"] .chart-row {
+  height: 38px !important;
+}
+
+/* Grid Column Headers */
+[class*="iris-gantt"] .wx-grid-container .ant-table-thead>tr>th,
+[class*="gantt"] .wx-grid-container .ant-table-thead>tr>th {
+  padding: 6px 8px !important;
+  height: 30px !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+}
+
+/* Grid Body Cells */
+[class*="iris-gantt"] .wx-grid-container .ant-table-tbody>tr>td,
+[class*="gantt"] .wx-grid-container .ant-table-tbody>tr>td {
+  padding: 4px 8px !important;
+  height: 38px !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+/* Remove Extra Spacing */
+[class*="iris-gantt"] .layout-container,
+[class*="gantt"] .layout-container {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Ensure compact layout */
+[class*="iris-gantt"],
+[class*="gantt"],
+.gantt-container {
+  line-height: 1.5 !important;
+}
+
+/* Match application border colors */
+[class*="iris-gantt"] .wx-cell,
+[class*="gantt"] .wx-cell {
+  border-color: #f0f0f0 !important;
+}
+
+/* Scrollbar styling to match application */
+[class*="iris-gantt"] ::-webkit-scrollbar,
+[class*="gantt"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[class*="iris-gantt"] ::-webkit-scrollbar-track,
+[class*="gantt"] ::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+
+[class*="iris-gantt"] ::-webkit-scrollbar-thumb,
+[class*="gantt"] ::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}
+
+[class*="iris-gantt"] ::-webkit-scrollbar-thumb:hover,
+[class*="gantt"] ::-webkit-scrollbar-thumb:hover {
+  background: #999;
 }
