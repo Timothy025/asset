@@ -10,27 +10,33 @@
 .marker-signature::before {
   content: '';
   position: absolute;
-  top: -8px;
-  left: -6px;
+  top: 0;
+  left: -1px;
   width: 0;
   height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-bottom: 8px solid #E23151;
+  border-left: 12px solid #E23151;
+  border-bottom: 8px solid transparent;
+  border-top: 8px solid transparent;
   z-index: 11;
 }
 
-.marker-signature::after {
-  content: '';
+/* Today Marker (Dashed Grey) */
+.marker-today {
+  border-left: 2px dashed #666 !important;
+  position: relative !important;
+  z-index: 9 !important;
+}
+
+.marker-today::after {
+  content: 'Today';
   position: absolute;
-  bottom: -8px;
-  left: -6px;
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 8px solid #E23151;
-  z-index: 11;
+  top: -24px;
+  left: -18px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  background: white;
+  padding: 2px 4px;
 }
 
 /* Milestone Marker (Green) */
@@ -271,4 +277,40 @@
   border-right: 1px solid #f0f0f0 !important;
   font-size: 11px !important;
   color: #666 !important;
+}
+
+/* Internal Bar Text Templates */
+.gantt-bar-progress-text {
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.gantt-bar-internal-text {
+  padding-left: 8px;
+  color: white;
+  font-size: 11px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Style adjustment for the Signature flag text if needed */
+[class*="gantt"] .marker-signature {
+  overflow: visible !important;
+}
+
+[class*="gantt"] .marker-signature::after {
+  content: 'Signature Date';
+  position: absolute;
+  top: 0px;
+  left: 4px;
+  font-size: 10px;
+  color: #E23151;
+  font-weight: 600;
+  white-space: nowrap;
 }

@@ -161,17 +161,25 @@ const GanttView: React.FC<GanttViewProps> = ({
     return { ganttTasks: irisTasks, ganttLinks: irisLinks };
   }, [tasks, project, stageLabels, getStageColor]);
 
-  // 2. Markers (Milestones & Signature)
+  // 2. Markers (Milestones & Signature & Today)
   const markers = useMemo(() => {
     const m = [];
+
+    // Today Marker
+    m.push({
+      id: 'marker-today',
+      date: new Date(),
+      text: 'Today',
+      css: 'marker-today'
+    });
 
     // Project Signature
     if (project.startDate) {
       m.push({
         id: 'marker-sig',
         date: new Date(project.startDate),
-        text: 'Signature',
-        css: 'marker-signature' // Class handled in CSS
+        text: 'Signature Date',
+        css: 'marker-signature'
       });
     }
 
@@ -250,13 +258,20 @@ const GanttView: React.FC<GanttViewProps> = ({
     baselines: true,
     readonly: (project as any).status !== 'draft' && (project as any).lifecycleStatus !== 'draft',
     start: project.startDate ? dayjs(project.startDate).toDate() : dayjs().toDate(),
-    end: project.startDate ? dayjs(project.startDate).add(6, 'week').toDate() : dayjs().add(6, 'week').toDate(),
+    end: project.startDate ? dayjs(project.startDate).add(8, 'week').toDate() : dayjs().add(8, 'week').toDate(), // Showing slightly more to match image's Week 8
     rowHeight: 38,
     taskHeight: 24,
-    scaleHeight: 60, // 3 rows of scale
+    scaleHeight: 60,
     cellHeight: 38,
     gridWidth: 300,
-    listWidth: 300
+    listWidth: 300,
+    // Add templates for bar text and progress
+    task_text: (start: Date, end: Date, task: any) => {
+      if (task.type === 'project') {
+        return `<div class="gantt-bar-progress-text">${Math.round(task.progress)}%</div>`;
+      }
+      return `<div class="gantt-bar-internal-text">${task.text}</div>`;
+    }
   }), [viewMode, markers, project]);
 
   const uiConfig = {
