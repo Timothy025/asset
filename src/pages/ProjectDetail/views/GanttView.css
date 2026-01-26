@@ -100,6 +100,12 @@
   display: none !important;
 }
 
+.gantt-view-container {
+  background: #fff;
+  border-radius: 0;
+  overflow: hidden;
+}
+
 /* Compact Row Heights and Cell Styling */
 [class*="iris-gantt"] .wx-row,
 [class*="gantt"] .wx-row {

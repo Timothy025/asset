@@ -255,10 +255,10 @@ const GanttView: React.FC<GanttViewProps> = ({
       { unit: 'month', step: 1, format: 'MMM' }
     ],
     columns: [
-      { name: 'text', label: 'Task Name', width: 200, resize: true },
-      { name: 'start', label: 'Start', width: 90, align: 'center' },
-      { name: 'duration', label: 'Duration', width: 70, align: 'center' },
-      { name: 'dependencyDisplay', label: 'Depends on', width: 90 }
+      { name: 'text', label: 'Task Name', width: 200, resize: false },
+      { name: 'start', label: 'Start', width: 90, align: 'center', resize: false },
+      { name: 'duration', label: 'Duration', width: 70, align: 'center', resize: false },
+      { name: 'dependencyDisplay', label: 'Depends on', width: 90, resize: false }
     ],
     markers: markers,
     baselines: true,
@@ -267,7 +267,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     taskHeight: 24,
     scaleHeight: 30,
     cellHeight: 38,
-    gridWidth: '45%', // Balanced width for columns and chart
+    gridWidth: 450, // Fixed pixel width matching listWidth
     listWidth: 450
   }), [viewMode, markers, project]);
 
@@ -281,10 +281,10 @@ const GanttView: React.FC<GanttViewProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 16 }}>
+    <div className="gantt-view-container" style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '0 0px 8px 0px' }}>
 
       {/* Custom Toolbar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #f0f0f0' }}>
         <Space>
           <Text type="secondary">View:</Text>
           <Radio.Group
