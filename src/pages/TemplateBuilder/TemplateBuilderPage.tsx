@@ -2828,15 +2828,47 @@ const TemplateBuilderPage: React.FC = () => {
           label: 'Name',
           width: 250,
           tree: true
+        },
+        {
+          name: 'depends',
+          label: 'Depends on',
+          width: 100,
+          align: 'center' as const,
+          template: (task: any): string => {
+            if (task.type === 'project') return '';
+            const idx = irisTasks.indexOf(task);
+            if (idx <= 0) return '';
+            const depIdx = idx; // Simple mock for demonstration
+            return `<div class="gantt-dependency-tags"><span class="gantt-dep-pill">${depIdx}FS</span></div>`;
+          }
+        },
+        {
+          name: 'duration',
+          label: 'Duration',
+          width: 100,
+          align: 'center' as const,
+          template: (task: any): string => {
+            const days = task.duration || 7;
+            return `<div class="gantt-duration-pill">${days} days</div>`;
+          }
+        },
+        {
+          name: 'start_date',
+          label: 'Start',
+          width: 120,
+          align: 'center' as const,
+          template: (task: any): string => {
+            return dayjs(task.start).format('DD-MM-YYYY');
+          }
         }
       ],
       readonly: true,
       start: projectStart,
       end: projectEnd,
-      rowHeight: 40,
+      rowHeight: 46,
       taskHeight: 24,
       scaleHeight: 50,
-      gridWidth: 300 as any,
+      gridWidth: 610 as any,
       showVerticalBorders: true,
       showHorizontalBorders: true
     }
