@@ -225,7 +225,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     markers: markers,
     baselines: true,
     readonly: (project as any).status !== 'draft' && (project as any).lifecycleStatus !== 'draft',
-    start: project.startDate ? dayjs(project.startDate).toDate() : dayjs().toDate(),
+    start: project.startDate ? dayjs(project.startDate).subtract(3, 'day').toDate() : dayjs().subtract(3, 'day').toDate(),
     end: project.startDate ? dayjs(project.startDate).add(8, 'week').toDate() : dayjs().add(8, 'week').toDate(),
     rowHeight: 38,
     taskHeight: 24,
