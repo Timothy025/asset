@@ -278,6 +278,9 @@ const GanttView: React.FC<GanttViewProps> = ({
     listWidth: 510,
     showVerticalBorders: true,
     showHorizontalBorders: true,
+    editable: {
+      links: isEditable
+    },
     borderColor: '#e9ecef'
   }), [ganttTasks, project]);
 

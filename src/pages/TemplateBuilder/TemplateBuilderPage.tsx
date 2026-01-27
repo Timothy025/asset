@@ -2915,6 +2915,9 @@ const TemplateBuilderPage: React.FC = () => {
       gridWidth: 610 as any,
       showVerticalBorders: true,
       showHorizontalBorders: true,
+      editable: {
+        links: true
+      },
       onTaskUpdate: (updatedTask: any) => {
         const { id, start, duration } = updatedTask;
         if (!id.startsWith('sub-')) return;
