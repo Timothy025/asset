@@ -20,6 +20,10 @@ interface GanttViewProps {
   project: ProjectDetailData;
   stageLabels: Record<ProjectStage, string>;
   getStageColor: (stage: ProjectStage) => string;
+  isEditable?: boolean;
+  onTaskUpdate?: (task: any) => void;
+  onLinkAdd?: (link: any) => void;
+  onLinkDelete?: (linkId: string) => void;
 }
 
 // --- Helper Functions ---
@@ -73,7 +77,11 @@ const GanttView: React.FC<GanttViewProps> = ({
   tasks,
   project,
   stageLabels,
-  getStageColor
+  getStageColor,
+  isEditable = false,
+  onTaskUpdate,
+  onLinkAdd,
+  onLinkDelete
 }) => {
   const [searchText, setSearchText] = useState('');
 
@@ -137,11 +145,21 @@ const GanttView: React.FC<GanttViewProps> = ({
           progress: t.completed ? 100 : 0,
           parent: stageId,
           color: taskColor,
-          dependencies: t.dependencies?.map((d, index) => ({
-            id: `${t.id}-dep-${index}`,
-            taskId: d.taskId,
-            type: d.type
-          })) || []
+          dependencies: t.dependencies?.map((d, index) => {
+            // Add link to irisLinks for visual connection
+            irisLinks.push({
+              id: `${t.id}-dep-${index}`,
+              source: t.id,
+              target: d.taskId,
+              type: d.type === 'FS' ? '0' : d.type === 'SS' ? '1' : d.type === 'FF' ? '2' : '3'
+            });
+
+            return {
+              id: `${t.id}-dep-${index}`,
+              taskId: d.taskId,
+              type: d.type
+            };
+          }) || []
         };
       });
 
@@ -215,8 +233,8 @@ const GanttView: React.FC<GanttViewProps> = ({
           if (!task.dependencies || task.dependencies.length === 0) return '';
           return (
             <div className="gantt-dependency-tags">
-              {task.dependencies.map((d: any) => (
-                <span key={d.id} className="gantt-dep-pill">{d.taskId.split('-')[1]}{d.type}</span>
+              {task.dependencies.map((d: any, idx: number) => (
+                <span key={idx} className="gantt-dep-pill">{d.taskId.split('-')[1]}{d.type}</span>
               ))}
             </div>
           );
@@ -250,7 +268,7 @@ const GanttView: React.FC<GanttViewProps> = ({
       const windowEnd = projectStartDate.add(8, 'week');
       return dayjs(m.date).isBefore(windowEnd) && dayjs(m.date).isAfter(projectStartDate.subtract(1, 'month'));
     }),
-    readonly: true,
+    readonly: !isEditable,
     start: project.startDate ? dayjs(project.startDate).subtract(3, 'day').toDate() : dayjs().subtract(3, 'day').toDate(),
     end: project.startDate ? dayjs(project.startDate).add(8, 'week').toDate() : dayjs().add(8, 'week').toDate(),
     rowHeight: 45,
@@ -303,6 +321,11 @@ const GanttView: React.FC<GanttViewProps> = ({
           config={config as any}
           uiConfig={uiConfig}
           styleConfig={styleConfig}
+          onTaskUpdate={onTaskUpdate}
+          // @ts-ignore
+          onLinkAdd={onLinkAdd}
+          // @ts-ignore
+          onLinkDelete={onLinkDelete}
         />
       </div>
     </div>

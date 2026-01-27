@@ -99,6 +99,7 @@ interface SubStage {
   endDateSource?: 'planned' | 'actual'
   endChecklistId?: string
   duration?: number // Added for Gantt editing
+  dependencies?: { targetId: string; type: string }[]
   isMilestoneChecklist?: boolean
 }
 
@@ -2807,6 +2808,23 @@ const TemplateBuilderPage: React.FC = () => {
       })
     })
 
+    // Generate Links from dependencies
+    const irisLinks: any[] = [];
+    stages.forEach(stage => {
+      stage.subStages.forEach(sub => {
+        if (sub.dependencies) {
+          sub.dependencies.forEach((dep, idx) => {
+            irisLinks.push({
+              id: `link-${sub.id}-${idx}`,
+              source: `sub-${sub.id}`,
+              target: `sub-${dep.targetId}`,
+              type: dep.type === 'FS' ? '0' : dep.type === 'SS' ? '1' : dep.type === 'FF' ? '2' : '3'
+            });
+          });
+        }
+      });
+    });
+
     // 2. Gantt Configuration
     const config = {
       scales: [
@@ -2843,12 +2861,25 @@ const TemplateBuilderPage: React.FC = () => {
           align: 'center' as const,
           template: (task: any): any => {
             if (task.type === 'project') return '';
-            const idx = irisTasks.indexOf(task);
-            if (idx <= 0) return '';
-            const depIdx = idx; // Simple mock for demonstration
+
+            // Find dependencies for this task
+            if (!task.id.startsWith('sub-')) return '';
+            const subId = task.id.replace('sub-', '');
+
+            let substage = null;
+            for (const s of stages) {
+              substage = s.subStages.find(sub => sub.id === subId);
+              if (substage) break;
+            }
+
+            if (!substage || !substage.dependencies || substage.dependencies.length === 0) return '';
+
             return (
               <div className="gantt-dependency-tags">
-                <span className="gantt-dep-pill">{depIdx}FS</span>
+                {substage.dependencies.map((dep, i) => {
+                  const targetIdx = irisTasks.findIndex(t => t.id === `sub-${dep.targetId}`) + 1;
+                  return <span key={i} className="gantt-dep-pill">{targetIdx}{dep.type}</span>;
+                })}
               </div>
             );
           }
@@ -2912,6 +2943,76 @@ const TemplateBuilderPage: React.FC = () => {
       }
     }
 
+    const handleLinkAdd = (link: any) => {
+      const { source, target, type } = link;
+      if (!source.startsWith('sub-') || !target.startsWith('sub-')) return;
+
+      const sourceId = source.replace('sub-', '');
+      const targetId = target.replace('sub-', '');
+
+      const typeMap: Record<string, string> = { '0': 'FS', '1': 'SS', '2': 'FF', '3': 'SF' };
+      const mappedType = typeMap[type] || 'FS';
+
+      setStages(prevStages => {
+        return prevStages.map(stage => {
+          const subIndex = stage.subStages.findIndex(s => s.id === sourceId);
+          if (subIndex === -1) return stage;
+
+          const updatedSubStages = [...stage.subStages];
+          const sourceSub = updatedSubStages[subIndex];
+
+          if (sourceSub.dependencies?.some(d => d.targetId === targetId)) return stage;
+
+          updatedSubStages[subIndex] = {
+            ...sourceSub,
+            dependencies: [
+              ...(sourceSub.dependencies || []),
+              { targetId, type: mappedType }
+            ]
+          };
+
+          return {
+            ...stage,
+            subStages: updatedSubStages
+          };
+        });
+      });
+    };
+
+    const handleLinkDelete = (linkId: string) => {
+      if (!linkId.startsWith('link-')) return;
+      const lastDash = linkId.lastIndexOf('-');
+      if (lastDash === -1) return;
+
+      const subId = linkId.substring(5, lastDash);
+      const indexStr = linkId.substring(lastDash + 1);
+      const depIndex = parseInt(indexStr, 10);
+
+      if (isNaN(depIndex)) return;
+
+      setStages(prevStages => {
+        return prevStages.map(stage => {
+          const subIndex = stage.subStages.findIndex(s => s.id === subId);
+          if (subIndex === -1) return stage;
+
+          const updatedSubStages = [...stage.subStages];
+          const sourceSub = updatedSubStages[subIndex];
+
+          if (!sourceSub.dependencies || !sourceSub.dependencies[depIndex]) return stage;
+
+          const newDeps = [...sourceSub.dependencies];
+          newDeps.splice(depIndex, 1);
+
+          updatedSubStages[subIndex] = {
+            ...sourceSub,
+            dependencies: newDeps
+          };
+
+          return { ...stage, subStages: updatedSubStages };
+        });
+      });
+    };
+
     return (
       <div className="template-gantt-container" style={{ height: '600px', width: '100%', background: '#fff' }}>
         <style>
@@ -2938,8 +3039,12 @@ const TemplateBuilderPage: React.FC = () => {
         <div style={{ flex: 1, border: '1px solid #f0f0f0', borderRadius: '8px', overflow: 'hidden' }}>
           <Gantt
             tasks={irisTasks}
-            links={[]}
-            config={config}
+            links={irisLinks}
+            config={config as any}
+            // @ts-ignore
+            onLinkAdd={handleLinkAdd}
+            // @ts-ignore
+            onLinkDelete={handleLinkDelete}
           />
         </div>
       </div>
