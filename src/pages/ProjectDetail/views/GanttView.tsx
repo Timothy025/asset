@@ -122,6 +122,12 @@ const GanttView: React.FC<GanttViewProps> = ({
 
         const durationDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
 
+        const status = getTaskStatus(t);
+        let taskColor = '#2A9D8F'; // Default Teal
+        if (status === 'completed') taskColor = '#1890FF';
+        if (status === 'delayed') taskColor = '#F5222D';
+        if (status === 'unassigned' || status === 'under-review') taskColor = '#8C8C8C';
+
         return {
           id: t.id,
           text: t.title,
@@ -131,7 +137,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           type: 'task',
           progress: t.completed ? 100 : 0,
           parent: stageId,
-          color: '#2A9D8F',
+          color: taskColor,
           dependencies: t.dependencies?.map((d, index) => ({
             id: `${t.id}-dep-${index}`,
             taskId: d.taskId,
@@ -140,8 +146,29 @@ const GanttView: React.FC<GanttViewProps> = ({
         };
       });
 
+      // Add Project Milestones
+      if (project.milestoneHistory) {
+        project.milestoneHistory.forEach(mh => {
+          const mDate = clampDate(new Date(mh.calculatedDate || mh.date));
+
+          // Only add milestone if it falls within the 8-week window
+          if (dayjs(mDate).isBefore(windowEnd) || dayjs(mDate).isSame(windowEnd)) {
+            irisTasks.push({
+              id: `milestone-${mh.id}`,
+              text: mh.condition || mh.name || 'Milestone',
+              start: mDate,
+              end: mDate,
+              type: 'milestone',
+              duration: 0,
+              color: '#9254de', // Purple for milestones
+              parent: stageId, // Optionally group under stage if linked
+              open: true
+            });
+          }
+        });
+      }
+
       // Add Stage Project
-      // Ensure stage project itself stays within window
       const stageStart = windowStart.toDate();
       const stageEnd = windowEnd.toDate();
 
