@@ -115,8 +115,8 @@
   border-bottom: 2px solid #e9ecef !important;
 }
 
-[class*="iris-gantt"] .wx-cell,
-[class*="iris-gantt"] .wx-grid-container .wx-row,
+[class*="iris-gantt"] .wx-grid .wx-row,
+[class*="iris-gantt"] .wx-grid .wx-cell,
 [class*="iris-gantt"] .wx-chart-row,
 [class*="iris-gantt"] .wx-canvas-row {
   border-right: 1px solid #f0f0f0 !important;
@@ -124,7 +124,8 @@
 }
 
 [class*="iris-gantt"] .wx-grid-container,
-[class*="iris-gantt"] .wx-chart-container {
+[class*="iris-gantt"] .wx-chart-container,
+[class*="iris-gantt"] .wx-grid {
   border-top: 1px solid #f0f0f0 !important;
   border-left: 1px solid #f0f0f0 !important;
 }
