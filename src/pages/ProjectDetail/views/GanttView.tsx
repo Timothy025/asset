@@ -136,7 +136,8 @@ const GanttView: React.FC<GanttViewProps> = ({
           progress: t.completed ? 100 : 0,
           parent: stageId,
           color: taskColor,
-          status: status // Track for symbol/dot
+          status: status, // Track for symbol/dot
+          dependencies: t.dependencies?.map(d => d.taskId) || []
         };
       });
 
@@ -220,7 +221,29 @@ const GanttView: React.FC<GanttViewProps> = ({
       { unit: 'month', step: 1, format: 'MMM' }
     ],
     columns: [
-      { name: 'text', label: 'Stages', width: 250, tree: true }
+      { name: 'text', label: 'Stages', width: 250, tree: true },
+      {
+        name: 'start',
+        label: 'Start',
+        width: 100,
+        template: (task: any): string => task.start ? dayjs(task.start).format('DD MMM YYYY') : '-'
+      },
+      {
+        name: 'duration',
+        label: 'Duration',
+        width: 80,
+        align: 'center' as const,
+        template: (task: any): string => task.duration ? `${task.duration} d` : '-'
+      },
+      {
+        name: 'dependencies',
+        label: 'Depends on',
+        width: 120,
+        template: (task: any): string => {
+          if (!task.dependencies || task.dependencies.length === 0) return '-';
+          return task.dependencies.join(', ');
+        }
+      }
     ],
     markers: markers,
     baselines: true,
