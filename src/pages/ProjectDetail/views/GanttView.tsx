@@ -7,6 +7,9 @@ import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { Gantt } from 'iris-gantt';
 import 'iris-gantt/gantt.css';
 import './GanttView.css';
+import DependencyModal from '../../../components/DependencyModal';
+import { Button } from 'antd';
+import { EditOutlined } from '@ant-design/icons';
 
 // Initialize dayjs plugins
 dayjs.extend(isoWeek);
@@ -84,6 +87,8 @@ const GanttView: React.FC<GanttViewProps> = ({
   onLinkDelete
 }) => {
   const [searchText, setSearchText] = useState('');
+  const [dependencyModalVisible, setDependencyModalVisible] = useState(false);
+  const [selectedTaskForDependency, setSelectedTaskForDependency] = useState<any>(null);
 
   // 1. Transform Data for Iris Gantt
   const { ganttTasks, ganttLinks } = useMemo(() => {
@@ -230,12 +235,39 @@ const GanttView: React.FC<GanttViewProps> = ({
         label: 'Depends on',
         width: 100,
         template: (task: any): any => {
-          if (!task.dependencies || task.dependencies.length === 0) return '';
+          if (!task.dependencies || task.dependencies.length === 0) {
+            if (task.type === 'project' || !isEditable) return '';
+            return (
+              <Button
+                size="small"
+                type="link"
+                icon={<EditOutlined />}
+                onClick={() => {
+                  setSelectedTaskForDependency(task);
+                  setDependencyModalVisible(true);
+                }}
+              >
+                Add
+              </Button>
+            );
+          }
           return (
-            <div className="gantt-dependency-tags">
+            <div className="gantt-dependency-tags" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               {task.dependencies.map((d: any, idx: number) => (
                 <span key={idx} className="gantt-dep-pill">{d.taskId.split('-')[1]}{d.type}</span>
               ))}
+              {isEditable && (
+                <Button
+                  size="small"
+                  type="link"
+                  icon={<EditOutlined />}
+                  onClick={() => {
+                    setSelectedTaskForDependency(task);
+                    setDependencyModalVisible(true);
+                  }}
+                  style={{ padding: 0, height: 'auto' }}
+                />
+              )}
             </div>
           );
         }
@@ -328,6 +360,46 @@ const GanttView: React.FC<GanttViewProps> = ({
           onLinkDelete={onLinkDelete}
         />
       </div>
+
+      {/* Dependency Modal */}
+      {selectedTaskForDependency && (
+        <DependencyModal
+          visible={dependencyModalVisible}
+          taskId={selectedTaskForDependency.id}
+          taskName={selectedTaskForDependency.text}
+          allTasks={ganttTasks.filter(t => t.type !== 'project').map(t => ({ id: t.id, text: t.text }))}
+          currentDependencies={selectedTaskForDependency.dependencies || []}
+          onSave={(dependencies: any[]) => {
+            // Call onLinkCreate for new dependencies
+            const currentDepIds = (selectedTaskForDependency.dependencies || []).map((d: any) => d.taskId);
+            const newDeps = dependencies.filter((d: any) => !currentDepIds.includes(d.taskId));
+            newDeps.forEach((dep: any) => {
+              if (onLinkCreate) {
+                const typeMap: Record<string, string> = { 'FS': '0', 'SS': '1', 'FF': '2', 'SF': '3' };
+                onLinkCreate({
+                  source: selectedTaskForDependency.id,
+                  target: dep.taskId,
+                  type: typeMap[dep.type] || '0'
+                });
+              }
+            });
+
+            // Call onLinkDelete for removed dependencies
+            const newDepIds = dependencies.map((d: any) => d.taskId);
+            (selectedTaskForDependency.dependencies || []).forEach((dep: any, idx: number) => {
+              if (!newDepIds.includes(dep.taskId)) {
+                if (onLinkDelete) {
+                  onLinkDelete(`${selectedTaskForDependency.id}-dep-${idx}`);
+                }
+              }
+            });
+          }}
+          onClose={() => {
+            setDependencyModalVisible(false);
+            setSelectedTaskForDependency(null);
+          }}
+        />
+      )}
     </div>
   );
 };
