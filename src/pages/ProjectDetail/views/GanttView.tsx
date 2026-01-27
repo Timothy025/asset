@@ -22,7 +22,7 @@ interface GanttViewProps {
   getStageColor: (stage: ProjectStage) => string;
   isEditable?: boolean;
   onTaskUpdate?: (task: any) => void;
-  onLinkAdd?: (link: any) => void;
+  onLinkCreate?: (link: any) => void;
   onLinkDelete?: (linkId: string) => void;
 }
 
@@ -80,7 +80,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   getStageColor,
   isEditable = false,
   onTaskUpdate,
-  onLinkAdd,
+  onLinkCreate,
   onLinkDelete
 }) => {
   const [searchText, setSearchText] = useState('');
@@ -323,7 +323,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           styleConfig={styleConfig}
           onTaskUpdate={onTaskUpdate}
           // @ts-ignore
-          onLinkAdd={onLinkAdd}
+          onLinkCreate={onLinkCreate}
           // @ts-ignore
           onLinkDelete={onLinkDelete}
         />

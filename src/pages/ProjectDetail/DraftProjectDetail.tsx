@@ -449,7 +449,7 @@ const DraftProjectDetail: React.FC = () => {
     }));
   };
 
-  const handleLinkAdd = (link: any) => {
+  const handleLinkCreate = (link: any) => {
     const sourceTaskId = link.source;
     const targetTaskId = link.target;
     const typeMap: Record<string, string> = { '0': 'FS', '1': 'SS', '2': 'FF', '3': 'SF' };
@@ -751,7 +751,7 @@ const DraftProjectDetail: React.FC = () => {
               getStageColor={getStageColor}
               isEditable={true}
               onTaskUpdate={handleTaskUpdate as any}
-              onLinkAdd={handleLinkAdd}
+              onLinkCreate={handleLinkCreate}
               onLinkDelete={handleLinkDelete}
             />
           </TabPane>

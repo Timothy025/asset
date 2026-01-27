@@ -2943,7 +2943,7 @@ const TemplateBuilderPage: React.FC = () => {
       }
     }
 
-    const handleLinkAdd = (link: any) => {
+    const handleLinkCreate = (link: any) => {
       const { source, target, type } = link;
       if (!source.startsWith('sub-') || !target.startsWith('sub-')) return;
 
@@ -3042,7 +3042,7 @@ const TemplateBuilderPage: React.FC = () => {
             links={irisLinks}
             config={config as any}
             // @ts-ignore
-            onLinkAdd={handleLinkAdd}
+            onLinkCreate={handleLinkCreate}
             // @ts-ignore
             onLinkDelete={handleLinkDelete}
           />
