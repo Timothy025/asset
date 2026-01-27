@@ -151,12 +151,6 @@ const GanttView: React.FC<GanttViewProps> = ({
   const config = useMemo(() => ({
     scales: [
       { unit: 'month', step: 1, format: 'MMM YYYY' },
-      {
-        unit: 'month', step: 1, format: (date: Date) => {
-          const d = dayjs(date);
-          return `${d.format('MMM')} 16 - ${d.endOf('month').format('D')}`;
-        }
-      },
       { unit: 'day', step: 1, format: 'D' }
     ],
     columns: [
