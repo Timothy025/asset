@@ -157,6 +157,8 @@
 }
 
 /* Hide default internal things */
-[class*="iris-gantt"] .wx-grid-header-resizer {
+[class*="iris-gantt"] .wx-grid-header-resizer,
+.gantt-toolbar-wrapper,
+.gantt-toolbar:not(.gantt-toolbar-target) {
   display: none !important;
 }
