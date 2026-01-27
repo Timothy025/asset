@@ -2834,12 +2834,16 @@ const TemplateBuilderPage: React.FC = () => {
           label: 'Depends on',
           width: 100,
           align: 'center' as const,
-          template: (task: any): string => {
+          template: (task: any): any => {
             if (task.type === 'project') return '';
             const idx = irisTasks.indexOf(task);
             if (idx <= 0) return '';
             const depIdx = idx; // Simple mock for demonstration
-            return `<div class="gantt-dependency-tags"><span class="gantt-dep-pill">${depIdx}FS</span></div>`;
+            return (
+              <div className="gantt-dependency-tags">
+                <span className="gantt-dep-pill">{depIdx}FS</span>
+              </div>
+            );
           }
         },
         {
@@ -2847,9 +2851,11 @@ const TemplateBuilderPage: React.FC = () => {
           label: 'Duration',
           width: 100,
           align: 'center' as const,
-          template: (task: any): string => {
+          template: (task: any): any => {
             const days = task.duration || 7;
-            return `<div class="gantt-duration-pill">${days} days</div>`;
+            return (
+              <div className="gantt-duration-pill">{days} days</div>
+            );
           }
         },
         {
@@ -2875,6 +2881,21 @@ const TemplateBuilderPage: React.FC = () => {
 
     return (
       <div className="template-gantt-container" style={{ height: '600px', width: '100%', background: '#fff' }}>
+        <style>
+          {`
+            /* Hide the default "Iris Gantt" header */
+            .template-gantt-container .gantt-page-header,
+            .template-gantt-container .gantt-page-title,
+            .template-gantt-container .wx-header-panel,
+            .template-gantt-container .wx-header {
+               display: none !important;
+            }
+             /* Ensure column headers are still visible if they were hidden by the generic selector */
+            .template-gantt-container .wx-grid-header {
+               display: block !important;
+            }
+          `}
+        </style>
         <div style={{ paddingBottom: '16px', display: 'flex', justifyContent: 'flex-end', gap: '12px', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 16, height: 8, backgroundColor: '#BFBFBF', borderRadius: 2 }} />
