@@ -12,7 +12,6 @@ import './GanttView.css';
 dayjs.extend(isoWeek);
 
 const { Text } = Typography;
-const { Option } = Select;
 
 // --- Types ---
 
@@ -77,9 +76,6 @@ const GanttView: React.FC<GanttViewProps> = ({
   getStageColor
 }) => {
   const [searchText, setSearchText] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [priorityFilter, setPriorityFilter] = useState('all');
-  const [ownerFilter, setOwnerFilter] = useState('all');
 
   // 1. Transform Data for Iris Gantt
   const { ganttTasks, ganttLinks } = useMemo(() => {
@@ -249,17 +245,7 @@ const GanttView: React.FC<GanttViewProps> = ({
             className="gantt-search-input"
           />
         </div>
-        <div className="gantt-toolbar-right">
-          <Select value={statusFilter} onChange={setStatusFilter} variant="borderless" className="gantt-filter-select">
-            <Option value="all">All Status</Option>
-          </Select>
-          <Select value={priorityFilter} onChange={setPriorityFilter} variant="borderless" className="gantt-filter-select">
-            <Option value="all">All Priority</Option>
-          </Select>
-          <Select value={ownerFilter} onChange={setOwnerFilter} variant="borderless" className="gantt-filter-select">
-            <Option value="all">All Owners</Option>
-          </Select>
-        </div>
+
       </div>
 
       <div className="gantt-chart-viewport">
