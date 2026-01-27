@@ -82,10 +82,26 @@ const GanttView: React.FC<GanttViewProps> = ({
     const irisTasks: any[] = [];
     const irisLinks: any[] = [];
 
-    // Group tasks to create simplified structure
-    const grouped = getTasksByStage(tasks);
+    // --- Date Constraint Logic ---
+    const MAX_WEEKS = 8;
+    const projectStartDate = dayjs(project.startDate);
+    const windowStart = projectStartDate.subtract(1, 'day'); // Small buffer
+    const windowEnd = projectStartDate.add(MAX_WEEKS, 'week');
 
-    // Filter logic if needed (optional since iris-gantt can handle it, but for UI sync:)
+    const clampDate = (date: Date) => {
+      const d = dayjs(date);
+      if (d.isBefore(windowStart)) return windowStart.toDate();
+      if (d.isAfter(windowEnd)) return windowEnd.toDate();
+      return date;
+    };
+
+    // Filter tasks that are entirely outside the window
+    const filteredTasks = tasks.filter(t => {
+      const start = dayjs(t.startDate || projectStartDate);
+      return start.isBefore(windowEnd);
+    });
+
+    const grouped = getTasksByStage(filteredTasks);
     const stagesToProcess = Object.entries(stageLabels);
 
     stagesToProcess.forEach(([stageKey, stageLabel]) => {
@@ -95,11 +111,12 @@ const GanttView: React.FC<GanttViewProps> = ({
 
       // Process Stage Tasks
       const processedStageTasks = stageTasks.map(t => {
-        let start = t.startDate ? new Date(t.startDate) : new Date();
-        if (isNaN(start.getTime())) start = project.startDate ? new Date(project.startDate) : new Date();
-
+        let start = t.startDate ? new Date(t.startDate) : projectStartDate.toDate();
         let end = t.dueDate ? new Date(t.dueDate) : new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
-        if (isNaN(end.getTime())) end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+        // Clamp dates to window
+        start = clampDate(start);
+        end = clampDate(end);
 
         if (end <= start) end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
 
@@ -114,7 +131,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           type: 'task',
           progress: t.completed ? 100 : 0,
           parent: stageId,
-          color: '#2A9D8F', // Teal color for bars as per image
+          color: '#2A9D8F',
           dependencies: t.dependencies?.map((d, index) => ({
             id: `${t.id}-dep-${index}`,
             taskId: d.taskId,
@@ -124,14 +141,15 @@ const GanttView: React.FC<GanttViewProps> = ({
       });
 
       // Add Stage Project
-      let minStart = project.startDate ? new Date(project.startDate) : new Date();
-      let maxEnd = project.endDate ? new Date(project.endDate) : new Date();
+      // Ensure stage project itself stays within window
+      const stageStart = windowStart.toDate();
+      const stageEnd = windowEnd.toDate();
 
       irisTasks.push({
         id: stageId,
         text: stageLabel,
-        start: minStart,
-        end: maxEnd,
+        start: stageStart,
+        end: stageEnd,
         type: 'project',
         color: color,
         open: true
@@ -201,9 +219,13 @@ const GanttView: React.FC<GanttViewProps> = ({
         text: 'Start Project',
         css: 'marker-start-project'
       }
-    ],
+    ].filter(m => {
+      const projectStartDate = dayjs(project.startDate);
+      const windowEnd = projectStartDate.add(8, 'week');
+      return dayjs(m.date).isBefore(windowEnd) && dayjs(m.date).isAfter(projectStartDate.subtract(1, 'month'));
+    }),
     readonly: true,
-    start: project.startDate ? dayjs(project.startDate).subtract(5, 'day').toDate() : dayjs().subtract(5, 'day').toDate(),
+    start: project.startDate ? dayjs(project.startDate).subtract(3, 'day').toDate() : dayjs().subtract(3, 'day').toDate(),
     end: project.startDate ? dayjs(project.startDate).add(8, 'week').toDate() : dayjs().add(8, 'week').toDate(),
     rowHeight: 45,
     taskHeight: 28,
