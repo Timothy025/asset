@@ -58,6 +58,15 @@
 
 .installation-page {
   padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* Ensure all child containers respect the parent width */
+.installation-page>* {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .page-header {
@@ -699,17 +708,9 @@
   box-shadow: none !important;
 }
 
-.installation-page .projects-table .ant-table-thead>tr>th.ant-table-cell-fix-left,
-.installation-page .projects-table .ant-table-thead>tr>th.ant-table-cell-fix-right,
-.installation-page .projects-table .ant-table-tbody>tr>td.ant-table-cell-fix-left,
-.installation-page .projects-table .ant-table-tbody>tr>td.ant-table-cell-fix-right {
-  /* Removed sticky/z-index override */
-}
+/* Removed sticky/z-index override for fixed columns */
 
-.installation-page .projects-table .ant-table-thead>tr>th.ant-table-cell-fix-left,
-.installation-page .projects-table .ant-table-thead>tr>th.ant-table-cell-fix-right {
-  /* Removed z-index override */
-}
+/* Removed z-index override for fixed column headers */
 
 /* Ensure right-fixed columns stay visible */
 .installation-page .projects-table .ant-table-thead>tr>th.ant-table-cell-fix-right,

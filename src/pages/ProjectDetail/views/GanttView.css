@@ -1,0 +1,325 @@
+/* Marker Styles */
+
+/* Signature Marker (Red) */
+.marker-signature {
+  border-left: 2px solid #E23151 !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.marker-signature::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 0;
+  height: 0;
+  border-left: 12px solid #E23151;
+  border-bottom: 8px solid transparent;
+  border-top: 8px solid transparent;
+  z-index: 11;
+}
+
+/* Today Marker (Dashed Grey) */
+.marker-today {
+  border-left: 2px dashed #666 !important;
+  position: relative !important;
+  z-index: 9 !important;
+}
+
+.marker-today::after {
+  content: 'Today';
+  position: absolute;
+  top: -24px;
+  left: -18px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  background: white;
+  padding: 2px 4px;
+}
+
+/* Milestone Marker (Green) */
+.marker-milestone {
+  border-left: 2px solid #52c41a !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.marker-milestone::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 8px solid #52c41a;
+  z-index: 11;
+}
+
+.marker-milestone::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #52c41a;
+  z-index: 11;
+}
+
+/* General Layout Fixes */
+.gantt-container,
+[class*="gantt-container"],
+[class*="iris-gantt"],
+[class*="gantt-wrapper"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow-x: auto !important;
+}
+
+/* Fix overflow issues */
+[class*="gantt"]>div,
+[class*="gantt"] [class*="layout"],
+[class*="gantt"] [class*="main"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Font Consistency */
+[class*="iris-gantt"],
+[class*="gantt"] {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+/* Hide internal toolbar wrapper */
+.gantt-toolbar-wrapper,
+[class*="toolbar-wrapper"] {
+  display: none !important;
+}
+
+.gantt-view-container {
+  background: #fff;
+  border-radius: 0;
+  overflow: hidden;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ensure the Gantt container itself doesn't overflow */
+.gantt-view-container>div {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Compact Row Heights and Cell Styling */
+[class*="iris-gantt"] .wx-row,
+[class*="gantt"] .wx-row {
+  height: 38px !important;
+  min-height: 38px !important;
+}
+
+/* Grid Cell Padding - Match Installation table */
+[class*="iris-gantt"] .wx-cell,
+[class*="gantt"] .wx-cell {
+  padding: 4px 8px !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+/* Header Cell Styling */
+[class*="iris-gantt"] .wx-cell.wx-RsQD74qC,
+[class*="gantt"] .wx-header .wx-cell {
+  padding: 6px 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  height: 30px !important;
+  line-height: 18px !important;
+}
+
+/* Time Scale Height */
+[class*="iris-gantt"] .wx-scale,
+[class*="gantt"] .timescale-container,
+[class*="gantt"] .wx-scale {
+  height: 30px !important;
+  min-height: 30px !important;
+}
+
+[class*="iris-gantt"] .timescale-cell,
+[class*="gantt"] .timescale-cell {
+  font-size: 12px !important;
+  padding: 4px 6px !important;
+}
+
+/* Task Bar Styling */
+[class*="iris-gantt"] .wx-bar,
+[class*="gantt"] .wx-bar {
+  height: 24px !important;
+}
+
+/* Chart Row Height */
+[class*="iris-gantt"] .chart-row,
+[class*="gantt"] .chart-row {
+  height: 38px !important;
+}
+
+/* Grid Column Headers */
+[class*="iris-gantt"] .wx-grid-container .ant-table-thead>tr>th,
+[class*="gantt"] .wx-grid-container .ant-table-thead>tr>th {
+  padding: 6px 8px !important;
+  height: 30px !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+}
+
+/* Grid Body Cells */
+[class*="iris-gantt"] .wx-grid-container .ant-table-tbody>tr>td,
+[class*="gantt"] .wx-grid-container .ant-table-tbody>tr>td {
+  padding: 4px 8px !important;
+  height: 38px !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+/* Remove Extra Spacing */
+[class*="iris-gantt"] .layout-container,
+[class*="gantt"] .layout-container {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Ensure compact layout */
+[class*="iris-gantt"],
+[class*="gantt"],
+.gantt-container {
+  line-height: 1.5 !important;
+}
+
+/* Match application border colors */
+[class*="iris-gantt"] .wx-cell,
+[class*="gantt"] .wx-cell {
+  border-color: #f0f0f0 !important;
+}
+
+/* Scrollbar styling to match application */
+[class*="iris-gantt"] ::-webkit-scrollbar,
+[class*="gantt"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[class*="iris-gantt"] ::-webkit-scrollbar-track,
+[class*="gantt"] ::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+
+[class*="iris-gantt"] ::-webkit-scrollbar-thumb,
+[class*="gantt"] ::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}
+
+[class*="iris-gantt"] ::-webkit-scrollbar-thumb:hover,
+[class*="gantt"] ::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
+
+/* Gantt Grid Cell Styling */
+.gantt-stage-cell,
+.gantt-task-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.gantt-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.gantt-status-dot-small {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.gantt-task-text {
+  font-size: 13px;
+  color: #333;
+  flex-grow: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-count-label {
+  font-size: 11px;
+  color: #8c8c8c;
+  margin-left: auto;
+  padding-right: 8px;
+}
+
+/* Ensure 3-level timescale height */
+[class*="gantt"] .wx-scale-container {
+  height: 60px !important;
+}
+
+[class*="gantt"] .timescale-row {
+  height: 20px !important;
+}
+
+[class*="gantt"] .timescale-cell {
+  border-right: 1px solid #f0f0f0 !important;
+  font-size: 11px !important;
+  color: #666 !important;
+}
+
+/* Internal Bar Text Templates */
+.gantt-bar-progress-text {
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.gantt-bar-internal-text {
+  padding-left: 8px;
+  color: white;
+  font-size: 11px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Style adjustment for the Signature flag text if needed */
+[class*="gantt"] .marker-signature {
+  overflow: visible !important;
+}
+
+[class*="gantt"] .marker-signature::after {
+  content: 'Signature Date';
+  position: absolute;
+  top: 0px;
+  left: 4px;
+  font-size: 10px;
+  color: #E23151;
+  font-weight: 600;
+  white-space: nowrap;
+}
