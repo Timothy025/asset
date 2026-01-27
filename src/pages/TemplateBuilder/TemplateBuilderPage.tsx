@@ -98,6 +98,7 @@ interface SubStage {
   endDateDays?: number
   endDateSource?: 'planned' | 'actual'
   endChecklistId?: string
+  duration?: number // Added for Gantt editing
   isMilestoneChecklist?: boolean
 }
 
@@ -2782,17 +2783,23 @@ const TemplateBuilderPage: React.FC = () => {
       // Add SubStages (Checklists) as tasks
       stage.subStages.forEach((subStage, subIndex) => {
         const subId = `sub-${subStage.id}`
-        // Position them somewhat varied for visual demonstration
-        const offset = (stageIndex * 2 + subIndex) % 6
-        const taskStart = baseDate.add(offset, 'week').toDate()
-        const taskEnd = baseDate.add(offset + 1, 'week').toDate()
+
+        // Calculate start date: use saved startDateDays or default offset
+        const defaultOffsetWeek = (stageIndex * 2 + subIndex) % 6;
+        const startOffsetDays = subStage.startDateDays !== undefined
+          ? subStage.startDateDays
+          : defaultOffsetWeek * 7;
+
+        const taskStart = baseDate.add(startOffsetDays, 'day').toDate()
+        const duration = subStage.duration || 7;
+        const taskEnd = baseDate.add(startOffsetDays + duration, 'day').toDate() // Approximate end based on duration
 
         irisTasks.push({
           id: subId,
           text: subStage.title || 'Untitled Checklist',
           start: taskStart,
           end: taskEnd,
-          duration: 7,
+          duration: duration,
           type: 'task',
           parent: stageId,
           color: '#BFBFBF'
@@ -2868,7 +2875,7 @@ const TemplateBuilderPage: React.FC = () => {
           }
         }
       ],
-      readonly: true,
+      readonly: false,
       start: projectStart,
       end: projectEnd,
       rowHeight: 46,
@@ -2876,7 +2883,33 @@ const TemplateBuilderPage: React.FC = () => {
       scaleHeight: 50,
       gridWidth: 610 as any,
       showVerticalBorders: true,
-      showHorizontalBorders: true
+      showHorizontalBorders: true,
+      onTaskUpdate: (updatedTask: any) => {
+        const { id, start, duration } = updatedTask;
+        if (!id.startsWith('sub-')) return;
+
+        const subStageId = id.replace('sub-', '');
+
+        setStages(prevStages => {
+          return prevStages.map(stage => ({
+            ...stage,
+            subStages: stage.subStages.map(sub => {
+              if (sub.id === subStageId) {
+                // Calculate new offsets relative to baseDate
+                const newStart = dayjs(start);
+                const diffDays = newStart.diff(baseDate, 'day');
+
+                return {
+                  ...sub,
+                  startDateDays: diffDays,
+                  duration: duration
+                };
+              }
+              return sub;
+            })
+          }));
+        });
+      }
     }
 
     return (

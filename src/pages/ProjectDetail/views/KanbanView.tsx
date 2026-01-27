@@ -805,7 +805,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   const [mouseDownPos, setMouseDownPos] = useState<{ x: number; y: number } | null>(null);
   const dragStartedRef = useRef(false);
   const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   const {
     attributes,
     listeners,
@@ -814,7 +814,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     transition,
     isDragging
   } = useSortable({ id: task.id });
-  
+
   // Reset drag flag when dragging ends
   useEffect(() => {
     if (!isDragging) {
@@ -827,7 +827,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
       dragStartedRef.current = true;
     }
   }, [isDragging]);
-  
+
   // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
@@ -840,14 +840,14 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   const formatDateRange = (startDate: string, endDate?: string) => {
     const start = dayjs(startDate);
     const startFormatted = start.format('DD MMM YYYY');
-    
+
     if (!endDate) {
       return startFormatted;
     }
-    
+
     const end = dayjs(endDate);
     const endFormatted = end.format('DD MMM YYYY');
-    
+
     return `${startFormatted} - ${endFormatted}`;
   };
 
@@ -886,7 +886,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   // Check if task is delayed (limit to 4-5 specific tasks)
   const isDelayed = (() => {
     if (task.completed) return false;
-    
+
     // Only mark specific task IDs as delayed (5 tasks)
     const delayedTaskIds = ['task-001', 'task-003', 'task-007', 'task-012', 'task-015', 'task-019', 'task-020'];
     return delayedTaskIds.includes(task.id);
@@ -907,8 +907,8 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     const checklist = mockKanbanChecklists.find((cl: Checklist) => cl.taskId === taskId)
       || mockChecklists.find((cl: Checklist) => cl.taskId === taskId);
     if (!checklist) return false;
-    
-    return checklist.items.some((item: any) => 
+
+    return checklist.items.some((item: any) =>
       item.type === 'image' || item.type === 'video' || item.type === 'document'
     );
   };
@@ -916,7 +916,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   // Get the milestone linked to this task/checklist
   const getLinkedMilestone = (taskId: string, taskStage: ProjectStage): { id: string; name: string; index: number } | null => {
     if (!project?.milestoneHistory) return null;
-    
+
     for (let index = 0; index < project.milestoneHistory.length; index++) {
       const milestone = project.milestoneHistory[index];
       // Check if milestone is linked to this task via linkedSubStageIds
@@ -936,7 +936,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         };
       }
     }
-    
+
     return null;
   };
 
@@ -1047,39 +1047,39 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
         alignItems: 'center',
         gap: '3px'
       }}>
-                  <div 
-            style={{
-              width: 16,
-              height: 16,
-              background: isSelected ? '#ff4d4f' : 'white',
-              borderRadius: 2,
-              border: `1px solid ${isSelected ? '#ff4d4f' : '#D9D9D9'}`,
-              cursor: 'pointer',
+        <div
+          style={{
+            width: 16,
+            height: 16,
+            background: isSelected ? '#ff4d4f' : 'white',
+            borderRadius: 2,
+            border: `1px solid ${isSelected ? '#ff4d4f' : '#D9D9D9'}`,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'relative'
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onTaskSelection(task.id, !isSelected);
+          }}
+        >
+          {isSelected && (
+            <div style={{
+              width: 8,
+              height: 8,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              position: 'relative'
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onTaskSelection(task.id, !isSelected);
-            }}
-          >
-            {isSelected && (
-              <div style={{
-                width: 8,
-                height: 8,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'white',
-                fontSize: '8px',
-                fontWeight: 'bold'
-              }}>
-                ✓
-              </div>
-            )}
-          </div>
+              color: 'white',
+              fontSize: '8px',
+              fontWeight: 'bold'
+            }}>
+              ✓
+            </div>
+          )}
+        </div>
         {/* Milestone Flag Icon - Only show for milestone checklists, before the title */}
         {linkedMilestone && (
           <Tooltip
@@ -1099,13 +1099,13 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
                 minWidth: '16px'
               }}
             >
-              <FontAwesomeIcon 
-                icon={faFlag} 
-                style={{ 
+              <FontAwesomeIcon
+                icon={faFlag}
+                style={{
                   fontSize: '13px',
                   fontWeight: 'bold',
                   color: '#722ed1'
-                }} 
+                }}
               />
             </div>
           </Tooltip>
@@ -1136,17 +1136,17 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           maxWidth: '80px',
           marginLeft: '6px'
         }}>
-          {task.assignee ? 
-            (task.assignee.includes(',') ? 
+          {task.assignee ?
+            (task.assignee.includes(',') ?
               (() => {
                 const assignees = task.assignee!.split(',').map((a: string) => a.trim());
                 if (assignees.length > 1) {
                   return `${assignees[0]} +${assignees.length - 1}`;
                 }
                 return assignees[0];
-              })() : 
+              })() :
               task.assignee
-            ) : 
+            ) :
             'Unassigned'
           }
         </div>
@@ -1214,13 +1214,13 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           alignItems: 'center',
           gap: '4px'
         }}>
-                      {(() => {
-              // Generate deterministic progress for each task based on task ID
-              const taskIdNum = parseInt(task.id.split('-')[1] || '1');
-              const maxItems = (taskIdNum % 8) + 3; // Deterministic max between 3-10
-              const completedItems = taskIdNum % (maxItems + 1); // Deterministic completed 0 to max
-              const progressPercent = maxItems > 0 ? (completedItems / maxItems) * 100 : 0;
-            
+          {(() => {
+            // Generate deterministic progress for each task based on task ID
+            const taskIdNum = parseInt(task.id.split('-')[1] || '1');
+            const maxItems = (taskIdNum % 8) + 3; // Deterministic max between 3-10
+            const completedItems = taskIdNum % (maxItems + 1); // Deterministic completed 0 to max
+            const progressPercent = maxItems > 0 ? (completedItems / maxItems) * 100 : 0;
+
             return (
               <>
                 <div style={{
@@ -1311,12 +1311,12 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [selectedTaskForAttachments, setSelectedTaskForAttachments] = useState<Task | null>(null);
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
-  
+
   // New modal state for Add Checklist
   const [isAddChecklistModalVisible, setIsAddChecklistModalVisible] = useState(false);
   const [checklistTitle, setChecklistTitle] = useState('');
   const [selectedStageForChecklist, setSelectedStageForChecklist] = useState<ProjectStage | null>(null);
-  
+
   // Worklist modal state
   const [isAddWorklistModalVisible, setIsAddWorklistModalVisible] = useState(false);
   const [worklistTitle, setWorklistTitle] = useState('');
@@ -1343,7 +1343,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     'under-review': 'Under Review',
     'completed': 'Completed'
   };
-  
+
   const statusColors: Record<string, string> = {
     'unassigned': '#666666',
     'accepted': '#52c41a',
@@ -1355,9 +1355,9 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   // Function to determine task status
   const getTaskStatus = (task: Task): string => {
     if (task.completed) return 'completed';
-    
+
     const taskId = parseInt(task.id.split('-')[1]);
-    
+
     // Distribute tasks across different statuses based on ID
     if (taskId % 5 === 0) return 'unassigned';
     if (taskId % 5 === 1) return 'accepted';
@@ -1423,7 +1423,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
     if (over && active.id !== over.id) {
       const activeTask = tasks.find(task => task.id === active.id);
-      
+
       if (activeTask && over.id) {
         // Check if over.id is a droppable column (format: "stage::status")
         const overId = over.id as string;
@@ -1444,7 +1444,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         }
       }
     }
-    
+
     // Reset activeId at the end
     setActiveId(null);
   };
@@ -1486,7 +1486,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       message.error('Please enter a worklist title');
       return;
     }
-    
+
     message.success(`Worklist "${worklistTitle}" created successfully!`);
     setIsAddWorklistModalVisible(false);
     setWorklistTitle('');
@@ -1591,7 +1591,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       size: '2.4 MB',
       uploadedBy: 'John Smith',
       uploadedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-                thumbnail: '/images/image_1.jpg'
+      thumbnail: '/images/image_1.jpg'
     },
     {
       id: '2',
@@ -1619,7 +1619,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       size: '3.1 MB',
       uploadedBy: 'David Lee',
       uploadedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-                thumbnail: '/images/image_2.jpg'
+      thumbnail: '/images/image_2.jpg'
     }
   ];
 
@@ -1629,10 +1629,10 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     <>
 
       {/* Expand All Button */}
-      <div style={{ 
-        marginBottom: '0px', 
+      <div style={{
+        marginBottom: '0px',
         marginTop: '4px',
-        display: 'flex', 
+        display: 'flex',
         justifyContent: 'flex-end'
       }}>
         <div
@@ -1652,8 +1652,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
       {/* Bulk Action Links */}
       {selectedTasks.size > 0 && (
-        <div style={{ 
-          marginBottom: '8px', 
+        <div style={{
+          marginBottom: '8px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -1735,7 +1735,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         onDragEnd={handleDragEnd}
       >
         {/* Status Headers - Always Visible */}
-        <div style={{ 
+        <div style={{
           display: 'grid',
           gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
           gap: '8px',
@@ -1755,8 +1755,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                 paddingBottom: '8px'
               }}
             >
-              <Text strong style={{ 
-                fontSize: '14px', 
+              <Text strong style={{
+                fontSize: '14px',
                 color: '#666666',
                 textTransform: 'uppercase'
               }}>
@@ -1766,8 +1766,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           ))}
         </div>
 
-          {/* Stages Container */}
-        <div style={{ 
+        {/* Stages Container */}
+        <div style={{
           display: 'flex',
           flexDirection: 'column',
           gap: '0px'
@@ -1792,24 +1792,24 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                   onClick={() => toggleStage(stage)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-                    <FontAwesomeIcon icon={faChevronDown} 
-                      style={{ 
-                        fontSize: '12px', 
+                    <FontAwesomeIcon icon={faChevronDown}
+                      style={{
+                        fontSize: '12px',
                         color: '#666',
                         transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
                         transition: 'transform 0.2s'
-                      }} 
+                      }}
                     />
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
                       <Text strong style={{ fontSize: '14px' }}>
-                      {stageLabels[stage]}
+                        {stageLabels[stage]}
                       </Text>
                       <Text type="secondary" style={{ fontSize: '12px' }}>
                         ({stageTasks.length} work items)
                       </Text>
                       {(() => {
                         const completionPercentage = stageTasks.length > 0 ? Math.round((stageTasks.filter(task => task.completed).length / stageTasks.length) * 100) : 0;
-                        
+
                         // Determine stage status and color - distribute across different statuses
                         let stageStatus: 'in-progress' | 'completed' | 'delayed' = 'in-progress';
                         let statusColor = '#52c41a'; // Green for in-progress
@@ -1817,7 +1817,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                         let statusBgColor = '#f6ffed'; // Light green background
                         let statusTextColor = '#52c41a'; // Dark green text
                         let statusBorderColor = '#52c41a'; // Green border
-                        
+
                         // Make commissioning stage always completed, or if completion is 100%
                         if (completionPercentage === 100 || stage === 'commissioning') {
                           stageStatus = 'completed';
@@ -1831,7 +1831,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                           // Distribute statuses: some delayed, some in progress
                           const currentDate = new Date();
                           let isDelayed = false;
-                          
+
                           switch (stage) {
                             case 'technical-site-survey':
                               // Completed or delayed based on date
@@ -1870,7 +1870,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                               isDelayed = false;
                               break;
                           }
-                          
+
                           if (isDelayed) {
                             stageStatus = 'delayed';
                             statusColor = '#ff4d4f'; // Red for delayed
@@ -1885,12 +1885,12 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                             statusBorderColor = '#52c41a'; // Green border
                           }
                         }
-                        
+
                         return (
                           <>
-                            <div style={{ 
-                              display: 'flex', 
-                              alignItems: 'center', 
+                            <div style={{
+                              display: 'flex',
+                              alignItems: 'center',
                               gap: '8px',
                               marginLeft: '4px',
                               padding: '1px 4px',
@@ -1910,10 +1910,10 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                 {stage === 'commissioning' && 'Dec 1 - Dec 31'}
                               </Text>
                               {/* Progress bar with status color */}
-                              <div style={{ 
-                                width: '60px', 
-                                height: '6px', 
-                                backgroundColor: '#f0f0f0', 
+                              <div style={{
+                                width: '60px',
+                                height: '6px',
+                                backgroundColor: '#f0f0f0',
                                 borderRadius: '3px',
                                 overflow: 'hidden'
                               }}>
@@ -1925,8 +1925,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                   transition: 'width 0.3s ease'
                                 }} />
                               </div>
-                              <Text style={{ 
-                                fontSize: '12px', 
+                              <Text style={{
+                                fontSize: '12px',
                                 fontWeight: '600',
                                 color: statusColor,
                                 minWidth: '35px'
@@ -1935,8 +1935,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                               </Text>
                             </div>
                             {/* Status Chip - moved after progress bar */}
-                            <Tag 
-                              style={{ 
+                            <Tag
+                              style={{
                                 margin: 0,
                                 fontSize: '11px',
                                 fontWeight: '500',
@@ -1958,11 +1958,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
                 {/* Expanded Work Items */}
                 {isExpanded && (
-                  <div style={{ 
+                  <div style={{
                     marginTop: '2px',
                     padding: '2px'
                   }}>
-                    <div style={{ 
+                    <div style={{
                       display: 'grid',
                       gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
                       gap: '8px',
@@ -1970,11 +1970,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                     }}>
                       {statusOrder.map((status) => {
                         const statusTasks = stageTasks.filter((task) => getTaskStatus(task) === status);
-                        
+
                         // Create a unique droppable ID that includes both stage and status
                         // Use :: as separator since stage names contain hyphens
                         const droppableId = `${stage}::${status}`;
-                        
+
                         return (
                           <DroppableStatusColumn
                             key={status}
@@ -1984,8 +1984,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                           >
 
 
-                            <SortableContext 
-                              items={statusTasks.map((task: Task) => task.id)} 
+                            <SortableContext
+                              items={statusTasks.map((task: Task) => task.id)}
                               strategy={verticalListSortingStrategy}
                             >
                               <div style={{ flex: 1, overflowY: 'auto', maxHeight: '400px' }}>
@@ -2026,7 +2026,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
                                 )}
                               </div>
                             </SortableContext>
-                            
+
                             {/* Add Checklist Button - Only in unassigned status column */}
                             {status === 'unassigned' && (
                               <div style={{ marginTop: '8px' }}>
@@ -2143,7 +2143,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         visible={isChecklistModalVisible}
         onClose={() => setIsChecklistModalVisible(false)}
         task={selectedTask}
-        checklist={selectedWorklist}
+        checklist={selectedChecklist}
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}
@@ -2158,23 +2158,23 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         taskName={selectedTaskForAttachments?.title}
       />
 
-              {/* Add Checklist Modal */}
+      {/* Add Checklist Modal */}
       <Modal
-                  title="Add New Checklist"
+        title="Add New Checklist"
         open={isAddWorklistModalVisible}
         onCancel={handleAddWorklistCancel}
         footer={[
           <Button key="cancel" onClick={handleAddWorklistCancel}>
             Cancel
           </Button>,
-          <Button 
-            key="submit" 
-            type="primary" 
-            onClick={handleAddWorklistSubmit} 
-            style={{ 
-              backgroundColor: colors.primary.main, 
+          <Button
+            key="submit"
+            type="primary"
+            onClick={handleAddWorklistSubmit}
+            style={{
+              backgroundColor: colors.primary.main,
               borderColor: colors.primary.main,
-              color: 'white' 
+              color: 'white'
             }}
           >
             Create Checklist
@@ -2190,7 +2190,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               Checklist Title *
             </Text>
             <Input
-                              placeholder="Enter checklist title"
+              placeholder="Enter checklist title"
               value={worklistTitle}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWorklistTitle(e.target.value)}
               onPressEnter={handleAddWorklistSubmit}
