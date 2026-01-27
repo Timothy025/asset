@@ -111,16 +111,15 @@ const GanttView: React.FC<GanttViewProps> = ({
 
       // Process Stage Tasks
       const processedStageTasks = stageTasks.map(t => {
-        let start = t.startDate ? new Date(t.startDate) : projectStartDate.toDate();
-        let end = t.dueDate ? new Date(t.dueDate) : new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
+        const rawStart = t.startDate ? new Date(t.startDate) : projectStartDate.toDate();
+        const rawEnd = t.dueDate ? new Date(t.dueDate) : new Date(rawStart.getTime() + 7 * 24 * 60 * 60 * 1000);
+        const realDuration = Math.ceil((rawEnd.getTime() - rawStart.getTime()) / (1000 * 60 * 60 * 24)) || 1;
 
-        // Clamp dates to window
-        start = clampDate(start);
-        end = clampDate(end);
+        // Clamp dates to window for the visual bar
+        let visualStart = clampDate(rawStart);
+        let visualEnd = clampDate(rawEnd);
 
-        if (end <= start) end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-
-        const durationDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+        if (visualEnd <= visualStart) visualEnd = new Date(visualStart.getTime() + 24 * 60 * 60 * 1000);
 
         const status = getTaskStatus(t);
         let taskColor = '#2A9D8F'; // Default Teal
@@ -131,9 +130,9 @@ const GanttView: React.FC<GanttViewProps> = ({
         return {
           id: t.id,
           text: t.title,
-          start: start,
-          end: end,
-          duration: durationDays,
+          start: visualStart,
+          end: visualEnd,
+          duration: realDuration, // For the grid display
           type: 'task',
           progress: t.completed ? 100 : 0,
           parent: stageId,
