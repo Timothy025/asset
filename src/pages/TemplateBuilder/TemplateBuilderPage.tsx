@@ -2157,7 +2157,19 @@ const TemplateBuilderPage: React.FC = () => {
                   bordered={false}
                   defaultExpandAllRows={true}
                   indentSize={24}
+                  expandable={{ expandIconColumnIndex: 0 }}
                   columns={[
+                    {
+                      title: '#',
+                      key: 'sno',
+                      width: 50,
+                      render: (_: any, record: any) => {
+                        if (record.type === 'kpi') {
+                          return <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{record.index}</Text>;
+                        }
+                        return null;
+                      }
+                    },
                     {
                       title: 'Name',
                       key: 'name',
@@ -2185,7 +2197,7 @@ const TemplateBuilderPage: React.FC = () => {
                       }
                     },
                     {
-                      title: 'Checklist',
+                      title: 'Milestone',
                       key: 'checklist',
                       width: 250,
                       render: (_: any, record: any) => {
@@ -2292,129 +2304,6 @@ const TemplateBuilderPage: React.FC = () => {
                         return null
                       }
                     },
-                    {
-                      title: 'Definition',
-                      key: 'definition',
-                      render: (_: any, record: any) => {
-                        if (record.type === 'kpi') return null;
-
-                        const kpi = record.original as KPITargetItem;
-                        const loadState = () => {
-                          setEditingKpiTarget(kpi);
-                          setKpiTargetNameInput(kpi.name);
-                          setKpiTargetDateType(kpi.dateType || 'signature-date');
-                          setKpiTargetStartDateSource(kpi.startDateSource || 'actual');
-
-                          if (kpi.dateType === 'signature-date') {
-                            setKpiTargetReferenceDateType('signature');
-                            setKpiTargetReferenceDateSource(null);
-                          } else if (kpi.dateType === 'checklist-start-date') {
-                            setKpiTargetReferenceDateType('checklist-start-date');
-                            setKpiTargetReferenceDateSource(kpi.startDateSource || 'actual');
-                            setKpiTargetReferenceChecklistId(kpi.linkedChecklistItemIds?.[0] || null);
-                          } else {
-                            setKpiTargetReferenceDateType('start-date');
-                            setKpiTargetReferenceDateSource(kpi.startDateSource || 'actual');
-                          }
-                          setKpiTargetReferenceStageKey(kpi.linkedStageKeys?.[0] || null);
-                          setKpiTargetOffsetDirection(kpi.offsetDirection || null);
-                          setKpiTargetOffsetDays(typeof kpi.offsetDays === 'number' ? kpi.offsetDays : null);
-
-                          setKpiTargetEndRuleDirection('after');
-                          setKpiTargetEndRuleDays(150);
-                          setKpiTargetEndRuleUnit('days');
-                          setKpiTargetEndDateMode('duration');
-                          setKpiTargetEndReferenceDateType('start-date');
-                          setKpiTargetEndReferenceDateSource('actual');
-                          setKpiTargetEndReferenceChecklistId(null);
-                          setKpiTargetEndReferenceStageKey(null);
-                          setKpiTargetEndMode(typeof kpi.offsetDays === 'number' ? 'duration' : 'completion');
-                          setKpiTargetLinkedStageKeys(kpi.linkedStageKeys || []);
-                          setKpiTargetLinkedChecklistIds(kpi.linkedChecklistItemIds || []);
-
-                          if (kpi.completionTargetType) {
-                            setKpiTargetCompletionTargetType(kpi.completionTargetType);
-                          } else if (kpi.linkedChecklistItemIds && kpi.linkedChecklistItemIds.length > 0) {
-                            setKpiTargetCompletionTargetType('checklist');
-                          } else if (kpi.linkedStageKeys && kpi.linkedStageKeys.length > 0) {
-                            setKpiTargetCompletionTargetType('stage');
-                          } else {
-                            setKpiTargetCompletionTargetType('project');
-                          }
-                          setKpiTargetCompletionTrigger(kpi.completionTrigger || 'end-date');
-                        };
-
-                        if (record.type === 'start') {
-                          return (
-                            <Space size={4} wrap>
-                              <Text style={{ fontSize: 13 }}>Starts</Text>
-                              <Button
-                                type="link"
-                                size="small"
-                                onClick={() => { loadState(); setIsKpiTargetStartRuleModalOpen(true); }}
-                                style={{ padding: '0 4px', height: 'auto', fontSize: 13 }}
-                              >
-                                {(() => {
-                                  if (!kpi.offsetDirection || kpi.offsetDays == null) return 'exactly';
-                                  const days = kpi.offsetDays;
-                                  const directionLabel = kpi.offsetDirection === 'after' ? 'after' : 'before';
-                                  return `${directionLabel} ${days} day${days === 1 ? '' : 's'}`;
-                                })()}
-                              </Button>
-                              <Button
-                                type="link"
-                                size="small"
-                                onClick={() => { loadState(); setIsKpiTargetStartReferenceModalOpen(true); }}
-                                style={{ padding: '0 4px', height: 'auto', fontSize: 13 }}
-                              >
-                                {(() => {
-                                  if (kpi.dateType === 'signature-date') return 'on project signature date';
-                                  const sourceLabel = kpi.startDateSource === 'planned' ? 'planned' : 'actual';
-                                  if (kpi.dateType === 'checklist-start-date') return `on checklist ${sourceLabel} start date`;
-                                  return `on project ${sourceLabel} start date`;
-                                })()}
-                              </Button>
-                            </Space>
-                          );
-                        }
-
-                        if (record.type === 'end') {
-                          return (
-                            <Space size={4} wrap>
-                              <Text style={{ fontSize: 13 }}>Completed when</Text>
-                              <Button
-                                type="link"
-                                size="small"
-                                onClick={() => { loadState(); setIsKpiTargetCompletionTargetModalOpen(true); }}
-                                style={{ padding: '0 4px', height: 'auto', fontSize: 13 }}
-                              >
-                                {(() => {
-                                  const completionChecklistId = kpi.linkedChecklistItemIds?.[0];
-                                  const completionStageKey = kpi.linkedStageKeys?.[0];
-
-                                  if (kpi.completionTargetType === 'project') return 'project (project)';
-
-                                  if (completionChecklistId) {
-                                    const foundStage = stages.find(stage => stage.subStages.some(sub => sub.id === completionChecklistId));
-                                    const foundSub = foundStage?.subStages.find(sub => sub.id === completionChecklistId);
-                                    return `${foundSub?.title || 'checklist group'} (checklist)`;
-                                  }
-
-                                  if (completionStageKey) {
-                                    const stage = stages.find(s => s.stageKey === completionStageKey);
-                                    return `${stage?.stageLabel || 'stage'} (stage)`;
-                                  }
-
-                                  return 'site survey (stage/checklist)';
-                                })()}
-                              </Button>
-                              <Text style={{ fontSize: 13 }}>is completed</Text>
-                            </Space>
-                          );
-                        }
-                        return null;
-                      }
-                    }
                   ]}
                 />
               </div>
