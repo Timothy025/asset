@@ -926,6 +926,7 @@ const TemplateBuilderPage: React.FC = () => {
     return (
       <div
         key={item.id}
+        style={{ marginBottom: 16, paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}
       >
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
@@ -2295,7 +2296,7 @@ const TemplateBuilderPage: React.FC = () => {
                                 )
                               }}
                               size="small"
-                              bordered={false}
+                              style={{ width: '100%', backgroundColor: '#FAFAFA', border: '1px solid #D9D9D9', borderRadius: '4px' }}
                             />
                           ) : (
                             <Text>{record.targetDays ?? '-'}</Text>
