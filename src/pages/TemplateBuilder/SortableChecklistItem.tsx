@@ -312,12 +312,18 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                     <>
                                         <Popover
                                             content={
-                                                <DependencyPopoverContent
-                                                    stageId={stageId}
-                                                    subStage={subStage}
-                                                    allTasks={allTasks}
-                                                    onUpdateSubStage={onUpdateSubStage}
-                                                />
+                                                <div
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    onMouseDown={(e) => e.stopPropagation()}
+                                                    onMouseUp={(e) => e.stopPropagation()}
+                                                >
+                                                    <DependencyPopoverContent
+                                                        stageId={stageId}
+                                                        subStage={subStage}
+                                                        allTasks={allTasks}
+                                                        onUpdateSubStage={onUpdateSubStage}
+                                                    />
+                                                </div>
                                             }
                                             title={subStage.dependencies && subStage.dependencies.length > 0 ? "Edit Dependency" : "Add Dependency"}
                                             trigger="click"
@@ -354,7 +360,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                 ) : (
                                                     <Button
                                                         type="link"
-                                                        style={{ fontSize: '12px', padding: 0, height: 'auto' }}
+                                                        style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
                                                     >
                                                         Add Dependency
                                                     </Button>

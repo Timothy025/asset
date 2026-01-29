@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Select, Button, Space, Typography } from 'antd';
+import { Select, Button, Space, Typography, InputNumber } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { SubStage } from '../pages/TemplateBuilder/TemplateBuilderPage';
 
@@ -24,22 +24,40 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
     const [selectedTaskId, setSelectedTaskId] = useState<string>(currentDependency?.targetId || '');
     const [selectedType, setSelectedType] = useState<string>(currentDependency?.type || 'FS');
 
-    // Sync state if external subStage changes (e.g. if we want to support that, though popover usually unmounts on close)
+    // Delay state
+    const [delayType, setDelayType] = useState<string>(() => {
+        const lag = currentDependency?.lag || 0;
+        return lag < 0 ? 'Lead by' : 'Lag by';
+    });
+    const [delayDays, setDelayDays] = useState<number>(() => {
+        return Math.abs(currentDependency?.lag || 0);
+    });
+
+    // Sync state if external subStage changes
     useEffect(() => {
         setSelectedTaskId(currentDependency?.targetId || '');
         setSelectedType(currentDependency?.type || 'FS');
+
+        const lag = currentDependency?.lag || 0;
+        setDelayType(lag < 0 ? 'Lead by' : 'Lag by');
+        setDelayDays(Math.abs(lag));
     }, [currentDependency]);
 
     // Filter available tasks (exclude self)
-    // Unlike before, we don't exclude existing dependencies since we are editing the single one (or switching it)
-    // We just exclude self.
     const availableTasks = allTasks.filter(t => t.id !== subStage.id);
 
-    const handleUpdate = (newTaskId: string, newType: string) => {
-        if (!newTaskId) return;
+    const handleSave = () => {
+        if (!selectedTaskId) return;
+
+        let lagValue = delayDays;
+        if (delayType === 'Lead by') {
+            lagValue = -Math.abs(delayDays);
+        } else {
+            lagValue = Math.abs(delayDays);
+        }
 
         // Replace the entire dependencies array with just this one
-        const newDeps = [{ targetId: newTaskId, type: newType }];
+        const newDeps = [{ targetId: selectedTaskId, type: selectedType, lag: lagValue }];
         onUpdateSubStage(stageId, subStage.id, { dependencies: newDeps });
     };
 
@@ -48,24 +66,21 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
         // Reset local state
         setSelectedTaskId('');
         setSelectedType('FS');
+        setDelayType('Lag by');
+        setDelayDays(0);
     };
 
     return (
-        <div style={{ width: 350, padding: '4px 0' }}>
+        <div style={{ padding: '4px 0', width: '100%' }}>
             <Space direction="vertical" style={{ width: '100%' }} size="small">
-                <Text strong style={{ fontSize: 13 }}>
-                    {currentDependency ? 'Edit Dependency:' : 'Add Dependency:'}
-                </Text>
+                {/* Header removed as it is handled by Popover title */}
 
                 <div style={{ display: 'flex', gap: 8 }}>
                     <Select
                         style={{ flex: 1 }}
-                        placeholder="Select task"
+                        placeholder="Select checklist"
                         value={selectedTaskId || undefined}
-                        onChange={(val) => {
-                            setSelectedTaskId(val);
-                            handleUpdate(val, selectedType);
-                        }}
+                        onChange={(val) => setSelectedTaskId(val)}
                         showSearch
                         filterOption={(input, option) =>
                             (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
@@ -79,12 +94,7 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
                     <Select
                         style={{ width: 70 }}
                         value={selectedType}
-                        onChange={(val) => {
-                            setSelectedType(val);
-                            if (selectedTaskId) {
-                                handleUpdate(selectedTaskId, val);
-                            }
-                        }}
+                        onChange={(val) => setSelectedType(val)}
                         options={[
                             { label: 'FS', value: 'FS', title: 'Finish to Start' },
                             { label: 'SS', value: 'SS', title: 'Start to Start' },
@@ -104,6 +114,33 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
                     )}
                 </div>
 
+                {/* Delay configuration */}
+                <div style={{ display: 'flex', gap: 12 }}>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Delay type</div>
+                        <Select
+                            style={{ width: '100%' }}
+                            value={delayType}
+                            onChange={(val) => setDelayType(val)}
+                            options={[
+                                { label: 'Lag by', value: 'Lag by' },
+                                { label: 'Lead by', value: 'Lead by' }
+                            ]}
+                            size="small"
+                        />
+                    </div>
+                    <div style={{ width: 100 }}>
+                        <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Days</div>
+                        <InputNumber
+                            style={{ width: '100%' }}
+                            value={delayDays}
+                            min={0}
+                            onChange={(val: number | null) => setDelayDays(val || 0)}
+                            size="small"
+                        />
+                    </div>
+                </div>
+
                 {/* Legend */}
                 <div style={{ background: '#f5f5f5', padding: 8, borderRadius: 4, marginTop: 4 }}>
                     <div style={{ fontSize: 11, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, color: '#666' }}>
@@ -112,6 +149,19 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
                         <div>FF: Finish to Finish</div>
                         <div>SF: Start to Finish</div>
                     </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+                    <Button
+                        type="primary"
+                        onClick={handleSave}
+                        size="small"
+                        disabled={!selectedTaskId}
+                        style={{ background: '#E23151', borderColor: '#E23151' }}
+                    >
+                        {currentDependency ? 'Update' : 'Add'}
+                    </Button>
                 </div>
             </Space>
         </div>

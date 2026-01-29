@@ -74,7 +74,7 @@ const { Title, Text } = Typography
 const { Panel } = Collapse
 const { TabPane } = Tabs
 
-type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning' | 'in-installation' | 'operational'
+type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | 'executive-design' | 'quotation' | 'permitting' | 'installation-planning' | 'installation' | 'grid-connection-waiting' | 'commissioning'
 
 export interface ChecklistItem {
   id: string
@@ -155,39 +155,77 @@ interface TemplateData {
   milestones?: MilestoneItem[]
 }
 
+const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
+  'kpi_time_to_ground': {
+    startMilestoneName: 'Project Start',
+    endMilestoneName: 'Permits approved'
+  },
+  'kpi_time_to_market': {
+    startMilestoneName: 'Project Start',
+    endMilestoneName: 'Go-live'
+  },
+  'kpi_awaiting_connection': {
+    startMilestoneName: 'Installation completed',
+    endMilestoneName: 'Go-live'
+  }
+}
+
 const TemplateBuilderPage: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [activeTab, setActiveTab] = useState<string>('template')
 
   // Stage configuration
-  const stageOrder: ProjectStage[] = ['executive-project', 'permitting', 'installation-planning', 'in-installation', 'operational']
+  const stageOrder: ProjectStage[] = [
+    'technical-site-survey',
+    'preliminary-quotation',
+    'executive-design',
+    'quotation',
+    'permitting',
+    'installation-planning',
+    'installation',
+    'grid-connection-waiting',
+    'commissioning'
+  ]
+
   const stageLabels: Record<ProjectStage, string> = {
-    'executive-project': 'Executive Project',
+    'technical-site-survey': 'Technical Site Survey',
+    'preliminary-quotation': 'Preliminary Quotation',
+    'executive-design': 'Executive Design',
+    'quotation': 'Quotation',
     'permitting': 'Permitting',
     'installation-planning': 'Installation Planning',
-    'in-installation': 'In Installation',
-    'operational': 'Operational'
+    'installation': 'Installation',
+    'grid-connection-waiting': 'Grid Connection Waiting',
+    'commissioning': 'Commissioning'
   }
 
   const getStageColor = (stage: ProjectStage): string => {
     const stageColors = {
-      'executive-project': '#1890ff',
-      'permitting': '#52c41a',
-      'installation-planning': '#faad14',
-      'in-installation': '#722ed1',
-      'operational': '#13c2c2'
+      'technical-site-survey': '#1890ff',
+      'preliminary-quotation': '#52c41a',
+      'executive-design': '#faad14',
+      'quotation': '#722ed1',
+      'permitting': '#13c2c2',
+      'installation-planning': '#ff4d4f',
+      'installation': '#f5222d',
+      'grid-connection-waiting': '#fa8c16',
+      'commissioning': '#2f54eb'
     }
     return stageColors[stage] || '#000000'
   }
 
   const getStageDateRange = (stage: ProjectStage): [Dayjs, Dayjs] => {
     const ranges: Record<ProjectStage, [string, string]> = {
-      'executive-project': ['2024-01-15', '2024-02-28'],
-      'permitting': ['2024-03-01', '2024-05-15'],
-      'installation-planning': ['2024-05-16', '2024-08-31'],
-      'in-installation': ['2024-07-01', '2024-11-30'],
-      'operational': ['2024-12-01', '2024-12-31']
+      'technical-site-survey': ['2024-01-15', '2024-02-15'],
+      'preliminary-quotation': ['2024-02-16', '2024-02-28'],
+      'executive-design': ['2024-03-01', '2024-03-31'],
+      'quotation': ['2024-04-01', '2024-04-15'],
+      'permitting': ['2024-04-16', '2024-05-31'],
+      'installation-planning': ['2024-06-01', '2024-06-15'],
+      'installation': ['2024-06-16', '2024-08-31'],
+      'grid-connection-waiting': ['2024-09-01', '2024-10-31'],
+      'commissioning': ['2024-11-01', '2024-12-31']
     }
     const range = ranges[stage]
     if (!range) {
@@ -211,10 +249,10 @@ const TemplateBuilderPage: React.FC = () => {
           dateRange: subStage.dateRange
             ? [dayjs(subStage.dateRange[0]), dayjs(subStage.dateRange[1])] as [Dayjs, Dayjs]
             : null,
-          // Preserve milestone flag, or set it for first checklist in executive-project and permitting stages as mock data
+          // Preserve milestone flag, or set it for first checklist in early stages as mock data
           isMilestoneChecklist: subStage.isMilestoneChecklist !== undefined
             ? subStage.isMilestoneChecklist
-            : (stage.stageKey === 'executive-project' && subIndex === 0) || (stage.stageKey === 'permitting' && subIndex === 0)
+            : (stage.stageKey === 'technical-site-survey' && subIndex === 0) || (stage.stageKey === 'permitting' && subIndex === 0)
         }))
       }))
     }
@@ -225,7 +263,7 @@ const TemplateBuilderPage: React.FC = () => {
       const subStages: SubStage[] = []
 
       // Add mock checklists for demonstration
-      if (stageKey === 'executive-project') {
+      if (stageKey === 'technical-site-survey') {
         // Add a milestone checklist
         subStages.push({
           id: `substage_milestone_${stageKey}_1`,
@@ -2125,33 +2163,36 @@ const TemplateBuilderPage: React.FC = () => {
             >
               <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
                 <Table
-                  dataSource={kpiTargets.map((kpi, index) => ({
-                    key: kpi.id,
-                    id: kpi.id,
-                    name: kpi.name,
-                    type: 'kpi',
-                    targetDays: kpi.targetDays,
-                    index: index + 1,
-                    original: kpi,
-                    children: [
-                      {
-                        key: `${kpi.id}-start`,
-                        id: `${kpi.id}-start`,
-                        name: 'Start Milestone',
-                        type: 'start',
-                        parentId: kpi.id,
-                        original: kpi
-                      },
-                      {
-                        key: `${kpi.id}-end`,
-                        id: `${kpi.id}-end`,
-                        name: 'End Milestone',
-                        type: 'end',
-                        parentId: kpi.id,
-                        original: kpi
-                      }
-                    ]
-                  }))}
+                  dataSource={kpiTargets.map((kpi, index) => {
+                    const masterKpi = KPI_MASTER_DATA[kpi.id as keyof typeof KPI_MASTER_DATA];
+                    return {
+                      key: kpi.id,
+                      id: kpi.id,
+                      name: kpi.name,
+                      type: 'kpi',
+                      targetDays: kpi.targetDays,
+                      index: index + 1,
+                      original: kpi,
+                      children: [
+                        {
+                          key: `${kpi.id}-start`,
+                          id: `${kpi.id}-start`,
+                          name: masterKpi?.startMilestoneName || 'Start Milestone',
+                          type: 'start',
+                          parentId: kpi.id,
+                          original: kpi
+                        },
+                        {
+                          key: `${kpi.id}-end`,
+                          id: `${kpi.id}-end`,
+                          name: masterKpi?.endMilestoneName || 'End Milestone',
+                          type: 'end',
+                          parentId: kpi.id,
+                          original: kpi
+                        }
+                      ]
+                    };
+                  })}
                   rowKey="key"
                   pagination={false}
                   size="small"
@@ -2172,10 +2213,10 @@ const TemplateBuilderPage: React.FC = () => {
                       }
                     },
                     {
-                      title: 'Name',
+                      title: 'KPI Name',
                       key: 'name',
                       dataIndex: 'name',
-                      width: 300,
+                      width: 250,
                       render: (text: string, record: any) => {
                         if (record.type === 'kpi') {
                           return isEditMode ? (
@@ -2194,11 +2235,23 @@ const TemplateBuilderPage: React.FC = () => {
                             <Text strong>{text}</Text>
                           )
                         }
-                        return <Text type="secondary" style={{ paddingLeft: 8 }}>{text}</Text>
+                        return null;
                       }
                     },
                     {
-                      title: 'Milestone',
+                      title: 'Milestones',
+                      key: 'milestones',
+                      width: 250,
+                      render: (_: any, record: any) => {
+                        if (record.type === 'start' || record.type === 'end') {
+                          const prefix = record.type === 'start' ? 'Start - ' : 'End - ';
+                          return <Text type="secondary" style={{ paddingLeft: 8 }}>{prefix}{record.name}</Text>;
+                        }
+                        return null;
+                      }
+                    },
+                    {
+                      title: 'Checklist',
                       key: 'checklist',
                       width: 250,
                       render: (_: any, record: any) => {
