@@ -926,7 +926,7 @@ const TemplateBuilderPage: React.FC = () => {
     return (
       <div
         key={item.id}
-        style={{ marginBottom: 16, paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}
+        style={{ marginBottom: 16 }}
       >
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
