@@ -21,7 +21,9 @@ import {
   Checkbox,
   Popconfirm,
   Table,
-  Tabs
+  Tabs,
+  Popover,
+  Divider
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -33,7 +35,8 @@ import {
   faChevronUp,
   faGripVertical,
   faEdit,
-  faFlag
+  faFlag,
+  faChevronRight
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -62,6 +65,8 @@ import DragPreview from '../../components/DragPreview/DragPreview'
 import { Gantt } from 'iris-gantt'
 import 'iris-gantt/gantt.css'
 import './TemplateBuilderPage.css'
+import DependencyModal from '../../components/DependencyModal'
+import SortableChecklistItem from './SortableChecklistItem'
 
 dayjs.extend(isoWeek)
 
@@ -71,7 +76,7 @@ const { TabPane } = Tabs
 
 type ProjectStage = 'executive-project' | 'permitting' | 'installation-planning' | 'in-installation' | 'operational'
 
-interface ChecklistItem {
+export interface ChecklistItem {
   id: string
   description: string
   dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown'
@@ -79,7 +84,7 @@ interface ChecklistItem {
   options?: string[]
 }
 
-interface SubStage {
+export interface SubStage {
   id: string
   title: string
   assignees: string[]
@@ -99,7 +104,7 @@ interface SubStage {
   endDateSource?: 'planned' | 'actual'
   endChecklistId?: string
   duration?: number // Added for Gantt editing
-  dependencies?: { targetId: string; type: string }[]
+  dependencies?: { targetId: string; type: string; lag?: number }[]
   isMilestoneChecklist?: boolean
 }
 
@@ -126,7 +131,7 @@ interface KPITargetItem {
   completionTrigger?: 'start-date' | 'end-date'
 }
 
-interface MilestoneItem {
+export interface MilestoneItem {
   id: string
   name: string
   dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'milestone-start-date' | 'milestone-end-date'
@@ -318,6 +323,12 @@ const TemplateBuilderPage: React.FC = () => {
   const [milestoneChecklistMap, setMilestoneChecklistMap] = useState<Record<string, string>>({})
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
+  const [editingDependencySubStage, setEditingDependencySubStage] = useState<{ stageId: string, subStageId: string } | null>(null)
+  const [selectedDependencyTargetId, setSelectedDependencyTargetId] = useState<string | null>(null)
+  const [selectedDependencyType, setSelectedDependencyType] = useState<string>('FS')
+  const [selectedDelayType, setSelectedDelayType] = useState<string>('Lag by')
+  const [selectedDelayDays, setSelectedDelayDays] = useState<number>(0)
+  const [dependencySearchText, setDependencySearchText] = useState('')
   const [expandedChecklists, setExpandedChecklists] = useState<string[]>([])
   const [expandedStages, setExpandedStages] = useState<string[]>([])
   const [hasInitializedExpansion, setHasInitializedExpansion] = useState<boolean>(false)
@@ -583,6 +594,154 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
+  const renderDependencyModal = (sourceStageId: string, sourceSubStage: SubStage) => {
+    // Left side: list of all sub-stages except the current one
+    const allSubStages: { id: string, title: string, index: number, dependencies: any[] }[] = [];
+    let idx = 2; // Start from 2 as Project is 1
+    stages.forEach(stage => {
+      stage.subStages.forEach(sub => {
+        allSubStages.push({
+          id: sub.id,
+          title: sub.title || 'Untitled checklist',
+          index: idx++,
+          dependencies: sub.dependencies || []
+        });
+      });
+    });
+
+    const filteredStages = allSubStages.filter(s =>
+      s.id !== sourceSubStage.id &&
+      s.title.toLowerCase().includes(dependencySearchText.toLowerCase())
+    );
+
+    return (
+      <div style={{ width: 600, display: 'flex', minHeight: 400 }}>
+        {/* Left Side */}
+        <div style={{ width: '40%', borderRight: '1px solid #f0f0f0', padding: 12 }}>
+          <Input
+            placeholder="Search task..."
+            value={dependencySearchText}
+            onChange={e => setDependencySearchText(e.target.value)}
+            style={{ marginBottom: 12 }}
+          />
+          <div style={{ overflowY: 'auto', maxHeight: 350 }}>
+            {filteredStages.map(s => (
+              <div
+                key={s.id}
+                onClick={() => setSelectedDependencyTargetId(s.id)}
+                style={{
+                  padding: '8px 12px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  background: selectedDependencyTargetId === s.id ? '#e6f7ff' : 'transparent',
+                  borderRadius: 4
+                }}
+              >
+                <span>
+                  {s.index}&nbsp;&nbsp;&nbsp;{s.title}
+                  {s.dependencies.length > 0 && (
+                    <Text type="secondary" style={{ fontSize: 10, marginLeft: 8 }}>
+                      (depends on {s.dependencies.map((d: any) => {
+                        const target = allSubStages.find(as => as.id === d.targetId);
+                        return target ? `Task ${target.index}` : d.targetId;
+                      }).join(', ')})
+                    </Text>
+                  )}
+                </span>
+                <FontAwesomeIcon icon={faChevronRight} style={{ fontSize: 10, color: '#bfbfbf' }} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Side */}
+        <div style={{ width: '60%', padding: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+            <Text strong style={{ fontSize: 16 }}>Dependency preview</Text>
+            <Button type="link" size="small">Show preview</Button>
+          </div>
+          <Text type="secondary" style={{ display: 'block', marginBottom: 20 }}>
+            Select a task from the list to see how it will relate to the current task.
+          </Text>
+
+          <Radio.Group
+            value={selectedDependencyType}
+            onChange={e => setSelectedDependencyType(e.target.value)}
+            style={{ width: '100%' }}
+          >
+            <Space direction="vertical" style={{ width: '100%' }} size={16}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Radio value="FS">Finish to Start</Radio>
+                <Text type="secondary">FS</Text>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Radio value="FF">Finish to Finish</Radio>
+                <Text type="secondary">FF</Text>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Radio value="SS">Start to Start</Radio>
+                <Text type="secondary">SS</Text>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Radio value="SF">Start to Finish</Radio>
+                <Text type="secondary">SF</Text>
+              </div>
+            </Space>
+          </Radio.Group>
+
+          <div style={{ marginTop: 24, display: 'flex', gap: 16 }}>
+            <div style={{ flex: 1 }}>
+              <Text strong style={{ display: 'block', marginBottom: 8 }}>Delay type</Text>
+              <Select
+                value={selectedDelayType}
+                onChange={setSelectedDelayType}
+                style={{ width: '100%' }}
+              >
+                <Select.Option value="Lag by">Lag by</Select.Option>
+              </Select>
+            </div>
+            <div style={{ width: 100 }}>
+              <Text strong style={{ display: 'block', marginBottom: 8 }}>Days</Text>
+              <InputNumber
+                value={selectedDelayDays}
+                onChange={val => setSelectedDelayDays(val || 0)}
+                style={{ width: '100%' }}
+              />
+            </div>
+          </div>
+
+          <div style={{ marginTop: 40 }}>
+            <Button
+              type="primary"
+              block
+              disabled={!selectedDependencyTargetId}
+              onClick={() => {
+                const currentDeps = sourceSubStage.dependencies || [];
+                const newDeps = [...currentDeps, {
+                  targetId: selectedDependencyTargetId!,
+                  type: selectedDependencyType,
+                  lag: selectedDelayDays
+                }];
+
+                handleUpdateSubStage(sourceStageId, sourceSubStage.id, { dependencies: newDeps });
+
+                // Reset and close
+                setEditingDependencySubStage(null);
+                setSelectedDependencyTargetId(null);
+                setDependencySearchText('');
+                setSelectedDelayDays(0);
+              }}
+            >
+              Add
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const handleSaveTemplate = () => {
     // Keep TemplateData in state using Dayjs-based stages
     const finalTemplateData: TemplateData = {
@@ -762,48 +921,6 @@ const TemplateBuilderPage: React.FC = () => {
   })
 
   // Number Input Component with local state for auto-save on blur/enter
-  const NumberInput = React.memo(({
-    value,
-    placeholder,
-    onSave,
-    style
-  }: {
-    value: number | undefined
-    placeholder: string
-    onSave: (newValue: number | null) => void
-    style?: React.CSSProperties
-  }) => {
-    const [localValue, setLocalValue] = useState<number | null>(value ?? null)
-
-    useEffect(() => {
-      setLocalValue(value ?? null)
-    }, [value])
-
-    const handleBlur = () => {
-      if (localValue !== value) {
-        onSave(localValue)
-      }
-    }
-
-    const handlePressEnter = () => {
-      if (localValue !== value) {
-        onSave(localValue)
-      }
-    }
-
-    return (
-      <InputNumber
-        value={localValue ?? undefined}
-        onChange={(val) => setLocalValue(typeof val === 'number' ? val : null)}
-        onBlur={handleBlur}
-        onPressEnter={handlePressEnter}
-        placeholder={placeholder}
-        size="small"
-        style={style}
-        onClick={(e) => e.stopPropagation()}
-      />
-    )
-  })
 
   const renderChecklistItem = (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => {
     return (
@@ -1894,404 +2011,21 @@ const TemplateBuilderPage: React.FC = () => {
     )
   }
 
-  // Sortable Checklist Item Component
-  const SortableChecklistItem = React.memo(function SortableChecklistItem({
-    stageId,
-    subStage,
-    onUpdateSubStage,
-    onAddChecklistItem,
-    onDeleteSubStage,
-    renderChecklistItem,
-    isExpanded,
-    onToggleExpand,
-    isEditMode,
-    milestones,
-    checklistsInStage
-  }: {
-    stageId: string
-    subStage: SubStage
-    onUpdateSubStage: (stageId: string, subStageId: string, updates: Partial<SubStage>) => void
-    onAddChecklistItem: (stageId: string, subStageId: string) => void
-    onDeleteSubStage: (stageId: string, subStageId: string) => void
-    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode
-    isExpanded: boolean
-    onToggleExpand: (checklistId: string, expanded: boolean) => void
-    isEditMode: boolean
-    milestones: MilestoneItem[]
-    checklistsInStage: SubStage[]
-  }) {
-    const {
-      attributes,
-      listeners,
-      setNodeRef,
-      transform,
-      transition,
-      isDragging
-    } = useSortable({
-      id: `${stageId}-checklist-${subStage.id}`,
-    })
-
-    // Local state for input to prevent focus loss
-    const [localTitle, setLocalTitle] = useState(subStage.title)
-
-    // Sync local state when subStage.title changes externally
-    useEffect(() => {
-      setLocalTitle(subStage.title)
-    }, [subStage.title])
-
-    // Save handler - called on blur or Enter key
-    const handleSave = () => {
-      if (localTitle !== subStage.title && localTitle.trim() !== '') {
-        onUpdateSubStage(stageId, subStage.id, { title: localTitle })
-      } else if (localTitle.trim() === '') {
-        // Reset to original if empty
-        setLocalTitle(subStage.title)
-      }
-    }
-
-    // Memoize the activeKey to prevent unnecessary re-renders
-    const activeKey = useMemo(() => {
-      return isExpanded ? [subStage.id] : []
-    }, [isExpanded, subStage.id])
-
-    // Memoize the onChange handler
-    const handleCollapseChange = useCallback((keys: string | string[]) => {
-      if (Array.isArray(keys)) {
-        onToggleExpand(subStage.id, keys.includes(subStage.id))
-      }
-    }, [subStage.id, onToggleExpand])
-
-    // Format milestone text for display
-    const formatStartDate = (subStage: SubStage): string => {
-      if (subStage.startDateType === 'signature-date' && subStage.startDateDays != null) {
-        return `${subStage.startDateDays} day${subStage.startDateDays !== 1 ? 's' : ''} from signature date`
-      }
-      return ''
-    }
-
-    const formatEndDate = (subStage: SubStage): string => {
-      if (subStage.endDateType) {
-        if (subStage.endDateType === 'signature-date') {
-          return 'Signature Date'
-        } else if (subStage.endDateType === 'project-specific-day') {
-          const direction = subStage.endDateDirection === 'before' ? 'Before' : subStage.endDateDirection === 'after' ? 'After' : 'Exactly'
-          const source = subStage.endDateSource === 'planned' ? 'Planned' : 'Actual'
-          if (subStage.endDateDirection === 'exactly') {
-            return `Project ${source} Exactly`
-          } else {
-            const days = subStage.endDateDays || 0
-            return `Project ${source} ${direction} ${days} day${days !== 1 ? 's' : ''}`
-          }
-        } else if (subStage.endDateType === 'checklist-specific-day') {
-          const direction = subStage.endDateDirection === 'before' ? 'Before' : subStage.endDateDirection === 'after' ? 'After' : 'Exactly'
-          if (subStage.endDateDirection === 'exactly') {
-            return 'Checklist Exactly'
-          } else {
-            const days = subStage.endDateDays || 0
-            return `Checklist ${direction} ${days} day${days !== 1 ? 's' : ''}`
-          }
-        }
-      } else if (subStage.endDateDays) {
-        // If only duration is set (no endDateType), show duration
-        return `${subStage.endDateDays} day${subStage.endDateDays !== 1 ? 's' : ''}`
-      }
-      return ''
-    }
-
-    const formatMilestoneText = (subStage: SubStage): string => {
-      const parts: string[] = []
-
-      const endText = formatEndDate(subStage)
-      if (endText) {
-        parts.push(`End: ${endText}`)
-      }
-
-      return parts.join(' | ') || 'Milestone'
-    }
-
-    const style = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-      opacity: isDragging ? 0.5 : 1,
-    }
-
-    return (
-      <div
-        ref={setNodeRef}
-        style={style}
-        {...attributes}
-        className={subStage.linkedMilestoneId ? 'milestone-checklist-wrapper' : ''}
-      >
-        <Collapse
-          ghost
-          className="checklist-collapse"
-          activeKey={activeKey}
-          onChange={handleCollapseChange}
-          expandIconPosition="end"
-          expandIcon={({ isActive }) => (
-            <FontAwesomeIcon
-              icon={faChevronDown}
-              style={{
-                transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.3s',
-                fontSize: '12px'
-              }}
-            />
-          )}
-        >
-          <Collapse.Panel
-            key={subStage.id}
-            className={`checklist-panel ${subStage.linkedMilestoneId ? 'milestone-checklist' : ''}`}
-            header={
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 8 }}>
-                <div className="checklist-header-wrapper" style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  {isEditMode && (
-                    <div
-                      {...listeners}
-                      style={{
-                        cursor: 'grab',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        marginRight: '0',
-                        padding: '4px',
-                        color: '#999',
-                        flexShrink: 0
-                      }}
-                    >
-                      <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
-                    </div>
-                  )}
-                  {isEditMode ? (
-                    <>
-                      <Tooltip title={(subStage.isMilestoneChecklist || subStage.linkedMilestoneId) ? formatMilestoneText(subStage) || "Milestone Checklist" : "Click to select milestone"}>
-                        {subStage.linkedMilestoneId ? (
-                          <Popconfirm
-                            title="Are you sure you want to remove the milestone from this checklist?"
-                            okText="Yes"
-                            cancelText="No"
-                            onConfirm={(e?: React.MouseEvent) => {
-                              e?.stopPropagation()
-                              handleUpdateSubStage(stageId, subStage.id, { linkedMilestoneId: undefined })
-                              message.success('Milestone removed from checklist')
-                            }}
-                            onCancel={(e?: React.MouseEvent) => {
-                              e?.stopPropagation()
-                            }}
-                          >
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<FontAwesomeIcon icon={faFlag} />}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                              }}
-                              style={{
-                                padding: '0 7px',
-                                height: '24px',
-                                color: '#722ed1',
-                                background: 'rgba(114, 46, 209, 0.06)',
-                                border: 'none',
-                                borderRadius: '4px',
-                                transition: 'all 0.2s',
-                                flexShrink: 0,
-                                fontWeight: 500
-                              }}
-                              className="milestone-flag-button"
-                            />
-                          </Popconfirm>
-                        ) : (
-                          <Button
-                            type="text"
-                            size="small"
-                            icon={<FontAwesomeIcon icon={faFlag} />}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setEditingChecklistForMilestone({ stageId, subStageId: subStage.id })
-                              setSelectedChecklistMilestoneId(subStage.linkedMilestoneId || null)
-                              setIsChecklistMilestoneModalOpen(true)
-                            }}
-                            style={{
-                              padding: '0 7px',
-                              height: '24px',
-                              color: '#595959',
-                              background: 'rgba(0, 0, 0, 0.06)',
-                              border: 'none',
-                              borderRadius: '4px',
-                              transition: 'all 0.2s',
-                              flexShrink: 0,
-                              fontWeight: 500
-                            }}
-                            className="milestone-flag-button"
-                          />
-                        )}
-                      </Tooltip>
-                      <Input
-                        value={localTitle}
-                        onChange={(e) => {
-                          e.stopPropagation()
-                          setLocalTitle(e.target.value)
-                        }}
-                        onBlur={handleSave}
-                        onPressEnter={handleSave}
-                        placeholder="Checklist title"
-                        className="checklist-title-input"
-                        onClick={(e) => e.stopPropagation()}
-                        onFocus={(e) => e.stopPropagation()}
-                        autoComplete="off"
-                        style={{ flex: 1, minWidth: 0 }}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      {subStage.linkedMilestoneId && (
-                        <Tooltip title={formatMilestoneText(subStage) || "Milestone Checklist"}>
-                          <FontAwesomeIcon
-                            icon={faFlag}
-                            style={{
-                              fontSize: '12px',
-                              color: '#722ed1',
-                              flexShrink: 0
-                            }}
-                          />
-                        </Tooltip>
-                      )}
-                      <div style={{ fontSize: '14px', fontWeight: 500, padding: '4px 0' }}>
-                        {subStage.title || 'Untitled checklist'}
-                      </div>
-                    </>
-                  )}
-                </div>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
-                  {isEditMode ? (
-                    <>
-                      {/* Start: n days from signature date */}
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>start :</Text>
-                        <NumberInput
-                          value={subStage.startDateDays}
-                          onSave={(value) => {
-                            const updates: Partial<SubStage> = {
-                              startDateType: value != null ? 'signature-date' : undefined,
-                              startDateDays: value ?? undefined
-                            }
-                            onUpdateSubStage(stageId, subStage.id, updates)
-                          }}
-                          placeholder="enter no of days"
-                          style={{ width: 140 }}
-                        />
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>days from signature date</Text>
-                      </div>
-
-                      {/* Duration */}
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>Duration</Text>
-                        <NumberInput
-                          value={subStage.endDateDays}
-                          onSave={(value) => {
-                            onUpdateSubStage(stageId, subStage.id, { endDateDays: value ?? undefined })
-                          }}
-                          placeholder="enter no of days"
-                          style={{ width: 140 }}
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId) && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        {subStage.startDateType && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <Text type="secondary" style={{ fontSize: 12, fontWeight: 500 }}>
-                              Start:
-                            </Text>
-                            <Text type="secondary" style={{ fontSize: 12 }}>
-                              {formatStartDate(subStage)}
-                            </Text>
-                          </div>
-                        )}
-                        {subStage.linkedMilestoneId && (
-                          <FontAwesomeIcon
-                            icon={faFlag}
-                            style={{ fontSize: '12px', color: '#722ed1' }}
-                          />
-                        )}
-                      </div>
-                    )
-                  )}
-                </div>
-              </div>
-            }
-            extra={
-              isEditMode && (
-                <Space size="small" onClick={(e) => e.stopPropagation()}>
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    onClick={() => onDeleteSubStage(stageId, subStage.id)}
-                    size="small"
-                    className="delete-checklist-button"
-                  />
-                </Space>
-              )
-            }
-          >
-            <Card
-              className="checklist-card"
-              bodyStyle={{ padding: '10px' }}
-            >
-              {/* Checklist Tasks */}
-              <div className="checklist-tasks-container">
-                <SortableContext
-                  items={subStage.items.map(item => `${stageId}-checklist-${subStage.id}-item-${item.id}`)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {subStage.items.map((item) => (
-                    <SortableTaskItem
-                      key={item.id}
-                      stageId={stageId}
-                      subStageId={subStage.id}
-                      item={item}
-                      editMode={isEditMode}
-                      renderChecklistItem={renderChecklistItem}
-                    />
-                  ))}
-                </SortableContext>
-
-                {subStage.items.length === 0 && (
-                  <div className="empty-checklist-message">
-                    No tasks yet. Click "Add Task" below to add a task to this checklist.
-                  </div>
-                )}
-
-                {isEditMode && (
-                  <div style={{ marginTop: 8 }}>
-                    <Button
-                      type="dashed"
-                      block
-                      onClick={() => onAddChecklistItem(stageId, subStage.id)}
-                      className="add-task-button"
-                    >
-                      + Add Task
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </Card>
-          </Collapse.Panel>
-        </Collapse>
-      </div>
-    )
-  }, (prevProps, nextProps) => {
-    // Return true if props are equal (skip re-render), false if different (should re-render)
-    // Only re-render if these specific props change
-    const propsEqual = (
-      prevProps.stageId === nextProps.stageId &&
-      prevProps.subStage.id === nextProps.subStage.id &&
-      prevProps.subStage.title === nextProps.subStage.title &&
-      prevProps.isExpanded === nextProps.isExpanded &&
-      prevProps.subStage.items.length === nextProps.subStage.items.length
-    )
-    return propsEqual
-  })
+  // Calculate all tasks for dependencies
+  const allTasks = useMemo(() => {
+    const tasks: Array<{ id: string, text: string, index: number }> = [];
+    let taskIdx = 2; // Start from 2 as Project is 1
+    stages.forEach(stage => {
+      stage.subStages.forEach(sub => {
+        tasks.push({
+          id: sub.id,
+          text: sub.title || 'Untitled checklist',
+          index: taskIdx++
+        });
+      });
+    });
+    return tasks;
+  }, [stages]);
 
   // Memoize the toggle expand handler to prevent unnecessary re-renders
   const handleToggleExpand = useCallback((checklistId: string, expanded: boolean) => {
@@ -2639,12 +2373,15 @@ const TemplateBuilderPage: React.FC = () => {
                             onUpdateSubStage={handleUpdateSubStage}
                             onAddChecklistItem={handleAddChecklistItem}
                             onDeleteSubStage={handleDeleteSubStage}
-                            renderChecklistItem={(stageId, subStageId, item) => renderChecklistItem(stageId, subStageId, item, isEditMode)}
+                            renderChecklistItem={renderChecklistItem}
                             isExpanded={expandedChecklists.includes(subStage.id)}
                             onToggleExpand={handleToggleExpand}
                             isEditMode={isEditMode}
                             milestones={milestones}
-                            checklistsInStage={stage.subStages}
+                            allTasks={allTasks}
+                            setEditingChecklistForMilestone={setEditingChecklistForMilestone}
+                            setSelectedChecklistMilestoneId={setSelectedChecklistMilestoneId}
+                            setIsChecklistMilestoneModalOpen={setIsChecklistMilestoneModalOpen}
                           />
                         ))}
                       </SortableContext>
