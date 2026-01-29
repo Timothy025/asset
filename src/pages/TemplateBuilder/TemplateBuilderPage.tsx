@@ -2122,195 +2122,301 @@ const TemplateBuilderPage: React.FC = () => {
               }
               className="template-stage-panel"
             >
-              <div style={{ display: 'flex', flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
-                {/* KPI Target Definition Table */}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
-                    KPI Target Definition
-                  </Title>
-                  <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-                    <Table
-                      dataSource={kpiTargets}
-                      rowKey="id"
-                      pagination={false}
-                      size="small"
-                      bordered={false}
-                      scroll={{ x: 'max-content' }}
-                      columns={[
-                        {
-                          title: '#',
-                          key: 'sno',
-                          width: 60,
-                          render: (_: any, __: any, index: number) => (
-                            <Text style={{ fontSize: '12px', color: '#262626' }}>
-                              {index + 1}
-                            </Text>
+              <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+                <Table
+                  dataSource={kpiTargets.map((kpi, index) => ({
+                    key: kpi.id,
+                    id: kpi.id,
+                    name: kpi.name,
+                    type: 'kpi',
+                    targetDays: kpi.targetDays,
+                    index: index + 1,
+                    original: kpi,
+                    children: [
+                      {
+                        key: `${kpi.id}-start`,
+                        id: `${kpi.id}-start`,
+                        name: 'Start Milestone',
+                        type: 'start',
+                        parentId: kpi.id,
+                        original: kpi
+                      },
+                      {
+                        key: `${kpi.id}-end`,
+                        id: `${kpi.id}-end`,
+                        name: 'End Milestone',
+                        type: 'end',
+                        parentId: kpi.id,
+                        original: kpi
+                      }
+                    ]
+                  }))}
+                  rowKey="key"
+                  pagination={false}
+                  size="small"
+                  bordered={false}
+                  defaultExpandAllRows={true}
+                  indentSize={24}
+                  columns={[
+                    {
+                      title: 'Name',
+                      key: 'name',
+                      dataIndex: 'name',
+                      width: 300,
+                      render: (text: string, record: any) => {
+                        if (record.type === 'kpi') {
+                          return isEditMode ? (
+                            <Input
+                              value={text}
+                              onChange={(e) => {
+                                setKpiTargets(prev =>
+                                  prev.map(k => k.id === record.id ? { ...k, name: e.target.value } : k)
+                                )
+                              }}
+                              size="small"
+                              bordered={false}
+                              style={{ fontWeight: 500 }}
+                            />
+                          ) : (
+                            <Text strong>{text}</Text>
                           )
-                        },
-                        {
-                          title: 'KPI Target Name',
-                          key: 'name',
-                          dataIndex: 'name',
-                          render: (text: string) => (
-                            <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                              {text}
-                            </Text>
-                          )
-                        },
-                        {
-                          title: 'Target Days',
-                          key: 'targetDays',
-                          width: 150,
-                          render: (_: any, record: KPITargetItem) => {
-                            if (!isEditMode) {
-                              return (
-                                <Text style={{ fontSize: '13px', color: '#262626' }}>
-                                  {record.targetDays != null ? record.targetDays : '-'}
-                                </Text>
-                              )
+                        }
+                        return <Text type="secondary" style={{ paddingLeft: 8 }}>{text}</Text>
+                      }
+                    },
+                    {
+                      title: 'Checklist',
+                      key: 'checklist',
+                      width: 250,
+                      render: (_: any, record: any) => {
+                        if (record.type === 'kpi') return null;
+                        const kpi = record.original as KPITargetItem;
+
+                        // Get all checklists
+                        const allChecklists = stages.flatMap(stage =>
+                          stage.subStages.map(subStage => ({
+                            id: subStage.id,
+                            title: subStage.title || 'Untitled checklist',
+                            stageLabel: stage.stageLabel
+                          }))
+                        );
+
+                        const handleChange = (val: string) => {
+                          setKpiTargets(prev => prev.map(k => {
+                            if (k.id !== kpi.id) return k;
+
+                            // For Start Milestone
+                            if (record.type === 'start') {
+                              return {
+                                ...k,
+                                dateType: val ? 'checklist-start-date' : 'signature-date',
+                                startDateSource: 'actual',
+                                linkedChecklistItemIds: val ? [val] : undefined
+                              };
                             }
 
-                            return (
-                              <InputNumber
-                                min={0}
-                                placeholder="Enter days"
-                                value={record.targetDays ?? undefined}
-                                onChange={(value) => {
-                                  setKpiTargets(prev =>
-                                    prev.map(kpiTarget =>
-                                      kpiTarget.id === record.id
-                                        ? { ...kpiTarget, targetDays: typeof value === 'number' ? value : undefined }
-                                        : kpiTarget
-                                    )
-                                  )
-                                }}
-                                style={{ width: '100%' }}
-                                size="small"
-                              />
-                            )
+                            // For End Milestone
+                            if (record.type === 'end') {
+                              return {
+                                ...k,
+                                completionTargetType: val ? 'checklist' : 'project',
+                                linkedChecklistItemIds: val ? [val] : undefined
+                              };
+                            }
+                            return k;
+                          }));
+                        };
+
+                        // Determine current value
+                        let currentValue: string | undefined = undefined;
+                        if (record.type === 'start') {
+                          if (kpi.dateType === 'checklist-start-date') {
+                            currentValue = kpi.linkedChecklistItemIds?.[0];
+                          }
+                        } else if (record.type === 'end') {
+                          if (kpi.completionTargetType === 'checklist') {
+                            currentValue = kpi.linkedChecklistItemIds?.[0];
                           }
                         }
-                      ]}
-                    />
-                  </div>
-                </div>
 
-                {/* Milestone Definition Table */}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
-                    Milestone Definition
-                  </Title>
-                  <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-                    <Table
-                      dataSource={milestones}
-                      rowKey="id"
-                      pagination={false}
-                      size="small"
-                      bordered={false}
-                      scroll={{ x: 'max-content' }}
-                      columns={[
-                        {
-                          title: '#',
-                          key: 'sno',
-                          width: 60,
-                          render: (_: any, __: any, index: number) => (
-                            <Text style={{ fontSize: '12px', color: '#262626' }}>
-                              {index + 1}
-                            </Text>
-                          )
-                        },
-                        {
-                          title: 'Milestone Name',
-                          key: 'name',
-                          dataIndex: 'name',
-                          render: (text: string) => (
-                            <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                              {text}
-                            </Text>
-                          )
-                        },
-                        {
-                          title: 'Checklist',
-                          key: 'checklist',
-                          width: 300,
-                          render: (_: any, record: MilestoneItem) => {
-                            // Get all checklists from all stages
-                            const allChecklists = stages.flatMap(stage =>
-                              stage.subStages.map(subStage => ({
-                                id: subStage.id,
-                                title: subStage.title || 'Untitled checklist',
-                                stageLabel: stage.stageLabel,
-                                stageId: stage.id
-                              }))
-                            )
+                        if (!isEditMode) {
+                          const found = allChecklists.find(c => c.id === currentValue);
+                          return found ? <Text style={{ fontSize: 13 }}>{found.stageLabel} - {found.title}</Text> : <Text type="secondary">-</Text>;
+                        }
 
-                            if (!isEditMode) {
-                              // Show selected checklist name in view mode
-                              const selectedChecklistId = milestoneChecklistMap[record.id]
-                              const selectedChecklist = allChecklists.find(c => c.id === selectedChecklistId)
-                              return selectedChecklist ? (
-                                <Text style={{ fontSize: '13px', color: '#262626' }}>
-                                  {selectedChecklist.stageLabel} - {selectedChecklist.title}
-                                </Text>
-                              ) : (
-                                <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>
-                              )
+                        return (
+                          <Select
+                            placeholder="Select checklist"
+                            value={currentValue}
+                            onChange={handleChange}
+                            style={{ width: '100%' }}
+                            size="small"
+                            allowClear
+                            showSearch
+                            bordered={false}
+                            filterOption={(input, option) =>
+                              String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
                             }
+                          >
+                            {allChecklists.map((c: any) => (
+                              <Select.Option key={c.id} value={c.id} label={`${c.stageLabel} - ${c.title}`}>
+                                {c.stageLabel} - {c.title}
+                              </Select.Option>
+                            ))}
+                          </Select>
+                        );
+                      }
+                    },
+                    {
+                      title: 'Target Days',
+                      key: 'targetDays',
+                      width: 120,
+                      render: (_: any, record: any) => {
+                        if (record.type === 'kpi') {
+                          return isEditMode ? (
+                            <InputNumber
+                              min={0}
+                              value={record.targetDays}
+                              onChange={(val) => {
+                                setKpiTargets(prev =>
+                                  prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
+                                )
+                              }}
+                              size="small"
+                              bordered={false}
+                            />
+                          ) : (
+                            <Text>{record.targetDays ?? '-'}</Text>
+                          )
+                        }
+                        return null
+                      }
+                    },
+                    {
+                      title: 'Definition',
+                      key: 'definition',
+                      render: (_: any, record: any) => {
+                        if (record.type === 'kpi') return null;
 
-                            return (
-                              <Select
-                                placeholder="Select checklist"
-                                value={milestoneChecklistMap[record.id] || undefined}
-                                onChange={(value) => {
-                                  // Only allow one checklist per milestone
-                                  // If selecting a checklist, unlink it from other milestones first
-                                  if (value) {
-                                    setMilestoneChecklistMap(prev => {
-                                      const newMap = { ...prev }
-                                      // Remove this checklist from other milestones
-                                      Object.keys(newMap).forEach(milestoneId => {
-                                        if (newMap[milestoneId] === value && milestoneId !== record.id) {
-                                          delete newMap[milestoneId]
-                                        }
-                                      })
-                                      // Set for current milestone
-                                      newMap[record.id] = value
-                                      return newMap
-                                    })
-                                  } else {
-                                    setMilestoneChecklistMap(prev => {
-                                      const newMap = { ...prev }
-                                      delete newMap[record.id]
-                                      return newMap
-                                    })
-                                  }
-                                }}
-                                style={{ width: '100%' }}
+                        const kpi = record.original as KPITargetItem;
+                        const loadState = () => {
+                          setEditingKpiTarget(kpi);
+                          setKpiTargetNameInput(kpi.name);
+                          setKpiTargetDateType(kpi.dateType || 'signature-date');
+                          setKpiTargetStartDateSource(kpi.startDateSource || 'actual');
+
+                          if (kpi.dateType === 'signature-date') {
+                            setKpiTargetReferenceDateType('signature');
+                            setKpiTargetReferenceDateSource(null);
+                          } else if (kpi.dateType === 'checklist-start-date') {
+                            setKpiTargetReferenceDateType('checklist-start-date');
+                            setKpiTargetReferenceDateSource(kpi.startDateSource || 'actual');
+                            setKpiTargetReferenceChecklistId(kpi.linkedChecklistItemIds?.[0] || null);
+                          } else {
+                            setKpiTargetReferenceDateType('start-date');
+                            setKpiTargetReferenceDateSource(kpi.startDateSource || 'actual');
+                          }
+                          setKpiTargetReferenceStageKey(kpi.linkedStageKeys?.[0] || null);
+                          setKpiTargetOffsetDirection(kpi.offsetDirection || null);
+                          setKpiTargetOffsetDays(typeof kpi.offsetDays === 'number' ? kpi.offsetDays : null);
+
+                          setKpiTargetEndRuleDirection('after');
+                          setKpiTargetEndRuleDays(150);
+                          setKpiTargetEndRuleUnit('days');
+                          setKpiTargetEndDateMode('duration');
+                          setKpiTargetEndReferenceDateType('start-date');
+                          setKpiTargetEndReferenceDateSource('actual');
+                          setKpiTargetEndReferenceChecklistId(null);
+                          setKpiTargetEndReferenceStageKey(null);
+                          setKpiTargetEndMode(typeof kpi.offsetDays === 'number' ? 'duration' : 'completion');
+                          setKpiTargetLinkedStageKeys(kpi.linkedStageKeys || []);
+                          setKpiTargetLinkedChecklistIds(kpi.linkedChecklistItemIds || []);
+
+                          if (kpi.completionTargetType) {
+                            setKpiTargetCompletionTargetType(kpi.completionTargetType);
+                          } else if (kpi.linkedChecklistItemIds && kpi.linkedChecklistItemIds.length > 0) {
+                            setKpiTargetCompletionTargetType('checklist');
+                          } else if (kpi.linkedStageKeys && kpi.linkedStageKeys.length > 0) {
+                            setKpiTargetCompletionTargetType('stage');
+                          } else {
+                            setKpiTargetCompletionTargetType('project');
+                          }
+                          setKpiTargetCompletionTrigger(kpi.completionTrigger || 'end-date');
+                        };
+
+                        if (record.type === 'start') {
+                          return (
+                            <Space size={4} wrap>
+                              <Text style={{ fontSize: 13 }}>Starts</Text>
+                              <Button
+                                type="link"
                                 size="small"
-                                allowClear
-                                showSearch
-                                disabled={!isEditMode}
-                                filterOption={(input, option) =>
-                                  String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                                }
+                                onClick={() => { loadState(); setIsKpiTargetStartRuleModalOpen(true); }}
+                                style={{ padding: '0 4px', height: 'auto', fontSize: 13 }}
                               >
-                                {allChecklists.map(checklist => (
-                                  <Select.Option
-                                    key={checklist.id}
-                                    value={checklist.id}
-                                    label={`${checklist.stageLabel} - ${checklist.title}`}
-                                  >
-                                    {checklist.stageLabel} - {checklist.title}
-                                  </Select.Option>
-                                ))}
-                              </Select>
-                            )
-                          }
+                                {(() => {
+                                  if (!kpi.offsetDirection || kpi.offsetDays == null) return 'exactly';
+                                  const days = kpi.offsetDays;
+                                  const directionLabel = kpi.offsetDirection === 'after' ? 'after' : 'before';
+                                  return `${directionLabel} ${days} day${days === 1 ? '' : 's'}`;
+                                })()}
+                              </Button>
+                              <Button
+                                type="link"
+                                size="small"
+                                onClick={() => { loadState(); setIsKpiTargetStartReferenceModalOpen(true); }}
+                                style={{ padding: '0 4px', height: 'auto', fontSize: 13 }}
+                              >
+                                {(() => {
+                                  if (kpi.dateType === 'signature-date') return 'on project signature date';
+                                  const sourceLabel = kpi.startDateSource === 'planned' ? 'planned' : 'actual';
+                                  if (kpi.dateType === 'checklist-start-date') return `on checklist ${sourceLabel} start date`;
+                                  return `on project ${sourceLabel} start date`;
+                                })()}
+                              </Button>
+                            </Space>
+                          );
                         }
-                      ]}
-                    />
-                  </div>
-                </div>
+
+                        if (record.type === 'end') {
+                          return (
+                            <Space size={4} wrap>
+                              <Text style={{ fontSize: 13 }}>Completed when</Text>
+                              <Button
+                                type="link"
+                                size="small"
+                                onClick={() => { loadState(); setIsKpiTargetCompletionTargetModalOpen(true); }}
+                                style={{ padding: '0 4px', height: 'auto', fontSize: 13 }}
+                              >
+                                {(() => {
+                                  const completionChecklistId = kpi.linkedChecklistItemIds?.[0];
+                                  const completionStageKey = kpi.linkedStageKeys?.[0];
+
+                                  if (kpi.completionTargetType === 'project') return 'project (project)';
+
+                                  if (completionChecklistId) {
+                                    const foundStage = stages.find(stage => stage.subStages.some(sub => sub.id === completionChecklistId));
+                                    const foundSub = foundStage?.subStages.find(sub => sub.id === completionChecklistId);
+                                    return `${foundSub?.title || 'checklist group'} (checklist)`;
+                                  }
+
+                                  if (completionStageKey) {
+                                    const stage = stages.find(s => s.stageKey === completionStageKey);
+                                    return `${stage?.stageLabel || 'stage'} (stage)`;
+                                  }
+
+                                  return 'site survey (stage/checklist)';
+                                })()}
+                              </Button>
+                              <Text style={{ fontSize: 13 }}>is completed</Text>
+                            </Space>
+                          );
+                        }
+                        return null;
+                      }
+                    }
+                  ]}
+                />
               </div>
             </Panel>
           </Collapse>
