@@ -171,14 +171,14 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const getStageColor = (stage: ProjectStage): string => {
-    const colors = {
+    const stageColors = {
       'executive-project': '#1890ff',
       'permitting': '#52c41a',
       'installation-planning': '#faad14',
       'in-installation': '#722ed1',
       'operational': '#13c2c2'
     }
-    return colors[stage]
+    return stageColors[stage] || '#000000'
   }
 
   const getStageDateRange = (stage: ProjectStage): [Dayjs, Dayjs] => {
