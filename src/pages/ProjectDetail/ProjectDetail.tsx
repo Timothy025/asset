@@ -211,7 +211,7 @@ const ProjectDetail: React.FC = () => {
   // Try to find project from prototypeData first, fallback to mockProjectData
   const getInitialProjectData = (): ProjectDetailData => {
     const prototypeProject = (prototypeData.projects as any[]).find(p => p.key === projectId);
-    
+
     if (prototypeProject) {
       // Map prototypeData project to ProjectDetailData format
       return {
@@ -237,7 +237,7 @@ const ProjectDetail: React.FC = () => {
         stages: mockProjectData.stages
       };
     }
-    
+
     return {
       ...mockProjectData,
       isLive: !isArchived,
@@ -276,7 +276,7 @@ const ProjectDetail: React.FC = () => {
     linkedSubStageIds?: string[];
     duration?: number;
   }>({});
-  
+
   // New milestone form state with rules
   const [newMilestoneRules, setNewMilestoneRules] = useState<{
     dateType?: 'start-date' | 'signature-date' | 'checklist-start-date' | 'checklist-end-date' | 'stage-start-date' | 'stage-end-date' | 'milestone-start-date' | 'milestone-end-date';
@@ -304,7 +304,7 @@ const ProjectDetail: React.FC = () => {
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([]);
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([]);
   const [completionTargetType, setCompletionTargetType] = useState<'checklist' | 'stage' | 'project'>('stage');
-  
+
   // Modal visibility states
   const [isMilestoneNameModalOpen, setIsMilestoneNameModalOpen] = useState(false);
   const [isStartRuleModalOpen, setIsStartRuleModalOpen] = useState(false);
@@ -315,10 +315,10 @@ const ProjectDetail: React.FC = () => {
   // Calculate milestone status based on date (only completed or delayed)
   const calculateMilestoneStatus = (milestone: any): 'completed' | 'delayed' => {
     if (!milestone.date) return 'delayed';
-    
+
     const milestoneDate = dayjs(milestone.date);
     const today = dayjs();
-    
+
     if (milestoneDate.isBefore(today, 'day') || milestoneDate.isSame(today, 'day')) {
       return 'completed';
     } else {
@@ -331,17 +331,17 @@ const ProjectDetail: React.FC = () => {
     if (!rules.dateType) return null;
 
     if (rules.dateType === 'start-date') {
-      const refDate = rules.startDateSource === 'planned' 
+      const refDate = rules.startDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate); // Use actual if available
-      
+
       if (!refDate.isValid()) return null;
-      
+
       const offset = rules.offsetDays || 0;
       const calculated = rules.offsetDirection === 'after'
         ? refDate.add(offset, 'day')
         : refDate.subtract(offset, 'day');
-      
+
       return calculated.format('YYYY-MM-DD');
     }
 
@@ -431,18 +431,18 @@ const ProjectDetail: React.FC = () => {
     }
 
     const newDate = editingDateValue.format('YYYY-MM-DD');
-    
+
     // Update milestone data
-    setMilestoneData(prev => prev.map(m => 
-      m.id === milestoneId 
+    setMilestoneData(prev => prev.map(m =>
+      m.id === milestoneId
         ? { ...m, date: newDate, changedAt: new Date().toISOString(), changedBy: 'Current User' }
         : m
     ));
 
     // Update project milestone history if it exists
     if (project.milestoneHistory) {
-      const updatedHistory = project.milestoneHistory.map(m => 
-        m.id === milestoneId 
+      const updatedHistory = project.milestoneHistory.map(m =>
+        m.id === milestoneId
           ? { ...m, date: newDate, changedAt: new Date().toISOString(), changedBy: 'Current User' }
           : m
       );
@@ -472,7 +472,7 @@ const ProjectDetail: React.FC = () => {
     });
     message.success('Milestone deleted successfully');
   };
-  
+
   // Initialize milestone data when modal opens
   useEffect(() => {
     if (isMilestoneModalVisible && project.milestoneHistory) {
@@ -488,7 +488,7 @@ const ProjectDetail: React.FC = () => {
       }));
     }
   }, [isMilestoneModalVisible, project.milestoneHistory]);
-  
+
   // Drag and drop sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -496,7 +496,7 @@ const ProjectDetail: React.FC = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
-  
+
   // Handle drag end
   const handleMilestoneDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -505,13 +505,13 @@ const ProjectDetail: React.FC = () => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
         const newIndex = items.findIndex((item) => item.id === over.id);
         const reordered = arrayMove(items, oldIndex, newIndex);
-        
+
         // Update project milestone history with reordered milestones
         setProject((prevProject) => ({
           ...prevProject,
           milestoneHistory: reordered
         }));
-        
+
         return reordered;
       });
     }
@@ -847,10 +847,10 @@ const ProjectDetail: React.FC = () => {
       message.warning('Please enter a milestone name');
       return;
     }
-    
+
     // Calculate start date from rules
     let calculatedStartDate: string | null = null;
-    
+
     if (milestoneReferenceDateType === 'signature') {
       // Use project signature date (for now, use start date as placeholder)
       calculatedStartDate = project.startDate;
@@ -861,7 +861,7 @@ const ProjectDetail: React.FC = () => {
           : baseDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
       }
     } else if (milestoneReferenceDateType === 'start-date') {
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -874,7 +874,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'milestone-start-date') {
       // Reference to milestone start date (planned or actual)
       // For now, use project start date as placeholder - would need milestone selection in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -887,7 +887,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'milestone-end-date') {
       // Reference to milestone end date (planned or actual)
       // For now, use project start date + 30 days as placeholder - would need milestone selection in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate).add(30, 'day')
         : dayjs(project.startDate).add(30, 'day');
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -900,7 +900,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') {
       // Reference to checklist start/end date
       // For now, use project start date as placeholder - would need checklist date lookup in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -917,7 +917,7 @@ const ProjectDetail: React.FC = () => {
         const stageDate = milestoneReferenceDateType === 'stage-start-date'
           ? (milestoneReferenceDateSource === 'planned' ? stageData.startDate : stageData.startDate)
           : (milestoneReferenceDateSource === 'planned' ? stageData.endDate : stageData.endDate)
-        
+
         if (stageDate) {
           const refDate = dayjs(stageDate)
           if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -941,7 +941,7 @@ const ProjectDetail: React.FC = () => {
         }
       } else {
         // Fallback to stage date range
-         const [startDate, endDate] = getStageDateRange('technical-site-survey')
+        const [startDate, endDate] = getStageDateRange('technical-site-survey')
         const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
         if (milestoneOffsetDirection && milestoneOffsetDays != null) {
           calculatedStartDate = milestoneOffsetDirection === 'after'
@@ -952,25 +952,25 @@ const ProjectDetail: React.FC = () => {
         }
       }
     }
-    
+
     if (!calculatedStartDate) {
       calculatedStartDate = newMilestoneDate || project.startDate;
     }
-    
+
     // Calculate end date from duration
     let endDate: string | undefined;
     if (milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null && milestoneEndRuleDirection) {
       const startDate = dayjs(calculatedStartDate);
-      const days = milestoneEndRuleUnit === 'days' 
+      const days = milestoneEndRuleUnit === 'days'
         ? milestoneEndRuleDays
         : milestoneEndRuleUnit === 'weeks'
-        ? milestoneEndRuleDays * 7
-        : milestoneEndRuleDays * 30;
+          ? milestoneEndRuleDays * 7
+          : milestoneEndRuleDays * 30;
       endDate = milestoneEndRuleDirection === 'after'
         ? startDate.add(days, 'day').format('YYYY-MM-DD')
         : startDate.subtract(days, 'day').format('YYYY-MM-DD');
     }
-    
+
     // Build milestone rules object
     let dateType: string = 'signature-date';
     if (milestoneReferenceDateType === 'signature') {
@@ -990,7 +990,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'stage-end-date') {
       dateType = 'stage-end-date';
     }
-    
+
     const rules: any = {
       dateType: dateType,
       startDateSource: milestoneReferenceDateSource || 'actual',
@@ -1000,14 +1000,14 @@ const ProjectDetail: React.FC = () => {
       linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : (milestoneReferenceChecklistId ? [milestoneReferenceChecklistId] : undefined),
       linkedMilestoneId: milestoneReferenceMilestoneId || undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
-        ? (milestoneEndRuleUnit === 'days' 
-            ? milestoneEndRuleDays
-            : milestoneEndRuleUnit === 'weeks'
+        ? (milestoneEndRuleUnit === 'days'
+          ? milestoneEndRuleDays
+          : milestoneEndRuleUnit === 'weeks'
             ? milestoneEndRuleDays * 7
             : milestoneEndRuleDays * 30)
         : undefined,
     };
-    
+
     // Add new milestone to project data
     const newMilestone = {
       id: `milestone-${Date.now()}`,
@@ -1022,27 +1022,27 @@ const ProjectDetail: React.FC = () => {
       endDate: endDate,
       duration: rules.duration || (endDate && calculatedStartDate ? dayjs(endDate).diff(dayjs(calculatedStartDate), 'day') : 30), // Ensure duration is always set
     };
-    
+
     // Update project milestone history
     const updatedMilestones = [...(project.milestoneHistory || []), newMilestone];
     setProject((prevProject) => ({
       ...prevProject,
       milestoneHistory: updatedMilestones
     }));
-    
+
     // Update milestone data state - ensure all milestones have status and duration
     const dataWithStatus = updatedMilestones.map(m => ({
       ...m,
       status: m.status || calculateMilestoneStatus(m),
       duration: m.duration || 30 // Ensure duration is always set
     }));
-    
+
     setMilestoneData([...dataWithStatus].sort((a, b) => {
       const dateA = a.date ? new Date(a.date).getTime() : 0;
       const dateB = b.date ? new Date(b.date).getTime() : 0;
       return dateB - dateA;
     }));
-    
+
     message.success('Milestone added successfully');
     setIsAddMilestoneModalVisible(false);
     setNewMilestoneDescription('');
@@ -1063,16 +1063,16 @@ const ProjectDetail: React.FC = () => {
 
   const handleEditMilestoneSave = () => {
     if (!editingMilestone) return;
-    
+
     const name = milestoneNameInput.trim();
     if (!name) {
       message.warning('Please enter a milestone name');
       return;
     }
-    
+
     // Calculate start date from rules
     let calculatedStartDate: string | null = null;
-    
+
     if (milestoneReferenceDateType === 'signature') {
       calculatedStartDate = project.startDate;
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1082,7 +1082,7 @@ const ProjectDetail: React.FC = () => {
           : baseDate.subtract(milestoneOffsetDays, 'day').format('YYYY-MM-DD');
       }
     } else if (milestoneReferenceDateType === 'start-date') {
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1095,7 +1095,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'milestone-start-date') {
       // Reference to milestone start date (planned or actual)
       // For now, use project start date as placeholder - would need milestone selection in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1108,7 +1108,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'milestone-end-date') {
       // Reference to milestone end date (planned or actual)
       // For now, use project start date + 30 days as placeholder - would need milestone selection in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate).add(30, 'day')
         : dayjs(project.startDate).add(30, 'day');
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1121,7 +1121,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') {
       // Reference to checklist start/end date
       // For now, use project start date as placeholder - would need checklist date lookup in future
-      const refDate = milestoneReferenceDateSource === 'planned' 
+      const refDate = milestoneReferenceDateSource === 'planned'
         ? dayjs(project.startDate)
         : dayjs(project.startDate);
       if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1138,7 +1138,7 @@ const ProjectDetail: React.FC = () => {
         const stageDate = milestoneReferenceDateType === 'stage-start-date'
           ? (milestoneReferenceDateSource === 'planned' ? stageData.startDate : stageData.startDate)
           : (milestoneReferenceDateSource === 'planned' ? stageData.endDate : stageData.endDate)
-        
+
         if (stageDate) {
           const refDate = dayjs(stageDate)
           if (milestoneOffsetDirection && milestoneOffsetDays != null) {
@@ -1162,7 +1162,7 @@ const ProjectDetail: React.FC = () => {
         }
       } else {
         // Fallback to stage date range
-         const [startDate, endDate] = getStageDateRange('technical-site-survey')
+        const [startDate, endDate] = getStageDateRange('technical-site-survey')
         const refDate = milestoneReferenceDateType === 'stage-start-date' ? startDate : endDate
         if (milestoneOffsetDirection && milestoneOffsetDays != null) {
           calculatedStartDate = milestoneOffsetDirection === 'after'
@@ -1173,25 +1173,25 @@ const ProjectDetail: React.FC = () => {
         }
       }
     }
-    
+
     if (!calculatedStartDate) {
       calculatedStartDate = editingMilestone.date || project.startDate;
     }
-    
+
     // Calculate end date from duration
     let endDate: string | undefined;
     if (milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null && milestoneEndRuleDirection) {
       const startDate = dayjs(calculatedStartDate);
-      const days = milestoneEndRuleUnit === 'days' 
+      const days = milestoneEndRuleUnit === 'days'
         ? milestoneEndRuleDays
         : milestoneEndRuleUnit === 'weeks'
-        ? milestoneEndRuleDays * 7
-        : milestoneEndRuleDays * 30;
+          ? milestoneEndRuleDays * 7
+          : milestoneEndRuleDays * 30;
       endDate = milestoneEndRuleDirection === 'after'
         ? startDate.add(days, 'day').format('YYYY-MM-DD')
         : startDate.subtract(days, 'day').format('YYYY-MM-DD');
     }
-    
+
     // Build milestone rules object
     let dateType: string = 'signature-date';
     if (milestoneReferenceDateType === 'signature') {
@@ -1211,7 +1211,7 @@ const ProjectDetail: React.FC = () => {
     } else if (milestoneReferenceDateType === 'stage-end-date') {
       dateType = 'stage-end-date';
     }
-    
+
     const rules: any = {
       dateType: dateType,
       startDateSource: milestoneReferenceDateSource || 'actual',
@@ -1220,14 +1220,14 @@ const ProjectDetail: React.FC = () => {
       linkedStageKeys: milestoneLinkedStageKeys.length > 0 ? milestoneLinkedStageKeys : undefined,
       linkedSubStageIds: milestoneLinkedChecklistIds.length > 0 ? milestoneLinkedChecklistIds : undefined,
       duration: milestoneEndDateMode === 'duration' && milestoneEndRuleDays != null
-        ? (milestoneEndRuleUnit === 'days' 
-            ? milestoneEndRuleDays
-            : milestoneEndRuleUnit === 'weeks'
+        ? (milestoneEndRuleUnit === 'days'
+          ? milestoneEndRuleDays
+          : milestoneEndRuleUnit === 'weeks'
             ? milestoneEndRuleDays * 7
             : milestoneEndRuleDays * 30)
         : undefined,
     };
-    
+
     // Update milestone
     setMilestoneData(prev => {
       const updated = prev.map(m => {
@@ -1247,15 +1247,15 @@ const ProjectDetail: React.FC = () => {
         }
         return m;
       });
-      
+
       setProject(prevProject => ({
         ...prevProject,
         milestoneHistory: updated
       }));
-      
+
       return updated;
     });
-    
+
     message.success('Milestone updated successfully');
     setIsEditMilestoneModalVisible(false);
     setEditingMilestone(null);
@@ -1356,8 +1356,7 @@ const ProjectDetail: React.FC = () => {
       if (archiveStatus === 'reactivate') {
         message.success('Project re-activated successfully.');
         console.log(
-          `Project ${project.name} re-activated by ${currentUserName}. Reason: ${
-            archiveReason || 'No reason provided'
+          `Project ${project.name} re-activated by ${currentUserName}. Reason: ${archiveReason || 'No reason provided'
           }`
         );
         setIsArchiveModalVisible(false);
@@ -1370,8 +1369,7 @@ const ProjectDetail: React.FC = () => {
       if (archiveStatus === 'deactivate') {
         message.success('Project de-activated successfully.');
         console.log(
-          `Project ${project.name} de-activated by ${currentUserName}. Reason: ${
-            archiveReason || 'No reason provided'
+          `Project ${project.name} de-activated by ${currentUserName}. Reason: ${archiveReason || 'No reason provided'
           }`
         );
         setIsArchiveModalVisible(false);
@@ -1385,8 +1383,7 @@ const ProjectDetail: React.FC = () => {
     // Default archive flow (from non-archived tabs)
     message.success(`Project archived with status: ${archiveStatus}`);
     console.log(
-      `Project ${project.name} archived with status "${archiveStatus}" by ${currentUserName}. Reason: ${
-        archiveReason || 'No reason provided'
+      `Project ${project.name} archived with status "${archiveStatus}" by ${currentUserName}. Reason: ${archiveReason || 'No reason provided'
       }`
     );
     setIsArchiveModalVisible(false);
@@ -2061,280 +2058,280 @@ const ProjectDetail: React.FC = () => {
             <Title level={5} style={{ margin: 0, marginBottom: 0 }}>KPI Metrics</Title>
           </div>
           <Row gutter={[12, 12]}>
-              {(() => {
-                // Get KPI targets from master data (localStorage) or use defaults
-                const getKpiTargets = (): Array<{ id: string; name: string; targetDays: number }> => {
-                  try {
-                    // Try to get templates from localStorage (where master data stores them)
-                    const templatesData = localStorage.getItem('templatesData');
-                    if (templatesData) {
-                      const templates = JSON.parse(templatesData);
-                      // Find the first template with KPI targets (assuming projects use Installation template)
-                      const template = templates.find((t: any) => 
-                        t.templateType === 'Installation' && t.kpiTargets && t.kpiTargets.length > 0
-                      );
-                      if (template && template.kpiTargets) {
-                        return template.kpiTargets.map((kpi: any) => ({
-                          id: kpi.id || `kpi_${kpi.name.toLowerCase().replace(/\s+/g, '_')}`,
-                          name: kpi.name,
-                          targetDays: kpi.targetDays || 0
-                        }));
-                      }
+            {(() => {
+              // Get KPI targets from master data (localStorage) or use defaults
+              const getKpiTargets = (): Array<{ id: string; name: string; targetDays: number }> => {
+                try {
+                  // Try to get templates from localStorage (where master data stores them)
+                  const templatesData = localStorage.getItem('templatesData');
+                  if (templatesData) {
+                    const templates = JSON.parse(templatesData);
+                    // Find the first template with KPI targets (assuming projects use Installation template)
+                    const template = templates.find((t: any) =>
+                      t.templateType === 'Installation' && t.kpiTargets && t.kpiTargets.length > 0
+                    );
+                    if (template && template.kpiTargets) {
+                      return template.kpiTargets.map((kpi: any) => ({
+                        id: kpi.id || `kpi_${kpi.name.toLowerCase().replace(/\s+/g, '_')}`,
+                        name: kpi.name,
+                        targetDays: kpi.targetDays || 0
+                      }));
                     }
-                  } catch (error) {
-                    console.error('Error loading KPI targets from master data:', error);
                   }
-                  
-                  // Default KPI targets from master data
-                  return [
-                    { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
-                    { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
-                    { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 }
-                  ];
-                };
+                } catch (error) {
+                  console.error('Error loading KPI targets from master data:', error);
+                }
 
-                const kpiTargets = getKpiTargets();
+                // Default KPI targets from master data
+                return [
+                  { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
+                  { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
+                  { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 }
+                ];
+              };
 
-                // Calculate actual days for each KPI based on milestones
-                const calculateKPIDays = (kpiId: string, targetDays: number): { actualDays: number | null; status: 'in-progress' | 'delayed' | 'not-started' } => {
-                  if (!project.milestoneHistory || project.milestoneHistory.length === 0) {
-                    return { actualDays: null, status: 'not-started' };
+              const kpiTargets = getKpiTargets();
+
+              // Calculate actual days for each KPI based on milestones
+              const calculateKPIDays = (kpiId: string, targetDays: number): { actualDays: number | null; status: 'in-progress' | 'delayed' | 'not-started' } => {
+                if (!project.milestoneHistory || project.milestoneHistory.length === 0) {
+                  return { actualDays: null, status: 'not-started' };
+                }
+
+                // For Time to ground: from project start to first milestone completion
+                if (kpiId === 'kpi_time_to_ground') {
+                  const projectStart = dayjs(project.startDate);
+                  const firstMilestone = project.milestoneHistory
+                    .filter(m => m.date)
+                    .sort((a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf())[0];
+
+                  if (firstMilestone && firstMilestone.date) {
+                    const actualDays = dayjs(firstMilestone.date).diff(projectStart, 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
                   }
+                }
 
-                  // For Time to ground: from project start to first milestone completion
+                // For Time to market: from project start to last milestone or current date
+                if (kpiId === 'kpi_time_to_market') {
+                  const projectStart = dayjs(project.startDate);
+                  const lastMilestone = project.milestoneHistory
+                    .filter(m => m.date)
+                    .sort((a, b) => dayjs(b.date).valueOf() - dayjs(a.date).valueOf())[0];
+
+                  if (lastMilestone && lastMilestone.date) {
+                    const actualDays = dayjs(lastMilestone.date).diff(projectStart, 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Awaiting connection: from grid connection waiting stage start to completion
+                if (kpiId === 'kpi_awaiting_connection') {
+                  const gridStage = project.stages['grid-connection-waiting'];
+                  if (gridStage && gridStage.startDate && gridStage.endDate) {
+                    const actualDays = dayjs(gridStage.endDate).diff(dayjs(gridStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (gridStage && gridStage.startDate) {
+                    // If stage started but not completed, calculate from start to today
+                    const actualDays = dayjs().diff(dayjs(gridStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                return { actualDays: null, status: 'not-started' };
+              };
+
+              return kpiTargets.map((kpi, index) => {
+                // Force different statuses for demonstration: first = in-progress, second = completed, third = delayed
+                let { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
+
+                if (index === 0) {
+                  // First KPI: in-progress (not started or partially started)
+                  if (status === 'not-started') {
+                    actualDays = null;
+                    status = 'not-started';
+                  } else {
+                    // Make it in-progress by showing partial completion
+                    const partialDays = Math.floor(kpi.targetDays * 0.4);
+                    actualDays = partialDays;
+                    status = actualDays <= kpi.targetDays ? 'in-progress' : 'delayed';
+                  }
+                } else if (index === 1) {
+                  // Second KPI: completed (at target)
+                  if (actualDays === null) {
+                    actualDays = kpi.targetDays; // Show as completed (at target)
+                  } else {
+                    // Ensure it's at target for completed status
+                    actualDays = kpi.targetDays;
+                  }
+                  status = 'in-progress'; // Will be recalculated as completed below
+                } else if (index === 2) {
+                  // Third KPI: delayed (exceeds target)
+                  if (actualDays === null) {
+                    actualDays = Math.floor(kpi.targetDays * 1.5); // Show as delayed (exceeds target)
+                  } else {
+                    actualDays = Math.max(actualDays, Math.floor(kpi.targetDays * 1.2)); // Ensure it's delayed
+                  }
+                  status = 'delayed';
+                }
+
+                const isDelayed = status === 'delayed';
+                const isNotStarted = status === 'not-started';
+                // In-progress: actual days is less than target days
+                const isInProgress = !isNotStarted && !isDelayed && actualDays !== null && actualDays < kpi.targetDays;
+                // Completed: actual days equals or is very close to target days (within 5% tolerance)
+                const isCompleted = !isNotStarted && !isDelayed && actualDays !== null && actualDays >= kpi.targetDays * 0.95 && actualDays <= kpi.targetDays;
+
+                // Calculate target date based on project start date and target days
+                const getTargetDate = (kpiId: string, targetDays: number): string | null => {
+                  const projectStart = dayjs(project.startDate);
+
+                  // For Time to ground: from project start
                   if (kpiId === 'kpi_time_to_ground') {
-                    const projectStart = dayjs(project.startDate);
-                    const firstMilestone = project.milestoneHistory
-                      .filter(m => m.date)
-                      .sort((a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf())[0];
-                    
-                    if (firstMilestone && firstMilestone.date) {
-                      const actualDays = dayjs(firstMilestone.date).diff(projectStart, 'day');
-                      return {
-                        actualDays,
-                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
-                      };
-                    }
+                    return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
                   }
 
-                  // For Time to market: from project start to last milestone or current date
+                  // For Time to market: from project start
                   if (kpiId === 'kpi_time_to_market') {
-                    const projectStart = dayjs(project.startDate);
-                    const lastMilestone = project.milestoneHistory
-                      .filter(m => m.date)
-                      .sort((a, b) => dayjs(b.date).valueOf() - dayjs(a.date).valueOf())[0];
-                    
-                    if (lastMilestone && lastMilestone.date) {
-                      const actualDays = dayjs(lastMilestone.date).diff(projectStart, 'day');
-                      return {
-                        actualDays,
-                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
-                      };
-                    }
+                    return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
                   }
 
-                  // For Awaiting connection: from grid connection waiting stage start to completion
+                  // For Awaiting connection: from grid connection waiting stage start
                   if (kpiId === 'kpi_awaiting_connection') {
                     const gridStage = project.stages['grid-connection-waiting'];
-                    if (gridStage && gridStage.startDate && gridStage.endDate) {
-                      const actualDays = dayjs(gridStage.endDate).diff(dayjs(gridStage.startDate), 'day');
-                      return {
-                        actualDays,
-                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
-                      };
-                    } else if (gridStage && gridStage.startDate) {
-                      // If stage started but not completed, calculate from start to today
-                      const actualDays = dayjs().diff(dayjs(gridStage.startDate), 'day');
-                      return {
-                        actualDays,
-                        status: actualDays <= targetDays ? 'in-progress' : 'delayed'
-                      };
+                    if (gridStage && gridStage.startDate) {
+                      return dayjs(gridStage.startDate).add(targetDays, 'day').format('MMM DD, YYYY');
                     }
+                    // If stage hasn't started, calculate from project start as fallback
+                    return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
                   }
 
-                  return { actualDays: null, status: 'not-started' };
+                  return null;
                 };
 
-                return kpiTargets.map((kpi, index) => {
-                  // Force different statuses for demonstration: first = in-progress, second = completed, third = delayed
-                  let { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
-                  
-                  if (index === 0) {
-                    // First KPI: in-progress (not started or partially started)
-                    if (status === 'not-started') {
-                      actualDays = null;
-                      status = 'not-started';
-                    } else {
-                      // Make it in-progress by showing partial completion
-                      const partialDays = Math.floor(kpi.targetDays * 0.4);
-                      actualDays = partialDays;
-                      status = actualDays <= kpi.targetDays ? 'in-progress' : 'delayed';
-                    }
-                  } else if (index === 1) {
-                    // Second KPI: completed (at target)
-                    if (actualDays === null) {
-                      actualDays = kpi.targetDays; // Show as completed (at target)
-                    } else {
-                      // Ensure it's at target for completed status
-                      actualDays = kpi.targetDays;
-                    }
-                    status = 'in-progress'; // Will be recalculated as completed below
-                  } else if (index === 2) {
-                    // Third KPI: delayed (exceeds target)
-                    if (actualDays === null) {
-                      actualDays = Math.floor(kpi.targetDays * 1.5); // Show as delayed (exceeds target)
-                    } else {
-                      actualDays = Math.max(actualDays, Math.floor(kpi.targetDays * 1.2)); // Ensure it's delayed
-                    }
-                    status = 'delayed';
-                  }
-                  
-                  const isDelayed = status === 'delayed';
-                  const isNotStarted = status === 'not-started';
-                  // In-progress: actual days is less than target days
-                  const isInProgress = !isNotStarted && !isDelayed && actualDays !== null && actualDays < kpi.targetDays;
-                  // Completed: actual days equals or is very close to target days (within 5% tolerance)
-                  const isCompleted = !isNotStarted && !isDelayed && actualDays !== null && actualDays >= kpi.targetDays * 0.95 && actualDays <= kpi.targetDays;
+                const targetDate = getTargetDate(kpi.id, kpi.targetDays);
 
-                  // Calculate target date based on project start date and target days
-                  const getTargetDate = (kpiId: string, targetDays: number): string | null => {
-                    const projectStart = dayjs(project.startDate);
-                    
-                    // For Time to ground: from project start
-                    if (kpiId === 'kpi_time_to_ground') {
-                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
-                    }
-                    
-                    // For Time to market: from project start
-                    if (kpiId === 'kpi_time_to_market') {
-                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
-                    }
-                    
-                    // For Awaiting connection: from grid connection waiting stage start
-                    if (kpiId === 'kpi_awaiting_connection') {
-                      const gridStage = project.stages['grid-connection-waiting'];
-                      if (gridStage && gridStage.startDate) {
-                        return dayjs(gridStage.startDate).add(targetDays, 'day').format('MMM DD, YYYY');
-                      }
-                      // If stage hasn't started, calculate from project start as fallback
-                      return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
-                    }
-                    
-                    return null;
-                  };
-
-                  const targetDate = getTargetDate(kpi.id, kpi.targetDays);
-
-                  return (
-                    <Col xs={24} sm={8} key={kpi.id}>
-                      <Card
-                        style={{
-                          height: '100%',
-                          border: '1px solid #d9d9d9',
-                          borderRadius: '8px'
-                        }}
-                        bodyStyle={{ padding: '10px 12px' }}
-                      >
-                        <div style={{ marginBottom: '4px' }}>
-                          <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
-                            {kpi.name}
-                          </Text>
-                        </div>
-                        {!isNotStarted && actualDays !== null && (
-                          <div style={{ marginBottom: '8px', width: '100%' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', zIndex: 2 }}>
-                                <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
-                                  Actual
-                                </Text>
-                                <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
-                                  {actualDays} days
-                                </Text>
-                              </div>
-                              <div style={{ 
-                                position: 'relative', 
-                                flex: 1,
-                                height: '24px', 
-                                backgroundColor: '#f0f0f0', 
+                return (
+                  <Col xs={24} sm={8} key={kpi.id}>
+                    <Card
+                      style={{
+                        height: '100%',
+                        border: '1px solid #d9d9d9',
+                        borderRadius: '8px'
+                      }}
+                      bodyStyle={{ padding: '10px 12px' }}
+                    >
+                      <div style={{ marginBottom: '4px' }}>
+                        <Text style={{ fontSize: '13px', color: '#8c8c8c', fontWeight: 500 }}>
+                          {kpi.name}
+                        </Text>
+                      </div>
+                      {!isNotStarted && actualDays !== null && (
+                        <div style={{ marginBottom: '8px', width: '100%' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', position: 'relative' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', zIndex: 2 }}>
+                              <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                                Actual
+                              </Text>
+                              <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
+                                {actualDays} days
+                              </Text>
+                            </div>
+                            <div style={{
+                              position: 'relative',
+                              flex: 1,
+                              height: '24px',
+                              backgroundColor: '#f0f0f0',
+                              borderRadius: '2px',
+                              overflow: 'hidden'
+                            }}>
+                              {/* Target bar (baseline, reduced width when delayed, taller) */}
+                              <div style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: isDelayed ? `${(kpi.targetDays / actualDays) * 100}%` : '100%',
+                                height: '100%',
+                                backgroundColor: '#d9d9d9',
                                 borderRadius: '2px',
-                                overflow: 'hidden'
-                              }}>
-                                {/* Target bar (baseline, reduced width when delayed, taller) */}
-                                <div style={{
-                                  position: 'absolute',
-                                  top: 0,
-                                  left: 0,
-                                  width: isDelayed ? `${(kpi.targetDays / actualDays) * 100}%` : '100%',
-                                  height: '100%',
-                                  backgroundColor: '#d9d9d9',
-                                  borderRadius: '2px',
-                                  transition: 'width 0.3s ease'
-                                }} />
-                                {/* Actual bar (colored, inside target bar, extends beyond when delayed) */}
+                                transition: 'width 0.3s ease'
+                              }} />
+                              {/* Actual bar (colored, inside target bar, extends beyond when delayed) */}
+                              <div style={{
+                                position: 'absolute',
+                                top: '8px',
+                                left: 0,
+                                width: `${Math.min((actualDays / kpi.targetDays) * 100, 100)}%`,
+                                height: '8px',
+                                backgroundColor: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff',
+                                borderRadius: '2px',
+                                transition: 'width 0.3s ease',
+                                zIndex: 1
+                              }} />
+                              {/* Extended actual bar when delayed (extends beyond container) */}
+                              {isDelayed && actualDays > kpi.targetDays && (
                                 <div style={{
                                   position: 'absolute',
                                   top: '8px',
-                                  left: 0,
-                                  width: `${Math.min((actualDays / kpi.targetDays) * 100, 100)}%`,
+                                  left: '100%',
+                                  width: `${((actualDays - kpi.targetDays) / kpi.targetDays) * 100}%`,
                                   height: '8px',
-                                  backgroundColor: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff',
+                                  backgroundColor: '#ff4d4f',
                                   borderRadius: '2px',
                                   transition: 'width 0.3s ease',
                                   zIndex: 1
                                 }} />
-                                {/* Extended actual bar when delayed (extends beyond container) */}
-                                {isDelayed && actualDays > kpi.targetDays && (
-                                  <div style={{
-                                    position: 'absolute',
-                                    top: '8px',
-                                    left: '100%',
-                                    width: `${((actualDays - kpi.targetDays) / kpi.targetDays) * 100}%`,
-                                    height: '8px',
-                                    backgroundColor: '#ff4d4f',
-                                    borderRadius: '2px',
-                                    transition: 'width 0.3s ease',
-                                    zIndex: 1
-                                  }} />
-                                )}
-                              </div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', justifyContent: 'flex-end', zIndex: 2 }}>
-                                <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
-                                  Target
-                                </Text>
-                                <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
-                                  {kpi.targetDays} days
-                                </Text>
-                              </div>
+                              )}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '80px', justifyContent: 'flex-end', zIndex: 2 }}>
+                              <Text style={{ fontSize: '10px', color: '#8c8c8c', fontWeight: 500 }}>
+                                Target
+                              </Text>
+                              <Text style={{ fontSize: '10px', color: '#262626', fontWeight: 500 }}>
+                                {kpi.targetDays} days
+                              </Text>
                             </div>
                           </div>
-                        )}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                            {actualDays !== null ? (
-                              <>
-                                <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
-                                  {actualDays}
-                                </Text>
-                                <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
-                              </>
-                            ) : (
-                              <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
-                            )}
-                          </div>
-                          {!isNotStarted && (
-                            <Tag 
-                              color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'} 
-                              style={{ fontSize: '11px', padding: '2px 8px' }}
-                            >
-                              {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
-                            </Tag>
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+                          {actualDays !== null ? (
+                            <>
+                              <Text style={{ fontSize: '24px', fontWeight: 600, color: isDelayed ? '#ff4d4f' : isInProgress ? '#52c41a' : '#1890ff' }}>
+                                {actualDays}
+                              </Text>
+                              <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>days</Text>
+                            </>
+                          ) : (
+                            <Text style={{ fontSize: '14px', color: '#8c8c8c' }}>Not started</Text>
                           )}
                         </div>
-                      </Card>
-                    </Col>
-                  );
-                });
-              })()}
+                        {!isNotStarted && (
+                          <Tag
+                            color={isDelayed ? 'red' : isCompleted ? 'blue' : 'green'}
+                            style={{ fontSize: '11px', padding: '2px 8px' }}
+                          >
+                            {isDelayed ? 'Delayed' : isCompleted ? 'Completed' : 'In Progress'}
+                          </Tag>
+                        )}
+                      </div>
+                    </Card>
+                  </Col>
+                );
+              });
+            })()}
           </Row>
         </Col>
       </Row>
@@ -3575,7 +3572,7 @@ const ProjectDetail: React.FC = () => {
                     </div>
                   </div>
 
-                    </div>
+                </div>
               </div>
             </div>
 
@@ -3588,7 +3585,7 @@ const ProjectDetail: React.FC = () => {
               display: 'flex',
               flexDirection: 'column'
             }}>
-              <div style={{ 
+              <div style={{
                 padding: '0 12px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -3905,12 +3902,12 @@ const ProjectDetail: React.FC = () => {
                 width: 120,
                 render: (text: string, record: any) => {
                   if (!text) return null;
-                  
+
                   // Calculate days from project start date
                   const projectStartDate = project?.startDate ? dayjs(project.startDate) : dayjs('2024-01-15');
                   const targetDate = dayjs(text);
                   const targetDays = Math.abs(targetDate.diff(projectStartDate, 'day'));
-                  
+
                   return (
                     <Text style={{ fontSize: '13px', color: '#172b4d' }}>
                       {targetDays} days
@@ -3925,27 +3922,27 @@ const ProjectDetail: React.FC = () => {
                 width: 150,
                 render: (text: string, record: any) => {
                   const status = record.status;
-                  
+
                   // If in progress, don't show actual
                   if (status === 'In Progress') {
                     return null;
                   }
-                  
+
                   if (!text || !record.target) {
                     return null;
                   }
-                  
+
                   // Calculate days from project start date
                   const projectStartDate = project?.startDate ? dayjs(project.startDate) : dayjs('2024-01-15');
                   const actualDate = dayjs(text);
                   const actualDays = Math.abs(actualDate.diff(projectStartDate, 'day'));
-                  
+
                   // Determine color based on delay status
                   const targetDate = dayjs(record.target);
                   const targetDays = Math.abs(targetDate.diff(projectStartDate, 'day'));
                   const isDelayed = actualDays > targetDays;
                   const textColor = isDelayed ? '#ff4d4f' : '#52c41a';
-                  
+
                   return (
                     <Text style={{ fontSize: '13px', color: textColor, fontWeight: 500 }}>
                       {actualDays} days
@@ -4197,10 +4194,10 @@ const ProjectDetail: React.FC = () => {
               Add Milestone
             </Button>
           </div>
-              <Table
-                dataSource={milestoneData}
-                columns={[
-                  {
+          <Table
+            dataSource={milestoneData}
+            columns={[
+              {
                 title: '#',
                 key: 'sno',
                 width: 60,
@@ -4208,186 +4205,186 @@ const ProjectDetail: React.FC = () => {
                   <Text style={{ fontSize: '12px', color: '#262626' }}>
                     {index + 1}
                   </Text>
-                    )
-                  },
-                  {
-                    title: 'Milestone',
-                    dataIndex: 'condition',
-                    key: 'condition',
-                    render: (text: string, record: any) => (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {text}
-                        </Text>
-                      )
-                  },
-                  {
-                    title: 'Status',
-                    key: 'status',
-                    width: 100,
-                    render: (_: any, record: any) => {
-                      const status = record.status || calculateMilestoneStatus(record);
-                      const statusConfig: Record<string, { backgroundColor: string; color: string; borderColor: string; text: string }> = {
-                        'completed': { 
-                          backgroundColor: '#f6ffed', 
-                          color: '#52c41a', 
-                          borderColor: '#52c41a',
-                          text: 'Completed' 
-                        },
-                        'delayed': { 
-                          backgroundColor: '#fff2f0', 
-                          color: '#ff4d4f', 
-                          borderColor: '#ff4d4f',
-                          text: 'Delayed' 
-                        }
-                      };
-                      const config = statusConfig[status] || statusConfig.delayed;
-                      return (
-                        <Tag 
-                          style={{ 
-                            backgroundColor: config.backgroundColor,
-                            color: config.color,
-                            borderColor: config.borderColor,
-                            border: `1px solid ${config.borderColor}`,
-                            fontSize: '12px',
-                            fontWeight: 400,
-                            padding: '3px 10px',
-                            borderRadius: '4px',
-                            lineHeight: '18px',
-                            height: '24px',
-                            margin: 0
-                          }}
-                        >
-                          {config.text}
-                        </Tag>
-                      );
+                )
+              },
+              {
+                title: 'Milestone',
+                dataIndex: 'condition',
+                key: 'condition',
+                render: (text: string, record: any) => (
+                  <Text style={{ fontSize: '12px', color: '#262626' }}>
+                    {text}
+                  </Text>
+                )
+              },
+              {
+                title: 'Status',
+                key: 'status',
+                width: 100,
+                render: (_: any, record: any) => {
+                  const status = record.status || calculateMilestoneStatus(record);
+                  const statusConfig: Record<string, { backgroundColor: string; color: string; borderColor: string; text: string }> = {
+                    'completed': {
+                      backgroundColor: '#f6ffed',
+                      color: '#52c41a',
+                      borderColor: '#52c41a',
+                      text: 'Completed'
+                    },
+                    'delayed': {
+                      backgroundColor: '#fff2f0',
+                      color: '#ff4d4f',
+                      borderColor: '#ff4d4f',
+                      text: 'Delayed'
                     }
-                  },
-                  {
-                    title: 'Completion Date',
-                    dataIndex: 'date',
-                    key: 'date',
-                    width: 200,
-                    render: (_: string, record: any) => {
-                      const isEditing = editingDateMilestoneId === record.id;
-                      
-                      if (isEditing) {
-                        return (
-                          <Space size="small">
-                            <DatePicker
-                              value={editingDateValue}
-                              onChange={(date) => setEditingDateValue(date)}
-                              format="DD MMM YYYY"
+                  };
+                  const config = statusConfig[status] || statusConfig.delayed;
+                  return (
+                    <Tag
+                      style={{
+                        backgroundColor: config.backgroundColor,
+                        color: config.color,
+                        borderColor: config.borderColor,
+                        border: `1px solid ${config.borderColor}`,
+                        fontSize: '12px',
+                        fontWeight: 400,
+                        padding: '3px 10px',
+                        borderRadius: '4px',
+                        lineHeight: '18px',
+                        height: '24px',
+                        margin: 0
+                      }}
+                    >
+                      {config.text}
+                    </Tag>
+                  );
+                }
+              },
+              {
+                title: 'Completion Date',
+                dataIndex: 'date',
+                key: 'date',
+                width: 200,
+                render: (_: string, record: any) => {
+                  const isEditing = editingDateMilestoneId === record.id;
+
+                  if (isEditing) {
+                    return (
+                      <Space size="small">
+                        <DatePicker
+                          value={editingDateValue}
+                          onChange={(date) => setEditingDateValue(date)}
+                          format="DD MMM YYYY"
                           size="small"
-                              style={{ width: 120 }}
+                          style={{ width: 120 }}
                           autoFocus
                         />
-                            <Button
-                              type="link"
-                              size="small"
-                              icon={<FontAwesomeIcon icon={faCheck} />}
-                              onClick={() => handleMilestoneDateSave(record.id)}
-                              style={{ color: '#52c41a', padding: 0 }}
-                            />
-                            <Button
-                              type="link"
-                              size="small"
-                              icon={<FontAwesomeIcon icon={faXmark} />}
-                              onClick={handleMilestoneDateCancel}
-                              style={{ color: '#ff4d4f', padding: 0 }}
-                              title="Cancel"
-                            />
-                          </Space>
-                        );
-                      }
-                      
-                      return (
-                        <Text 
-                          style={{ fontSize: '12px', color: '#262626', cursor: 'pointer' }}
-                          onClick={() => handleMilestoneDateEdit(record.id, record.date)}
-                        >
-                          {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
-                        </Text>
-                      );
-                    }
-                  },
-                  {
-                    title: 'Duration',
-                    key: 'duration',
-                    width: 120,
-                    render: (_: any, record: any) => {
-                      // Get total days from duration field (default to 30 if missing for mock data)
-                      let totalDays = record.duration || 30;
-                      
-                      // If duration is missing but endDate exists, calculate from dates
-                      if (!record.duration && record.endDate && record.date) {
-                        const startDate = dayjs(record.date);
-                        const endDate = dayjs(record.endDate);
-                        totalDays = endDate.diff(startDate, 'day');
-                      }
-                      
-                      // Calculate elapsed days from start date to today
-                      let currentDays = 0;
-                      if (record.date) {
-                        const startDate = dayjs(record.date);
-                        const today = dayjs();
-                        const elapsedDays = today.diff(startDate, 'day');
-                        // Ensure elapsed days doesn't exceed total days and is not negative
-                        currentDays = Math.min(Math.max(0, elapsedDays), totalDays);
-                      }
-                      
-                      return (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {currentDays}/{totalDays} days
-                        </Text>
-                      );
-                    }
-                  },
-                  {
-                    title: 'Updated By',
-                    dataIndex: 'changedBy',
-                    key: 'changedBy',
-                    width: 120,
-                    render: (_: string, record: any) => (
-                      record.date ? (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {record.changedBy}
-                        </Text>
-                      ) : null
-                    )
-                  },
-                  {
-                    title: 'Actions',
-                    key: 'actions',
-                    width: 120,
-                    render: (_: any, record: any) => (
-                      <Space size="small">
                         <Button
-                          type="text"
+                          type="link"
                           size="small"
-                          icon={<FontAwesomeIcon icon={faEdit} />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleMilestoneDateEdit(record.id, record.date);
-                          }}
-                          title="Edit date"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleMilestoneDateSave(record.id)}
+                          style={{ color: '#52c41a', padding: 0 }}
                         />
                         <Button
-                          type="text"
-                          danger
+                          type="link"
                           size="small"
-                          icon={<FontAwesomeIcon icon={faTrash} />}
-                          onClick={() => handleMilestoneDelete(record.id)}
-                          title="Delete"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={handleMilestoneDateCancel}
+                          style={{ color: '#ff4d4f', padding: 0 }}
+                          title="Cancel"
                         />
                       </Space>
-                    )
+                    );
                   }
-                ]}
-                pagination={false}
-                size="small"
-                rowKey="id"
-                style={{ marginTop: '8px' }}
-              />
+
+                  return (
+                    <Text
+                      style={{ fontSize: '12px', color: '#262626', cursor: 'pointer' }}
+                      onClick={() => handleMilestoneDateEdit(record.id, record.date)}
+                    >
+                      {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
+                    </Text>
+                  );
+                }
+              },
+              {
+                title: 'Duration',
+                key: 'duration',
+                width: 120,
+                render: (_: any, record: any) => {
+                  // Get total days from duration field (default to 30 if missing for mock data)
+                  let totalDays = record.duration || 30;
+
+                  // If duration is missing but endDate exists, calculate from dates
+                  if (!record.duration && record.endDate && record.date) {
+                    const startDate = dayjs(record.date);
+                    const endDate = dayjs(record.endDate);
+                    totalDays = endDate.diff(startDate, 'day');
+                  }
+
+                  // Calculate elapsed days from start date to today
+                  let currentDays = 0;
+                  if (record.date) {
+                    const startDate = dayjs(record.date);
+                    const today = dayjs();
+                    const elapsedDays = today.diff(startDate, 'day');
+                    // Ensure elapsed days doesn't exceed total days and is not negative
+                    currentDays = Math.min(Math.max(0, elapsedDays), totalDays);
+                  }
+
+                  return (
+                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                      {currentDays}/{totalDays} days
+                    </Text>
+                  );
+                }
+              },
+              {
+                title: 'Updated By',
+                dataIndex: 'changedBy',
+                key: 'changedBy',
+                width: 120,
+                render: (_: string, record: any) => (
+                  record.date ? (
+                    <Text style={{ fontSize: '12px', color: '#262626' }}>
+                      {record.changedBy}
+                    </Text>
+                  ) : null
+                )
+              },
+              {
+                title: 'Actions',
+                key: 'actions',
+                width: 120,
+                render: (_: any, record: any) => (
+                  <Space size="small">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faEdit} />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleMilestoneDateEdit(record.id, record.date);
+                      }}
+                      title="Edit date"
+                    />
+                    <Button
+                      type="text"
+                      danger
+                      size="small"
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      onClick={() => handleMilestoneDelete(record.id)}
+                      title="Delete"
+                    />
+                  </Space>
+                )
+              }
+            ]}
+            pagination={false}
+            size="small"
+            rowKey="id"
+            style={{ marginTop: '8px' }}
+          />
         </div>
       </Modal>
 
@@ -4538,11 +4535,11 @@ const ProjectDetail: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 }
                 return 'exactly from start'
@@ -4710,7 +4707,7 @@ const ProjectDetail: React.FC = () => {
           <div>
             <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
               Which date should this be based on?
-              </Text>
+            </Text>
             <Select
               showSearch
               placeholder="Select date type"
@@ -4718,20 +4715,20 @@ const ProjectDetail: React.FC = () => {
                 milestoneReferenceDateType === 'signature'
                   ? 'signature'
                   : milestoneReferenceDateType === 'start-date'
-                  ? `start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-start-date'
-                  ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'milestone-end-date'
-                  ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-start-date'
-                  ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'checklist-end-date'
-                  ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-start-date'
-                  ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
-                  : milestoneReferenceDateType === 'stage-end-date'
-                  ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
-                  : undefined
+                    ? `start-date-${milestoneReferenceDateSource || 'actual'}`
+                    : milestoneReferenceDateType === 'milestone-start-date'
+                      ? `milestone-start-date-${milestoneReferenceDateSource || 'actual'}`
+                      : milestoneReferenceDateType === 'milestone-end-date'
+                        ? `milestone-end-date-${milestoneReferenceDateSource || 'actual'}`
+                        : milestoneReferenceDateType === 'checklist-start-date'
+                          ? `checklist-start-date-${milestoneReferenceDateSource || 'actual'}`
+                          : milestoneReferenceDateType === 'checklist-end-date'
+                            ? `checklist-end-date-${milestoneReferenceDateSource || 'actual'}`
+                            : milestoneReferenceDateType === 'stage-start-date'
+                              ? `stage-start-date-${milestoneReferenceDateSource || 'actual'}`
+                              : milestoneReferenceDateType === 'stage-end-date'
+                                ? `stage-end-date-${milestoneReferenceDateSource || 'actual'}`
+                                : undefined
               }
               onChange={(value) => {
                 if (value === 'signature') {
@@ -4743,7 +4740,7 @@ const ProjectDetail: React.FC = () => {
                   const source = parts[parts.length - 1]
                   const dateSource = source === 'planned' ? 'planned' : 'actual'
                   const typePart = parts.slice(0, -1).join('-')
-                  
+
                   if (typePart === 'start-date') {
                     setMilestoneReferenceDateType('start-date')
                     setMilestoneReferenceDateSource(dateSource)
@@ -4844,7 +4841,7 @@ const ProjectDetail: React.FC = () => {
                 </Select.Option>
               </Select.OptGroup>
             </Select>
-            
+
             {/* Dependent dropdown for checklist selection */}
             {(milestoneReferenceDateType === 'checklist-start-date' || milestoneReferenceDateType === 'checklist-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4865,7 +4862,7 @@ const ProjectDetail: React.FC = () => {
                   {stageOrder.map(stage => {
                     const stageTasks = tasks.filter(t => t.stage === stage)
                     if (stageTasks.length === 0) return null
-                    
+
                     return (
                       <Select.OptGroup key={stage} label={stageLabels[stage]}>
                         {stageTasks.map((task, idx) => {
@@ -4884,9 +4881,9 @@ const ProjectDetail: React.FC = () => {
                     )
                   })}
                 </Select>
-            </div>
+              </div>
             )}
-            
+
             {/* Dependent dropdown for stage selection */}
             {(milestoneReferenceDateType === 'stage-start-date' || milestoneReferenceDateType === 'stage-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4916,7 +4913,7 @@ const ProjectDetail: React.FC = () => {
                 </Select>
               </div>
             )}
-            
+
             {/* Dependent dropdown for milestone selection */}
             {(milestoneReferenceDateType === 'milestone-start-date' || milestoneReferenceDateType === 'milestone-end-date') && (
               <div style={{ marginTop: 16 }}>
@@ -4946,7 +4943,7 @@ const ProjectDetail: React.FC = () => {
                 </Select>
               </div>
             )}
-            </div>
+          </div>
         </div>
       </Modal>
 
@@ -5032,7 +5029,7 @@ const ProjectDetail: React.FC = () => {
                     Months
                   </Radio>
                 </Radio.Group>
-          </div>
+              </div>
             </>
           )}
         </div>
@@ -5059,7 +5056,7 @@ const ProjectDetail: React.FC = () => {
           <div>
             <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>
               What should trigger milestone completion?
-              </Text>
+            </Text>
             <Radio.Group
               value={completionTargetType}
               onChange={(e) => {
@@ -5082,7 +5079,7 @@ const ProjectDetail: React.FC = () => {
                 Checklist completion
               </Radio>
             </Radio.Group>
-            </div>
+          </div>
 
           {completionTargetType === 'stage' && (
             <div>
@@ -5097,7 +5094,7 @@ const ProjectDetail: React.FC = () => {
                       const exists = milestoneLinkedStageKeys.includes(stageKey)
                       if (exists) {
                         setMilestoneLinkedStageKeys(prev => prev.filter(key => key !== stageKey))
-                } else {
+                      } else {
                         setMilestoneLinkedStageKeys(prev => [...prev, stageKey])
                       }
                     }}
@@ -5268,11 +5265,11 @@ const ProjectDetail: React.FC = () => {
                   const value = milestoneEndRuleDays
                   const directionLabel =
                     milestoneEndRuleDirection === 'after' ? 'after' : 'before'
-                  const unitLabel = milestoneEndRuleUnit === 'days' 
+                  const unitLabel = milestoneEndRuleUnit === 'days'
                     ? `day${value === 1 ? '' : 's'}`
                     : milestoneEndRuleUnit === 'weeks'
-                    ? `week${value === 1 ? '' : 's'}`
-                    : `month${value === 1 ? '' : 's'}`
+                      ? `week${value === 1 ? '' : 's'}`
+                      : `month${value === 1 ? '' : 's'}`
                   return `${directionLabel} ${value} ${unitLabel} from start`
                 }
                 return 'exactly from start'
@@ -5437,51 +5434,51 @@ const ProjectDetail: React.FC = () => {
                     End Date: {dayjs(milestone.date).add(editingMilestoneRulesState.duration, 'day').format('DD MMM YYYY')}
                   </Text>
                 )}
-          </div>
+              </div>
 
-          <div style={{
-            display: 'flex',
-            gap: '8px',
-            justifyContent: 'flex-end',
-            paddingTop: '8px'
-          }}>
-            <Button
-              onClick={() => {
+              <div style={{
+                display: 'flex',
+                gap: '8px',
+                justifyContent: 'flex-end',
+                paddingTop: '8px'
+              }}>
+                <Button
+                  onClick={() => {
                     setEditingMilestoneRules(null);
                     setEditingMilestoneRulesState({});
-              }}
-              style={{
-                backgroundColor: '#f5f5f5',
-                border: '1px solid #f0f0f0',
-                borderRadius: '6px',
-                color: '#666',
-                fontSize: '12px',
-                padding: '4px 12px',
-                height: '28px'
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
+                  }}
+                  style={{
+                    backgroundColor: '#f5f5f5',
+                    border: '1px solid #f0f0f0',
+                    borderRadius: '6px',
+                    color: '#666',
+                    fontSize: '12px',
+                    padding: '4px 12px',
+                    height: '28px'
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
                   onClick={() => {
                     handleMilestoneRulesChange(editingMilestoneRules, editingMilestoneRulesState);
                     setEditingMilestoneRulesState({});
                   }}
-              style={{
-                backgroundColor: '#E23151',
-                borderColor: '#E23151',
-                borderRadius: '6px',
-                color: 'white',
-                fontSize: '12px',
-                padding: '4px 12px',
-                height: '28px'
-              }}
-            >
+                  style={{
+                    backgroundColor: '#E23151',
+                    borderColor: '#E23151',
+                    borderRadius: '6px',
+                    color: 'white',
+                    fontSize: '12px',
+                    padding: '4px 12px',
+                    height: '28px'
+                  }}
+                >
                   Save Rules
-            </Button>
-          </div>
-        </div>
-      </Modal>
+                </Button>
+              </div>
+            </div>
+          </Modal>
         );
       })()}
 

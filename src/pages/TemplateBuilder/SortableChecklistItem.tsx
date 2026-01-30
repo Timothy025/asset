@@ -322,6 +322,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                         subStage={subStage}
                                                         allTasks={allTasks}
                                                         onUpdateSubStage={onUpdateSubStage}
+                                                        showDuration={false}
                                                     />
                                                 </div>
                                             }

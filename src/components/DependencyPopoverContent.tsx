@@ -10,13 +10,15 @@ interface DependencyPopoverContentProps {
     subStage: SubStage;
     allTasks: Array<{ id: string; text: string }>;
     onUpdateSubStage: (stageId: string, subStageId: string, updates: Partial<SubStage>) => void;
+    showDuration?: boolean;
 }
 
 const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
     stageId,
     subStage,
     allTasks,
-    onUpdateSubStage
+    onUpdateSubStage,
+    showDuration = true
 }) => {
     const currentDependency = subStage.dependencies?.[0]; // Assume single dependency
 
@@ -32,6 +34,7 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
     const [delayDays, setDelayDays] = useState<number>(() => {
         return Math.abs(currentDependency?.lag || 0);
     });
+    const [duration, setDuration] = useState<number>(subStage.endDateDays || 0);
 
     // Sync state if external subStage changes
     useEffect(() => {
@@ -41,7 +44,8 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
         const lag = currentDependency?.lag || 0;
         setDelayType(lag < 0 ? 'Lead by' : 'Lag by');
         setDelayDays(Math.abs(lag));
-    }, [currentDependency]);
+        setDuration(subStage.endDateDays || 0);
+    }, [currentDependency, subStage.endDateDays]);
 
     // Filter available tasks (exclude self)
     const availableTasks = allTasks.filter(t => t.id !== subStage.id);
@@ -58,7 +62,13 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
 
         // Replace the entire dependencies array with just this one
         const newDeps = [{ targetId: selectedTaskId, type: selectedType, lag: lagValue }];
-        onUpdateSubStage(stageId, subStage.id, { dependencies: newDeps });
+
+        const updates: any = { dependencies: newDeps };
+        if (showDuration) {
+            updates.endDateDays = duration;
+        }
+
+        onUpdateSubStage(stageId, subStage.id, updates);
     };
 
     const handleRemove = () => {
@@ -140,6 +150,21 @@ const DependencyPopoverContent: React.FC<DependencyPopoverContentProps> = ({
                         />
                     </div>
                 </div>
+
+                {/* Duration */}
+                {showDuration && (
+                    <div>
+                        <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Duration</div>
+                        <InputNumber
+                            style={{ width: '100%' }}
+                            value={duration}
+                            min={0}
+                            onChange={(val: number | null) => setDuration(val || 0)}
+                            size="small"
+                            placeholder="Duration (days)"
+                        />
+                    </div>
+                )}
 
                 {/* Legend */}
                 <div style={{ background: '#f5f5f5', padding: 8, borderRadius: 4, marginTop: 4 }}>

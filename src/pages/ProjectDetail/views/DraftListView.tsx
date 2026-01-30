@@ -148,6 +148,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     isNew?: boolean;
     ruleType?: 'date' | 'dependency';
     dependencies?: { targetId: string; type: string; lag?: number }[];
+    endDateDays?: number;
   }>>>({
     'technical-site-survey': [],
     'preliminary-quotation': [],
@@ -877,6 +878,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       isNew?: boolean;
       ruleType?: 'date' | 'dependency';
       dependencies?: { targetId: string; type: string; lag?: number }[];
+      endDateDays?: number;
     };
     checklistTitle: string;
     isExpanded: boolean;
@@ -1007,75 +1009,72 @@ const DraftListView: React.FC<DraftListViewProps> = ({
             }
             extra={
               <Space size="small" onClick={(e) => e.stopPropagation()}>
-                {(checklist.isNew || (checklist.dependencies && checklist.dependencies.length > 0)) && (
-                  <div style={{ display: 'flex', alignItems: 'center', marginRight: '8px' }}>
-                    <Popover
-                      content={
-                        <div
-                          onClick={(e) => e.stopPropagation()}
-                          onMouseDown={(e) => e.stopPropagation()}
-                          onMouseUp={(e) => e.stopPropagation()}
-                        >
-                          <DependencyPopoverContent
-                            stageId={stage}
-                            subStage={checklist as any}
-                            allTasks={allTasks}
-                            onUpdateSubStage={(stageId, subStageId, updates) =>
-                              onUpdateChecklistSubStage(stageId as ProjectStage, subStageId, updates)
-                            }
-                          />
-                        </div>
-                      }
-                      title={checklist.dependencies && checklist.dependencies.length > 0 ? "Edit Dependency" : "Add Dependency"}
-                      trigger="click"
-                      open={isPopoverOpen}
-                      onOpenChange={setIsPopoverOpen}
-                      placement="bottomLeft"
-                      overlayStyle={{ width: 450 }}
-                    >
-                      {checklist.dependencies && checklist.dependencies.length > 0 ? (
-                        (() => {
-                          const dep = checklist.dependencies![0];
-                          const targetTask = allTasks.find(t => t.id === dep.targetId);
-                          const taskIdx = targetTask ? targetTask.index : -1;
-                          const label = taskIdx !== -1 ? `${taskIdx}${dep.type}` : `${dep.type}`;
-                          return (
-                            <Tag
-                              color="blue"
-                              closable
-                              onClose={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                onUpdateChecklistSubStage(stage, checklist.id, { dependencies: [] });
-                              }}
-                              style={{ margin: 0, fontSize: '11px', cursor: 'pointer' }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setIsPopoverOpen(true);
-                              }}
-                            >
-                              {label}
-                            </Tag>
-                          );
-                        })()
-                      ) : (
-                        checklist.isNew && (
-                          <Button
-                            type="link"
-                            size="small"
+                <div style={{ display: 'flex', alignItems: 'center', marginRight: '8px' }}>
+                  <Popover
+                    content={
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onMouseUp={(e) => e.stopPropagation()}
+                      >
+                        <DependencyPopoverContent
+                          stageId={stage}
+                          subStage={checklist as any}
+                          allTasks={allTasks}
+                          onUpdateSubStage={(stageId, subStageId, updates) =>
+                            onUpdateChecklistSubStage(stageId as ProjectStage, subStageId, updates)
+                          }
+                          showDuration={true}
+                        />
+                      </div>
+                    }
+                    title={checklist.dependencies && checklist.dependencies.length > 0 ? "Edit Dependency" : "Add Dependency"}
+                    trigger="click"
+                    open={isPopoverOpen}
+                    onOpenChange={setIsPopoverOpen}
+                    placement="bottomLeft"
+                    overlayStyle={{ width: 450 }}
+                  >
+                    {checklist.dependencies && checklist.dependencies.length > 0 ? (
+                      (() => {
+                        const dep = checklist.dependencies![0];
+                        const targetTask = allTasks.find(t => t.id === dep.targetId);
+                        const taskIdx = targetTask ? targetTask.index : -1;
+                        const label = taskIdx !== -1 ? `${taskIdx}${dep.type}` : `${dep.type}`;
+                        return (
+                          <Tag
+                            color="blue"
+                            closable
+                            onClose={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              onUpdateChecklistSubStage(stage, checklist.id, { dependencies: [] });
+                            }}
+                            style={{ margin: 0, fontSize: '11px', cursor: 'pointer' }}
                             onClick={(e) => {
                               e.stopPropagation();
                               setIsPopoverOpen(true);
                             }}
-                            style={{ padding: 0, height: 'auto', fontSize: '11px', color: '#E23151' }}
                           >
-                            Add Dependency
-                          </Button>
-                        )
-                      )}
-                    </Popover>
-                  </div>
-                )}
+                            {label}
+                          </Tag>
+                        );
+                      })()
+                    ) : (
+                      <Button
+                        type="link"
+                        size="small"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsPopoverOpen(true);
+                        }}
+                        style={{ padding: 0, height: 'auto', fontSize: '11px', color: '#E23151' }}
+                      >
+                        Add Dependency
+                      </Button>
+                    )}
+                  </Popover>
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
                   <DatePicker.RangePicker
