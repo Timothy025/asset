@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { 
-  Card, 
-  Space, 
-  Typography, 
+import {
+  Card,
+  Space,
+  Typography,
   Button,
   message,
   Form,
@@ -19,8 +19,11 @@ import {
   Collapse,
   Tooltip,
   Table,
-  InputNumber
+  InputNumber,
+  Tag,
+  Popover
 } from 'antd';
+import DependencyPopoverContent from '../../../components/DependencyPopoverContent';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
@@ -55,6 +58,17 @@ const { Text, Title } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 const { Panel } = Collapse;
+
+interface KPITargetItem {
+  id: string;
+  name: string;
+  targetDays?: number;
+}
+
+interface MilestoneItem {
+  id: string;
+  name: string;
+}
 
 interface DraftListViewProps {
   tasks: Task[];
@@ -122,15 +136,18 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     assignee: '',
     dataType: 'string'
   });
-  
+
   // Checklist state - similar to Template Builder
-  const [checklists, setChecklists] = useState<Record<ProjectStage, Array<{ 
-    id: string; 
-    title: string; 
+  const [checklists, setChecklists] = useState<Record<ProjectStage, Array<{
+    id: string;
+    title: string;
     tasks: Task[];
     dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
     assignees: string[];
     isMilestoneChecklist?: boolean;
+    isNew?: boolean;
+    ruleType?: 'date' | 'dependency';
+    dependencies?: { targetId: string; type: string; lag?: number }[];
   }>>>({
     'technical-site-survey': [],
     'preliminary-quotation': [],
@@ -148,21 +165,25 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
 
   // KPI Target and Milestone state
-  interface KPITargetItem {
-    id: string;
-    name: string;
-    targetDays?: number;
-  }
-
-  interface MilestoneItem {
-    id: string;
-    name: string;
-  }
+  const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
+    'kpi-1': {
+      startMilestoneName: 'Project Start',
+      endMilestoneName: 'Permits approved'
+    },
+    'kpi-2': {
+      startMilestoneName: 'Installation completed',
+      endMilestoneName: 'Go-live'
+    },
+    'kpi-3': {
+      startMilestoneName: 'Project Start',
+      endMilestoneName: 'Go-live'
+    }
+  };
 
   const [kpiTargets, setKpiTargets] = useState<KPITargetItem[]>([
-    { id: 'kpi-1', name: 'Time to ground' },
-    { id: 'kpi-2', name: 'Awaiting connection' },
-    { id: 'kpi-3', name: 'Time to market' }
+    { id: 'kpi-1', name: 'Time to ground', targetDays: 30 },
+    { id: 'kpi-2', name: 'Awaiting connection', targetDays: 45 },
+    { id: 'kpi-3', name: 'Time to market', targetDays: 90 }
   ]);
   const [milestones, setMilestones] = useState<MilestoneItem[]>([]);
   const [milestoneChecklistMap, setMilestoneChecklistMap] = useState<Record<string, string>>({});
@@ -186,7 +207,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   const handleAddChecklistItem = async () => {
     try {
       const values = await addItemForm.validateFields();
-      
+
       const newItem = {
         id: `item-${Date.now()}`,
         label: values.label,
@@ -233,16 +254,16 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    
+
     setChecklists(prev => ({
       ...prev,
-      [stage]: prev[stage].map(checklist => 
+      [stage]: prev[stage].map(checklist =>
         checklist.id === checklistId
           ? { ...checklist, tasks: [...checklist.tasks, newTask] }
           : checklist
       )
     }));
-    
+
     message.success('New task added successfully!');
   };
 
@@ -264,7 +285,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     };
 
     message.success(`New task "${newTask.title}" added to ${stageLabels[stage]}!`);
-    
+
     setShowAddTaskForm(prev => ({ ...prev, [stage]: false }));
     setNewTask({
       title: '',
@@ -300,9 +321,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Initialize checklists from tasks if not already set
   useEffect(() => {
     setChecklists(prev => {
-      const newChecklists: Record<ProjectStage, Array<{ 
-        id: string; 
-        title: string; 
+      const newChecklists: Record<ProjectStage, Array<{
+        id: string;
+        title: string;
         tasks: Task[];
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
@@ -317,7 +338,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         'grid-connection-waiting': [],
         'commissioning': []
       };
-      
+
       let hasChanges = false;
       Object.entries(tasksByStage).forEach(([stage, stageTasks]) => {
         const stageKey = stage as ProjectStage;
@@ -349,7 +370,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           }));
         }
       });
-      
+
       return hasChanges ? newChecklists : prev;
     });
   }, [tasks.length]); // Only run when number of tasks changes
@@ -363,7 +384,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       title: 'New Checklist',
       tasks: [],
       dateRange: [startDate, endDate] as [dayjs.Dayjs, dayjs.Dayjs],
-      assignees: []
+      assignees: [],
+      isNew: true,
+      ruleType: 'date' as const
     };
     setChecklists(prev => ({
       ...prev,
@@ -385,13 +408,13 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Handle updating checklist title
   const handleUpdateChecklistTitle = (checklistId: string, title: string) => {
     if (!title.trim()) return; // Don't update if empty
-    
+
     setChecklistTitles(prev => ({ ...prev, [checklistId]: title }));
     // Also update in checklists state
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<{ 
-        id: string; 
-        title: string; 
+      const updated: Record<ProjectStage, Array<{
+        id: string;
+        title: string;
         tasks: Task[];
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
@@ -406,13 +429,13 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         'grid-connection-waiting': [],
         'commissioning': []
       };
-      
+
       Object.keys(prev).forEach(stage => {
-        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => 
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c =>
           c.id === checklistId ? { ...c, title } : c
         );
       });
-      
+
       return updated;
     });
   };
@@ -420,9 +443,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Handle updating checklist date range
   const handleUpdateChecklistDateRange = useCallback((checklistId: string, dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => {
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<{ 
-        id: string; 
-        title: string; 
+      const updated: Record<ProjectStage, Array<{
+        id: string;
+        title: string;
         tasks: Task[];
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
@@ -437,13 +460,13 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         'grid-connection-waiting': [],
         'commissioning': []
       };
-      
+
       Object.keys(prev).forEach(stage => {
-        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => 
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c =>
           c.id === checklistId ? { ...c, dateRange } : c
         );
       });
-      
+
       return updated;
     });
   }, []);
@@ -451,9 +474,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Handle updating checklist assignees
   const handleUpdateChecklistAssignees = useCallback((checklistId: string, assignees: string[]) => {
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<{ 
-        id: string; 
-        title: string; 
+      const updated: Record<ProjectStage, Array<{
+        id: string;
+        title: string;
         tasks: Task[];
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
@@ -469,13 +492,13 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         'grid-connection-waiting': [],
         'commissioning': []
       };
-      
+
       Object.keys(prev).forEach(stage => {
-        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => 
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c =>
           c.id === checklistId ? { ...c, assignees } : c
         );
       });
-      
+
       return updated;
     });
   }, []);
@@ -483,13 +506,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Handle updating checklist milestone flag
   const handleUpdateChecklistMilestone = useCallback((checklistId: string, isMilestoneChecklist: boolean) => {
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<{ 
-        id: string; 
-        title: string; 
+      const updated: Record<ProjectStage, Array<{
+        id: string;
+        title: string;
         tasks: Task[];
         dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
         assignees: string[];
         isMilestoneChecklist?: boolean;
+        ruleType?: 'date' | 'dependency';
+        isNew?: boolean;
       }>> = {
         'technical-site-survey': [],
         'preliminary-quotation': [],
@@ -501,18 +526,59 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         'grid-connection-waiting': [],
         'commissioning': []
       };
-      
+
       Object.keys(prev).forEach(stage => {
-        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => 
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c =>
           c.id === checklistId ? { ...c, isMilestoneChecklist } : c
         );
       });
-      
+
       return updated;
     });
     if (isMilestoneChecklist) {
       message.success('Milestone added for this checklist');
     }
+  }, []);
+
+  // Handle updating checklist rule type
+  const handleUpdateChecklistRuleType = useCallback((checklistId: string, ruleType: 'date' | 'dependency') => {
+    setChecklists(prev => {
+      const updated: Record<ProjectStage, Array<any>> = {
+        'technical-site-survey': [],
+        'preliminary-quotation': [],
+        'executive-design': [],
+        'quotation': [],
+        'permitting': [],
+        'installation-planning': [],
+        'installation': [],
+        'grid-connection-waiting': [],
+        'commissioning': []
+      };
+
+      Object.keys(prev).forEach(stage => {
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c =>
+          c.id === checklistId ? { ...c, ruleType } : c
+        );
+      });
+
+      return updated;
+    });
+  }, []);
+
+  const handleUpdateChecklistSubStage = useCallback((stage: ProjectStage, checklistId: string, updates: any) => {
+    setChecklists(prev => {
+      const stageChecklists = prev[stage];
+      if (!stageChecklists) return prev;
+
+      const updated = stageChecklists.map(c =>
+        c.id === checklistId ? { ...c, ...updates } : c
+      );
+
+      return {
+        ...prev,
+        [stage]: updated
+      };
+    });
   }, []);
 
   // Handle toggle expand
@@ -534,13 +600,13 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   const handleChecklistDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     const activeId = active.id as string;
-    
+
     // Handle task/item drag
     if (activeId.includes('-item-')) {
       handleTaskDragEnd(event);
       return;
     }
-    
+
     setActiveChecklistId(null);
 
     if (!over) return;
@@ -579,18 +645,18 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
       setChecklists(prev => {
         const newChecklists = { ...prev };
-        
+
         // Remove from source stage
         newChecklists[activeParsed.stage] = prev[activeParsed.stage].filter(
           c => c.id !== activeParsed.checklistId
         );
-        
+
         // Insert into target stage
         const newTargetChecklists = [...targetChecklists];
         const insertIndex = targetIndex >= 0 ? targetIndex : targetChecklists.length;
         newTargetChecklists.splice(insertIndex, 0, activeChecklist);
         newChecklists[overParsed.stage] = newTargetChecklists;
-        
+
         return newChecklists;
       });
     }
@@ -641,7 +707,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         dateRange: [startDate, endDate] as [dayjs.Dayjs, dayjs.Dayjs],
         assignees: []
       };
-      
+
       setChecklists(prev => ({
         ...prev,
         [activeParsed.stage]: prev[activeParsed.stage].map(c =>
@@ -660,14 +726,14 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     if (overParsed) {
       // Moving to another checklist
       const targetChecklist = checklists[overParsed.stage]?.find(c => c.id === overParsed.checklistId);
-      
+
       if (targetChecklist) {
         // Find target task index
         const targetTaskIndex = targetChecklist.tasks.findIndex(t => t.id === overParsed.itemId);
-        
+
         setChecklists(prev => {
           const newChecklists = { ...prev };
-          
+
           if (activeParsed.stage === overParsed.stage) {
             // Same stage - reorder within or between checklists
             newChecklists[activeParsed.stage] = prev[activeParsed.stage].map(c => {
@@ -710,7 +776,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 ? { ...c, tasks: c.tasks.filter(t => t.id !== activeParsed.itemId) }
                 : c
             );
-            
+
             // Add to target
             newChecklists[overParsed.stage] = prev[overParsed.stage].map(c => {
               if (c.id === overParsed.checklistId) {
@@ -725,7 +791,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               return c;
             });
           }
-          
+
           return newChecklists;
         });
         return;
@@ -738,7 +804,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       const targetStage = checklistParts[0] as ProjectStage;
       const targetChecklistId = checklistParts[1];
       const targetChecklist = checklists[targetStage]?.find(c => c.id === targetChecklistId);
-      
+
       if (targetChecklist) {
         setChecklists(prev => ({
           ...prev,
@@ -795,16 +861,22 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onDeleteChecklist,
     onAddTask,
     renderChecklistItem,
-    onTitleChange
+    onTitleChange,
+    onUpdateRuleType,
+    allTasks,
+    onUpdateChecklistSubStage
   }: {
     stage: ProjectStage;
-    checklist: { 
-      id: string; 
-      title: string; 
+    checklist: {
+      id: string;
+      title: string;
       tasks: Task[];
       dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
       assignees: string[];
       isMilestoneChecklist?: boolean;
+      isNew?: boolean;
+      ruleType?: 'date' | 'dependency';
+      dependencies?: { targetId: string; type: string; lag?: number }[];
     };
     checklistTitle: string;
     isExpanded: boolean;
@@ -817,6 +889,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onAddTask: (stage: ProjectStage, checklistId: string) => void;
     renderChecklistItem: (task: Task) => React.ReactNode;
     onTitleChange: (checklistId: string, value: string) => void;
+    onUpdateRuleType: (checklistId: string, ruleType: 'date' | 'dependency') => void;
+    allTasks: Array<{ id: string; text: string; index: number }>;
+    onUpdateChecklistSubStage: (stage: ProjectStage, checklistId: string, updates: any) => void;
   }) {
     const {
       attributes,
@@ -845,10 +920,12 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       }
     }, [checklist.id, onToggleExpand]);
 
+    const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+
     return (
-      <div 
-        ref={setNodeRef} 
-        style={style} 
+      <div
+        ref={setNodeRef}
+        style={style}
         {...attributes}
         className={checklist.isMilestoneChecklist ? 'milestone-checklist-wrapper' : ''}
       >
@@ -859,13 +936,13 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           onChange={handleCollapseChange}
           expandIconPosition="end"
           expandIcon={({ isActive }) => (
-            <FontAwesomeIcon 
-              icon={faChevronDown} 
-              style={{ 
+            <FontAwesomeIcon
+              icon={faChevronDown}
+              style={{
                 transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                 transition: 'transform 0.3s',
                 fontSize: '12px'
-              }} 
+              }}
             />
           )}
         >
@@ -930,6 +1007,75 @@ const DraftListView: React.FC<DraftListViewProps> = ({
             }
             extra={
               <Space size="small" onClick={(e) => e.stopPropagation()}>
+                {(checklist.isNew || (checklist.dependencies && checklist.dependencies.length > 0)) && (
+                  <div style={{ display: 'flex', alignItems: 'center', marginRight: '8px' }}>
+                    <Popover
+                      content={
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          onMouseDown={(e) => e.stopPropagation()}
+                          onMouseUp={(e) => e.stopPropagation()}
+                        >
+                          <DependencyPopoverContent
+                            stageId={stage}
+                            subStage={checklist as any}
+                            allTasks={allTasks}
+                            onUpdateSubStage={(stageId, subStageId, updates) =>
+                              onUpdateChecklistSubStage(stageId as ProjectStage, subStageId, updates)
+                            }
+                          />
+                        </div>
+                      }
+                      title={checklist.dependencies && checklist.dependencies.length > 0 ? "Edit Dependency" : "Add Dependency"}
+                      trigger="click"
+                      open={isPopoverOpen}
+                      onOpenChange={setIsPopoverOpen}
+                      placement="bottomLeft"
+                      overlayStyle={{ width: 450 }}
+                    >
+                      {checklist.dependencies && checklist.dependencies.length > 0 ? (
+                        (() => {
+                          const dep = checklist.dependencies![0];
+                          const targetTask = allTasks.find(t => t.id === dep.targetId);
+                          const taskIdx = targetTask ? targetTask.index : -1;
+                          const label = taskIdx !== -1 ? `${taskIdx}${dep.type}` : `${dep.type}`;
+                          return (
+                            <Tag
+                              color="blue"
+                              closable
+                              onClose={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onUpdateChecklistSubStage(stage, checklist.id, { dependencies: [] });
+                              }}
+                              style={{ margin: 0, fontSize: '11px', cursor: 'pointer' }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setIsPopoverOpen(true);
+                              }}
+                            >
+                              {label}
+                            </Tag>
+                          );
+                        })()
+                      ) : (
+                        checklist.isNew && (
+                          <Button
+                            type="link"
+                            size="small"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsPopoverOpen(true);
+                            }}
+                            style={{ padding: 0, height: 'auto', fontSize: '11px', color: '#E23151' }}
+                          >
+                            Add Dependency
+                          </Button>
+                        )
+                      )}
+                    </Popover>
+                  </div>
+                )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
                   <DatePicker.RangePicker
@@ -1000,7 +1146,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 const checklistTemplate = checklistsWithSignatureDate.find(c => c.id === checklist.id);
                 const usesSignatureDate = checklistTemplate?.startDateType === 'signature-date';
                 const signatureDateMissing = !project?.signatureDate;
-                
+
                 if (usesSignatureDate && signatureDateMissing) {
                   return (
                     <div style={{
@@ -1011,8 +1157,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                       borderRadius: '4px',
                       borderLeft: '3px solid #ff4d4f'
                     }}>
-                      <Text style={{ 
-                        fontSize: '11px', 
+                      <Text style={{
+                        fontSize: '11px',
                         color: '#ff4d4f',
                         fontWeight: 500,
                         display: 'block'
@@ -1039,13 +1185,13 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     />
                   ))}
                 </SortableContext>
-                
+
                 {checklist.tasks.length === 0 && (
                   <div className="empty-checklist-message">
                     No tasks yet. Click "+ Add Task" below to add a task to this checklist.
                   </div>
                 )}
-                
+
                 <div style={{ marginTop: 8 }}>
                   <Button
                     type="text"
@@ -1126,9 +1272,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     return (
       <div ref={setNodeRef} style={style} {...attributes}>
         <div className="checklist-task-item" style={{ position: 'relative' }}>
-      <div
+          <div
             {...listeners}
-        style={{
+            style={{
               cursor: 'grab',
               position: 'absolute',
               left: '4px',
@@ -1164,7 +1310,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               bordered={false}
             />
           </Col>
-          
+
           <Col style={{ width: '160px' }}>
             <Select
               placeholder="Data Type"
@@ -1181,14 +1327,14 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               <Option value="textarea">Long Text</Option>
             </Select>
           </Col>
-          
+
           <Col>
             <Button
               type="text"
               icon={<FontAwesomeIcon icon={faTrash} />}
               onClick={() => message.info('Delete functionality would be implemented here')}
               size="small"
-              style={{ 
+              style={{
                 color: '#E23151',
                 border: 'none',
                 boxShadow: 'none'
@@ -1196,7 +1342,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
             />
           </Col>
         </Row>
-        
+
         {task.title && task.title.toLowerCase().includes('choice') && (
           <div className="task-options-container">
             <Space direction="vertical" style={{ width: '100%' }} size={4}>
@@ -1247,6 +1393,22 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     );
   }, [checklists]);
 
+  // Calculate all tasks for dependencies popover
+  const allTasks = useMemo(() => {
+    const tasks: Array<{ id: string, text: string, index: number }> = [];
+    let taskIdx = 2; // Start from 2 as Project is 1
+    Object.entries(checklists).forEach(([stage, stageChecklists]) => {
+      stageChecklists.forEach(checklist => {
+        tasks.push({
+          id: checklist.id,
+          text: checklist.title || 'Untitled checklist',
+          index: taskIdx++
+        });
+      });
+    });
+    return tasks;
+  }, [checklists]);
+
   // Calculate stage date range from all checklists
   const getCalculatedStageDateRange = useCallback((stage: ProjectStage): string => {
     const stageChecklists = checklists[stage];
@@ -1256,7 +1418,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
 
     const validDateRanges = stageChecklists
       .map(c => c.dateRange)
-      .filter((range): range is [dayjs.Dayjs, dayjs.Dayjs] => 
+      .filter((range): range is [dayjs.Dayjs, dayjs.Dayjs] =>
         range !== null && range[0] !== null && range[1] !== null
       );
 
@@ -1267,10 +1429,10 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     const allStartDates = validDateRanges.map(r => r[0]);
     const allEndDates = validDateRanges.map(r => r[1]);
 
-    const earliestStart = allStartDates.reduce((min, date) => 
+    const earliestStart = allStartDates.reduce((min, date) =>
       date.isBefore(min) ? date : min, allStartDates[0]
     );
-    const latestEnd = allEndDates.reduce((max, date) => 
+    const latestEnd = allEndDates.reduce((max, date) =>
       date.isAfter(max) ? date : max, allEndDates[0]
     );
 
@@ -1289,12 +1451,12 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         className="template-stages-collapse"
         expandIconPosition="end"
         expandIcon={({ isActive }) => (
-          <FontAwesomeIcon 
-            icon={faChevronDown} 
-            style={{ 
+          <FontAwesomeIcon
+            icon={faChevronDown}
+            style={{
               transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
               transition: 'transform 0.3s'
-            }} 
+            }}
           />
         )}
         style={{ marginBottom: 16 }}
@@ -1309,134 +1471,147 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           className="template-stage-panel"
         >
           <div style={{ display: 'flex', flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
-            {/* KPI Target Definition Table */}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
-                KPI Target Definition
-              </Title>
-              <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-                <Table
-                  dataSource={kpiTargets}
-                  rowKey="id"
-                  pagination={false}
-                  size="small"
-                  bordered={false}
-                  scroll={{ x: 'max-content' }}
-                  columns={[
-                    {
-                      title: '#',
-                      key: 'sno',
-                      width: 60,
-                      render: (_: any, __: any, index: number) => (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {index + 1}
-                        </Text>
-                      )
-                    },
-                    {
-                      title: 'KPI Target Name',
-                      key: 'name',
-                      dataIndex: 'name',
-                      render: (text: string) => (
-                        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                          {text}
-                        </Text>
-                      )
-                    },
-                    {
-                      title: 'Target Days',
-                      key: 'targetDays',
-                      width: 150,
-                      render: (_: any, record: KPITargetItem) => {
+            <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+              <Table
+                dataSource={kpiTargets.map((kpi, index) => {
+                  const masterKpi = KPI_MASTER_DATA[kpi.id];
+                  return {
+                    key: kpi.id,
+                    id: kpi.id,
+                    name: kpi.name,
+                    type: 'kpi',
+                    targetDays: kpi.targetDays,
+                    index: index + 1,
+                    children: [
+                      {
+                        key: `${kpi.id}-start`,
+                        id: `${kpi.id}-start`,
+                        name: masterKpi?.startMilestoneName || 'Start Milestone',
+                        type: 'start',
+                        parentId: kpi.id
+                      },
+                      {
+                        key: `${kpi.id}-end`,
+                        id: `${kpi.id}-end`,
+                        name: masterKpi?.endMilestoneName || 'End Milestone',
+                        type: 'end',
+                        parentId: kpi.id
+                      }
+                    ]
+                  };
+                })}
+                rowKey="key"
+                pagination={false}
+                size="small"
+                bordered={false}
+                defaultExpandAllRows={true}
+                indentSize={24}
+                expandable={{ expandIconColumnIndex: 0 }}
+                columns={[
+                  {
+                    title: '#',
+                    key: 'sno',
+                    width: 50,
+                    render: (_: any, record: any) => {
+                      if (record.type === 'kpi') {
+                        return <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{record.index}</Text>;
+                      }
+                      return null;
+                    }
+                  },
+                  {
+                    title: 'KPI Name',
+                    key: 'name',
+                    dataIndex: 'name',
+                    width: 250,
+                    render: (text: string, record: any) => {
+                      if (record.type === 'kpi') {
+                        return <Text strong style={{ fontSize: '13px', color: '#262626' }}>{text}</Text>;
+                      }
+                      return null;
+                    }
+                  },
+                  {
+                    title: 'Milestones',
+                    key: 'milestones',
+                    width: 250,
+                    render: (_: any, record: any) => {
+                      if (record.type === 'start' || record.type === 'end') {
+                        const prefix = record.type === 'start' ? 'Start - ' : 'End - ';
+                        return <Text type="secondary" style={{ paddingLeft: 8, fontSize: '12px' }}>{prefix}{record.name}</Text>;
+                      }
+                      return null;
+                    }
+                  },
+                  {
+                    title: 'Checklist',
+                    key: 'checklist',
+                    width: 250,
+                    render: (_: any, record: any) => {
+                      if (record.type === 'kpi') return null;
+
+                      // Get all checklists
+                      const allChecklists = Object.entries(checklists).flatMap(([stage, stageChecklists]) =>
+                        stageChecklists.map(checklist => ({
+                          id: checklist.id,
+                          title: checklist.title || 'Untitled checklist',
+                          stageLabel: stageLabels[stage as ProjectStage]
+                        }))
+                      );
+
+                      const selectedChecklistId = milestoneChecklistMap[record.id];
+                      const selectedChecklist = allChecklists.find(c => c.id === selectedChecklistId);
+
+                      return (
+                        <Select
+                          placeholder="Select checklist"
+                          value={selectedChecklistId}
+                          onChange={(val) => {
+                            setMilestoneChecklistMap(prev => ({ ...prev, [record.id]: val }));
+                          }}
+                          style={{ width: '100%' }}
+                          size="small"
+                          allowClear
+                          showSearch
+                          bordered={false}
+                          filterOption={(input, option) =>
+                            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                          }
+                        >
+                          {allChecklists.map((c: any) => (
+                            <Select.Option key={c.id} value={c.id} label={`${c.stageLabel} - ${c.title}`}>
+                              <span style={{ fontSize: '12px' }}>{c.stageLabel} - {c.title}</span>
+                            </Select.Option>
+                          ))}
+                        </Select>
+                      );
+                    }
+                  },
+                  {
+                    title: 'Target Days',
+                    key: 'targetDays',
+                    width: 120,
+                    render: (_: any, record: any) => {
+                      if (record.type === 'kpi') {
                         return (
                           <InputNumber
                             min={0}
-                            placeholder="Enter days"
-                            value={record.targetDays ?? undefined}
-                            onChange={(value) => {
+                            value={record.targetDays}
+                            onChange={(val) => {
                               setKpiTargets(prev =>
-                                prev.map(kpiTarget =>
-                                  kpiTarget.id === record.id
-                                    ? { ...kpiTarget, targetDays: typeof value === 'number' ? value : undefined }
-                                    : kpiTarget
-                                )
+                                prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
                               )
                             }}
-                            style={{ width: '100%' }}
                             size="small"
+                            style={{ width: '100%', fontSize: '12px' }}
                           />
-                        )
+                        );
                       }
+                      return null;
                     }
-                  ]}
-                />
-              </div>
-            </div>
-
-            {/* Milestone Definition Table */}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <Title level={5} style={{ margin: '0 0 12px 0', color: '#262626', fontSize: '14px', fontWeight: 600 }}>
-                Milestone Definition
-              </Title>
-              <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-                <Table
-                  dataSource={milestones}
-                  rowKey="id"
-                  pagination={false}
-                  size="small"
-                  bordered={false}
-                  scroll={{ x: 'max-content' }}
-                  columns={[
-                    {
-                      title: '#',
-                      key: 'sno',
-                      width: 60,
-                      render: (_: any, __: any, index: number) => (
-                        <Text style={{ fontSize: '12px', color: '#262626' }}>
-                          {index + 1}
-                        </Text>
-                      )
-                    },
-                    {
-                      title: 'Milestone Name',
-                      key: 'name',
-                      dataIndex: 'name',
-                      render: (text: string) => (
-                        <Text style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                          {text}
-                        </Text>
-                      )
-                    },
-                    {
-                      title: 'Checklist',
-                      key: 'checklist',
-                      width: 300,
-                      render: (_: any, record: MilestoneItem) => {
-                        // Get all checklists from all stages
-                        const allChecklists = Object.entries(checklists).flatMap(([stage, stageChecklists]) =>
-                          stageChecklists.map(checklist => ({
-                            id: checklist.id,
-                            title: checklist.title || 'Untitled checklist',
-                            stageLabel: stageLabels[stage as ProjectStage],
-                            stageId: stage
-                          }))
-                        )
-                        
-                        // Show selected checklist name
-                        const selectedChecklistId = milestoneChecklistMap[record.id]
-                        const selectedChecklist = allChecklists.find(c => c.id === selectedChecklistId)
-                        return selectedChecklist ? (
-                          <Text style={{ fontSize: '13px', color: '#262626' }}>
-                            {selectedChecklist.stageLabel} - {selectedChecklist.title}
-                          </Text>
-                        ) : (
-                          <Text type="secondary" style={{ fontSize: '13px' }}>-</Text>
-                        )
-                      }
-                    }
-                  ]}
-                />
-              </div>
+                  },
+                ]}
+              />
             </div>
           </div>
         </Panel>
@@ -1453,123 +1628,126 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           items={[...allChecklistIds, ...allTaskIds]}
           strategy={verticalListSortingStrategy}
         >
-      <Collapse 
-        defaultActiveKey={Object.keys(tasksByStage)}
-        ghost
+          <Collapse
+            defaultActiveKey={Object.keys(tasksByStage)}
+            ghost
             className="template-stages-collapse"
             expandIconPosition="end"
-        expandIcon={({ isActive }) => (
-              <FontAwesomeIcon 
-                icon={faChevronDown} 
-                style={{ 
+            expandIcon={({ isActive }) => (
+              <FontAwesomeIcon
+                icon={faChevronDown}
+                style={{
                   transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
                   transition: 'transform 0.3s'
-                }} 
+                }}
               />
-        )}
-      >
-        {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
-          const completedTasks = stageTasks.filter(task => task.completed).length;
-          const totalTasks = stageTasks.length;
-          const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-          const stageColor = getStageColor(stage as ProjectStage);
-          const calculatedDateRange = getCalculatedStageDateRange(stage as ProjectStage);
+            )}
+          >
+            {Object.entries(tasksByStage).map(([stage, stageTasks]) => {
+              const completedTasks = stageTasks.filter(task => task.completed).length;
+              const totalTasks = stageTasks.length;
+              const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+              const stageColor = getStageColor(stage as ProjectStage);
+              const calculatedDateRange = getCalculatedStageDateRange(stage as ProjectStage);
 
-          return (
-            <Panel
-              key={stage}
-              id={stage}
-              className={`template-stage-panel stage-${stage}`}
-              style={{ 
-                '--stage-color': stageColor 
-              } as React.CSSProperties}
-              header={
-                <div className="stage-header">
-                  <Title level={4} className="stage-title" style={{ color: stageColor }}>
-                      {stageLabels[stage as ProjectStage]}
-                    </Title>
-                  <Space size="small">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
-                      <Text style={{ fontSize: '11px', color: '#595959' }}>
-                        {calculatedDateRange}
-                      </Text>
-                    </div>
-                      <Button
-                        type="text"
-                        size="small"
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                        setChecklists(prev => ({
-                          ...prev,
-                          [stage as ProjectStage]: []
-                        }));
-                        }}
-                      className="clear-stage-button"
-                      />
-                  </Space>
-                </div>
-              }
-            >
-              <DroppableStageContent stage={stage as ProjectStage}>
-                <div style={{ '--stage-color': stageColor } as React.CSSProperties}>
-                  {/* Checklists within this stage */}
-                  {checklists[stage as ProjectStage].length === 0 && (
-                    <div className="empty-stage-message">
-                      No checklists yet. Click "Add Checklist" below to create a new checklist.
-                </div>
-                  )}
-                  
-                  <SortableContext
-                    items={checklists[stage as ProjectStage].map(c => `${stage}-checklist-${c.id}`)}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    {checklists[stage as ProjectStage].map((checklist) => {
-                      const isExpanded = expandedChecklists.includes(checklist.id);
-                      const checklistTitle = checklistTitles[checklist.id] || checklist.title;
-                      
-                        return (
-                        <SortableChecklistItem
-                          key={checklist.id}
-                          stage={stage as ProjectStage}
-                          checklist={checklist}
-                          checklistTitle={checklistTitle}
-                          isExpanded={isExpanded}
-                          onToggleExpand={handleToggleExpand}
-                          onUpdateChecklistTitle={handleUpdateChecklistTitle}
-                          onUpdateChecklistDateRange={handleUpdateChecklistDateRange}
-                          onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
-                          onUpdateChecklistMilestone={handleUpdateChecklistMilestone}
-                          onDeleteChecklist={handleDeleteChecklist}
-                          onAddTask={handleAddTaskToChecklist}
-                          renderChecklistItem={renderChecklistItem}
-                          onTitleChange={handleChecklistTitleChange}
+              return (
+                <Panel
+                  key={stage}
+                  id={stage}
+                  className={`template-stage-panel stage-${stage}`}
+                  style={{
+                    '--stage-color': stageColor
+                  } as React.CSSProperties}
+                  header={
+                    <div className="stage-header">
+                      <Title level={4} className="stage-title" style={{ color: stageColor }}>
+                        {stageLabels[stage as ProjectStage]}
+                      </Title>
+                      <Space size="small">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
+                          <Text style={{ fontSize: '11px', color: '#595959' }}>
+                            {calculatedDateRange}
+                          </Text>
+                        </div>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faTrash} />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setChecklists(prev => ({
+                              ...prev,
+                              [stage as ProjectStage]: []
+                            }));
+                          }}
+                          className="clear-stage-button"
                         />
-                      );
-                    })}
-                  </SortableContext>
-                  
-                  <div style={{ marginTop: 8 }}>
-                    <Button
-                      type="text"
-                      block
-                      icon={<FontAwesomeIcon icon={faPlus} />}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAddChecklist(stage as ProjectStage);
-                      }}
-                      className="add-checklist-button"
-                    >
-                      Add Checklist
-                    </Button>
-                </div>
+                      </Space>
+                    </div>
+                  }
+                >
+                  <DroppableStageContent stage={stage as ProjectStage}>
+                    <div style={{ '--stage-color': stageColor } as React.CSSProperties}>
+                      {/* Checklists within this stage */}
+                      {checklists[stage as ProjectStage].length === 0 && (
+                        <div className="empty-stage-message">
+                          No checklists yet. Click "Add Checklist" below to create a new checklist.
+                        </div>
+                      )}
+
+                      <SortableContext
+                        items={checklists[stage as ProjectStage].map(c => `${stage}-checklist-${c.id}`)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {checklists[stage as ProjectStage].map((checklist) => {
+                          const isExpanded = expandedChecklists.includes(checklist.id);
+                          const checklistTitle = checklistTitles[checklist.id] || checklist.title;
+
+                          return (
+                            <SortableChecklistItem
+                              key={checklist.id}
+                              stage={stage as ProjectStage}
+                              checklist={checklist}
+                              checklistTitle={checklistTitle}
+                              isExpanded={isExpanded}
+                              onToggleExpand={handleToggleExpand}
+                              onUpdateChecklistTitle={handleUpdateChecklistTitle}
+                              onUpdateChecklistDateRange={handleUpdateChecklistDateRange}
+                              onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
+                              onUpdateChecklistMilestone={handleUpdateChecklistMilestone}
+                              onDeleteChecklist={handleDeleteChecklist}
+                              onAddTask={handleAddTaskToChecklist}
+                              renderChecklistItem={renderChecklistItem}
+                              onTitleChange={handleChecklistTitleChange}
+                              onUpdateRuleType={handleUpdateChecklistRuleType}
+                              allTasks={allTasks}
+                              onUpdateChecklistSubStage={handleUpdateChecklistSubStage}
+                            />
+                          );
+                        })}
+                      </SortableContext>
+
+                      <div style={{ marginTop: 8 }}>
+                        <Button
+                          type="text"
+                          block
+                          icon={<FontAwesomeIcon icon={faPlus} />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddChecklist(stage as ProjectStage);
+                          }}
+                          className="add-checklist-button"
+                        >
+                          Add Checklist
+                        </Button>
                       </div>
-              </DroppableStageContent>
-            </Panel>
-          );
-        })}
-      </Collapse>
+                    </div>
+                  </DroppableStageContent>
+                </Panel>
+              );
+            })}
+          </Collapse>
         </SortableContext>
         <DragOverlay>
           {activeChecklistId ? (() => {
@@ -1580,7 +1758,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               const checklistId = parts[1];
               const checklist = checklists[stage]?.find(c => c.id === checklistId);
               const checklistName = checklist?.title || checklistTitles[checklistId] || 'Untitled checklist';
-              
+
               return <DragPreview title={checklistName} />;
             }
             return null;
@@ -1596,7 +1774,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 const checklist = checklists[stage]?.find(c => c.id === checklistId);
                 const task = checklist?.tasks.find(t => t.id === itemId);
                 const taskName = task?.title || task?.description || 'Untitled task';
-                
+
                 return <DragPreview title={taskName} />;
               }
             }
@@ -1605,9 +1783,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         </DragOverlay>
       </DndContext>
 
-              {/* Add Checklist Modal */}
+      {/* Add Checklist Modal */}
       <Modal
-                  title="Add New Checklist"
+        title="Add New Checklist"
         open={isAddItemModalVisible}
         onCancel={handleCancelAddChecklistItem}
         footer={null}
@@ -1622,15 +1800,15 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         >
           <Form.Item
             name="label"
-                          label="Checklist Title"
-                          rules={[{ required: true, message: 'Please enter the checklist title' }]}
+            label="Checklist Title"
+            rules={[{ required: true, message: 'Please enter the checklist title' }]}
           >
-                          <Input placeholder="Enter checklist title" />
+            <Input placeholder="Enter checklist title" />
           </Form.Item>
-          
-          <div style={{ 
-            display: 'flex', 
-            gap: '8px', 
+
+          <div style={{
+            display: 'flex',
+            gap: '8px',
             justifyContent: 'flex-end',
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0',

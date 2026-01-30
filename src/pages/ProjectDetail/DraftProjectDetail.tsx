@@ -1056,18 +1056,6 @@ const DraftProjectDetail: React.FC = () => {
 
         {/* Date Fields Row */}
         <div style={{ display: 'flex', gap: '16px' }}>
-          {/* Signature Date */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
-            <Text style={{ fontSize: '12px', color: '#666' }}>Signature Date</Text>
-            <DatePicker
-              value={baselineSignatureDate ? dayjs(baselineSignatureDate) : null}
-              onChange={(date) => setBaselineSignatureDate(date ? date.format('YYYY-MM-DD') : '')}
-              placeholder="Select date"
-              style={{ width: '100%' }}
-              format="DD MMM YYYY"
-            />
-          </div>
-
           {/* Planned Start Date */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
             <Text style={{ fontSize: '12px', color: '#666' }}>Planned Start Date <span style={{ color: '#ff4d4f' }}>*</span></Text>
