@@ -1469,8 +1469,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           }
           className="template-stage-panel"
         >
-          <div style={{ display: 'flex', flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
-            <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+            <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden', width: '100%' }}>
               <Table
                 dataSource={kpiTargets.map((kpi, index) => {
                   const masterKpi = KPI_MASTER_DATA[kpi.id];
@@ -1522,7 +1522,6 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     title: 'KPI Name',
                     key: 'name',
                     dataIndex: 'name',
-                    width: 250,
                     render: (text: string, record: any) => {
                       if (record.type === 'kpi') {
                         return <Text strong style={{ fontSize: '13px', color: '#262626' }}>{text}</Text>;
@@ -1533,7 +1532,6 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   {
                     title: 'Milestones',
                     key: 'milestones',
-                    width: 250,
                     render: (_: any, record: any) => {
                       if (record.type === 'start' || record.type === 'end') {
                         const prefix = record.type === 'start' ? 'Start - ' : 'End - ';
@@ -1545,7 +1543,6 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                   {
                     title: 'Checklist',
                     key: 'checklist',
-                    width: 250,
                     render: (_: any, record: any) => {
                       if (record.type === 'kpi') return null;
 
