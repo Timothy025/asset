@@ -24,7 +24,7 @@ interface GanttViewProps {
   stageLabels: Record<ProjectStage, string>;
   getStageColor: (stage: ProjectStage) => string;
   isEditable?: boolean;
-  onTaskUpdate?: (task: any) => void;
+  onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
   onLinkCreate?: (link: any) => void;
   onLinkDelete?: (linkId: string) => void;
 }
@@ -155,6 +155,7 @@ const GanttView: React.FC<GanttViewProps> = ({
             progress: m.status === 'completed' ? 100 : 0,
             parent: milestoneGroupId,
             open: true,
+            color: '#722ed1', // Set explicit purple color
             onHoldPeriods: projectOnHoldPeriods
           });
         }
@@ -457,13 +458,45 @@ const GanttView: React.FC<GanttViewProps> = ({
         <Gantt
           tasks={ganttTasks}
           links={ganttLinks}
-          baselines={ganttBaselines}
-          config={config as any}
-          onTaskUpdate={(updatedTask) => {
-            console.log('Task updated:', updatedTask);
+          {...{ baselines: ganttBaselines } as any}
+          config={config}
+          onTaskUpdate={(updatedTask: any) => {
+            if (onTaskUpdate) {
+              // Convert iris task update back to our Task format
+              onTaskUpdate(updatedTask.id, {
+                title: updatedTask.text,
+                startDate: dayjs(updatedTask.start).format('YYYY-MM-DD'),
+                dueDate: dayjs(updatedTask.end).format('YYYY-MM-DD')
+              });
+            }
           }}
-          onLinkCreate={onLinkCreate}
-          onLinkDelete={onLinkDelete}
+          onLinkCreate={(link: any) => {
+            // Successor task (target) should have the dependency added
+            const targetTask = tasks.find(t => t.id === link.target);
+            if (targetTask && onTaskUpdate) {
+              const typeMap: Record<string, string> = { '0': 'FS', '1': 'SS', '2': 'FF', '3': 'SF' };
+              const newDep = {
+                taskId: link.source,
+                type: (typeMap[link.type] || 'FS') as any
+              };
+              const currentDeps = targetTask.dependencies || [];
+              const updatedDeps = [...currentDeps, newDep];
+              onTaskUpdate(targetTask.id, { dependencies: updatedDeps });
+            }
+          }}
+          onLinkDelete={(linkId: string) => {
+            // linkId format: successorId-dep-index
+            const parts = linkId.split('-dep-');
+            if (parts.length === 2) {
+              const taskId = parts[0];
+              const index = parseInt(parts[1]);
+              const task = tasks.find(t => t.id === taskId);
+              if (task && task.dependencies && onTaskUpdate) {
+                const updatedDeps = task.dependencies.filter((_, i) => i !== index);
+                onTaskUpdate(task.id, { dependencies: updatedDeps });
+              }
+            }
+          }}
         />
       </div>
 
@@ -499,6 +532,10 @@ const GanttView: React.FC<GanttViewProps> = ({
                 }
               }
             });
+            if (onTaskUpdate) {
+              onTaskUpdate(selectedTaskForDependency.id, { dependencies });
+            }
+            setDependencyModalVisible(false);
           }}
           onClose={() => {
             setDependencyModalVisible(false);

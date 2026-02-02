@@ -7,36 +7,34 @@ import {
   Button,
   Typography,
   Space,
+  Table,
   Tag,
-  Modal,
-  Form,
-  Select,
   Input,
+  Select,
   DatePicker,
-  message,
-  Tooltip,
-  Dropdown,
-  Avatar,
-  Progress,
   Radio,
   Upload,
   Row,
   Col,
-  Checkbox,
-  Card
+  Card,
+  Modal,
+  Form,
+  message,
+  Tooltip,
+  Dropdown,
+  Progress
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faPlus, faSearch, faEye, faEdit, faTrash, faEllipsisVertical, faUser, faPaperclip, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
+import { faFilter, faHistory, faListCheck, faChevronDown, faRotateRight, faCirclePlay, faPaperclip, faArrowRight, faDownload, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 const { Option } = Select;
-const { RangePicker } = DatePicker;
 
 // Work Management Interfaces
 export type WorkStage = 'unassigned' | 'assigned' | 'working' | 'in-review' | 'completed';
@@ -75,14 +73,11 @@ const WorkManagementPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('');
   const [isCreateWorkModalOpen, setIsCreateWorkModalOpen] = useState(false);
   const [createWorkForm] = Form.useForm();
-  const [isWorkDetailModalOpen, setIsWorkDetailModalOpen] = useState(false);
-  const [selectedWork, setSelectedWork] = useState<ServiceWork | null>(null);
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [selectedChecklist, setSelectedChecklist] = useState<Checklist | null>(null);
 
   // Debug logging
-  console.log('Modal state - isWorkDetailModalOpen:', isWorkDetailModalOpen, 'selectedWork:', selectedWork);
   console.log('ChecklistModal state - isChecklistModalVisible:', isChecklistModalVisible, 'selectedTask:', selectedTask);
 
   // Mock data for service works
@@ -787,9 +782,12 @@ const WorkManagementPage: React.FC = () => {
     }
   ];
 
+  // Wrap serviceWorksData in useMemo to avoid dependency array issues
+  const memoizedServiceWorksData = useMemo(() => serviceWorksData, []);
+
   // Filter data based on search
   const filteredData = useMemo(() => {
-    let filtered = serviceWorksData;
+    let filtered = memoizedServiceWorksData;
 
     // Search filter
     if (searchValue) {
@@ -802,7 +800,7 @@ const WorkManagementPage: React.FC = () => {
     }
 
     return filtered;
-  }, [searchValue]);
+  }, [searchValue, memoizedServiceWorksData, serviceWorksData]);
 
   // Stage configuration for Kanban view
   const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
@@ -885,10 +883,10 @@ const WorkManagementPage: React.FC = () => {
     message.success('Service work created successfully.');
     setIsCreateWorkModalOpen(false);
     createWorkForm.resetFields();
-    
+
     // Generate a new work ID
-    const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')}`;
-    
+    const newWorkId = `SW${String(serviceWorksData.length + 1).padStart(3, '0')} `;
+
     // Navigate to work details page
     navigate('/work-details/' + newWorkId, {
       state: {
@@ -904,7 +902,7 @@ const WorkManagementPage: React.FC = () => {
           scheduledDate: values.dateRange?.[0]?.format('YYYY-MM-DD'),
           endDate: values.dateRange?.[1]?.format('YYYY-MM-DD'),
           createdDate: new Date().toISOString().split('T')[0],
-          location: `${values.chargingStation} - ${values.chargePoint}`,
+          location: `${values.chargingStation} - ${values.chargePoint} `,
           progress: 0,
           serviceType: values.serviceType || 'Internal',
           attachments: [],
@@ -932,10 +930,10 @@ const WorkManagementPage: React.FC = () => {
       estimatedHours: work.estimatedHours,
       tags: []
     };
-    
+
     // Find checklist for this work, or create a default one if not found
     let checklist = mockChecklists.find((cl: Checklist) => cl.taskId === work.workId);
-    
+
     // If no checklist found, create a default one for this work
     if (!checklist) {
       checklist = {
@@ -945,7 +943,7 @@ const WorkManagementPage: React.FC = () => {
             id: 'wl-work-1',
             type: 'string',
             label: 'Work ID',
-            value: work.workId || `WID${work.id.padStart(3, '0')}`,
+            value: work.workId || `WID${work.id.padStart(3, '0')} `,
             required: true,
             placeholder: 'Enter work ID'
           },
@@ -984,15 +982,15 @@ const WorkManagementPage: React.FC = () => {
         ]
       };
     }
-    
+
     setSelectedTask(task);
     setSelectedChecklist(checklist || null);
     setIsChecklistModalVisible(true);
     console.log('ChecklistModal should be open now');
-    console.log('State after setting:', { 
-      isChecklistModalVisible: true, 
-      selectedTask: task, 
-      selectedChecklist: checklist 
+    console.log('State after setting:', {
+      isChecklistModalVisible: true,
+      selectedTask: task,
+      selectedChecklist: checklist
     });
   };
 
@@ -1034,6 +1032,7 @@ const WorkManagementPage: React.FC = () => {
   };
 
   // Table columns
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const columns = [
     {
       title: 'Work ID',
@@ -1051,14 +1050,14 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button 
-              type="primary" 
-              onClick={() => confirm()} 
-              size="small" 
-              style={{ 
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{
                 width: 90,
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Search
@@ -1095,14 +1094,14 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button 
-              type="primary" 
-              onClick={() => confirm()} 
-              size="small" 
-              style={{ 
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{
                 width: 90,
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Search
@@ -1262,14 +1261,14 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button 
-              type="primary" 
-              onClick={() => confirm()} 
-              size="small" 
-              style={{ 
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{
                 width: 90,
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Search
@@ -1325,14 +1324,14 @@ const WorkManagementPage: React.FC = () => {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Button 
-              type="primary" 
-              onClick={() => confirm()} 
-              size="small" 
-              style={{ 
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              size="small"
+              style={{
                 width: 90,
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Search
@@ -1497,8 +1496,8 @@ const WorkManagementPage: React.FC = () => {
             ]}
             style={{ marginBottom: 16 }}
           >
-            <Input 
-              placeholder="Enter work title (max 100 characters)" 
+            <Input
+              placeholder="Enter work title (max 100 characters)"
               maxLength={100}
               suffix={<span style={{ color: '#999', fontSize: '12px' }}>
                 {createWorkForm.getFieldValue('title')?.length || 0} / 100
@@ -1590,7 +1589,7 @@ const WorkManagementPage: React.FC = () => {
             ]}
             style={{ marginBottom: 16 }}
           >
-            <DatePicker.RangePicker 
+            <DatePicker.RangePicker
               style={{ width: '100%' }}
               placeholder={['Start date', 'End date']}
             />
@@ -1637,8 +1636,8 @@ const WorkManagementPage: React.FC = () => {
                 ]}
                 style={{ marginBottom: 16 }}
               >
-                <Select 
-                  mode="multiple" 
+                <Select
+                  mode="multiple"
                   placeholder="Choose team members"
                   style={{ borderColor: createWorkForm.getFieldError('teamMembers') ? 'red' : undefined }}
                 >
@@ -1666,10 +1665,10 @@ const WorkManagementPage: React.FC = () => {
               }}
             >
               <div style={{ padding: '8px' }}>
-                <FontAwesomeIcon icon={faPaperclip} style={{ 
-                  fontSize: '24px', 
-                  color: '#ff4d4f', 
-                  marginBottom: '8px' 
+                <FontAwesomeIcon icon={faPaperclip} style={{
+                  fontSize: '24px',
+                  color: '#ff4d4f',
+                  marginBottom: '8px'
                 }} />
                 <p style={{ margin: 0, color: '#666', fontSize: '14px' }}>
                   Click or drag file to this area to upload
@@ -1687,7 +1686,7 @@ const WorkManagementPage: React.FC = () => {
             paddingTop: '12px',
             borderTop: '1px solid #f0f0f0'
           }}>
-            <Button 
+            <Button
               onClick={() => {
                 setIsCreateWorkModalOpen(false);
                 createWorkForm.resetFields();
@@ -1700,8 +1699,8 @@ const WorkManagementPage: React.FC = () => {
             >
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               style={{
                 backgroundColor: colors.primary.main,

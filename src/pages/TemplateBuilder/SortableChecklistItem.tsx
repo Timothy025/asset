@@ -10,7 +10,8 @@ import {
     Space,
     Typography,
     Popover,
-    message
+    message,
+    Alert
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -46,6 +47,7 @@ interface SortableChecklistItemProps {
     setEditingChecklistForMilestone: (val: { stageId: string; subStageId: string } | null) => void;
     setSelectedChecklistMilestoneId: (val: string | null) => void;
     setIsChecklistMilestoneModalOpen: (val: boolean) => void;
+    hasDurationError?: boolean;
 }
 const SortableChecklistItem = React.memo(function SortableChecklistItem({
     stageId,
@@ -61,7 +63,8 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
     allTasks,
     setEditingChecklistForMilestone,
     setSelectedChecklistMilestoneId,
-    setIsChecklistMilestoneModalOpen
+    setIsChecklistMilestoneModalOpen,
+    hasDurationError
 }: SortableChecklistItemProps) {
     const {
         attributes,
@@ -187,7 +190,8 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
             >
                 <Collapse.Panel
                     key={subStage.id}
-                    className={`checklist-panel ${subStage.linkedMilestoneId ? 'milestone-checklist' : ''}`}
+                    className={`checklist-panel ${subStage.linkedMilestoneId ? 'milestone-checklist' : ''} ${hasDurationError ? 'duration-error' : ''}`}
+                    style={hasDurationError ? { border: '2px solid #ff4d4f', borderRadius: '4px' } : undefined}
                     header={
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 8 }}>
                             <div className="checklist-header-wrapper" style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -434,6 +438,16 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                         )
                     }
                 >
+                    {/* Duration Error Alert */}
+                    {hasDurationError && (
+                        <Alert
+                            message="Duration is not set."
+                            type="error"
+                            showIcon
+                            style={{ marginBottom: 12 }}
+                        />
+                    )}
+
                     <Card
                         className="checklist-card"
                         bodyStyle={{ padding: '10px' }}
@@ -501,9 +515,12 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
 
     const propsEqual = (
         prevProps.stageId === nextProps.stageId &&
-        prevProps.subStage === nextProps.subStage && // strict equality check might fail if object is mutated or new ref. It IS new ref on update.
+        prevProps.subStage === nextProps.subStage &&
         prevProps.isExpanded === nextProps.isExpanded &&
-        prevProps.allTasks === nextProps.allTasks // Array reference check
+        prevProps.isEditMode === nextProps.isEditMode &&
+        prevProps.allTasks === nextProps.allTasks &&
+        prevProps.milestones === nextProps.milestones &&
+        prevProps.hasDurationError === nextProps.hasDurationError
     );
     return propsEqual;
 });

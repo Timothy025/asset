@@ -24,7 +24,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal, Tooltip } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faPlus, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { PlusOutlined } from '@ant-design/icons';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { colors } from '../../../styles/theme';
@@ -1305,7 +1305,6 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   onTaskAdd
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
 
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -1360,8 +1359,9 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     if ((task as any).status) return (task as any).status;
 
     if (task.completed) return 'completed';
-
-    const taskId = parseInt(task.id.split('-')[1]);
+    const parts = task.id.split('-');
+    const taskIdString = parts[parts.length - 1];
+    const taskId = parseInt(taskIdString);
     if (isNaN(taskId)) return 'unassigned';
 
     // Distribute older mock tasks across different statuses based on ID
@@ -1442,7 +1442,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
           }
         } else {
           // Fallback: treat as status only (for backward compatibility)
-          const overStatus = over.id as TaskStatus;
+          const overStatus = over.id as any; // Cast as any for flexibility
           const newStage = getStageFromStatus(overStatus);
           if (activeTask.stage !== newStage || (activeTask as any).status !== overStatus) {
             onTaskMove(activeTask.id, newStage, overStatus);

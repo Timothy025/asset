@@ -10,7 +10,9 @@ import {
   Breadcrumb,
   Tag,
   Tooltip,
-  Badge
+  Badge,
+  Modal,
+  Radio
 } from 'antd';
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
@@ -35,6 +37,7 @@ interface MaintenanceTask {
   maintenanceDue: string;
   lastService: string;
   workAge: string;
+  overdueBy: string;
   sla: string;
   status: 'UnAssigned' | 'Assigned' | 'In Progress' | 'Completed' | 'Overdue';
   priority: number;
@@ -61,6 +64,8 @@ const PreventiveMaintenance: React.FC = () => {
   const [commissionedOnFilter, setCommissionedOnFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastMaintenanceFilter, setLastMaintenanceFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [lastServiceDateFilter, setLastServiceDateFilter] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+  const [isExportModalVisible, setIsExportModalVisible] = useState(false);
+  const [downloadType, setDownloadType] = useState<'maintenance-due' | 'scheduled-dates' | 'actual-dates'>('maintenance-due');
   const [tableFilters, setTableFilters] = useState<{
     station?: string | string[];
     status?: string | string[];
@@ -108,6 +113,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-12-02',
       lastService: '2024-09-01',
       workAge: '7 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -130,6 +136,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-11-15',
       lastService: '2024-08-15',
       workAge: '14 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -152,6 +159,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-10-20',
       lastService: '2024-10-20',
       workAge: '2 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
@@ -175,6 +183,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-09-10',
       lastService: '2024-09-10',
       workAge: '1 day ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -197,6 +206,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-08-05',
       lastService: '2024-08-05',
       workAge: '3 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -219,6 +229,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-07-12',
       lastService: '2024-07-12',
       workAge: '5 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
@@ -242,6 +253,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-06-18',
       lastService: '2024-06-18',
       workAge: '8 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Assigned',
       priority: 2,
@@ -265,6 +277,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-05-25',
       lastService: '2024-05-25',
       workAge: '12 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
@@ -288,6 +301,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-04-30',
       lastService: '2024-04-30',
       workAge: '15 days ago',
+      overdueBy: '5 days',
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
@@ -310,6 +324,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-03-15',
       lastService: '2024-03-15',
       workAge: '20 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
@@ -333,6 +348,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-02-20',
       lastService: '2024-02-20',
       workAge: '25 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 2,
@@ -355,6 +371,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2024-01-10',
       lastService: '2024-01-10',
       workAge: '30 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'In Progress',
       priority: 1,
@@ -378,6 +395,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-12-05',
       lastService: '2023-12-05',
       workAge: '35 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
@@ -400,6 +418,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-11-15',
       lastService: '2023-11-15',
       workAge: '40 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Assigned',
       priority: 2,
@@ -423,6 +442,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-10-22',
       lastService: '2023-10-22',
       workAge: '45 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 3,
@@ -445,6 +465,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-09-18',
       lastService: '2023-09-18',
       workAge: '50 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 1,
@@ -467,6 +488,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-08-12',
       lastService: '2023-08-12',
       workAge: '55 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
@@ -489,7 +511,8 @@ const PreventiveMaintenance: React.FC = () => {
       commissionedOn: '2023-04-08',
       maintenanceDue: '2023-07-08',
       lastService: '2023-07-08',
-      workAge: '60 days ago',
+      workAge: '65 days ago',
+      overdueBy: '12 days',
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
@@ -512,6 +535,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-06-25',
       lastService: '2023-06-25',
       workAge: '65 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Assigned',
       priority: 3,
@@ -535,6 +559,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-05-14',
       lastService: '2023-05-14',
       workAge: '70 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 2,
@@ -557,6 +582,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-04-10',
       lastService: '2023-04-10',
       workAge: '75 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'UnAssigned',
       priority: 1,
@@ -579,6 +605,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-03-05',
       lastService: '2023-03-05',
       workAge: '80 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'In Progress',
       priority: 2,
@@ -602,6 +629,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-02-20',
       lastService: '2023-02-20',
       workAge: '85 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Completed',
       priority: 3,
@@ -624,6 +652,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2023-01-15',
       lastService: '2023-01-15',
       workAge: '90 days ago',
+      overdueBy: 'N/A',
       sla: 'N/A',
       status: 'Assigned',
       priority: 1,
@@ -647,6 +676,7 @@ const PreventiveMaintenance: React.FC = () => {
       maintenanceDue: '2022-12-08',
       lastService: '2022-12-08',
       workAge: '95 days ago',
+      overdueBy: '8 days',
       sla: 'N/A',
       status: 'Overdue',
       priority: 1,
@@ -956,6 +986,21 @@ const PreventiveMaintenance: React.FC = () => {
       ellipsis: true,
     },
     {
+      title: 'Overdue by',
+      dataIndex: 'overdueBy',
+      key: 'overdueBy',
+      width: 100,
+      ellipsis: true,
+      render: (overdueBy: string) => (
+        <span style={{
+          color: overdueBy !== 'N/A' ? '#ff4d4f' : '#8c8c8c',
+          fontWeight: overdueBy !== 'N/A' ? 500 : 400
+        }}>
+          {overdueBy}
+        </span>
+      ),
+    },
+    {
       title: 'SLA',
       dataIndex: 'sla',
       key: 'sla',
@@ -1145,6 +1190,24 @@ const PreventiveMaintenance: React.FC = () => {
     }
   };
 
+  // Handle export button click
+  const handleExportClick = () => {
+    setIsExportModalVisible(true);
+  };
+
+  // Handle export modal confirm
+  const handleExportConfirm = () => {
+    // Perform export based on selected download type
+    message.success(`Exporting report with ${downloadType === 'maintenance-due' ? 'Maintenance Due' : downloadType === 'scheduled-dates' ? 'Scheduled Dates' : 'Actual Dates'} data...`);
+    setIsExportModalVisible(false);
+    // TODO: Implement actual export logic here
+  };
+
+  // Handle export modal cancel
+  const handleExportCancel = () => {
+    setIsExportModalVisible(false);
+  };
+
   // Filter tasks based on global search and maintenance due filter
   const filteredMaintenanceTasks = useMemo(() => {
     let filtered = maintenanceTasks;
@@ -1302,6 +1365,7 @@ const PreventiveMaintenance: React.FC = () => {
               type="default"
               size="large"
               icon={<FontAwesomeIcon icon={faDownload} />}
+              onClick={handleExportClick}
             >
               Export
             </Button>
@@ -2460,6 +2524,63 @@ const PreventiveMaintenance: React.FC = () => {
         )}
       </div>
 
+
+      {/* Export Modal */}
+      <Modal
+        title="Export Report"
+        open={isExportModalVisible}
+        onOk={handleExportConfirm}
+        onCancel={handleExportCancel}
+        okText="Export"
+        cancelText="Cancel"
+        width={500}
+        okButtonProps={{
+          style: {
+            backgroundColor: '#E23151',
+            borderColor: '#E23151'
+          }
+        }}
+      >
+        <div style={{ padding: '20px 0' }}>
+          {/* Date Range Picker */}
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ marginBottom: 8 }}>
+              <span style={{ fontSize: 14, fontWeight: 500, color: '#262626' }}>
+                Date Range:
+              </span>
+            </div>
+            <RangePicker
+              style={{ width: '100%' }}
+              format="DD MMM YYYY"
+              placeholder={['Start date', 'End date']}
+            />
+          </div>
+
+          {/* Download Type Selection */}
+          <div style={{ marginBottom: 16 }}>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#262626' }}>
+              Select Download Type:
+            </span>
+          </div>
+          <Radio.Group
+            value={downloadType}
+            onChange={(e) => setDownloadType(e.target.value)}
+            style={{ width: '100%' }}
+          >
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Radio value="maintenance-due" style={{ fontSize: 14 }}>
+                <span style={{ fontWeight: 500, color: '#262626' }}>Maintenance Due</span>
+              </Radio>
+              <Radio value="scheduled-dates" style={{ fontSize: 14 }}>
+                <span style={{ fontWeight: 500, color: '#262626' }}>Scheduled Dates</span>
+              </Radio>
+              <Radio value="actual-dates" style={{ fontSize: 14 }}>
+                <span style={{ fontWeight: 500, color: '#262626' }}>Actual Dates</span>
+              </Radio>
+            </Space>
+          </Radio.Group>
+        </div>
+      </Modal>
 
       {/* Checklist Modal */}
       <ChecklistModal

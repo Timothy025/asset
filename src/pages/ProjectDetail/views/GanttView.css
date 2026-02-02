@@ -108,7 +108,7 @@
 }
 
 /* Gantt Override Styling */
-[class*="iris-gantt"] .wx-header .wx-cell {
+[class*="iris-gantt"] .gantt-grid-header .gantt-grid-header-cell {
   background: #f8f9fa !important;
   color: #333 !important;
   font-weight: 700 !important;
@@ -121,14 +121,13 @@
   box-sizing: border-box !important;
 }
 
-[class*="iris-gantt"] .wx-grid .wx-row,
-[class*="iris-gantt"] .wx-chart-row,
-[class*="iris-gantt"] .wx-canvas-row {
+[class*="iris-gantt"] .gantt-grid .gantt-grid-row,
+[class*="iris-gantt"] .gantt-chart-row {
   position: relative !important;
 }
 
-[class*="iris-gantt"] .wx-grid .wx-row::after,
-[class*="iris-gantt"] .wx-chart-row::after {
+[class*="iris-gantt"] .gantt-grid .gantt-grid-row::after,
+[class*="iris-gantt"] .gantt-chart-row::after {
   content: '' !important;
   position: absolute !important;
   bottom: 0 !important;
@@ -140,30 +139,34 @@
   display: block !important;
 }
 
-[class*="iris-gantt"] .wx-grid .wx-cell {
+[class*="iris-gantt"] .gantt-grid .gantt-grid-cell {
   border-right: 1px solid #f0f0f0 !important;
   height: 100% !important;
 }
 
-[class*="iris-gantt"] .wx-grid-container,
-[class*="iris-gantt"] .wx-chart-container,
-[class*="iris-gantt"] .wx-grid {
+[class*="iris-gantt"] .gantt-grid-container,
+[class*="iris-gantt"] .gantt-chart-container,
+[class*="iris-gantt"] .gantt-grid {
   border-top: 1px solid #f0f0f0 !important;
   border-left: 1px solid #f0f0f0 !important;
 }
 
-[class*="iris-gantt"] .wx-bar-task {
+[class*="iris-gantt"] .gantt-task-bar {
   border-radius: 4px !important;
-  background-color: #2A9D8F !important;
+  background-color: #2A9D8F;
   box-shadow: none !important;
 }
 
-[class*="iris-gantt"] .wx-scale-row {
+[class*="iris-gantt"] .gantt-task-bar.milestone {
+  background-color: #722ed1 !important;
+}
+
+[class*="iris-gantt"] .gantt-scale-row {
   background: #ffffff !important;
   border-bottom: 1px solid #e9ecef !important;
 }
 
-[class*="iris-gantt"] .wx-scale-cell {
+[class*="iris-gantt"] .gantt-scale-cell {
   font-size: 11px !important;
   color: #333 !important;
   font-weight: 600 !important;
@@ -172,7 +175,8 @@
 }
 
 /* Row Numbering Column Fix */
-[class*="iris-gantt"] .wx-cell[data-column="w_id"] {
+[class*="iris-gantt"] .gantt-grid-cell[data-column="w_id"],
+[class*="iris-gantt"] .gantt-grid-cell:first-child {
   background: #fdfdfd !important;
   color: #8c8c8c !important;
   font-weight: 500 !important;

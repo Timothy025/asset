@@ -23,6 +23,7 @@ import {
   Table,
   Tabs,
   Popover,
+  Alert,
   Divider
 } from 'antd'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -125,7 +126,9 @@ interface KPITargetItem {
   offsetDirection?: 'after' | 'before'
   offsetDays?: number
   linkedStageKeys?: ProjectStage[]
-  linkedChecklistItemIds?: string[]
+  linkedChecklistItemIds?: string[] // Deprecated - use startChecklistId and endChecklistId instead
+  startChecklistId?: string // For start milestone checklist
+  endChecklistId?: string // For end milestone checklist
   linkedMilestoneId?: string
   completionTargetType?: 'checklist' | 'stage' | 'project'
   completionTrigger?: 'start-date' | 'end-date'
@@ -376,6 +379,9 @@ const TemplateBuilderPage: React.FC = () => {
       ? location.state.isEditMode
       : !location.state?.templateData
   )
+  // Track checklists with duration validation errors
+  const [checklistsWithDurationError, setChecklistsWithDurationError] = useState<Set<string>>(new Set())
+
 
   // Drag and drop sensors
   const sensors = useSensors(
@@ -781,6 +787,91 @@ const TemplateBuilderPage: React.FC = () => {
   };
 
   const handleSaveTemplate = () => {
+    // Validation 1: Check if at least one milestone or KPI is linked to the template
+    const hasLinkedMilestones = stages.some(stage =>
+      stage.subStages.some(sub => sub.linkedMilestoneId)
+    )
+    const hasLinkedKPIs = kpiTargets.length > 0
+
+    if (!hasLinkedMilestones && !hasLinkedKPIs) {
+      message.error('No Milestone/KPI is linked to the template')
+      return
+    }
+
+    // Validation 2: Check if all milestones are linked with checklists
+    const unlinkedMilestones = milestones.filter(milestone => {
+      // Check if any checklist is linked to this milestone
+      const hasLinkedChecklist = stages.some(stage =>
+        stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
+      )
+      return !hasLinkedChecklist
+    })
+
+    if (unlinkedMilestones.length > 0) {
+      message.error('All milestone is not linked with checklist')
+      return
+    }
+
+    // Validation 3: Check if checklists with dependencies have duration set
+    const checklistsWithoutDuration: Array<{ stageId: string; subStageId: string; subStageTitle: string }> = []
+
+    stages.forEach(stage => {
+      stage.subStages.forEach(subStage => {
+        // Check if this checklist has dependencies but no duration
+        if (subStage.dependencies && subStage.dependencies.length > 0 && !subStage.duration) {
+          checklistsWithoutDuration.push({
+            stageId: stage.id,
+            subStageId: subStage.id,
+            subStageTitle: subStage.title || 'Untitled checklist'
+          })
+        }
+      })
+    })
+
+    if (checklistsWithoutDuration.length > 0) {
+      // Set error state for highlighting
+      const errorIds = new Set(checklistsWithoutDuration.map(c => c.subStageId))
+      setChecklistsWithDurationError(errorIds)
+
+      // Show error message
+      message.error('Duration is not set for the configured checklist.')
+
+      // Navigate to the first checklist with error
+      const firstError = checklistsWithoutDuration[0]
+
+      // Switch to template tab
+      setActiveTab('template')
+
+      // Expand the stage containing the error
+      setExpandedStages(prev => {
+        if (!prev.includes(firstError.stageId)) {
+          return [...prev, firstError.stageId]
+        }
+        return prev
+      })
+
+      // Expand the checklist with error
+      setExpandedChecklists(prev => {
+        if (!prev.includes(firstError.subStageId)) {
+          return [...prev, firstError.subStageId]
+        }
+        return prev
+      })
+
+      // Scroll to the checklist after a short delay to allow expansion
+      setTimeout(() => {
+        const element = document.getElementById(`checklist-${firstError.subStageId}`)
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      }, 300)
+
+      return
+    }
+
+    // Clear any previous duration errors
+    setChecklistsWithDurationError(new Set())
+
     // Keep TemplateData in state using Dayjs-based stages
     const finalTemplateData: TemplateData = {
       ...templateData,
@@ -2136,6 +2227,53 @@ const TemplateBuilderPage: React.FC = () => {
           items={[...allStageIds, ...allChecklistIds, ...allTaskIds]}
           strategy={verticalListSortingStrategy}
         >
+          {/* Warning banner for no KPI/Milestone linked */}
+          {isEditMode && (() => {
+            const hasLinkedMilestones = stages.some(stage =>
+              stage.subStages.some(sub => sub.linkedMilestoneId)
+            )
+            const hasLinkedKPIs = kpiTargets.length > 0
+
+            if (!hasLinkedMilestones && !hasLinkedKPIs) {
+              return (
+                <Alert
+                  message="Pending: No milestone / KPI is linked to the template"
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                />
+              )
+            }
+            return null
+          })()}
+
+          {/* Warning banner for rules configured but no project start date used */}
+          {isEditMode && (() => {
+            // Check if any checklist has rules configured (start date type, end date type, or dependencies)
+            const hasAnyRulesConfigured = stages.some(stage =>
+              stage.subStages.some(sub =>
+                sub.startDateType || sub.endDateType || (sub.dependencies && sub.dependencies.length > 0)
+              )
+            )
+
+            // Check if any checklist uses project start date
+            const hasProjectStartDateUsed = stages.some(stage =>
+              stage.subStages.some(sub => sub.startDateType === 'project-date')
+            )
+
+            if (hasAnyRulesConfigured && !hasProjectStartDateUsed) {
+              return (
+                <Alert
+                  message="Pending: At least one checklist should be linked with project start date when rules for checklist is configured"
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                />
+              )
+            }
+            return null
+          })()}
+
           {/* KPI Target Definition and Milestone Definition Section - Accordion */}
           <Collapse
             ghost
@@ -2161,6 +2299,33 @@ const TemplateBuilderPage: React.FC = () => {
               }
               className="template-stage-panel"
             >
+              {/* Warning banner for unlinked milestones */}
+              {milestones.length > 0 && (() => {
+                const unlinkedMilestones = milestones.filter(milestone => {
+                  const hasLinkedChecklist = stages.some(stage =>
+                    stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
+                  )
+                  return !hasLinkedChecklist
+                })
+
+                // Check if user has started configuring checklists
+                const hasAnyChecklistWithMilestone = stages.some(stage =>
+                  stage.subStages.some(sub => sub.linkedMilestoneId)
+                )
+
+                if (unlinkedMilestones.length > 0 && hasAnyChecklistWithMilestone) {
+                  return (
+                    <Alert
+                      message="Pending: All milestone is not linked with checklist"
+                      type="warning"
+                      showIcon
+                      style={{ marginBottom: 16 }}
+                    />
+                  )
+                }
+                return null
+              })()}
+
               <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden', width: '100%' }}>
                 <Table
                   dataSource={kpiTargets.map((kpi, index) => {
@@ -2218,21 +2383,7 @@ const TemplateBuilderPage: React.FC = () => {
                       dataIndex: 'name',
                       render: (text: string, record: any) => {
                         if (record.type === 'kpi') {
-                          return isEditMode ? (
-                            <Input
-                              value={text}
-                              onChange={(e) => {
-                                setKpiTargets(prev =>
-                                  prev.map(k => k.id === record.id ? { ...k, name: e.target.value } : k)
-                                )
-                              }}
-                              size="small"
-                              bordered={false}
-                              style={{ fontWeight: 500 }}
-                            />
-                          ) : (
-                            <Text strong>{text}</Text>
-                          )
+                          return <Text strong>{text}</Text>
                         }
                         return null;
                       }
@@ -2274,7 +2425,7 @@ const TemplateBuilderPage: React.FC = () => {
                                 ...k,
                                 dateType: val ? 'checklist-start-date' : 'signature-date',
                                 startDateSource: 'actual',
-                                linkedChecklistItemIds: val ? [val] : undefined
+                                startChecklistId: val || undefined
                               };
                             }
 
@@ -2283,7 +2434,7 @@ const TemplateBuilderPage: React.FC = () => {
                               return {
                                 ...k,
                                 completionTargetType: val ? 'checklist' : 'project',
-                                linkedChecklistItemIds: val ? [val] : undefined
+                                endChecklistId: val || undefined
                               };
                             }
                             return k;
@@ -2293,13 +2444,9 @@ const TemplateBuilderPage: React.FC = () => {
                         // Determine current value
                         let currentValue: string | undefined = undefined;
                         if (record.type === 'start') {
-                          if (kpi.dateType === 'checklist-start-date') {
-                            currentValue = kpi.linkedChecklistItemIds?.[0];
-                          }
+                          currentValue = kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0];
                         } else if (record.type === 'end') {
-                          if (kpi.completionTargetType === 'checklist') {
-                            currentValue = kpi.linkedChecklistItemIds?.[0];
-                          }
+                          currentValue = kpi.endChecklistId || kpi.linkedChecklistItemIds?.[0];
                         }
 
                         if (!isEditMode) {
@@ -2412,23 +2559,25 @@ const TemplateBuilderPage: React.FC = () => {
                         strategy={verticalListSortingStrategy}
                       >
                         {stage.subStages.map((subStage) => (
-                          <SortableChecklistItem
-                            key={subStage.id}
-                            stageId={stage.id}
-                            subStage={subStage}
-                            onUpdateSubStage={handleUpdateSubStage}
-                            onAddChecklistItem={handleAddChecklistItem}
-                            onDeleteSubStage={handleDeleteSubStage}
-                            renderChecklistItem={renderChecklistItem}
-                            isExpanded={expandedChecklists.includes(subStage.id)}
-                            onToggleExpand={handleToggleExpand}
-                            isEditMode={isEditMode}
-                            milestones={milestones}
-                            allTasks={allTasks}
-                            setEditingChecklistForMilestone={setEditingChecklistForMilestone}
-                            setSelectedChecklistMilestoneId={setSelectedChecklistMilestoneId}
-                            setIsChecklistMilestoneModalOpen={setIsChecklistMilestoneModalOpen}
-                          />
+                          <div key={subStage.id} id={`checklist-${subStage.id}`}>
+                            <SortableChecklistItem
+                              stageId={stage.id}
+                              subStage={subStage}
+                              onUpdateSubStage={handleUpdateSubStage}
+                              onAddChecklistItem={handleAddChecklistItem}
+                              onDeleteSubStage={handleDeleteSubStage}
+                              renderChecklistItem={renderChecklistItem}
+                              isExpanded={expandedChecklists.includes(subStage.id)}
+                              onToggleExpand={handleToggleExpand}
+                              isEditMode={isEditMode}
+                              milestones={milestones}
+                              allTasks={allTasks}
+                              setEditingChecklistForMilestone={setEditingChecklistForMilestone}
+                              setSelectedChecklistMilestoneId={setSelectedChecklistMilestoneId}
+                              setIsChecklistMilestoneModalOpen={setIsChecklistMilestoneModalOpen}
+                              hasDurationError={checklistsWithDurationError.has(subStage.id)}
+                            />
+                          </div>
                         ))}
                       </SortableContext>
 
@@ -4358,21 +4507,7 @@ const TemplateBuilderPage: React.FC = () => {
         }}
         onOk={() => {
           if (editingChecklistForMilestone) {
-            // Only allow one milestone per checklist
-            // If selecting a milestone, unlink it from other checklists first
-            if (selectedChecklistMilestoneId) {
-              // Unlink from other checklists in all stages
-              setStages(prev =>
-                prev.map(stage => ({
-                  ...stage,
-                  subStages: stage.subStages.map(sub =>
-                    sub.id !== editingChecklistForMilestone.subStageId && sub.linkedMilestoneId === selectedChecklistMilestoneId
-                      ? { ...sub, linkedMilestoneId: undefined }
-                      : sub
-                  )
-                }))
-              )
-            }
+            // Allow same milestone to be assigned to multiple checklists
             handleUpdateSubStage(
               editingChecklistForMilestone.stageId,
               editingChecklistForMilestone.subStageId,
@@ -4400,21 +4535,6 @@ const TemplateBuilderPage: React.FC = () => {
             Select Milestone
           </Text>
           {(() => {
-            // Get all checklists that currently have a milestone assigned
-            const assignedMilestoneIds = new Set<string>()
-            stages.forEach(stage => {
-              stage.subStages.forEach(subStage => {
-                // Skip the current checklist being edited
-                if (editingChecklistForMilestone &&
-                  subStage.id === editingChecklistForMilestone.subStageId) {
-                  return
-                }
-                if (subStage.linkedMilestoneId) {
-                  assignedMilestoneIds.add(subStage.linkedMilestoneId)
-                }
-              })
-            })
-
             // Get the current milestone for this checklist (if any)
             const currentChecklist = editingChecklistForMilestone
               ? stages
@@ -4423,10 +4543,8 @@ const TemplateBuilderPage: React.FC = () => {
               : null
             const currentMilestoneId = currentChecklist?.linkedMilestoneId
 
-            // Filter milestones: show only unassigned ones OR the one currently assigned to this checklist
-            const availableMilestones = milestones.filter(milestone =>
-              !assignedMilestoneIds.has(milestone.id) || milestone.id === currentMilestoneId
-            )
+            // Show all milestones - allow same milestone to be assigned to multiple checklists
+            const availableMilestones = milestones
 
             return (
               <>

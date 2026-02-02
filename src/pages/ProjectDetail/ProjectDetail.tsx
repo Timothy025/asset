@@ -2523,6 +2523,7 @@ const ProjectDetail: React.FC = () => {
               project={project}
               stageLabels={stageLabels}
               getStageColor={getStageColor}
+              onTaskUpdate={handleTaskUpdate}
             />
           </TabPane>
           <TabPane tab="Finance" key="finance">
