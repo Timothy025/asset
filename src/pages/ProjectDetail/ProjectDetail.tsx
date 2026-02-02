@@ -2118,10 +2118,11 @@ const ProjectDetail: React.FC = () => {
                   ];
                 }
 
-                // Default 2 KPIs for all other projects
+                // Default 3 KPIs for all other projects
                 return [
                   { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
-                  { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 }
+                  { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
+                  { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 }
                 ];
               };
 
@@ -2356,8 +2357,17 @@ const ProjectDetail: React.FC = () => {
 
                 const targetDate = getTargetDate(kpi.id, kpi.targetDays);
 
+                const isFirenzeNord = project.stationName === 'Centro Commerciale Firenze Nord';
+
                 return (
-                  <Col xs={12} sm={6} md={6} lg={6} xl={6} key={kpi.id}>
+                  <Col
+                    xs={24}
+                    sm={isFirenzeNord ? 12 : 8}
+                    md={isFirenzeNord ? 6 : 8}
+                    lg={isFirenzeNord ? 6 : 8}
+                    xl={isFirenzeNord ? 6 : 8}
+                    key={kpi.id}
+                  >
                     <Card
                       style={{
                         height: '100%',
