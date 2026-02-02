@@ -169,79 +169,62 @@ const GanttView: React.FC<GanttViewProps> = ({
         open: true
       });
 
-      // Add main project timeline bar effectively split by holds
       const projectStart = project.startDate ? new Date(project.startDate) : projectStartDate.toDate();
       const projectEnd = project.endDate ? new Date(project.endDate) : windowEnd.toDate();
 
+      const segments: any[] = [];
+      const onHoldPeriods: { start: Date; end: Date }[] = [];
       const sortedHolds = [...(project.holdHistory || [])].sort((a, b) =>
         new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
       );
 
       let lastActiveStart = projectStart;
 
-      sortedHolds.forEach((hold, index) => {
+      sortedHolds.forEach((hold) => {
         const holdStart = new Date(hold.startDate);
         const holdEnd = hold.endDate ? new Date(hold.endDate) : new Date();
 
-        // 1. Add Active Segment before this hold
+        // Add Active Segment before this hold
         if (holdStart.getTime() > lastActiveStart.getTime()) {
-          const clampedStart = clampDate(lastActiveStart);
-          const clampedEnd = clampDate(holdStart);
-          if (dayjs(clampedStart).isBefore(windowEnd) && dayjs(clampedEnd).isAfter(windowStart)) {
-            irisTasks.push({
-              id: `active-period-${index}`,
-              text: `Active Period ${index + 1}`,
-              start: clampedStart,
-              end: clampedEnd,
-              type: 'task',
-              duration: Math.ceil((holdStart.getTime() - lastActiveStart.getTime()) / (1000 * 60 * 60 * 24)),
-              color: '#52c41a', // Active green
-              parent: projectTimelineId,
-              progress: index === 0 ? project.progress || 0 : 0
-            });
-          }
-        }
-
-        // 2. Add Hold Segment
-        const clampedHoldStart = clampDate(holdStart);
-        const clampedHoldEnd = clampDate(holdEnd);
-        if (dayjs(clampedHoldStart).isBefore(windowEnd) && dayjs(clampedHoldEnd).isAfter(windowStart)) {
-          const holdDuration = Math.ceil((holdEnd.getTime() - holdStart.getTime()) / (1000 * 60 * 60 * 24));
-
-          irisTasks.push({
-            id: `hold-period-${hold.id}`,
-            text: `${hold.type === 'on-hold' ? 'On Hold' : 'Archived'}: ${hold.reason}`,
-            start: clampedHoldStart,
-            end: clampedHoldEnd,
-            type: hold.type === 'on-hold' ? 'on-hold' : 'archived',
-            duration: holdDuration,
-            color: hold.type === 'on-hold' ? '#8c8c8c' : '#d9d9d9',
-            parent: projectTimelineId,
-            progress: 0
+          segments.push({
+            start: lastActiveStart,
+            end: holdStart,
+            duration: Math.ceil((holdStart.getTime() - lastActiveStart.getTime()) / (1000 * 60 * 60 * 24))
           });
         }
+
+        // Add Hold Period
+        onHoldPeriods.push({
+          start: holdStart,
+          end: holdEnd
+        });
 
         lastActiveStart = holdEnd;
       });
 
-      // 3. Add Final Active Segment (Resume) after the last hold
+      // Add Final Active Segment (Resume) after the last hold
       if (projectEnd.getTime() > lastActiveStart.getTime()) {
-        const clampedStart = clampDate(lastActiveStart);
-        const clampedEnd = clampDate(projectEnd);
-        if (dayjs(clampedStart).isBefore(windowEnd) && dayjs(clampedEnd).isAfter(windowStart)) {
-          irisTasks.push({
-            id: `active-period-resume`,
-            text: 'Project Resume/Final Phase',
-            start: clampedStart,
-            end: clampedEnd,
-            type: 'task',
-            duration: Math.ceil((projectEnd.getTime() - lastActiveStart.getTime()) / (1000 * 60 * 60 * 24)),
-            color: '#52c41a',
-            parent: projectTimelineId,
-            progress: 0
-          });
-        }
+        segments.push({
+          start: lastActiveStart,
+          end: projectEnd,
+          duration: Math.ceil((projectEnd.getTime() - lastActiveStart.getTime()) / (1000 * 60 * 60 * 24))
+        });
       }
+
+      // Add a single task bar with segments and hold periods
+      irisTasks.push({
+        id: 'project-timeline-split',
+        text: project.stationName || 'Project',
+        start: projectStart,
+        end: projectEnd,
+        type: 'task',
+        duration: Math.ceil((projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24)),
+        color: '#52c41a',
+        parent: projectTimelineId,
+        progress: project.progress || 0,
+        segments: segments,
+        onHoldPeriods: onHoldPeriods
+      });
     }
 
     stagesToProcess.forEach(([stageKey, stageLabel]) => {
