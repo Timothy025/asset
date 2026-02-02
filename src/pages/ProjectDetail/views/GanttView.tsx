@@ -117,48 +117,54 @@ const GanttView: React.FC<GanttViewProps> = ({
     const grouped = getTasksByStage(filteredTasks);
     const stagesToProcess = Object.entries(stageLabels);
 
-    // Add Milestones as a separate group first
-    if (project.milestoneHistory && project.milestoneHistory.length > 0) {
-      const milestoneGroupId = 'milestones-group';
+    // Prepare shared on-hold periods for Poggio Rusco project
+    const isPoggioRusco = project.stationName === 'Comune di Poggio Rusco - Via Dante Alighieri';
+    const projectOnHoldPeriods = (isPoggioRusco && project.holdHistory)
+      ? project.holdHistory.map(hold => ({
+        start: new Date(hold.startDate),
+        end: hold.endDate ? new Date(hold.endDate) : new Date()
+      }))
+      : [];
 
-      // Add milestone group
-      irisTasks.push({
-        id: milestoneGroupId,
-        text: 'Project Milestones',
-        start: windowStart.toDate(),
-        end: windowEnd.toDate(),
-        type: 'project',
-        color: '#9254de',
-        open: true
-      });
+    // Add Project Milestones Group
+    const milestoneGroupId = 'milestones-group';
+    irisTasks.push({
+      id: milestoneGroupId,
+      text: 'Project Milestones',
+      start: windowStart.toDate(),
+      end: windowEnd.toDate(),
+      type: 'project',
+      color: '#722ed1', // Purple for milestones group
+      open: true,
+      onHoldPeriods: projectOnHoldPeriods
+    });
 
-      // Add individual milestones
-      project.milestoneHistory.forEach(mh => {
-        const mDate = new Date(mh.calculatedDate || mh.date);
-        const clampedDate = clampDate(mDate);
-
-        // Only add milestone if it falls within the 8-week window
-        if (dayjs(clampedDate).isBefore(windowEnd) && dayjs(clampedDate).isAfter(windowStart)) {
+    // Add Project Milestones
+    if (project.milestoneHistory) {
+      project.milestoneHistory.forEach((m) => {
+        if (m.date) {
+          const milDate = new Date(m.date);
+          const clampedMilDate = clampDate(milDate);
           irisTasks.push({
-            id: `milestone-${mh.id}`,
-            text: mh.condition || mh.name || 'Milestone',
-            start: clampedDate,
-            end: clampedDate,
+            id: m.id,
+            text: m.name,
+            start: clampedMilDate,
+            end: new Date(clampedMilDate.getTime() + 24 * 60 * 60 * 1000), // 1 day for milestone bar
             type: 'milestone',
             duration: 0,
-            color: '#9254de', // Purple for milestones
+            progress: m.status === 'completed' ? 100 : 0,
             parent: milestoneGroupId,
-            open: true
+            open: true,
+            onHoldPeriods: projectOnHoldPeriods
           });
         }
       });
     }
 
-    // Add Project Timeline with On-Hold Periods (for Comune di Poggio Rusco)
-    if (project.stationName === 'Comune di Poggio Rusco - Via Dante Alighieri' && project.holdHistory) {
+    // Add Project Timeline Group (for Poggio Rusco)
+    if (isPoggioRusco) {
       const projectTimelineId = 'project-timeline-group';
 
-      // Add project timeline group
       irisTasks.push({
         id: projectTimelineId,
         text: 'Project Timeline',
@@ -166,43 +172,29 @@ const GanttView: React.FC<GanttViewProps> = ({
         end: windowEnd.toDate(),
         type: 'project',
         color: '#1890ff',
-        open: true
+        open: true,
+        onHoldPeriods: projectOnHoldPeriods
       });
 
       const projectStart = project.startDate ? new Date(project.startDate) : projectStartDate.toDate();
       const projectEnd = project.endDate ? new Date(project.endDate) : windowEnd.toDate();
 
       const segments: any[] = [];
-      const onHoldPeriods: { start: Date; end: Date }[] = [];
-      const sortedHolds = [...(project.holdHistory || [])].sort((a, b) =>
-        new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-      );
-
       let lastActiveStart = projectStart;
 
-      sortedHolds.forEach((hold) => {
-        const holdStart = new Date(hold.startDate);
-        const holdEnd = hold.endDate ? new Date(hold.endDate) : new Date();
+      const sortedHolds = [...projectOnHoldPeriods].sort((a, b) => a.start.getTime() - b.start.getTime());
 
-        // Add Active Segment before this hold
-        if (holdStart.getTime() > lastActiveStart.getTime()) {
+      sortedHolds.forEach((hold) => {
+        if (hold.start.getTime() > lastActiveStart.getTime()) {
           segments.push({
             start: lastActiveStart,
-            end: holdStart,
-            duration: Math.ceil((holdStart.getTime() - lastActiveStart.getTime()) / (1000 * 60 * 60 * 24))
+            end: hold.start,
+            duration: Math.ceil((hold.start.getTime() - lastActiveStart.getTime()) / (1000 * 60 * 60 * 24))
           });
         }
-
-        // Add Hold Period
-        onHoldPeriods.push({
-          start: holdStart,
-          end: holdEnd
-        });
-
-        lastActiveStart = holdEnd;
+        lastActiveStart = hold.end;
       });
 
-      // Add Final Active Segment (Resume) after the last hold
       if (projectEnd.getTime() > lastActiveStart.getTime()) {
         segments.push({
           start: lastActiveStart,
@@ -211,7 +203,6 @@ const GanttView: React.FC<GanttViewProps> = ({
         });
       }
 
-      // Add a single task bar with segments and hold periods
       irisTasks.push({
         id: 'project-timeline-split',
         text: project.stationName || 'Project',
@@ -223,7 +214,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         parent: projectTimelineId,
         progress: project.progress || 0,
         segments: segments,
-        onHoldPeriods: onHoldPeriods
+        onHoldPeriods: projectOnHoldPeriods
       });
     }
 
@@ -250,6 +241,38 @@ const GanttView: React.FC<GanttViewProps> = ({
         if (status === 'delayed') taskColor = '#F5222D';
         if (status === 'unassigned' || status === 'under-review') taskColor = '#8C8C8C';
 
+        // Split task segments if it crosses any hold periods
+        const taskSegments: any[] = [];
+        let taskActiveStart = rawStart;
+
+        const sortedHolds = [...projectOnHoldPeriods].sort((a, b) => a.start.getTime() - b.start.getTime());
+
+        sortedHolds.forEach((hold) => {
+          // If hold starts within the task's active period
+          if (hold.start > taskActiveStart && hold.start < rawEnd) {
+            // Add segment before the hold
+            taskSegments.push({
+              start: taskActiveStart,
+              end: hold.start,
+              duration: Math.ceil((hold.start.getTime() - taskActiveStart.getTime()) / (1000 * 60 * 60 * 24))
+            });
+            // Update active start to after the hold
+            taskActiveStart = hold.end;
+          } else if (hold.start <= taskActiveStart && hold.end > taskActiveStart) {
+            // If task starts during a hold, adjust its start to after the hold
+            taskActiveStart = hold.end;
+          }
+        });
+
+        // Add the final active segment if it exists
+        if (rawEnd > taskActiveStart) {
+          taskSegments.push({
+            start: taskActiveStart,
+            end: rawEnd,
+            duration: Math.ceil((rawEnd.getTime() - taskActiveStart.getTime()) / (1000 * 60 * 60 * 24))
+          });
+        }
+
         return {
           id: t.id,
           text: t.title,
@@ -260,6 +283,8 @@ const GanttView: React.FC<GanttViewProps> = ({
           progress: t.completed ? 100 : 0,
           parent: stageId,
           color: taskColor,
+          segments: taskSegments.length > 1 ? taskSegments : undefined, // Only add segments if there's more than one
+          onHoldPeriods: projectOnHoldPeriods,
           dependencies: t.dependencies?.map((d, index) => {
             // Add link to irisLinks for visual connection
             irisLinks.push({
@@ -289,7 +314,8 @@ const GanttView: React.FC<GanttViewProps> = ({
         end: stageEnd,
         type: 'project',
         color: color,
-        open: true
+        open: true,
+        onHoldPeriods: projectOnHoldPeriods
       });
 
       irisTasks.push(...processedStageTasks);
