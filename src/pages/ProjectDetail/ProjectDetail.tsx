@@ -2103,15 +2103,25 @@ const ProjectDetail: React.FC = () => {
                 }
 
                 // Default KPI targets from master data
+                const isFirenzeNord = project.stationName === 'Centro Commerciale Firenze Nord';
+
+                if (isFirenzeNord) {
+                  return [
+                    { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
+                    { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
+                    { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 },
+                    { id: 'kpi_permitting_duration', name: 'Permitting duration', targetDays: 45 },
+                    { id: 'kpi_installation_time', name: 'Installation time', targetDays: 60 },
+                    { id: 'kpi_commissioning_time', name: 'Commissioning time', targetDays: 15 },
+                    { id: 'kpi_design_completion', name: 'Design completion', targetDays: 30 },
+                    { id: 'kpi_procurement_time', name: 'Procurement time', targetDays: 40 }
+                  ];
+                }
+
+                // Default 2 KPIs for all other projects
                 return [
                   { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
-                  { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
-                  { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 },
-                  { id: 'kpi_permitting_duration', name: 'Permitting duration', targetDays: 45 },
-                  { id: 'kpi_installation_time', name: 'Installation time', targetDays: 60 },
-                  { id: 'kpi_commissioning_time', name: 'Commissioning time', targetDays: 15 },
-                  { id: 'kpi_design_completion', name: 'Design completion', targetDays: 30 },
-                  { id: 'kpi_procurement_time', name: 'Procurement time', targetDays: 40 }
+                  { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 }
                 ];
               };
 
