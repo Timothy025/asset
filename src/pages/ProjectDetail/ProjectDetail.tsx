@@ -2104,6 +2104,7 @@ const ProjectDetail: React.FC = () => {
 
                 // Default KPI targets from master data
                 const isFirenzeNord = project.stationName === 'Centro Commerciale Firenze Nord';
+                const isPoggioRusco = project.stationName === 'Comune di Poggio Rusco - Via Dante Alighieri';
 
                 if (isFirenzeNord) {
                   return [
@@ -2115,6 +2116,15 @@ const ProjectDetail: React.FC = () => {
                     { id: 'kpi_commissioning_time', name: 'Commissioning time', targetDays: 15 },
                     { id: 'kpi_design_completion', name: 'Design completion', targetDays: 30 },
                     { id: 'kpi_procurement_time', name: 'Procurement time', targetDays: 40 }
+                  ];
+                }
+
+                if (isPoggioRusco) {
+                  return [
+                    { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
+                    { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
+                    { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 },
+                    { id: 'kpi_on_hold', name: 'Days On Hold', targetDays: 45 }
                   ];
                 }
 
@@ -2275,6 +2285,21 @@ const ProjectDetail: React.FC = () => {
                   }
                 }
 
+                // For On Hold Days
+                if (kpiId === 'kpi_on_hold') {
+                  if (project.holdHistory && project.holdHistory.length > 0) {
+                    const totalHoldDays = project.holdHistory.reduce((sum, hold) => {
+                      const start = dayjs(hold.startDate);
+                      const end = hold.endDate ? dayjs(hold.endDate) : dayjs();
+                      return sum + end.diff(start, 'day');
+                    }, 0);
+                    return {
+                      actualDays: totalHoldDays,
+                      status: totalHoldDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
                 return { actualDays: null, status: 'not-started' };
               };
 
@@ -2358,14 +2383,16 @@ const ProjectDetail: React.FC = () => {
                 const targetDate = getTargetDate(kpi.id, kpi.targetDays);
 
                 const isFirenzeNord = project.stationName === 'Centro Commerciale Firenze Nord';
+                const isPoggioRusco = project.stationName === 'Comune di Poggio Rusco - Via Dante Alighieri';
+                const isFourPerRow = isFirenzeNord || isPoggioRusco;
 
                 return (
                   <Col
                     xs={24}
-                    sm={isFirenzeNord ? 12 : 8}
-                    md={isFirenzeNord ? 6 : 8}
-                    lg={isFirenzeNord ? 6 : 8}
-                    xl={isFirenzeNord ? 6 : 8}
+                    sm={isFourPerRow ? 12 : 8}
+                    md={isFourPerRow ? 6 : 8}
+                    lg={isFourPerRow ? 6 : 8}
+                    xl={isFourPerRow ? 6 : 8}
                     key={kpi.id}
                   >
                     <Card
