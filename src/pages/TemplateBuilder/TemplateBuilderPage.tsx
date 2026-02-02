@@ -2364,7 +2364,7 @@ const TemplateBuilderPage: React.FC = () => {
                   bordered={false}
                   defaultExpandAllRows={true}
                   indentSize={24}
-                  expandable={{ expandIconColumnIndex: 0 }}
+
                   columns={[
                     {
                       title: '#',
@@ -2503,6 +2503,28 @@ const TemplateBuilderPage: React.FC = () => {
                       }
                     },
                   ]}
+                  expandable={{
+                    expandIconColumnIndex: 0,
+                    expandIcon: ({ expanded, onExpand, record }) => {
+                      // Only show icon if there are children (implicit in antd table tree data, but good to be safe)
+                      // In this case, KPIs always have children (Start/End milestones)
+                      if (!record.children || record.children.length === 0) return null;
+
+                      return (
+                        <FontAwesomeIcon
+                          icon={expanded ? faChevronDown : faChevronRight}
+                          onClick={e => onExpand(record, e as any)}
+                          style={{
+                            cursor: 'pointer',
+                            fontSize: '12px',
+                            marginRight: 8,
+                            width: 12,
+                            transition: 'transform 0.3s'
+                          }}
+                        />
+                      );
+                    }
+                  }}
                 />
               </div>
             </Panel>
