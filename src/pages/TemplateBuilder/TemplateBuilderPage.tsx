@@ -808,7 +808,7 @@ const TemplateBuilderPage: React.FC = () => {
     })
 
     if (unlinkedMilestones.length > 0) {
-      message.error('All milestone is not linked with checklist')
+      // Error is displayed as a warning banner in the KPI/Milestone section
       return
     }
 
@@ -2308,12 +2308,12 @@ const TemplateBuilderPage: React.FC = () => {
                   return !hasLinkedChecklist
                 })
 
-                // Check if user has started configuring checklists
-                const hasAnyChecklistWithMilestone = stages.some(stage =>
-                  stage.subStages.some(sub => sub.linkedMilestoneId)
-                )
+                // Check if user has started configuring checklists (i.e., has added any checklists)
+                const hasAnyChecklists = stages.some(stage => stage.subStages.length > 0)
 
-                if (unlinkedMilestones.length > 0 && hasAnyChecklistWithMilestone) {
+                // Show warning validation when user has started configuring checklists ("Once user starts to enter to configure the checklists")
+                // and there are still unlinked milestones
+                if (unlinkedMilestones.length > 0 && hasAnyChecklists) {
                   return (
                     <Alert
                       message="Pending: All milestone is not linked with checklist"
