@@ -420,7 +420,6 @@ const GanttView: React.FC<GanttViewProps> = ({
     taskHeight: 28,
     scaleHeight: 80,
     gridWidth: '510px',
-    listWidth: '510px',
     showVerticalBorders: true,
     showHorizontalBorders: true,
     borderColor: '#e9ecef',
@@ -435,7 +434,7 @@ const GanttView: React.FC<GanttViewProps> = ({
     projectStartLineColor: '#F5222D',
     projectStartLineStyle: 'dashed' as const,
     baselines: true
-  }), [ganttTasks, project]);
+  }), [ganttTasks, project, isEditable]);
 
   return (
     <div className="gantt-page-wrapper">
@@ -459,7 +458,7 @@ const GanttView: React.FC<GanttViewProps> = ({
           tasks={ganttTasks}
           links={ganttLinks}
           baselines={ganttBaselines}
-          config={config}
+          config={config as any}
           onTaskUpdate={(updatedTask) => {
             console.log('Task updated:', updatedTask);
           }}
