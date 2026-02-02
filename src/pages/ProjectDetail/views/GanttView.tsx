@@ -117,6 +117,100 @@ const GanttView: React.FC<GanttViewProps> = ({
     const grouped = getTasksByStage(filteredTasks);
     const stagesToProcess = Object.entries(stageLabels);
 
+    // Add Milestones as a separate group first
+    if (project.milestoneHistory && project.milestoneHistory.length > 0) {
+      const milestoneGroupId = 'milestones-group';
+
+      // Add milestone group
+      irisTasks.push({
+        id: milestoneGroupId,
+        text: 'Project Milestones',
+        start: windowStart.toDate(),
+        end: windowEnd.toDate(),
+        type: 'project',
+        color: '#9254de',
+        open: true
+      });
+
+      // Add individual milestones
+      project.milestoneHistory.forEach(mh => {
+        const mDate = new Date(mh.calculatedDate || mh.date);
+        const clampedDate = clampDate(mDate);
+
+        // Only add milestone if it falls within the 8-week window
+        if (dayjs(clampedDate).isBefore(windowEnd) && dayjs(clampedDate).isAfter(windowStart)) {
+          irisTasks.push({
+            id: `milestone-${mh.id}`,
+            text: mh.condition || mh.name || 'Milestone',
+            start: clampedDate,
+            end: clampedDate,
+            type: 'milestone',
+            duration: 0,
+            color: '#9254de', // Purple for milestones
+            parent: milestoneGroupId,
+            open: true
+          });
+        }
+      });
+    }
+
+    // Add Project Timeline with On-Hold Periods (for Comune di Poggio Rusco)
+    if (project.stationName === 'Comune di Poggio Rusco - Via Dante Alighieri' && project.holdHistory) {
+      const projectTimelineId = 'project-timeline-group';
+
+      // Add project timeline group
+      irisTasks.push({
+        id: projectTimelineId,
+        text: 'Project Timeline',
+        start: windowStart.toDate(),
+        end: windowEnd.toDate(),
+        type: 'project',
+        color: '#1890ff',
+        open: true
+      });
+
+      // Add main project timeline bar
+      const projectStart = project.startDate ? new Date(project.startDate) : projectStartDate.toDate();
+      const projectEnd = project.endDate ? new Date(project.endDate) : windowEnd.toDate();
+
+      irisTasks.push({
+        id: 'project-timeline-main',
+        text: project.stationName || 'Project',
+        start: clampDate(projectStart),
+        end: clampDate(projectEnd),
+        type: 'task',
+        duration: Math.ceil((projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24)),
+        color: '#52c41a', // Green for active project
+        parent: projectTimelineId,
+        progress: project.progress || 0
+      });
+
+      // Add on-hold periods using custom task type
+      project.holdHistory.forEach((hold, index) => {
+        const holdStart = new Date(hold.startDate);
+        const holdEnd = hold.endDate ? new Date(hold.endDate) : new Date();
+        const clampedStart = clampDate(holdStart);
+        const clampedEnd = clampDate(holdEnd);
+
+        // Only add if within window
+        if (dayjs(clampedStart).isBefore(windowEnd) && dayjs(clampedEnd).isAfter(windowStart)) {
+          const holdDuration = Math.ceil((holdEnd.getTime() - holdStart.getTime()) / (1000 * 60 * 60 * 24));
+
+          irisTasks.push({
+            id: `hold-period-${hold.id}`,
+            text: `${hold.type === 'on-hold' ? 'On Hold' : 'Archived'}: ${hold.reason}`,
+            start: clampedStart,
+            end: clampedEnd,
+            type: hold.type === 'on-hold' ? 'on-hold' : 'archived', // Use custom task type
+            duration: holdDuration,
+            color: hold.type === 'on-hold' ? '#8c8c8c' : '#d9d9d9', // Gray for on-hold, lighter gray for archived
+            parent: projectTimelineId,
+            progress: 0
+          });
+        }
+      });
+    }
+
     stagesToProcess.forEach(([stageKey, stageLabel]) => {
       const stageTasks = grouped[stageKey] || [];
       const stageId = `stage-${stageKey}`;
@@ -167,28 +261,6 @@ const GanttView: React.FC<GanttViewProps> = ({
           }) || []
         };
       });
-
-      // Add Project Milestones
-      if (project.milestoneHistory) {
-        project.milestoneHistory.forEach(mh => {
-          const mDate = clampDate(new Date(mh.calculatedDate || mh.date));
-
-          // Only add milestone if it falls within the 8-week window
-          if (dayjs(mDate).isBefore(windowEnd) || dayjs(mDate).isSame(windowEnd)) {
-            irisTasks.push({
-              id: `milestone-${mh.id}`,
-              text: mh.condition || mh.name || 'Milestone',
-              start: mDate,
-              end: mDate,
-              type: 'milestone',
-              duration: 0,
-              color: '#9254de', // Purple for milestones
-              parent: stageId, // Optionally group under stage if linked
-              open: true
-            });
-          }
-        });
-      }
 
       // Add Stage Project
       const stageStart = windowStart.toDate();
@@ -313,22 +385,6 @@ const GanttView: React.FC<GanttViewProps> = ({
     borderColor: '#e9ecef'
   }), [ganttTasks, project]);
 
-  const uiConfig = {
-    showHeader: false,
-    showAddTaskButton: false,
-    showBaselineButton: false,
-    showZoomButtons: false,
-    showExportButtons: false,
-    showFilterSearch: false
-  };
-
-  const styleConfig = {
-    primary: '#2A9D8F',
-    background: '#ffffff',
-    borderColor: '#f0f0f0',
-    fontFamily: 'Inter, sans-serif'
-  };
-
   return (
     <div className="gantt-page-wrapper">
       {/* Target Toolbar */}
@@ -351,12 +407,8 @@ const GanttView: React.FC<GanttViewProps> = ({
           tasks={ganttTasks}
           links={ganttLinks}
           config={config as any}
-          uiConfig={uiConfig}
-          styleConfig={styleConfig}
           onTaskUpdate={onTaskUpdate}
-          // @ts-ignore
           onLinkCreate={onLinkCreate}
-          // @ts-ignore
           onLinkDelete={onLinkDelete}
         />
       </div>

@@ -30,6 +30,7 @@ import { HomeOutlined, ReloadOutlined, DeleteOutlined, DownOutlined, PlusOutline
 import { colors, spacing, typography } from '../../styles/theme';
 import DraftListView from './views/DraftListView';
 import GanttView from './views/GanttView';
+import KanbanView from './views/KanbanView';
 import FinanceView, { BudgetData } from './views/FinanceView';
 import { FilterState } from '../../components/FilterModal';
 import AttachmentModal from '../../components/AttachmentModal';
@@ -442,11 +443,36 @@ const DraftProjectDetail: React.FC = () => {
         return {
           ...task,
           startDate: newStart,
-          dueDate: newEnd
+          dueDate: newEnd,
+          ...updates
         };
       }
       return task;
     }));
+  };
+
+  const handleTaskMove = (taskId: string, newStage: ProjectStage, newStatus?: string) => {
+    setTasks(prev => prev.map(task =>
+      task.id === taskId ? { ...task, stage: newStage, status: newStatus || (task as any).status } : task
+    ));
+  };
+
+  const handleKanbanTaskAdd = (stage: ProjectStage, task: Partial<Task>) => {
+    const newTaskItem: Task = {
+      id: `task-${Date.now()}`,
+      title: task.title || 'New Task',
+      description: task.description || '',
+      assignee: task.assignee || '',
+      stage: stage,
+      dueDate: new Date().toISOString(),
+      completed: false,
+      priority: 'medium' as const,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      ...(task as any)
+    };
+
+    setTasks(prev => [...prev, newTaskItem]);
   };
 
   const handleLinkCreate = (link: any) => {
@@ -484,12 +510,6 @@ const DraftProjectDetail: React.FC = () => {
       }
       return task;
     }));
-  };
-
-  const handleTaskMove = (taskId: string, newStage: ProjectStage) => {
-    setTasks(prev => prev.map(task =>
-      task.id === taskId ? { ...task, stage: newStage } : task
-    ));
   };
 
   const handleActionClick = (key: string) => {
@@ -741,6 +761,21 @@ const DraftProjectDetail: React.FC = () => {
               onTaskUpdate={handleTaskUpdate}
               project={project as any}
               checklistsWithSignatureDate={[]}
+            />
+          </TabPane>
+          <TabPane tab="Kanban" key="kanban">
+            <KanbanView
+              tasks={filteredTasks}
+              tasksByStage={filteredTasksByStage}
+              stageOrder={stageOrder}
+              stageLabels={stageLabels}
+              getStageColor={getStageColor}
+              getPriorityColor={getPriorityColor}
+              onTaskUpdate={handleTaskUpdate}
+              onTaskMove={handleTaskMove}
+              expandAll={expandAll}
+              project={project as any}
+              onTaskAdd={handleKanbanTaskAdd}
             />
           </TabPane>
           <TabPane tab="Timeline" key="gantt">

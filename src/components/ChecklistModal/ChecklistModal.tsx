@@ -24,6 +24,7 @@ import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, 
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
+import DependencyPopoverContent from '../DependencyPopoverContent';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -45,6 +46,7 @@ interface ChecklistModalProps {
   onApprove?: (taskId: string) => void;
   onReject?: (taskId: string) => void;
   project?: ProjectDetailData;
+  allTasks?: Array<{ id: string; text: string }>;
 }
 
 const ChecklistModal: React.FC<ChecklistModalProps> = ({
@@ -60,7 +62,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   isCompletedState = false,
   onApprove,
   onReject,
-  project
+  project,
+  allTasks = []
 }) => {
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
   React.useEffect(() => {
@@ -114,6 +117,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, checklist]);
+
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
   const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
@@ -147,7 +152,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   // Available assignees list from mock data
   const availableAssignees = [
     'Sarah Johnson',
-    'Mike Chen', 
+    'Mike Chen',
     'Alex Rodriguez',
     'Emily Davis',
     'David Kim',
@@ -190,7 +195,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     }
   ];
 
-  const sortedComments = mockComments.sort((a, b) => 
+  const sortedComments = mockComments.sort((a, b) =>
     new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
   );
 
@@ -202,7 +207,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     const now = new Date();
     const commentTime = new Date(timestamp);
     const diffInHours = Math.floor((now.getTime() - commentTime.getTime()) / (1000 * 60 * 60));
-    
+
     if (diffInHours < 1) {
       return 'Just now';
     } else if (diffInHours === 1) {
@@ -237,10 +242,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   // Check if all required fields are completed
   const isAllRequiredCompleted = () => {
     if (!checklist) return false;
-    
+
     const formValues = form.getFieldsValue();
     const requiredItems = checklist.items.filter(item => item.required);
-    
+
     return requiredItems.every(item => {
       const value = formValues[item.id] || item.value;
       return value && value !== '';
@@ -253,21 +258,37 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     addItemForm.resetFields();
   };
 
-  // Unused function - kept for potential future use
-  // const handleSaveNewItem = () => {
-  //   const values = addItemForm.getFieldsValue();
-  //   console.log('Adding new item:', values);
-  //   
-  //   // Here you would typically save the new item to your backend
-  //   message.success('New checklist item added successfully');
-  //   setIsAddItemModalVisible(false);
-  //   addItemForm.resetFields();
-  // };
+  const handleSaveNewItem = () => {
+    addItemForm.validateFields().then(values => {
+      if (onTaskUpdate && task && checklist) {
+        const newItem: ChecklistItem = {
+          id: `item-${Date.now()}`,
+          label: values.label,
+          type: values.type,
+          required: true,
+          assignee: values.assignee,
+          value: ''
+        };
+
+        const updatedChecklist = {
+          ...checklist,
+          items: [...checklist.items, newItem]
+        };
+
+        onSave(updatedChecklist);
+        message.success('New checklist item added successfully');
+        setIsAddItemModalVisible(false);
+        addItemForm.resetFields();
+      }
+    }).catch(err => {
+      console.error('Validation failed:', err);
+    });
+  };
 
   // Create completed checklist items when in completed state
   const getCompletedChecklist = () => {
     if (!checklist || !isCompletedState) return checklist;
-    
+
     return {
       ...checklist,
       items: checklist.items.map(item => ({
@@ -318,13 +339,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-          <Checkbox 
+          <Checkbox
             checked={isCompleted}
             disabled={readOnly}
             onChange={(e) => {
               if (onTaskUpdate && task) {
-                onTaskUpdate(task.id, { 
-                  [item.id]: e.target.checked ? 'Completed' : '' 
+                onTaskUpdate(task.id, {
+                  [item.id]: e.target.checked ? 'Completed' : ''
                 });
               }
             }}
@@ -337,7 +358,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 {type.toUpperCase()}
               </Tag>
             </div>
-            
+
             {description && (
               <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>
                 {description}
@@ -347,8 +368,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             {!isCompleted && !readOnly && (
               <div style={{ marginTop: '4px' }}>
                 {type === 'string' && (
-                  <Input 
-                    placeholder={placeholder || 'Enter text'} 
+                  <Input
+                    placeholder={placeholder || 'Enter text'}
                     size="small"
                     style={{ fontSize: '12px' }}
                     onChange={(e) => {
@@ -358,10 +379,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 )}
-                
+
                 {type === 'number' && (
-                  <InputNumber 
-                    placeholder={placeholder || 'Enter number'} 
+                  <InputNumber
+                    placeholder={placeholder || 'Enter number'}
                     size="small"
                     style={{ fontSize: '12px', width: '100%' }}
                     onChange={(value) => {
@@ -371,10 +392,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 )}
-                
+
                 {type === 'textarea' && (
-                  <TextArea 
-                    placeholder={placeholder || 'Enter text'} 
+                  <TextArea
+                    placeholder={placeholder || 'Enter text'}
                     rows={2}
                     size="small"
                     style={{ fontSize: '12px' }}
@@ -385,10 +406,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 )}
-                
+
                 {type === 'date' && (
-                  <DatePicker 
-                    placeholder={placeholder || 'Select date'} 
+                  <DatePicker
+                    placeholder={placeholder || 'Select date'}
                     size="small"
                     style={{ fontSize: '12px', width: '100%' }}
                     onChange={(date) => {
@@ -398,10 +419,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 )}
-                
+
                 {type === 'select' && (
-                  <Select 
-                    placeholder={placeholder || 'Select option'} 
+                  <Select
+                    placeholder={placeholder || 'Select option'}
                     size="small"
                     style={{ fontSize: '12px', width: '100%' }}
                     onChange={(value) => {
@@ -415,7 +436,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     ))}
                   </Select>
                 )}
-                
+
                 {type === 'image' && (
                   <Upload
                     accept="image/*"
@@ -430,7 +451,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     </Button>
                   </Upload>
                 )}
-                
+
                 {type === 'video' && (
                   <Upload
                     accept="video/*"
@@ -445,7 +466,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     </Button>
                   </Upload>
                 )}
-                
+
                 {type === 'document' && (
                   <Upload
                     accept=".pdf,.doc,.docx"
@@ -462,13 +483,13 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
               </div>
             )}
-            
+
             {isCompleted && value && (
               <div style={{ marginTop: '4px' }}>
                 <Text style={{ fontSize: '12px', color: '#52c41a' }}>
                   {type === 'date' && value ? dayjs(value).format('DD MMM YYYY') :
-                   type === 'number' && value ? value.toString() :
-                   typeof value === 'string' ? value : 'Completed'}
+                    type === 'number' && value ? value.toString() :
+                      typeof value === 'string' ? value : 'Completed'}
                 </Text>
               </div>
             )}
@@ -489,7 +510,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               {/* Milestone icon in front of checklist name */}
               {(() => {
                 if (!task || !project?.milestoneHistory) return null;
-                
+
                 // Find the first milestone linked to this task
                 let linkedMilestone: { id: string; name: string; index: number } | null = null;
                 for (let index = 0; index < project.milestoneHistory.length; index++) {
@@ -506,18 +527,18 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     break;
                   }
                 }
-                
+
                 if (!linkedMilestone) return null;
-                
+
                 return (
                   <Tooltip title={linkedMilestone.name}>
-                    <FontAwesomeIcon 
-                      icon={faFlag} 
-                  style={{ 
-                        fontSize: '14px', 
+                    <FontAwesomeIcon
+                      icon={faFlag}
+                      style={{
+                        fontSize: '14px',
                         color: '#722ed1',
                         flexShrink: 0
-                      }} 
+                      }}
                     />
                   </Tooltip>
                 );
@@ -588,7 +609,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     }}
                   />
                 </Tooltip>
-                <Tag 
+                <Tag
                   color={task?.priority === 'urgent' ? 'red' : task?.priority === 'high' ? 'orange' : task?.priority === 'medium' ? 'blue' : 'green'}
                   style={{ marginLeft: '8px' }}
                 >
@@ -597,22 +618,22 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </Space>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
-            {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
-              <Button 
-                type="primary" 
-                size="small"
-                icon={<FontAwesomeIcon icon={faRightLeft} />}
-                onClick={() => setIsTemplateModalVisible(true)}
-                style={{
-                  backgroundColor: '#E23151',
-                  borderColor: '#E23151',
-                  color: '#fff',
+              {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
+                <Button
+                  type="primary"
+                  size="small"
+                  icon={<FontAwesomeIcon icon={faRightLeft} />}
+                  onClick={() => setIsTemplateModalVisible(true)}
+                  style={{
+                    backgroundColor: '#E23151',
+                    borderColor: '#E23151',
+                    color: '#fff',
                     marginLeft: '8px'
-                }}
-              >
-                Swap Template
-              </Button>
-            )}
+                  }}
+                >
+                  Swap Template
+                </Button>
+              )}
             </div>
           </div>
         }
@@ -627,8 +648,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           <Button key="cancel" onClick={onClose} style={{ margin: '2px 0' }}>
             Cancel
           </Button>,
-          <Button 
-            key="reject" 
+          <Button
+            key="reject"
             size="large"
             icon={<FontAwesomeIcon icon={faTimesCircle} style={{ fontSize: '14px' }} />}
             onClick={() => {
@@ -664,9 +685,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           >
             Reject
           </Button>,
-          <Button 
-            key="approve" 
-            type="primary" 
+          <Button
+            key="approve"
+            type="primary"
             size="large"
             icon={<FontAwesomeIcon icon={faCheckCircle} style={{ fontSize: '14px' }} />}
             onClick={() => {
@@ -706,16 +727,16 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             Cancel
           </Button>,
           onTaskUpdate && (
-            <Button 
-              key="moveToReview" 
-              type="primary" 
+            <Button
+              key="moveToReview"
+              type="primary"
               disabled={!isAllRequiredCompleted()}
               onClick={handleMoveToReview}
-              style={{ 
+              style={{
                 backgroundColor: '#E23151',
                 borderColor: '#E23151',
                 color: '#fff',
-                margin: '0' 
+                margin: '0'
               }}
             >
               Move to Review
@@ -725,164 +746,323 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         destroyOnClose
       >
         {/* Main Content */}
-        <div style={{ 
-          display: 'flex', 
-          padding: reducedMargins ? '12px 8px' : '12px', 
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          padding: reducedMargins ? '12px 16px' : '12px 24px',
           gap: '20px',
           height: '80vh'
         }}>
-          {/* Left Panel - Checklist */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            {/* Task Info */}
-            <div style={{ marginBottom: '16px', flexShrink: 0 }}>
-              <Space size="middle" wrap>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <Text strong>Assignee: </Text>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                    {assignees.length > 0 ? (
-                      <>
-                        {assignees.map((assignee, index) => (
-                          <div
-                            key={index}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              backgroundColor: '#f0f0f0',
-                              padding: '2px 8px',
-                              borderRadius: '12px',
-                              fontSize: '12px',
-                              color: '#262626'
+          {/* Top Panel - Dependency and Status */}
+          <div style={{
+            backgroundColor: '#f8f9fa',
+            padding: '12px 16px',
+            borderRadius: '8px',
+            border: '1px solid #e1e5e9',
+            marginBottom: '10px'
+          }}>
+            <Row align="middle" gutter={24}>
+              <Col span={12}>
+                <Space direction="vertical" size={2}>
+                  <Text strong style={{ fontSize: '12px', color: '#6b778c' }}>DEPENDENCY</Text>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Dropdown
+                      open={isPopoverOpen}
+                      onOpenChange={setIsPopoverOpen}
+                      dropdownRender={() => (
+                        <div style={{
+                          backgroundColor: 'white',
+                          padding: '16px',
+                          borderRadius: '8px',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                          width: '400px',
+                          border: '1px solid #e1e5e9'
+                        }}>
+                          <DependencyPopoverContent
+                            stageId={task.stage}
+                            subStage={task as any}
+                            allTasks={allTasks}
+                            onUpdateSubStage={(stageId, subStageId, updates) => {
+                              if (onTaskUpdate) {
+                                // Transform dependencies to match Task interface
+                                const transformedUpdates = { ...updates };
+                                if (updates.dependencies) {
+                                  transformedUpdates.dependencies = updates.dependencies.map((d: any) => ({
+                                    taskId: d.targetId,
+                                    type: d.type,
+                                    lagTime: d.lag
+                                  })) as any;
+                                }
+                                onTaskUpdate(subStageId, transformedUpdates as any);
+                              }
+                              setIsPopoverOpen(false);
                             }}
-                          >
-                            <span>{assignee}</span>
-                            {!readOnly && (
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<FontAwesomeIcon icon={faXmark} />}
-                                onClick={() => {
-                                  setAssignees(prev => prev.filter((_, i) => i !== index));
-                                }}
-                                style={{
-                                  padding: '0',
-                                  width: '16px',
-                                  height: '16px',
-                                  minWidth: '16px',
-                                  fontSize: '10px'
-                                }}
-                              />
-                            )}
-                          </div>
-                        ))}
-                      </>
-                    ) : null}
-                    {!readOnly && (
-                      <div style={{ position: 'relative' }} className="assignee-dropdown-container">
+                            showDuration={true}
+                          />
+                        </div>
+                      )}
+                      trigger={['click']}
+                    >
+                      {task.dependencies && task.dependencies.length > 0 ? (
+                        <Tag
+                          color="blue"
+                          closable
+                          onClose={(e) => {
+                            e.preventDefault();
+                            if (onTaskUpdate) onTaskUpdate(task.id, { dependencies: [] });
+                          }}
+                          style={{ cursor: 'pointer', margin: 0 }}
+                          onClick={() => setIsPopoverOpen(true)}
+                        >
+                          {(() => {
+                            const dep = task.dependencies![0];
+                            const target = allTasks.find(t => t.id === (dep.taskId || (dep as any).targetId));
+                            return `${target?.text || dep.taskId || (dep as any).targetId} (${dep.type})`;
+                          })()}
+                        </Tag>
+                      ) : (
                         <Button
                           type="dashed"
                           size="small"
                           icon={<FontAwesomeIcon icon={faPlus} />}
-                          onClick={() => setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible)}
-                          style={{
-                            padding: '2px 8px',
-                            height: '24px',
-                            fontSize: '12px'
-                          }}
+                          onClick={() => setIsPopoverOpen(true)}
+                          style={{ fontSize: '12px' }}
                         >
-                          Add
+                          Add Dependency
                         </Button>
-                        {isAssigneeDropdownVisible && (
-                          <div style={{
-                            position: 'absolute',
-                            top: '100%',
-                            left: 0,
-                            zIndex: 1000,
-                            backgroundColor: 'white',
-                            border: '1px solid #d9d9d9',
-                            borderRadius: '6px',
-                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                            minWidth: '200px',
-                            maxHeight: '200px',
-                            overflowY: 'auto'
-                          }}>
-                            {availableAssignees.filter(assignee => !assignees.includes(assignee)).map(assignee => (
-                              <div
-                                key={assignee}
-                                style={{
-                                  padding: '8px 12px',
-                                  cursor: 'pointer',
-                                  fontSize: '12px',
-                                  color: '#262626',
-                                  borderBottom: '1px solid #f0f0f0'
-                                }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.backgroundColor = '#f5f5f5';
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'white';
-                                }}
-                                onClick={() => {
-                                  setAssignees(prev => [...prev, assignee]);
-                                  setIsAssigneeDropdownVisible(false);
-                                }}
-                              >
-                                {assignee}
-                              </div>
-                            ))}
-                            {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
-                              <div style={{
-                                padding: '8px 12px',
-                                fontSize: '12px',
-                                color: '#8c8c8c',
-                                textAlign: 'center'
-                              }}>
-                                All assignees added
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
+                      )}
+                    </Dropdown>
                   </div>
-                </div>
-                <div>
-                  <Text strong>Due Date: </Text>
-                  <Text>{dayjs(task.dueDate).format('DD MMM YYYY')}</Text>
-                </div>
-                <div>
-                  <Text strong>Work Age: </Text>
-                  <Text>{dayjs().diff(dayjs(task.createdAt), 'day')} days</Text>
-                </div>
-              </Space>
-            </div>
-
-            {/* Checklist Section */}
-            <div style={{ flexShrink: 0 }}>
-              <div style={{ height: 'auto' }}>
-                {(getCompletedChecklist()?.items || []).map(item => renderChecklistItem(item))}
-              </div>
-              
-              {/* Add Checklist Item Button */}
-              {!isCompletedState && (
-                <div style={{ marginTop: '12px' }}>
+                </Space>
+              </Col>
+              <Col span={12}>
+                <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                  <Text strong style={{ fontSize: '12px', color: '#6b778c' }}>TASK TITLE</Text>
+                  <Input
+                    value={task.title}
+                    onChange={(e) => onTaskUpdate && onTaskUpdate(task.id, { title: e.target.value })}
+                    placeholder="Enter task title"
+                    style={{ fontWeight: 600 }}
+                  />
+                </Space>
+              </Col>
+            </Row>
+            <Row style={{ marginTop: '12px' }} gutter={24}>
+              <Col span={6}>
+                <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                  <Text strong style={{ fontSize: '12px', color: '#6b778c' }}>DUE DATE</Text>
+                  <DatePicker
+                    value={task.dueDate ? dayjs(task.dueDate) : null}
+                    onChange={(date) => onTaskUpdate && onTaskUpdate(task.id, { dueDate: date ? date.toISOString() : '' })}
+                    style={{ width: '100%' }}
+                    size="small"
+                  />
+                </Space>
+              </Col>
+              <Col span={6}>
+                <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                  <Text strong style={{ fontSize: '12px', color: '#6b778c' }}>PRIORITY</Text>
+                  <Select
+                    value={task.priority}
+                    onChange={(val) => onTaskUpdate && onTaskUpdate(task.id, { priority: val })}
+                    style={{ width: '100%' }}
+                    size="small"
+                    options={[
+                      { label: 'Low', value: 'low' },
+                      { label: 'Medium', value: 'medium' },
+                      { label: 'High', value: 'high' },
+                      { label: 'Urgent', value: 'urgent' }
+                    ]}
+                  />
+                </Space>
+              </Col>
+              <Col span={12} style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
+                {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working' || (task as any).stage === 'technical-site-survey') && (
                   <Button
-                    type="dashed"
-                    onClick={handleAddNewItem}
-                    icon={<FontAwesomeIcon icon={faPlus} />}
-                    style={{ width: '100%', fontSize: '12px' }}
+                    type="primary"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faRightLeft} />}
+                    onClick={() => setIsTemplateModalVisible(true)}
+                    style={{
+                      backgroundColor: '#E23151',
+                      borderColor: '#E23151',
+                      color: '#fff'
+                    }}
                   >
-                    Add Checklist Item
+                    Swap Template
                   </Button>
-                </div>
-              )}
-            </div>
+                )}
+              </Col>
+            </Row>
+            <Row style={{ marginTop: '12px' }}>
+              <Col span={24}>
+                <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                  <Text strong style={{ fontSize: '12px', color: '#6b778c' }}>DESCRIPTION</Text>
+                  <TextArea
+                    value={task.description}
+                    onChange={(e) => onTaskUpdate && onTaskUpdate(task.id, { description: e.target.value })}
+                    placeholder="Enter task description"
+                    rows={2}
+                    style={{ fontSize: '12px' }}
+                  />
+                </Space>
+              </Col>
+            </Row>
           </div>
 
-          {/* Right Panel - Activities and Timeline */}
-          <div style={{ width: '400px', display: 'flex', flexDirection: 'column', borderLeft: '1px solid #f0f0f0', paddingLeft: '20px' }}>
+          <div style={{ display: 'flex', gap: '20px', flex: 1, overflow: 'hidden' }}>
+            {/* Left Panel - Checklist */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              {/* Task Info */}
+              <div style={{ marginBottom: '16px', flexShrink: 0 }}>
+                <Space size="middle" wrap>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <Text strong>Assignee: </Text>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                      {assignees.length > 0 ? (
+                        <>
+                          {assignees.map((assignee, index) => (
+                            <div
+                              key={index}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                backgroundColor: '#f0f0f0',
+                                padding: '2px 8px',
+                                borderRadius: '12px',
+                                fontSize: '12px',
+                                color: '#262626'
+                              }}
+                            >
+                              <span>{assignee}</span>
+                              {!readOnly && (
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<FontAwesomeIcon icon={faXmark} />}
+                                  onClick={() => {
+                                    setAssignees(prev => prev.filter((_, i) => i !== index));
+                                  }}
+                                  style={{
+                                    padding: '0',
+                                    width: '16px',
+                                    height: '16px',
+                                    minWidth: '16px',
+                                    fontSize: '10px'
+                                  }}
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </>
+                      ) : null}
+                      {!readOnly && (
+                        <div style={{ position: 'relative' }} className="assignee-dropdown-container">
+                          <Button
+                            type="dashed"
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faPlus} />}
+                            onClick={() => setIsAssigneeDropdownVisible(!isAssigneeDropdownVisible)}
+                            style={{
+                              padding: '2px 8px',
+                              height: '24px',
+                              fontSize: '12px'
+                            }}
+                          >
+                            Add
+                          </Button>
+                          {isAssigneeDropdownVisible && (
+                            <div style={{
+                              position: 'absolute',
+                              top: '100%',
+                              left: 0,
+                              zIndex: 1000,
+                              backgroundColor: 'white',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '6px',
+                              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                              minWidth: '200px',
+                              maxHeight: '200px',
+                              overflowY: 'auto'
+                            }}>
+                              {availableAssignees.filter(assignee => !assignees.includes(assignee)).map(assignee => (
+                                <div
+                                  key={assignee}
+                                  style={{
+                                    padding: '8px 12px',
+                                    cursor: 'pointer',
+                                    fontSize: '12px',
+                                    color: '#262626',
+                                    borderBottom: '1px solid #f0f0f0'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = '#f5f5f5';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'white';
+                                  }}
+                                  onClick={() => {
+                                    setAssignees(prev => [...prev, assignee]);
+                                    setIsAssigneeDropdownVisible(false);
+                                  }}
+                                >
+                                  {assignee}
+                                </div>
+                              ))}
+                              {availableAssignees.filter(assignee => !assignees.includes(assignee)).length === 0 && (
+                                <div style={{
+                                  padding: '8px 12px',
+                                  fontSize: '12px',
+                                  color: '#8c8c8c',
+                                  textAlign: 'center'
+                                }}>
+                                  All assignees added
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <Text strong>Due Date: </Text>
+                    <Text>{dayjs(task.dueDate).format('DD MMM YYYY')}</Text>
+                  </div>
+                  <div>
+                    <Text strong>Work Age: </Text>
+                    <Text>{dayjs().diff(dayjs(task.createdAt), 'day')} days</Text>
+                  </div>
+                </Space>
+              </div>
+
+              {/* Checklist Section */}
+              <div style={{ flexShrink: 0 }}>
+                <div style={{ height: 'auto' }}>
+                  {(getCompletedChecklist()?.items || []).map(item => renderChecklistItem(item))}
+                </div>
+
+                {/* Add Checklist Item Button */}
+                {!isCompletedState && (
+                  <div style={{ marginTop: '12px' }}>
+                    <Button
+                      type="dashed"
+                      onClick={handleAddNewItem}
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                      style={{ width: '100%', fontSize: '12px' }}
+                    >
+                      Add Checklist Item
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right Panel - Activities and Timeline */}
+            <div style={{ width: '400px', display: 'flex', flexDirection: 'column', borderLeft: '1px solid #f0f0f0', paddingLeft: '20px' }}>
               {/* Activities and Timeline Panel - ActivityModal Style */}
-              <div style={{ 
+              <div style={{
                 backgroundColor: '#ffffff',
                 borderRadius: '8px',
                 border: '1px solid #e1e5e9',
@@ -891,321 +1071,322 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 display: 'flex',
                 flexDirection: 'column'
               }}>
-              {/* Tabs Header */}
-              <div style={{
-                backgroundColor: '#ffffff',
-                borderBottom: '1px solid #e1e5e9',
-                padding: '0 16px'
-              }}>
+                {/* Tabs Header */}
                 <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderBottom: '1px solid #e1e5e9'
+                  backgroundColor: '#ffffff',
+                  borderBottom: '1px solid #e1e5e9',
+                  padding: '0 16px'
                 }}>
-                  <div style={{ display: 'flex', gap: '24px' }}>
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => setActiveTab('all')}
-                      style={{
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        color: activeTab === 'all' ? '#172b4d' : '#6b778c',
-                        padding: '8px 0',
-                        borderBottom: activeTab === 'all' ? '2px solid #E23151' : 'none',
-                        borderRadius: '0'
-                      }}
-                    >
-                      All ({currentComments.length})
-                    </Button>
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => setActiveTab('comments')}
-                      style={{
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        color: activeTab === 'comments' ? '#172b4d' : '#6b778c',
-                        padding: '8px 0',
-                        borderBottom: activeTab === 'comments' ? '2px solid #E23151' : 'none',
-                        borderRadius: '0'
-                      }}
-                    >
-                      Comments ({currentComments.length})
-                    </Button>
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => setActiveTab('timeline')}
-                      style={{
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        color: activeTab === 'timeline' ? '#172b4d' : '#6b778c',
-                        padding: '8px 0',
-                        borderBottom: activeTab === 'timeline' ? '2px solid #E23151' : 'none',
-                        borderRadius: '0'
-                      }}
-                    >
-                      Activity ({currentComments.length})
-                    </Button>
-                  </div>
-
-                  <Dropdown
-                    menu={{
-                      items: [
-                        { key: 'newest', label: 'Newest first' },
-                        { key: 'oldest', label: 'Oldest first' }
-                      ]
-                    }}
-                    trigger={['click']}
-                  >
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faChevronDown} />}
-                      style={{ color: '#6b778c' }}
-                    >
-                      Sort
-                    </Button>
-                  </Dropdown>
-                </div>
-              </div>
-
-              {/* Content Area */}
-              <div style={{ 
-                flex: 1, 
-                overflowY: 'auto', 
-                padding: '16px'
-              }}>
-                {activeTab === 'comments' && (
-                  <>
-                    {currentComments.length === 0 ? (
-                      <div style={{
-                        textAlign: 'center',
-                        padding: '30px 20px',
-                        color: '#6b778c',
-                        backgroundColor: '#f4f5f7',
-                        borderRadius: '6px',
-                        margin: '6px 0'
-                      }}>
-                        <FontAwesomeIcon icon={faComment} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
-                        <div style={{ fontSize: '14px', color: '#6b778c' }}>
-                          No comments found
-                        </div>
-                        <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-                          Comments will appear here
-                        </div>
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        {currentComments.map((comment: any) => (
-                          <div
-                            key={comment.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: '12px',
-                              padding: '12px 0',
-                              borderBottom: '1px solid #e1e5e9',
-                              color: '#172b4d'
-                            }}
-                          >
-                            <Avatar
-                              size={32}
-                              style={{
-                                backgroundColor: '#27ae60',
-                                color: '#ffffff',
-                                flexShrink: 0,
-                                fontWeight: 600
-                              }}
-                            >
-                              {comment.avatar}
-                            </Avatar>
-
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <Text strong style={{
-                                    fontSize: '14px',
-                                    color: '#172b4d',
-                                    textTransform: 'uppercase'
-                                  }}>
-                                    {comment.user}
-                                  </Text>
-                                  <Text style={{
-                                    fontSize: '13px',
-                                    color: '#6b778c',
-                                    textTransform: 'lowercase'
-                                  }}>
-                                    added a comment
-                                  </Text>
-                                </div>
-                                <Text style={{
-                                  fontSize: '12px',
-                                  color: '#6b778c'
-                                }}>
-                                  {formatTimestamp(comment.timestamp)}
-                                </Text>
-                              </div>
-
-                              <Text style={{
-                                fontSize: '14px',
-                                color: '#172b4d',
-                                lineHeight: '1.4',
-                                marginBottom: '8px'
-                              }}>
-                                {comment.content}
-                              </Text>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-
-                {activeTab === 'all' && (
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    {currentComments.map((comment: any) => (
-                      <div
-                        key={comment.id}
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderBottom: '1px solid #e1e5e9'
+                  }}>
+                    <div style={{ display: 'flex', gap: '24px' }}>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('all')}
                         style={{
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: '12px',
-                          padding: '12px 0',
-                          borderBottom: '1px solid #e1e5e9',
-                          color: '#172b4d'
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'all' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'all' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
                         }}
                       >
-                        <Avatar
-                          size={32}
+                        All ({currentComments.length})
+                      </Button>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('comments')}
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'comments' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'comments' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
+                        }}
+                      >
+                        Comments ({currentComments.length})
+                      </Button>
+                      <Button
+                        type="text"
+                        size="small"
+                        onClick={() => setActiveTab('timeline')}
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: activeTab === 'timeline' ? '#172b4d' : '#6b778c',
+                          padding: '8px 0',
+                          borderBottom: activeTab === 'timeline' ? '2px solid #E23151' : 'none',
+                          borderRadius: '0'
+                        }}
+                      >
+                        Activity ({currentComments.length})
+                      </Button>
+                    </div>
+
+                    <Dropdown
+                      menu={{
+                        items: [
+                          { key: 'newest', label: 'Newest first' },
+                          { key: 'oldest', label: 'Oldest first' }
+                        ]
+                      }}
+                      trigger={['click']}
+                    >
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faChevronDown} />}
+                        style={{ color: '#6b778c' }}
+                      >
+                        Sort
+                      </Button>
+                    </Dropdown>
+                  </div>
+                </div>
+
+                {/* Content Area */}
+                <div style={{
+                  flex: 1,
+                  overflowY: 'auto',
+                  padding: '16px'
+                }}>
+                  {activeTab === 'comments' && (
+                    <>
+                      {currentComments.length === 0 ? (
+                        <div style={{
+                          textAlign: 'center',
+                          padding: '30px 20px',
+                          color: '#6b778c',
+                          backgroundColor: '#f4f5f7',
+                          borderRadius: '6px',
+                          margin: '6px 0'
+                        }}>
+                          <FontAwesomeIcon icon={faComment} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                          <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                            No comments found
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                            Comments will appear here
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          {currentComments.map((comment: any) => (
+                            <div
+                              key={comment.id}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: '12px',
+                                padding: '12px 0',
+                                borderBottom: '1px solid #e1e5e9',
+                                color: '#172b4d'
+                              }}
+                            >
+                              <Avatar
+                                size={32}
+                                style={{
+                                  backgroundColor: '#27ae60',
+                                  color: '#ffffff',
+                                  flexShrink: 0,
+                                  fontWeight: 600
+                                }}
+                              >
+                                {comment.avatar}
+                              </Avatar>
+
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Text strong style={{
+                                      fontSize: '14px',
+                                      color: '#172b4d',
+                                      textTransform: 'uppercase'
+                                    }}>
+                                      {comment.user}
+                                    </Text>
+                                    <Text style={{
+                                      fontSize: '13px',
+                                      color: '#6b778c',
+                                      textTransform: 'lowercase'
+                                    }}>
+                                      added a comment
+                                    </Text>
+                                  </div>
+                                  <Text style={{
+                                    fontSize: '12px',
+                                    color: '#6b778c'
+                                  }}>
+                                    {formatTimestamp(comment.timestamp)}
+                                  </Text>
+                                </div>
+
+                                <Text style={{
+                                  fontSize: '14px',
+                                  color: '#172b4d',
+                                  lineHeight: '1.4',
+                                  marginBottom: '8px'
+                                }}>
+                                  {comment.content}
+                                </Text>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {activeTab === 'all' && (
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      {currentComments.map((comment: any) => (
+                        <div
+                          key={comment.id}
                           style={{
-                            backgroundColor: '#27ae60',
-                            color: '#ffffff',
-                            flexShrink: 0,
-                            fontWeight: 600
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '12px',
+                            padding: '12px 0',
+                            borderBottom: '1px solid #e1e5e9',
+                            color: '#172b4d'
                           }}
                         >
-                          {comment.avatar}
-                        </Avatar>
+                          <Avatar
+                            size={32}
+                            style={{
+                              backgroundColor: '#27ae60',
+                              color: '#ffffff',
+                              flexShrink: 0,
+                              fontWeight: 600
+                            }}
+                          >
+                            {comment.avatar}
+                          </Avatar>
 
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <Text strong style={{
-                                fontSize: '14px',
-                                color: '#172b4d',
-                                textTransform: 'uppercase'
-                              }}>
-                                {comment.user}
-                              </Text>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Text strong style={{
+                                  fontSize: '14px',
+                                  color: '#172b4d',
+                                  textTransform: 'uppercase'
+                                }}>
+                                  {comment.user}
+                                </Text>
+                                <Text style={{
+                                  fontSize: '13px',
+                                  color: '#6b778c',
+                                  textTransform: 'lowercase'
+                                }}>
+                                  added a comment
+                                </Text>
+                              </div>
                               <Text style={{
-                                fontSize: '13px',
-                                color: '#6b778c',
-                                textTransform: 'lowercase'
+                                fontSize: '12px',
+                                color: '#6b778c'
                               }}>
-                                added a comment
+                                {formatTimestamp(comment.timestamp)}
                               </Text>
                             </div>
+
                             <Text style={{
-                              fontSize: '12px',
-                              color: '#6b778c'
+                              fontSize: '14px',
+                              color: '#172b4d',
+                              lineHeight: '1.4',
+                              marginBottom: '8px'
                             }}>
-                              {formatTimestamp(comment.timestamp)}
+                              {comment.content}
                             </Text>
                           </div>
-
-                          <Text style={{
-                            fontSize: '14px',
-                            color: '#172b4d',
-                            lineHeight: '1.4',
-                            marginBottom: '8px'
-                          }}>
-                            {comment.content}
-                          </Text>
                         </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeTab === 'timeline' && (
+                    <div style={{
+                      textAlign: 'center',
+                      padding: '30px 20px',
+                      color: '#6b778c',
+                      backgroundColor: '#f4f5f7',
+                      borderRadius: '6px',
+                      margin: '6px 0'
+                    }}>
+                      <FontAwesomeIcon icon={faHistory} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
+                      <div style={{ fontSize: '14px', color: '#6b778c' }}>
+                        No timeline activities found
                       </div>
-                    ))}
-                  </div>
-                )}
-
-                {activeTab === 'timeline' && (
-                  <div style={{
-                    textAlign: 'center',
-                    padding: '30px 20px',
-                    color: '#6b778c',
-                    backgroundColor: '#f4f5f7',
-                    borderRadius: '6px',
-                    margin: '6px 0'
-                  }}>
-                    <FontAwesomeIcon icon={faHistory} style={{ fontSize: '24px', marginBottom: '8px', color: '#c1c7d0' }} />
-                    <div style={{ fontSize: '14px', color: '#6b778c' }}>
-                      No timeline activities found
+                      <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
+                        Timeline updates will appear here
+                      </div>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#97a0af', marginTop: '4px' }}>
-                      Timeline updates will appear here
-                    </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
 
-              {/* Comment Input Section - Clean Style */}
-              <div style={{ 
-                backgroundColor: '#f8f9fa',
-                borderTop: '1px solid #e1e5e9',
-                padding: '16px',
-                flexShrink: 0
-              }}>
-                <div style={{ display: 'flex', gap: '12px' }}>
-                  <Avatar 
-                    size={32}
-                    style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
-                  >
-                    TIM
-                  </Avatar>
-                  
-                  <div style={{ flex: 1, position: 'relative' }}>
-                    <TextArea
-                      value={commentText}
-                      onChange={(e) => setCommentText(e.target.value)}
-                      placeholder="Add a comment..."
-                      autoSize={{ minRows: 2, maxRows: 4 }}
-                      style={{
-                        border: '1px solid #d1d5db',
-                        borderRadius: '8px',
-                        fontSize: '14px',
-                        resize: 'none',
-                        backgroundColor: '#ffffff',
-                        color: '#172b4d',
-                        padding: '12px',
-                        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)'
-                      }}
-                    />
-                    
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<FontAwesomeIcon icon={faPaperclip} />}
-                      style={{
-                        position: 'absolute',
-                        top: '12px',
-                        right: '12px',
-                        width: '24px',
-                        height: '24px',
-                        padding: '0',
-                        border: 'none',
-                        backgroundColor: 'transparent',
-                        color: '#6b778c',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                      onClick={() => {
-                        console.log('Attachment button clicked')
-                      }}
-                    />
+                {/* Comment Input Section - Clean Style */}
+                <div style={{
+                  backgroundColor: '#f8f9fa',
+                  borderTop: '1px solid #e1e5e9',
+                  padding: '16px',
+                  flexShrink: 0
+                }}>
+                  <div style={{ display: 'flex', gap: '12px' }}>
+                    <Avatar
+                      size={32}
+                      style={{ backgroundColor: '#0052cc', flexShrink: 0 }}
+                    >
+                      TIM
+                    </Avatar>
+
+                    <div style={{ flex: 1, position: 'relative' }}>
+                      <TextArea
+                        value={commentText}
+                        onChange={(e) => setCommentText(e.target.value)}
+                        placeholder="Add a comment..."
+                        autoSize={{ minRows: 2, maxRows: 4 }}
+                        style={{
+                          border: '1px solid #d1d5db',
+                          borderRadius: '8px',
+                          fontSize: '14px',
+                          resize: 'none',
+                          backgroundColor: '#ffffff',
+                          color: '#172b4d',
+                          padding: '12px',
+                          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)'
+                        }}
+                      />
+
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faPaperclip} />}
+                        style={{
+                          position: 'absolute',
+                          top: '12px',
+                          right: '12px',
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          border: 'none',
+                          backgroundColor: 'transparent',
+                          color: '#6b778c',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                        onClick={() => {
+                          console.log('Attachment button clicked')
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1218,7 +1399,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       <Modal
         title="Add New Checklist Item"
         open={isAddItemModalVisible}
-        onOk={handleAddNewItem}
+        onOk={handleSaveNewItem}
         onCancel={() => setIsAddItemModalVisible(false)}
         width={500}
         destroyOnClose
@@ -1226,7 +1407,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         <Form
           form={addItemForm}
           layout="vertical"
-          onFinish={handleAddNewItem}
+          onFinish={handleSaveNewItem}
         >
           <Form.Item
             name="label"
@@ -1278,9 +1459,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             dependencies={['type']}
             style={{ display: addItemForm.getFieldValue('type') === 'select' ? 'block' : 'none' }}
           >
-            <TextArea 
+            <TextArea
               rows={3}
-              placeholder="Enter options separated by commas (e.g., Option 1, Option 2, Option 3)" 
+              placeholder="Enter options separated by commas (e.g., Option 1, Option 2, Option 3)"
             />
           </Form.Item>
         </Form>
@@ -1301,9 +1482,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
           }}>
             Cancel
           </Button>,
-          <Button 
-            key="apply" 
-            type="primary" 
+          <Button
+            key="apply"
+            type="primary"
             disabled={!selectedTemplate}
             onClick={() => {
               Modal.confirm({
@@ -1387,7 +1568,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   onClick={() => {
                     console.log('Work ID clicked:', task?.id);
                   }}
-                  style={{ 
+                  style={{
                     fontFamily: 'monospace',
                     color: '#1890ff',
                     textDecoration: 'underline',

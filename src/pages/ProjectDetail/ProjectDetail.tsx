@@ -129,6 +129,7 @@ export type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | '
 export interface ProjectDetailData {
   id: string;
   name: string;
+  stationName?: string;
   description: string;
   status: 'active' | 'completed' | 'on-hold' | 'cancelled';
   startDate: string;
@@ -217,6 +218,7 @@ const ProjectDetail: React.FC = () => {
       return {
         id: prototypeProject.key,
         name: prototypeProject.stationName,
+        stationName: prototypeProject.stationName,
         description: '',
         status: prototypeProject.lifecycleStatus === 'completed' ? 'completed' : 'active',
         startDate: prototypeProject.plannedStart || '2024-01-15',
@@ -799,9 +801,9 @@ const ProjectDetail: React.FC = () => {
     ));
   };
 
-  const handleTaskMove = (taskId: string, newStage: ProjectStage) => {
+  const handleTaskMove = (taskId: string, newStage: ProjectStage, newStatus?: string) => {
     setTasks(prev => prev.map(task =>
-      task.id === taskId ? { ...task, stage: newStage } : task
+      task.id === taskId ? { ...task, stage: newStage, status: newStatus || (task as any).status } : task
     ));
   };
 
@@ -1630,6 +1632,24 @@ const ProjectDetail: React.FC = () => {
     });
   };
 
+  const handleKanbanTaskAdd = (stage: ProjectStage, task: Partial<Task>) => {
+    const newTaskItem: Task = {
+      id: `task-${Date.now()}`,
+      title: task.title || 'New Task',
+      description: task.description || '',
+      assignee: task.assignee || '',
+      stage: stage,
+      dueDate: new Date().toISOString(),
+      completed: false,
+      priority: 'medium' as const,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      ...(task as any) // Include any extra fields like status
+    };
+
+    setTasks(prev => [...prev, newTaskItem]);
+  };
+
   const handleCancelAddTask = (stage: ProjectStage) => {
     setShowAddTaskForm(prev => ({ ...prev, [stage]: false }));
     setNewTask({
@@ -2086,7 +2106,12 @@ const ProjectDetail: React.FC = () => {
                 return [
                   { id: 'kpi_time_to_ground', name: 'Time to ground', targetDays: 90 },
                   { id: 'kpi_time_to_market', name: 'Time to market', targetDays: 120 },
-                  { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 }
+                  { id: 'kpi_awaiting_connection', name: 'Awaiting connection', targetDays: 30 },
+                  { id: 'kpi_permitting_duration', name: 'Permitting duration', targetDays: 45 },
+                  { id: 'kpi_installation_time', name: 'Installation time', targetDays: 60 },
+                  { id: 'kpi_commissioning_time', name: 'Commissioning time', targetDays: 15 },
+                  { id: 'kpi_design_completion', name: 'Design completion', targetDays: 30 },
+                  { id: 'kpi_procurement_time', name: 'Procurement time', targetDays: 40 }
                 ];
               };
 
@@ -2149,41 +2174,140 @@ const ProjectDetail: React.FC = () => {
                   }
                 }
 
+                // For Permitting duration: from permitting stage start to completion
+                if (kpiId === 'kpi_permitting_duration') {
+                  const permittingStage = project.stages['permitting'];
+                  if (permittingStage && permittingStage.startDate && permittingStage.endDate) {
+                    const actualDays = dayjs(permittingStage.endDate).diff(dayjs(permittingStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (permittingStage && permittingStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(permittingStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Installation time: from installation stage start to completion
+                if (kpiId === 'kpi_installation_time') {
+                  const installationStage = project.stages['installation'];
+                  if (installationStage && installationStage.startDate && installationStage.endDate) {
+                    const actualDays = dayjs(installationStage.endDate).diff(dayjs(installationStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (installationStage && installationStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(installationStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Commissioning time: from commissioning stage start to completion
+                if (kpiId === 'kpi_commissioning_time') {
+                  const commissioningStage = project.stages['commissioning'];
+                  if (commissioningStage && commissioningStage.startDate && commissioningStage.endDate) {
+                    const actualDays = dayjs(commissioningStage.endDate).diff(dayjs(commissioningStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (commissioningStage && commissioningStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(commissioningStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Design completion: from executive-design stage start to completion
+                if (kpiId === 'kpi_design_completion') {
+                  const designStage = project.stages['executive-design'];
+                  if (designStage && designStage.startDate && designStage.endDate) {
+                    const actualDays = dayjs(designStage.endDate).diff(dayjs(designStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (designStage && designStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(designStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
+                // For Procurement time: from quotation stage start to completion
+                if (kpiId === 'kpi_procurement_time') {
+                  const procurementStage = project.stages['quotation'];
+                  if (procurementStage && procurementStage.startDate && procurementStage.endDate) {
+                    const actualDays = dayjs(procurementStage.endDate).diff(dayjs(procurementStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  } else if (procurementStage && procurementStage.startDate) {
+                    const actualDays = dayjs().diff(dayjs(procurementStage.startDate), 'day');
+                    return {
+                      actualDays,
+                      status: actualDays <= targetDays ? 'in-progress' : 'delayed'
+                    };
+                  }
+                }
+
                 return { actualDays: null, status: 'not-started' };
               };
 
               return kpiTargets.map((kpi, index) => {
-                // Force different statuses for demonstration: first = in-progress, second = completed, third = delayed
+                // Force different statuses for demonstration across all 8 KPIs
                 let { actualDays, status } = calculateKPIDays(kpi.id, kpi.targetDays);
 
+                // Vary the statuses: in-progress, completed, delayed, in-progress, completed, in-progress, delayed, not-started
                 if (index === 0) {
-                  // First KPI: in-progress (not started or partially started)
-                  if (status === 'not-started') {
-                    actualDays = null;
-                    status = 'not-started';
-                  } else {
-                    // Make it in-progress by showing partial completion
-                    const partialDays = Math.floor(kpi.targetDays * 0.4);
-                    actualDays = partialDays;
-                    status = actualDays <= kpi.targetDays ? 'in-progress' : 'delayed';
-                  }
-                } else if (index === 1) {
-                  // Second KPI: completed (at target)
+                  // First KPI: in-progress
                   if (actualDays === null) {
-                    actualDays = kpi.targetDays; // Show as completed (at target)
+                    actualDays = Math.floor(kpi.targetDays * 0.4);
                   } else {
-                    // Ensure it's at target for completed status
-                    actualDays = kpi.targetDays;
+                    actualDays = Math.floor(kpi.targetDays * 0.4);
                   }
+                  status = 'in-progress';
+                } else if (index === 1) {
+                  // Second KPI: completed
+                  actualDays = kpi.targetDays;
                   status = 'in-progress'; // Will be recalculated as completed below
                 } else if (index === 2) {
-                  // Third KPI: delayed (exceeds target)
-                  if (actualDays === null) {
-                    actualDays = Math.floor(kpi.targetDays * 1.5); // Show as delayed (exceeds target)
-                  } else {
-                    actualDays = Math.max(actualDays, Math.floor(kpi.targetDays * 1.2)); // Ensure it's delayed
-                  }
+                  // Third KPI: delayed
+                  actualDays = Math.floor(kpi.targetDays * 1.5);
                   status = 'delayed';
+                } else if (index === 3) {
+                  // Fourth KPI: in-progress
+                  actualDays = Math.floor(kpi.targetDays * 0.6);
+                  status = 'in-progress';
+                } else if (index === 4) {
+                  // Fifth KPI: completed
+                  actualDays = kpi.targetDays;
+                  status = 'in-progress'; // Will be recalculated as completed below
+                } else if (index === 5) {
+                  // Sixth KPI: in-progress
+                  actualDays = Math.floor(kpi.targetDays * 0.3);
+                  status = 'in-progress';
+                } else if (index === 6) {
+                  // Seventh KPI: delayed
+                  actualDays = Math.floor(kpi.targetDays * 1.3);
+                  status = 'delayed';
+                } else if (index === 7) {
+                  // Eighth KPI: not-started
+                  actualDays = null;
+                  status = 'not-started';
                 }
 
                 const isDelayed = status === 'delayed';
@@ -2223,7 +2347,7 @@ const ProjectDetail: React.FC = () => {
                 const targetDate = getTargetDate(kpi.id, kpi.targetDays);
 
                 return (
-                  <Col xs={24} sm={8} key={kpi.id}>
+                  <Col xs={12} sm={6} md={6} lg={6} xl={6} key={kpi.id}>
                     <Card
                       style={{
                         height: '100%',
@@ -2369,6 +2493,7 @@ const ProjectDetail: React.FC = () => {
               onTaskMove={handleTaskMove}
               expandAll={expandAll}
               project={project}
+              onTaskAdd={handleKanbanTaskAdd}
             />
           </TabPane>
           <TabPane tab="Timeline" key="gantt">

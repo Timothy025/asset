@@ -781,9 +781,10 @@ interface KanbanViewProps {
   getStageColor: (stage: ProjectStage) => string;
   getPriorityColor: (priority: string) => string;
   onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
-  onTaskMove: (taskId: string, newStage: ProjectStage) => void;
+  onTaskMove: (taskId: string, newStage: ProjectStage, newStatus?: string) => void;
   expandAll?: boolean;
   project?: ProjectDetailData;
+  onTaskAdd?: (stage: ProjectStage, task: Partial<Task>) => void;
 }
 
 interface SortableTaskItemProps {
@@ -1300,7 +1301,8 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   onTaskUpdate,
   onTaskMove,
   expandAll,
-  project
+  project,
+  onTaskAdd
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
@@ -1354,11 +1356,15 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   // Function to determine task status
   const getTaskStatus = (task: Task): string => {
+    // If task has a specific status assigned, use it
+    if ((task as any).status) return (task as any).status;
+
     if (task.completed) return 'completed';
 
     const taskId = parseInt(task.id.split('-')[1]);
+    if (isNaN(taskId)) return 'unassigned';
 
-    // Distribute tasks across different statuses based on ID
+    // Distribute older mock tasks across different statuses based on ID
     if (taskId % 5 === 0) return 'unassigned';
     if (taskId % 5 === 1) return 'accepted';
     if (taskId % 5 === 2) return 'working';
@@ -1429,17 +1435,17 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         const overId = over.id as string;
         if (overId.includes('::')) {
           // Parse the droppable ID: "stage::status"
-          const [targetStage] = overId.split('::');
-          // Update task to the new stage
-          if (activeTask.stage !== targetStage) {
-            onTaskMove(activeTask.id, targetStage as ProjectStage);
+          const [targetStage, targetStatus] = overId.split('::');
+          // Update task to the new stage and status
+          if (activeTask.stage !== targetStage || (activeTask as any).status !== targetStatus) {
+            onTaskMove(activeTask.id, targetStage as ProjectStage, targetStatus);
           }
         } else {
           // Fallback: treat as status only (for backward compatibility)
           const overStatus = over.id as TaskStatus;
           const newStage = getStageFromStatus(overStatus);
-          if (activeTask.stage !== newStage) {
-            onTaskMove(activeTask.id, newStage);
+          if (activeTask.stage !== newStage || (activeTask as any).status !== overStatus) {
+            onTaskMove(activeTask.id, newStage, overStatus);
           }
         }
       }
@@ -1487,7 +1493,18 @@ const KanbanView: React.FC<KanbanViewProps> = ({
       return;
     }
 
-    message.success(`Worklist "${worklistTitle}" created successfully!`);
+    if (onTaskAdd && selectedStageForWorklist) {
+      onTaskAdd(selectedStageForWorklist, {
+        title: worklistTitle,
+        description: '',
+        completed: false,
+        status: 'unassigned' // Explicitly set status so getTaskStatus respects it
+      } as any);
+      message.success(`Checklist "${worklistTitle}" created successfully!`);
+    } else {
+      console.log('onTaskAdd not provided or no stage selected');
+    }
+
     setIsAddWorklistModalVisible(false);
     setWorklistTitle('');
     setSelectedStageForWorklist(null);
@@ -2077,7 +2094,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               </div>
             );
           })}
-        </div>
+        </div >
 
         <DragOverlay>
           {activeTask ? (
@@ -2137,7 +2154,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
             </div>
           ) : null}
         </DragOverlay>
-      </DndContext>
+      </DndContext >
 
       <ChecklistModal
         visible={isChecklistModalVisible}
@@ -2149,6 +2166,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         reducedMargins={true}
         hideSaveButton={true}
         project={project}
+        allTasks={tasks.map(t => ({ id: t.id, text: t.title }))}
       />
 
       <AttachmentModal
