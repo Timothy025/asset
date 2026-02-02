@@ -991,6 +991,28 @@ const PreventiveMaintenance: React.FC = () => {
       key: 'overdueBy',
       width: 100,
       ellipsis: true,
+      sorter: (a: MaintenanceTask, b: MaintenanceTask) => {
+        const getValue = (str: string) => {
+          if (str === 'N/A') return -1;
+          const match = str.match(/(\d+)/);
+          return match ? parseInt(match[0]) : 0;
+        };
+        return getValue(a.overdueBy) - getValue(b.overdueBy);
+      },
+      sortDirections: ['descend', 'ascend'] as SortOrder[],
+      filters: Array.from(new Set(maintenanceTasks.map(task => task.overdueBy)))
+        .sort((a, b) => {
+          if (a === 'N/A') return -1;
+          if (b === 'N/A') return 1;
+          const valA = parseInt(a.match(/(\d+)/)?.[0] || '0');
+          const valB = parseInt(b.match(/(\d+)/)?.[0] || '0');
+          return valA - valB;
+        })
+        .map(value => ({
+          text: value,
+          value: value
+        })),
+      onFilter: (value: boolean | React.Key, record: MaintenanceTask) => record.overdueBy === value,
       render: (overdueBy: string) => (
         <span style={{
           color: overdueBy !== 'N/A' ? '#ff4d4f' : '#8c8c8c',
