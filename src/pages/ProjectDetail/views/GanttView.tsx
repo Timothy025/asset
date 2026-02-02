@@ -91,7 +91,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   const [selectedTaskForDependency, setSelectedTaskForDependency] = useState<any>(null);
 
   // 1. Transform Data for Iris Gantt
-  const { ganttTasks, ganttLinks } = useMemo(() => {
+  const projectData = useMemo(() => {
     const irisTasks: any[] = [];
     const irisLinks: any[] = [];
 
@@ -321,14 +321,24 @@ const GanttView: React.FC<GanttViewProps> = ({
       irisTasks.push(...processedStageTasks);
     });
 
-    return { ganttTasks: irisTasks, ganttLinks: irisLinks };
+    const baselines = new Map<string, any>();
+    irisTasks.forEach(task => {
+      // For demo purposes, set baseline to be slightly shifted or matching the current start/end
+      baselines.set(task.id, {
+        taskId: task.id,
+        start: task.start,
+        end: task.end
+      });
+    });
+
+    return { ganttTasks: irisTasks, ganttLinks: irisLinks, ganttBaselines: baselines };
   }, [tasks, project, stageLabels, getStageColor]);
 
-  // 2. Configuration
+  const { ganttTasks, ganttLinks, ganttBaselines } = projectData;
   const config = useMemo(() => ({
     scales: [
-      { unit: 'month', step: 1, format: 'MMM YYYY' },
-      { unit: 'day', step: 1, format: 'D' }
+      { unit: 'month' as const, step: 1, format: 'MMM YYYY' },
+      { unit: 'day' as const, step: 1, format: 'D' }
     ],
     columns: [
       {
@@ -402,29 +412,29 @@ const GanttView: React.FC<GanttViewProps> = ({
         template: (task: any): string => task.start ? dayjs(task.start).format('DD-MM-YYYY') : '-'
       }
     ],
-    markers: [
-      {
-        id: 'start-project',
-        date: project.startDate ? dayjs(project.startDate).toDate() : new Date(),
-        text: 'Start Project',
-        css: 'marker-start-project'
-      }
-    ].filter(m => {
-      const projectStartDate = dayjs(project.startDate);
-      const windowEnd = projectStartDate.add(8, 'week');
-      return dayjs(m.date).isBefore(windowEnd) && dayjs(m.date).isAfter(projectStartDate.subtract(1, 'month'));
-    }),
+    markers: [],
     readonly: !isEditable,
     start: project.startDate ? dayjs(project.startDate).subtract(3, 'day').toDate() : dayjs().subtract(3, 'day').toDate(),
     end: project.startDate ? dayjs(project.startDate).add(8, 'week').toDate() : dayjs().add(8, 'week').toDate(),
     rowHeight: 45,
     taskHeight: 28,
     scaleHeight: 80,
-    gridWidth: 510,
-    listWidth: 510,
+    gridWidth: '510px',
+    listWidth: '510px',
     showVerticalBorders: true,
     showHorizontalBorders: true,
-    borderColor: '#e9ecef'
+    borderColor: '#e9ecef',
+    // Today and Project Start lines (integrated markers)
+    showTodayLine: true,
+    todayLineLabel: 'Today',
+    todayLineColor: '#8c8c8c',
+    todayLineStyle: 'dashed' as const,
+    showProjectStartLine: true,
+    projectStartDate: project.startDate ? dayjs(project.startDate).toDate() : dayjs('2025-06-30').toDate(),
+    projectStartLineLabel: 'Signature Date',
+    projectStartLineColor: '#F5222D',
+    projectStartLineStyle: 'dashed' as const,
+    baselines: true
   }), [ganttTasks, project]);
 
   return (
@@ -448,8 +458,11 @@ const GanttView: React.FC<GanttViewProps> = ({
         <Gantt
           tasks={ganttTasks}
           links={ganttLinks}
-          config={config as any}
-          onTaskUpdate={onTaskUpdate}
+          baselines={ganttBaselines}
+          config={config}
+          onTaskUpdate={(updatedTask) => {
+            console.log('Task updated:', updatedTask);
+          }}
           onLinkCreate={onLinkCreate}
           onLinkDelete={onLinkDelete}
         />
