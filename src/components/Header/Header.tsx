@@ -1,6 +1,6 @@
-import React from 'react';
-import { Layout, Avatar, Space, Badge, Typography } from 'antd';
-import { faBell } from '@fortawesome/free-solid-svg-icons';
+import React, { useState, useRef, useEffect } from 'react';
+import { Layout, Avatar, Space, Badge, Typography, Input } from 'antd';
+import { faBell, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logo from '../../assets/logo.svg';
 import './Header.css';
@@ -46,6 +46,25 @@ const Header: React.FC<HeaderProps> = ({
 }) => {
     const avatarColor = getColorFromName(userName);
     const initials = getInitials(userName);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [searchValue, setSearchValue] = useState('');
+    const searchRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!searchOpen) return;
+        function handleClickOutside(event: MouseEvent) {
+            if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+                setSearchOpen(false);
+            }
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [searchOpen]);
+
+    function handleSearch(value: string) {
+        setSearchValue(value);
+        setSearchOpen(false);
+    }
 
     return (
         <AntHeader className="app-header">
@@ -55,6 +74,47 @@ const Header: React.FC<HeaderProps> = ({
 
             <div className="header-right">
                 <Space size={24}>
+                    <div ref={searchRef} className="header-global-search-wrap">
+                        {searchOpen ? (
+                            <div className="header-global-search-inner">
+                                <Input
+                                    variant="filled"
+                                    placeholder="Search..."
+                                    allowClear
+                                    value={searchValue}
+                                    onChange={(e) => setSearchValue(e.target.value)}
+                                    onPressEnter={() => handleSearch(searchValue)}
+                                    className="header-global-search-input"
+                                    autoFocus
+                                />
+                                <span
+                                    role="button"
+                                    tabIndex={0}
+                                    className="header-search-close"
+                                    onClick={() => {
+                                        setSearchOpen(false);
+                                        setSearchValue('');
+                                    }}
+                                    onKeyDown={(e) => e.key === 'Enter' && (setSearchOpen(false), setSearchValue(''))}
+                                    aria-label="Close search"
+                                >
+                                    <FontAwesomeIcon icon={faTimes} style={{ fontSize: '14px' }} />
+                                </span>
+                            </div>
+                        ) : (
+                            <span
+                                role="button"
+                                tabIndex={0}
+                                className="header-search-trigger"
+                                onClick={() => setSearchOpen(true)}
+                                onKeyDown={(e) => e.key === 'Enter' && setSearchOpen(true)}
+                                aria-label="Open global search"
+                            >
+                                <FontAwesomeIcon icon={faSearch} style={{ fontSize: '18px' }} />
+                            </span>
+                        )}
+                    </div>
+
                     <Badge dot>
                         <FontAwesomeIcon
                             icon={faBell}
