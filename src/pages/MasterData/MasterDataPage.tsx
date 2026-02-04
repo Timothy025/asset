@@ -1771,40 +1771,11 @@ const MasterDataPage: React.FC = () => {
       ellipsis: true
     },
     {
-      title: 'Category',
-      dataIndex: 'category',
-      key: 'category',
-      filters: [
-        { text: 'Notification', value: 'Notification' },
-        { text: 'Alert', value: 'Alert' },
-        { text: 'Report', value: 'Report' },
-        { text: 'Welcome', value: 'Welcome' },
-        { text: 'Other', value: 'Other' }
-      ],
-      onFilter: (value: boolean | React.Key, record: EmailTemplate) => record.category === value,
-      render: (category: string) => <Tag color="blue">{category}</Tag>
-    },
-    {
       title: 'Last Modified',
       dataIndex: 'lastModified',
       key: 'lastModified',
       sorter: (a, b) => dayjs(a.lastModified).unix() - dayjs(b.lastModified).unix(),
       render: (date: string) => <Text>{dayjs(date).format('DD MMM YYYY')}</Text>
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      filters: [
-        { text: 'Active', value: 'Active' },
-        { text: 'Inactive', value: 'Inactive' }
-      ],
-      onFilter: (value: boolean | React.Key, record: EmailTemplate) => record.status === value,
-      render: (status: string) => (
-        <Tag color={status === 'Active' ? 'success' : 'default'}>
-          {status}
-        </Tag>
-      )
     },
     {
       title: 'Action',

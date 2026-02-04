@@ -602,6 +602,38 @@
   transition: all 0.15s ease;
 }
 
+/* Email datatype: border, radius and height match other task-options inputs (3px radius, 26px height) */
+.template-builder-page .task-options-container-email .ant-select-filled .ant-select-selector,
+.template-builder-page .task-options-container-email .ant-select .ant-select-selector {
+  background: #f5f5f5 !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 3px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  line-height: 24px !important;
+}
+.template-builder-page .task-options-container-email .ant-select .ant-select-selection-item,
+.template-builder-page .task-options-container-email .ant-select .ant-select-selection-placeholder {
+  line-height: 24px !important;
+}
+.template-builder-page .task-options-container-email .ant-select-focused .ant-select-selector {
+  background: #f5f5f5 !important;
+  border-color: #E23151 !important;
+  border-width: 2px !important;
+}
+.template-builder-page .task-options-container-email .ant-input-filled,
+.template-builder-page .task-options-container-email .ant-input {
+  background: #f5f5f5 !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 3px !important;
+  height: 26px !important;
+  font-size: 12px !important;
+}
+.template-builder-page .task-options-container-email .ant-input[disabled] {
+  background: #f5f5f5 !important;
+  cursor: not-allowed;
+}
+
 /* Disabled inputs (preview placeholders) should have light grey background */
 .template-builder-page .task-options-container .ant-input[disabled],
 .template-builder-page .task-options-container .ant-input-number[disabled],

@@ -128,14 +128,14 @@
 
 .header-global-search-input .ant-input {
   background: transparent;
-  text-align: center;
+  text-align: left;
   line-height: 1.5;
   padding-top: 0;
   padding-bottom: 0;
 }
 
 .header-global-search-inner .header-global-search-input.ant-input-affix-wrapper .ant-input {
-  text-align: center;
+  text-align: left;
 }
 
 .header-search-close {

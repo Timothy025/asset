@@ -77,12 +77,19 @@ const { TabPane } = Tabs
 
 type ProjectStage = 'technical-site-survey' | 'preliminary-quotation' | 'executive-design' | 'quotation' | 'permitting' | 'installation-planning' | 'installation' | 'grid-connection-waiting' | 'commissioning'
 
+/** Schedule trigger for email data type: when to send (template-only, no actual date/time) */
+export type EmailScheduleType = 'project-end' | 'checklist-end' | 'stage-end' | 'custom-date-time'
+
 export interface ChecklistItem {
   id: string
   description: string
-  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown'
+  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'email'
   required?: boolean
   options?: string[]
+  /** Email data type: which email (template key or label) */
+  emailChoice?: string
+  /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */
+  emailScheduleType?: EmailScheduleType
 }
 
 export interface SubStage {
@@ -625,6 +632,11 @@ const TemplateBuilderPage: React.FC = () => {
                         const { options, ...rest } = item
                         return { ...rest, ...updates }
                       }
+                      // If dataType is being changed to email, keep email fields; when changing away from email, clear email-specific fields
+                      if (updates.dataType && updates.dataType !== 'email' && item.dataType === 'email') {
+                        const { emailChoice, emailScheduleType, ...rest } = item
+                        return { ...rest, ...updates }
+                      }
                       return { ...item, ...updates }
                     }
                     return item
@@ -914,7 +926,8 @@ const TemplateBuilderPage: React.FC = () => {
     { value: 'checkbox', label: 'Checkbox' },
     { value: 'radio', label: 'Radio' },
     { value: 'dropdown', label: 'Dropdown' },
-    { value: 'textarea', label: 'Long Text' }
+    { value: 'textarea', label: 'Long Text' },
+    { value: 'email', label: 'Email' }
   ]
 
   const getDataTypeLabel = (dataType: string): string => {
@@ -926,6 +939,7 @@ const TemplateBuilderPage: React.FC = () => {
     const colorMap: Record<string, string> = {
       'text': 'blue',
       'textarea': 'cyan',
+      'email': 'cyan',
       'multiple_choice': 'purple',
       'radio': 'purple',
       'checkbox': 'purple',
@@ -1207,6 +1221,72 @@ const TemplateBuilderPage: React.FC = () => {
                 bordered={false}
                 disabled
               />
+            )}
+          </div>
+        )}
+
+        {/* Email data type: choose email + schedule (project end, checklist end, stage end, custom date/time) */}
+        {item.dataType === 'email' && (
+          <div className="task-options-container task-options-container-email">
+            {editMode ? (
+              <Row gutter={12} align="middle">
+                <Col flex="1 1 0" style={{ minWidth: 0 }}>
+                  <Select
+                    placeholder="Choose email"
+                    allowClear
+                    variant="filled"
+                    className="task-options-container-select"
+                    style={{ width: '100%', fontSize: '12px' }}
+                    size="small"
+                    value={item.emailChoice || undefined}
+                    onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { emailChoice: value ?? undefined })}
+                    options={[
+                      { value: 'notification', label: 'Notification' },
+                      { value: 'reminder', label: 'Reminder' },
+                      { value: 'follow-up', label: 'Follow-up' }
+                    ]}
+                  />
+                </Col>
+                <Col flex="1 1 0" style={{ minWidth: 0 }}>
+                  <Select
+                    placeholder="Schedule"
+                    variant="filled"
+                    className="task-options-container-select"
+                    style={{ width: '100%', fontSize: '12px' }}
+                    size="small"
+                    value={item.emailScheduleType ?? undefined}
+                    onChange={(value) => handleUpdateChecklistItem(stageId, subStageId, item.id, { emailScheduleType: value ?? undefined })}
+                    options={[
+                      { value: 'project-end', label: 'Project end' },
+                      { value: 'checklist-end', label: 'Checklist end' },
+                      { value: 'stage-end', label: 'Stage end' },
+                      { value: 'custom-date-time', label: 'Custom date and time' }
+                    ]}
+                  />
+                </Col>
+              </Row>
+            ) : (
+              <>
+                <Input
+                  type="email"
+                  placeholder="User will enter an email"
+                  variant="filled"
+                  className="task-options-container-input"
+                  style={{ fontSize: '12px' }}
+                  disabled
+                />
+                {(item.emailChoice || item.emailScheduleType) && (
+                  <div style={{ fontSize: '11px', color: 'rgba(0,0,0,0.45)', marginTop: 6 }}>
+                    {item.emailChoice && <span>Email: {item.emailChoice}</span>}
+                    {item.emailChoice && item.emailScheduleType && ' · '}
+                    {item.emailScheduleType && (
+                      <span>
+                        Schedule: {item.emailScheduleType === 'project-end' ? 'Project end' : item.emailScheduleType === 'checklist-end' ? 'Checklist end' : item.emailScheduleType === 'stage-end' ? 'Stage end' : 'Custom date and time'}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}
