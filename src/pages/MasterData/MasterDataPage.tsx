@@ -130,6 +130,17 @@ interface CustomField {
   category: 'charging-stations' | 'project-details' | 'dso-details'
 }
 
+interface EmailTemplate {
+  key: string
+  id: string
+  name: string
+  subject: string
+  category: 'Notification' | 'Alert' | 'Report' | 'Welcome' | 'Other'
+  lastModified: string
+  modifiedBy: string
+  status: 'Active' | 'Inactive'
+}
+
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<string>('templates')
@@ -672,6 +683,59 @@ const MasterDataPage: React.FC = () => {
       contacts: [{ contactPersonName: 'Roberto Martinez', contactNumber: '+52-55-1234-5678' }]
     }
   ])
+
+  const emailTemplatesData: EmailTemplate[] = [
+    {
+      key: '1',
+      id: 'et-001',
+      name: 'Welcome Email',
+      subject: 'Welcome to Iris Suite!',
+      category: 'Welcome',
+      lastModified: '2024-02-01',
+      modifiedBy: 'Sarah Johnson',
+      status: 'Active'
+    },
+    {
+      key: '2',
+      id: 'et-002',
+      name: 'Maintenance Alert',
+      subject: 'Scheduled Maintenance Notification',
+      category: 'Alert',
+      lastModified: '2024-01-28',
+      modifiedBy: 'Mike Wilson',
+      status: 'Active'
+    },
+    {
+      key: '3',
+      id: 'et-003',
+      name: 'Monthly Report',
+      subject: 'Your Monthly Performance Report',
+      category: 'Report',
+      lastModified: '2024-01-15',
+      modifiedBy: 'Emily Davis',
+      status: 'Active'
+    },
+    {
+      key: '4',
+      id: 'et-004',
+      name: 'Password Reset',
+      subject: 'Reset Your Password',
+      category: 'Notification',
+      lastModified: '2023-12-10',
+      modifiedBy: 'System Admin',
+      status: 'Active'
+    },
+    {
+      key: '5',
+      id: 'et-005',
+      name: 'Charger Offline Alert',
+      subject: 'URGENT: Charger {{chargerId}} is Offline',
+      category: 'Alert',
+      lastModified: '2024-02-03',
+      modifiedBy: 'David Brown',
+      status: 'Inactive'
+    }
+  ]
 
   const sparePartsData: SparePart[] = useMemo(() => [
     {
@@ -1423,6 +1487,16 @@ const MasterDataPage: React.FC = () => {
     return filtered
   }, [searchValue, regionFilter, dsoNameFilter, regionFilterColumn, contactPersonFilter, dsoData])
 
+  const filteredEmailTemplates = useMemo(() => {
+    if (!searchValue) return emailTemplatesData
+    return emailTemplatesData.filter(template =>
+      template.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.subject.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.category.toLowerCase().includes(searchValue.toLowerCase()) ||
+      template.status.toLowerCase().includes(searchValue.toLowerCase())
+    )
+  }, [searchValue, emailTemplatesData])
+
   const filteredSpareParts = useMemo(() => {
     let filtered = sparePartsData
 
@@ -1677,6 +1751,89 @@ const MasterDataPage: React.FC = () => {
               />
             </Tooltip>
           </Popconfirm>
+        </Space>
+      )
+    }
+  ]
+
+  const emailTemplateColumns: ColumnsType<EmailTemplate> = [
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
+      sorter: (a, b) => a.name.localeCompare(b.name),
+      render: (text: string) => <Text style={{ fontWeight: 500 }}>{text}</Text>
+    },
+    {
+      title: 'Subject',
+      dataIndex: 'subject',
+      key: 'subject',
+      ellipsis: true
+    },
+    {
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+      filters: [
+        { text: 'Notification', value: 'Notification' },
+        { text: 'Alert', value: 'Alert' },
+        { text: 'Report', value: 'Report' },
+        { text: 'Welcome', value: 'Welcome' },
+        { text: 'Other', value: 'Other' }
+      ],
+      onFilter: (value: boolean | React.Key, record: EmailTemplate) => record.category === value,
+      render: (category: string) => <Tag color="blue">{category}</Tag>
+    },
+    {
+      title: 'Last Modified',
+      dataIndex: 'lastModified',
+      key: 'lastModified',
+      sorter: (a, b) => dayjs(a.lastModified).unix() - dayjs(b.lastModified).unix(),
+      render: (date: string) => <Text>{dayjs(date).format('DD MMM YYYY')}</Text>
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      filters: [
+        { text: 'Active', value: 'Active' },
+        { text: 'Inactive', value: 'Inactive' }
+      ],
+      onFilter: (value: boolean | React.Key, record: EmailTemplate) => record.status === value,
+      render: (status: string) => (
+        <Tag color={status === 'Active' ? 'success' : 'default'}>
+          {status}
+        </Tag>
+      )
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record) => (
+        <Space size="small">
+          <Tooltip title="Edit Template">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} />}
+              onClick={() => navigate('/master-data/email-template-editor', { state: { templateId: record.id } })}
+              size="small"
+            />
+          </Tooltip>
+          <Tooltip title="Delete Template">
+            <Popconfirm
+              title="Delete this template?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => message.success('Template deleted')}
+            >
+              <Button
+                type="text"
+                danger
+                icon={<FontAwesomeIcon icon={faTrash} />}
+                size="small"
+              />
+            </Popconfirm>
+          </Tooltip>
         </Space>
       )
     }
@@ -3682,27 +3839,25 @@ const MasterDataPage: React.FC = () => {
               key: 'email-templates',
               label: 'Email Templates',
               children: (
-                <div style={{ padding: '40px', textAlign: 'center', background: '#fff', borderRadius: '8px', minHeight: '400px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                  <div style={{ marginBottom: '24px' }}>
-                    <h3 style={{ fontSize: '18px', fontWeight: 600, color: '#262626', marginBottom: '8px' }}>Email Templates Management</h3>
-                    <p style={{ color: '#8c8c8c', maxWidth: '400px', margin: '0 auto' }}>
-                      Create and manage email templates for automated communications. Customizable with dynamic fields and rich text editing.
-                    </p>
-                  </div>
-                  <Button
-                    type="primary"
-                    icon={<FontAwesomeIcon icon={faPlus} />}
-                    onClick={() => navigate('/master-data/email-template-editor')}
-                    size="large"
-                    style={{
-                      backgroundColor: colors.primary.main,
-                      borderColor: colors.primary.main,
-                      padding: '0 32px'
-                    }}
-                  >
-                    Create New Email Template
-                  </Button>
-                </div>
+                <Table
+                  columns={emailTemplateColumns}
+                  dataSource={filteredEmailTemplates}
+                  rowKey="id"
+                  pagination={{
+                    total: filteredEmailTemplates.length,
+                    pageSize: 15,
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+                    size: 'small',
+                    showLessItems: true
+                  }}
+                  scroll={{ x: 'max-content' }}
+                  size="small"
+                  bordered={false}
+                  showHeader={true}
+                  locale={{ emptyText: 'No email templates found' }}
+                />
               )
             }
           ]}
