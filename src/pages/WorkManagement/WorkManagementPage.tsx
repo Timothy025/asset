@@ -1064,7 +1064,7 @@ const WorkManagementPage: React.FC = () => {
             </Button>
             <Button onClick={() => { clearFilters(); confirm() }} size="small" style={{ width: 90 }}>Reset</Button>
           </div>
-        </div>
+        </div >
       ),
       onFilter: (value: any, record: ServiceWork) => record.workId.toLowerCase().includes(value.toLowerCase()),
       render: (text: string, record: ServiceWork) => (
