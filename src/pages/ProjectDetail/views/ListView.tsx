@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Table,
   Checkbox,
@@ -16,7 +16,7 @@ import {
   DatePicker
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus, faFlag, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { Task, ProjectStage, ProjectDetailData } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
 import { colors } from '../../../styles/theme';
@@ -39,6 +39,49 @@ interface ListViewProps {
   hideColumns?: string[];
   project?: ProjectDetailData;
 }
+
+const OptionInput = React.memo(({
+  value,
+  optionIndex,
+  placeholder,
+  onSave
+}: {
+  value: string
+  optionIndex: number
+  placeholder: string
+  onSave: (newValue: string) => void
+}) => {
+  const [localValue, setLocalValue] = useState(value)
+
+  useEffect(() => {
+    setLocalValue(value)
+  }, [value])
+
+  const handleBlur = () => {
+    if (localValue !== value) {
+      onSave(localValue)
+    }
+  }
+
+  const handlePressEnter = () => {
+    if (localValue !== value) {
+      onSave(localValue)
+    }
+  }
+
+  return (
+    <Input
+      value={localValue}
+      onChange={(e) => setLocalValue(e.target.value)}
+      onBlur={handleBlur}
+      onPressEnter={handlePressEnter}
+      placeholder={placeholder}
+      size="small"
+      bordered={false}
+      style={{ flex: 1, fontSize: '10px' }}
+    />
+  )
+})
 
 const ListView: React.FC<ListViewProps> = ({
   tasks,
@@ -429,13 +472,23 @@ const ListView: React.FC<ListViewProps> = ({
               <Select
                 size="small"
                 placeholder="Select data type"
-                style={{ fontSize: '10px', width: '100%' }}
+                style={{ fontSize: '12px', width: '100%', marginBottom: '8px' }}
+                value={task.dataType}
+                onChange={(value) => {
+                  const updates: Partial<Task> = { dataType: value as any };
+                  // Initialize options if switching to a type that needs them
+                  if (['multiple_choice', 'radio', 'checkbox', 'dropdown'].includes(value) && (!task.options || task.options.length === 0)) {
+                    updates.options = [''];
+                  }
+                  onTaskUpdate(task.id, updates);
+                }}
                 options={[
                   { label: 'Text', value: 'text' },
-                  { label: 'Long Text', value: 'long-text' },
+                  { label: 'Long Text', value: 'textarea' },
                   { label: 'Number', value: 'number' },
                   { label: 'Date', value: 'date' },
-                  { label: 'Multiple Select', value: 'multiple-select' },
+                  { label: 'Multiple Choice', value: 'multiple_choice' },
+                  { label: 'Dropdown', value: 'dropdown' },
                   { label: 'Radio', value: 'radio' },
                   { label: 'Checkbox', value: 'checkbox' },
                   { label: 'Image', value: 'image' },
@@ -448,6 +501,320 @@ const ListView: React.FC<ListViewProps> = ({
                   { label: 'Percentage', value: 'percentage' }
                 ]}
               />
+
+              {/* Text & Textarea */}
+              {(task.dataType === 'text' || task.dataType === 'textarea') && (
+                <div className="task-options-container">
+                  {task.dataType === 'textarea' ? (
+                    <TextArea
+                      placeholder="User will type a longer answer here"
+                      rows={2}
+                      style={{ fontSize: '12px' }}
+                      bordered={true}
+                      disabled
+                    />
+                  ) : (
+                    <Input
+                      placeholder="User will type an answer here"
+                      style={{ fontSize: '12px' }}
+                      bordered={true}
+                      disabled
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* Number */}
+              {task.dataType === 'number' && (
+                <div className="task-options-container">
+                  <Input
+                    type="number"
+                    placeholder="User will enter a number"
+                    style={{ fontSize: '12px' }}
+                    bordered={true}
+                    disabled
+                  />
+                </div>
+              )}
+
+              {/* Date */}
+              {task.dataType === 'date' && (
+                <div className="task-options-container">
+                  <DatePicker
+                    placeholder="User will select a date"
+                    style={{ width: '100%', fontSize: '12px' }}
+                    size="small"
+                    disabled
+                  />
+                </div>
+              )}
+
+              {/* Checkbox */}
+              {task.dataType === 'checkbox' && (
+                <div className="task-options-container">
+                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                    {(task.options || ['']).map((option, optionIndex) => (
+                      <div key={optionIndex} className="task-option-item" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input type="checkbox" disabled style={{ margin: 0 }} />
+                        <OptionInput
+                          value={option}
+                          optionIndex={optionIndex}
+                          placeholder="Checkbox option text"
+                          onSave={(newValue) => {
+                            const newOptions = [...(task.options || [''])];
+                            newOptions[optionIndex] = newValue;
+                            onTaskUpdate(task.id, { options: newOptions });
+                          }}
+                        />
+                        {(task.options || []).length > 1 && (
+                          <Button
+                            type="text"
+                            danger
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faTrash} />}
+                            onClick={() => {
+                              const newOptions = (task.options || []).filter((_, i) => i !== optionIndex);
+                              onTaskUpdate(task.id, { options: newOptions.length > 0 ? newOptions : [''] });
+                            }}
+                            style={{ minWidth: '24px', height: '24px', padding: 0 }}
+                          >
+                            ×
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        const newOptions = [...(task.options || ['']), ''];
+                        onTaskUpdate(task.id, { options: newOptions });
+                      }}
+                      style={{ width: '100%', fontSize: '10px' }}
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                    >
+                      Add Option
+                    </Button>
+                  </Space>
+                </div>
+              )}
+
+              {/* Radio */}
+              {task.dataType === 'radio' && (
+                <div className="task-options-container">
+                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                    {(task.options || ['']).map((option, optionIndex) => (
+                      <div key={optionIndex} className="task-option-item" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <input type="radio" disabled style={{ margin: 0 }} />
+                        <OptionInput
+                          value={option}
+                          optionIndex={optionIndex}
+                          placeholder="Radio option text"
+                          onSave={(newValue) => {
+                            const newOptions = [...(task.options || [''])];
+                            newOptions[optionIndex] = newValue;
+                            onTaskUpdate(task.id, { options: newOptions });
+                          }}
+                        />
+                        {(task.options || []).length > 1 && (
+                          <Button
+                            type="text"
+                            danger
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faTrash} />}
+                            onClick={() => {
+                              const newOptions = (task.options || []).filter((_, i) => i !== optionIndex);
+                              onTaskUpdate(task.id, { options: newOptions.length > 0 ? newOptions : [''] });
+                            }}
+                            style={{ minWidth: '24px', height: '24px', padding: 0 }}
+                          >
+                            ×
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        const newOptions = [...(task.options || ['']), ''];
+                        onTaskUpdate(task.id, { options: newOptions });
+                      }}
+                      style={{ width: '100%', fontSize: '10px' }}
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                    >
+                      Add Option
+                    </Button>
+                  </Space>
+                </div>
+              )}
+
+              {/* Multiple Choice (treated similar to radio or checks) */}
+              {task.dataType === 'multiple_choice' && (
+                <div className="task-options-container">
+                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                    {(task.options || ['']).map((option, optionIndex) => (
+                      <div key={optionIndex} className="task-option-item" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: 12, height: 12, border: '1px solid #d9d9d9', borderRadius: '50%' }} />
+                        <OptionInput
+                          value={option}
+                          optionIndex={optionIndex}
+                          placeholder="Option text"
+                          onSave={(newValue) => {
+                            const newOptions = [...(task.options || [''])];
+                            newOptions[optionIndex] = newValue;
+                            onTaskUpdate(task.id, { options: newOptions });
+                          }}
+                        />
+                        {(task.options || []).length > 1 && (
+                          <Button
+                            type="text"
+                            danger
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faTrash} />}
+                            onClick={() => {
+                              const newOptions = (task.options || []).filter((_, i) => i !== optionIndex);
+                              onTaskUpdate(task.id, { options: newOptions.length > 0 ? newOptions : [''] });
+                            }}
+                            style={{ minWidth: '24px', height: '24px', padding: 0 }}
+                          >
+                            ×
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        const newOptions = [...(task.options || ['']), ''];
+                        onTaskUpdate(task.id, { options: newOptions });
+                      }}
+                      style={{ width: '100%', fontSize: '10px' }}
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                    >
+                      Add Option
+                    </Button>
+                  </Space>
+                </div>
+              )}
+
+              {/* Dropdown */}
+              {task.dataType === 'dropdown' && (
+                <div className="task-options-container">
+                  <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                    {(task.options || ['']).map((option, optionIndex) => (
+                      <div key={optionIndex} className="task-option-item" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '10px', color: '#8c8c8c' }}>{optionIndex + 1}.</span>
+                        <OptionInput
+                          value={option}
+                          optionIndex={optionIndex}
+                          placeholder="Dropdown option"
+                          onSave={(newValue) => {
+                            const newOptions = [...(task.options || [''])];
+                            newOptions[optionIndex] = newValue;
+                            onTaskUpdate(task.id, { options: newOptions });
+                          }}
+                        />
+                        {(task.options || []).length > 1 && (
+                          <Button
+                            type="text"
+                            danger
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faTrash} />}
+                            onClick={() => {
+                              const newOptions = (task.options || []).filter((_, i) => i !== optionIndex);
+                              onTaskUpdate(task.id, { options: newOptions.length > 0 ? newOptions : [''] });
+                            }}
+                            style={{ minWidth: '24px', height: '24px', padding: 0 }}
+                          >
+                            ×
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      type="dashed"
+                      size="small"
+                      onClick={() => {
+                        const newOptions = [...(task.options || ['']), ''];
+                        onTaskUpdate(task.id, { options: newOptions });
+                      }}
+                      style={{ width: '100%', fontSize: '10px' }}
+                      icon={<FontAwesomeIcon icon={faPlus} />}
+                    >
+                      Add Option
+                    </Button>
+                  </Space>
+                </div>
+              )}
+
+              {/* Media Uploads */}
+              {(task.dataType === 'image' || task.dataType === 'video' || task.dataType === 'document') && (
+                <div className="task-options-container" style={{ padding: '8px', border: '1px dashed #d9d9d9', borderRadius: '4px', textAlign: 'center', backgroundColor: '#fafafa' }}>
+                  <Text type="secondary" style={{ fontSize: '12px' }}>
+                    {task.dataType === 'image' && 'User will upload an image'}
+                    {task.dataType === 'video' && 'User will upload a video'}
+                    {task.dataType === 'document' && 'User will upload a document'}
+                  </Text>
+                </div>
+              )}
+
+              {/* Contact Info */}
+              {task.dataType === 'email' && (
+                <div className="task-options-container">
+                  <Input
+                    placeholder="User will enter an email"
+                    style={{ fontSize: '12px' }}
+                    bordered={true}
+                    disabled
+                  />
+                </div>
+              )}
+              {task.dataType === 'phone' && (
+                <div className="task-options-container">
+                  <Input
+                    placeholder="User will enter a phone number"
+                    style={{ fontSize: '12px' }}
+                    bordered={true}
+                    disabled
+                  />
+                </div>
+              )}
+              {task.dataType === 'url' && (
+                <div className="task-options-container">
+                  <Input
+                    placeholder="User will enter a URL"
+                    style={{ fontSize: '12px' }}
+                    bordered={true}
+                    disabled
+                  />
+                </div>
+              )}
+
+              {/* Financial */}
+              {task.dataType === 'currency' && (
+                <div className="task-options-container">
+                  <Input
+                    prefix="$"
+                    placeholder="0.00"
+                    style={{ fontSize: '12px' }}
+                    bordered={true}
+                    disabled
+                  />
+                </div>
+              )}
+              {task.dataType === 'percentage' && (
+                <div className="task-options-container">
+                  <Input
+                    suffix="%"
+                    placeholder="0"
+                    style={{ fontSize: '12px' }}
+                    bordered={true}
+                    disabled
+                  />
+                </div>
+              )}
             </div>
           );
         } else {

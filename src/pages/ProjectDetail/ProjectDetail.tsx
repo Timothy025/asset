@@ -104,6 +104,8 @@ export interface Task {
   assignee?: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   tags?: string[];
+  dataType?: 'text' | 'textarea' | 'number' | 'date' | 'multiple_choice' | 'dropdown' | 'radio' | 'checkbox' | 'image' | 'video' | 'document' | 'email' | 'phone' | 'url' | 'currency' | 'percentage';
+  options?: string[];
   estimatedHours?: number;
   actualHours?: number;
   workgroup?: string;
@@ -1685,13 +1687,17 @@ const ProjectDetail: React.FC = () => {
               style={{ width: '100%' }}
             >
               <Option value="text">Text</Option>
-              <Option value="multiple-choice">Multiple Choice</Option>
-              <Option value="image">Image</Option>
+              <Option value="textarea">Long Text</Option>
               <Option value="number">Number</Option>
               <Option value="date">Date</Option>
-              <Option value="checkbox">Checkbox</Option>
+              <Option value="multiple_choice">Multiple Choice</Option>
+              <Option value="dropdown">Dropdown</Option>
               <Option value="radio">Radio</Option>
-              <Option value="textarea">Long Text</Option>
+              <Option value="checkbox">Checkbox</Option>
+              <Option value="image">Image</Option>
+              <Option value="video">Video</Option>
+              <Option value="document">Document</Option>
+              <Option value="email">Email</Option>
             </Select>
           </Col>
 
