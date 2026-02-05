@@ -485,102 +485,119 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
 
                 {type === 'email' && (
-                  <Row gutter={16} align="top" style={{ marginTop: '8px' }}>
-                    <Col span={14}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <Row gutter={20} align="top" style={{ marginTop: '8px' }}>
+                    <Col span={8}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         <div>
-                          <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>RECIPIENT EMAIL</Text>
+                          <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px', fontWeight: 600 }}>RECIPIENT EMAIL</Text>
                           <Select
                             mode="tags"
-                            placeholder="Select or enter recipient email"
+                            placeholder="Select or enter emails"
                             size="small"
                             style={{ width: '100%', fontSize: '12px' }}
                             value={((task as any)[item.id] || item.value || '').split(',').filter(Boolean)}
+                            tokenSeparators={[',', ' ']}
+                            getPopupContainer={(triggerNode) => triggerNode.parentElement}
+                            dropdownStyle={{ zIndex: 10001 }}
                             onChange={(values) => {
                               if (onTaskUpdate && task) {
                                 onTaskUpdate(task.id, { [item.id]: values.join(',') });
                               }
                             }}
                           >
-                            <Option value="sarah.johnson@irissuite.com">Sarah Johnson</Option>
-                            <Option value="mike.chen@irissuite.com">Mike Chen</Option>
-                            <Option value="alex.rodriguez@irissuite.com">Alex Rodriguez</Option>
-                            <Option value="emily.davis@irissuite.com">Emily Davis</Option>
+                            <Option key="sarah.johnson@irissuite.com" value="sarah.johnson@irissuite.com">Sarah Johnson</Option>
+                            <Option key="mike.chen@irissuite.com" value="mike.chen@irissuite.com">Mike Chen</Option>
+                            <Option key="alex.rodriguez@irissuite.com" value="alex.rodriguez@irissuite.com">Alex Rodriguez</Option>
+                            <Option key="emily.davis@irissuite.com" value="emily.davis@irissuite.com">Emily Davis</Option>
                           </Select>
                         </div>
-                        <Row gutter={8}>
-                          <Col span={12}>
-                            <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>EMAIL TEMPLATE</Text>
-                            <Select
-                              placeholder="Choose email"
-                              size="small"
-                              style={{ width: '100%', fontSize: '11px' }}
-                              value={(task as any)[`${item.id}_emailChoice`] || item.emailChoice}
-                              onChange={(val) => {
-                                if (onTaskUpdate && task) {
-                                  onTaskUpdate(task.id, { [`${item.id}_emailChoice`]: val });
-                                }
-                              }}
-                            >
-                              <Option value="notification">Notification</Option>
-                              <Option value="reminder">Reminder</Option>
-                              <Option value="follow-up">Follow-up</Option>
-                            </Select>
-                          </Col>
-                          <Col span={12}>
-                            <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>SCHEDULE</Text>
-                            <Select
-                              placeholder="Schedule"
-                              size="small"
-                              style={{ width: '100%', fontSize: '11px' }}
-                              value={(task as any)[`${item.id}_emailScheduleType`] || item.emailScheduleType}
-                              onChange={(val) => {
-                                if (onTaskUpdate && task) {
-                                  onTaskUpdate(task.id, { [`${item.id}_emailScheduleType`]: val });
-                                }
-                              }}
-                            >
-                              <Option value="project-end">Project end</Option>
-                              <Option value="checklist-end">Checklist end</Option>
-                              <Option value="stage-end">Stage end</Option>
-                              <Option value="custom-date-time">Custom date and time</Option>
-                            </Select>
-                          </Col>
-                        </Row>
+                        <div>
+                          <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px', fontWeight: 600 }}>EMAIL TEMPLATE</Text>
+                          <Select
+                            placeholder="Choose template"
+                            size="small"
+                            style={{ width: '100%', fontSize: '11px' }}
+                            value={(task as any)[`${item.id}_emailChoice`] || item.emailChoice}
+                            onChange={(val) => {
+                              if (onTaskUpdate && task) {
+                                onTaskUpdate(task.id, { [`${item.id}_emailChoice`]: val });
+                              }
+                            }}
+                          >
+                            <Option value="notification">General Notification</Option>
+                            <Option value="reminder">Task Reminder</Option>
+                            <Option value="follow-up">Follow-up Email</Option>
+                          </Select>
+                        </div>
+                        <div>
+                          <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px', fontWeight: 600 }}>SCHEDULE</Text>
+                          <Select
+                            placeholder="Select schedule"
+                            size="small"
+                            style={{ width: '100%', fontSize: '11px' }}
+                            value={(task as any)[`${item.id}_emailScheduleType`] || item.emailScheduleType}
+                            onChange={(val) => {
+                              if (onTaskUpdate && task) {
+                                onTaskUpdate(task.id, { [`${item.id}_emailScheduleType`]: val });
+                              }
+                            }}
+                          >
+                            <Option value="project-end">At Project end</Option>
+                            <Option value="checklist-end">At Checklist end</Option>
+                            <Option value="stage-end">At Stage end</Option>
+                            <Option value="custom-date-time">Custom date and time</Option>
+                          </Select>
+                        </div>
                       </div>
                     </Col>
-                    <Col span={10}>
-                      {/* Email Preview on the right side */}
+                    <Col span={16}>
+                      {/* Enlarged Email Preview */}
                       <div style={{
-                        padding: '10px',
-                        backgroundColor: '#f9f9f9',
-                        border: '1px dashed #d9d9d9',
-                        borderRadius: '4px',
+                        padding: '16px',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e8e8e8',
+                        borderRadius: '6px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
                         height: '100%',
-                        minHeight: '120px'
+                        minHeight: '220px'
                       }}>
-                        <div style={{ marginBottom: '6px' }}>
-                          <Text strong style={{ fontSize: '11px', color: '#8c8c8c' }}>MAIL PREVIEW</Text>
-                        </div>
-                        <div style={{ marginBottom: '8px' }}>
-                          <Text strong style={{ fontSize: '11px', display: 'block' }}>
-                            Subject: {((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'reminder' ? 'Reminder: Task Overdue' :
-                              ((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'follow-up' ? 'Follow-up regarding Project' :
-                                'Project Update: Downtown EV Charging'}
-                          </Text>
+                        <div style={{ borderBottom: '1px solid #f0f0f0', paddingBottom: '12px', marginBottom: '12px' }}>
+                          <div style={{ marginBottom: '4px' }}>
+                            <Text strong style={{ fontSize: '10px', color: '#8c8c8c' }}>MAIL PREVIEW</Text>
+                          </div>
+                          <div style={{ display: 'flex', marginBottom: '4px' }}>
+                            <Text type="secondary" style={{ width: '50px', fontSize: '11px' }}>From:</Text>
+                            <Text style={{ fontSize: '11px' }}>Iris Suite <span style={{ color: '#8c8c8c' }}>&lt;notifications@irissuite.com&gt;</span></Text>
+                          </div>
+                          <div style={{ display: 'flex', marginBottom: '4px' }}>
+                            <Text type="secondary" style={{ width: '50px', fontSize: '11px' }}>To:</Text>
+                            <Text style={{ fontSize: '11px' }}>
+                              {((task as any)[item.id] || item.value || 'recipient@example.com')}
+                            </Text>
+                          </div>
+                          <div style={{ display: 'flex' }}>
+                            <Text type="secondary" style={{ width: '50px', fontSize: '11px' }}>Subject:</Text>
+                            <Text strong style={{ fontSize: '11px' }}>
+                              {((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'reminder' ? 'Reminder: Task Overdue' :
+                                ((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'follow-up' ? 'Follow-up regarding Project' :
+                                  'Project Update: Downtown EV Charging Station'}
+                            </Text>
+                          </div>
                         </div>
                         <div style={{
-                          fontSize: '10px',
-                          color: '#595959',
+                          fontSize: '12px',
+                          color: '#262626',
+                          lineHeight: '1.6',
                           whiteSpace: 'pre-line',
-                          maxHeight: '100px',
-                          overflowY: 'auto'
+                          maxHeight: '150px',
+                          overflowY: 'auto',
+                          padding: '4px'
                         }}>
                           {((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'reminder' ?
-                            'Hi,\n\nThis is a friendly reminder that your task is currently overdue. Please update the status.\n\nBest,\nIris Team' :
+                            'Hi,\n\nThis is a friendly reminder that your task is currently overdue. Please update the status in the portal at your earliest convenience.\n\nBest regards,\nIris Suite Team' :
                             ((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'follow-up' ?
-                              'Greetings,\n\nWe are following up on the progress of your assigned tasks. Let us know if you need assistance.\n\nBest,\nIris Team' :
-                              'Hello,\n\nThe project has reached a new milestone. You can view details in the dashboard.\n\nBest,\nIris Team'}
+                              'Greetings,\n\nWe are following up on the progress of your assigned tasks for the installation project. Please let us know if you require any assistance.\n\nBest regards,\nIris Suite Team' :
+                              'Hello,\n\nThe project "Downtown EV Charging Station Installation" has reached a new milestone. You can view the full progress report in the project dashboard.\n\nBest regards,\nIris Suite Team'}
                         </div>
                       </div>
                     </Col>
