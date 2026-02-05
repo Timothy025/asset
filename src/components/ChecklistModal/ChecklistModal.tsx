@@ -20,7 +20,7 @@ import {
   Col
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle, faFlag, faUser, faEnvelope, faClock } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -485,11 +485,22 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
 
                 {type === 'email' && (
-                  <Row gutter={20} align="top" style={{ marginTop: '8px' }}>
-                    <Col span={8}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <Row gutter={24} align="top" style={{ marginTop: '12px' }}>
+                    <Col span={9}>
+                      <div style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '16px',
+                        padding: '16px',
+                        backgroundColor: '#f8f9fa',
+                        borderRadius: '8px',
+                        border: '1px solid #e9ecef'
+                      }}>
                         <div>
-                          <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px', fontWeight: 600 }}>RECIPIENT EMAIL</Text>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                            <FontAwesomeIcon icon={faUser} style={{ fontSize: '11px', color: '#1890ff' }} />
+                            <Text strong style={{ fontSize: '11px', color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Recipients</Text>
+                          </div>
                           <Select
                             mode="tags"
                             placeholder="Select or enter emails"
@@ -511,8 +522,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             <Option key="emily.davis@irissuite.com" value="emily.davis@irissuite.com">Emily Davis</Option>
                           </Select>
                         </div>
+
                         <div>
-                          <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px', fontWeight: 600 }}>EMAIL TEMPLATE</Text>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                            <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: '11px', color: '#1890ff' }} />
+                            <Text strong style={{ fontSize: '11px', color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Template</Text>
+                          </div>
                           <Select
                             placeholder="Choose template"
                             size="small"
@@ -529,8 +544,12 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                             <Option value="follow-up">Follow-up Email</Option>
                           </Select>
                         </div>
+
                         <div>
-                          <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px', fontWeight: 600 }}>SCHEDULE</Text>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                            <FontAwesomeIcon icon={faClock} style={{ fontSize: '11px', color: '#1890ff' }} />
+                            <Text strong style={{ fontSize: '11px', color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Schedule</Text>
+                          </div>
                           <Select
                             placeholder="Select schedule"
                             size="small"
@@ -550,54 +569,60 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                         </div>
                       </div>
                     </Col>
-                    <Col span={16}>
+                    <Col span={15}>
                       {/* Enlarged Email Preview */}
                       <div style={{
-                        padding: '16px',
                         backgroundColor: '#ffffff',
-                        border: '1px solid #e8e8e8',
-                        borderRadius: '6px',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                        border: '1px solid #e1e5e9',
+                        borderRadius: '10px',
+                        overflow: 'hidden',
                         height: '100%',
-                        minHeight: '220px'
+                        minHeight: '260px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        borderLeft: '4px solid #1890ff'
                       }}>
-                        <div style={{ borderBottom: '1px solid #f0f0f0', paddingBottom: '12px', marginBottom: '12px' }}>
-                          <div style={{ marginBottom: '4px' }}>
-                            <Text strong style={{ fontSize: '10px', color: '#8c8c8c' }}>MAIL PREVIEW</Text>
+                        <div style={{
+                          padding: '16px',
+                          borderBottom: '1px solid #f0f0f0',
+                          backgroundColor: '#fafbfc'
+                        }}>
+                          <div style={{ marginBottom: '8px' }}>
+                            <Tag color="blue" style={{ fontSize: '10px', borderRadius: '4px', textTransform: 'uppercase', fontWeight: 600 }}>Preview</Tag>
                           </div>
-                          <div style={{ display: 'flex', marginBottom: '4px' }}>
-                            <Text type="secondary" style={{ width: '50px', fontSize: '11px' }}>From:</Text>
-                            <Text style={{ fontSize: '11px' }}>Iris Suite <span style={{ color: '#8c8c8c' }}>&lt;notifications@irissuite.com&gt;</span></Text>
-                          </div>
-                          <div style={{ display: 'flex', marginBottom: '4px' }}>
-                            <Text type="secondary" style={{ width: '50px', fontSize: '11px' }}>To:</Text>
-                            <Text style={{ fontSize: '11px' }}>
-                              {((task as any)[item.id] || item.value || 'recipient@example.com')}
-                            </Text>
-                          </div>
-                          <div style={{ display: 'flex' }}>
-                            <Text type="secondary" style={{ width: '50px', fontSize: '11px' }}>Subject:</Text>
-                            <Text strong style={{ fontSize: '11px' }}>
-                              {((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'reminder' ? 'Reminder: Task Overdue' :
-                                ((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'follow-up' ? 'Follow-up regarding Project' :
-                                  'Project Update: Downtown EV Charging Station'}
-                            </Text>
-                          </div>
+                          <Row gutter={8} style={{ marginBottom: '6px' }}>
+                            <Col span={3}><Text style={{ fontSize: '11px', color: '#8c8c8c' }}>From:</Text></Col>
+                            <Col span={21}><Text style={{ fontSize: '12px', fontWeight: 500 }}>Iris Suite <span style={{ color: '#8c8c8c', fontWeight: 400 }}>&lt;notifications@irissuite.com&gt;</span></Text></Col>
+                          </Row>
+                          <Row gutter={8} style={{ marginBottom: '6px' }}>
+                            <Col span={3}><Text style={{ fontSize: '11px', color: '#8c8c8c' }}>To:</Text></Col>
+                            <Col span={21}><Text style={{ fontSize: '12px' }}>{((task as any)[item.id] || item.value || 'recipient@example.com')}</Text></Col>
+                          </Row>
+                          <Row gutter={8}>
+                            <Col span={3}><Text style={{ fontSize: '11px', color: '#8c8c8c' }}>Subject:</Text></Col>
+                            <Col span={21}>
+                              <Text strong style={{ fontSize: '13px', color: '#1a202c' }}>
+                                {((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'reminder' ? 'Reminder: Task Overdue' :
+                                  ((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'follow-up' ? 'Follow-up regarding Project' :
+                                    'Project Update: Downtown EV Charging Station'}
+                              </Text>
+                            </Col>
+                          </Row>
                         </div>
                         <div style={{
-                          fontSize: '12px',
-                          color: '#262626',
-                          lineHeight: '1.6',
+                          padding: '20px',
+                          fontSize: '13px',
+                          color: '#2d3748',
+                          lineHeight: '1.7',
                           whiteSpace: 'pre-line',
-                          maxHeight: '150px',
-                          overflowY: 'auto',
-                          padding: '4px'
+                          flex: 1,
+                          overflowY: 'auto'
                         }}>
                           {((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'reminder' ?
-                            'Hi,\n\nThis is a friendly reminder that your task is currently overdue. Please update the status in the portal at your earliest convenience.\n\nBest regards,\nIris Suite Team' :
+                            'Hi,\n\nThis is a friendly reminder that your task is currently overdue. Please update the status in the portal at your earliest convenience.\n\nYou can access your dashboard here: irissuite.com/dashboard\n\nBest regards,\nIris Suite Team' :
                             ((task as any)[`${item.id}_emailChoice`] || item.emailChoice) === 'follow-up' ?
-                              'Greetings,\n\nWe are following up on the progress of your assigned tasks for the installation project. Please let us know if you require any assistance.\n\nBest regards,\nIris Suite Team' :
-                              'Hello,\n\nThe project "Downtown EV Charging Station Installation" has reached a new milestone. You can view the full progress report in the project dashboard.\n\nBest regards,\nIris Suite Team'}
+                              'Greetings,\n\nWe are following up on the progress of your assigned tasks for the installation project. Please let us know if you require any assistance or more time.\n\nBest regards,\nIris Suite Team' :
+                              'Hello,\n\nThe project "Downtown EV Charging Station Installation" has reached a new milestone. You can view the full progress report and next steps in the project dashboard.\n\nWe appreciate your continued contribution.\n\nBest regards,\nIris Suite Team'}
                         </div>
                       </div>
                     </Col>
@@ -889,7 +914,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
           <div style={{ display: 'flex', gap: '20px', flex: 1, overflow: 'hidden' }}>
             {/* Left Panel - Checklist */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto', overflowX: 'hidden' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               {/* Task Info */}
               <div style={{ marginBottom: '16px', flexShrink: 0 }}>
                 <Space size="middle" wrap>
@@ -1015,25 +1040,31 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </div>
 
               {/* Checklist Section */}
-              <div style={{ flexShrink: 0 }}>
+              <div style={{
+                flex: 1,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                paddingRight: '4px',
+                marginRight: '-4px' // Compensation for padding to keep alignment
+              }}>
                 <div style={{ height: 'auto' }}>
                   {(getCompletedChecklist()?.items || []).map(item => renderChecklistItem(item))}
                 </div>
-
-                {/* Add Checklist Item Button */}
-                {!isCompletedState && (
-                  <div style={{ marginTop: '12px' }}>
-                    <Button
-                      type="dashed"
-                      onClick={handleAddNewItem}
-                      icon={<FontAwesomeIcon icon={faPlus} />}
-                      style={{ width: '100%', fontSize: '12px' }}
-                    >
-                      Add Checklist Item
-                    </Button>
-                  </div>
-                )}
               </div>
+
+              {/* Add Checklist Item Button Container - Fixed at bottom of items */}
+              {!isCompletedState && (
+                <div style={{ marginTop: '12px', flexShrink: 0, borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+                  <Button
+                    type="dashed"
+                    onClick={handleAddNewItem}
+                    icon={<FontAwesomeIcon icon={faPlus} />}
+                    style={{ width: '100%', fontSize: '12px' }}
+                  >
+                    Add Checklist Item
+                  </Button>
+                </div>
+              )}
             </div>
 
             {/* Right Panel - Activities and Timeline */}

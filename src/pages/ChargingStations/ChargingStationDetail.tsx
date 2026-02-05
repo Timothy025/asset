@@ -21,7 +21,7 @@ import {
 } from 'antd';
 import type { Key } from 'antd/es/table/interface';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faPlus, faSearch, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faMapMarkerAlt, faPhone, faEnvelope, faPlus, faSearch, faEdit, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import './ChargingStationsPage.css';
 import dayjs from 'dayjs';
 
@@ -39,6 +39,9 @@ function ChargingStationDetail() {
   const [unassignSpareForm] = Form.useForm();
   const selectedPartNumbers = Form.useWatch('selectedPartNumbers', assignSpareForm);
   const watchedUnassignSpareLocation = Form.useWatch('spareLocation', unassignSpareForm);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deleteForm] = Form.useForm();
+  const deleteType = Form.useWatch('deleteType', deleteForm);
   const [searchText, setSearchText] = useState('');
 
   // Mock charger data based on the image
@@ -328,7 +331,7 @@ function ChargingStationDetail() {
   const filteredChargerData = useMemo(() => {
     if (!searchText) return chargerData;
     const searchLower = searchText.toLowerCase();
-    return chargerData.filter(charger => 
+    return chargerData.filter(charger =>
       charger.serialNumber.toLowerCase().includes(searchLower) ||
       charger.cpid.toLowerCase().includes(searchLower) ||
       charger.model.toLowerCase().includes(searchLower) ||
@@ -359,7 +362,7 @@ function ChargingStationDetail() {
       key: 'serialNumber',
       sorter: (a: any, b: any) => a.serialNumber.localeCompare(b.serialNumber),
       render: (text: string) => (
-            <Button
+        <Button
           type="link"
           onClick={() => navigate(`/serial-numbers/${text}`)}
           style={{
@@ -379,7 +382,7 @@ function ChargingStationDetail() {
       key: 'cpid',
       sorter: (a: any, b: any) => a.cpid.localeCompare(b.cpid),
       render: (text: string) => (
-            <Button
+        <Button
           type="link"
           onClick={() => message.info(`Viewing details for CP ID: ${text}`)}
           style={{
@@ -783,7 +786,7 @@ function ChargingStationDetail() {
           </div>
         </div>
       ),
-      onFilter: (value: boolean | Key, record: any) => 
+      onFilter: (value: boolean | Key, record: any) =>
         dayjs(record.assignmentDate).format('YYYY-MM-DD') === String(value),
       render: (date: string) => dayjs(date).format('DD MMM YYYY'),
     },
@@ -793,9 +796,9 @@ function ChargingStationDetail() {
       width: 120,
       fixed: 'right' as const,
       render: (_: any, record: any) => (
-        <Button 
-          type="link" 
-          danger 
+        <Button
+          type="link"
+          danger
           size="small"
           onClick={() => handleUnassignSpare(record)}
           style={{ fontSize: '12px', padding: '4px 8px' }}
@@ -809,19 +812,19 @@ function ChargingStationDetail() {
   return (
     <div className="charging-stations-page">
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
             },
-            { 
-              title: <Button 
-                type="text" 
+            {
+              title: <Button
+                type="text"
                 onClick={() => navigate('/charging-stations')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               >
@@ -839,63 +842,99 @@ function ChargingStationDetail() {
               {stationDetails.status}
             </Tag>
           </div>
-          <Button
-            type="primary"
-            icon={<FontAwesomeIcon icon={faEdit} style={{ fontSize: '14px' }} />}
-            onClick={() => {
-              // Parse address to extract components
-              const addressParts = stationDetails.address.split(',').map(part => part.trim());
-              const addressLength = addressParts.length;
-              
-              // Extract coordinates from mapCenter
-              const coordinates = `${mapCenter[0]}, ${mapCenter[1]}`;
-              
-              // Parse phone number - remove all non-digits
-              const phoneNumber = stationDetails.phone?.replace(/[^\d]/g, '') || '';
-              
-              // Navigate with state containing station data
-              navigate('/charging-stations/add', {
-                state: {
-                  editMode: true,
-                  stationId: stationId,
-                  formData: {
-                    stationName: stationDetails.name,
-                    businessUnit: stationDetails.businessUnit || '',
-                    hierarchyLevels: stationDetails.hierarchyLevel || '',
-                    coordinates: coordinates,
-                    mainAddress: stationDetails.address,
-                    area: addressLength > 3 ? addressParts[addressLength - 4] || '' : '',
-                    city: addressLength > 2 ? addressParts[addressLength - 3] || '' : '',
-                    state: addressLength > 1 ? addressParts[addressLength - 2] || '' : '',
-                    country: addressLength > 0 ? addressParts[addressLength - 1] || '' : '',
-                    pincode: addressParts.find(part => /^\d{5,6}$/.test(part)) || '',
-                    landmark: stationDetails.landmark || '',
-                    commissionedDate: stationDetails.operationalSince ? stationDetails.operationalSince : null,
-                    contactPersonName: stationDetails.contactPerson || '',
-                    contactPersonNumber: phoneNumber,
-                    siteCapacity: ''
-                  },
-                  markerPosition: mapCenter
+          <Space>
+            <Button
+              type="primary"
+              icon={<FontAwesomeIcon icon={faEdit} style={{ fontSize: '14px' }} />}
+              onClick={() => {
+                // Parse address to extract components
+                const addressParts = stationDetails.address.split(',').map(part => part.trim());
+                const addressLength = addressParts.length;
+
+                // Extract coordinates from mapCenter
+                const coordinates = `${mapCenter[0]}, ${mapCenter[1]}`;
+
+                // Parse phone number - remove all non-digits
+                const phoneNumber = stationDetails.phone?.replace(/[^\d]/g, '') || '';
+
+                // Navigate with state containing station data
+                navigate('/charging-stations/add', {
+                  state: {
+                    editMode: true,
+                    stationId: stationId,
+                    formData: {
+                      stationName: stationDetails.name,
+                      businessUnit: stationDetails.businessUnit || '',
+                      hierarchyLevels: stationDetails.hierarchyLevel || '',
+                      coordinates: coordinates,
+                      mainAddress: stationDetails.address,
+                      area: addressLength > 3 ? addressParts[addressLength - 4] || '' : '',
+                      city: addressLength > 2 ? addressParts[addressLength - 3] || '' : '',
+                      state: addressLength > 1 ? addressParts[addressLength - 2] || '' : '',
+                      country: addressLength > 0 ? addressParts[addressLength - 1] || '' : '',
+                      pincode: addressParts.find(part => /^\d{5,6}$/.test(part)) || '',
+                      landmark: stationDetails.landmark || '',
+                      commissionedDate: stationDetails.operationalSince ? stationDetails.operationalSince : null,
+                      contactPersonName: stationDetails.contactPerson || '',
+                      contactPersonNumber: phoneNumber,
+                      siteCapacity: ''
+                    },
+                    markerPosition: mapCenter
+                  }
+                });
+              }}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                color: '#fff',
+                height: 40,
+                borderRadius: 6,
+                fontWeight: 600,
+                fontSize: 14,
+                fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '0 16px'
+              }}
+            >
+              Edit Station
+            </Button>
+            <Button
+              danger
+              icon={<FontAwesomeIcon icon={faTrashAlt} style={{ fontSize: '14px' }} />}
+              onClick={() => {
+                if (chargerData.length > 0) {
+                  setIsDeleteModalOpen(true);
+                } else {
+                  Modal.confirm({
+                    title: 'Delete Station',
+                    content: 'Are you sure you want to delete this station? This action cannot be undone.',
+                    okText: 'Delete',
+                    okType: 'danger',
+                    cancelText: 'Cancel',
+                    onOk() {
+                      message.success('Station deleted successfully');
+                      navigate('/charging-stations');
+                    },
+                  });
                 }
-              });
-            }}
-            style={{
-              backgroundColor: '#E23151',
-              borderColor: '#E23151',
-              color: '#fff',
-              height: 40,
-              borderRadius: 6,
-              fontWeight: 600,
-              fontSize: 14,
-              fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '0 16px'
-            }}
-          >
-            Edit Station
-          </Button>
+              }}
+              style={{
+                height: 40,
+                borderRadius: 6,
+                fontWeight: 600,
+                fontSize: 14,
+                fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '0 16px'
+              }}
+            >
+              Delete Station
+            </Button>
+          </Space>
         </div>
       </div>
 
@@ -903,7 +942,7 @@ function ChargingStationDetail() {
         {/* Station Details and Map Cards */}
         <Row gutter={[16, 16]} style={{ marginBottom: 16, display: 'flex' }}>
           <Col xs={24} lg={12} style={{ display: 'flex' }}>
-            <Card 
+            <Card
               title="Station Details"
               size="small"
               bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column' }}
@@ -1000,8 +1039,8 @@ function ChargingStationDetail() {
             </Card>
           </Col>
           <Col xs={24} lg={12} style={{ display: 'flex' }}>
-            <Card 
-              title="Location" 
+            <Card
+              title="Location"
               size="small"
               bodyStyle={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1 }}
               style={{ width: '100%', display: 'flex', flexDirection: 'column' }}
@@ -1073,27 +1112,27 @@ function ChargingStationDetail() {
                       allowClear
                     />
                   </div>
-                <Table
-                  columns={columns}
+                  <Table
+                    columns={columns}
                     dataSource={filteredChargerData}
-                  rowKey="key"
-                  pagination={{
-                    pageSize: 20,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    style: { padding: '16px 24px 16px 0' },
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  style={{ borderRadius: 4, overflow: 'hidden' }}
-                  locale={{
-                    emptyText: (
-                      <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
-                        No charger data found
-                      </div>
-                    )
-                  }}
-                />
+                    rowKey="key"
+                    pagination={{
+                      pageSize: 20,
+                      showSizeChanger: true,
+                      showQuickJumper: true,
+                      style: { padding: '16px 24px 16px 0' },
+                      showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+                    }}
+                    scroll={{ x: 'max-content' }}
+                    style={{ borderRadius: 4, overflow: 'hidden' }}
+                    locale={{
+                      emptyText: (
+                        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
+                          No charger data found
+                        </div>
+                      )
+                    }}
+                  />
                 </div>
               )
             },
@@ -1103,8 +1142,8 @@ function ChargingStationDetail() {
               children: (
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-                    <Button 
-                      type="primary" 
+                    <Button
+                      type="primary"
                       icon={<FontAwesomeIcon icon={faPlus} />}
                       onClick={handleAssignSpare}
                       style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
@@ -1181,9 +1220,9 @@ function ChargingStationDetail() {
               // Check for low stock parts
               const lowStockParts = selectedPartNumbers && selectedPartNumbers.length > 0
                 ? selectedPartNumbers.filter((partNumber: string) => {
-                    const spare = validationSpareData[partNumber];
-                    return spare && spare.currentStock <= spare.minimumQuantity;
-                  })
+                  const spare = validationSpareData[partNumber];
+                  return spare && spare.currentStock <= spare.minimumQuantity;
+                })
                 : [];
 
               return (
@@ -1306,8 +1345,8 @@ function ChargingStationDetail() {
               }}>
                 Cancel
               </Button>
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 htmlType="submit"
                 style={{
                   backgroundColor: '#E23151',
@@ -1423,8 +1462,8 @@ function ChargingStationDetail() {
               }}>
                 Cancel
               </Button>
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 htmlType="submit"
                 style={{
                   backgroundColor: '#E23151',
@@ -1432,6 +1471,114 @@ function ChargingStationDetail() {
                 }}
               >
                 Unassign Part
+              </Button>
+            </div>
+          </Form>
+        </Modal>
+
+        {/* Delete Station Modal */}
+        <Modal
+          title="Delete Station"
+          open={isDeleteModalOpen}
+          onCancel={() => {
+            setIsDeleteModalOpen(false);
+            deleteForm.resetFields();
+          }}
+          footer={null}
+          width={600}
+          destroyOnClose
+        >
+          <div style={{ marginBottom: 20 }}>
+            <p style={{ color: '#666', fontSize: 14 }}>
+              This station has <strong>{chargerData.length}</strong> active/assigned chargers.
+              Before deleting the station, you must either move them to a warehouse or transfer them to another station.
+            </p>
+          </div>
+
+          <Form
+            form={deleteForm}
+            layout="vertical"
+            onFinish={(values) => {
+              console.log('Delete station with action:', values);
+              message.success(`Station deleted and chargers ${values.deleteType === 'warehouse' ? 'moved to warehouse' : 'transferred'}`);
+              setIsDeleteModalOpen(false);
+              navigate('/charging-stations');
+            }}
+          >
+            <Form.Item
+              name="deleteType"
+              label="What would you like to do with the chargers?"
+              rules={[{ required: true, message: 'Please select an option' }]}
+            >
+              <Select
+                placeholder="Select action"
+                options={[
+                  { value: 'warehouse', label: 'Move all chargers to warehouse' },
+                  { value: 'transfer', label: 'Transfer all chargers to another station' }
+                ]}
+              />
+            </Form.Item>
+
+            {deleteType === 'warehouse' && (
+              <Form.Item
+                name="warehouseLocation"
+                label="Select Warehouse"
+                rules={[{ required: true, message: 'Please select a warehouse' }]}
+              >
+                <Select
+                  placeholder="Select warehouse"
+                  options={[
+                    { value: 'main', label: 'Main Warehouse' },
+                    { value: 'regional', label: 'Regional Distribution Center' },
+                    { value: 'service', label: 'Service Hub' }
+                  ]}
+                />
+              </Form.Item>
+            )}
+
+            {deleteType === 'transfer' && (
+              <Form.Item
+                name="targetStation"
+                label="Select Target Station"
+                rules={[{ required: true, message: 'Please select a target station' }]}
+              >
+                <Select
+                  placeholder="Select target station"
+                  showSearch
+                  optionFilterProp="label"
+                  options={[
+                    { value: 'st-002', label: 'Airport Station' },
+                    { value: 'st-003', label: 'Business Park Station' },
+                    { value: 'st-004', label: 'Downtown Station' },
+                    { value: 'st-005', label: 'Westside Station' }
+                  ]}
+                />
+              </Form.Item>
+            )}
+
+            <div style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              marginTop: '24px',
+              paddingTop: '16px',
+              borderTop: '1px solid #f0f0f0'
+            }}>
+              <Button onClick={() => {
+                setIsDeleteModalOpen(false);
+                deleteForm.resetFields();
+              }}>
+                Cancel
+              </Button>
+              <Button
+                type="primary"
+                htmlType="submit"
+                danger
+                style={{
+                  fontWeight: 600
+                }}
+              >
+                Confirm Delete & {deleteType === 'transfer' ? 'Transfer' : 'Move'}
               </Button>
             </div>
           </Form>
