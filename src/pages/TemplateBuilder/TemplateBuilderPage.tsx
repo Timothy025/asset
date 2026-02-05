@@ -2354,6 +2354,33 @@ const TemplateBuilderPage: React.FC = () => {
             return null
           })()}
 
+          {/* Warning banner for unlinked milestones */}
+          {milestones.length > 0 && (() => {
+            const unlinkedMilestones = milestones.filter(milestone => {
+              const hasLinkedChecklist = stages.some(stage =>
+                stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
+              )
+              return !hasLinkedChecklist
+            })
+
+            // Check if user has started configuring checklists (i.e., has added any checklists)
+            const hasAnyChecklists = stages.some(stage => stage.subStages.length > 0)
+
+            // Show warning validation when user has started configuring checklists ("Once user starts to enter to configure the checklists")
+            // and there are still unlinked milestones
+            if (unlinkedMilestones.length > 0 && hasAnyChecklists) {
+              return (
+                <Alert
+                  message="Pending: All milestone is not linked with checklist"
+                  type="warning"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                />
+              )
+            }
+            return null
+          })()}
+
           {/* KPI Target Definition and Milestone Definition Section - Accordion */}
           <Collapse
             ghost
@@ -2379,32 +2406,7 @@ const TemplateBuilderPage: React.FC = () => {
               }
               className="template-stage-panel"
             >
-              {/* Warning banner for unlinked milestones */}
-              {milestones.length > 0 && (() => {
-                const unlinkedMilestones = milestones.filter(milestone => {
-                  const hasLinkedChecklist = stages.some(stage =>
-                    stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
-                  )
-                  return !hasLinkedChecklist
-                })
 
-                // Check if user has started configuring checklists (i.e., has added any checklists)
-                const hasAnyChecklists = stages.some(stage => stage.subStages.length > 0)
-
-                // Show warning validation when user has started configuring checklists ("Once user starts to enter to configure the checklists")
-                // and there are still unlinked milestones
-                if (unlinkedMilestones.length > 0 && hasAnyChecklists) {
-                  return (
-                    <Alert
-                      message="Pending: All milestone is not linked with checklist"
-                      type="warning"
-                      showIcon
-                      style={{ marginBottom: 16 }}
-                    />
-                  )
-                }
-                return null
-              })()}
 
               <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden', width: '100%' }}>
                 <Table
