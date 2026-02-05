@@ -485,50 +485,93 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
 
                 {type === 'email' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <Input
-                      type="email"
-                      placeholder={placeholder || 'Enter email'}
-                      size="small"
-                      style={{ fontSize: '12px' }}
-                      onChange={(e) => {
-                        if (onTaskUpdate && task) {
-                          onTaskUpdate(task.id, { [item.id]: e.target.value });
-                        }
-                      }}
-                    />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+                    <div>
+                      <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>RECIPIENT EMAIL</Text>
+                      <Input
+                        type="email"
+                        placeholder={placeholder || 'Enter recipient email'}
+                        size="small"
+                        style={{ fontSize: '12px' }}
+                        value={item.value || ''}
+                        onChange={(e) => {
+                          if (onTaskUpdate && task) {
+                            onTaskUpdate(task.id, { [item.id]: e.target.value });
+                          }
+                        }}
+                      />
+                    </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <Select
-                        placeholder="Choose email"
-                        size="small"
-                        style={{ flex: 1, fontSize: '11px' }}
-                        value={item.emailChoice}
-                        onChange={(val) => {
-                          if (onTaskUpdate && task) {
-                            onTaskUpdate(task.id, { [`${item.id}_emailChoice`]: val });
-                          }
-                        }}
-                      >
-                        <Option value="notification">Notification</Option>
-                        <Option value="reminder">Reminder</Option>
-                        <Option value="follow-up">Follow-up</Option>
-                      </Select>
-                      <Select
-                        placeholder="Schedule"
-                        size="small"
-                        style={{ flex: 1, fontSize: '11px' }}
-                        value={item.emailScheduleType}
-                        onChange={(val) => {
-                          if (onTaskUpdate && task) {
-                            onTaskUpdate(task.id, { [`${item.id}_emailScheduleType`]: val });
-                          }
-                        }}
-                      >
-                        <Option value="project-end">Project end</Option>
-                        <Option value="checklist-end">Checklist end</Option>
-                        <Option value="stage-end">Stage end</Option>
-                        <Option value="custom-date-time">Custom date and time</Option>
-                      </Select>
+                      <div style={{ flex: 1 }}>
+                        <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>EMAIL TEMPLATE</Text>
+                        <Select
+                          placeholder="Choose email"
+                          size="small"
+                          style={{ width: '100%', fontSize: '11px' }}
+                          value={item.emailChoice}
+                          onChange={(val) => {
+                            if (onTaskUpdate && task) {
+                              onTaskUpdate(task.id, { [`${item.id}_emailChoice`]: val });
+                            }
+                          }}
+                        >
+                          <Option value="notification">Notification</Option>
+                          <Option value="reminder">Reminder</Option>
+                          <Option value="follow-up">Follow-up</Option>
+                        </Select>
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>SCHEDULE</Text>
+                        <Select
+                          placeholder="Schedule"
+                          size="small"
+                          style={{ width: '100%', fontSize: '11px' }}
+                          value={item.emailScheduleType}
+                          onChange={(val) => {
+                            if (onTaskUpdate && task) {
+                              onTaskUpdate(task.id, { [`${item.id}_emailScheduleType`]: val });
+                            }
+                          }}
+                        >
+                          <Option value="project-end">Project end</Option>
+                          <Option value="checklist-end">Checklist end</Option>
+                          <Option value="stage-end">Stage end</Option>
+                          <Option value="custom-date-time">Custom date and time</Option>
+                        </Select>
+                      </div>
+                    </div>
+
+                    {/* Email Preview */}
+                    <div style={{
+                      marginTop: '8px',
+                      padding: '10px',
+                      backgroundColor: '#f9f9f9',
+                      border: '1px dashed #d9d9d9',
+                      borderRadius: '4px'
+                    }}>
+                      <div style={{ marginBottom: '6px' }}>
+                        <Text strong style={{ fontSize: '11px', color: '#8c8c8c' }}>MAIL PREVIEW</Text>
+                      </div>
+                      <div style={{ marginBottom: '8px' }}>
+                        <Text strong style={{ fontSize: '12px', display: 'block' }}>
+                          Subject: {item.emailChoice === 'reminder' ? 'Reminder: Task Overdue' :
+                            item.emailChoice === 'follow-up' ? 'Follow-up regarding Project' :
+                              'Project Update: Downtown EV Charging'}
+                        </Text>
+                      </div>
+                      <div style={{
+                        fontSize: '11px',
+                        color: '#595959',
+                        whiteSpace: 'pre-line',
+                        maxHeight: '100px',
+                        overflowY: 'auto'
+                      }}>
+                        {item.emailChoice === 'reminder' ?
+                          'Hi,\n\nThis is a friendly reminder that your task is currently overdue. Please update the status.\n\nThank you,\nIris Team' :
+                          item.emailChoice === 'follow-up' ?
+                            'Greetings,\n\nWe are following up on the progress of your assigned tasks. Let us know if you need assistance.\n\nBest,\nIris Team' :
+                            'Hello,\n\nThe project has reached a new milestone. You can view the details in the project dashboard.\n\nBest regards,\nIris Team'}
+                      </div>
                     </div>
                   </div>
                 )}
