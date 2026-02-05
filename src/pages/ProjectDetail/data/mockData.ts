@@ -4,12 +4,16 @@ export interface ChecklistItem {
   id: string;
   type: 'string' | 'number' | 'image' | 'video' | 'document' | 'date' | 'select' | 'textarea' | 'email';
   label: string;
-  value?: string | number | Date;
+  value?: string | number | Date | any;
   required?: boolean;
   options?: string[];
   placeholder?: string;
   description?: string;
   assignee?: string;
+  /** Email data type: which email (template key or label) */
+  emailChoice?: string;
+  /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */
+  emailScheduleType?: 'project-end' | 'checklist-end' | 'stage-end' | 'custom-date-time';
 }
 
 export interface Checklist {
@@ -1155,6 +1159,14 @@ export const mockChecklists: Checklist[] = [
         label: 'Project Charter Document',
         required: true,
         description: 'Upload the signed project charter document'
+      },
+      {
+        id: 'wl-001-7',
+        type: 'email',
+        label: 'Send Project Kick-off Email',
+        required: true,
+        emailChoice: 'notification',
+        emailScheduleType: 'project-end'
       }
     ]
   },

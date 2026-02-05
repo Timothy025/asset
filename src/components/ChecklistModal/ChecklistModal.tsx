@@ -485,28 +485,74 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 )}
 
                 {type === 'email' && (
-                  <Input
-                    type="email"
-                    placeholder={placeholder || 'Enter email'}
-                    size="small"
-                    style={{ fontSize: '12px' }}
-                    onChange={(e) => {
-                      if (onTaskUpdate && task) {
-                        onTaskUpdate(task.id, { [item.id]: e.target.value });
-                      }
-                    }}
-                  />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <Input
+                      type="email"
+                      placeholder={placeholder || 'Enter email'}
+                      size="small"
+                      style={{ fontSize: '12px' }}
+                      onChange={(e) => {
+                        if (onTaskUpdate && task) {
+                          onTaskUpdate(task.id, { [item.id]: e.target.value });
+                        }
+                      }}
+                    />
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <Select
+                        placeholder="Choose email"
+                        size="small"
+                        style={{ flex: 1, fontSize: '11px' }}
+                        value={item.emailChoice}
+                        onChange={(val) => {
+                          if (onTaskUpdate && task) {
+                            onTaskUpdate(task.id, { [`${item.id}_emailChoice`]: val });
+                          }
+                        }}
+                      >
+                        <Option value="notification">Notification</Option>
+                        <Option value="reminder">Reminder</Option>
+                        <Option value="follow-up">Follow-up</Option>
+                      </Select>
+                      <Select
+                        placeholder="Schedule"
+                        size="small"
+                        style={{ flex: 1, fontSize: '11px' }}
+                        value={item.emailScheduleType}
+                        onChange={(val) => {
+                          if (onTaskUpdate && task) {
+                            onTaskUpdate(task.id, { [`${item.id}_emailScheduleType`]: val });
+                          }
+                        }}
+                      >
+                        <Option value="project-end">Project end</Option>
+                        <Option value="checklist-end">Checklist end</Option>
+                        <Option value="stage-end">Stage end</Option>
+                        <Option value="custom-date-time">Custom date and time</Option>
+                      </Select>
+                    </div>
+                  </div>
                 )}
               </div>
             )}
 
-            {isCompleted && value && (
+            {isCompleted && (value || item.emailChoice || item.emailScheduleType) && (
               <div style={{ marginTop: '4px' }}>
-                <Text style={{ fontSize: '12px', color: '#52c41a' }}>
+                <div style={{ fontSize: '12px', color: '#52c41a' }}>
                   {type === 'date' && value ? dayjs(value).format('DD MMM YYYY') :
                     type === 'number' && value ? value.toString() :
-                      typeof value === 'string' ? value : 'Completed'}
-                </Text>
+                      typeof value === 'string' && value ? value : 'Completed'}
+                </div>
+                {(item.emailChoice || item.emailScheduleType) && (
+                  <div style={{ fontSize: '11px', color: 'rgba(0,0,0,0.45)', marginTop: 2 }}>
+                    {item.emailChoice && <span>Email: {item.emailChoice}</span>}
+                    {item.emailChoice && item.emailScheduleType && ' · '}
+                    {item.emailScheduleType && (
+                      <span>
+                        Schedule: {item.emailScheduleType === 'project-end' ? 'Project end' : item.emailScheduleType === 'checklist-end' ? 'Checklist end' : item.emailScheduleType === 'stage-end' ? 'Stage end' : 'Custom date/time'}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
