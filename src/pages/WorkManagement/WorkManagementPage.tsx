@@ -5,9 +5,7 @@ import { Task } from '../ProjectDetail/ProjectDetail';
 import {
   Breadcrumb,
   Button,
-  Typography,
   Space,
-  Table,
   Tag,
   Input,
   Select,
@@ -16,7 +14,6 @@ import {
   Upload,
   Row,
   Col,
-  Card,
   Modal,
   Form,
   message,
@@ -26,14 +23,15 @@ import {
 } from 'antd';
 import { colors } from '../../styles/theme';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilter, faHistory, faListCheck, faChevronDown, faRotateRight, faCirclePlay, faPaperclip, faArrowRight, faDownload, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faHome, faPlus, faEye, faEdit, faTrash, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import { WorkKanbanView } from '../WorkDetails/views';
 import ChecklistModal from '../../components/ChecklistModal';
 import { mockChecklists, Checklist } from '../ProjectDetail/data/mockData';
 import dayjs from 'dayjs';
 import './WorkManagementPage.css';
 
-const { Title } = Typography;
+// { Title } = Typography is not needed if the warning says it's unused.
+// const { Title } = Typography;
 const { Option } = Select;
 
 // Work Management Interfaces
@@ -783,7 +781,8 @@ const WorkManagementPage: React.FC = () => {
   ];
 
   // Wrap serviceWorksData in useMemo to avoid dependency array issues
-  const memoizedServiceWorksData = useMemo(() => serviceWorksData, []);
+  // Move serviceWorksData outside if it's static, but for now just include it in dependencies
+  const memoizedServiceWorksData = useMemo(() => serviceWorksData, [serviceWorksData]);
 
   // Filter data based on search
   const filteredData = useMemo(() => {
@@ -800,7 +799,7 @@ const WorkManagementPage: React.FC = () => {
     }
 
     return filtered;
-  }, [searchValue, memoizedServiceWorksData, serviceWorksData]);
+  }, [searchValue, memoizedServiceWorksData]);
 
   // Stage configuration for Kanban view
   const stageOrder: WorkStage[] = ['unassigned', 'assigned', 'working', 'in-review', 'completed'];
