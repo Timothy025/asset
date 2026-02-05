@@ -2,7 +2,7 @@ import { ProjectDetailData, Task } from '../ProjectDetail';
 
 export interface ChecklistItem {
   id: string;
-  type: 'string' | 'number' | 'image' | 'video' | 'document' | 'date' | 'select' | 'textarea';
+  type: 'string' | 'number' | 'image' | 'video' | 'document' | 'date' | 'select' | 'textarea' | 'email';
   label: string;
   value?: string | number | Date;
   required?: boolean;

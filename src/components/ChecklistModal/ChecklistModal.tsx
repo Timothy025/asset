@@ -316,6 +316,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         return 'All requirements have been met and verified according to project specifications.';
       case 'number':
         return '100';
+      case 'email':
+        return 'user@example.com';
       default:
         return 'Completed';
     }
@@ -480,6 +482,20 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       </div>
                     </Button>
                   </Upload>
+                )}
+
+                {type === 'email' && (
+                  <Input
+                    type="email"
+                    placeholder={placeholder || 'Enter email'}
+                    size="small"
+                    style={{ fontSize: '12px' }}
+                    onChange={(e) => {
+                      if (onTaskUpdate && task) {
+                        onTaskUpdate(task.id, { [item.id]: e.target.value });
+                      }
+                    }}
+                  />
                 )}
               </div>
             )}
@@ -762,80 +778,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             marginBottom: '10px'
           }}>
             <Row align="middle" gutter={24}>
-              <Col span={12}>
-                <Space direction="vertical" size={2}>
-                  <Text strong style={{ fontSize: '12px', color: '#6b778c' }}>DEPENDENCY</Text>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Dropdown
-                      open={isPopoverOpen}
-                      onOpenChange={setIsPopoverOpen}
-                      dropdownRender={() => (
-                        <div style={{
-                          backgroundColor: 'white',
-                          padding: '16px',
-                          borderRadius: '8px',
-                          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                          width: '400px',
-                          border: '1px solid #e1e5e9'
-                        }}>
-                          <DependencyPopoverContent
-                            stageId={task.stage}
-                            subStage={task as any}
-                            allTasks={allTasks}
-                            onUpdateSubStage={(stageId, subStageId, updates) => {
-                              if (onTaskUpdate) {
-                                // Transform dependencies to match Task interface
-                                const transformedUpdates = { ...updates };
-                                if (updates.dependencies) {
-                                  transformedUpdates.dependencies = updates.dependencies.map((d: any) => ({
-                                    taskId: d.targetId,
-                                    type: d.type,
-                                    lagTime: d.lag
-                                  })) as any;
-                                }
-                                onTaskUpdate(subStageId, transformedUpdates as any);
-                              }
-                              setIsPopoverOpen(false);
-                            }}
-                            showDuration={true}
-                          />
-                        </div>
-                      )}
-                      trigger={['click']}
-                    >
-                      {task.dependencies && task.dependencies.length > 0 ? (
-                        <Tag
-                          color="blue"
-                          closable
-                          onClose={(e) => {
-                            e.preventDefault();
-                            if (onTaskUpdate) onTaskUpdate(task.id, { dependencies: [] });
-                          }}
-                          style={{ cursor: 'pointer', margin: 0 }}
-                          onClick={() => setIsPopoverOpen(true)}
-                        >
-                          {(() => {
-                            const dep = task.dependencies![0];
-                            const target = allTasks.find(t => t.id === (dep.taskId || (dep as any).targetId));
-                            return `${target?.text || dep.taskId || (dep as any).targetId} (${dep.type})`;
-                          })()}
-                        </Tag>
-                      ) : (
-                        <Button
-                          type="dashed"
-                          size="small"
-                          icon={<FontAwesomeIcon icon={faPlus} />}
-                          onClick={() => setIsPopoverOpen(true)}
-                          style={{ fontSize: '12px' }}
-                        >
-                          Add Dependency
-                        </Button>
-                      )}
-                    </Dropdown>
-                  </div>
-                </Space>
-              </Col>
-              <Col span={12}>
+              <Col span={24}>
                 <Space direction="vertical" size={2} style={{ width: '100%' }}>
                   <Text strong style={{ fontSize: '12px', color: '#6b778c' }}>TASK TITLE</Text>
                   <Input
@@ -912,7 +855,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
           <div style={{ display: 'flex', gap: '20px', flex: 1, overflow: 'hidden' }}>
             {/* Left Panel - Checklist */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto', overflowX: 'hidden' }}>
               {/* Task Info */}
               <div style={{ marginBottom: '16px', flexShrink: 0 }}>
                 <Space size="middle" wrap>
@@ -1450,6 +1393,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               <Option value="image">Image</Option>
               <Option value="video">Video</Option>
               <Option value="document">Document</Option>
+              <Option value="email">Email</Option>
             </Select>
           </Form.Item>
 
