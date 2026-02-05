@@ -165,6 +165,93 @@ const ListView: React.FC<ListViewProps> = ({
     return acc;
   }, {} as Record<ProjectStage, Task[]>);
 
+  const getTypeTagColor = (type: string) => {
+    switch (type) {
+      case 'string':
+      case 'text': return '#E6F4FF';
+      case 'textarea': return '#F6FFED';
+      case 'checkbox': return '#F9F0FF';
+      case 'number': return '#FFF7E6';
+      case 'date': return '#FFF1F0';
+      case 'select':
+      case 'dropdown': return '#F0F5FF';
+      default: return '#F5F5F5';
+    }
+  };
+
+  const getTypeTagTextColor = (type: string) => {
+    switch (type) {
+      case 'string':
+      case 'text': return '#0958D9';
+      case 'textarea': return '#389E0D';
+      case 'checkbox': return '#722ED1';
+      case 'number': return '#D46B08';
+      case 'date': return '#CF1322';
+      case 'select':
+      case 'dropdown': return '#1D39C4';
+      default: return '#595959';
+    }
+  };
+
+  const getTypeLabel = (type: string) => {
+    switch (type) {
+      case 'string':
+      case 'text': return 'Text';
+      case 'textarea': return 'Long Text';
+      case 'checkbox': return 'Checkbox';
+      case 'number': return 'Number';
+      case 'date': return 'Date';
+      case 'select':
+      case 'dropdown': return 'Dropdown';
+      default: return type.charAt(0).toUpperCase() + type.slice(1);
+    }
+  };
+
+  const renderChecklistItemInListView = (item: any, isDraftMode: boolean) => {
+    return (
+      <div key={item.id} style={{ marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <Text strong style={{ fontSize: '13px', color: '#262626' }}>{item.label}</Text>
+          <Tag
+            style={{
+              margin: 0,
+              borderRadius: '4px',
+              border: 'none',
+              fontSize: '11px',
+              backgroundColor: getTypeTagColor(item.type),
+              color: getTypeTagTextColor(item.type)
+            }}
+          >
+            {getTypeLabel(item.type)}
+          </Tag>
+        </div>
+        <div>
+          {item.type === 'textarea' ? (
+            <TextArea
+              placeholder={item.placeholder || 'User will type a longer answer here'}
+              rows={3}
+              style={{ fontSize: '12px', backgroundColor: '#fcfcfc' }}
+              disabled={!isDraftMode}
+            />
+          ) : item.type === 'checkbox' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {(item.options || ['Signed', 'Pending']).map((opt: string, idx: number) => (
+                <Checkbox key={idx} disabled={!isDraftMode} style={{ fontSize: '12px' }}>{opt}</Checkbox>
+              ))}
+            </div>
+          ) : (
+            <Input
+              placeholder={item.placeholder || 'User will type an answer here'}
+              style={{ fontSize: '12px', backgroundColor: '#fcfcfc' }}
+              disabled={!isDraftMode}
+            />
+          )}
+        </div>
+      </div>
+    );
+  };
+
+
   const handleMoveToReview = (stage: ProjectStage) => {
     const stageTasks = tasksByStage[stage];
     if (stageTasks && stageTasks.length > 0) {
@@ -1012,7 +1099,7 @@ const ListView: React.FC<ListViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                   <Space>
 
-                    <Title level={5} style={{ margin: 0, color: '#000000' }}>
+                    <Title level={5} style={{ margin: 0, color: '#FA8C16' }}>
                       {stageLabels[stage as ProjectStage]}
                     </Title>
                     <Tag color="blue">{totalTasks} tasks</Tag>
@@ -1067,14 +1154,45 @@ const ListView: React.FC<ListViewProps> = ({
                 </div>
               }
             >
-              <Table
-                dataSource={stageTasks}
-                columns={columns}
-                rowKey="id"
-                pagination={false}
+              <Collapse
+                ghost
+                expandIconPosition="end"
                 style={{ marginTop: 16 }}
-                rowClassName={(record) => record.completed ? 'completed-task-row' : ''}
-              />
+                expandIcon={({ isActive }) => (
+                  <FontAwesomeIcon icon={faChevronDown} style={{ transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', fontSize: '12px' }} />
+                )}
+              >
+                {stageTasks.map((task) => {
+                  const checklist = mockChecklists.find(cl => cl.taskId === task.id);
+                  return (
+                    <Panel
+                      key={task.id}
+                      header={
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                          <Text strong style={{ fontSize: '14px', color: '#262626' }}>{task.title}</Text>
+                        </div>
+                      }
+                      style={{
+                        backgroundColor: '#ffffff',
+                        marginBottom: '8px',
+                        borderRadius: '8px',
+                        border: '1px solid #f0f0f0'
+                      }}
+                    >
+                      {checklist && checklist.items.length > 0 ? (
+                        <div style={{ padding: '8px 4px' }}>
+                          {checklist.items.map(item => renderChecklistItemInListView(item, isDraft))}
+                        </div>
+                      ) : (
+                        <div style={{ padding: '16px', textAlign: 'center' }}>
+                          <Text type="secondary" style={{ fontSize: '12px' }}>No checklist items defined</Text>
+                          {isDraft && renderChecklistItemInListView({ id: task.id, label: task.description || task.title, type: task.dataType || 'string' }, true)}
+                        </div>
+                      )}
+                    </Panel>
+                  );
+                })}
+              </Collapse>
 
               {/* Add Items row after tasks */}
               {showAddTaskForm[stage as ProjectStage] ? (
