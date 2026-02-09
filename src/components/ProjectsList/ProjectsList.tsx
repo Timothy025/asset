@@ -44,6 +44,7 @@ export interface ProjectData {
     actualEnd?: string;
     lifecycleStatus: 'draft' | 'in-progress' | 'completed' | 'archived';
     archivedType?: 'on-hold' | 'deactivated';
+    email?: string;
 }
 
 interface ProgramGroup {

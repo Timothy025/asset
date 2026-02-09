@@ -1500,7 +1500,12 @@ function ChargingStationDetail() {
             layout="vertical"
             onFinish={(values) => {
               console.log('Delete station with action:', values);
-              message.success(`Station deleted and chargers ${values.deleteType === 'warehouse' ? 'moved to warehouse' : 'transferred'}`);
+              let actionText = '';
+              if (values.deleteType === 'warehouse') actionText = 'moved to warehouse';
+              else if (values.deleteType === 'transfer') actionText = 'transferred';
+              else actionText = 'unassigned';
+
+              message.success(`Station deleted and chargers ${actionText}`);
               setIsDeleteModalOpen(false);
               navigate('/charging-stations');
             }}
@@ -1514,7 +1519,8 @@ function ChargingStationDetail() {
                 placeholder="Select action"
                 options={[
                   { value: 'warehouse', label: 'Move all chargers to warehouse' },
-                  { value: 'transfer', label: 'Transfer all chargers to another station' }
+                  { value: 'transfer', label: 'Transfer all chargers to another station' },
+                  { value: 'delete_all', label: 'Delete station and unassign all chargers' }
                 ]}
               />
             </Form.Item>
@@ -1578,7 +1584,7 @@ function ChargingStationDetail() {
                   fontWeight: 600
                 }}
               >
-                Confirm Delete & {deleteType === 'transfer' ? 'Transfer' : 'Move'}
+                Confirm Delete & {deleteType === 'transfer' ? 'Transfer' : deleteType === 'warehouse' ? 'Move' : 'Unassign'}
               </Button>
             </div>
           </Form>

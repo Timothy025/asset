@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
-import { 
-  Table, 
-  Button, 
-  Input, 
-  Select, 
-  Space, 
+import {
+  Table,
+  Button,
+  Input,
+  Select,
+  Space,
   Tooltip,
   message,
-  Modal
+  Modal,
+  Popover,
+  Checkbox
 } from 'antd';
 import './ChargerDetailsTable.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch, faTrash, faEdit, faXmark, faCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faSearch, faTrash, faEdit, faXmark, faCheck, faPlus, faColumns } from '@fortawesome/free-solid-svg-icons';
 import type { ColumnsType } from 'antd/es/table';
 import { colors } from '../../styles/theme';
 import AddChargerModal from '../AddChargerModal';
@@ -48,6 +50,20 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const [warehouseLocation, setWarehouseLocation] = useState<string>('');
   const [ownershipTransfer, setOwnershipTransfer] = useState<string>('Company');
   const [isAddChargerModalVisible, setIsAddChargerModalVisible] = useState(false);
+  const [visibleColumns, setVisibleColumns] = useState<string[]>([
+    'make', 'model', 'type', 'power', 'serialNumber', 'numberOfConnectors', 'customer', 'cpid'
+  ]);
+
+  const allColumns = [
+    { label: 'Make', value: 'make' },
+    { label: 'Model', value: 'model' },
+    { label: 'Type', value: 'type' },
+    { label: 'Power', value: 'power' },
+    { label: 'Serial Number', value: 'serialNumber' },
+    { label: 'Connectors', value: 'numberOfConnectors' },
+    { label: 'Operations', value: 'customer' },
+    { label: 'CPID', value: 'cpid' }
+  ];
 
   // Mock data for demonstration
   const warehouseLocations = [
@@ -179,11 +195,11 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const chargerOptions = [
     // Add Charger option - moved to top
     { label: '+ Create Charger', value: 'add-charger', category: 'Action' },
-    
-            // Complete charger configurations with make, model, serial, client, and type
-    { 
-      label: 'ABB Terra 44', 
-      value: 'ABB_Terra44_AC', 
+
+    // Complete charger configurations with make, model, serial, client, and type
+    {
+      label: 'ABB Terra 44',
+      value: 'ABB_Terra44_AC',
       category: 'Charger',
       make: 'ABB',
       model: 'Terra 44',
@@ -192,9 +208,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       type: 'AC',
       ownership: 'Customer Owned'
     },
-    { 
-      label: 'ABB Tera 7', 
-      value: 'ABB_Tera7_DC', 
+    {
+      label: 'ABB Tera 7',
+      value: 'ABB_Tera7_DC',
       category: 'Charger',
       make: 'ABB',
       model: 'Tera 7',
@@ -203,9 +219,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       type: 'DC',
       ownership: 'Customer Owned'
     },
-    { 
-      label: 'Siemens Tera', 
-      value: 'Siemens_Tera_AC', 
+    {
+      label: 'Siemens Tera',
+      value: 'Siemens_Tera_AC',
       category: 'Charger',
       make: 'Siemens',
       model: 'Tera',
@@ -214,9 +230,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       type: 'AC',
       ownership: 'Customer Owned'
     },
-    { 
-      label: 'Tesla Terra', 
-      value: 'Tesla_Terra_DC', 
+    {
+      label: 'Tesla Terra',
+      value: 'Tesla_Terra_DC',
       category: 'Charger',
       make: 'Tesla',
       model: 'Terra',
@@ -225,9 +241,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       type: 'DC',
       ownership: 'Customer Owned'
     },
-    { 
-      label: 'ABB Tera', 
-      value: 'ABB_Tera_AC', 
+    {
+      label: 'ABB Tera',
+      value: 'ABB_Tera_AC',
       category: 'Charger',
       make: 'ABB',
       model: 'Tera',
@@ -236,9 +252,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       type: 'AC',
       ownership: 'Customer Owned'
     },
-    { 
-      label: 'Company Terra 50', 
-      value: 'Company_Terra50_DC', 
+    {
+      label: 'Company Terra 50',
+      value: 'Company_Terra50_DC',
       category: 'Charger',
       make: 'Company',
       model: 'Terra 50',
@@ -247,9 +263,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       type: 'DC',
       ownership: 'Client'
     },
-    { 
-      label: 'Company Tera 30', 
-      value: 'Company_Tera30_AC', 
+    {
+      label: 'Company Tera 30',
+      value: 'Company_Tera30_AC',
       category: 'Charger',
       make: 'Company',
       model: 'Tera 30',
@@ -294,29 +310,29 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       message.error('Please select a reason for deletion');
       return;
     }
-    
+
     if (!deleteDestination) {
       message.error('Please select a destination');
       return;
     }
-    
+
     // Validate destination-specific fields
     if (deleteDestination === 'Warehouse' && !warehouseLocation) {
       message.error('Please select a warehouse location');
       return;
     }
-    
+
     if (deleteDestination === 'Customer Inventory' && !ownershipTransfer) {
       message.error('Please select ownership transfer');
       return;
     }
-    
-    const destinationDetails = deleteDestination === 'Warehouse' 
+
+    const destinationDetails = deleteDestination === 'Warehouse'
       ? `Warehouse: ${warehouseLocation}`
       : deleteDestination === 'Customer Inventory'
-      ? `Customer Inventory: ${ownershipTransfer}`
-      : deleteDestination;
-    
+        ? `Customer Inventory: ${ownershipTransfer}`
+        : deleteDestination;
+
     const newData = displayData.filter(item => item.key !== chargerToDelete);
     onDataChange?.(newData);
     message.success(`Charger removed successfully. Reason: ${deleteReason}, Destination: ${destinationDetails}`);
@@ -371,7 +387,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 const chargerOption = chargerOptions.find(opt => opt.value === value);
                 if (chargerOption && chargerOption.value !== 'add-charger') {
                   return (
-                    <span style={{ 
+                    <span style={{
                       display: 'inline',
                       marginRight: '8px',
                       color: '#262626'
@@ -381,7 +397,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                   );
                 }
                 return (
-                  <span style={{ 
+                  <span style={{
                     display: 'inline',
                     marginRight: '8px',
                     color: '#262626'
@@ -396,17 +412,17 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                   handleAddCharger();
                   return;
                 }
-                
+
                 // Handle complete charger configurations
                 const chargerValue = values.find(v => v && v.toString().includes('_')) || '';
-                
+
                 if (chargerValue) {
                   const parts = chargerValue.toString().split('_');
                   if (parts.length >= 3) {
                     // const make = parts[0];
                     // const model = parts[1];
                     // const chargerType = parts[2];
-                    
+
                     // Find the corresponding charger option to get additional data
                     const chargerOption = chargerOptions.find(opt => opt.value === chargerValue);
                     if (chargerOption) {
@@ -430,7 +446,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 const label = option?.label?.toString() || '';
                 return label.toLowerCase().includes(input.toLowerCase());
               }}
-              style={{ 
+              style={{
                 width: '100%',
                 textAlign: 'left'
               }}
@@ -451,9 +467,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 // For all other options, create structured layout based on category
                 return (
                   <Select.Option key={option.value} value={option.value} label={option.value === 'add-charger' ? option.label : `${option.make} ${option.model} ${option.type}`}>
-                    <div style={{ 
-                      display: 'flex', 
-                      justifyContent: 'space-between', 
+                    <div style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
                       alignItems: 'flex-start',
                       width: '100%',
                       minHeight: '40px'
@@ -461,16 +477,16 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                       <div style={{ flex: 1 }}>
                         {/* Main display - different for each category */}
                         {option.category === 'Charger' && (
-                          <div style={{ 
-                            fontSize: '14px', 
-                            fontWeight: '600', 
+                          <div style={{
+                            fontSize: '14px',
+                            fontWeight: '600',
                             color: '#262626',
                             marginBottom: '2px'
                           }}>
                             {option.label}
                           </div>
                         )}
-                        
+
                         {/* Secondary info line */}
                         <div style={{ fontSize: '11px', color: '#666' }}>
                           {option.category === 'Charger' && (
@@ -478,7 +494,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                           )}
                         </div>
                       </div>
-                      
+
                       {/* Right corner badges for charger type and ownership */}
                       <div style={{
                         display: 'flex',
@@ -487,7 +503,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                         marginLeft: '8px',
                         alignItems: 'center'
                       }}>
-                                                {/* Charger Type Badge */}
+                        {/* Charger Type Badge */}
                         <div style={{
                           fontSize: '10px',
                           color: '#1890ff',
@@ -501,7 +517,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                         }}>
                           {option.category === 'Charger' ? option.type : option.category}
                         </div>
-                        
+
                         {/* Ownership Badge */}
                         {option.category === 'Charger' && (
                           <div style={{
@@ -526,204 +542,204 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             </Select>
           );
         }
-                 return <span style={{ fontSize: '12px' }}>{record.make} {record.model}</span>;
-       }
-     },
-     {
-       title: 'Owned by',
-       dataIndex: 'customer',
-       key: 'customer',
-       width: 200,
-       render: (_: unknown, record: ChargerData) => {
-         if (isEditing(record)) {
-           return (
-             <Select
-               value={editingData.customer || ''}
-               onChange={(value) => setEditingData({ ...editingData, customer: value })}
-               placeholder="Select owner"
-               size="small"
-               showSearch
-               optionFilterProp="children"
-               filterOption={(input, option) => {
-                 const label = option?.children?.toString() || '';
-                 return label.toLowerCase().includes(input.toLowerCase());
-               }}
-               style={{ 
-                 width: '100%',
-                 textAlign: 'left'
-               }}
-             >
-               <Select.Option value="Company">Company</Select.Option>
-               <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
-               <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
-               <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
-               <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
-               <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
-               <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
-               <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
-               <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
-               <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
-               <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
-               <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
-               <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
-               <Select.Option value="David Chen">David Chen</Select.Option>
-               <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
-               <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
-             </Select>
-           );
-         }
-         return (
-           <Select
-             value="Company"
-             placeholder="Select owner"
-             size="small"
-             showSearch
-             optionFilterProp="children"
-             filterOption={(input, option) => {
-               const label = option?.children?.toString() || '';
-               return label.toLowerCase().includes(input.toLowerCase());
-             }}
-             style={{ 
-               width: '100%',
-               textAlign: 'left'
-             }}
-           >
-             <Select.Option value="Company">Company</Select.Option>
-             <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
-             <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
-             <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
-             <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
-             <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
-             <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
-             <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
-             <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
-             <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
-             <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
-             <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
-             <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
-             <Select.Option value="David Chen">David Chen</Select.Option>
-             <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
-             <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
-           </Select>
-         );
-       }
-     },
-     {
-       title: 'CPID',
-       dataIndex: 'cpid',
-       key: 'cpid',
-       width: 165,
-       render: (_: unknown, record: ChargerData) => {
-         if (isEditing(record)) {
-           return (
-             <Input
-               value={editingData.cpid || ''}
-               onChange={(e) => setEditingData({ ...editingData, cpid: e.target.value })}
-               placeholder="Enter CPID"
-               size="small"
-               style={{ 
-                 width: '100%',
-                 textAlign: 'left'
-               }}
-             />
-           );
-         }
-         return <span style={{ fontSize: '12px' }}>{record.cpid || ''}</span>;
-       }
-     }] : []),
-    ...(editingKey ? [] : [
-    {
-      title: 'Make',
-      dataIndex: 'make',
-      key: 'make',
-      width: 100,
-      filters: [
-        { text: 'ABB', value: 'ABB' },
-        { text: 'Tesla', value: 'Tesla' },
-        { text: 'ChargePoint', value: 'ChargePoint' },
-        { text: 'EVBox', value: 'EVBox' },
-      ],
-      onFilter: (value: any, record: ChargerData) => record.make === value,
-      filterSearch: true,
-      render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text}</span>;
+        return <span style={{ fontSize: '12px' }}>{record.make} {record.model}</span>;
       }
     },
     {
-      title: 'Model',
-      dataIndex: 'model',
-      key: 'model',
-      width: 100,
-      filters: [
-        { text: 'Terra 44', value: 'Terra 44' },
-        { text: 'Terra 54', value: 'Terra 54' },
-        { text: 'Supercharger', value: 'Supercharger' },
-        { text: 'CPE250', value: 'CPE250' },
-        { text: 'Elvi', value: 'Elvi' },
-      ],
-      onFilter: (value: any, record: ChargerData) => record.model === value,
-      filterSearch: true,
-      render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text}</span>;
-      }
-    },
-    {
-      title: 'Type',
-      dataIndex: 'type',
-      key: 'type',
-      width: 80,
-      filters: [
-        { text: 'AC', value: 'AC' },
-        { text: 'DC', value: 'DC' },
-      ],
-      onFilter: (value: any, record: ChargerData) => record.type === value,
-      filterSearch: true,
-      render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text}</span>;
-      }
-    },
-    {
-      title: 'Power',
-      dataIndex: 'power',
-      key: 'power',
-      width: 80,
-      filters: [
-        { text: '44 kW', value: 44 },
-        { text: '54 kW', value: 54 },
-        { text: '150 kW', value: 150 },
-        { text: '250 kW', value: 250 },
-      ],
-      onFilter: (value: any, record: ChargerData) => record.power === value,
-      filterSearch: true,
-      render: (text: number, record: ChargerData) => {
+      title: 'Owned by',
+      dataIndex: 'customer',
+      key: 'customer',
+      width: 200,
+      render: (_: unknown, record: ChargerData) => {
+        if (isEditing(record)) {
+          return (
+            <Select
+              value={editingData.customer || ''}
+              onChange={(value) => setEditingData({ ...editingData, customer: value })}
+              placeholder="Select owner"
+              size="small"
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option) => {
+                const label = option?.children?.toString() || '';
+                return label.toLowerCase().includes(input.toLowerCase());
+              }}
+              style={{
+                width: '100%',
+                textAlign: 'left'
+              }}
+            >
+              <Select.Option value="Company">Company</Select.Option>
+              <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
+              <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
+              <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
+              <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
+              <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
+              <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
+              <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
+              <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
+              <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
+              <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
+              <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
+              <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
+              <Select.Option value="David Chen">David Chen</Select.Option>
+              <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
+              <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
+            </Select>
+          );
+        }
         return (
-          <span style={{ fontSize: '12px' }}>
-            {text} kW
-          </span>
+          <Select
+            value="Company"
+            placeholder="Select owner"
+            size="small"
+            showSearch
+            optionFilterProp="children"
+            filterOption={(input, option) => {
+              const label = option?.children?.toString() || '';
+              return label.toLowerCase().includes(input.toLowerCase());
+            }}
+            style={{
+              width: '100%',
+              textAlign: 'left'
+            }}
+          >
+            <Select.Option value="Company">Company</Select.Option>
+            <Select.Option value="TechCorp Solutions">TechCorp Solutions</Select.Option>
+            <Select.Option value="PowerGrid Distributors">PowerGrid Distributors</Select.Option>
+            <Select.Option value="Metro Transit Authority">Metro Transit Authority</Select.Option>
+            <Select.Option value="UrbanCharge Networks">UrbanCharge Networks</Select.Option>
+            <Select.Option value="SmartCity Infrastructure">SmartCity Infrastructure</Select.Option>
+            <Select.Option value="Green Energy Corp">Green Energy Corp</Select.Option>
+            <Select.Option value="EV Solutions Ltd">EV Solutions Ltd</Select.Option>
+            <Select.Option value="ChargePoint Partners">ChargePoint Partners</Select.Option>
+            <Select.Option value="Electro Mobility">Electro Mobility</Select.Option>
+            <Select.Option value="Sustainable Transport">Sustainable Transport</Select.Option>
+            <Select.Option value="Mike Dauls">Mike Dauls</Select.Option>
+            <Select.Option value="Sarah Johnson">Sarah Johnson</Select.Option>
+            <Select.Option value="David Chen">David Chen</Select.Option>
+            <Select.Option value="Emily Rodriguez">Emily Rodriguez</Select.Option>
+            <Select.Option value="Michael Thompson">Michael Thompson</Select.Option>
+          </Select>
         );
       }
     },
     {
-      title: 'Serial Number',
-      dataIndex: 'serialNumber',
-      key: 'serialNumber',
-      width: 150,
-      filters: [
-        { text: 'ABB001', value: 'ABB001' },
-        { text: 'ABB002', value: 'ABB002' },
-        { text: 'TESLA001', value: 'TESLA001' },
-        { text: 'TESLA002', value: 'TESLA002' },
-        { text: 'CP001', value: 'CP001' },
-        { text: 'EVB001', value: 'EVB001' },
-      ],
-      onFilter: (value: any, record: ChargerData) => record.serialNumber.includes(String(value)),
-      filterSearch: true,
-      render: (text: string, record: ChargerData) => {
+      title: 'CPID',
+      dataIndex: 'cpid',
+      key: 'cpid',
+      width: 165,
+      render: (_: unknown, record: ChargerData) => {
+        if (isEditing(record)) {
+          return (
+            <Input
+              value={editingData.cpid || ''}
+              onChange={(e) => setEditingData({ ...editingData, cpid: e.target.value })}
+              placeholder="Enter CPID"
+              size="small"
+              style={{
+                width: '100%',
+                textAlign: 'left'
+              }}
+            />
+          );
+        }
+        return <span style={{ fontSize: '12px' }}>{record.cpid || ''}</span>;
+      }
+    }] : []),
+    ...(editingKey ? [] : [
+      ...(visibleColumns.includes('make') ? [{
+        title: 'Make',
+        dataIndex: 'make',
+        key: 'make',
+        width: 100,
+        filters: [
+          { text: 'ABB', value: 'ABB' },
+          { text: 'Tesla', value: 'Tesla' },
+          { text: 'ChargePoint', value: 'ChargePoint' },
+          { text: 'EVBox', value: 'EVBox' },
+        ],
+        onFilter: (value: any, record: ChargerData) => record.make === value,
+        filterSearch: true,
+        render: (text: string, record: ChargerData) => {
+          return <span style={{ fontSize: '12px' }}>{text}</span>;
+        }
+      }] : []),
+      ...(visibleColumns.includes('model') ? [{
+        title: 'Model',
+        dataIndex: 'model',
+        key: 'model',
+        width: 100,
+        filters: [
+          { text: 'Terra 44', value: 'Terra 44' },
+          { text: 'Terra 54', value: 'Terra 54' },
+          { text: 'Supercharger', value: 'Supercharger' },
+          { text: 'CPE250', value: 'CPE250' },
+          { text: 'Elvi', value: 'Elvi' },
+        ],
+        onFilter: (value: any, record: ChargerData) => record.model === value,
+        filterSearch: true,
+        render: (text: string, record: ChargerData) => {
+          return <span style={{ fontSize: '12px' }}>{text}</span>;
+        }
+      }] : []),
+      ...(visibleColumns.includes('type') ? [{
+        title: 'Type',
+        dataIndex: 'type',
+        key: 'type',
+        width: 80,
+        filters: [
+          { text: 'AC', value: 'AC' },
+          { text: 'DC', value: 'DC' },
+        ],
+        onFilter: (value: any, record: ChargerData) => record.type === value,
+        filterSearch: true,
+        render: (text: string, record: ChargerData) => {
+          return <span style={{ fontSize: '12px' }}>{text}</span>;
+        }
+      }] : []),
+      ...(visibleColumns.includes('power') ? [{
+        title: 'Power',
+        dataIndex: 'power',
+        key: 'power',
+        width: 80,
+        filters: [
+          { text: '44 kW', value: 44 },
+          { text: '54 kW', value: 54 },
+          { text: '150 kW', value: 150 },
+          { text: '250 kW', value: 250 },
+        ],
+        onFilter: (value: any, record: ChargerData) => record.power === value,
+        filterSearch: true,
+        render: (text: number, record: ChargerData) => {
+          return (
+            <span style={{ fontSize: '12px' }}>
+              {text} kW
+            </span>
+          );
+        }
+      }] : []),
+      ...(visibleColumns.includes('serialNumber') ? [{
+        title: 'Serial Number',
+        dataIndex: 'serialNumber',
+        key: 'serialNumber',
+        width: 150,
+        filters: [
+          { text: 'ABB001', value: 'ABB001' },
+          { text: 'ABB002', value: 'ABB002' },
+          { text: 'TESLA001', value: 'TESLA001' },
+          { text: 'TESLA002', value: 'TESLA002' },
+          { text: 'CP001', value: 'CP001' },
+          { text: 'EVB001', value: 'EVB001' },
+        ],
+        onFilter: (value: any, record: ChargerData) => record.serialNumber.includes(String(value)),
+        filterSearch: true,
+        render: (text: string, record: ChargerData) => {
           return (
             <a
               href={`/serial-numbers/${text}`}
-              style={{ 
-                fontSize: '12px', 
+              style={{
+                fontSize: '12px',
                 color: '#E23151',
                 whiteSpace: 'nowrap',
                 textDecoration: 'none',
@@ -735,25 +751,25 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
               {text}
             </a>
           );
-      }
-    },
-    {
-      title: 'Connectors',
-      dataIndex: 'numberOfConnectors',
-      key: 'numberOfConnectors',
-      width: 100,
-      filters: [
-        { text: '1', value: 1 },
-        { text: '2', value: 2 },
-        { text: '4', value: 4 },
-      ],
-      onFilter: (value: any, record: ChargerData) => record.numberOfConnectors === value,
-      filterSearch: true,
-      render: (text: number, record: ChargerData) => {
+        }
+      }] : []),
+      ...(visibleColumns.includes('numberOfConnectors') ? [{
+        title: 'Connectors',
+        dataIndex: 'numberOfConnectors',
+        key: 'numberOfConnectors',
+        width: 100,
+        filters: [
+          { text: '1', value: 1 },
+          { text: '2', value: 2 },
+          { text: '4', value: 4 },
+        ],
+        onFilter: (value: any, record: ChargerData) => record.numberOfConnectors === value,
+        filterSearch: true,
+        render: (text: number, record: ChargerData) => {
           return <span style={{ fontSize: '12px' }}>{text}</span>;
         }
-      },
-      {
+      }] : []),
+      ...(visibleColumns.includes('customer') ? [{
         title: 'Operations',
         dataIndex: 'customer',
         key: 'customer',
@@ -767,8 +783,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         render: (text: string, record: ChargerData) => {
           return <span style={{ fontSize: '12px' }}>{text || ''}</span>;
         }
-      },
-      {
+      }] : []),
+      ...(visibleColumns.includes('cpid') ? [{
         title: 'CPID',
         dataIndex: 'cpid',
         key: 'cpid',
@@ -784,9 +800,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.cpid.includes(String(value)),
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
-        return <span style={{ fontSize: '12px' }}>{text}</span>;
+          return <span style={{ fontSize: '12px' }}>{text}</span>;
         }
-      }
+      }] : [])
     ]),
     {
       title: 'Actions',
@@ -835,7 +851,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 onClick={() => handleDelete(record.key)}
                 size="small"
                 icon={<FontAwesomeIcon icon={faTrash} />}
-                style={{ 
+                style={{
                   padding: '2px 4px',
                   color: '#ff4d4f',
                   border: 'none',
@@ -864,14 +880,14 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   });
 
   return (
-    <div style={{ 
+    <div style={{
       width: '100%',
       margin: '0',
       padding: '0'
     }}>
 
       {/* Search Bar */}
-      <div style={{ 
+      <div style={{
         marginBottom: '16px',
         display: 'flex',
         justifyContent: 'flex-end'
@@ -891,12 +907,43 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       </div>
 
       {/* Add Charger Button */}
-      <div style={{ 
+      <div style={{
         marginBottom: '0px',
         marginTop: '-8px',
         display: 'flex',
-        justifyContent: 'flex-end'
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        gap: '8px'
       }}>
+        <Popover
+          trigger="click"
+          placement="bottomRight"
+          content={
+            <div style={{ padding: '8px 0' }}>
+              <div style={{ fontWeight: 600, padding: '0 12px 8px', borderBottom: '1px solid #f0f0f0', marginBottom: 8 }}>
+                Show Columns
+              </div>
+              <Checkbox.Group
+                options={allColumns}
+                value={visibleColumns}
+                onChange={(checkedValues) => setVisibleColumns(checkedValues as string[])}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 12px' }}
+              />
+            </div>
+          }
+        >
+          <Button
+            type="text"
+            icon={<FontAwesomeIcon icon={faColumns} />}
+            style={{
+              fontSize: '12px',
+              color: '#595959'
+            }}
+          >
+            Columns
+          </Button>
+        </Popover>
+
         <Button
           type="text"
           icon={<FontAwesomeIcon icon={faPlus} />}
@@ -924,7 +971,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         dataSource={filteredData}
         pagination={false}
         size="small"
-        style={{ 
+        style={{
           borderRadius: 4,
           width: '100%'
         }}
@@ -950,9 +997,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         maskClosable={true}
         okText="Delete"
         cancelText="Cancel"
-        okButtonProps={{ 
+        okButtonProps={{
           danger: true,
-          style: { 
+          style: {
             backgroundColor: '#ff4d4f',
             borderColor: '#ff4d4f'
           }
@@ -961,11 +1008,11 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         <div style={{ marginBottom: '16px' }}>
           <p>Are you sure you want to delete this charger? This action cannot be undone.</p>
         </div>
-        
+
         <div style={{ marginBottom: '16px' }}>
-          <label style={{ 
-            display: 'block', 
-            marginBottom: '8px', 
+          <label style={{
+            display: 'block',
+            marginBottom: '8px',
             fontWeight: '500',
             color: '#262626'
           }}>
@@ -983,20 +1030,20 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             <Select.Option value="Waiting for Replacement">Waiting for Replacement</Select.Option>
           </Select>
         </div>
-        
+
         <div style={{ marginBottom: '16px' }}>
-          <label style={{ 
-            display: 'block', 
-            marginBottom: '8px', 
+          <label style={{
+            display: 'block',
+            marginBottom: '8px',
             fontWeight: '500',
             color: '#262626'
           }}>
             Destination: *
           </label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
+            <label style={{
+              display: 'flex',
+              alignItems: 'center',
               gap: '8px',
               cursor: 'pointer'
             }}>
@@ -1010,10 +1057,10 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
               />
               <span style={{ fontSize: '14px' }}>Warehouse</span>
             </label>
-            
-            <label style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
+
+            <label style={{
+              display: 'flex',
+              alignItems: 'center',
               gap: '8px',
               cursor: 'pointer'
             }}>
@@ -1029,13 +1076,13 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             </label>
           </div>
         </div>
-        
+
         {/* Conditional Warehouse Location Dropdown */}
         {deleteDestination === 'Warehouse' && (
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ 
-              display: 'block', 
-              marginBottom: '8px', 
+            <label style={{
+              display: 'block',
+              marginBottom: '8px',
               fontWeight: '500',
               color: '#262626'
             }}>
@@ -1056,13 +1103,13 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             </Select>
           </div>
         )}
-        
+
         {/* Conditional Ownership Transfer Dropdown */}
         {deleteDestination === 'Customer Inventory' && (
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ 
-              display: 'block', 
-              marginBottom: '8px', 
+            <label style={{
+              display: 'block',
+              marginBottom: '8px',
               fontWeight: '500',
               color: '#262626'
             }}>Choose Client: *
@@ -1083,9 +1130,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             </Select>
           </div>
         )}
-        
-        <div style={{ 
-          fontSize: '12px', 
+
+        <div style={{
+          fontSize: '12px',
           color: '#8c8c8c',
           fontStyle: 'italic'
         }}>

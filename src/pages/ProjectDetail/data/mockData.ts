@@ -224,7 +224,8 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-01-15',
     updatedAt: '2024-02-15',
     baselineStartDate: '2024-01-15',
-    baselineEndDate: '2024-02-15'
+    baselineEndDate: '2024-02-15',
+    dataType: 'textarea'
   },
   {
     id: 'task-002',
@@ -249,7 +250,9 @@ export const mockTasksData: Task[] = [
         taskId: 'task-001',
         type: 'FS' // Finish-to-Start: Starts after task-001 finishes
       }
-    ]
+    ],
+    dataType: 'multiple_choice',
+    options: ['High Interest/High Power', 'High Interest/Low Power', 'Low Interest/High Power', 'Low Interest/Low Power']
   },
   {
     id: 'task-003',
@@ -276,7 +279,8 @@ export const mockTasksData: Task[] = [
         leadTime: 1,
         leadLagUnit: 'days'
       }
-    ]
+    ],
+    dataType: 'date'
   },
 
   // Permitting Stage
@@ -303,7 +307,8 @@ export const mockTasksData: Task[] = [
         taskId: 'task-003',
         type: 'FS' // Finish-to-Start: Starts after risk assessment finishes
       }
-    ]
+    ],
+    dataType: 'url'
   },
   {
     id: 'task-005',
@@ -352,7 +357,8 @@ export const mockTasksData: Task[] = [
     estimatedHours: 80,
     actualHours: 85,
     createdAt: '2024-05-16',
-    updatedAt: '2024-06-15'
+    updatedAt: '2024-06-15',
+    dataType: 'percentage'
   },
   {
     id: 'task-008',
@@ -367,7 +373,8 @@ export const mockTasksData: Task[] = [
     estimatedHours: 64,
     actualHours: 70,
     createdAt: '2024-06-01',
-    updatedAt: '2024-07-15'
+    updatedAt: '2024-07-15',
+    dataType: 'number'
   },
   {
     id: 'task-009',
@@ -401,7 +408,9 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-07-15',
     updatedAt: '2024-07-25',
     rebaselinedStartDate: '2024-09-10',
-    rebaselinedEndDate: '2024-09-25'
+    rebaselinedEndDate: '2024-09-25',
+    dataType: 'radio',
+    options: ['Contractor A', 'Contractor B', 'Contractor C']
   },
 
   // In Installation Stage
@@ -427,7 +436,8 @@ export const mockTasksData: Task[] = [
         taskId: 'task-008',
         type: 'FS' // Finish-to-Start: Starts after equipment procurement
       }
-    ]
+    ],
+    dataType: 'checkbox'
   },
   {
     id: 'task-012',
@@ -453,7 +463,8 @@ export const mockTasksData: Task[] = [
         lagTime: 1,
         leadLagUnit: 'days'
       }
-    ]
+    ],
+    dataType: 'checkbox'
   },
   {
     id: 'task-013',
@@ -479,7 +490,8 @@ export const mockTasksData: Task[] = [
         taskId: 'task-012',
         type: 'FS' // Finish-to-Start: Starts after sites 11-20 complete
       }
-    ]
+    ],
+    dataType: 'percentage'
   },
   {
     id: 'task-014',
@@ -496,7 +508,8 @@ export const mockTasksData: Task[] = [
     createdAt: '2024-10-01',
     updatedAt: '2024-10-10',
     rebaselinedStartDate: '2024-12-01',
-    rebaselinedEndDate: '2024-12-20'
+    rebaselinedEndDate: '2024-12-20',
+    dataType: 'percentage'
   },
   {
     id: 'task-015',
@@ -511,7 +524,8 @@ export const mockTasksData: Task[] = [
     estimatedHours: 200,
     actualHours: 0,
     createdAt: '2024-11-01',
-    updatedAt: '2024-11-01'
+    updatedAt: '2024-11-01',
+    dataType: 'checkbox'
   },
 
   // Operational Stage
@@ -541,12 +555,14 @@ export const mockTasksData: Task[] = [
         lagTime: 5,
         leadLagUnit: 'days'
       }
-    ]
+    ],
+    dataType: 'multiple_choice',
+    options: ['Pass', 'Fail', 'Conditional Pass']
   },
   {
     id: 'task-017',
-    title: 'Staff Training',
-    description: 'Train maintenance and operations staff',
+    title: 'Send Training Invitations',
+    description: 'Send calendar invitations for staff training session',
     stage: 'commissioning',
     completed: false,
     dueDate: '2024-12-25',
@@ -556,7 +572,8 @@ export const mockTasksData: Task[] = [
     estimatedHours: 48,
     actualHours: 0,
     createdAt: '2024-12-01',
-    updatedAt: '2024-12-01'
+    updatedAt: '2024-12-01',
+    dataType: 'email'
   },
   {
     id: 'task-018',
@@ -589,7 +606,8 @@ export const mockTasksData: Task[] = [
     actualHours: 18,
     workgroup: 'Finance',
     createdAt: '2024-01-10',
-    updatedAt: '2024-02-10'
+    updatedAt: '2024-02-10',
+    dataType: 'currency'
   },
   {
     id: 'task-020',
@@ -621,7 +639,8 @@ export const mockTasksData: Task[] = [
     actualHours: 0,
     workgroup: 'IT',
     createdAt: '2024-02-01',
-    updatedAt: '2024-02-01'
+    updatedAt: '2024-02-01',
+    dataType: 'email'
   },
   {
     id: 'task-044',
@@ -735,7 +754,8 @@ export const mockTasksData: Task[] = [
     actualHours: 0,
     workgroup: 'Compliance',
     createdAt: '2024-04-10',
-    updatedAt: '2024-04-10'
+    updatedAt: '2024-04-10',
+    dataType: 'checkbox'
   },
   {
     id: 'task-048',
@@ -767,7 +787,8 @@ export const mockTasksData: Task[] = [
     actualHours: 8,
     workgroup: 'Cultural Resources',
     createdAt: '2024-04-20',
-    updatedAt: '2024-05-01'
+    updatedAt: '2024-05-01',
+    dataType: 'image'
   },
   {
     id: 'task-050',

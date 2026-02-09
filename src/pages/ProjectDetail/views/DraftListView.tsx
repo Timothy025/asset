@@ -25,7 +25,7 @@ import {
 } from 'antd';
 import DependencyPopoverContent from '../../../components/DependencyPopoverContent';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical, faFlag, faImage, faInbox } from '@fortawesome/free-solid-svg-icons';
 import { DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
@@ -134,7 +134,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     title: '',
     description: '',
     assignee: '',
-    dataType: 'string'
+    dataType: 'text'
   });
 
   // Checklist state - similar to Template Builder
@@ -238,7 +238,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       title: '',
       description: '',
       assignee: '',
-      dataType: 'string'
+      dataType: 'text'
     });
   };
 
@@ -292,7 +292,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       title: '',
       description: '',
       assignee: '',
-      dataType: 'string'
+      dataType: 'text'
     });
   };
 
@@ -302,7 +302,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       title: '',
       description: '',
       assignee: '',
-      dataType: 'string'
+      dataType: 'text'
     });
   };
 
@@ -1294,17 +1294,203 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     );
   });
 
+  const renderTaskInput = (task: Task) => {
+    switch (task.dataType) {
+      case 'textarea':
+        return (
+          <div className="task-options-container">
+            <Input.TextArea
+              placeholder="Enter details..."
+              value={task.value}
+              onChange={(e) => onTaskUpdate(task.id, { value: e.target.value })}
+              style={{ fontSize: '13px', minHeight: '60px', marginTop: 8 }}
+              bordered={false}
+            />
+          </div>
+        );
+      case 'number':
+        return (
+          <div className="task-options-container">
+            <InputNumber
+              style={{ width: '100%', marginTop: 8 }}
+              value={task.value}
+              onChange={(val) => onTaskUpdate(task.id, { value: val })}
+              placeholder="0"
+              bordered={false}
+            />
+          </div>
+        );
+      case 'date':
+        return (
+          <div className="task-options-container">
+            <DatePicker
+              style={{ width: '100%', marginTop: 8 }}
+              value={task.value ? dayjs(task.value) : null}
+              onChange={(_, dateString) => onTaskUpdate(task.id, { value: dateString })}
+              bordered={false}
+            />
+          </div>
+        );
+      case 'email':
+        return (
+          <div className="task-options-container task-options-container-email" style={{ marginTop: 8 }}>
+            <Input
+              type="email"
+              placeholder="Recipient email"
+              value={task.value}
+              onChange={(e) => onTaskUpdate(task.id, { value: e.target.value })}
+              style={{ fontSize: '13px' }}
+              prefix={<span style={{ color: '#aaa', marginRight: 4, fontSize: '12px' }}>To:</span>}
+              bordered={false}
+            />
+          </div>
+        );
+      case 'phone':
+        return (
+          <div className="task-options-container">
+            <Input
+              type="tel"
+              placeholder="+1 234 567 8900"
+              value={task.value}
+              onChange={(e) => onTaskUpdate(task.id, { value: e.target.value })}
+              style={{ marginTop: 8, fontSize: '13px' }}
+              prefix={<span style={{ color: '#aaa', marginRight: 4 }}>#</span>}
+              bordered={false}
+            />
+          </div>
+        );
+      case 'url':
+        return (
+          <div className="task-options-container">
+            <Input
+              placeholder="https://example.com"
+              value={task.value}
+              onChange={(e) => onTaskUpdate(task.id, { value: e.target.value })}
+              style={{ marginTop: 8, fontSize: '13px' }}
+              prefix={<span style={{ color: '#aaa', marginRight: 4 }}>🔗</span>}
+              bordered={false}
+            />
+          </div>
+        );
+      case 'currency':
+        return (
+          <div className="task-options-container">
+            <InputNumber
+              style={{ width: '100%', marginTop: 8 }}
+              formatter={value => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+              parser={value => value!.replace(/\$\s?|(,*)/g, '')}
+              value={task.value}
+              onChange={(val) => onTaskUpdate(task.id, { value: val })}
+              bordered={false}
+            />
+          </div>
+        );
+      case 'percentage':
+        return (
+          <div className="task-options-container">
+            <InputNumber
+              style={{ width: '100%', marginTop: 8 }}
+              formatter={value => `${value}%`}
+              parser={value => value!.replace('%', '')}
+              value={task.value}
+              onChange={(val) => onTaskUpdate(task.id, { value: val })}
+              bordered={false}
+            />
+          </div>
+        );
+      case 'multiple_choice':
+        return (
+          <div className="task-options-container" style={{ marginTop: 8 }}>
+            {(task.options || []).length > 0 ? (
+              <Checkbox.Group
+                options={task.options}
+                value={task.value}
+                onChange={(vals) => onTaskUpdate(task.id, { value: vals })}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+              />
+            ) : (
+              <div style={{ color: '#999', fontStyle: 'italic', fontSize: '12px', padding: '4px 0' }}>No options defined</div>
+            )}
+          </div>
+        );
+      case 'checkbox':
+        return (
+          <div className="task-options-container" style={{ marginTop: 8 }}>
+            {(task.options || []).length > 0 ? (
+              <Checkbox.Group
+                options={task.options}
+                value={task.value}
+                onChange={(vals) => onTaskUpdate(task.id, { value: vals })}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+              />
+            ) : (
+              <div style={{ padding: '4px 0' }}>
+                <Checkbox
+                  checked={!!task.value}
+                  onChange={(e) => onTaskUpdate(task.id, { value: e.target.checked })}
+                >
+                  Mark as completed
+                </Checkbox>
+              </div>
+            )}
+          </div>
+        );
+      case 'radio':
+        return (
+          <div className="task-options-container" style={{ marginTop: 8 }}>
+            {(task.options || []).length > 0 ? (
+              <Radio.Group
+                value={task.value}
+                onChange={(e) => onTaskUpdate(task.id, { value: e.target.value })}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+              >
+                {task.options?.map((opt, idx) => (
+                  <Radio key={idx} value={opt}>{opt}</Radio>
+                ))}
+              </Radio.Group>
+            ) : (
+              <div style={{ color: '#999', fontStyle: 'italic', fontSize: '12px', padding: '4px 0' }}>No options defined</div>
+            )}
+          </div>
+        );
+      case 'image':
+        return (
+          <div style={{ marginTop: 8, border: '1px dashed #d9d9d9', padding: 16, borderRadius: 8, textAlign: 'center', cursor: 'pointer', background: '#fafafa' }}>
+            <FontAwesomeIcon icon={faImage} style={{ fontSize: 24, color: '#bfbfbf', marginBottom: 8 }} />
+            <div style={{ color: '#888', fontSize: '12px' }}>Click to upload image</div>
+          </div>
+        );
+      case 'text':
+      default:
+        // Default text input for value
+        return (
+          <div className="task-options-container">
+            <Input
+              placeholder="Enter response..."
+              value={task.value}
+              onChange={(e) => onTaskUpdate(task.id, { value: e.target.value })}
+              style={{ marginTop: 8, fontSize: '13px' }}
+              bordered={false}
+            />
+          </div>
+        );
+    }
+  };
+
   const renderChecklistItem = (task: Task) => {
     return (
       <div
         key={task.id}
+        style={{
+          padding: '8px 0'
+        }}
       >
         <Row gutter={[6, 6]} align="middle">
           <Col flex="1">
             <Input
-              placeholder="Enter task description"
-              value={task.description || ''}
-              onChange={(e) => onTaskUpdate(task.id, { description: e.target.value })}
+              placeholder="Enter task title"
+              value={task.title || ''}
+              onChange={(e) => onTaskUpdate(task.id, { title: e.target.value })}
               style={{ fontSize: '13px', fontWeight: 500 }}
               bordered={false}
             />
@@ -1315,15 +1501,22 @@ const DraftListView: React.FC<DraftListViewProps> = ({
               placeholder="Data Type"
               style={{ width: '100%' }}
               size="small"
+              value={task.dataType || 'text'}
+              onChange={(value) => onTaskUpdate(task.id, { dataType: value })}
             >
               <Option value="text">Text</Option>
-              <Option value="multiple_choice">Multiple Choice</Option>
-              <Option value="image">Image</Option>
+              <Option value="textarea">Long Text</Option>
               <Option value="number">Number</Option>
               <Option value="date">Date</Option>
+              <Option value="email">Email</Option>
+              <Option value="phone">Phone</Option>
+              <Option value="url">URL</Option>
+              <Option value="multiple_choice">Multiple Choice</Option>
               <Option value="checkbox">Checkbox</Option>
               <Option value="radio">Radio</Option>
-              <Option value="textarea">Long Text</Option>
+              <Option value="image">Image</Option>
+              <Option value="currency">Currency</Option>
+              <Option value="percentage">Percentage</Option>
             </Select>
           </Col>
 
@@ -1342,36 +1535,9 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           </Col>
         </Row>
 
-        {task.title && task.title.toLowerCase().includes('choice') && (
-          <div className="task-options-container">
-            <Space direction="vertical" style={{ width: '100%' }} size={4}>
-              <div className="task-option-item">
-                <input type="radio" disabled className="task-option-indicator" />
-                <Input
-                  placeholder="Option text"
-                  size="small"
-                  bordered={false}
-                  style={{ flex: 1, fontSize: '12px' }}
-                />
-              </div>
-              <div className="task-option-item">
-                <input type="radio" disabled className="task-option-indicator" />
-                <Input
-                  placeholder="Option text"
-                  size="small"
-                  bordered={false}
-                  style={{ flex: 1, fontSize: '12px' }}
-                />
-              </div>
-              <Button
-                type="text"
-                className="add-option-button"
-              >
-                + Add Option
-              </Button>
-            </Space>
-          </div>
-        )}
+        <div style={{ paddingLeft: 12, paddingRight: 12, paddingBottom: 4 }}>
+          {renderTaskInput(task)}
+        </div>
       </div>
     );
   };

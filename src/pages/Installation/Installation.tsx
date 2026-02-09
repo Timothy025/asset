@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import ApprovalModal from '../../components/ApprovalModal';
 import CreateProjectModal from '../../components/CreateProjectModal';
-import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, message } from 'antd';
+import { Card, Row, Col, Breadcrumb, Select, Switch, Button, Input, Tabs, Table, Tag, Tooltip, DatePicker, Space, Typography, Badge, Progress, Modal, Timeline, Pagination, Collapse, Dropdown, Checkbox, message, Popover } from 'antd';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faColumns } from '@fortawesome/free-solid-svg-icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -384,6 +384,7 @@ function castProjectsFromJson(rawProjects: any[]): ProjectData[] {
             archivedType: p.archivedType as ProjectData['archivedType'] | undefined,
             totalBudget,
             actualSpent,
+            email: p.email || `contact${projectKeyHash % 100}@example.com`,
         };
     });
 }
@@ -581,6 +582,23 @@ const Installation: React.FC = () => {
     // Inline FC editing state
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
     const stageNames = ['planning', 'design', 'procurement', 'installation', 'commissioning'];
+
+    // Column Configuration State
+    const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>([
+        'projectId', 'stationName', 'chargers', 'assignees', 'stage', 'financeStatus', 'progress', 'liveCharger', 'fc'
+    ]);
+
+    const selectableColumns = [
+        { label: 'Project ID', value: 'projectId' },
+        { label: 'Station Name', value: 'stationName' },
+        { label: 'Charger', value: 'chargers' },
+        { label: 'Assignees', value: 'assignees' },
+        { label: 'Stage', value: 'stage' },
+        { label: 'Finance Status', value: 'financeStatus' },
+        { label: 'Progress FC', value: 'progress' },
+        { label: 'Live Charger', value: 'liveCharger' },
+        { label: 'FC', value: 'fc' }
+    ];
 
     // FC editing handlers
     const handleFCEdit = (project: ProjectData) => {
@@ -2638,6 +2656,46 @@ const Installation: React.FC = () => {
                                             </div>
                                         )}
                                     </div>
+                                    {/* Right side - Column Config */}
+                                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                                        <Popover
+                                            trigger="click"
+                                            placement="bottomRight"
+                                            content={
+                                                <div style={{ padding: '8px 0', minWidth: 200 }}>
+                                                    <div style={{ fontWeight: 600, padding: '0 12px 8px', marginBottom: 8 }}>
+                                                        Show Columns
+                                                    </div>
+                                                    <Checkbox.Group
+                                                        options={selectableColumns}
+                                                        value={visibleColumnKeys}
+                                                        onChange={(checkedValues) => setVisibleColumnKeys(checkedValues as string[])}
+                                                        style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 12px' }}
+                                                    />
+                                                </div>
+                                            }
+                                        >
+                                            <Button
+                                                type="text"
+                                                icon={<FontAwesomeIcon icon={faColumns} style={{ color: '#E23151' }} />}
+                                                style={{
+                                                    fontSize: '13px',
+                                                    color: '#E23151',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '8px',
+                                                    height: 32,
+                                                    background: '#fff',
+                                                    border: '1.5px solid #E23151',
+                                                    borderRadius: '6px',
+                                                    fontWeight: 600,
+                                                    padding: '0 12px'
+                                                }}
+                                            >
+                                                Columns
+                                            </Button>
+                                        </Popover>
+                                    </div>
                                 </div>
 
                                 {/* Split Layout: Table and Gantt Chart */}
@@ -2714,6 +2772,8 @@ const Installation: React.FC = () => {
                                                     width: selectedTab === 'draft' ? 120 : 80,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'left' as const,
+                                                    onHeaderCell: () => ({ style: { minWidth: selectedTab === 'draft' ? 120 : 80, width: selectedTab === 'draft' ? 120 : 80 } }),
+                                                    onCell: () => ({ style: { minWidth: selectedTab === 'draft' ? 120 : 80, width: selectedTab === 'draft' ? 120 : 80 } }),
                                                     sorter: (a: any, b: any) => a.key.localeCompare(b.key),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (text: string, record: any) => (
@@ -2730,6 +2790,8 @@ const Installation: React.FC = () => {
                                                     key: 'stationName',
                                                     width: selectedTab === 'draft' ? 400 : 240,
                                                     ellipsis: { showTitle: false },
+                                                    onHeaderCell: () => ({ style: { minWidth: selectedTab === 'draft' ? 400 : 240, width: selectedTab === 'draft' ? 400 : 240 } }),
+                                                    onCell: () => ({ style: { minWidth: selectedTab === 'draft' ? 400 : 240, width: selectedTab === 'draft' ? 400 : 240 } }),
                                                     filters: Array.from(new Set(tabFilteredProjects.map(project => project.stationName))).map(name => ({
                                                         text: name,
                                                         value: name
@@ -2754,7 +2816,10 @@ const Installation: React.FC = () => {
                                                         dataIndex: 'chargers',
                                                         key: 'chargers',
                                                         width: selectedTab === 'draft' ? 200 : 80,
+                                                        fixed: 'left' as const,
                                                         align: 'left' as const,
+                                                        onHeaderCell: () => ({ style: { minWidth: selectedTab === 'draft' ? 200 : 80, width: selectedTab === 'draft' ? 200 : 80 } }),
+                                                        onCell: () => ({ style: { minWidth: selectedTab === 'draft' ? 200 : 80, width: selectedTab === 'draft' ? 200 : 80 } }),
                                                         ellipsis: { showTitle: false },
                                                         sorter: (a: any, b: any) => {
                                                             const aTotal = a.chargers?.reduce((sum: number, c: any) => sum + c.count, 0) || 0;
@@ -3059,7 +3124,10 @@ const Installation: React.FC = () => {
                                                             dataIndex: 'assignees',
                                                             key: 'assignees',
                                                             width: selectedTab === 'draft' ? 350 : 250,
+                                                            fixed: 'left' as const,
                                                             ellipsis: { showTitle: false },
+                                                            onHeaderCell: () => ({ style: { minWidth: selectedTab === 'draft' ? 350 : 250, width: selectedTab === 'draft' ? 350 : 250 } }),
+                                                            onCell: () => ({ style: { minWidth: selectedTab === 'draft' ? 350 : 250, width: selectedTab === 'draft' ? 350 : 250 } }),
                                                             sorter: (a: any, b: any) => (a.assignees?.length || 0) - (b.assignees?.length || 0),
                                                             sortDirections: ['ascend', 'descend'] as any[],
                                                             filters: [
@@ -3415,7 +3483,10 @@ const Installation: React.FC = () => {
                                                     dataIndex: 'financeStatus',
                                                     key: 'financeStatus',
                                                     width: 140,
+                                                    fixed: 'right' as const,
                                                     ellipsis: { showTitle: false },
+                                                    onHeaderCell: () => ({ style: { minWidth: 140, width: 140 } }),
+                                                    onCell: () => ({ style: { minWidth: 140, width: 140 } }),
                                                     filters: [
                                                         { text: 'On Budget', value: 'on-budget' },
                                                         { text: 'Over Budget', value: 'over-budget' }
@@ -3609,6 +3680,8 @@ const Installation: React.FC = () => {
                                                     width: 120,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'right' as const,
+                                                    onHeaderCell: () => ({ style: { minWidth: 120, width: 120 } }),
+                                                    onCell: () => ({ style: { minWidth: 120, width: 120 } }),
                                                     sorter: (a: any, b: any) => (a.progress || 0) - (b.progress || 0),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (_: any, record: any) => {
@@ -3706,6 +3779,8 @@ const Installation: React.FC = () => {
                                                     align: 'center' as const,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'right' as const,
+                                                    onHeaderCell: () => ({ style: { minWidth: 120, width: 120 } }),
+                                                    onCell: () => ({ style: { minWidth: 120, width: 120 } }),
 
                                                     render: (chargers: any[], record: any) => {
                                                         if (!chargers || chargers.length === 0) {
@@ -3906,6 +3981,8 @@ const Installation: React.FC = () => {
                                                     width: 180,
                                                     ellipsis: { showTitle: false },
                                                     fixed: 'right' as const,
+                                                    onHeaderCell: () => ({ style: { minWidth: 180, width: 180 } }),
+                                                    onCell: () => ({ style: { minWidth: 180, width: 180 } }),
                                                     sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
@@ -4037,13 +4114,26 @@ const Installation: React.FC = () => {
                                             ];
 
                                             // Filter columns based on selected tab - hide Stage, Progress FC, and FC columns for draft tab
-                                            const visibleColumns = selectedTab === 'draft'
+                                            let visibleColumns = selectedTab === 'draft'
                                                 ? allColumns.filter(column =>
                                                     column.title !== 'Stage' &&
                                                     column.title !== 'Progress FC' &&
                                                     column.title !== 'FC'
                                                 )
                                                 : allColumns;
+
+                                            visibleColumns = visibleColumns.filter(col => {
+                                                if (!col.key) return true;
+                                                const key = col.key as string;
+                                                if (key === 'select' || key === 'dragHandle') return true;
+                                                if (key.startsWith('stage')) return visibleColumnKeys.includes('stage');
+
+                                                // Map keys to match selectableColumns values if they differ
+                                                let filterKey = key;
+                                                if (key === 'projectId') filterKey = 'projectId';
+
+                                                return visibleColumnKeys.includes(filterKey);
+                                            });
 
                                             // Calculate scroll width: sum of all column widths
                                             const calculateScrollWidth = (): number => {
@@ -4140,6 +4230,7 @@ const Installation: React.FC = () => {
                                                                                     showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                                                                                 }}
                                                                                 scroll={{ x: calculateScrollWidth() }}
+                                                                                sticky={true}
                                                                                 style={{ borderRadius: 4 }}
                                                                                 size="small"
                                                                                 sortDirections={['ascend', 'descend']}
@@ -4210,6 +4301,7 @@ const Installation: React.FC = () => {
                                                             showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
                                                         }}
                                                         scroll={{ x: calculateScrollWidth() }}
+                                                        sticky={true}
                                                         style={{ borderRadius: 4 }}
                                                         size="small"
                                                         sortDirections={['ascend', 'descend']}

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Layout, Avatar, Space, Badge, Typography, Input } from 'antd';
-import { faBell, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { useNavigate } from 'react-router-dom';
+import { Layout, Avatar, Space, Badge, Typography, Input, Popover, List } from 'antd';
+import { faBell, faSearch, faTimes, faBolt, faFileContract, faCalendarAlt, faKey } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import logo from '../../assets/logo.svg';
 import './Header.css';
@@ -66,6 +67,82 @@ const Header: React.FC<HeaderProps> = ({
         setSearchOpen(false);
     }
 
+    const navigate = useNavigate();
+    const [popoverOpen, setPopoverOpen] = useState(false);
+
+    const alertsData = [
+        {
+            category: "Charger Demand",
+            icon: faBolt,
+            color: "#faad14", // warning/orange
+            items: [
+                { id: 1, text: "High demand in Downtown Project", time: "2h ago", path: "/installation" },
+                { id: 2, text: "Low supply in Northside", time: "5h ago", path: "/installation" }
+            ]
+        },
+        {
+            category: "Warranty Expiration",
+            icon: faFileContract,
+            color: "#ff4d4f", // error/red
+            items: [
+                { id: 3, text: "Charger #12345 warranty expires in 5 days", time: "1d ago", path: "/charging-stations/12345" }
+            ]
+        },
+        {
+            category: "DSO Remaining Days",
+            icon: faCalendarAlt,
+            color: "#1890ff", // info/blue
+            items: [
+                { id: 4, text: "Project Alpha DSO: 15 days remaining", time: "2d ago", path: "/installation" }
+            ]
+        },
+        {
+            category: "Installation Key Deadlines",
+            icon: faKey,
+            color: "#52c41a", // success/green
+            items: [
+                { id: 5, text: "Site 45 key installation due tomorrow", time: "3d ago", path: "/installation" },
+                { id: 6, text: "Site 12 master key renewal required", time: "4d ago", path: "/installation" }
+            ]
+        }
+    ];
+
+    const totalAlerts = alertsData.reduce((acc, cat) => acc + cat.items.length, 0);
+
+    const handleItemClick = (path: string) => {
+        navigate(path);
+        setPopoverOpen(false);
+    };
+
+    const alertsContent = (
+        <div style={{ width: 350, maxHeight: 400, overflowY: 'auto' }}>
+            {alertsData.map((section, idx) => (
+                <div key={idx} style={{ marginBottom: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 4, background: '#f5f5f5', padding: '6px 12px', borderRadius: 4 }}>
+                        <FontAwesomeIcon icon={section.icon} style={{ color: section.color, marginRight: 8, fontSize: '14px' }} />
+                        <Text strong style={{ fontSize: 13 }}>{section.category}</Text>
+                    </div>
+                    <List
+                        size="small"
+                        dataSource={section.items}
+                        renderItem={item => (
+                            <List.Item
+                                style={{ padding: '8px 12px', borderBottom: '1px solid #f0f0f0', cursor: 'pointer' }}
+                                onClick={() => handleItemClick(item.path)}
+                                className="alert-item"
+                            >
+                                <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+                                    <Text style={{ fontSize: 13, lineHeight: 1.4, marginBottom: 2 }}>{item.text}</Text>
+                                    <Text type="secondary" style={{ fontSize: 11 }}>{item.time}</Text>
+                                </div>
+                            </List.Item>
+                        )}
+                    />
+                </div>
+            ))}
+        </div>
+    );
+
     return (
         <AntHeader className="app-header">
             <div className="logo">
@@ -115,13 +192,30 @@ const Header: React.FC<HeaderProps> = ({
                         )}
                     </div>
 
-                    <Badge dot>
-                        <FontAwesomeIcon
-                            icon={faBell}
-                            className="notification-icon"
-                            style={{ fontSize: '18px' }}
-                        />
-                    </Badge>
+                    <Popover
+                        content={alertsContent}
+                        title={
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 4 }}>
+                                <Text strong style={{ fontSize: '15px' }}>Notifications</Text>
+                                <Badge count={totalAlerts} style={{ backgroundColor: '#ff4d4f' }} />
+                            </div>
+                        }
+                        trigger="click"
+                        placement="bottomRight"
+                        overlayClassName="header-alerts-popover"
+                        open={popoverOpen}
+                        onOpenChange={setPopoverOpen}
+                    >
+                        <span role="button" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                            <Badge count={totalAlerts} size="small" offset={[2, -2]}>
+                                <FontAwesomeIcon
+                                    icon={faBell}
+                                    className="notification-icon"
+                                    style={{ fontSize: '18px' }}
+                                />
+                            </Badge>
+                        </span>
+                    </Popover>
 
                     <Space size={12}>
                         <Avatar
@@ -146,4 +240,4 @@ const Header: React.FC<HeaderProps> = ({
     );
 };
 
-export default Header; 
+export default Header;
