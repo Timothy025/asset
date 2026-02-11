@@ -85,6 +85,20 @@ interface DraftListViewProps {
   }>;
 }
 
+interface ChecklistData {
+  id: string;
+  title: string;
+  tasks: Task[];
+  dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+  assignees: string[];
+  approvers: string[];
+  isMilestoneChecklist?: boolean;
+  isNew?: boolean;
+  ruleType?: 'date' | 'dependency';
+  dependencies?: { targetId: string; type: string; lag?: number }[];
+  endDateDays?: number;
+}
+
 const DraftListView: React.FC<DraftListViewProps> = ({
   tasks,
   stageLabels,
@@ -138,18 +152,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   });
 
   // Checklist state - similar to Template Builder
-  const [checklists, setChecklists] = useState<Record<ProjectStage, Array<{
-    id: string;
-    title: string;
-    tasks: Task[];
-    dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
-    assignees: string[];
-    isMilestoneChecklist?: boolean;
-    isNew?: boolean;
-    ruleType?: 'date' | 'dependency';
-    dependencies?: { targetId: string; type: string; lag?: number }[];
-    endDateDays?: number;
-  }>>>({
+  const [checklists, setChecklists] = useState<Record<ProjectStage, ChecklistData[]>>({
     'technical-site-survey': [],
     'preliminary-quotation': [],
     'executive-design': [],
@@ -322,13 +325,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Initialize checklists from tasks if not already set
   useEffect(() => {
     setChecklists(prev => {
-      const newChecklists: Record<ProjectStage, Array<{
-        id: string;
-        title: string;
-        tasks: Task[];
-        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
-        assignees: string[];
-      }>> = {
+      const newChecklists: Record<ProjectStage, ChecklistData[]> = {
         'technical-site-survey': [],
         'preliminary-quotation': [],
         'executive-design': [],
@@ -352,7 +349,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
             title: 'Default Checklist',
             tasks: stageTasks,
             dateRange: [startDate, endDate],
-            assignees: []
+            assignees: [],
+            approvers: []
           }];
           setChecklistTitles(prevTitles => ({ ...prevTitles, [defaultChecklistId]: 'Default Checklist' }));
           setExpandedChecklists(prevExpanded => {
@@ -367,7 +365,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           newChecklists[stageKey] = prev[stageKey].map(c => ({
             ...c,
             dateRange: c.dateRange ?? null,
-            assignees: c.assignees ?? []
+            assignees: c.assignees ?? [],
+            approvers: c.approvers ?? []
           }));
         }
       });
@@ -386,6 +385,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       tasks: [],
       dateRange: [startDate, endDate] as [dayjs.Dayjs, dayjs.Dayjs],
       assignees: [],
+      approvers: [],
       isNew: true,
       ruleType: 'date' as const
     };
@@ -413,13 +413,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     setChecklistTitles(prev => ({ ...prev, [checklistId]: title }));
     // Also update in checklists state
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<{
-        id: string;
-        title: string;
-        tasks: Task[];
-        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
-        assignees: string[];
-      }>> = {
+      const updated: Record<ProjectStage, ChecklistData[]> = {
         'technical-site-survey': [],
         'preliminary-quotation': [],
         'executive-design': [],
@@ -444,13 +438,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Handle updating checklist date range
   const handleUpdateChecklistDateRange = useCallback((checklistId: string, dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => {
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<{
-        id: string;
-        title: string;
-        tasks: Task[];
-        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
-        assignees: string[];
-      }>> = {
+      const updated: Record<ProjectStage, ChecklistData[]> = {
         'technical-site-survey': [],
         'preliminary-quotation': [],
         'executive-design': [],
@@ -475,14 +463,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Handle updating checklist assignees
   const handleUpdateChecklistAssignees = useCallback((checklistId: string, assignees: string[]) => {
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<{
-        id: string;
-        title: string;
-        tasks: Task[];
-        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
-        assignees: string[];
-        isMilestoneChecklist?: boolean;
-      }>> = {
+      const updated: Record<ProjectStage, ChecklistData[]> = {
         'technical-site-survey': [],
         'preliminary-quotation': [],
         'executive-design': [],
@@ -504,19 +485,35 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     });
   }, []);
 
+  // Handle updating checklist approvers
+  const handleUpdateChecklistApprovers = useCallback((checklistId: string, approvers: string[]) => {
+    setChecklists(prev => {
+      const updated: Record<ProjectStage, ChecklistData[]> = {
+        'technical-site-survey': [],
+        'preliminary-quotation': [],
+        'executive-design': [],
+        'quotation': [],
+        'permitting': [],
+        'installation-planning': [],
+        'installation': [],
+        'grid-connection-waiting': [],
+        'commissioning': []
+      };
+
+      Object.keys(prev).forEach(stage => {
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c =>
+          c.id === checklistId ? { ...c, approvers } : c
+        );
+      });
+
+      return updated;
+    });
+  }, []);
+
   // Handle updating checklist milestone flag
   const handleUpdateChecklistMilestone = useCallback((checklistId: string, isMilestoneChecklist: boolean) => {
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<{
-        id: string;
-        title: string;
-        tasks: Task[];
-        dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
-        assignees: string[];
-        isMilestoneChecklist?: boolean;
-        ruleType?: 'date' | 'dependency';
-        isNew?: boolean;
-      }>> = {
+      const updated: Record<ProjectStage, ChecklistData[]> = {
         'technical-site-survey': [],
         'preliminary-quotation': [],
         'executive-design': [],
@@ -544,7 +541,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   // Handle updating checklist rule type
   const handleUpdateChecklistRuleType = useCallback((checklistId: string, ruleType: 'date' | 'dependency') => {
     setChecklists(prev => {
-      const updated: Record<ProjectStage, Array<any>> = {
+      const updated: Record<ProjectStage, ChecklistData[]> = {
         'technical-site-survey': [],
         'preliminary-quotation': [],
         'executive-design': [],
@@ -706,7 +703,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         title: 'New Checklist',
         tasks: [sourceTask],
         dateRange: [startDate, endDate] as [dayjs.Dayjs, dayjs.Dayjs],
-        assignees: []
+        assignees: [],
+        approvers: []
       };
 
       setChecklists(prev => ({
@@ -858,6 +856,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onUpdateChecklistTitle,
     onUpdateChecklistDateRange,
     onUpdateChecklistAssignees,
+    onUpdateChecklistApprovers,
     onUpdateChecklistMilestone,
     onDeleteChecklist,
     onAddTask,
@@ -868,24 +867,14 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     onUpdateChecklistSubStage
   }: {
     stage: ProjectStage;
-    checklist: {
-      id: string;
-      title: string;
-      tasks: Task[];
-      dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
-      assignees: string[];
-      isMilestoneChecklist?: boolean;
-      isNew?: boolean;
-      ruleType?: 'date' | 'dependency';
-      dependencies?: { targetId: string; type: string; lag?: number }[];
-      endDateDays?: number;
-    };
+    checklist: ChecklistData;
     checklistTitle: string;
     isExpanded: boolean;
     onToggleExpand: (checklistId: string, expanded: boolean) => void;
     onUpdateChecklistTitle: (checklistId: string, title: string) => void;
     onUpdateChecklistDateRange: (checklistId: string, dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => void;
     onUpdateChecklistAssignees: (checklistId: string, assignees: string[]) => void;
+    onUpdateChecklistApprovers: (checklistId: string, approvers: string[]) => void;
     onUpdateChecklistMilestone: (checklistId: string, isMilestoneChecklist: boolean) => void;
     onDeleteChecklist: (stage: ProjectStage, checklistId: string) => void;
     onAddTask: (stage: ProjectStage, checklistId: string) => void;
@@ -1090,41 +1079,79 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     suffixIcon={<FontAwesomeIcon icon={faCalendar} style={{ fontSize: '11px' }} />}
                   />
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Text type="secondary" style={{ fontSize: '11px' }}>Assignee:</Text>
-                  <Select
-                    mode="multiple"
-                    placeholder="Select assignees"
-                    size="small"
-                    style={{ width: '180px', fontSize: '11px' }}
-                    value={checklist.assignees}
-                    onChange={(values) => onUpdateChecklistAssignees(checklist.id, values)}
-                    tagRender={(props) => {
-                      const { label } = props;
-                      return (
-                        <span style={{
-                          display: 'inline',
-                          marginRight: '6px',
-                          color: '#262626',
-                          fontSize: '10px'
-                        }}>
-                          {label}
-                        </span>
-                      );
-                    }}
-                    options={[
-                      { label: 'Sarah Johnson', value: 'Sarah Johnson' },
-                      { label: 'Mike Chen', value: 'Mike Chen' },
-                      { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
-                      { label: 'Emily Davis', value: 'Emily Davis' },
-                      { label: 'David Kim', value: 'David Kim' },
-                      { label: 'Contractor Team A', value: 'Contractor Team A' },
-                      { label: 'Contractor Team B', value: 'Contractor Team B' },
-                      { label: 'Project Manager', value: 'Project Manager' },
-                      { label: 'Site Engineer', value: 'Site Engineer' },
-                      { label: 'Quality Inspector', value: 'Quality Inspector' }
-                    ]}
-                  />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Text type="secondary" style={{ fontSize: '11px' }}>Assignee:</Text>
+                    <Select
+                      mode="multiple"
+                      placeholder="Select assignees"
+                      size="small"
+                      style={{ width: '160px', fontSize: '11px' }}
+                      value={checklist.assignees}
+                      onChange={(values) => onUpdateChecklistAssignees(checklist.id, values)}
+                      tagRender={(props) => {
+                        const { label } = props;
+                        return (
+                          <span style={{
+                            display: 'inline',
+                            marginRight: '6px',
+                            color: '#262626',
+                            fontSize: '10px'
+                          }}>
+                            {label}
+                          </span>
+                        );
+                      }}
+                      options={[
+                        { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+                        { label: 'Mike Chen', value: 'Mike Chen' },
+                        { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
+                        { label: 'Emily Davis', value: 'Emily Davis' },
+                        { label: 'David Kim', value: 'David Kim' },
+                        { label: 'Contractor Team A', value: 'Contractor Team A' },
+                        { label: 'Contractor Team B', value: 'Contractor Team B' },
+                        { label: 'Project Manager', value: 'Project Manager' },
+                        { label: 'Site Engineer', value: 'Site Engineer' },
+                        { label: 'Quality Inspector', value: 'Quality Inspector' }
+                      ]}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Text type="secondary" style={{ fontSize: '11px' }}>Approver:</Text>
+                    <Select
+                      mode="multiple"
+                      placeholder="Select approvers"
+                      size="small"
+                      style={{ width: '160px', fontSize: '11px' }}
+                      value={checklist.approvers}
+                      onChange={(values) => onUpdateChecklistApprovers(checklist.id, values)}
+                      tagRender={(props) => {
+                        const { label } = props;
+                        return (
+                          <span style={{
+                            display: 'inline',
+                            marginRight: '6px',
+                            color: '#262626',
+                            fontSize: '10px'
+                          }}>
+                            {label}
+                          </span>
+                        );
+                      }}
+                      options={[
+                        { label: 'Sarah Johnson', value: 'Sarah Johnson' },
+                        { label: 'Mike Chen', value: 'Mike Chen' },
+                        { label: 'Alex Rodriguez', value: 'Alex Rodriguez' },
+                        { label: 'Emily Davis', value: 'Emily Davis' },
+                        { label: 'David Kim', value: 'David Kim' },
+                        { label: 'Contractor Team A', value: 'Contractor Team A' },
+                        { label: 'Contractor Team B', value: 'Contractor Team B' },
+                        { label: 'Project Manager', value: 'Project Manager' },
+                        { label: 'Site Engineer', value: 'Site Engineer' },
+                        { label: 'Quality Inspector', value: 'Quality Inspector' }
+                      ]}
+                    />
+                  </div>
                 </div>
                 <Button
                   type="text"
@@ -1877,6 +1904,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                               onUpdateChecklistTitle={handleUpdateChecklistTitle}
                               onUpdateChecklistDateRange={handleUpdateChecklistDateRange}
                               onUpdateChecklistAssignees={handleUpdateChecklistAssignees}
+                              onUpdateChecklistApprovers={handleUpdateChecklistApprovers}
                               onUpdateChecklistMilestone={handleUpdateChecklistMilestone}
                               onDeleteChecklist={handleDeleteChecklist}
                               onAddTask={handleAddTaskToChecklist}

@@ -12,7 +12,6 @@ import {
 } from '@dnd-kit/core';
 import dayjs from 'dayjs';
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy
@@ -23,7 +22,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Card, Typography, Button, message, Modal, Select } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPaperclip, faPlus, faRightLeft } from '@fortawesome/free-solid-svg-icons';
+import { faPaperclip, faRightLeft } from '@fortawesome/free-solid-svg-icons';
 import { Task, WorkStage } from '../WorkDetailsPage';
 import AttachmentModal from '../../../components/AttachmentModal';
 
@@ -59,7 +58,7 @@ interface SortableTaskItemProps {
 
 const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, getPriorityColor, onTaskUpdate, getStageColor, stageLabels, onCardClick, onAttachmentClick, onTaskSelection, isSelected }) => {
   const [isHovered, setIsHovered] = useState(false);
-  
+
   const {
     attributes,
     listeners,
@@ -74,7 +73,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     const start = end.subtract(14, 'days'); // 14 days before due date
     const startFormatted = start.format('DD MMM YYYY');
     const endFormatted = end.format('DD MMM YYYY');
-    
+
     return `${startFormatted} - ${endFormatted}`;
   };
 
@@ -84,15 +83,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
     opacity: isDragging ? 0.5 : 1
   };
 
-  const getStatusColor = (status: TaskStatus) => {
-    switch (status) {
-      case 'unassigned': return '#666666';
-      case 'assigned': return '#52c41a';
-      case 'working': return '#1890ff';
-      case 'completed': return '#722ed1';
-      default: return '#666666';
-    }
-  };
+
 
   // Mock attachment check
   const hasAttachments = (taskId: string) => {
@@ -134,7 +125,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           marginBottom: '8px'
         }}>
           {/* Checkbox */}
-          <div 
+          <div
             style={{
               width: 16,
               height: 16,
@@ -163,7 +154,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               </div>
             )}
           </div>
-          
+
           {/* Title */}
           <div style={{
             flex: 1,
@@ -179,7 +170,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           }}>
             {task.title}
           </div>
-          
+
           {/* Work ID */}
           <div style={{
             color: '#E23151',
@@ -193,7 +184,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           }}>
             {(task as any).workId || (task.id.startsWith('T') ? `WID${task.id.substring(1)}` : task.id)}
           </div>
-          
+
           {/* Assignee */}
           <div style={{
             color: 'black',
@@ -207,21 +198,21 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             maxWidth: '100px',
             flexShrink: 0
           }}>
-            {task.assignee ? 
-              (task.assignee.includes(',') ? 
+            {task.assignee ?
+              (task.assignee.includes(',') ?
                 (() => {
                   const assignees = task.assignee!.split(',').map((a: string) => a.trim());
                   if (assignees.length > 1) {
                     return `${assignees[0]} +${assignees.length - 1}`;
                   }
                   return assignees[0];
-                })() : 
+                })() :
                 task.assignee
-              ) : 
+              ) :
               'Unassigned'
             }
           </div>
-          
+
           {/* Attachment Icon */}
           {hasAttachments(task.id) && (
             <div
@@ -241,7 +232,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               <FontAwesomeIcon icon={faPaperclip} style={{ fontSize: '10px', color: 'white' }} />
             </div>
           )}
-          
+
           {/* Drag Handle */}
           <div
             style={{
@@ -259,7 +250,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
             <span style={{ fontSize: '12px' }}>⋮⋮</span>
           </div>
         </div>
-        
+
         {/* Station and CPID row */}
         <div style={{
           display: 'flex',
@@ -308,7 +299,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
           }}>
             {task.dueDate ? formatDateRange(task.dueDate) : 'No due date'}
           </div>
-          
+
           {/* Progress Bar */}
           <div style={{
             flex: 1,
@@ -326,7 +317,7 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
               transition: 'width 0.3s ease'
             }} />
           </div>
-          
+
           {/* Progress Fraction */}
           <div style={{
             color: '#E23151',
@@ -357,7 +348,6 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   expandAll = false
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [localTasksByStage, setLocalTasksByStage] = useState(tasksByStage);
 
   const [isChecklistModalVisible, setIsChecklistModalVisible] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -366,7 +356,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
   const [selectedTasks, setSelectedTasks] = useState<Set<string>>(new Set());
   const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
-  
+
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -384,7 +374,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
     'in-review': 'Under Review',
     'completed': 'Completed'
   };
-  
+
   const statusColors: Record<string, string> = {
     'unassigned': '#666666',
     'assigned': '#52c41a',
@@ -399,15 +389,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
     return task.stage;
   };
 
-  const getStatusColor = (status: TaskStatus) => {
-    switch (status) {
-      case 'unassigned': return '#666666';
-      case 'assigned': return '#52c41a';
-      case 'working': return '#1890ff';
-      case 'completed': return '#722ed1';
-      default: return '#666666';
-    }
-  };
+
 
   // Group tasks by status
   const tasksByStatus = statusOrder.reduce((acc, status) => {
@@ -428,7 +410,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
     if (over && active.id !== over.id) {
       const activeTask = tasks.find(task => task.id === active.id);
       const overStatus = over.id as TaskStatus;
-      
+
       if (activeTask) {
         // Update task status based on the new status column
         const newStage = getStageFromStatus(overStatus);
@@ -515,7 +497,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
 
 
 
-  const activeTask = activeId ? tasks.find(task => task.id === activeId) : null;
+
 
   return (
     <>
@@ -523,8 +505,8 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
 
       {/* Bulk Action Links */}
       {selectedTasks.size > 0 && (
-        <div style={{ 
-          marginBottom: '8px', 
+        <div style={{
+          marginBottom: '8px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -596,7 +578,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
         onDragEnd={handleDragEnd}
       >
         {/* Status Headers - Always Visible */}
-        <div style={{ 
+        <div style={{
           display: 'grid',
           gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
           gap: '8px',
@@ -616,8 +598,8 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
                 paddingBottom: '8px'
               }}
             >
-              <Text strong style={{ 
-                fontSize: '14px', 
+              <Text strong style={{
+                fontSize: '14px',
                 color: '#666666',
                 textTransform: 'uppercase'
               }}>
@@ -628,7 +610,7 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
         </div>
 
         {/* Tasks Container - Direct Display */}
-        <div style={{ 
+        <div style={{
           display: 'grid',
           gridTemplateColumns: `repeat(${statusOrder.length}, minmax(0, 1fr))`,
           gap: '8px',
@@ -637,9 +619,9 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
         }}>
           {statusOrder.map((status) => {
             const statusTasks = tasksByStatus[status] || [];
-            
+
             return (
-              <div key={status} style={{ 
+              <div key={status} style={{
                 backgroundColor: '#fafafa',
                 borderRadius: '4px',
                 padding: '8px',
@@ -688,9 +670,9 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
                     onTaskUpdate={onTaskUpdate}
                     getStageColor={getStageColor}
                     stageLabels={stageLabels}
-                    onCardClick={() => {}}
-                    onAttachmentClick={() => {}}
-                    onTaskSelection={() => {}}
+                    onCardClick={() => { }}
+                    onAttachmentClick={() => { }}
+                    onTaskSelection={() => { }}
                     isSelected={false}
                   />
                 ) : null;
@@ -706,8 +688,8 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>Task Details</span>
             {selectedTask && (selectedTask.stage === 'unassigned' || selectedTask.stage === 'assigned' || selectedTask.stage === 'working') && (
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 size="small"
                 icon={<FontAwesomeIcon icon={faRightLeft} />}
                 onClick={() => setIsTemplateModalVisible(true)}
@@ -780,9 +762,9 @@ const WorkKanbanView: React.FC<WorkKanbanViewProps> = ({
           }}>
             Cancel
           </Button>,
-          <Button 
-            key="apply" 
-            type="primary" 
+          <Button
+            key="apply"
+            type="primary"
             disabled={!selectedTemplate}
             onClick={() => {
               message.success(`Template "${selectedTemplate}" applied successfully!`);

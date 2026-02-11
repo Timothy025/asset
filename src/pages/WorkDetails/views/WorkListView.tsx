@@ -1,27 +1,23 @@
 import React, { useState } from 'react';
-import { 
-  Table, 
-  Checkbox, 
-  Tag, 
-  Space, 
-  Typography, 
-  Collapse,
+import {
+  Table,
+  Checkbox,
+  Tag,
+  Space,
+  Typography,
   Button,
   message,
   Form,
   Modal,
-  Divider,
   Input,
-  Select,
-  DatePicker
+  Select
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faGear, faRotateRight, faInbox, faCirclePlay, faCircleCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faGear, faInbox, faCircleCheck, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { Task, WorkStage } from '../WorkDetailsPage';
 import dayjs from 'dayjs';
 
-const { Text, Title } = Typography;
-const { Panel } = Collapse;
+const { Text } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
@@ -63,8 +59,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
     dataType: 'string',
     taskName: ''
   });
-  const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
-  const [addItemForm] = Form.useForm();
+
   const [showAddTaskForm, setShowAddTaskForm] = useState<Record<WorkStage, boolean>>({
     'unassigned': false,
     'assigned': false,
@@ -132,10 +127,10 @@ const WorkListView: React.FC<WorkListViewProps> = ({
         id: `checklist-${Date.now()}`,
         ...newChecklistItem
       };
-      
+
       // Add to checklist items array
       setChecklistItems(prev => [...prev, newItem]);
-      
+
       // Reset form
       setNewChecklistItem({
         assignee: '',
@@ -143,7 +138,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
         taskName: ''
       });
       setShowAddChecklist(false);
-      
+
       message.success('Checklist item added successfully!');
     } else {
       message.error('Please fill in all required fields');
@@ -187,7 +182,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
         attachments: [],
         activities: []
       };
-      
+
       onTaskUpdate('', task);
       setNewTask({
         title: '',
@@ -311,12 +306,12 @@ const WorkListView: React.FC<WorkListViewProps> = ({
       {/* Stage-based task organization */}
       {(['unassigned', 'assigned', 'working', 'completed'] as WorkStage[]).map(stage => {
         const stageTasks = tasksByStage[stage] || [];
-        
+
         return (
           <div key={stage} style={{ marginBottom: 24 }}>
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'space-between', 
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
               alignItems: 'center',
               marginBottom: 12,
               padding: '8px 12px',
@@ -352,11 +347,11 @@ const WorkListView: React.FC<WorkListViewProps> = ({
 
             {/* Add Task Form */}
             {showAddTaskForm[stage] && (
-              <div style={{ 
-                padding: 16, 
-                backgroundColor: '#f5f5f5', 
-                borderRadius: 6, 
-                marginBottom: 12 
+              <div style={{
+                padding: 16,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 6,
+                marginBottom: 12
               }}>
                 <Form layout="vertical">
                   <Form.Item label="Task Title" required>
@@ -406,9 +401,9 @@ const WorkListView: React.FC<WorkListViewProps> = ({
                 style={{ backgroundColor: 'white' }}
               />
             ) : (
-              <div style={{ 
-                padding: 24, 
-                textAlign: 'center', 
+              <div style={{
+                padding: 24,
+                textAlign: 'center',
                 backgroundColor: 'white',
                 borderRadius: 6,
                 color: '#999'
@@ -434,7 +429,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
             <div style={{ marginBottom: 16 }}>
               <Text strong>Task: {selectedTask.title}</Text>
             </div>
-            
+
             <div style={{ marginBottom: 16 }}>
               <Button
                 type="primary"
@@ -446,11 +441,11 @@ const WorkListView: React.FC<WorkListViewProps> = ({
             </div>
 
             {showAddChecklist && (
-              <div style={{ 
-                padding: 16, 
-                backgroundColor: '#f5f5f5', 
-                borderRadius: 6, 
-                marginBottom: 16 
+              <div style={{
+                padding: 16,
+                backgroundColor: '#f5f5f5',
+                borderRadius: 6,
+                marginBottom: 16
               }}>
                 <Form layout="vertical">
                   <Form.Item label="Task Name" required>
@@ -497,9 +492,9 @@ const WorkListView: React.FC<WorkListViewProps> = ({
               {checklistItems.length > 0 ? (
                 <div style={{ marginTop: 8 }}>
                   {checklistItems.map(item => (
-                    <div key={item.id} style={{ 
-                      display: 'flex', 
-                      justifyContent: 'space-between', 
+                    <div key={item.id} style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
                       alignItems: 'center',
                       padding: '8px 12px',
                       backgroundColor: '#f9f9f9',
@@ -524,9 +519,9 @@ const WorkListView: React.FC<WorkListViewProps> = ({
                   ))}
                 </div>
               ) : (
-                <div style={{ 
-                  padding: 16, 
-                  textAlign: 'center', 
+                <div style={{
+                  padding: 16,
+                  textAlign: 'center',
                   color: '#999',
                   backgroundColor: '#f5f5f5',
                   borderRadius: 4,
