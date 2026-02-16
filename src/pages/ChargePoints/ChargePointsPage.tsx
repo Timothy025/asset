@@ -1472,7 +1472,7 @@ function ChargePointsPage() {
               <DatePicker
                 value={selectedDate}
                 onChange={(date) => setSelectedDate(date || dayjs())}
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
                 suffixIcon={<FontAwesomeIcon icon={faCalendar} />}
                 style={{
                   width: 140,

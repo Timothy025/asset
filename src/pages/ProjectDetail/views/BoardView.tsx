@@ -94,11 +94,11 @@ const BoardView: React.FC<BoardViewProps> = ({
     const start = dayjs(startDate);
     
     if (!endDate) {
-      return start.format('DD MMM YYYY');
+      return start.format('D MMM YYYY');
     }
     
     const end = dayjs(endDate);
-    return `${start.format('DD MMM YYYY')} - ${end.format('DD MMM YYYY')}`;
+    return `${start.format('D MMM YYYY')} - ${end.format('D MMM YYYY')}`;
   };
 
   const isOverdue = (dueDate: string) => {

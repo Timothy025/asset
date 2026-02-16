@@ -92,10 +92,41 @@ export interface ChecklistItem {
   emailScheduleType?: EmailScheduleType
 }
 
+export const AVAILABLE_USERS = [
+  'Sarah Johnson',
+  'Mike Chen',
+  'Emma Davis',
+  'David Wilson',
+  'Lisa Rodriguez',
+  'Alex Thompson',
+  'Maria Garcia',
+  'John Smith',
+  'Anna Lee',
+  'Robert Brown',
+  'Jennifer White',
+  'Dr. Michael Chang',
+  'Nurse Sarah Park',
+  'Carlos Mendez',
+  'Sophie Turner',
+  'Ryan Adams',
+  'Tom Anderson',
+  'Jessica Kim',
+  'Amanda Foster',
+  'Daniel Lee',
+  'Rachel Green',
+  'Kevin Martinez',
+  'Lisa Wang',
+  'Mark Johnson',
+  'Patricia Davis',
+  'Steve Wilson',
+  'Karen Brown'
+];
+
 export interface SubStage {
   id: string
   title: string
   assignees: string[]
+  defaultAssignee?: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   items: ChecklistItem[]
   milestoneStartDateId?: string
@@ -960,64 +991,6 @@ const TemplateBuilderPage: React.FC = () => {
     return colors[type as keyof typeof colors] || 'default'
   }
 
-  // Sortable Task Item Component
-  const SortableTaskItem = React.memo(function SortableTaskItem({
-    stageId,
-    subStageId,
-    item,
-    editMode,
-    renderChecklistItem
-  }: {
-    stageId: string
-    subStageId: string
-    item: ChecklistItem
-    editMode: boolean
-    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode
-  }) {
-    const {
-      attributes,
-      listeners,
-      setNodeRef,
-      transform,
-      transition,
-      isDragging
-    } = useSortable({
-      id: `${stageId}-checklist-${subStageId}-item-${item.id}`,
-    })
-
-    const style = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-      opacity: isDragging ? 0.5 : 1,
-    }
-
-    return (
-      <div ref={setNodeRef} style={style} {...attributes}>
-        <div className="checklist-task-item" style={{ position: 'relative' }}>
-          {editMode && (
-            <div
-              {...listeners}
-              style={{
-                cursor: 'grab',
-                position: 'absolute',
-                left: '4px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                padding: '4px',
-                color: '#999',
-                zIndex: 1
-              }}
-            >
-              <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
-            </div>
-          )}
-          <div style={{ marginLeft: editMode ? '24px' : '0' }}>
-            {renderChecklistItem(stageId, subStageId, item, editMode)}
-          </div>
-        </div>
-      </div>
-    )
-  })
 
   // Option Input Component with local state
   const OptionInput = React.memo(({
@@ -2156,44 +2129,52 @@ const TemplateBuilderPage: React.FC = () => {
     if (checklistParts.length === 2) {
       const targetStageId = checklistParts[0]
       const targetChecklistId = checklistParts[1]
-      const targetStage = stages.find(s => s.id === targetStageId)
-      const targetChecklist = targetStage?.subStages.find(s => s.id === targetChecklistId)
 
-      if (targetChecklist) {
-        setStages(prev =>
-          prev.map(stage => {
-            if (stage.id === activeParsed.stageId) {
-              // Remove from source
-              return {
-                ...stage,
-                subStages: stage.subStages.map(sub =>
-                  sub.id === activeParsed.checklistId
-                    ? {
-                      ...sub,
-                      items: sub.items.filter(item => item.id !== activeParsed.itemId)
-                    }
-                    : sub
-                )
+      setStages(prev => prev.map(stage => {
+        if (stage.id === activeParsed.stageId && stage.id === targetStageId) {
+          // Same stage - move between checklists
+          return {
+            ...stage,
+            subStages: stage.subStages.map(sub => {
+              if (sub.id === activeParsed.checklistId) {
+                return {
+                  ...sub,
+                  items: sub.items.filter(item => item.id !== activeParsed.itemId)
+                }
               }
-            }
-            if (stage.id === targetStageId) {
-              // Add to target checklist
-              return {
-                ...stage,
-                subStages: stage.subStages.map(sub =>
-                  sub.id === targetChecklistId
-                    ? {
-                      ...sub,
-                      items: [...sub.items, sourceTask]
-                    }
-                    : sub
-                )
+              if (sub.id === targetChecklistId) {
+                return {
+                  ...sub,
+                  items: [...sub.items, sourceTask]
+                }
               }
-            }
-            return stage
-          })
-        )
-      }
+              return sub
+            })
+          }
+        } else if (stage.id === activeParsed.stageId) {
+          // Remove from source stage
+          return {
+            ...stage,
+            subStages: stage.subStages.map(sub =>
+              sub.id === activeParsed.checklistId
+                ? { ...sub, items: sub.items.filter(item => item.id !== activeParsed.itemId) }
+                : sub
+            )
+          }
+        } else if (stage.id === targetStageId) {
+          // Add to target stage
+          return {
+            ...stage,
+            subStages: stage.subStages.map(sub =>
+              sub.id === targetChecklistId
+                ? { ...sub, items: [...sub.items, sourceTask] }
+                : sub
+            )
+          }
+        }
+        return stage
+      }))
+      return
     }
   }
 
@@ -2608,6 +2589,45 @@ const TemplateBuilderPage: React.FC = () => {
                     }
                   }}
                 />
+                <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0' }}>
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      let cumulativeDays = 0
+                      const checklistEndDays = new Map<string, number>()
+
+                      stages.forEach(stage => {
+                        stage.subStages.forEach(sub => {
+                          const duration = sub.endDateDays || 0
+                          cumulativeDays += duration
+                          checklistEndDays.set(sub.id, cumulativeDays)
+                        })
+                      })
+
+                      const projectTotalDays = cumulativeDays
+
+                      setKpiTargets(prev => prev.map(kpi => {
+                        let startDay = 0
+                        if (kpi.startChecklistId) {
+                          startDay = checklistEndDays.get(kpi.startChecklistId) || 0
+                        }
+
+                        let endDay = projectTotalDays
+                        if (kpi.endChecklistId) {
+                          endDay = checklistEndDays.get(kpi.endChecklistId) || 0
+                        } else if (kpi.completionTargetType === 'project') {
+                          endDay = projectTotalDays
+                        }
+
+                        const newTarget = Math.max(0, endDay - startDay)
+                        return { ...kpi, targetDays: newTarget }
+                      }))
+                      message.success('Target days calculated successfully')
+                    }}
+                  >
+                    Calculate Target Days
+                  </Button>
+                </div>
               </div>
             </Panel>
           </Collapse>
@@ -2938,7 +2958,7 @@ const TemplateBuilderPage: React.FC = () => {
           width: 120,
           align: 'center' as const,
           template: (task: any): string => {
-            return dayjs(task.start).format('DD-MM-YYYY');
+            return dayjs(task.start).format('D MMM YYYY');
           }
         }
       ],
@@ -4597,6 +4617,35 @@ const TemplateBuilderPage: React.FC = () => {
                 </Radio.Group>
               </div>
             )}
+
+          {completionTargetType === 'checklist' && milestoneLinkedChecklistIds[0] && (
+            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0', paddingTop: 16 }}>
+              <Button
+                type="primary"
+                onClick={() => {
+                  const checklistId = milestoneLinkedChecklistIds[0]
+                  let targetChecklist = null
+                  for (const stage of stages) {
+                    const sub = stage.subStages.find(s => s.id === checklistId)
+                    if (sub) {
+                      targetChecklist = sub
+                      break
+                    }
+                  }
+
+                  if (targetChecklist && targetChecklist.endDateDays) {
+                    setMilestoneOffsetDays(targetChecklist.endDateDays)
+                    setMilestoneOffsetDirection('after')
+                    message.success(`Set target days to ${targetChecklist.endDateDays}`)
+                  } else {
+                    message.warning("Selected checklist doesn't have a duration set.")
+                  }
+                }}
+              >
+                Calculate Target Days
+              </Button>
+            </div>
+          )}
         </div>
       </Modal>
 

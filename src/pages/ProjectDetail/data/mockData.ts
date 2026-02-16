@@ -14,6 +14,8 @@ export interface ChecklistItem {
   emailChoice?: string;
   /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */
   emailScheduleType?: 'project-end' | 'checklist-end' | 'stage-end' | 'custom-date-time';
+  /** When true, item is shown in the "Not applicable" section at the bottom */
+  notApplicable?: boolean;
 }
 
 export interface Checklist {

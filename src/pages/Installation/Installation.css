@@ -558,13 +558,10 @@
   border-bottom: 1px solid #f0f0f0 !important;
   font-size: 13px !important;
   font-weight: 600 !important;
-  display: table-cell !important;
   visibility: visible !important;
   opacity: 1 !important;
   background-color: #fafafa !important;
   color: #000 !important;
-  position: relative !important;
-  z-index: 1 !important;
 }
 
 .installation-page .ant-table-tbody>tr>td {
@@ -580,11 +577,8 @@
 
 /* Ensure table header row is visible */
 .installation-page .ant-table-thead {
-  display: table-header-group !important;
   visibility: visible !important;
   opacity: 1 !important;
-  position: relative !important;
-  z-index: 2 !important;
   background-color: #fafafa !important;
 }
 
@@ -728,14 +722,24 @@
   background-color: #fafafa !important;
 }
 
-/* Force fixed right columns to stay fixed */
-.installation-page .projects-table .ant-table-cell-fix-right {
-  /* Removed overrides to allow Ant Design's calculated styles */
-  background-color: #fff !important;
+/* Keep fixed-left column header above scrollable headers when horizontally scrolling */
+.installation-page .projects-table .ant-table-thead>tr>th.ant-table-cell-fix-left {
+  z-index: 3 !important;
 }
 
+.installation-page .projects-table .ant-table-thead>tr>th:not(.ant-table-cell-fix-left):not(.ant-table-cell-fix-right) {
+  z-index: 1 !important;
+}
+
+/* Force fixed right columns to stay fixed */
+.installation-page .projects-table .ant-table-thead .ant-table-cell-fix-left,
 .installation-page .projects-table .ant-table-thead .ant-table-cell-fix-right {
   background-color: #fafafa !important;
+}
+
+.installation-page .projects-table .ant-table-tbody .ant-table-cell-fix-left,
+.installation-page .projects-table .ant-table-tbody .ant-table-cell-fix-right {
+  background-color: #ffffff !important;
 }
 
 /* Ensure Progress, Live Charger, and FC columns are fixed */
@@ -1245,7 +1249,7 @@
 
 /* Ensure all stage columns have the same width */
 .projects-table .ant-table {
-  table-layout: auto !important;
+  table-layout: fixed !important;
 }
 
 /* Stage column group - ensure fixed width (targeting the parent Stage column) */

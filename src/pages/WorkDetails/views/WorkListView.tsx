@@ -269,7 +269,7 @@ const WorkListView: React.FC<WorkListViewProps> = ({
       dataIndex: 'dueDate',
       key: 'dueDate',
       width: 120,
-      render: (date: string) => date ? dayjs(date).format('DD MMM YYYY') : '-',
+      render: (date: string) => date ? dayjs(date).format('D MMM YYYY') : '-',
     },
     {
       title: 'Progress',

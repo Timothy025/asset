@@ -11,7 +11,8 @@ import {
     Typography,
     Popover,
     message,
-    Alert
+    Alert,
+    Select
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -26,11 +27,69 @@ import {
     verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { SubStage, ChecklistItem, MilestoneItem } from './TemplateBuilderPage';
+import { SubStage, ChecklistItem, MilestoneItem, AVAILABLE_USERS } from './TemplateBuilderPage';
 import NumberInput from '../../components/NumberInput';
 import DependencyPopoverContent from '../../components/DependencyPopoverContent';
 
 const { Text } = Typography;
+
+const SortableTaskItem = React.memo(function SortableTaskItem({
+    stageId,
+    subStageId,
+    item,
+    editMode,
+    renderChecklistItem
+}: {
+    stageId: string
+    subStageId: string
+    item: ChecklistItem
+    editMode: boolean
+    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode
+}) {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging
+    } = useSortable({
+        id: `${stageId}-checklist-${subStageId}-item-${item.id}`,
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} {...attributes}>
+            <div className="checklist-task-item" style={{ position: 'relative' }}>
+                {editMode && (
+                    <div
+                        {...listeners}
+                        style={{
+                            cursor: 'grab',
+                            position: 'absolute',
+                            left: '4px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            padding: '4px',
+                            color: '#999',
+                            zIndex: 1
+                        }}
+                    >
+                        <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
+                    </div>
+                )}
+                <div style={{ marginLeft: editMode ? '24px' : '0' }}>
+                    {renderChecklistItem(stageId, subStageId, item, editMode)}
+                </div>
+            </div>
+        </div>
+    );
+});
 
 interface SortableChecklistItemProps {
     stageId: string;
@@ -374,7 +433,11 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                         </Popover>
 
                                         {/* Duration */}
-                                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
+                                        <div
+                                            style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}
+                                            onClick={(e) => e.stopPropagation()}
+                                            onMouseDown={(e) => e.stopPropagation()}
+                                        >
                                             <Text style={{ fontSize: '12px', color: '#262626' }}>Duration</Text>
                                             <NumberInput
                                                 value={subStage.endDateDays}
@@ -384,6 +447,31 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                 placeholder="enter no of days"
                                                 style={{ width: 140 }}
                                             />
+                                        </div>
+
+                                        {/* Default Assignee */}
+                                        <div
+                                            style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, marginLeft: 12 }}
+                                            onClick={(e) => e.stopPropagation()}
+                                            onMouseDown={(e) => e.stopPropagation()}
+                                        >
+                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Default Assignee</Text>
+                                            <Select
+                                                placeholder="Select Assignee"
+                                                style={{ width: 160 }}
+                                                value={subStage.defaultAssignee}
+                                                onChange={(value) => {
+                                                    onUpdateSubStage(stageId, subStage.id, { defaultAssignee: value });
+                                                }}
+                                                size="small"
+                                                allowClear
+                                                showSearch
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                {AVAILABLE_USERS.map(user => (
+                                                    <Select.Option key={user} value={user}>{user}</Select.Option>
+                                                ))}
+                                            </Select>
                                         </div>
                                     </>
                                 ) : (
@@ -417,6 +505,21 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                     icon={faFlag}
                                                     style={{ fontSize: '12px', color: '#722ed1' }}
                                                 />
+                                            )}
+                                            {subStage.defaultAssignee && (
+                                                <Tag
+                                                    style={{
+                                                        fontSize: '11px',
+                                                        fontWeight: 500,
+                                                        padding: '2px 8px',
+                                                        borderRadius: '4px',
+                                                        background: '#f0f0f0',
+                                                        border: 'none',
+                                                        margin: 0
+                                                    }}
+                                                >
+                                                    {subStage.defaultAssignee}
+                                                </Tag>
                                             )}
                                         </div>
                                     )
@@ -459,9 +562,14 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                 strategy={verticalListSortingStrategy}
                             >
                                 {subStage.items.map((item) => (
-                                    <div key={item.id}>
-                                        {renderChecklistItem(stageId, subStage.id, item, isEditMode)}
-                                    </div>
+                                    <SortableTaskItem
+                                        key={item.id}
+                                        stageId={stageId}
+                                        subStageId={subStage.id}
+                                        item={item}
+                                        editMode={isEditMode}
+                                        renderChecklistItem={renderChecklistItem}
+                                    />
                                 ))}
                             </SortableContext>
 

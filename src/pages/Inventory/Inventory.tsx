@@ -1601,7 +1601,7 @@ const Inventory: React.FC = () => {
           <div style={{ display: 'inline-block' }}>
             <DatePicker
               value={currentDate}
-              format="DD MMM YYYY"
+              format="D MMM YYYY"
               size="small"
               suffixIcon={null}
               allowClear={false}
@@ -2112,7 +2112,7 @@ const Inventory: React.FC = () => {
           <div style={{ display: 'inline-block' }}>
             <DatePicker
               value={currentDate}
-              format="DD MMM YYYY"
+              format="D MMM YYYY"
               size="small"
               suffixIcon={null}
               allowClear={false}
@@ -2991,7 +2991,7 @@ const Inventory: React.FC = () => {
               <DatePicker
                 style={{ width: '100%' }}
                 placeholder="Select sales/invoice date"
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
               />
             </Form.Item>
 
@@ -3002,7 +3002,7 @@ const Inventory: React.FC = () => {
               <DatePicker
                 style={{ width: '100%' }}
                 placeholder="Select AMC date (optional)"
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
               />
             </Form.Item>
 

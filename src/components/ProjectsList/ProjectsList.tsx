@@ -130,7 +130,7 @@ const ProjectsList: React.FC<ProjectsListProps> = ({
 
     const formatDate = (dateString?: string) => {
         if (!dateString) return '-';
-        return dayjs(dateString).format('DD MMM YYYY');
+        return dayjs(dateString).format('D MMM YYYY');
     };
 
     const columns = [

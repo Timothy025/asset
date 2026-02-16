@@ -395,7 +395,7 @@ const ListView: React.FC<ListViewProps> = ({
 
 
   const formatDate = (dateString: string) => {
-    return dayjs(dateString).format('DD MMM YYYY');
+    return dayjs(dateString).format('D MMM YYYY');
   };
 
 
@@ -983,7 +983,7 @@ const ListView: React.FC<ListViewProps> = ({
                     displayValue = String(item.value);
                     break;
                   case 'date':
-                    displayValue = dayjs(item.value as Date).format('DD MMM YYYY');
+                    displayValue = dayjs(item.value as Date).format('D MMM YYYY');
                     break;
                   case 'select':
                     displayValue = String(item.value);
@@ -1114,7 +1114,7 @@ const ListView: React.FC<ListViewProps> = ({
                           width: '180px',
                           height: '24px'
                         }}
-                        format="MMM DD"
+                        format="D MMM"
                         defaultValue={[
                           stage === 'executive-project' ? dayjs('2024-01-15') :
                             stage === 'permitting' ? dayjs('2024-03-01') :

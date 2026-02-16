@@ -1422,7 +1422,7 @@ function ChargePointDetailNew() {
 
       return {
         tid: session.transactionId,
-        receivedOn: dayjs(session.date).format('DD MMM YYYY\nhh:mm:ss A'),
+        receivedOn: dayjs(session.date).format('D MMM YYYY\nhh:mm:ss A'),
         ocppStopError: ocppError,
         statusNotificationStatus: statusNotificationStatus,
         statusNotificationError: statusNotificationError,
@@ -1441,7 +1441,7 @@ function ChargePointDetailNew() {
     // Date Range
     doc.setFontSize(12);
     doc.setFont(undefined, 'normal');
-    doc.text(`Date Range: ${startDate.format('DD MMM YYYY')} - ${endDate.format('DD MMM YYYY')}`, 14, 30);
+    doc.text(`Date Range: ${startDate.format('D MMM YYYY')} - ${endDate.format('D MMM YYYY')}`, 14, 30);
     
     // Summary Table
     doc.setFontSize(11);
@@ -2021,7 +2021,7 @@ function ChargePointDetailNew() {
         }
       },
       render: (val: string) => {
-        const dateStr = dayjs(val).format('DD MMM YYYY')
+        const dateStr = dayjs(val).format('D MMM YYYY')
         const timeStr = dayjs(val).format('hh:mm A')
         return (
           <div>
@@ -2439,7 +2439,7 @@ function ChargePointDetailNew() {
           fontWeight: 'bold',
           fontSize: '16px'
         }}>
-          ⚠️ Decommissioned on {dayjs().format('DD MMM YYYY')} - Actions disabled
+          ⚠️ Decommissioned on {dayjs().format('D MMM YYYY')} - Actions disabled
         </div>
       )}
 
@@ -2495,10 +2495,10 @@ function ChargePointDetailNew() {
                     {effectiveDetails.technicalSpecs.connectorCount}
                   </Descriptions.Item>
                   <Descriptions.Item label="Commissioned On">
-                    {dayjs(effectiveMeta.commissionedDate).format('DD MMM YYYY')}
+                    {dayjs(effectiveMeta.commissionedDate).format('D MMM YYYY')}
                   </Descriptions.Item>
                   <Descriptions.Item label="Warranty Expiry">
-                    {dayjs(effectiveMeta.warrantyExpiry).format('DD MMM YYYY')}
+                    {dayjs(effectiveMeta.warrantyExpiry).format('D MMM YYYY')}
                   </Descriptions.Item>
                   <Descriptions.Item label="Ownership">
                     <Tag color={chargePointData.ownership === 'Company' ? 'green' : 'blue'}>
@@ -2896,7 +2896,7 @@ function ChargePointDetailNew() {
                         dataIndex: 'date',
                         key: 'date',
                         sorter: (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-                        render: (text) => dayjs(text).format('DD MMM YYYY'),
+                        render: (text) => dayjs(text).format('D MMM YYYY'),
                       },
                       {
                         title: 'Txn ID',
@@ -3311,8 +3311,8 @@ function ChargePointDetailNew() {
                         width: 180,
                         sorter: (a: any, b: any) => new Date(a.scheduledStart).getTime() - new Date(b.scheduledStart).getTime(),
                         render: (_: any, record: any) => {
-                          const startDate = dayjs(record.scheduledStart).format('DD MMM YYYY');
-                          const endDate = dayjs(record.scheduledEnd).format('DD MMM YYYY');
+                          const startDate = dayjs(record.scheduledStart).format('D MMM YYYY');
+                          const endDate = dayjs(record.scheduledEnd).format('D MMM YYYY');
                           return (
                             <span style={{ fontSize: '13px', color: '#262626' }}>
                               {startDate} - {endDate}
@@ -3359,7 +3359,7 @@ function ChargePointDetailNew() {
                       key: 'timestamp',
                       width: 160,
                       sorter: (a: any, b: any) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
-                      render: (date: string) => dayjs(date).format('DD MMM YYYY HH:mm')
+                      render: (date: string) => dayjs(date).format('D MMM YYYY HH:mm')
                     },
                     {
                       title: 'Event',

@@ -1775,7 +1775,7 @@ const MasterDataPage: React.FC = () => {
       dataIndex: 'lastModified',
       key: 'lastModified',
       sorter: (a, b) => dayjs(a.lastModified).unix() - dayjs(b.lastModified).unix(),
-      render: (date: string) => <Text>{dayjs(date).format('DD MMM YYYY')}</Text>
+      render: (date: string) => <Text>{dayjs(date).format('D MMM YYYY')}</Text>
     },
     {
       title: 'Action',
@@ -2353,7 +2353,7 @@ const MasterDataPage: React.FC = () => {
       title: 'Created Date',
       dataIndex: 'createdDate',
       key: 'createdDate',
-      render: (date: string) => dayjs(date).format('DD MMM YYYY')
+      render: (date: string) => dayjs(date).format('D MMM YYYY')
     },
     {
       title: 'Action',

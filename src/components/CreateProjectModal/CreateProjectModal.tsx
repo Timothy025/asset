@@ -8,10 +8,12 @@ import {
   Button,
   Typography,
   message,
-  Switch
+  Switch,
+  Checkbox
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
+import './CreateProjectModal.css';
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -30,9 +32,9 @@ interface ChargerData {
   chargerType: string;
   make: string;
   model: string;
-  client: string;
-  capacity: string;
-  ownership: string;
+  client?: string;
+  capacity?: string;
+  ownership?: string;
 }
 
 const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
@@ -43,6 +45,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [isClientCharger, setIsClientCharger] = useState(false);
+  const [assignLater, setAssignLater] = useState(false);
   const [chargers, setChargers] = useState<ChargerData[]>([
     {
       id: '1',
@@ -50,10 +53,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       serialNumber: '',
       chargerType: '',
       make: '',
-      model: '',
-      client: '',
-      capacity: '',
-      ownership: ''
+      model: ''
     }
   ]);
   const [customerOptions] = useState([
@@ -94,26 +94,25 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       const values = await form.validateFields();
       const projectData = {
         ...values,
-        chargers,
+        chargers: assignLater ? [] : chargers,
         startDate: values.startDate?.format('YYYY-MM-DD'),
         signatureDate: values.signatureDate?.format('YYYY-MM-DD'),
-        isClientCharger
+        isClientCharger,
+        assignLater
       };
       onSave(projectData);
       message.success('Project created successfully!');
       onClose();
       form.resetFields();
       setIsClientCharger(false);
+      setAssignLater(false);
       setChargers([{
         id: '1',
         cpid: '',
         serialNumber: '',
         chargerType: '',
         make: '',
-        model: '',
-        client: '',
-        capacity: '',
-        ownership: ''
+        model: ''
       }]);
     } catch (error) {
       message.error('Please fill in all required fields');
@@ -123,16 +122,14 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   const handleCancel = () => {
     form.resetFields();
     setIsClientCharger(false);
+    setAssignLater(false);
     setChargers([{
       id: '1',
       cpid: '',
       serialNumber: '',
       chargerType: '',
       make: '',
-      model: '',
-      client: '',
-      capacity: '',
-      ownership: ''
+      model: ''
     }]);
     onClose();
   };
@@ -292,6 +289,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   return (
     <>
       <Modal
+        className="create-project-modal"
         title={
           <div style={{
             display: 'flex',
@@ -323,10 +321,19 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         style={{ top: 20 }}
         bodyStyle={{ padding: '8px' }}
       >
+        <div style={{ marginBottom: '12px' }}>
+          <Checkbox
+            checked={assignLater}
+            onChange={e => setAssignLater(e.target.checked)}
+          >
+            I will assign charger details later
+          </Checkbox>
+        </div>
         <Form
           form={form}
           layout="vertical"
           initialValues={{}}
+          requiredMark={false}
         >
           {/* Project Information */}
           <div style={{ marginBottom: '8px' }}>
@@ -464,236 +471,130 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           </div>
 
           {/* Charger Details */}
-          <div style={{ marginBottom: '8px' }}>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '4px'
-            }}>
-              <Text strong style={{ fontSize: '14px', color: '#262626' }}>
-                Charger Details
-              </Text>
-              <Button
-                type="text"
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={handleAddCharger}
-                size="small"
-                style={{
-                  color: '#E23151',
-                  padding: '0',
-                  height: 'auto',
-                  border: 'none',
-                  boxShadow: 'none'
-                }}
-              >
-                Add Charger
-              </Button>
-            </div>
-
-            <div style={{
-              backgroundColor: '#fafafa',
-              padding: '4px',
-              borderRadius: '6px',
-              border: '1px solid #f0f0f0'
-            }}>
+          {!assignLater && (
+            <div style={{ marginBottom: '8px' }}>
               <div style={{
-                display: 'grid',
-                gridTemplateColumns: isClientCharger ? '1fr auto' : '1fr 300px auto',
-                gap: '4px',
-                padding: '6px',
-                backgroundColor: '#ffffff',
-                borderBottom: '1px solid #f0f0f0',
-                fontSize: '11px',
-                fontWeight: '600',
-                color: '#262626',
-                borderRadius: '4px'
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '8px'
               }}>
-                <div style={{ textAlign: 'left' }}>Charger</div>
-                {!isClientCharger && <div style={{ textAlign: 'left' }}>CPID</div>}
-                <div style={{ textAlign: 'left' }}>Actions</div>
+                <Text strong style={{ fontSize: '18px', color: '#262626' }}>
+                  Charger Details
+                </Text>
+                <Button
+                  type="text"
+                  onClick={handleAddCharger}
+                  size="small"
+                  style={{
+                    color: '#E23151',
+                    fontWeight: '500',
+                    fontSize: '14px'
+                  }}
+                >
+                  <FontAwesomeIcon icon={faPlus} style={{ marginRight: '6px' }} />
+                  Add Charger
+                </Button>
               </div>
 
-              {chargers.map((charger, index) => (
-                <div key={charger.id} style={{
+              <div style={{
+                backgroundColor: '#ffffff',
+                borderRadius: '6px',
+                border: '1px solid #f0f0f0',
+                overflow: 'hidden'
+              }}>
+                {/* Table Header */}
+                <div style={{
                   display: 'grid',
-                  gridTemplateColumns: isClientCharger ? '1fr auto' : '1fr 300px auto',
-                  gap: '4px',
-                  padding: '6px',
-                  borderBottom: index < chargers.length - 1 ? '1px solid #f0f0f0' : 'none',
-                  alignItems: 'center',
-                  backgroundColor: '#ffffff',
-                  borderRadius: '4px',
-                  marginBottom: '2px'
+                  gridTemplateColumns: '1.2fr 1fr 1fr 1fr 1.5fr 60px',
+                  backgroundColor: '#fafafa',
+                  borderBottom: '1px solid #f0f0f0',
+                  padding: '8px 12px'
                 }}>
-                  <Select
-                    mode="multiple"
-                    value={charger.chargerType ? [`${charger.make}_${charger.model}_${charger.chargerType}`] : []}
-                    tagRender={(props) => {
-                      const { value } = props;
-                      // Check if this is the main charger value (contains underscore)
-                      if (value && value.toString().includes('_')) {
-                        const chargerOption = chargerOptions.find(opt => opt.value === value);
-                        if (chargerOption) {
-                          return (
-                            <span style={{
-                              display: 'inline',
-                              marginRight: '8px',
-                              color: '#262626'
-                            }}>
-                              {chargerOption.make} {chargerOption.model} {chargerOption.type}
-                            </span>
-                          );
-                        }
-                      }
-                      // For individual property values, don't render them as tags
-                      return <span style={{ display: 'none' }}></span>;
-                    }}
-                    onChange={(values) => {
-                      // Handle complete charger configurations
-                      const chargerValue = values.find(v => v.toString().includes('_')) || '';
-                      let chargerType = '';
-                      let make = '';
-                      let model = '';
-                      let serialNumber = '';
-                      let customer = '';
-                      let capacity = '';
-                      let ownership = '';
-
-                      if (chargerValue) {
-                        const parts = chargerValue.toString().split('_');
-                        if (parts.length >= 3) {
-                          make = parts[0];
-                          model = parts[1];
-                          chargerType = parts[2];
-
-                          // Find the corresponding charger option to get serial, client, capacity, and ownership
-                          const chargerOption = chargerOptions.find(opt => opt.value === chargerValue);
-                          if (chargerOption) {
-                            serialNumber = chargerOption.serial || '';
-                            customer = chargerOption.client || '';
-                            capacity = chargerOption.capacity || '';
-                            ownership = chargerOption.ownership || '';
-                          }
-                        }
-                      }
-
-                      // Update charger with new values
-                      setChargers(chargers.map(c =>
-                        c.id === charger.id ? {
-                          ...c,
-                          chargerType,
-                          make,
-                          model,
-                          serialNumber,
-                          client: customer,
-                          capacity,
-                          ownership
-                        } : c
-                      ));
-                    }}
-                    placeholder="Search all charger options..."
-                    size="small"
-                    showSearch
-                    optionFilterProp="label"
-                    filterOption={(input, option) => {
-                      const label = option?.label?.toString() || '';
-                      return label.toLowerCase().includes(input.toLowerCase());
-                    }}
-                    style={{
-                      width: '100%',
-                      textAlign: 'left'
-                    }}
-                  >
-                    {chargerOptions.map(option => {
-                      // For all options, create structured layout based on category
-                      return (
-                        <Option key={option.value} value={option.value} label={`${option.make} ${option.model} ${option.type}`}>
-                          <div style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'flex-start',
-                            width: '100%',
-                            minHeight: '40px'
-                          }}>
-                            <div style={{ flex: 1 }}>
-                              {/* Main display - different for each category */}
-                              <div style={{
-                                fontSize: '14px',
-                                fontWeight: '600',
-                                color: '#262626',
-                                marginBottom: '2px'
-                              }}>
-                                {option.label}
-                              </div>
-
-                              {/* Secondary info line */}
-                              <div style={{ fontSize: '11px', color: '#666' }}>
-                                <div>{option.serial}, {option.capacity}, {option.ownership}</div>
-                              </div>
-                            </div>
-
-                            {/* Right corner badges for charger type and ownership */}
-                            <div style={{
-                              display: 'flex',
-                              flexDirection: 'row',
-                              gap: '4px',
-                              marginLeft: '8px',
-                              alignItems: 'center'
-                            }}>
-                              {/* Charger Type Badge */}
-                              <div style={{
-                                fontSize: '10px',
-                                color: '#1890ff',
-                                fontWeight: '600',
-                                backgroundColor: '#e6f7ff',
-                                padding: '2px 6px',
-                                borderRadius: '3px',
-                                border: '1px solid #91d5ff',
-                                textAlign: 'center',
-                                minWidth: '32px'
-                              }}>
-                                {option.category === 'Charger' ? option.type : option.category}
-                              </div>
-
-
-                            </div>
-                          </div>
-                        </Option>
-                      );
-                    })}
-                  </Select>
-
-
-
-                  {!isClientCharger && (
-                    <Input
-                      value={charger.cpid}
-                      onChange={(e) => handleChargerChange(charger.id, 'cpid', e.target.value)}
-                      placeholder="Enter CPID"
-                      size="small"
-                      style={{
-                        width: '100%',
-                        textAlign: 'left'
-                      }}
-                    />
-                  )}
-
-                  <Button
-                    type="text"
-                    danger
-                    size="small"
-                    onClick={() => handleRemoveCharger(charger.id)}
-                    icon={<FontAwesomeIcon icon={faTrash} />}
-                    style={{
-                      padding: '4px 8px',
-                      textAlign: 'left'
-                    }}
-                  />
+                  <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0' }}>CPID</div>
+                  <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Charger Type</div>
+                  <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Make</div>
+                  <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Model</div>
+                  <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Serial Number</div>
+                  <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', textAlign: 'center' }}>Actions</div>
                 </div>
-              ))}
+
+                {/* Table Body */}
+                <div style={{ padding: '4px' }}>
+                  {chargers.map((charger, index) => (
+                    <div key={charger.id} style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1.2fr 1fr 1fr 1fr 1.5fr 60px',
+                      gap: '8px',
+                      padding: '8px',
+                      alignItems: 'center',
+                      borderBottom: index < chargers.length - 1 ? '1px solid #f0f0f0' : 'none'
+                    }}>
+                      <Input
+                        value={charger.cpid}
+                        onChange={(e) => handleChargerChange(charger.id, 'cpid', e.target.value)}
+                        placeholder="Enter CPID"
+                        size="middle"
+                        style={{ borderRadius: '6px' }}
+                      />
+                      <Select
+                        value={charger.chargerType || undefined}
+                        onChange={(val) => handleChargerChange(charger.id, 'chargerType', val)}
+                        placeholder=""
+                        size="middle"
+                        style={{ width: '100%' }}
+                      >
+                        <Option value="AC">AC</Option>
+                        <Option value="DC">DC</Option>
+                      </Select>
+                      <Select
+                        value={charger.make || undefined}
+                        onChange={(val) => handleChargerChange(charger.id, 'make', val)}
+                        placeholder=""
+                        size="middle"
+                        style={{ width: '100%' }}
+                      >
+                        <Option value="ABB">ABB</Option>
+                        <Option value="Siemens">Siemens</Option>
+                        <Option value="Tesla">Tesla</Option>
+                        <Option value="Company">Company</Option>
+                      </Select>
+                      <Select
+                        value={charger.model || undefined}
+                        onChange={(val) => handleChargerChange(charger.id, 'model', val)}
+                        placeholder=""
+                        size="middle"
+                        style={{ width: '100%' }}
+                      >
+                        <Option value="Terra 44">Terra 44</Option>
+                        <Option value="Tera 7">Tera 7</Option>
+                        <Option value="Wall Connector">Wall Connector</Option>
+                      </Select>
+                      <Select
+                        value={charger.serialNumber || undefined}
+                        onChange={(val) => handleChargerChange(charger.id, 'serialNumber', val)}
+                        placeholder=""
+                        size="middle"
+                        style={{ width: '100%' }}
+                      >
+                        <Option value="HFHEI124232">HFHEI124232</Option>
+                        <Option value="ASD-0232D">ASD-0232D</Option>
+                      </Select>
+                      <div style={{ textAlign: 'center' }}>
+                        <Button
+                          type="text"
+                          danger
+                          icon={<FontAwesomeIcon icon={faTrash} />}
+                          onClick={() => handleRemoveCharger(charger.id)}
+                          style={{ opacity: 0.2 }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Date Fields */}
           <div style={{ marginBottom: '8px' }}>
@@ -733,7 +634,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             gap: '8px',
             marginTop: '8px'
           }}>
-            <Button onClick={handleCancel}>
+            <Button onClick={handleCancel} style={{ borderRadius: '6px' }}>
               Cancel
             </Button>
             <Button
@@ -742,7 +643,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               style={{
                 backgroundColor: '#E23151',
                 borderColor: '#E23151',
-                borderRadius: '4px',
+                borderRadius: '6px',
                 color: '#ffffff'
               }}
             >

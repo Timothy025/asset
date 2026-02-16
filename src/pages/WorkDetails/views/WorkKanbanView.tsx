@@ -71,8 +71,8 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ task, taskStatus, g
   const formatDateRange = (dueDate: string) => {
     const end = dayjs(dueDate);
     const start = end.subtract(14, 'days'); // 14 days before due date
-    const startFormatted = start.format('DD MMM YYYY');
-    const endFormatted = end.format('DD MMM YYYY');
+    const startFormatted = start.format('D MMM YYYY');
+    const endFormatted = end.format('D MMM YYYY');
 
     return `${startFormatted} - ${endFormatted}`;
   };
