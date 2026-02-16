@@ -1291,15 +1291,7 @@ const Installation: React.FC = () => {
         DEFAULT_VISIBLE_COLUMN_KEYS
     );
 
-    const availableColumnOptions = useMemo(() => {
-        return COLUMN_CONFIG_OPTIONS.filter((option) => {
-            if (option.key === 'stage') return selectedTab !== 'completed';
-            if (option.key === 'financeStatus') return selectedTab === 'in-progress' || selectedTab === 'completed';
-            if (option.key === 'archivedDate') return selectedTab === 'archived';
-            if (option.key === 'liveCharger') return selectedTab === 'in-progress' || selectedTab === 'completed';
-            return true;
-        });
-    }, [selectedTab]);
+
 
     const [createProjectModalVisible, setCreateProjectModalVisible] = useState(false);
     const [prefillProgram, setPrefillProgram] = useState<string | undefined>(undefined);
@@ -4344,13 +4336,7 @@ const Installation: React.FC = () => {
                                                 return visibleColumnKeys.includes(key);
                                             });
 
-                                            // Filter columns based on selected tab - hide Stage, Progress FC, and FC columns for draft tab
-                                            const userConfiguredColumns = allColumns.filter((column: any) => {
-                                                const key = typeof column?.key === 'string' ? column.key : '';
-                                                if (key === 'select' || key === 'dragHandle') return true;
-                                                if (!key) return true;
-                                                return visibleColumnKeys.includes(key);
-                                            });
+
 
                                             // Filter columns based on selected tab - hide Stage, Progress FC, and FC columns for draft tab
                                             const visibleColumns = selectedTab === 'draft'
