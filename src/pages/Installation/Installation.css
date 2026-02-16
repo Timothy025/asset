@@ -597,12 +597,8 @@
 
 /* Force table to render headers properly */
 .installation-page .projects-table .ant-table-header {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  height: auto !important;
-  overflow-x: hidden !important;
-  overflow-y: visible !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
 }
 
 /* Hide empty rows and measure rows */
@@ -664,7 +660,7 @@
   width: 100% !important;
   background-color: transparent !important;
   border-radius: 0 !important;
-  overflow: visible !important;
+  overflow: hidden !important;
   border: none !important;
   display: flex !important;
   flex-direction: column !important;
@@ -675,7 +671,7 @@
 
 .installation-page .table-panel .ant-table {
   flex: 1 !important;
-  overflow: visible !important;
+  overflow: hidden !important;
   box-shadow: none !important;
 }
 
@@ -690,13 +686,11 @@
 
 .installation-page .table-panel .ant-table-container {
   height: auto !important;
-  display: flex !important;
-  flex-direction: column !important;
+  display: block !important;
 }
 
 .installation-page .table-panel .ant-table-body {
-  flex: 1 !important;
-  overflow-y: auto !important;
+  overflow: auto !important;
 }
 
 /* Fix table header and body scroll synchronization */
