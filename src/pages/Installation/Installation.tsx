@@ -6,7 +6,7 @@ import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faColumns, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faColumns, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faGear } from '@fortawesome/free-solid-svg-icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -2333,7 +2333,7 @@ const Installation: React.FC = () => {
                             >
                                 <Button
                                     size="large"
-                                    icon={<FontAwesomeIcon icon={faColumns} />}
+                                    icon={<FontAwesomeIcon icon={faGear} />}
                                     style={{
                                         borderColor: '#E23151',
                                         color: '#E23151',
