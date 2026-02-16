@@ -33,6 +33,64 @@ import DependencyPopoverContent from '../../components/DependencyPopoverContent'
 
 const { Text } = Typography;
 
+const SortableTaskItem = React.memo(function SortableTaskItem({
+    stageId,
+    subStageId,
+    item,
+    editMode,
+    renderChecklistItem
+}: {
+    stageId: string
+    subStageId: string
+    item: ChecklistItem
+    editMode: boolean
+    renderChecklistItem: (stageId: string, subStageId: string, item: ChecklistItem, editMode: boolean) => React.ReactNode
+}) {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging
+    } = useSortable({
+        id: `${stageId}-checklist-${subStageId}-item-${item.id}`,
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} {...attributes}>
+            <div className="checklist-task-item" style={{ position: 'relative' }}>
+                {editMode && (
+                    <div
+                        {...listeners}
+                        style={{
+                            cursor: 'grab',
+                            position: 'absolute',
+                            left: '4px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            padding: '4px',
+                            color: '#999',
+                            zIndex: 1
+                        }}
+                    >
+                        <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
+                    </div>
+                )}
+                <div style={{ marginLeft: editMode ? '24px' : '0' }}>
+                    {renderChecklistItem(stageId, subStageId, item, editMode)}
+                </div>
+            </div>
+        </div>
+    );
+});
+
 interface SortableChecklistItemProps {
     stageId: string;
     subStage: SubStage;
@@ -504,9 +562,14 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                 strategy={verticalListSortingStrategy}
                             >
                                 {subStage.items.map((item) => (
-                                    <div key={item.id}>
-                                        {renderChecklistItem(stageId, subStage.id, item, isEditMode)}
-                                    </div>
+                                    <SortableTaskItem
+                                        key={item.id}
+                                        stageId={stageId}
+                                        subStageId={subStage.id}
+                                        item={item}
+                                        editMode={isEditMode}
+                                        renderChecklistItem={renderChecklistItem}
+                                    />
                                 ))}
                             </SortableContext>
 

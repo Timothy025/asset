@@ -6,7 +6,7 @@ import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faColumns, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { FilterFilled } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -33,6 +33,30 @@ const { Text } = Typography;
 
 const type = 'DraggableBodyRow';
 const PROGRAM_DROP_TYPE = 'ProgramDrop';
+const DEFAULT_VISIBLE_COLUMN_KEYS = [
+    'projectId',
+    'stationName',
+    'chargers',
+    'assignees',
+    'stage',
+    'financeStatus',
+    'archivedDate',
+    'progress',
+    'liveCharger',
+    'fc'
+];
+const COLUMN_CONFIG_OPTIONS: Array<{ key: string; label: string }> = [
+    { key: 'projectId', label: 'ID' },
+    { key: 'stationName', label: 'Station Name' },
+    { key: 'chargers', label: 'Charger' },
+    { key: 'assignees', label: 'Assignees' },
+    { key: 'stage', label: 'Stage' },
+    { key: 'financeStatus', label: 'Finance Status' },
+    { key: 'archivedDate', label: 'Archived Date' },
+    { key: 'progress', label: 'Progress FC' },
+    { key: 'liveCharger', label: 'Live Charger' },
+    { key: 'fc', label: 'FC' }
+];
 
 // Draggable Body Row Component - Ant Design Official Pattern
 const DraggableBodyRow = ({ index, moveRow, programName, projectKey, projectsForDrag, className, style, ...restProps }: any) => {
@@ -1253,6 +1277,20 @@ const Installation: React.FC = () => {
     };
     const [checkCount, setCheckCount] = useState(5);
     const [approvalModalVisible, setApprovalModalVisible] = useState(false);
+    const [visibleColumnKeys, setVisibleColumnKeys] = useLocalStorage<string[]>(
+        'installation-visible-columns',
+        DEFAULT_VISIBLE_COLUMN_KEYS
+    );
+
+    const availableColumnOptions = useMemo(() => {
+        return COLUMN_CONFIG_OPTIONS.filter((option) => {
+            if (option.key === 'stage') return selectedTab !== 'completed';
+            if (option.key === 'financeStatus') return selectedTab === 'in-progress' || selectedTab === 'completed';
+            if (option.key === 'archivedDate') return selectedTab === 'archived';
+            if (option.key === 'liveCharger') return selectedTab === 'in-progress' || selectedTab === 'completed';
+            return true;
+        });
+    }, [selectedTab]);
 
     const [createProjectModalVisible, setCreateProjectModalVisible] = useState(false);
     const [prefillProgram, setPrefillProgram] = useState<string | undefined>(undefined);
@@ -2290,6 +2328,64 @@ const Installation: React.FC = () => {
                                     }}
                                 />
                             </Badge>
+                            <Dropdown
+                                trigger={['click']}
+                                placement="bottomRight"
+                                dropdownRender={() => (
+                                    <div
+                                        style={{
+                                            background: '#fff',
+                                            border: '1px solid #f0f0f0',
+                                            borderRadius: 8,
+                                            boxShadow: '0 6px 24px rgba(0, 0, 0, 0.12)',
+                                            padding: '12px',
+                                            minWidth: 220
+                                        }}
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
+                                            Configure columns
+                                        </div>
+                                        <Checkbox.Group
+                                            value={visibleColumnKeys}
+                                            onChange={(checkedValues) => setVisibleColumnKeys(checkedValues as string[])}
+                                            style={{ width: '100%' }}
+                                        >
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                                {availableColumnOptions.map((option) => (
+                                                    <Checkbox key={option.key} value={option.key}>
+                                                        {option.label}
+                                                    </Checkbox>
+                                                ))}
+                                            </div>
+                                        </Checkbox.Group>
+                                        <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
+                                            <Button
+                                                type="link"
+                                                size="small"
+                                                onClick={() => setVisibleColumnKeys(DEFAULT_VISIBLE_COLUMN_KEYS)}
+                                                style={{ padding: 0 }}
+                                            >
+                                                Reset
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )}
+                            >
+                                <Button
+                                    size="large"
+                                    icon={<FontAwesomeIcon icon={faColumns} />}
+                                    style={{
+                                        borderColor: '#E23151',
+                                        color: '#E23151',
+                                        height: 40,
+                                        borderRadius: 4,
+                                        fontWeight: 600,
+                                        borderWidth: '1.5px',
+                                        fontSize: 14
+                                    }}
+                                />
+                            </Dropdown>
                             <Button
                                 size="large"
                                 icon={<FontAwesomeIcon icon={faFolderPlus} />}
@@ -4232,13 +4328,21 @@ const Installation: React.FC = () => {
                                             ];
 
                                             // Filter columns based on selected tab - hide Stage, Progress FC, and FC columns for draft tab
+                                            const userConfiguredColumns = allColumns.filter((column: any) => {
+                                                const key = typeof column?.key === 'string' ? column.key : '';
+                                                if (key === 'select' || key === 'dragHandle') return true;
+                                                if (!key) return true;
+                                                return visibleColumnKeys.includes(key);
+                                            });
+
+                                            // Filter columns based on selected tab - hide Stage, Progress FC, and FC columns for draft tab
                                             const visibleColumns = selectedTab === 'draft'
-                                                ? allColumns.filter(column =>
-                                                    column.title !== 'Stage' &&
-                                                    column.title !== 'Progress FC' &&
-                                                    column.title !== 'FC'
+                                                ? userConfiguredColumns.filter((column: any) =>
+                                                    column.key !== 'stage' &&
+                                                    column.key !== 'progress' &&
+                                                    column.key !== 'fc'
                                                 )
-                                                : allColumns;
+                                                : userConfiguredColumns;
 
                                             // Calculate scroll width: sum of all column widths
                                             const calculateScrollWidth = (): number => {
