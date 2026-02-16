@@ -37,7 +37,8 @@ import {
   faGripVertical,
   faEdit,
   faFlag,
-  faChevronRight
+  faChevronRight,
+  faRotateLeft
 } from '@fortawesome/free-solid-svg-icons'
 import { colors } from '../../styles/theme'
 import dayjs, { Dayjs } from 'dayjs'
@@ -2546,21 +2547,78 @@ const TemplateBuilderPage: React.FC = () => {
                       width: 120,
                       render: (_: any, record: any) => {
                         if (record.type === 'kpi') {
-                          return isEditMode ? (
-                            <InputNumber
-                              min={0}
-                              value={record.targetDays}
-                              onChange={(val) => {
-                                setKpiTargets(prev =>
-                                  prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
-                                )
-                              }}
-                              size="small"
-                              style={{ width: '100%', backgroundColor: '#FAFAFA', border: '1px solid #D9D9D9', borderRadius: '4px' }}
-                            />
-                          ) : (
-                            <Text>{record.targetDays ?? '-'}</Text>
-                          )
+                          // Calculate expected target days logic
+                          const kpi = record.original;
+                          let cumulativeDays = 0;
+                          const checklistEndDays = new Map<string, number>();
+
+                          stages.forEach(stage => {
+                            stage.subStages.forEach(sub => {
+                              const duration = sub.endDateDays || 0;
+                              cumulativeDays += duration;
+                              checklistEndDays.set(sub.id, cumulativeDays);
+                            })
+                          });
+
+                          const projectTotalDays = cumulativeDays;
+
+                          let startDay = 0;
+                          if (kpi.startChecklistId) {
+                            startDay = checklistEndDays.get(kpi.startChecklistId) || 0;
+                          }
+
+                          let endDay = projectTotalDays;
+                          if (kpi.endChecklistId) {
+                            endDay = checklistEndDays.get(kpi.endChecklistId) || 0;
+                          } else if (kpi.completionTargetType === 'project') {
+                            endDay = projectTotalDays;
+                          }
+
+                          const calculatedDays = Math.max(0, endDay - startDay);
+                          const isModified = record.targetDays !== calculatedDays;
+
+                          if (isEditMode) {
+                            return (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <InputNumber
+                                  min={0}
+                                  value={record.targetDays}
+                                  onChange={(val) => {
+                                    setKpiTargets(prev =>
+                                      prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
+                                    )
+                                  }}
+                                  size="small"
+                                  style={{ width: '100%', backgroundColor: '#FAFAFA', border: '1px solid #D9D9D9', borderRadius: '4px' }}
+                                />
+                                {isModified && (
+                                  <Tooltip title={`Reset to calculated: ${calculatedDays} days`}>
+                                    <Button
+                                      type="text"
+                                      size="small"
+                                      onClick={() => {
+                                        setKpiTargets(prev => prev.map(k => k.id === record.id ? { ...k, targetDays: calculatedDays } : k))
+                                      }}
+                                      style={{ padding: 0, minWidth: 24, height: 24, color: '#8c8c8c' }}
+                                    >
+                                      <FontAwesomeIcon icon={faRotateLeft} />
+                                    </Button>
+                                  </Tooltip>
+                                )}
+                              </div>
+                            );
+                          } else {
+                            return (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <Text>{record.targetDays ?? '-'}</Text>
+                                {isModified && (
+                                  <Tooltip title={`Default calculation: ${calculatedDays} days`}>
+                                    <FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: 10, color: '#bfbfbf' }} />
+                                  </Tooltip>
+                                )}
+                              </div>
+                            );
+                          }
                         }
                         return null
                       }
@@ -2589,45 +2647,48 @@ const TemplateBuilderPage: React.FC = () => {
                     }
                   }}
                 />
-                <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0' }}>
-                  <Button
-                    type="primary"
-                    onClick={() => {
-                      let cumulativeDays = 0
-                      const checklistEndDays = new Map<string, number>()
+                {isEditMode && (
+                  <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0' }}>
+                    <Button
+                      type="primary"
+                      disabled={!kpiTargets.some(k => k.startChecklistId || k.endChecklistId)}
+                      onClick={() => {
+                        let cumulativeDays = 0
+                        const checklistEndDays = new Map<string, number>()
 
-                      stages.forEach(stage => {
-                        stage.subStages.forEach(sub => {
-                          const duration = sub.endDateDays || 0
-                          cumulativeDays += duration
-                          checklistEndDays.set(sub.id, cumulativeDays)
+                        stages.forEach(stage => {
+                          stage.subStages.forEach(sub => {
+                            const duration = sub.endDateDays || 0
+                            cumulativeDays += duration
+                            checklistEndDays.set(sub.id, cumulativeDays)
+                          })
                         })
-                      })
 
-                      const projectTotalDays = cumulativeDays
+                        const projectTotalDays = cumulativeDays
 
-                      setKpiTargets(prev => prev.map(kpi => {
-                        let startDay = 0
-                        if (kpi.startChecklistId) {
-                          startDay = checklistEndDays.get(kpi.startChecklistId) || 0
-                        }
+                        setKpiTargets(prev => prev.map(kpi => {
+                          let startDay = 0
+                          if (kpi.startChecklistId) {
+                            startDay = checklistEndDays.get(kpi.startChecklistId) || 0
+                          }
 
-                        let endDay = projectTotalDays
-                        if (kpi.endChecklistId) {
-                          endDay = checklistEndDays.get(kpi.endChecklistId) || 0
-                        } else if (kpi.completionTargetType === 'project') {
-                          endDay = projectTotalDays
-                        }
+                          let endDay = projectTotalDays
+                          if (kpi.endChecklistId) {
+                            endDay = checklistEndDays.get(kpi.endChecklistId) || 0
+                          } else if (kpi.completionTargetType === 'project') {
+                            endDay = projectTotalDays
+                          }
 
-                        const newTarget = Math.max(0, endDay - startDay)
-                        return { ...kpi, targetDays: newTarget }
-                      }))
-                      message.success('Target days calculated successfully')
-                    }}
-                  >
-                    Calculate Target Days
-                  </Button>
-                </div>
+                          const newTarget = Math.max(0, endDay - startDay)
+                          return { ...kpi, targetDays: newTarget }
+                        }))
+                        message.success('Target days calculated successfully')
+                      }}
+                    >
+                      Calculate Target Days
+                    </Button>
+                  </div>
+                )}
               </div>
             </Panel>
           </Collapse>
