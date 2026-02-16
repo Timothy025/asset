@@ -455,18 +455,20 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                             onClick={(e) => e.stopPropagation()}
                                             onMouseDown={(e) => e.stopPropagation()}
                                         >
-                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Default Assignee</Text>
+                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Assignees</Text>
                                             <Select
-                                                placeholder="Select Assignee"
-                                                style={{ width: 160 }}
-                                                value={subStage.defaultAssignee}
-                                                onChange={(value) => {
-                                                    onUpdateSubStage(stageId, subStage.id, { defaultAssignee: value });
+                                                mode="multiple"
+                                                placeholder="Select Assignees"
+                                                style={{ minWidth: 160, maxWidth: 300 }}
+                                                value={subStage.assignees}
+                                                onChange={(values) => {
+                                                    onUpdateSubStage(stageId, subStage.id, { assignees: values });
                                                 }}
                                                 size="small"
                                                 allowClear
                                                 showSearch
                                                 onClick={(e) => e.stopPropagation()}
+                                                maxTagCount="responsive"
                                             >
                                                 {AVAILABLE_USERS.map(user => (
                                                     <Select.Option key={user} value={user}>{user}</Select.Option>
@@ -506,20 +508,25 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                     style={{ fontSize: '12px', color: '#722ed1' }}
                                                 />
                                             )}
-                                            {subStage.defaultAssignee && (
-                                                <Tag
-                                                    style={{
-                                                        fontSize: '11px',
-                                                        fontWeight: 500,
-                                                        padding: '2px 8px',
-                                                        borderRadius: '4px',
-                                                        background: '#f0f0f0',
-                                                        border: 'none',
-                                                        margin: 0
-                                                    }}
-                                                >
-                                                    {subStage.defaultAssignee}
-                                                </Tag>
+                                            {subStage.assignees && subStage.assignees.length > 0 && (
+                                                <div style={{ display: 'flex', gap: 4 }}>
+                                                    {subStage.assignees.map(assignee => (
+                                                        <Tag
+                                                            key={assignee}
+                                                            style={{
+                                                                fontSize: '11px',
+                                                                fontWeight: 500,
+                                                                padding: '2px 8px',
+                                                                borderRadius: '4px',
+                                                                background: '#f0f0f0',
+                                                                border: 'none',
+                                                                margin: 0
+                                                            }}
+                                                        >
+                                                            {assignee}
+                                                        </Tag>
+                                                    ))}
+                                                </div>
                                             )}
                                         </div>
                                     )
