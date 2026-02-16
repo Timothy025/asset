@@ -310,7 +310,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   };
 
   const formatDate = (dateString: string) => {
-    return dayjs(dateString).format('DD MMM YYYY');
+    return dayjs(dateString).format('D MMM YYYY');
   };
 
   // Group tasks by stage
@@ -1073,7 +1073,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                       width: '180px',
                       height: '26px'
                     }}
-                    format="MMM DD"
+                    format="D MMM"
                     value={checklist.dateRange}
                     onChange={(dates) => onUpdateChecklistDateRange(checklist.id, dates)}
                     suffixIcon={<FontAwesomeIcon icon={faCalendar} style={{ fontSize: '11px' }} />}
@@ -1632,7 +1632,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       return 'No date range';
     }
 
-    return `${earliestStart.format('DD MMM YYYY')} - ${latestEnd.format('DD MMM YYYY')}`;
+    return `${earliestStart.format('D MMM YYYY')} - ${latestEnd.format('D MMM YYYY')}`;
   }, [checklists]);
 
   return (

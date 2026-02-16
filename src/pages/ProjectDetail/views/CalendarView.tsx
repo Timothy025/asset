@@ -52,7 +52,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   };
 
   const formatDate = (dateString: string) => {
-    return dayjs(dateString).format('DD MMM YYYY');
+    return dayjs(dateString).format('D MMM YYYY');
   };
 
   // Get unique assignees for filter
@@ -272,7 +272,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         title={
           <div>
             <FontAwesomeIcon icon={faCalendar} style={{ marginRight: '8px' }} />
-            Tasks for {selectedDate?.format('MMMM D, YYYY')}
+            Tasks for {selectedDate?.format('D MMM YYYY')}
           </div>
         }
         open={isModalVisible}

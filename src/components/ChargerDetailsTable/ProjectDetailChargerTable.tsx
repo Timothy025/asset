@@ -28,6 +28,7 @@ export interface ChargerData {
   serialNumber: string;
   numberOfConnectors: number;
   customer?: string;
+  operatedBy?: string;
   isNew?: boolean;
 }
 
@@ -50,9 +51,28 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const [warehouseLocation, setWarehouseLocation] = useState<string>('');
   const [ownershipTransfer, setOwnershipTransfer] = useState<string>('Company');
   const [isAddChargerModalVisible, setIsAddChargerModalVisible] = useState(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [visibleColumns, setVisibleColumns] = useState<string[]>([
     'make', 'model', 'type', 'power', 'serialNumber', 'numberOfConnectors', 'customer', 'cpid'
   ]);
+  const [isRequestAssignmentModalVisible, setIsRequestAssignmentModalVisible] = useState(false);
+  const [requestAssignmentSelectedUser, setRequestAssignmentSelectedUser] = useState<string | null>(null);
+  const [isAssignModalVisible, setIsAssignModalVisible] = useState(false);
+  const [assignChargerRecord, setAssignChargerRecord] = useState<ChargerData | null>(null);
+  const [assignSerialValue, setAssignSerialValue] = useState('');
+
+  const userListForRequest = [
+    'Sarah Johnson',
+    'Mike Chen',
+    'Emma Davis',
+    'David Wilson',
+    'Lisa Rodriguez',
+    'Alex Thompson',
+    'Maria Garcia',
+    'John Smith',
+    'Anna Lee',
+    'Robert Brown'
+  ];
 
   const allColumns = [
     { label: 'Make', value: 'make' },
@@ -153,6 +173,77 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
 
   // Use mock data if no data is provided
   const displayData = data && data.length > 0 ? data : mockChargerData;
+
+  const hasNoSerial = (record: ChargerData) => !record.serialNumber || String(record.serialNumber).trim() === '';
+  const chargersWithoutSerialKeys = displayData.filter(hasNoSerial).map(r => r.key);
+  const hasChargersWithoutSerial = chargersWithoutSerialKeys.length > 0;
+  const selectedWithoutSerial = selectedRowKeys.filter(k => chargersWithoutSerialKeys.includes(k as string));
+  const canRequestAssignment = selectedWithoutSerial.length > 0;
+
+  const handleRequestAssignmentClick = () => {
+    if (selectedWithoutSerial.length > 0) {
+      setRequestAssignmentSelectedUser(null);
+      setIsRequestAssignmentModalVisible(true);
+    } else {
+      message.info('Select one or more chargers without a serial number to request assignment.');
+    }
+  };
+
+  const handleRequestAssignmentConfirm = () => {
+    if (!requestAssignmentSelectedUser) {
+      message.warning('Please select a user to send the request to.');
+      return;
+    }
+    message.success(`Charger assignment request sent to ${requestAssignmentSelectedUser} for ${selectedWithoutSerial.length} charger(s).`);
+    setIsRequestAssignmentModalVisible(false);
+    setRequestAssignmentSelectedUser(null);
+    setSelectedRowKeys(prev => prev.filter(k => !chargersWithoutSerialKeys.includes(k as string)));
+  };
+
+  const handleAssignClick = (record: ChargerData) => {
+    setAssignChargerRecord(record);
+    setAssignSerialValue('');
+    setIsAssignModalVisible(true);
+  };
+
+  const handleAssignSave = () => {
+    if (!assignChargerRecord || !assignSerialValue) {
+      message.warning('Please select a serial number.');
+      return;
+    }
+    const newData = displayData.map(item =>
+      item.key === assignChargerRecord.key ? { ...item, serialNumber: assignSerialValue } : item
+    );
+    onDataChange?.(newData);
+    message.success('Serial number assigned.');
+    setIsAssignModalVisible(false);
+    setAssignChargerRecord(null);
+    setAssignSerialValue('');
+  };
+
+  const handleAssignCancel = () => {
+    setIsAssignModalVisible(false);
+    setAssignChargerRecord(null);
+    setAssignSerialValue('');
+  };
+
+  // Available serial numbers for a given make/model (from charger options + project 1 models)
+  const getSerialOptionsForModel = (make: string, model: string): { value: string; label: string }[] => {
+    const fromOptions = chargerOptions
+      .filter((opt: any) => opt.category === 'Charger' && opt.make === make && opt.model === model)
+      .map((opt: any) => ({ value: opt.serial, label: opt.serial }));
+    const unique = Array.from(new Map(fromOptions.map(o => [o.value, o])).values());
+    if (unique.length > 0) return unique;
+    // Mock available serials for project 1 models (ABB Terra 184, Tesla Supercharger V3, Siemens VersiCharge)
+    const mockByModel: Record<string, string[]> = {
+      'ABB Terra 184': ['ABB-T184-001', 'ABB-T184-002', 'ABB-T184-003', 'ABB-T184-004'],
+      'Tesla Supercharger V3': ['TSC-V3-101', 'TSC-V3-102', 'TSC-V3-103'],
+      'Siemens VersiCharge': ['SVC-001', 'SVC-002', 'SVC-003', 'SVC-004', 'SVC-005']
+    };
+    const key = `${make} ${model}`;
+    const serials = mockByModel[key] || [];
+    return serials.map(s => ({ value: s, label: s }));
+  };
 
   const handleAddCharger = () => {
     setIsAddChargerModalVisible(true);
@@ -723,8 +814,10 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         title: 'Serial Number',
         dataIndex: 'serialNumber',
         key: 'serialNumber',
-        width: 150,
+        width: 180,
         filters: [
+          { text: 'Assigned', value: 'assigned' },
+          { text: 'Not assigned', value: 'not-assigned' },
           { text: 'ABB001', value: 'ABB001' },
           { text: 'ABB002', value: 'ABB002' },
           { text: 'TESLA001', value: 'TESLA001' },
@@ -732,9 +825,27 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           { text: 'CP001', value: 'CP001' },
           { text: 'EVB001', value: 'EVB001' },
         ],
-        onFilter: (value: any, record: ChargerData) => record.serialNumber.includes(String(value)),
+        onFilter: (value: any, record: ChargerData) => {
+          const sn = record.serialNumber || '';
+          if (value === 'assigned') return sn.length > 0;
+          if (value === 'not-assigned') return sn.trim() === '';
+          return sn.includes(String(value));
+        },
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
+          const noSerial = hasNoSerial(record);
+          if (noSerial) {
+            return (
+              <Button
+                type="link"
+                size="small"
+                onClick={() => handleAssignClick(record)}
+                style={{ fontSize: '12px', padding: 0, height: 'auto', color: colors.primary.main }}
+              >
+                Assign
+              </Button>
+            );
+          }
           return (
             <a
               href={`/serial-numbers/${text}`}
@@ -778,10 +889,11 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           { text: 'Company', value: 'Company' },
           { text: 'Client', value: 'Client' },
         ],
-        onFilter: (value: any, record: ChargerData) => record.customer === value,
+        onFilter: (value: any, record: ChargerData) => (record.customer || record.operatedBy || '') === value,
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text || ''}</span>;
+          const ops = record.customer || record.operatedBy || '';
+          return <span style={{ fontSize: '12px' }}>{ops}</span>;
         }
       }] : []),
       ...(visibleColumns.includes('cpid') ? [{
@@ -866,12 +978,12 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   ];
 
   const filteredData = displayData.filter(item =>
-    item.make.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.model.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.type.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.serialNumber.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.cpid.toLowerCase().includes(searchText.toLowerCase()) ||
-    item.customer?.toLowerCase().includes(searchText.toLowerCase())
+    (item.make || '').toLowerCase().includes(searchText.toLowerCase()) ||
+    (item.model || '').toLowerCase().includes(searchText.toLowerCase()) ||
+    (item.type || '').toLowerCase().includes(searchText.toLowerCase()) ||
+    (item.serialNumber || '').toLowerCase().includes(searchText.toLowerCase()) ||
+    (item.cpid || '').toLowerCase().includes(searchText.toLowerCase()) ||
+    (item.customer || '').toLowerCase().includes(searchText.toLowerCase())
   ).sort((a, b) => {
     // Always put new chargers at the end
     if (a.isNew && !b.isNew) return 1;
@@ -906,7 +1018,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         />
       </div>
 
-      {/* Add Charger Button */}
+      {/* Request assignment (when chargers without serial) + Add Charger */}
       <div style={{
         marginBottom: '0px',
         marginTop: '-8px',
@@ -915,6 +1027,23 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         alignItems: 'center',
         gap: '8px'
       }}>
+        {hasChargersWithoutSerial && (
+          <Button
+            type="default"
+            onClick={handleRequestAssignmentClick}
+            style={{
+              fontSize: '12px',
+              padding: '4px 12px',
+              height: 'auto',
+              borderColor: colors.primary.main,
+              color: colors.primary.main,
+              borderRadius: '6px'
+            }}
+          >
+            Request charger assignment
+            {selectedWithoutSerial.length > 0 && ` (${selectedWithoutSerial.length} selected)`}
+          </Button>
+        )}
         <Popover
           trigger="click"
           placement="bottomRight"
@@ -967,16 +1096,24 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
 
       {/* Table */}
       <Table
+        rowSelection={hasChargersWithoutSerial ? {
+          selectedRowKeys: selectedRowKeys,
+          onChange: (keys) => setSelectedRowKeys(keys),
+          getCheckboxProps: (record: ChargerData) => ({
+            disabled: !hasNoSerial(record)
+          })
+        } : undefined}
         columns={columns}
         dataSource={filteredData}
         pagination={false}
         size="small"
+        rowKey="key"
         style={{
           borderRadius: 4,
           width: '100%'
         }}
         rowClassName={(record) =>
-          record.isNew ? 'new-charger-row' : 'existing-charger-row'
+          record.isNew ? 'new-charger-row' : hasNoSerial(record) ? 'charger-row-no-serial' : 'existing-charger-row'
         }
         className="charger-details-table"
         components={{
@@ -1138,6 +1275,74 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         }}>
           * Required fields. Please select both a reason and destination before proceeding with deletion.
         </div>
+      </Modal>
+
+      {/* Request charger assignment – select user */}
+      <Modal
+        title="Request charger assignment"
+        open={isRequestAssignmentModalVisible}
+        onCancel={() => {
+          setIsRequestAssignmentModalVisible(false);
+          setRequestAssignmentSelectedUser(null);
+        }}
+        onOk={handleRequestAssignmentConfirm}
+        okText="Send request"
+        cancelText="Cancel"
+        maskClosable={true}
+        okButtonProps={{
+          style: { backgroundColor: colors.primary.main, borderColor: colors.primary.main, color: '#fff' }
+        }}
+      >
+        <p style={{ marginBottom: 12 }}>
+          Send request for {selectedWithoutSerial.length} charger(s) to:
+        </p>
+        <Select
+          placeholder="Select user"
+          value={requestAssignmentSelectedUser}
+          onChange={setRequestAssignmentSelectedUser}
+          style={{ width: '100%' }}
+          showSearch
+          filterOption={(input, option) =>
+            (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+          }
+          options={userListForRequest.map(name => ({ label: name, value: name }))}
+        />
+      </Modal>
+
+      {/* Assign serial number */}
+      <Modal
+        title="Assign serial number"
+        open={isAssignModalVisible}
+        onCancel={handleAssignCancel}
+        onOk={handleAssignSave}
+        okText="Assign"
+        cancelText="Cancel"
+        maskClosable={true}
+        okButtonProps={{
+          style: { backgroundColor: colors.primary.main, borderColor: colors.primary.main, color: '#fff' }
+        }}
+      >
+        {assignChargerRecord && (
+          <>
+            <p style={{ marginBottom: 8, fontSize: 13, color: '#666' }}>
+              {assignChargerRecord.make} {assignChargerRecord.model}
+            </p>
+            <div style={{ marginBottom: 0 }}>
+              <label style={{ display: 'block', marginBottom: 6, fontWeight: 500 }}>Serial number</label>
+              <Select
+                placeholder="Select serial number"
+                value={assignSerialValue || undefined}
+                onChange={setAssignSerialValue}
+                style={{ width: '100%' }}
+                showSearch
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                }
+                options={getSerialOptionsForModel(assignChargerRecord.make, assignChargerRecord.model)}
+              />
+            </div>
+          </>
+        )}
       </Modal>
 
       {/* Add Charger Modal */}

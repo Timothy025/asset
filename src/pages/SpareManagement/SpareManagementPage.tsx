@@ -1581,7 +1581,7 @@ function SpareManagementPage() {
       ),
       onFilter: (value: boolean | Key, record: SparePart) => 
         dayjs(record.lastUpdated).format('YYYY-MM-DD') === String(value),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Invoice Number',
@@ -1670,7 +1670,7 @@ function SpareManagementPage() {
       ),
       onFilter: (value: boolean | Key, record: SparePart) => 
         record.purchaseDate ? dayjs(record.purchaseDate).format('YYYY-MM-DD') === String(value) : false,
-      render: (date: string) => date ? dayjs(date).format('DD MMM YYYY') : '-',
+      render: (date: string) => date ? dayjs(date).format('D MMM YYYY') : '-',
     },
     {
       title: 'Size',
@@ -1814,7 +1814,7 @@ function SpareManagementPage() {
       width: 120,
       ellipsis: true,
       sorter: (a: any, b: any) => dayjs(a.lastUpdated).unix() - dayjs(b.lastUpdated).unix(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Activity',
@@ -2013,7 +2013,7 @@ function SpareManagementPage() {
       width: 120,
       ellipsis: true,
       sorter: (a: any, b: any) => dayjs(a.lastUpdated).unix() - dayjs(b.lastUpdated).unix(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Activity',
@@ -2201,7 +2201,7 @@ function SpareManagementPage() {
       ),
       onFilter: (value: boolean | Key, record: SparePart) => 
         dayjs(record.lastUpdated).format('YYYY-MM-DD') === String(value),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     // Updated by column already added above; avoid duplicate
     {
@@ -2820,7 +2820,7 @@ function SpareManagementPage() {
                         />
                       )
                     }
-                    return date ? dayjs(date).format('DD MMM YYYY') : '-'
+                    return date ? dayjs(date).format('D MMM YYYY') : '-'
                   }
                 },
                 {
@@ -3066,7 +3066,7 @@ function SpareManagementPage() {
             <DatePicker
               style={{ width: '100%' }}
               placeholder="Select date of assigning"
-              format="DD MMM YYYY"
+              format="D MMM YYYY"
             />
           </Form.Item>
 
@@ -3306,7 +3306,7 @@ function SpareManagementPage() {
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap'
                       }}>
-                        {dayjs(date).format('DD MMM YYYY HH:mm')}
+                        {dayjs(date).format('D MMM YYYY HH:mm')}
                       </div>
                     )
                   },
@@ -4132,7 +4132,7 @@ function SpareManagementPage() {
                   dataIndex: 'purchaseDate',
                   key: 'purchaseDate',
                   width: 120,
-                  render: (date: string) => date ? dayjs(date).format('DD MMM YYYY') : '-',
+                  render: (date: string) => date ? dayjs(date).format('D MMM YYYY') : '-',
                 },
                 {
                   title: 'Size',

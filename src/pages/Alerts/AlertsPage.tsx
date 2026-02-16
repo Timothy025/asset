@@ -2758,7 +2758,7 @@ function AlertsPage() {
       sorter: (a: any, b: any) => new Date(a.received).getTime() - new Date(b.received).getTime(),
       render: (val: string) => {
         const date = new Date(val)
-        const dateStr = dayjs(val).format('DD MMM YYYY')
+        const dateStr = dayjs(val).format('D MMM YYYY')
         const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
         return (
           <div>

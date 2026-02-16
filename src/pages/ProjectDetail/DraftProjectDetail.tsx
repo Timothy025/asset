@@ -1100,7 +1100,7 @@ const DraftProjectDetail: React.FC = () => {
                 onChange={(date) => setTempBaselinePlannedStartDate(date ? date.format('YYYY-MM-DD') : '')}
                 placeholder="Select date"
                 style={{ flex: 1 }}
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
               />
               <Button
                 type="primary"
@@ -1151,7 +1151,7 @@ const DraftProjectDetail: React.FC = () => {
               onChange={(date) => setBaselinePlannedEndDate(date ? date.format('YYYY-MM-DD') : '')}
               placeholder="Select date"
               style={{ width: '100%' }}
-              format="DD MMM YYYY"
+              format="D MMM YYYY"
             />
           </div>
         </div>
@@ -1391,7 +1391,7 @@ const DraftProjectDetail: React.FC = () => {
                 width: 150,
                 render: (_: string, record: any) => (
                   <Text style={{ fontSize: '12px', color: '#262626' }}>
-                    {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
+                    {record.date ? dayjs(record.date).format('D MMM YYYY') : '-'}
                   </Text>
                 )
               },

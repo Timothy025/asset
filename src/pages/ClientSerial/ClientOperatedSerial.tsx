@@ -232,7 +232,7 @@ const ClientOperatedSerial: React.FC = () => {
         <Descriptions column={2} size="small" labelStyle={{ fontSize: 12 }} contentStyle={{ fontSize: 12 }}>
           <Descriptions.Item label="Client Name">{clientName}</Descriptions.Item>
           <Descriptions.Item label="Operated By">{operatedBy}</Descriptions.Item>
-          <Descriptions.Item label="AMC Date">{dayjs(amcDate).format('DD MMM YYYY')}</Descriptions.Item>
+          <Descriptions.Item label="AMC Date">{dayjs(amcDate).format('D MMM YYYY')}</Descriptions.Item>
           <Descriptions.Item label="Charger Condition">{chargerCondition}</Descriptions.Item>
           <Descriptions.Item label="Sold By">{soldBy}</Descriptions.Item>
           <Descriptions.Item label="Voltage Rating">500V DC</Descriptions.Item>
@@ -260,7 +260,7 @@ const ClientOperatedSerial: React.FC = () => {
               filters: [ { text: 'Maintenance', value: 'Maintenance' }, { text: 'Preventive', value: 'Preventive' }, { text: 'Replacement', value: 'Replacement' } ],
               onFilter: (v: any, r: WorkOrder) => r.type === v,
               render: (t: WorkOrder['type']) => <Tag color={t === 'Maintenance' ? 'blue' : t === 'Preventive' ? 'purple' : 'orange'}>{t}</Tag> },
-            { title: 'Date', dataIndex: 'date', key: 'date', width: 120, render: (d: string) => dayjs(d).format('DD MMM YYYY') },
+            { title: 'Date', dataIndex: 'date', key: 'date', width: 120, render: (d: string) => dayjs(d).format('D MMM YYYY') },
             { title: 'Technician', dataIndex: 'technician', key: 'technician', width: 150 },
             { title: 'Description', dataIndex: 'description', key: 'description', ellipsis: true },
             { title: 'Status', dataIndex: 'status', key: 'status', width: 120,
@@ -368,7 +368,7 @@ const ClientOperatedSerial: React.FC = () => {
                 {e.description && <div style={{ color: '#555', marginTop: 4 }}>{e.description}</div>}
                 <div style={{ color: '#777', marginTop: 6, fontSize: 12 }}>Serial {serialNumber}{e.cpid ? ` (CPID: ${e.cpid})` : ''}</div>
               </div>
-              <div style={{ color: '#999', fontSize: 12, whiteSpace: 'nowrap' }}>{dayjs(e.timestamp).format('MMM D, YYYY')}</div>
+              <div style={{ color: '#999', fontSize: 12, whiteSpace: 'nowrap' }}>{dayjs(e.timestamp).format('D MMM YYYY')}</div>
             </div>
           ))}
         </div>

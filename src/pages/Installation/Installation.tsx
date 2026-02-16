@@ -7,6 +7,7 @@ import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag } from '@fortawesome/free-solid-svg-icons';
+import { FilterFilled } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { colors } from '../../styles/theme';
@@ -267,7 +268,23 @@ interface TableFilters {
     stage?: string;
     chargerType?: string;
     financeStatus?: string;
+    stage1?: string;
+    stage2?: string;
+    stage3?: string;
+    stage4?: string;
+    stage5?: string;
+    stage6?: string;
+    stage7?: string;
+    stage8?: string;
+    stage9?: string;
+    [key: string]: string | undefined; // allow column keys from Table onChange (e.g. stationName, chargers)
 }
+
+const stageFilterOptions = [
+    { text: 'Not started', value: 'not-started' },
+    { text: 'In-progress', value: 'in-progress' },
+    { text: 'Completed', value: 'completed' },
+];
 
 const ProjectChart = React.memo(({
     chartData,
@@ -766,9 +783,10 @@ const Installation: React.FC = () => {
             const searchMatch = !searchTerm || project.stationName.toLowerCase().includes(searchTerm.toLowerCase());
             const stageProcessMatch = !selectedStageProcess || true; // Simplified for now
 
-            // Table filters
-            const projectNameMatch = !tableFilters.projectName || project.stationName === tableFilters.projectName;
-            const assigneeMatch = !tableFilters.assignee || (project.assignees && project.assignees.includes(tableFilters.assignee));
+            // Table filters (keys match column keys from Table onChange: stationName, assignees, etc.)
+            const projectNameMatch = !(tableFilters.stationName ?? tableFilters.projectName) || project.stationName === (tableFilters.stationName ?? tableFilters.projectName);
+            const assigneeMatch = !(tableFilters.assignees ?? tableFilters.assignee) || (project.assignees && project.assignees.includes((tableFilters.assignees ?? tableFilters.assignee)!));
+            const teamLeadMatch = !tableFilters.teamLead || (project.assignees?.[0] === tableFilters.teamLead);
             const tableStatusMatch = !tableFilters.status || project.status === tableFilters.status;
             const tableProgramMatch = !tableFilters.program || programsData.find(p => p.name === tableFilters.program)?.projects.some(proj => proj.key === project.key);
             const stageFilterMatch = !tableFilters.stage || Object.values(project.stages).some((stage: any) =>
@@ -790,9 +808,31 @@ const Installation: React.FC = () => {
             // Priority filter removed since ProjectData doesn't have a priority property
             const priorityMatch = true;
 
+            // Stage-specific filters
+            const checkStageMatch = (stageKey: string, filterValue?: string) => {
+                if (!filterValue) return true;
+                const stageData = (project.stages as any)?.[stageKey] || { progress: 0, isCompleted: false };
+                if (filterValue === 'not-started') return !stageData.isCompleted && stageData.progress === 0;
+                if (filterValue === 'in-progress') return !stageData.isCompleted && stageData.progress > 0;
+                if (filterValue === 'completed') return stageData.isCompleted;
+                return true;
+            };
+
+            const stage1Match = checkStageMatch('technical-site-survey', tableFilters.stage1);
+            const stage2Match = checkStageMatch('preliminary-quotation', tableFilters.stage2);
+            const stage3Match = checkStageMatch('executive-design', tableFilters.stage3);
+            const stage4Match = checkStageMatch('quotation', tableFilters.stage4);
+            const stage5Match = checkStageMatch('permitting', tableFilters.stage5);
+            const stage6Match = checkStageMatch('installation-planning', tableFilters.stage6);
+            const stage7Match = checkStageMatch('installation', tableFilters.stage7);
+            const stage8Match = checkStageMatch('grid-connection-waiting', tableFilters.stage8);
+            const stage9Match = checkStageMatch('commissioning', tableFilters.stage9);
+
             return statusMatch && stageMatch && programMatch && searchMatch && stageProcessMatch &&
-                projectNameMatch && assigneeMatch && tableStatusMatch && tableProgramMatch &&
-                stageFilterMatch && chargerTypeMatch && priorityMatch && financeStatusMatch;
+                projectNameMatch && assigneeMatch && teamLeadMatch && tableStatusMatch && tableProgramMatch &&
+                stageFilterMatch && chargerTypeMatch && priorityMatch && financeStatusMatch &&
+                stage1Match && stage2Match && stage3Match && stage4Match && stage5Match &&
+                stage6Match && stage7Match && stage8Match && stage9Match;
         });
     }, [projectsData, statusFilter, stageFilter, programFilter, programsData, searchTerm, selectedStageProcess, tableFilters]);
 
@@ -944,7 +984,7 @@ const Installation: React.FC = () => {
     // Helper function to format dates for tooltips
     const formatTooltipDate = (dateString: string | null) => {
         if (!dateString) return 'Not set';
-        return dayjs(dateString).format('DD MMM YYYY');
+        return dayjs(dateString).format('D MMM YYYY');
     };
 
     // Helper function to generate timeline bar tooltip content
@@ -955,7 +995,7 @@ const Installation: React.FC = () => {
         const actualStartVal = project.actualStart || project.plannedStart;
         const actualEndVal = project.actualEnd ? project.actualEnd : null;
 
-        const format = (d: string | null) => (d ? dayjs(d).format('DD MMM YYYY') : 'Not set');
+        const format = (d: string | null) => (d ? dayjs(d).format('D MMM YYYY') : 'Not set');
         const baselineText = `${format(plannedStart)} to ${format(plannedEnd)}`;
         const actualText = actualEndVal
             ? `${format(actualStartVal)} to ${format(actualEndVal)}`
@@ -1110,7 +1150,7 @@ const Installation: React.FC = () => {
             return {
                 left: `${percent}%`,
                 milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
-                milestoneDate: dayjs(milestoneDate).format('DD MMM YYYY'),
+                milestoneDate: dayjs(milestoneDate).format('D MMM YYYY'),
                 color: '#722ed1', // Milestone color
                 isCrossed: milestoneDate <= today
             };
@@ -1152,7 +1192,7 @@ const Installation: React.FC = () => {
         return [{
             left: `${fcAbsolutePercent}%`,
             fcNumber: fcVersion,
-            fcDate: dayjs(fcDate).format('DD MMM YYYY'),
+            fcDate: dayjs(fcDate).format('D MMM YYYY'),
             color: fcColor,
             isCrossed: isCrossed
         }];
@@ -1708,7 +1748,7 @@ const Installation: React.FC = () => {
             return [{
                 left: `${fcTimelinePercent}%`,
                 fcNumber: fcVersion,
-                fcDate: dayjs(fcDate).format('DD MMM YYYY'),
+                fcDate: dayjs(fcDate).format('D MMM YYYY'),
                 color: fcColor,
                 isCrossed: isCrossed
             }];
@@ -1747,7 +1787,7 @@ const Installation: React.FC = () => {
                 return {
                     left: `${percent}%`,
                     milestoneName: milestoneNames[index] || `Milestone ${index + 1}`,
-                    milestoneDate: dayjs(milestoneDate).format('DD MMM YYYY'),
+                    milestoneDate: dayjs(milestoneDate).format('D MMM YYYY'),
                     color: '#722ed1', // Milestone color
                     isCrossed: milestoneDate <= today
                 };
@@ -2513,7 +2553,7 @@ const Installation: React.FC = () => {
                                                         </div>
                                                         <div style={{ fontSize: '10px', color: '#262626' }}>
                                                             {program.projects[0]?.plannedStart ? 
-                                                                `${dayjs(program.projects[0].plannedStart).format('DD MMM YYYY')} - ${dayjs(program.projects[0].plannedEnd || program.projects[0].plannedStart).format('DD MMM YYYY')}` 
+                                                                `${dayjs(program.projects[0].plannedStart).format('D MMM YYYY')} - ${dayjs(program.projects[0].plannedEnd || program.projects[0].plannedStart).format('D MMM YYYY')}` 
                                                                 : 'TBD'
                                                             }
                                                         </div>
@@ -2689,6 +2729,103 @@ const Installation: React.FC = () => {
                                                 }
                                             }] : [];
 
+                                            // Helper for rendering truncating column titles
+                                            const renderColumnTitle = (title: string, fullTitle?: string) => (
+                                                <Tooltip title={fullTitle || title}>
+                                                    <div style={{
+                                                        fontSize: '13px',
+                                                        fontWeight: 'normal',
+                                                        whiteSpace: 'nowrap',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        maxWidth: 'calc(100% - 15px)', // Adjust for filter icon
+                                                        display: 'block'
+                                                    }}>
+                                                        {title}
+                                                    </div>
+                                                </Tooltip>
+                                            );
+
+                                            const renderFilterIcon = (filtered: boolean) => (
+                                                <FilterFilled style={{ color: filtered ? colors.primary.main : undefined }} />
+                                            );
+
+
+                                            // Helper to render DSO Application Status
+                                            const renderDsoStatus = (record: any) => {
+                                                // Mock logic to generate deterministic status based on project ID
+                                                // In a real app, these values would come from the backend api
+                                                const projectId = parseInt(record.key || '0', 10);
+                                                const scenario = projectId % 4;
+
+                                                // Scenario 0: Completed
+                                                if (scenario === 0) {
+                                                    return (
+                                                        <span style={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
+                                                            <div style={{
+                                                                backgroundColor: '#52c41a',
+                                                                width: '12px',
+                                                                height: '12px',
+                                                                borderRadius: '50%',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                flexShrink: 0
+                                                            }}>
+                                                                <FontAwesomeIcon
+                                                                    icon={faCheck}
+                                                                    style={{ color: 'white', fontSize: '7px' }}
+                                                                />
+                                                            </div>
+                                                            <span style={{
+                                                                color: '#52c41a',
+                                                                fontWeight: 500,
+                                                                fontSize: '13px'
+                                                            }}>
+                                                                Completed
+                                                            </span>
+                                                        </span>
+                                                    );
+                                                }
+
+                                                let elapsedDays, totalDays;
+
+                                                // Scenario 1: Red (Crossed deadline)
+                                                if (scenario === 1) {
+                                                    totalDays = 30;
+                                                    elapsedDays = 35;
+                                                }
+                                                // Scenario 2: Amber (Less than 7 days remaining)
+                                                else if (scenario === 2) {
+                                                    totalDays = 30;
+                                                    elapsedDays = 25; // 5 days remaining
+                                                }
+                                                // Scenario 3: Green (More than 7 days remaining)
+                                                else {
+                                                    totalDays = 45;
+                                                    elapsedDays = 20; // 25 days remaining
+                                                }
+
+                                                const remainingDays = totalDays - elapsedDays;
+                                                let color = '#52c41a'; // Green
+
+                                                if (remainingDays < 0) {
+                                                    color = '#f5222d'; // Red
+                                                } else if (remainingDays < 7) {
+                                                    color = '#fa8c16'; // Amber
+                                                }
+
+                                                return (
+                                                    <span style={{
+                                                        color: color,
+                                                        fontWeight: 500,
+                                                        fontSize: '13px'
+                                                    }}>
+                                                        {elapsedDays}/{totalDays} days
+                                                    </span>
+                                                );
+                                            };
+
                                             const allColumns = [
                                                 ...selectionColumn,
                                                 // Drag handle column - only show when groupByProgram is enabled
@@ -2734,7 +2871,9 @@ const Installation: React.FC = () => {
                                                         text: name,
                                                         value: name
                                                     })),
+                                                    filterIcon: renderFilterIcon,
                                                     filterSearch: true,
+                                                    filteredValue: tableFilters.stationName ? [tableFilters.stationName] : null,
                                                     onFilter: (value: boolean | React.Key, record: any) => record.stationName === value,
                                                     fixed: 'left' as const,
                                                     sorter: (a: any, b: any) => a.stationName.localeCompare(b.stationName),
@@ -2768,6 +2907,8 @@ const Installation: React.FC = () => {
                                                             { text: 'Mixed', value: 'Mixed' },
                                                             { text: 'No Chargers', value: 'None' }
                                                         ],
+                                                        filterIcon: renderFilterIcon,
+                                                        filteredValue: tableFilters.chargers ? [tableFilters.chargers] : null,
                                                         onFilter: (value: boolean | React.Key, record: any) => {
                                                             if (!record.chargers || record.chargers.length === 0) {
                                                                 return value === 'None';
@@ -2936,7 +3077,9 @@ const Installation: React.FC = () => {
                                                                 text: name,
                                                                 value: name
                                                             })),
+                                                            filterIcon: renderFilterIcon,
                                                             filterSearch: true,
+                                                            filteredValue: tableFilters.teamLead ? [tableFilters.teamLead] : null,
                                                             onFilter: (value: boolean | React.Key, record: any) => {
                                                                 const lead = record.assignees?.[0];
                                                                 return !!lead && lead === value;
@@ -2982,7 +3125,9 @@ const Installation: React.FC = () => {
                                                                 text: name,
                                                                 value: name
                                                             })),
+                                                            filterIcon: renderFilterIcon,
                                                             filterSearch: true,
+                                                            filteredValue: tableFilters.assignees ? [tableFilters.assignees] : null,
                                                             onFilter: (value: boolean | React.Key, record: any) => {
                                                                 return record.assignees?.includes(value.toString()) || false;
                                                             },
@@ -3091,7 +3236,9 @@ const Installation: React.FC = () => {
                                                                 { text: 'Steve Wilson', value: 'Steve Wilson' },
                                                                 { text: 'Karen Brown', value: 'Karen Brown' }
                                                             ],
+                                                            filterIcon: renderFilterIcon,
                                                             filterSearch: true,
+                                                            filteredValue: tableFilters.assignees ? [tableFilters.assignees] : null,
                                                             onFilter: (value: boolean | React.Key, record: any) => {
                                                                 return record.assignees?.includes(value.toString()) || false;
                                                             },
@@ -3176,7 +3323,9 @@ const Installation: React.FC = () => {
                                                         { text: 'On-Hold', value: 'on-hold' },
                                                         { text: 'Deactivated', value: 'deactivated' }
                                                     ],
+                                                    filterIcon: renderFilterIcon,
                                                     filterSearch: true,
+                                                    filteredValue: tableFilters.archivedType ? [tableFilters.archivedType] : null,
                                                     onFilter: (value: boolean | React.Key, record: any) => record.archivedType === value,
                                                     render: (archivedType: string) => {
                                                         if (!archivedType) return <span style={{ textAlign: 'left', display: 'block' }}>-</span>;
@@ -3255,11 +3404,15 @@ const Installation: React.FC = () => {
                                                     width: 720, // 9 stages × 80px each
                                                     children: [
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Tech Survey</span>,
+                                                            title: renderColumnTitle('Tech Survey', 'Technical Site Survey'),
                                                             dataIndex: 'stage1',
                                                             key: 'stage1',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage1 ? [tableFilters.stage1] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['technical-site-survey'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3272,11 +3425,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Prelim Quote</span>,
+                                                            title: renderColumnTitle('Prelim Quote', 'Preliminary Quotation'),
                                                             dataIndex: 'stage2',
                                                             key: 'stage2',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage2 ? [tableFilters.stage2] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['preliminary-quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3289,11 +3446,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Exec Design</span>,
+                                                            title: renderColumnTitle('Exec Design', 'Executive Design'),
                                                             dataIndex: 'stage3',
                                                             key: 'stage3',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage3 ? [tableFilters.stage3] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['executive-design'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3306,11 +3467,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Quotation</span>,
+                                                            title: renderColumnTitle('Quotation'),
                                                             dataIndex: 'stage4',
                                                             key: 'stage4',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage4 ? [tableFilters.stage4] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['quotation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3323,11 +3488,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Permitting</span>,
+                                                            title: renderColumnTitle('Permitting'),
                                                             dataIndex: 'stage5',
                                                             key: 'stage5',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage5 ? [tableFilters.stage5] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['permitting'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3340,11 +3509,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Install Plan</span>,
+                                                            title: renderColumnTitle('Install Plan', 'Installation Planning'),
                                                             dataIndex: 'stage6',
                                                             key: 'stage6',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage6 ? [tableFilters.stage6] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['installation-planning'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3357,11 +3530,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Installation</span>,
+                                                            title: renderColumnTitle('Installation'),
                                                             dataIndex: 'stage7',
                                                             key: 'stage7',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage7 ? [tableFilters.stage7] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['installation'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3374,11 +3551,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Grid Wait</span>,
+                                                            title: renderColumnTitle('Grid Wait', 'Grid Connection Waiting'),
                                                             dataIndex: 'stage8',
                                                             key: 'stage8',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage8 ? [tableFilters.stage8] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['grid-connection-waiting'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3391,11 +3572,15 @@ const Installation: React.FC = () => {
                                                             }
                                                         },
                                                         {
-                                                            title: <span style={{ fontSize: '13px', fontWeight: 'normal', whiteSpace: 'nowrap' }}>Commissioning</span>,
+                                                            title: renderColumnTitle('Commissioning'),
                                                             dataIndex: 'stage9',
                                                             key: 'stage9',
                                                             width: 80,
                                                             align: 'center' as const,
+                                                            filters: stageFilterOptions,
+                                                            filterIcon: renderFilterIcon,
+                                                            filterMultiple: false,
+                                                            filteredValue: tableFilters.stage9 ? [tableFilters.stage9] : null,
                                                             render: (_: any, record: any) => {
                                                                 const stageData = record.stages?.['commissioning'] || { progress: 0, isCompleted: false, isDelayed: false };
                                                                 return (
@@ -3406,9 +3591,16 @@ const Installation: React.FC = () => {
                                                                     />
                                                                 );
                                                             }
-                                                        }
+                                                        },
                                                     ]
                                                 }] : []),
+                                                {
+                                                    title: 'DSO Appln. Status',
+                                                    key: 'dsoStatus',
+                                                    width: 140,
+                                                    align: 'left' as const,
+                                                    render: (text: string, record: any) => renderDsoStatus(record)
+                                                },
                                                 // Finance Status column - only for in-progress and completed tabs
                                                 ...(selectedTab === 'in-progress' || selectedTab === 'completed' ? [{
                                                     title: 'Finance Status',
@@ -3420,6 +3612,7 @@ const Installation: React.FC = () => {
                                                         { text: 'On Budget', value: 'on-budget' },
                                                         { text: 'Over Budget', value: 'over-budget' }
                                                     ],
+                                                    filterIcon: renderFilterIcon,
                                                     filterSearch: false,
                                                     filteredValue: tableFilters.financeStatus ? [tableFilters.financeStatus] : null,
                                                     onFilter: (value: boolean | React.Key, record: any) => {
@@ -3533,6 +3726,7 @@ const Installation: React.FC = () => {
                                                             return getDate(a) - getDate(b);
                                                         },
                                                         sortDirections: ['ascend', 'descend'] as any[],
+                                                        filteredValue: tableFilters.archivedDate ? [tableFilters.archivedDate] : null,
                                                         filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
                                                             <div style={{ padding: 8 }}>
                                                                 <DatePicker.RangePicker
@@ -3571,7 +3765,7 @@ const Installation: React.FC = () => {
                                                             </div>
                                                         ),
                                                         filterIcon: (filtered: boolean) => (
-                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                            <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? colors.primary.main : undefined }} />
                                                         ),
                                                         onFilter: (value: boolean | React.Key, record: any) => {
                                                             if (!value) return true;
@@ -3595,7 +3789,7 @@ const Installation: React.FC = () => {
                                                             if (!baseDate) return <span>-</span>;
                                                             const date = new Date(baseDate);
                                                             if (Number.isNaN(date.getTime())) return <span>-</span>;
-                                                            const formatted = dayjs(date).format('DD MMM YYYY');
+                                                            const formatted = dayjs(date).format('D MMM YYYY');
                                                             return (
                                                                 <span>{formatted}</span>
                                                             );
@@ -3791,7 +3985,7 @@ const Installation: React.FC = () => {
                                                                 cpid: `CPID${String(record.key || index).padStart(3, '0')}`,
                                                                 make: charger.make || 'ABB',
                                                                 model: charger.model || 'Terra 184',
-                                                                liveDate: liveDate.format('DD MMM YYYY')
+                                                                liveDate: liveDate.format('D MMM YYYY')
                                                             };
                                                         });
 
@@ -3908,6 +4102,7 @@ const Installation: React.FC = () => {
                                                     fixed: 'right' as const,
                                                     sorter: (a: any, b: any) => new Date(a.fcDate || 0).getTime() - new Date(b.fcDate || 0).getTime(),
                                                     sortDirections: ['ascend', 'descend'] as any[],
+                                                    filteredValue: tableFilters.fc ? [tableFilters.fc] : null,
                                                     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
                                                         <div style={{ padding: 8 }}>
                                                             <DatePicker.RangePicker
@@ -3946,7 +4141,7 @@ const Installation: React.FC = () => {
                                                         </div>
                                                     ),
                                                     filterIcon: (filtered: boolean) => (
-                                                        <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? '#1890ff' : undefined }} />
+                                                        <FontAwesomeIcon icon={faCalendar} style={{ color: filtered ? colors.primary.main : undefined }} />
                                                     ),
                                                     onFilter: (value: boolean | React.Key, record: any) => {
                                                         if (!value) return true;
@@ -3969,7 +4164,7 @@ const Installation: React.FC = () => {
                                                         const fcVersion = record.fcVersion || 1;
 
                                                         const date = new Date(fcDate);
-                                                        const formattedDate = dayjs(date).format('DD MMM YYYY');
+                                                        const formattedDate = dayjs(date).format('D MMM YYYY');
 
                                                         return (
                                                             <span className="fc-column-content" style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'center', overflow: 'hidden' }}>
@@ -3981,7 +4176,7 @@ const Installation: React.FC = () => {
                                                                 >
                                                                     <DatePicker
                                                                         value={dayjs(fcDate)}
-                                                                        format="DD MMM YYYY"
+                                                                        format="D MMM YYYY"
                                                                         size="small"
                                                                         suffixIcon={null}
                                                                         allowClear={false}
@@ -4406,7 +4601,7 @@ const Installation: React.FC = () => {
                                                     {timelineWeeks.map((weekData, index) => (
                                                         <div key={index} className={`timeline-week-header ${index === timelineWeeks.length - 1 ? 'last-child' : ''}`}>
                                                             <Tooltip
-                                                                title={`${dayjs(weekData.startDate).format('DD MMM YYYY')} - ${dayjs(weekData.endDate).format('DD MMM YYYY')}`}
+                                                                title={`${dayjs(weekData.startDate).format('D MMM YYYY')} - ${dayjs(weekData.endDate).format('D MMM YYYY')}`}
                                                                 placement="top"
                                                             >
                                                                 <Text style={{ fontSize: '10px', fontWeight: 'bold', color: '#262626', whiteSpace: 'nowrap' }}>
@@ -4841,7 +5036,7 @@ const Installation: React.FC = () => {
                                                             CURRENT
                                                         </Tag>
                                                         <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                                                            {editingProject?.fcDate ? dayjs(editingProject.fcDate).format('DD MMM YYYY') : 'Not set'}
+                                                            {editingProject?.fcDate ? dayjs(editingProject.fcDate).format('D MMM YYYY') : 'Not set'}
                                                         </Text>
                                                     </div>
                                                     <div style={{ position: 'relative' }}>

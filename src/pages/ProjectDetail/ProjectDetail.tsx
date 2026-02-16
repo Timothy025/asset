@@ -50,8 +50,18 @@ import { mockProjectData, mockTasksData } from './data/mockData';
 import prototypeData from '../../assets/prototypeData.json';
 import './ProjectDetail.css';
 import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
+
+dayjs.extend(customParseFormat);
 
 const { Title, Text } = Typography;
+
+const DATE_DISPLAY_FORMAT = 'D MMM YYYY';
+function formatDateDisplay(value: string | undefined): string {
+  if (!value || !value.trim()) return value || '-';
+  const parsed = dayjs(value, ['DD/MM/YYYY', 'YYYY-MM-DD', 'D MMM YYYY'], true);
+  return parsed.isValid() ? parsed.format(DATE_DISPLAY_FORMAT) : value;
+}
 const { TextArea } = Input;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -603,8 +613,8 @@ const ProjectDetail: React.FC = () => {
     status: []
   });
 
-  // Mock charger data
-  const [chargerData, setChargerData] = useState<ChargerData[]>([
+  // Charger data: for project 1 we show 3 chargers without serial numbers (request assignment demo)
+  const defaultChargerData: ChargerData[] = [
     {
       key: '1',
       cpid: 'NED-30012',
@@ -627,7 +637,24 @@ const ProjectDetail: React.FC = () => {
       numberOfConnectors: 1,
       operatedBy: 'Client'
     }
-  ]);
+  ];
+
+  const project1ChargerDataWithoutSerial: ChargerData[] = [
+    { key: 'p1-c1', cpid: '', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company' },
+    { key: 'p1-c2', cpid: '', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company' },
+    { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company' }
+  ];
+
+  const [chargerData, setChargerData] = useState<ChargerData[]>(defaultChargerData);
+
+  useEffect(() => {
+    if (projectId === '1') {
+      setChargerData(project1ChargerDataWithoutSerial);
+    } else {
+      setChargerData(defaultChargerData);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only run when projectId changes
+  }, [projectId]);
 
 
   // Draft list view state variables
@@ -2020,7 +2047,7 @@ const ProjectDetail: React.FC = () => {
                     {project.fcVersion}
                   </span>
                   <span style={{ color: '#6b778c', fontSize: '12px' }}>
-                    {dayjs(project.fcDate).format('DD MMM YYYY')}
+                    {dayjs(project.fcDate).format('D MMM YYYY')}
                   </span>
                   <Tooltip
                     title="Forecast (FC) represents the most current and accurate completion date for this project based on all available information and current progress."
@@ -2342,22 +2369,22 @@ const ProjectDetail: React.FC = () => {
 
                   // For Time to ground: from project start
                   if (kpiId === 'kpi_time_to_ground') {
-                    return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
+                    return projectStart.add(targetDays, 'day').format('D MMM YYYY');
                   }
 
                   // For Time to market: from project start
                   if (kpiId === 'kpi_time_to_market') {
-                    return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
+                    return projectStart.add(targetDays, 'day').format('D MMM YYYY');
                   }
 
                   // For Awaiting connection: from grid connection waiting stage start
                   if (kpiId === 'kpi_awaiting_connection') {
                     const gridStage = project.stages['grid-connection-waiting'];
                     if (gridStage && gridStage.startDate) {
-                      return dayjs(gridStage.startDate).add(targetDays, 'day').format('MMM DD, YYYY');
+                      return dayjs(gridStage.startDate).add(targetDays, 'day').format('D MMM YYYY');
                     }
                     // If stage hasn't started, calculate from project start as fallback
-                    return projectStart.add(targetDays, 'day').format('MMM DD, YYYY');
+                    return projectStart.add(targetDays, 'day').format('D MMM YYYY');
                   }
 
                   return null;
@@ -3130,14 +3157,15 @@ const ProjectDetail: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Process Start Date</span>
                       {editingSections.dsoDetails ? (
-                        <Input
-                          value={editableData.processStartDate}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, processStartDate: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        <DatePicker
+                          value={editableData.processStartDate ? dayjs(editableData.processStartDate, ['DD/MM/YYYY', 'YYYY-MM-DD', 'D MMM YYYY'], true).isValid() ? dayjs(editableData.processStartDate, ['DD/MM/YYYY', 'YYYY-MM-DD', 'D MMM YYYY']) : null : null}
+                          onChange={(date) => setEditableData(prev => ({ ...prev, processStartDate: date ? date.format('YYYY-MM-DD') : '' }))}
+                          format={DATE_DISPLAY_FORMAT}
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
                           size="small"
                         />
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.processStartDate}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{formatDateDisplay(editableData.processStartDate)}</span>
                       )}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -3378,11 +3406,11 @@ const ProjectDetail: React.FC = () => {
                           onChange={(date) => setEditableData(prev => ({ ...prev, signatureDate: date ? date.format('YYYY-MM-DD') : '' }))}
                           style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
-                          format="DD MMM YYYY"
+                          format="D MMM YYYY"
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                          {editableData.signatureDate ? dayjs(editableData.signatureDate).format('DD MMM YYYY') : '-'}
+                          {editableData.signatureDate ? dayjs(editableData.signatureDate).format('D MMM YYYY') : '-'}
                         </span>
                       )}
                     </div>
@@ -3704,7 +3732,7 @@ const ProjectDetail: React.FC = () => {
                           onChange={(date) => setEditableData(prev => ({ ...prev, dataKo: date ? date.format('YYYY-MM-DD') : '' }))}
                           style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', width: '100%' }}
                           size="small"
-                          format="DD MMM YYYY"
+                          format="D MMM YYYY"
                         />
                       ) : (
                         <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dataKo || '-'}</span>
@@ -4166,7 +4194,7 @@ const ProjectDetail: React.FC = () => {
                             </Tag>
                           )}
                           <Text style={{ fontSize: '11px', color: '#1890ff', fontWeight: '500' }}>
-                            {dayjs(history.date).format('DD MMM YYYY')}
+                            {dayjs(history.date).format('D MMM YYYY')}
                           </Text>
                         </div>
                         {index === 0 && (
@@ -4300,7 +4328,7 @@ const ProjectDetail: React.FC = () => {
                         )}
                       </div>
                       <Text type="secondary" style={{ fontSize: '10px', color: '#6b778c' }}>
-                        Changed by {history.changedBy} on {dayjs(history.changedAt).format('DD MMM YYYY')}
+                        Changed by {history.changedBy} on {dayjs(history.changedAt).format('D MMM YYYY')}
                       </Text>
                     </div>
                   )
@@ -4427,7 +4455,7 @@ const ProjectDetail: React.FC = () => {
                         <DatePicker
                           value={editingDateValue}
                           onChange={(date) => setEditingDateValue(date)}
-                          format="DD MMM YYYY"
+                          format="D MMM YYYY"
                           size="small"
                           style={{ width: 120 }}
                           autoFocus
@@ -4456,7 +4484,7 @@ const ProjectDetail: React.FC = () => {
                       style={{ fontSize: '12px', color: '#262626', cursor: 'pointer' }}
                       onClick={() => handleMilestoneDateEdit(record.id, record.date)}
                     >
-                      {record.date ? dayjs(record.date).format('DD MMM YYYY') : '-'}
+                      {record.date ? dayjs(record.date).format('D MMM YYYY') : '-'}
                     </Text>
                   );
                 }
@@ -5585,7 +5613,7 @@ const ProjectDetail: React.FC = () => {
                 />
                 {editingMilestoneRulesState.duration && milestone.date && (
                   <Text type="secondary" style={{ fontSize: '11px', marginTop: '4px', display: 'block' }}>
-                    End Date: {dayjs(milestone.date).add(editingMilestoneRulesState.duration, 'day').format('DD MMM YYYY')}
+                    End Date: {dayjs(milestone.date).add(editingMilestoneRulesState.duration, 'day').format('D MMM YYYY')}
                   </Text>
                 )}
               </div>
@@ -5665,7 +5693,7 @@ const ProjectDetail: React.FC = () => {
               Are you sure you want to update the FC?
             </div>
             <div style={{ fontSize: '11px', color: '#595959' }}>
-              This will change the Forecast date to {selectedFCDate ? dayjs(selectedFCDate).format('DD MMM YYYY') : ''}
+              This will change the Forecast date to {selectedFCDate ? dayjs(selectedFCDate).format('D MMM YYYY') : ''}
             </div>
           </div>
 
@@ -6110,7 +6138,7 @@ const ProjectDetail: React.FC = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Text type="secondary" style={{ fontSize: '11px' }}>Date Range:</Text>
                         <Text style={{ fontSize: '11px' }}>
-                          {startDate.format('DD MMM YYYY')} - {endDate.format('DD MMM YYYY')}
+                          {startDate.format('D MMM YYYY')} - {endDate.format('D MMM YYYY')}
                         </Text>
                         <Button
                           type="text"

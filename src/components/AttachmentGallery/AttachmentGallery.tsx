@@ -1113,7 +1113,7 @@ const AttachmentGallery: React.FC<AttachmentGalleryProps> = ({
 
   const formatDate = (date?: string) => {
     if (!date) return 'N/A';
-    return dayjs(date).format('DD MMM YYYY HH:mm');
+    return dayjs(date).format('D MMM YYYY HH:mm');
   };
 
   const handleDelete = (e: React.MouseEvent, attachment: Attachment, _index: number) => {

@@ -410,7 +410,7 @@ const GanttView: React.FC<GanttViewProps> = ({
         name: 'start',
         label: 'Start',
         width: 100,
-        template: (task: any): string => task.start ? dayjs(task.start).format('DD-MM-YYYY') : '-'
+        template: (task: any): string => task.start ? dayjs(task.start).format('D MMM YYYY') : '-'
       }
     ],
     markers: [],

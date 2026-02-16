@@ -1296,7 +1296,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp)
-    return dayjs(timestamp).format('DD MMM YYYY') + ' at ' + date.toLocaleTimeString('en-US', {
+    return dayjs(timestamp).format('D MMM YYYY') + ' at ' + date.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true
@@ -1307,14 +1307,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   //   // Unused function - kept for potential future use
   // const formatDateRange = (startDate: string, endDate?: string) => {
   //   const start = dayjs(startDate)
-  //   const startFormatted = start.format('DD MMM YYYY')
+  //   const startFormatted = start.format('D MMM YYYY')
   //
   //   if (!endDate) {
   //     return startFormatted
   //   }
   //
   //   const end = dayjs(endDate)
-  //   const endFormatted = end.format('DD MMM YYYY')
+  //   const endFormatted = end.format('D MMM YYYY')
   //
   //   return `${startFormatted} - ${endFormatted}`
   // }

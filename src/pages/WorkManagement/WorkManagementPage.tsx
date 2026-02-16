@@ -1273,7 +1273,7 @@ const WorkManagementPage: React.FC = () => {
       ),
       onFilter: (value: any, record: ServiceWork) => record.scheduledDate === value,
       render: (date: string) => (
-        <span>{dayjs(date).format('DD MMM YYYY')}</span>
+        <span>{dayjs(date).format('D MMM YYYY')}</span>
       ),
     },
     {

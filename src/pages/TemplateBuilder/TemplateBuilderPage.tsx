@@ -92,10 +92,41 @@ export interface ChecklistItem {
   emailScheduleType?: EmailScheduleType
 }
 
+export const AVAILABLE_USERS = [
+  'Sarah Johnson',
+  'Mike Chen',
+  'Emma Davis',
+  'David Wilson',
+  'Lisa Rodriguez',
+  'Alex Thompson',
+  'Maria Garcia',
+  'John Smith',
+  'Anna Lee',
+  'Robert Brown',
+  'Jennifer White',
+  'Dr. Michael Chang',
+  'Nurse Sarah Park',
+  'Carlos Mendez',
+  'Sophie Turner',
+  'Ryan Adams',
+  'Tom Anderson',
+  'Jessica Kim',
+  'Amanda Foster',
+  'Daniel Lee',
+  'Rachel Green',
+  'Kevin Martinez',
+  'Lisa Wang',
+  'Mark Johnson',
+  'Patricia Davis',
+  'Steve Wilson',
+  'Karen Brown'
+];
+
 export interface SubStage {
   id: string
   title: string
   assignees: string[]
+  defaultAssignee?: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   items: ChecklistItem[]
   milestoneStartDateId?: string
@@ -2938,7 +2969,7 @@ const TemplateBuilderPage: React.FC = () => {
           width: 120,
           align: 'center' as const,
           template: (task: any): string => {
-            return dayjs(task.start).format('DD-MM-YYYY');
+            return dayjs(task.start).format('D MMM YYYY');
           }
         }
       ],

@@ -269,7 +269,7 @@ function ChargingStationDetail() {
 
   const handleAssignSpareSubmit = (values: any) => {
     console.log('Assign spare part:', values);
-    const assignmentDate = values.assignmentDate ? dayjs(values.assignmentDate).format('DD MMM YYYY') : 'N/A';
+    const assignmentDate = values.assignmentDate ? dayjs(values.assignmentDate).format('D MMM YYYY') : 'N/A';
     const chargePoint = values.chargePoint || 'N/A';
     message.success(`Spare part assigned successfully to ${chargePoint} on ${assignmentDate}`);
     setIsAssignSpareModalOpen(false);
@@ -336,7 +336,7 @@ function ChargingStationDetail() {
       charger.cpid.toLowerCase().includes(searchLower) ||
       charger.model.toLowerCase().includes(searchLower) ||
       charger.make.toLowerCase().includes(searchLower) ||
-      dayjs(charger.commissionedDate).format('DD MMM YYYY').toLowerCase().includes(searchLower)
+      dayjs(charger.commissionedDate).format('D MMM YYYY').toLowerCase().includes(searchLower)
     );
   }, [searchText, chargerData]);
 
@@ -417,7 +417,7 @@ function ChargingStationDetail() {
       dataIndex: 'commissionedDate',
       key: 'commissionedDate',
       sorter: (a: any, b: any) => new Date(a.commissionedDate).getTime() - new Date(b.commissionedDate).getTime(),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Type',
@@ -788,7 +788,7 @@ function ChargingStationDetail() {
       ),
       onFilter: (value: boolean | Key, record: any) =>
         dayjs(record.assignmentDate).format('YYYY-MM-DD') === String(value),
-      render: (date: string) => dayjs(date).format('DD MMM YYYY'),
+      render: (date: string) => dayjs(date).format('D MMM YYYY'),
     },
     {
       title: 'Actions',
@@ -990,11 +990,11 @@ function ChargingStationDetail() {
                     </div>
                     <div>
                       <span style={{ color: '#8c8c8c' }}>Operational Since:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.operationalSince).format('DD MMM YYYY')}</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.operationalSince).format('D MMM YYYY')}</span>
                     </div>
                     <div>
                       <span style={{ color: '#8c8c8c' }}>Created On:</span>
-                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.createdOn).format('DD MMM YYYY')}</span>
+                      <span style={{ marginLeft: '4px', color: '#262626' }}>{dayjs(stationDetails.createdOn).format('D MMM YYYY')}</span>
                     </div>
                     <div>
                       <span style={{ color: '#8c8c8c' }}>Business Unit:</span>
@@ -1309,7 +1309,7 @@ function ChargingStationDetail() {
               <DatePicker
                 style={{ width: '100%' }}
                 placeholder="Select date of assigning"
-                format="DD MMM YYYY"
+                format="D MMM YYYY"
               />
             </Form.Item>
 

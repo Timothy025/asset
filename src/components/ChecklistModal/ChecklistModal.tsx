@@ -65,6 +65,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   project,
   allTasks = []
 }) => {
+  const effectiveChecklist = checklist ?? (task ? { taskId: task.id, items: [] } : null);
+
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
   React.useEffect(() => {
     const style = document.createElement('style');
@@ -101,9 +103,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   // Initialize form with checklist values when modal opens
   React.useEffect(() => {
-    if (visible && checklist) {
+    if (visible && effectiveChecklist) {
       const initialValues: Record<string, any> = {};
-      checklist.items.forEach(item => {
+      effectiveChecklist.items.forEach(item => {
         if (item.value) {
           // Handle different data types properly
           if (item.type === 'date' && item.value) {
@@ -116,7 +118,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       form.setFieldsValue(initialValues);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, checklist]);
+  }, [visible, effectiveChecklist]);
 
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
@@ -241,10 +243,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   // Check if all required fields are completed
   const isAllRequiredCompleted = () => {
-    if (!checklist) return false;
+    if (!effectiveChecklist) return false;
 
     const formValues = form.getFieldsValue();
-    const requiredItems = checklist.items.filter(item => item.required);
+    const requiredItems = effectiveChecklist.items.filter(item => item.required);
 
     return requiredItems.every(item => {
       const value = formValues[item.id] || item.value;
@@ -260,7 +262,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const handleSaveNewItem = () => {
     addItemForm.validateFields().then(values => {
-      if (onTaskUpdate && task && checklist) {
+      if (onTaskUpdate && task && effectiveChecklist) {
         const newItem: ChecklistItem = {
           id: `item-${Date.now()}`,
           label: values.label,
@@ -271,8 +273,8 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         };
 
         const updatedChecklist = {
-          ...checklist,
-          items: [...checklist.items, newItem]
+          ...effectiveChecklist,
+          items: [...effectiveChecklist.items, newItem]
         };
 
         onSave(updatedChecklist);
@@ -285,13 +287,34 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     });
   };
 
+  const handleChecklistItemTypeChange = (itemId: string, newType: ChecklistItem['type']) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item => {
+      if (item.id !== itemId) return item;
+      const updated = { ...item, type: newType };
+      if (newType === 'select' && !updated.options?.length) {
+        updated.options = ['Option 1', 'Option 2', 'Option 3'];
+      }
+      return updated;
+    });
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
+  const handleChecklistItemNotApplicable = (itemId: string, notApplicable: boolean) => {
+    if (!effectiveChecklist) return;
+    const updatedItems = effectiveChecklist.items.map(item =>
+      item.id === itemId ? { ...item, notApplicable } : item
+    );
+    onSave({ ...effectiveChecklist, items: updatedItems });
+  };
+
   // Create completed checklist items when in completed state
   const getCompletedChecklist = () => {
-    if (!checklist || !isCompletedState) return checklist;
+    if (!effectiveChecklist || !isCompletedState) return effectiveChecklist;
 
     return {
-      ...checklist,
-      items: checklist.items.map(item => ({
+      ...effectiveChecklist,
+      items: effectiveChecklist.items.map(item => ({
         ...item,
         value: item.value || getCompletedValue(item)
       }))
@@ -324,8 +347,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   };
 
   const renderChecklistItem = (item: ChecklistItem) => {
-    const { type, label, value, required, options, placeholder, description } = item;
+    const { type, label, value, required, options, placeholder, description, notApplicable } = item;
     const isCompleted = Boolean(value && value !== '');
+    const isNACard = Boolean(notApplicable);
 
     return (
       <div
@@ -333,42 +357,82 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         style={{
           display: 'flex',
           alignItems: 'flex-start',
-          padding: '4px 8px',
-          border: '1px solid #f0f0f0',
-          borderRadius: '6px',
-          marginBottom: '4px',
-          backgroundColor: isCompleted ? '#f6ffed' : 'white',
+          padding: isNACard ? '12px 16px' : '16px',
+          border: `1px solid ${isNACard ? '#e8e8e8' : '#e8e8e8'}`,
+          borderRadius: '8px',
+          marginBottom: '12px',
+          backgroundColor: isNACard ? '#fafafa' : (isCompleted ? '#f6ffed' : '#fafafa'),
+          boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
+          opacity: isNACard ? 0.92 : 1,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-          <Checkbox
-            checked={isCompleted}
-            disabled={readOnly}
-            onChange={(e) => {
-              if (onTaskUpdate && task) {
-                onTaskUpdate(task.id, {
-                  [item.id]: e.target.checked ? 'Completed' : ''
-                });
-              }
-            }}
-          />
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <Text strong style={{ fontSize: '13px' }}>{label}</Text>
-              {required && <Text style={{ color: 'red', fontSize: '12px' }}>*</Text>}
-              <Tag color="blue" style={{ marginLeft: '6px', fontSize: '9px' }}>
-                {type.toUpperCase()}
-              </Tag>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: 0 }}>
+          {!isNACard && (
+            <div style={{ flexShrink: 0, paddingTop: '2px' }}>
+              <Checkbox
+                checked={isCompleted}
+                disabled={readOnly}
+                onChange={(e) => {
+                  if (onTaskUpdate && task) {
+                    onTaskUpdate(task.id, {
+                      [item.id]: e.target.checked ? 'Completed' : ''
+                    });
+                  }
+                }}
+              />
+            </div>
+          )}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: isNACard ? 0 : '8px', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                <Text strong style={{ fontSize: '13px', color: isNACard ? '#8c8c8c' : '#262626' }}>{label}</Text>
+                {required && !isNACard && <Text style={{ color: '#ff4d4f', fontSize: '12px' }}>*</Text>}
+                {readOnly ? (
+                  <Tag color="blue" style={{ fontSize: '10px', lineHeight: '18px', margin: 0 }}>
+                    {type.toUpperCase()}
+                  </Tag>
+                ) : (
+                  <Select
+                    value={type}
+                    size="small"
+                    onChange={(value) => handleChecklistItemTypeChange(item.id, value as ChecklistItem['type'])}
+                    style={{ minWidth: 110, fontSize: '12px' }}
+                    getPopupContainer={(node) => node.parentElement ?? document.body}
+                    dropdownStyle={{ zIndex: 10002 }}
+                    options={[
+                      { value: 'string', label: 'Text' },
+                      { value: 'number', label: 'Number' },
+                      { value: 'textarea', label: 'Long Text' },
+                      { value: 'date', label: 'Date' },
+                      { value: 'select', label: 'Dropdown' },
+                      { value: 'image', label: 'Image' },
+                      { value: 'video', label: 'Video' },
+                      { value: 'document', label: 'Document' },
+                      { value: 'email', label: 'Email' }
+                    ]}
+                  />
+                )}
+              </div>
+              {!readOnly && (
+                <Button
+                  type="link"
+                  size="small"
+                  onClick={() => handleChecklistItemNotApplicable(item.id, !item.notApplicable)}
+                  style={{ fontSize: '12px', padding: '0 4px', flexShrink: 0 }}
+                >
+                  {item.notApplicable ? 'Mark as applicable' : 'Not applicable'}
+                </Button>
+              )}
             </div>
 
-            {description && (
-              <Text type="secondary" style={{ fontSize: '11px', display: 'block', marginBottom: '4px' }}>
+            {!isNACard && description && (
+              <Text type="secondary" style={{ fontSize: '12px', display: 'block', marginBottom: '8px', lineHeight: 1.4 }}>
                 {description}
               </Text>
             )}
 
-            {!isCompleted && !readOnly && (
-              <div style={{ marginTop: '4px' }}>
+            {!isNACard && !isCompleted && !readOnly && (
+              <div style={{ marginTop: '8px' }}>
                 {type === 'string' && (
                   <Input
                     placeholder={placeholder || 'Enter text'}
@@ -446,10 +510,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     beforeUpload={() => false}
                   >
                     <Button size="small" icon={<FontAwesomeIcon icon={faImage} />} style={{ fontSize: '12px' }}>
-                      <div>
-                        <FontAwesomeIcon icon={faImage} />
-                        <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
-                      </div>
+                      Upload
                     </Button>
                   </Upload>
                 )}
@@ -461,10 +522,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     beforeUpload={() => false}
                   >
                     <Button size="small" icon={<FontAwesomeIcon icon={faVideo} />} style={{ fontSize: '12px' }}>
-                      <div>
-                        <FontAwesomeIcon icon={faVideo} />
-                        <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
-                      </div>
+                      Upload
                     </Button>
                   </Upload>
                 )}
@@ -476,10 +534,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                     beforeUpload={() => false}
                   >
                     <Button size="small" icon={<FontAwesomeIcon icon={faFile} />} style={{ fontSize: '12px' }}>
-                      <div>
-                        <FontAwesomeIcon icon={faFile} />
-                        <div style={{ marginTop: 4, fontSize: '12px' }}>Upload</div>
-                      </div>
+                      Upload
                     </Button>
                   </Upload>
                 )}
@@ -631,10 +686,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               </div>
             )}
 
-            {isCompleted && (value || item.emailChoice || item.emailScheduleType) && (
-              <div style={{ marginTop: '4px' }}>
-                <div style={{ fontSize: '12px', color: '#52c41a' }}>
-                  {type === 'date' && value ? dayjs(value).format('DD MMM YYYY') :
+            {!isNACard && isCompleted && (value || item.emailChoice || item.emailScheduleType) && (
+              <div style={{ marginTop: '8px' }}>
+                <div style={{ fontSize: '13px', color: '#52c41a', lineHeight: 1.5 }}>
+                  {type === 'date' && value ? dayjs(value).format('D MMM YYYY') :
                     type === 'number' && value ? value.toString() :
                       typeof value === 'string' && value ? value : 'Completed'}
                 </div>
@@ -657,7 +712,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     );
   };
 
-  if (!task || !checklist) return null;
+  if (!task) return null;
 
   return (
     <>
@@ -1030,7 +1085,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   </div>
                   <div>
                     <Text strong>Due Date: </Text>
-                    <Text>{dayjs(task.dueDate).format('DD MMM YYYY')}</Text>
+                    <Text>{dayjs(task.dueDate).format('D MMM YYYY')}</Text>
                   </div>
                   <div>
                     <Text strong>Work Age: </Text>
@@ -1047,19 +1102,36 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 paddingRight: '4px',
                 marginRight: '-4px' // Compensation for padding to keep alignment
               }}>
-                <div style={{ height: 'auto' }}>
-                  {(getCompletedChecklist()?.items || []).map(item => renderChecklistItem(item))}
+                <div style={{ height: 'auto', paddingTop: '4px' }}>
+                  {(() => {
+                    const items = getCompletedChecklist()?.items || [];
+                    const applicable = items.filter(i => !i.notApplicable);
+                    const notApplicable = items.filter(i => i.notApplicable);
+                    return (
+                      <>
+                        {applicable.map(item => renderChecklistItem(item))}
+                        {notApplicable.length > 0 && (
+                          <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #e8e8e8' }}>
+                            <Text type="secondary" strong style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8c8c8c', display: 'block', marginBottom: '12px' }}>
+                              Not applicable
+                            </Text>
+                            {notApplicable.map(item => renderChecklistItem(item))}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
               {/* Add Checklist Item Button Container - Fixed at bottom of items */}
               {!isCompletedState && (
-                <div style={{ marginTop: '12px', flexShrink: 0, borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+                <div style={{ marginTop: '16px', flexShrink: 0, borderTop: '1px solid #e8e8e8', paddingTop: '16px' }}>
                   <Button
                     type="dashed"
                     onClick={handleAddNewItem}
                     icon={<FontAwesomeIcon icon={faPlus} />}
-                    style={{ width: '100%', fontSize: '12px' }}
+                    style={{ width: '100%', fontSize: '13px', padding: '10px 16px', borderStyle: 'dashed', borderColor: '#d9d9d9' }}
                   >
                     Add Checklist Item
                   </Button>
@@ -1638,7 +1710,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <div>
               <Text strong>Scheduled Date:</Text>
               <div style={{ marginTop: 4 }}>
-                <Text>{task?.dueDate ? dayjs(task.dueDate).format('DD MMM YYYY') : 'N/A'}</Text>
+                <Text>{task?.dueDate ? dayjs(task.dueDate).format('D MMM YYYY') : 'N/A'}</Text>
               </div>
             </div>
           </Col>

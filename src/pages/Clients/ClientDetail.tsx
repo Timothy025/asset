@@ -81,7 +81,7 @@ const WarrantyFilterDropdown: React.FC<{
           value={dateRange}
           onChange={(dates) => setDateRange(dates as [dayjs.Dayjs | null, dayjs.Dayjs | null])}
           style={{ width: '100%' }}
-          format="DD MMM YYYY"
+          format="D MMM YYYY"
           placeholder={['Start Date', 'End Date']}
         />
       </div>
@@ -1516,7 +1516,7 @@ const ClientDetail: React.FC = () => {
                         <div style={{ display: 'inline-block' }}>
                           <DatePicker
                             value={currentDate}
-                            format="DD MMM YYYY"
+                            format="D MMM YYYY"
                             size="small"
                             suffixIcon={null}
                             allowClear={false}
@@ -1815,7 +1815,7 @@ const ClientDetail: React.FC = () => {
                         <div style={{ display: 'inline-block' }}>
                           <DatePicker
                             value={currentDate}
-                            format="DD MMM YYYY"
+                            format="D MMM YYYY"
                             size="small"
                             suffixIcon={null}
                             allowClear={false}
@@ -2108,11 +2108,11 @@ const ClientDetail: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px' }}>Contract Start</span>
-                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{dayjs(client.contractStartDate).format('DD MMM YYYY')}</span>
+                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>{dayjs(client.contractStartDate).format('D MMM YYYY')}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: '600', marginBottom: '3px' }}>Contract End</span>
-                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: '500' }}>{dayjs(client.contractEndDate).format('DD MMM YYYY')}</span>
+                      <span style={{ fontSize: '13px', color: '#262626', fontWeight: '500' }}>{dayjs(client.contractEndDate).format('D MMM YYYY')}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: '600', marginBottom: '3px' }}>Payment Terms</span>

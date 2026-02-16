@@ -189,7 +189,7 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
       return {
         left: `${milestonePercent}%`,
         milestoneName: milestone.name,
-        milestoneDate: dayjs(milestoneDate).format('DD MMM YYYY'),
+        milestoneDate: dayjs(milestoneDate).format('D MMM YYYY'),
         color: '#722ed1', // Milestone color
         isCrossed: isCrossed,
         index: index
@@ -382,10 +382,10 @@ const ProjectGanttTimeline: React.FC<ProjectTimelineProps> = ({ project }) => {
         marginTop: '2px'
       }}>
         <span>
-          {project.plannedStart ? dayjs(project.plannedStart).format('DD MMM YYYY') : 'N/A'}
+          {project.plannedStart ? dayjs(project.plannedStart).format('D MMM YYYY') : 'N/A'}
         </span>
         <span>
-          {project.plannedEnd ? dayjs(project.plannedEnd).format('DD MMM YYYY') : 'N/A'}
+          {project.plannedEnd ? dayjs(project.plannedEnd).format('D MMM YYYY') : 'N/A'}
         </span>
       </div>
     </div>
@@ -622,7 +622,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
   const formatDate = (dateString: string) => {
     if (!dateString) return '-';
     try {
-      return dayjs(dateString).format('DD MMM YYYY');
+      return dayjs(dateString).format('D MMM YYYY');
     } catch {
       return '-';
     }
@@ -787,7 +787,7 @@ const ProjectsTable: React.FC<ProjectsTableProps> = ({
                 borderRadius: '2px',
                 margin: '0 1px'
               }}>
-                {dayjs(date).format('DD MMM YYYY')}
+                {dayjs(date).format('D MMM YYYY')}
               </div>
             ))}
           </div>
