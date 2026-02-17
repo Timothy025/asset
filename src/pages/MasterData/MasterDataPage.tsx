@@ -20,6 +20,7 @@ import {
   Radio,
   Checkbox
 } from 'antd'
+import { FilterFilled } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
@@ -386,6 +387,15 @@ const MasterDataPage: React.FC = () => {
         : [...prev, createdBy]
     )
   }
+
+  const renderTableFilterIcon = (isActive: boolean) => (
+    <FilterFilled
+      style={{
+        color: isActive ? colors.primary.main : undefined,
+        cursor: 'pointer'
+      }}
+    />
+  )
 
   // Series generation states
   const [sequenceNumber, setSequenceNumber] = useState<number>(1)
@@ -1616,7 +1626,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>Category</span>
           <Popover
             content={
@@ -1648,13 +1658,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: categoryFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(Boolean(categoryFilter))}
           </Popover>
         </div>
       ),
@@ -1668,7 +1672,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>Stock Keeping Unit</span>
           <Popover
             content={
@@ -1697,13 +1701,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: skuFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(Boolean(skuFilter))}
           </Popover>
         </div>
       ),
@@ -1890,7 +1888,7 @@ const MasterDataPage: React.FC = () => {
   const dsoColumns: ColumnsType<DSO> = [
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>DSO Name</span>
           <Popover
             content={
@@ -1909,13 +1907,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: dsoNameFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(Boolean(dsoNameFilter))}
           </Popover>
         </div>
       ),
@@ -1928,7 +1920,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>Region</span>
           <Popover
             content={
@@ -1955,13 +1947,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: regionFilterColumn ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(Boolean(regionFilterColumn))}
           </Popover>
         </div>
       ),
@@ -1974,7 +1960,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>Contact Person Name</span>
           <Popover
             content={
@@ -1993,13 +1979,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: contactPersonFilter ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(Boolean(contactPersonFilter))}
           </Popover>
         </div>
       ),
@@ -2126,7 +2106,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>Template Type</span>
           <Popover
             content={
@@ -2136,8 +2116,8 @@ const MasterDataPage: React.FC = () => {
                     style={{
                       padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Installation') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Installation') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Installation') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Installation') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -2151,7 +2131,7 @@ const MasterDataPage: React.FC = () => {
                       height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Installation') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Installation') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -2166,8 +2146,8 @@ const MasterDataPage: React.FC = () => {
                     style={{
                       padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Service') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Service') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Service') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Service') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -2181,7 +2161,7 @@ const MasterDataPage: React.FC = () => {
                       height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Service') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Service') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -2196,8 +2176,8 @@ const MasterDataPage: React.FC = () => {
                     style={{
                       padding: '6px 12px',
                       cursor: 'pointer',
-                      backgroundColor: templateTypeFilter.includes('Preventive') ? '#e6f7ff' : 'transparent',
-                      color: templateTypeFilter.includes('Preventive') ? '#1890ff' : '#262626',
+                      backgroundColor: templateTypeFilter.includes('Preventive') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Preventive') ? colors.primary.main : '#262626',
                       borderRadius: '4px',
                       fontSize: '12px',
                       display: 'flex',
@@ -2211,7 +2191,7 @@ const MasterDataPage: React.FC = () => {
                       height: '12px',
                       border: '1px solid #d9d9d9',
                       borderRadius: '2px',
-                      backgroundColor: templateTypeFilter.includes('Preventive') ? '#1890ff' : 'transparent',
+                      backgroundColor: templateTypeFilter.includes('Preventive') ? colors.primary.main : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -2244,13 +2224,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: templateTypeFilter.length > 0 ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(templateTypeFilter.length > 0)}
           </Popover>
         </div>
       ),
@@ -2275,7 +2249,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>Created By</span>
           <Popover
             content={
@@ -2287,8 +2261,8 @@ const MasterDataPage: React.FC = () => {
                       style={{
                         padding: '6px 12px',
                         cursor: 'pointer',
-                        backgroundColor: createdByFilter.includes(createdBy) ? '#e6f7ff' : 'transparent',
-                        color: createdByFilter.includes(createdBy) ? '#1890ff' : '#262626',
+                        backgroundColor: createdByFilter.includes(createdBy) ? colors.primary.light : 'transparent',
+                        color: createdByFilter.includes(createdBy) ? colors.primary.main : '#262626',
                         borderRadius: '4px',
                         fontSize: '12px',
                         display: 'flex',
@@ -2302,7 +2276,7 @@ const MasterDataPage: React.FC = () => {
                         height: '12px',
                         border: '1px solid #d9d9d9',
                         borderRadius: '2px',
-                        backgroundColor: createdByFilter.includes(createdBy) ? '#1890ff' : 'transparent',
+                        backgroundColor: createdByFilter.includes(createdBy) ? colors.primary.main : 'transparent',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -2336,13 +2310,7 @@ const MasterDataPage: React.FC = () => {
             trigger="click"
             placement="bottomRight"
           >
-            <FontAwesomeIcon icon={faFilter}
-              style={{
-                color: createdByFilter.length > 0 ? '#1890ff' : '#999',
-                cursor: 'pointer',
-                fontSize: '12px'
-              }}
-            />
+            {renderTableFilterIcon(createdByFilter.length > 0)}
           </Popover>
         </div>
       ),

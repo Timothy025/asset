@@ -98,6 +98,19 @@ const DraftProjectDetail: React.FC = () => {
   const [milestoneEndRuleDirection, setMilestoneEndRuleDirection] = useState<'after' | 'before' | null>('after');
   const [milestoneEndRuleDays, setMilestoneEndRuleDays] = useState<number | null>(150);
   const [milestoneEndRuleUnit, setMilestoneEndRuleUnit] = useState<'days' | 'weeks' | 'months'>('days');
+
+  // Calculate project duration and check if end date has been manually changed
+  const originalDurationDays = useMemo(() => {
+    const originalStart = dayjs(mockProjectData.startDate || project.startDate);
+    const originalEnd = dayjs(mockProjectData.endDate || project.endDate);
+    return originalEnd.diff(originalStart, 'day');
+  }, [project.startDate, project.endDate]);
+
+  const isEndDateChanged = useMemo(() => {
+    if (!baselinePlannedStartDate || !baselinePlannedEndDate) return false;
+    const autoCalculatedEndDate = dayjs(baselinePlannedStartDate).add(originalDurationDays, 'day').format('YYYY-MM-DD');
+    return baselinePlannedEndDate !== autoCalculatedEndDate;
+  }, [baselinePlannedStartDate, baselinePlannedEndDate, originalDurationDays]);
   const [milestoneEndDateMode, setMilestoneEndDateMode] = useState<'duration' | 'date-reference'>('duration');
   const [milestoneLinkedStageKeys, setMilestoneLinkedStageKeys] = useState<ProjectStage[]>([]);
   const [milestoneLinkedChecklistIds, setMilestoneLinkedChecklistIds] = useState<string[]>([]);
@@ -1146,13 +1159,44 @@ const DraftProjectDetail: React.FC = () => {
           {/* Planned End Date */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
             <Text style={{ fontSize: '12px', color: '#666' }}>Planned End Date <span style={{ color: '#ff4d4f' }}>*</span></Text>
-            <DatePicker
-              value={baselinePlannedEndDate ? dayjs(baselinePlannedEndDate) : null}
-              onChange={(date) => setBaselinePlannedEndDate(date ? date.format('YYYY-MM-DD') : '')}
-              placeholder="Select date"
-              style={{ width: '100%' }}
-              format="D MMM YYYY"
-            />
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <DatePicker
+                value={baselinePlannedEndDate ? dayjs(baselinePlannedEndDate) : null}
+                onChange={(date) => setBaselinePlannedEndDate(date ? date.format('YYYY-MM-DD') : '')}
+                placeholder="Select date"
+                style={{ flex: 1 }}
+                format="D MMM YYYY"
+              />
+              {isEndDateChanged && (
+                <Tooltip title="Reset to auto-calculated end date">
+                  <Button
+                    type="text"
+                    icon={<ReloadOutlined style={{ fontSize: '12px', color: '#666' }} />}
+                    onClick={() => {
+                      if (!baselinePlannedStartDate) {
+                        message.warning('Please confirm the start date first');
+                        return;
+                      }
+
+                      // Calculate and set reset end date
+                      const resetEndDate = dayjs(baselinePlannedStartDate).add(originalDurationDays, 'day');
+                      setBaselinePlannedEndDate(resetEndDate.format('YYYY-MM-DD'));
+                      message.success('End date reset to auto-calculated value');
+                    }}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      padding: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: '#f5f5f5',
+                      borderRadius: '4px'
+                    }}
+                  />
+                </Tooltip>
+              )}
+            </div>
           </div>
         </div>
 
