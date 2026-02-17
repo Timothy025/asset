@@ -475,9 +475,36 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                 ))}
                                             </Select>
                                         </div>
+
+                                        {/* Approver */}
+                                        <div
+                                            style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, marginLeft: 12 }}
+                                            onClick={(e) => e.stopPropagation()}
+                                            onMouseDown={(e) => e.stopPropagation()}
+                                        >
+                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Approver</Text>
+                                            <Select
+                                                mode="multiple"
+                                                placeholder="Select Approvers"
+                                                style={{ minWidth: 160, maxWidth: 300 }}
+                                                value={subStage.approvers}
+                                                onChange={(values) => {
+                                                    onUpdateSubStage(stageId, subStage.id, { approvers: values });
+                                                }}
+                                                size="small"
+                                                allowClear
+                                                showSearch
+                                                onClick={(e) => e.stopPropagation()}
+                                                maxTagCount="responsive"
+                                            >
+                                                {AVAILABLE_USERS.map(user => (
+                                                    <Select.Option key={user} value={user}>{user}</Select.Option>
+                                                ))}
+                                            </Select>
+                                        </div>
                                     </>
                                 ) : (
-                                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId) && (
+                                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId || subStage.assignees?.length > 0 || subStage.approvers?.length > 0) && (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                             {subStage.startDateType && (
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -528,6 +555,27 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                     ))}
                                                 </div>
                                             )}
+                                            {subStage.approvers && subStage.approvers.length > 0 && (
+                                                <div style={{ display: 'flex', gap: 4 }}>
+                                                    {subStage.approvers.map(approver => (
+                                                        <Tag
+                                                            key={approver}
+                                                            style={{
+                                                                fontSize: '11px',
+                                                                fontWeight: 500,
+                                                                padding: '2px 8px',
+                                                                borderRadius: '4px',
+                                                                background: '#e6f7ff',
+                                                                color: '#0050b3',
+                                                                border: 'none',
+                                                                margin: 0
+                                                            }}
+                                                        >
+                                                            {approver}
+                                                        </Tag>
+                                                    ))}
+                                                </div>
+                                            )}
                                         </div>
                                     )
                                 )}
@@ -549,14 +597,16 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                     }
                 >
                     {/* Duration Error Alert */}
-                    {hasDurationError && (
-                        <Alert
-                            message="Duration is not set."
-                            type="error"
-                            showIcon
-                            style={{ marginBottom: 12 }}
-                        />
-                    )}
+                    {
+                        hasDurationError && (
+                            <Alert
+                                message="Duration is not set."
+                                type="error"
+                                showIcon
+                                style={{ marginBottom: 12 }}
+                            />
+                        )
+                    }
 
                     <Card
                         className="checklist-card"
@@ -600,9 +650,9 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                             )}
                         </div>
                     </Card>
-                </Collapse.Panel>
-            </Collapse>
-        </div>
+                </Collapse.Panel >
+            </Collapse >
+        </div >
     );
 }, (prevProps, nextProps) => {
     // Return true if props are equal (skip re-render), false if different (should re-render)

@@ -127,6 +127,7 @@ export interface SubStage {
   id: string
   title: string
   assignees: string[]
+  approvers: string[]
   defaultAssignee?: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   items: ChecklistItem[]
@@ -311,6 +312,7 @@ const TemplateBuilderPage: React.FC = () => {
           id: `substage_milestone_${stageKey}_1`,
           title: 'Project Charter Development',
           assignees: [],
+          approvers: [],
           dateRange: null,
           items: [
             { id: 'item_1', description: 'Create comprehensive project charter with scope, timeline, and budget', dataType: 'text', required: false },
@@ -324,6 +326,7 @@ const TemplateBuilderPage: React.FC = () => {
           id: `substage_milestone_${stageKey}_1`,
           title: 'Permits & Approvals',
           assignees: [],
+          approvers: [],
           dateRange: null,
           items: [
             { id: 'item_3', description: 'Submit permit applications to all required authorities', dataType: 'text', required: false },
@@ -337,6 +340,7 @@ const TemplateBuilderPage: React.FC = () => {
           id: `substage_regular_${stageKey}_1`,
           title: 'Installation Schedule & Resources',
           assignees: [],
+          approvers: [],
           dateRange: null,
           items: [
             { id: 'item_5', description: 'Plan installation schedule', dataType: 'text', required: false }
@@ -509,6 +513,7 @@ const TemplateBuilderPage: React.FC = () => {
       id: `substage_${Date.now()}`,
       title: '',
       assignees: [],
+      approvers: [],
       dateRange: null,
       items: []
     }
@@ -2005,7 +2010,8 @@ const TemplateBuilderPage: React.FC = () => {
         title: 'New Checklist',
         items: [sourceTask],
         dateRange: null as [Dayjs | null, Dayjs | null] | null,
-        assignees: []
+        assignees: [],
+        approvers: []
       }
 
       setStages(prev =>

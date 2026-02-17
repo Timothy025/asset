@@ -2545,6 +2545,7 @@ const ProjectDetail: React.FC = () => {
               getStageColor={getStageColor}
               getPriorityColor={getPriorityColor}
               onTaskUpdate={handleTaskUpdate}
+              onProjectUpdate={(updates: Partial<ProjectDetailData>) => setProject(prev => prev ? { ...prev, ...updates } : prev)}
               onTaskMove={handleTaskMove}
               expandAll={expandAll}
               project={project}
@@ -2555,6 +2556,7 @@ const ProjectDetail: React.FC = () => {
             <GanttView
               tasks={filteredTasks}
               project={project}
+              onProjectUpdate={(updates: Partial<ProjectDetailData>) => setProject(prev => prev ? { ...prev, ...updates } : prev)}
               stageLabels={stageLabels}
               getStageColor={getStageColor}
               onTaskUpdate={handleTaskUpdate}
@@ -2875,16 +2877,7 @@ const ProjectDetail: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '3px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Charge Station Name</span>
-                      {editingSections.stationDetails ? (
-                        <Input
-                          value={editableData.stationName}
-                          onChange={(e) => handleFieldChange('stationName', e.target.value)}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif', height: '28px' }}
-                          size="small"
-                        />
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
-                      )}
+                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.stationName}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Scheduled Date</span>

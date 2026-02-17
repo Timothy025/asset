@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Modal,
   Form,
@@ -25,6 +25,9 @@ import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockDat
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
 import DependencyPopoverContent from '../DependencyPopoverContent';
+import DateChangeConfirmationModal from '../DateChangeConfirmationModal';
+import { validateDateRange, analyzeDependencyImpact, analyzeProjectDateImpact } from '../../utils/dependencyUtils';
+import type { DependencyImpact, ProjectDateImpact } from '../../utils/dependencyUtils';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -46,7 +49,8 @@ interface ChecklistModalProps {
   onApprove?: (taskId: string) => void;
   onReject?: (taskId: string) => void;
   project?: ProjectDetailData;
-  allTasks?: Array<{ id: string; text: string }>;
+  allTasks?: Task[];
+  onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
 }
 
 const ChecklistModal: React.FC<ChecklistModalProps> = ({
@@ -63,8 +67,25 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   onApprove,
   onReject,
   project,
-  allTasks = []
+  allTasks = [],
+  onProjectUpdate
 }) => {
+  const buildTaskDateRange = (taskData: Task | null): [dayjs.Dayjs | null, dayjs.Dayjs | null] => {
+    if (!taskData) {
+      return [null, null];
+    }
+
+    const startValue = (taskData as any).dateRange?.[0] || taskData.startDate || null;
+    const endValue = (taskData as any).dateRange?.[1] || taskData.dueDate || null;
+    const startDate = startValue ? dayjs(startValue) : null;
+    const endDate = endValue ? dayjs(endValue) : null;
+
+    return [
+      startDate && startDate.isValid() ? startDate : null,
+      endDate && endDate.isValid() ? endDate : null
+    ];
+  };
+
   const effectiveChecklist = checklist ?? (task ? { taskId: task.id, items: [] } : null);
 
   // Add CSS for rounded checkboxes with green color (only for WorklistModal)
@@ -101,9 +122,17 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
 
   const [form] = Form.useForm();
 
-  // Initialize form with checklist values when modal opens
+  // Initialize form with  // Initialize form when modal opens
   React.useEffect(() => {
     if (visible && effectiveChecklist) {
+      console.log('ChecklistModal opened with task:', {
+        taskId: task?.id,
+        taskTitle: task?.title,
+        dateRange: (task as any)?.dateRange,
+        startDate: task?.startDate,
+        dueDate: task?.dueDate
+      });
+
       const initialValues: Record<string, any> = {};
       effectiveChecklist.items.forEach(item => {
         if (item.value) {
@@ -120,7 +149,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, effectiveChecklist]);
 
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [isAddItemModalVisible, setIsAddItemModalVisible] = useState(false);
   const [addItemForm] = Form.useForm();
   const [isTemplateModalVisible, setIsTemplateModalVisible] = useState(false);
@@ -128,9 +156,39 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
   const [commentText, setCommentText] = useState('');
   const [assignees, setAssignees] = useState<string[]>(task?.assignee ? [task.assignee] : []);
   const [isAssigneeDropdownVisible, setIsAssigneeDropdownVisible] = useState(false);
+  const [approvers, setApprovers] = useState<string[]>([]);
+  const [isApproverDropdownVisible, setIsApproverDropdownVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('comments');
   const [isAttachmentModalVisible, setIsAttachmentModalVisible] = useState(false);
   const [isWorkDetailsModalVisible, setIsWorkDetailsModalVisible] = useState(false);
+  const [editingDateField, setEditingDateField] = useState<'start' | 'end' | 'range' | null>(null);
+  const [pendingDateChange, setPendingDateChange] = useState<{
+    field: 'start' | 'end';
+    newDate: dayjs.Dayjs;
+    dependencyImpacts: DependencyImpact[];
+    projectDateImpact?: ProjectDateImpact;
+    newRange?: [dayjs.Dayjs, dayjs.Dayjs];
+  } | null>(null);
+  const [dateChangeModalVisible, setDateChangeModalVisible] = useState(false);
+  const [localDateRange, setLocalDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([null, null]);
+
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+    setLocalDateRange(buildTaskDateRange(task));
+  }, [visible, task]);
+
+  // Log task changes for debugging
+  useEffect(() => {
+    if (task) {
+      console.log('Task prop updated:', {
+        taskId: task.id,
+        dateRange: (task as any).dateRange,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }, [task]);
 
 
   // Close dropdown when clicking outside
@@ -140,16 +198,18 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       if (!target.closest('.assignee-dropdown-container')) {
         setIsAssigneeDropdownVisible(false);
       }
+      if (!target.closest('.approver-dropdown-container')) {
+        setIsApproverDropdownVisible(false);
+      }
     };
 
-    if (isAssigneeDropdownVisible) {
+    if (isAssigneeDropdownVisible || isApproverDropdownVisible) {
       document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
     }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isAssigneeDropdownVisible]);
+  }, [isAssigneeDropdownVisible, isApproverDropdownVisible]);
 
   // Available assignees list from mock data
   const availableAssignees = [
@@ -239,6 +299,257 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       message.success('Task moved to review');
       onClose();
     }
+  };
+
+  const handleDateChange = (field: 'start' | 'end' | 'range', date: dayjs.Dayjs | null, range?: [dayjs.Dayjs | null, dayjs.Dayjs | null]) => {
+    console.log('handleDateChange called:', {
+      field,
+      date: date?.format('YYYY-MM-DD'),
+      range: range?.map(d => d?.format('YYYY-MM-DD')),
+      taskId: task?.id
+    });
+
+    if (!task || !onTaskUpdate) return;
+
+    let newStartDate: dayjs.Dayjs | null = localDateRange[0];
+    let newEndDate: dayjs.Dayjs | null = localDateRange[1];
+
+    if (field === 'range' && range) {
+      newStartDate = range[0];
+      newEndDate = range[1];
+    } else if (date) {
+      if (field === 'start') newStartDate = date;
+      if (field === 'end') newEndDate = date;
+    }
+
+    if (!newStartDate || !newEndDate) return;
+
+    if (!validateDateRange(newStartDate.format('YYYY-MM-DD'), newEndDate.format('YYYY-MM-DD'))) {
+      message.error('Start date cannot be greater than end date');
+      setEditingDateField(null);
+      return;
+    }
+
+    const isUnchanged = (field === 'range')
+      ? (!!localDateRange[0]?.isSame(newStartDate, 'day') && !!localDateRange[1]?.isSame(newEndDate, 'day'))
+      : (field === 'start' ? !!localDateRange[0]?.isSame(newStartDate, 'day') : !!localDateRange[1]?.isSame(newEndDate, 'day'));
+
+    if (isUnchanged) {
+      setEditingDateField(null);
+      return;
+    }
+
+    const normalizeDependencies = (
+      dependencies: any[] = []
+    ): Array<{ targetId: string; type: 'FS' | 'SS' | 'FF' | 'SF'; lag: number }> => {
+      return dependencies
+        .map((dep: any) => {
+          const targetId = dep?.targetId || dep?.taskId;
+          const depType = dep?.type as 'FS' | 'SS' | 'FF' | 'SF' | undefined;
+
+          if (!targetId || !depType || !['FS', 'SS', 'FF', 'SF'].includes(depType)) {
+            return null;
+          }
+
+          if (typeof dep?.lag === 'number') {
+            return { targetId, type: depType, lag: dep.lag };
+          }
+
+          const leadLagUnit = dep?.leadLagUnit || 'days';
+          const unitMultiplier = leadLagUnit === 'weeks'
+            ? 7
+            : leadLagUnit === 'months'
+              ? 30
+              : leadLagUnit === 'hours'
+                ? 1 / 24
+                : 1;
+          const lagTime = typeof dep?.lagTime === 'number' ? dep.lagTime : 0;
+          const leadTime = typeof dep?.leadTime === 'number' ? dep.leadTime : 0;
+
+          return {
+            targetId,
+            type: depType,
+            lag: Math.round((lagTime - leadTime) * unitMultiplier)
+          };
+        })
+        .filter((dep): dep is { targetId: string; type: 'FS' | 'SS' | 'FF' | 'SF'; lag: number } => dep !== null);
+    };
+
+    // Convert tasks to ChecklistDates format for analysis
+    const checklistDates = (allTasks || [])
+      .map(t => {
+        const taskStartDateValue = (t as any).dateRange?.[0] || t.startDate || null;
+        const taskEndDateValue = (t as any).dateRange?.[1] || t.dueDate || null;
+        const taskStartDate = taskStartDateValue ? dayjs(taskStartDateValue) : null;
+        const taskEndDate = taskEndDateValue ? dayjs(taskEndDateValue) : null;
+
+        if (!taskStartDate || !taskEndDate || !taskStartDate.isValid() || !taskEndDate.isValid()) {
+          return null;
+        }
+
+        return {
+          id: t.id,
+          startDate: taskStartDate.format('YYYY-MM-DD'),
+          endDate: taskEndDate.format('YYYY-MM-DD'),
+          dependencies: normalizeDependencies((t as any).dependencies || [])
+        };
+      })
+      .filter((checklistDate): checklistDate is {
+        id: string;
+        startDate: string;
+        endDate: string;
+        dependencies: Array<{ targetId: string; type: 'FS' | 'SS' | 'FF' | 'SF'; lag: number }>;
+      } => checklistDate !== null);
+
+    if (!checklistDates.some(c => c.id === task.id)) {
+      checklistDates.push({
+        id: task.id,
+        startDate: newStartDate.format('YYYY-MM-DD'),
+        endDate: newEndDate.format('YYYY-MM-DD'),
+        dependencies: normalizeDependencies((task as any).dependencies || [])
+      });
+    }
+
+    // Create checklist titles map
+    const checklistTitles = new Map((allTasks || []).map(t => [t.id, t.title]));
+    if (!checklistTitles.has(task.id)) {
+      checklistTitles.set(task.id, task.title);
+    }
+
+    // Analyze dependency impacts
+    const dependencyImpacts = analyzeDependencyImpact(
+      task.id,
+      newStartDate.format('YYYY-MM-DD'),
+      newEndDate.format('YYYY-MM-DD'),
+      checklistDates,
+      checklistTitles
+    ).filter(impact =>
+      !dayjs(impact.currentStartDate).isSame(dayjs(impact.revisedStartDate), 'day') ||
+      !dayjs(impact.currentEndDate).isSame(dayjs(impact.revisedEndDate), 'day')
+    );
+
+    // Analyze project date impact
+    let projectDateImpact: ProjectDateImpact | undefined;
+    if (project?.endDate) {
+      projectDateImpact = analyzeProjectDateImpact(
+        project.endDate,
+        task.id,
+        newStartDate.format('YYYY-MM-DD'),
+        newEndDate.format('YYYY-MM-DD'),
+        checklistDates,
+        checklistTitles
+      );
+    }
+
+    // Determine if we need to show confirmation
+    const hasImpacts = dependencyImpacts.length > 0 || (projectDateImpact?.isAffected === true);
+
+    if (hasImpacts) {
+      // Show confirmation modal with impacts
+      setPendingDateChange({
+        field: field === 'range' ? 'end' : field,
+        newDate: field === 'range' ? newEndDate : date!, // We checked date || range above
+        dependencyImpacts,
+        projectDateImpact,
+        newRange: field === 'range' ? [newStartDate, newEndDate] : undefined
+      });
+      setDateChangeModalVisible(true);
+    } else {
+      // Apply changes directly
+      applyDateChange(
+        field,
+        field === 'range' ? null : (field === 'start' ? newStartDate : newEndDate),
+        dependencyImpacts,
+        projectDateImpact,
+        field === 'range' ? [newStartDate, newEndDate] : undefined
+      );
+    }
+
+    setEditingDateField(null);
+  };
+
+  const applyDateChange = (
+    field: 'start' | 'end' | 'range',
+    date: dayjs.Dayjs | null,
+    dependencyImpacts: DependencyImpact[] = [],
+    projectDateImpact?: ProjectDateImpact,
+    range?: [dayjs.Dayjs, dayjs.Dayjs]
+  ) => {
+    if (!task || !onTaskUpdate) {
+      console.log('applyDateChange: Missing task or onTaskUpdate', { task, onTaskUpdate });
+      return;
+    }
+
+    const currentStartDate = localDateRange[0];
+    const currentEndDate = localDateRange[1];
+
+    let newDateRange: [dayjs.Dayjs, dayjs.Dayjs];
+
+    if (field === 'range' && range) {
+      newDateRange = range;
+    } else if (date) {
+      if (field === 'start') {
+        const endDate = currentEndDate && currentEndDate.isValid() ? currentEndDate : date;
+        newDateRange = [date, endDate];
+      } else {
+        const startDate = currentStartDate && currentStartDate.isValid() ? currentStartDate : date;
+        newDateRange = [startDate, date];
+      }
+    } else {
+      return;
+    }
+
+    console.log('Applying date change:', {
+      taskId: task.id,
+      field,
+      newDateRange: newDateRange.map(d => d.format('YYYY-MM-DD')),
+      currentDateRange: [currentStartDate, currentEndDate]
+    });
+
+    onTaskUpdate(task.id, {
+      dateRange: newDateRange,
+      startDate: newDateRange[0].format('YYYY-MM-DD'),
+      dueDate: newDateRange[1].format('YYYY-MM-DD')
+    } as any);
+    setLocalDateRange(newDateRange);
+
+    const impactedChecklists = dependencyImpacts.filter(impact => impact.checklistId !== task.id);
+    impactedChecklists.forEach(impact => {
+      onTaskUpdate(impact.checklistId, {
+        dateRange: [dayjs(impact.revisedStartDate), dayjs(impact.revisedEndDate)],
+        startDate: impact.revisedStartDate,
+        dueDate: impact.revisedEndDate
+      } as any);
+    });
+
+    if (projectDateImpact?.isAffected && onProjectUpdate) {
+      onProjectUpdate({ endDate: projectDateImpact.revisedEndDate });
+      message.info(`Project end date updated to ${dayjs(projectDateImpact.revisedEndDate).format('D MMM YYYY')}`);
+    }
+
+    message.success('Checklist dates updated successfully');
+    if (impactedChecklists.length > 0) {
+      message.info(`${impactedChecklists.length} dependent checklist${impactedChecklists.length > 1 ? 's were' : ' was'} updated`);
+    }
+  };
+
+  const handleDateChangeConfirm = () => {
+    if (!pendingDateChange) return;
+
+    applyDateChange(
+      pendingDateChange.field,
+      pendingDateChange.newDate,
+      pendingDateChange.dependencyImpacts,
+      pendingDateChange.projectDateImpact,
+      pendingDateChange.newRange
+    );
+    setDateChangeModalVisible(false);
+    setPendingDateChange(null);
+  };
+
+  const handleDateChangeCancel = () => {
+    setDateChangeModalVisible(false);
+    setPendingDateChange(null);
   };
 
   // Check if all required fields are completed
@@ -1083,9 +1394,153 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                       )}
                     </div>
                   </div>
-                  <div>
-                    <Text strong>Due Date: </Text>
-                    <Text>{dayjs(task.dueDate).format('D MMM YYYY')}</Text>
+
+                  {/* Approver Section */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <Text strong>Approver: </Text>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                      {approvers.length > 0 ? (
+                        <>
+                          {approvers.map((approver, index) => (
+                            <div
+                              key={index}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                backgroundColor: '#e6f7ff',
+                                padding: '2px 8px',
+                                borderRadius: '12px',
+                                fontSize: '12px',
+                                color: '#0050b3'
+                              }}
+                            >
+                              <span>{approver}</span>
+                              {!readOnly && (
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<FontAwesomeIcon icon={faXmark} />}
+                                  onClick={() => {
+                                    setApprovers(prev => prev.filter((_, i) => i !== index));
+                                  }}
+                                  style={{
+                                    padding: '0',
+                                    width: '16px',
+                                    height: '16px',
+                                    minWidth: '16px',
+                                    fontSize: '10px'
+                                  }}
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </>
+                      ) : null}
+                      {!readOnly && (
+                        <div style={{ position: 'relative' }} className="approver-dropdown-container">
+                          <Button
+                            type="dashed"
+                            size="small"
+                            icon={<FontAwesomeIcon icon={faPlus} />}
+                            onClick={() => setIsApproverDropdownVisible(!isApproverDropdownVisible)}
+                            style={{
+                              padding: '2px 8px',
+                              height: '24px',
+                              fontSize: '12px'
+                            }}
+                          >
+                            Add
+                          </Button>
+                          {isApproverDropdownVisible && (
+                            <div style={{
+                              position: 'absolute',
+                              top: '100%',
+                              left: 0,
+                              zIndex: 1000,
+                              backgroundColor: 'white',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '6px',
+                              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                              minWidth: '200px',
+                              maxHeight: '200px',
+                              overflowY: 'auto'
+                            }}>
+                              {availableAssignees.filter(approver => !approvers.includes(approver)).map(approver => (
+                                <div
+                                  key={approver}
+                                  style={{
+                                    padding: '8px 12px',
+                                    cursor: 'pointer',
+                                    fontSize: '12px',
+                                    color: '#262626',
+                                    borderBottom: '1px solid #f0f0f0'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = '#f5f5f5';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor = 'white';
+                                  }}
+                                  onClick={() => {
+                                    setApprovers(prev => [...prev, approver]);
+                                    setIsApproverDropdownVisible(false);
+                                  }}
+                                >
+                                  {approver}
+                                </div>
+                              ))}
+                              {availableAssignees.filter(approver => !approvers.includes(approver)).length === 0 && (
+                                <div style={{
+                                  padding: '8px 12px',
+                                  fontSize: '12px',
+                                  color: '#8c8c8c',
+                                  textAlign: 'center'
+                                }}>
+                                  All approvers added
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Text strong>Date Range: </Text>
+                    {editingDateField === 'range' && !readOnly && !isCompletedState ? (
+                      <DatePicker.RangePicker
+                        value={localDateRange}
+                        onChange={(dates) => {
+                          console.log('Range selection:', dates?.map(d => d?.format('YYYY-MM-DD')));
+                          handleDateChange('range', null, dates as any);
+                        }}
+                        onOpenChange={(open) => {
+                          if (!open) setEditingDateField(null);
+                        }}
+                        format="D MMM YYYY"
+                        size="small"
+                        autoFocus
+                      />
+                    ) : (
+                      <Text
+                        onClick={() => {
+                          if (!readOnly && !isCompletedState) {
+                            setEditingDateField('range');
+                          }
+                        }}
+                        style={{
+                          cursor: !readOnly && !isCompletedState ? 'pointer' : 'default',
+                          textDecoration: !readOnly && !isCompletedState ? 'underline' : 'none',
+                          textDecorationStyle: 'dashed'
+                        }}
+                      >
+                        {localDateRange[0] && localDateRange[1]
+                          ? `${localDateRange[0].format('D MMM YYYY')} - ${localDateRange[1].format('D MMM YYYY')}`
+                          : 'Not set'}
+                      </Text>
+                    )}
                   </div>
                   <div>
                     <Text strong>Work Age: </Text>
@@ -1629,6 +2084,24 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
         attachments={[]}
         taskName={task?.title || ''}
       />
+
+      {/* Date Change Confirmation Modal */}
+      {pendingDateChange && task && (
+        <DateChangeConfirmationModal
+          visible={dateChangeModalVisible}
+          onConfirm={handleDateChangeConfirm}
+          onCancel={handleDateChangeCancel}
+          checklistTitle={task.title}
+          newStartDate={pendingDateChange.field === 'start'
+            ? pendingDateChange.newDate.format('YYYY-MM-DD')
+            : (localDateRange[0] ? localDateRange[0].format('YYYY-MM-DD') : '')}
+          newEndDate={pendingDateChange.field === 'end'
+            ? pendingDateChange.newDate.format('YYYY-MM-DD')
+            : (localDateRange[1] ? localDateRange[1].format('YYYY-MM-DD') : '')}
+          dependencyImpacts={pendingDateChange.dependencyImpacts}
+          projectDateImpact={pendingDateChange.projectDateImpact}
+        />
+      )}
 
       {/* Work Details Modal */}
       <Modal

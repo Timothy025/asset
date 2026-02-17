@@ -24,6 +24,16 @@ import {
   Popover
 } from 'antd';
 import DependencyPopoverContent from '../../../components/DependencyPopoverContent';
+import DateChangeConfirmationModal from '../../../components/DateChangeConfirmationModal';
+import {
+  validateDateRange,
+  analyzeDependencyImpact,
+  analyzeProjectDateImpact,
+  calculateStageDates,
+  type ChecklistDates,
+  type DependencyImpact,
+  type ProjectDateImpact
+} from '../../../utils/dependencyUtils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical, faFlag, faImage, faInbox } from '@fortawesome/free-solid-svg-icons';
 import { DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
@@ -167,6 +177,16 @@ const DraftListView: React.FC<DraftListViewProps> = ({
   const [checklistTitles, setChecklistTitles] = useState<Record<string, string>>({});
   const [activeChecklistId, setActiveChecklistId] = useState<string | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+
+  // Date change confirmation modal state
+  const [dateChangeModalVisible, setDateChangeModalVisible] = useState(false);
+  const [pendingDateChange, setPendingDateChange] = useState<{
+    checklistId: string;
+    newStartDate: string;
+    newEndDate: string;
+    dependencyImpacts: DependencyImpact[];
+    projectDateImpact?: ProjectDateImpact;
+  } | null>(null);
 
   // KPI Target and Milestone state
   const KPI_MASTER_DATA: Record<string, { startMilestoneName: string; endMilestoneName: string }> = {
@@ -435,8 +455,70 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     });
   };
 
-  // Handle updating checklist date range
+  // Handle updating checklist date range with validation and dependency analysis
   const handleUpdateChecklistDateRange = useCallback((checklistId: string, dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => {
+    if (!dateRange || !dateRange[0] || !dateRange[1]) {
+      setChecklists(prev => {
+        const updated: Record<ProjectStage, ChecklistData[]> = {
+          'technical-site-survey': [],
+          'preliminary-quotation': [],
+          'executive-design': [],
+          'quotation': [],
+          'permitting': [],
+          'installation-planning': [],
+          'installation': [],
+          'grid-connection-waiting': [],
+          'commissioning': []
+        };
+        Object.keys(prev).forEach(stage => {
+          updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c =>
+            c.id === checklistId ? { ...c, dateRange } : c
+          );
+        });
+        return updated;
+      });
+      return;
+    }
+
+    const newStartDate = dateRange[0].format('YYYY-MM-DD');
+    const newEndDate = dateRange[1].format('YYYY-MM-DD');
+
+    if (!validateDateRange(newStartDate, newEndDate)) {
+      message.error('Start date cannot be greater than end date');
+      return;
+    }
+
+    const allChecklistsFlat: ChecklistDates[] = [];
+    Object.entries(checklists).forEach(([stage, stageChecklists]) => {
+      stageChecklists.forEach(checklist => {
+        if (checklist.dateRange && checklist.dateRange[0] && checklist.dateRange[1]) {
+          allChecklistsFlat.push({
+            id: checklist.id,
+            startDate: checklist.id === checklistId ? newStartDate : checklist.dateRange[0].format('YYYY-MM-DD'),
+            endDate: checklist.id === checklistId ? newEndDate : checklist.dateRange[1].format('YYYY-MM-DD'),
+            dependencies: checklist.dependencies as any
+          });
+        }
+      });
+    });
+
+    const titleMap = new Map(Object.entries(checklistTitles));
+    const dependencyImpacts = analyzeDependencyImpact(checklistId, newStartDate, newEndDate, allChecklistsFlat, titleMap);
+
+    let projectImpact: ProjectDateImpact | undefined;
+    if (project && (project as any).endDate) {
+      projectImpact = analyzeProjectDateImpact((project as any).endDate, checklistId, newStartDate, newEndDate, allChecklistsFlat, titleMap);
+    }
+
+    if (dependencyImpacts.length > 0 || projectImpact?.isAffected) {
+      setPendingDateChange({ checklistId, newStartDate, newEndDate, dependencyImpacts, projectDateImpact: projectImpact });
+      setDateChangeModalVisible(true);
+    } else {
+      applyDateChanges(checklistId, [dateRange[0], dateRange[1]], dependencyImpacts);
+    }
+  }, [checklists, checklistTitles, project]);
+
+  const applyDateChanges = useCallback((checklistId: string, dateRange: [dayjs.Dayjs, dayjs.Dayjs], dependencyImpacts: DependencyImpact[]) => {
     setChecklists(prev => {
       const updated: Record<ProjectStage, ChecklistData[]> = {
         'technical-site-survey': [],
@@ -449,15 +531,37 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         'grid-connection-waiting': [],
         'commissioning': []
       };
-
       Object.keys(prev).forEach(stage => {
-        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c =>
-          c.id === checklistId ? { ...c, dateRange } : c
-        );
+        updated[stage as ProjectStage] = prev[stage as ProjectStage].map(c => {
+          if (c.id === checklistId) return { ...c, dateRange };
+          const impact = dependencyImpacts.find(imp => imp.checklistId === c.id);
+          if (impact) {
+            return { ...c, dateRange: [dayjs(impact.revisedStartDate), dayjs(impact.revisedEndDate)] as [dayjs.Dayjs, dayjs.Dayjs] };
+          }
+          return c;
+        });
       });
-
       return updated;
     });
+
+    const checklistTitle = checklistTitles[checklistId] || checklistId;
+    message.success(`Checklist "${checklistTitle}" dates updated successfully`);
+    if (dependencyImpacts.length > 0) {
+      message.info(`${dependencyImpacts.length} dependent checklist(s) automatically updated`);
+    }
+  }, [checklistTitles]);
+
+  const handleDateChangeConfirm = useCallback(() => {
+    if (!pendingDateChange) return;
+    const { checklistId, newStartDate, newEndDate, dependencyImpacts } = pendingDateChange;
+    applyDateChanges(checklistId, [dayjs(newStartDate), dayjs(newEndDate)], dependencyImpacts);
+    setDateChangeModalVisible(false);
+    setPendingDateChange(null);
+  }, [pendingDateChange, applyDateChanges]);
+
+  const handleDateChangeCancel = useCallback(() => {
+    setDateChangeModalVisible(false);
+    setPendingDateChange(null);
   }, []);
 
   // Handle updating checklist assignees
@@ -1782,18 +1886,22 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     width: 120,
                     render: (_: any, record: any) => {
                       if (record.type === 'kpi') {
+                        const isInProgress = (project as any)?.lifecycleStatus === 'in-progress';
                         return (
-                          <InputNumber
-                            min={0}
-                            value={record.targetDays}
-                            onChange={(val) => {
-                              setKpiTargets(prev =>
-                                prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
-                              )
-                            }}
-                            size="small"
-                            style={{ width: '100%', fontSize: '12px' }}
-                          />
+                          <Tooltip title={isInProgress ? "KPI targets cannot be modified for in-progress projects" : ""}>
+                            <InputNumber
+                              min={0}
+                              value={record.targetDays}
+                              onChange={(val) => {
+                                setKpiTargets(prev =>
+                                  prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
+                                )
+                              }}
+                              size="small"
+                              style={{ width: '100%', fontSize: '12px' }}
+                              disabled={isInProgress}
+                            />
+                          </Tooltip>
                         );
                       }
                       return null;
@@ -2013,6 +2121,20 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           </div>
         </Form>
       </Modal>
+
+      {/* Date Change Confirmation Modal */}
+      {pendingDateChange && (
+        <DateChangeConfirmationModal
+          visible={dateChangeModalVisible}
+          onConfirm={handleDateChangeConfirm}
+          onCancel={handleDateChangeCancel}
+          checklistTitle={checklistTitles[pendingDateChange.checklistId] || pendingDateChange.checklistId}
+          newStartDate={pendingDateChange.newStartDate}
+          newEndDate={pendingDateChange.newEndDate}
+          dependencyImpacts={pendingDateChange.dependencyImpacts}
+          projectDateImpact={pendingDateChange.projectDateImpact}
+        />
+      )}
     </>
   );
 };

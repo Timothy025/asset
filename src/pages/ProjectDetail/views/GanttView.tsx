@@ -25,6 +25,7 @@ interface GanttViewProps {
   getStageColor: (stage: ProjectStage) => string;
   isEditable?: boolean;
   onTaskUpdate?: (taskId: string, updates: Partial<Task>) => void;
+  onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
   onLinkCreate?: (link: any) => void;
   onLinkDelete?: (linkId: string) => void;
 }
@@ -83,6 +84,7 @@ const GanttView: React.FC<GanttViewProps> = ({
   getStageColor,
   isEditable = false,
   onTaskUpdate,
+  onProjectUpdate,
   onLinkCreate,
   onLinkDelete
 }) => {

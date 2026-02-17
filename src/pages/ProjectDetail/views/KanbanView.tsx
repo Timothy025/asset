@@ -1,6 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
-import { Card, Tag, Space, Typography, Button, Input, Select, DatePicker, Checkbox, message, Progress, Row, Col, Modal, Tooltip } from 'antd';
+import {
+  Typography,
+  Button,
+  Input,
+  message,
+  Select,
+  DatePicker,
+  Modal,
+  Tooltip,
+  Popconfirm,
+  Tag,
+  Avatar,
+  List,
+  Divider,
+  Card
+} from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperclip, faCalendar, faChevronDown, faCircleCheck, faCircleXmark, faFlag } from '@fortawesome/free-solid-svg-icons';
 import { PlusOutlined } from '@ant-design/icons';
@@ -9,6 +24,8 @@ import { colors } from '../../../styles/theme';
 import ChecklistModal from '../../../components/ChecklistModal';
 import AttachmentModal from '../../../components/AttachmentModal';
 import { mockChecklists, Checklist, ChecklistItem } from '../data/mockData';
+import { analyzeDependencyImpact, analyzeProjectDateImpact, ProjectDateImpact, DependencyImpact } from '../../../utils/dependencyUtils';
+import DateChangeConfirmationModal from '../../../components/DateChangeConfirmationModal/DateChangeConfirmationModal';
 
 const { Text } = Typography;
 
@@ -636,6 +653,7 @@ interface KanbanViewProps {
   onTaskMove: (taskId: string, newStage: ProjectStage, newStatus?: string) => void;
   expandAll?: boolean;
   project?: ProjectDetailData;
+  onProjectUpdate?: (updates: Partial<ProjectDetailData>) => void;
   onTaskAdd?: (stage: ProjectStage, task: Partial<Task>) => void;
 }
 
@@ -1066,6 +1084,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   getStageColor,
   getPriorityColor,
   onTaskUpdate,
+  onProjectUpdate,
   onTaskMove,
   expandAll,
   project,
@@ -1089,6 +1108,27 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   const [worklistTitle, setWorklistTitle] = useState('');
   const [selectedStageForWorklist, setSelectedStageForWorklist] = useState<ProjectStage | null>(null);
   const [selectedWorklist, setSelectedWorklist] = useState<any>(null);
+  const [worklistDateRange, setWorklistDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+  const [worklistDependency, setWorklistDependency] = useState<{
+    targetId: string | null;
+    type: 'FS' | 'SS' | 'FF' | 'SF';
+    delayType: 'lag' | 'lead';
+    lagDays: number;
+    duration: number;
+  }>({
+    targetId: null,
+    type: 'FS',
+    delayType: 'lag',
+    lagDays: 0,
+    duration: 0
+  });
+
+  const [addConfirmVisible, setAddConfirmVisible] = useState(false);
+  const [pendingAddImpacts, setPendingAddImpacts] = useState<{
+    dependencyImpacts: DependencyImpact[];
+    projectDateImpact: ProjectDateImpact;
+    newTask: Task;
+  } | null>(null);
 
   // Define status columns for the Kanban board
   const statusOrder = ['unassigned', 'accepted', 'working', 'under-review', 'completed'];
@@ -1180,7 +1220,17 @@ const KanbanView: React.FC<KanbanViewProps> = ({
     const checklist = kanbanChecklists.find((cl: Checklist) => cl.taskId === task.id)
       || mockChecklists.find((cl: Checklist) => cl.taskId === task.id)
       || { taskId: task.id, items: getChecklistItemsForTask(task.id) };
-    setSelectedTask(task);
+
+    // Enrich task with dateRange from checklist or task itself
+    const enrichedTask = {
+      ...task,
+      dateRange: (checklist as any).dateRange || (task as any).dateRange || [
+        task.startDate ? dayjs(task.startDate) : null,
+        task.dueDate ? dayjs(task.dueDate) : null
+      ]
+    };
+
+    setSelectedTask(enrichedTask);
     setSelectedChecklist(checklist);
     setIsChecklistModalVisible(true);
   };
@@ -1199,30 +1249,146 @@ const KanbanView: React.FC<KanbanViewProps> = ({
 
   const handleAddWorklistSubmit = () => {
     if (!worklistTitle.trim()) {
-      message.error('Please enter a worklist title');
+      message.error('Please enter a checklist title');
+      return;
+    }
+
+    if (!worklistDateRange || !worklistDateRange[0] || !worklistDateRange[1]) {
+      message.error('Please select start and end dates');
       return;
     }
 
     if (onTaskAdd && selectedStageForWorklist) {
-      onTaskAdd(selectedStageForWorklist, {
+      const dependencies = worklistDependency.targetId ? [{
+        targetId: worklistDependency.targetId,
+        type: worklistDependency.type,
+        lag: worklistDependency.delayType === 'lag' ? worklistDependency.lagDays : -worklistDependency.lagDays
+      }] : [];
+
+      const newTask: Task = {
+        id: `task-new-${Date.now()}`,
         title: worklistTitle,
         description: '',
         completed: false,
-        status: 'unassigned' // Explicitly set status so getTaskStatus respects it
-      } as any);
-      message.success(`Checklist "${worklistTitle}" created successfully!`);
+        status: 'unassigned',
+        dateRange: worklistDateRange,
+        startDate: worklistDateRange[0].format('YYYY-MM-DD'),
+        dueDate: worklistDateRange[1].format('YYYY-MM-DD'),
+        dependencies
+      } as any;
+
+      // Analyze impacts
+      const checklistDates = (tasks || []).map(t => {
+        const start = (t as any).dateRange?.[0] || t.startDate;
+        const end = (t as any).dateRange?.[1] || t.dueDate;
+        return {
+          id: t.id,
+          startDate: dayjs(start).format('YYYY-MM-DD'),
+          endDate: dayjs(end).format('YYYY-MM-DD'),
+          dependencies: (t as any).dependencies || []
+        };
+      });
+
+      // Temporary titles map for analysis
+      const checklistTitles = new Map((tasks || []).map(t => [t.id, t.title]));
+      checklistTitles.set(newTask.id, newTask.title);
+
+      // Add the new task to the collection for analysis
+      checklistDates.push({
+        id: newTask.id,
+        startDate: newTask.startDate!,
+        endDate: newTask.dueDate!,
+        dependencies: newTask.dependencies as any[]
+      });
+
+      const dependencyImpacts = analyzeDependencyImpact(
+        newTask.id,
+        newTask.startDate!,
+        newTask.dueDate!,
+        checklistDates,
+        checklistTitles
+      ).filter(impact =>
+        !dayjs(impact.currentStartDate).isSame(dayjs(impact.revisedStartDate), 'day') ||
+        !dayjs(impact.currentEndDate).isSame(dayjs(impact.revisedEndDate), 'day')
+      );
+
+      let projectDateImpact: ProjectDateImpact | undefined;
+      if (project?.endDate) {
+        projectDateImpact = analyzeProjectDateImpact(
+          project.endDate,
+          newTask.id,
+          newTask.startDate!,
+          newTask.dueDate!,
+          checklistDates,
+          checklistTitles
+        );
+      }
+
+      const hasImpacts = dependencyImpacts.length > 0 || (projectDateImpact?.isAffected === true);
+
+      if (hasImpacts) {
+        setPendingAddImpacts({
+          dependencyImpacts,
+          projectDateImpact: projectDateImpact!,
+          newTask
+        });
+        setAddConfirmVisible(true);
+      } else {
+        performAddWorklist(newTask, projectDateImpact);
+      }
     } else {
       console.log('onTaskAdd not provided or no stage selected');
     }
+  };
 
-    setIsAddWorklistModalVisible(false);
-    setWorklistTitle('');
-    setSelectedStageForWorklist(null);
+  const performAddWorklist = (newTask: Task, projectDateImpact?: ProjectDateImpact) => {
+    if (onTaskAdd && selectedStageForWorklist) {
+      onTaskAdd(selectedStageForWorklist, newTask);
+
+      if (projectDateImpact?.isAffected && onProjectUpdate) {
+        onProjectUpdate({ endDate: projectDateImpact.revisedEndDate });
+      }
+
+      message.success(`Checklist "${newTask.title}" created successfully!`);
+
+      setIsAddWorklistModalVisible(false);
+      setWorklistTitle('');
+      setWorklistDateRange(null);
+      setWorklistDependency({
+        targetId: null,
+        type: 'FS',
+        delayType: 'lag',
+        lagDays: 0,
+        duration: 0
+      });
+      setSelectedStageForWorklist(null);
+    }
+  };
+
+  const handleAddConfirm = () => {
+    if (pendingAddImpacts) {
+      performAddWorklist(pendingAddImpacts.newTask, pendingAddImpacts.projectDateImpact);
+      setAddConfirmVisible(false);
+      setPendingAddImpacts(null);
+    }
+  };
+
+  const handleAddCancel = () => {
+    setAddConfirmVisible(false);
+    setPendingAddImpacts(null);
   };
 
   const handleAddWorklistCancel = () => {
     setIsAddWorklistModalVisible(false);
     setWorklistTitle('');
+    setWorklistDateRange(null);
+    setWorklistDependency({
+      targetId: null,
+      type: 'FS',
+      delayType: 'lag',
+      lagDays: 0,
+      duration: 0
+    });
     setSelectedStageForWorklist(null);
   };
 
@@ -1809,9 +1975,11 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         onSave={handleWorklistSave}
         onTaskUpdate={onTaskUpdate}
         reducedMargins={true}
-        hideSaveButton={true}
+        readOnly={false}
+        isCompletedState={false}
         project={project}
-        allTasks={tasks.map(t => ({ id: t.id, text: t.title }))}
+        allTasks={tasks}
+        onProjectUpdate={onProjectUpdate}
       />
 
       <AttachmentModal
@@ -1820,6 +1988,19 @@ const KanbanView: React.FC<KanbanViewProps> = ({
         attachments={mockAttachments}
         taskName={selectedTaskForAttachments?.title}
       />
+
+      {pendingAddImpacts && (
+        <DateChangeConfirmationModal
+          visible={addConfirmVisible}
+          onConfirm={handleAddConfirm}
+          onCancel={handleAddCancel}
+          checklistTitle={pendingAddImpacts.newTask.title}
+          newStartDate={pendingAddImpacts.newTask.startDate!}
+          newEndDate={pendingAddImpacts.newTask.dueDate!}
+          dependencyImpacts={pendingAddImpacts.dependencyImpacts}
+          projectDateImpact={pendingAddImpacts.projectDateImpact}
+        />
+      )}
 
       {/* Add Checklist Modal */}
       <Modal
@@ -1843,7 +2024,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
             Create Checklist
           </Button>
         ]}
-        width={400}
+        width={500}
         centered={true}
         destroyOnClose={true}
       >
@@ -1859,6 +2040,102 @@ const KanbanView: React.FC<KanbanViewProps> = ({
               onPressEnter={handleAddWorklistSubmit}
             />
           </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+              Date Range *
+            </Text>
+            <DatePicker.RangePicker
+              style={{ width: '100%' }}
+              format="D MMM YYYY"
+              placeholder={['Start Date', 'End Date']}
+              value={worklistDateRange}
+              onChange={(dates) => setWorklistDateRange(dates)}
+            />
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <Text strong style={{ display: 'block', marginBottom: '12px' }}>
+              Add Dependency
+            </Text>
+
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+              <Select
+                style={{ flex: 1 }}
+                placeholder="Select checklist"
+                options={tasks.map(t => ({ label: t.title, value: t.id }))}
+                value={worklistDependency.targetId}
+                onChange={(value) => setWorklistDependency({ ...worklistDependency, targetId: value })}
+              />
+              <Select
+                style={{ width: '80px' }}
+                value={worklistDependency.type}
+                onChange={(value) => setWorklistDependency({ ...worklistDependency, type: value })}
+                options={[
+                  { label: 'FS', value: 'FS' },
+                  { label: 'SS', value: 'SS' },
+                  { label: 'FF', value: 'FF' },
+                  { label: 'SF', value: 'SF' }
+                ]}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+              <div style={{ flex: 1 }}>
+                <Text style={{ fontSize: '12px', color: '#666', display: 'block', marginBottom: '4px' }}>
+                  Delay type
+                </Text>
+                <Select
+                  style={{ width: '100%' }}
+                  value={worklistDependency.delayType}
+                  onChange={(value) => setWorklistDependency({ ...worklistDependency, delayType: value })}
+                  options={[
+                    { label: 'Lag by', value: 'lag' },
+                    { label: 'Lead by', value: 'lead' }
+                  ]}
+                />
+              </div>
+              <div style={{ width: '120px' }}>
+                <Text style={{ fontSize: '12px', color: '#666', display: 'block', marginBottom: '4px' }}>
+                  Days
+                </Text>
+                <Input
+                  type="number"
+                  value={worklistDependency.lagDays}
+                  onChange={(e) => setWorklistDependency({ ...worklistDependency, lagDays: parseInt(e.target.value) || 0 })}
+                  min={0}
+                />
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '12px' }}>
+              <Text style={{ fontSize: '12px', color: '#666', display: 'block', marginBottom: '4px' }}>
+                Duration
+              </Text>
+              <Input
+                type="number"
+                value={worklistDependency.duration}
+                onChange={(e) => setWorklistDependency({ ...worklistDependency, duration: parseInt(e.target.value) || 0 })}
+                min={0}
+              />
+            </div>
+
+            <div style={{
+              backgroundColor: '#f5f5f5',
+              padding: '12px',
+              borderRadius: '4px',
+              fontSize: '12px',
+              color: '#666'
+            }}>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>FS:</strong> Finish to Start &nbsp;&nbsp;&nbsp;&nbsp; <strong>SS:</strong> Start to Start
+              </div>
+              <div>
+                <strong>FF:</strong> Finish to Finish &nbsp;&nbsp;&nbsp;&nbsp; <strong>SF:</strong> Start to Finish
+              </div>
+            </div>
+          </div>
+
           {selectedStageForWorklist && (
             <div style={{ marginBottom: '16px' }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>
