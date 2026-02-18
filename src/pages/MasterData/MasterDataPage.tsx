@@ -3753,6 +3753,7 @@ const MasterDataPage: React.FC = () => {
               <Select.Option value="Installation">Installation</Select.Option>
               <Select.Option value="Service">Service</Select.Option>
               <Select.Option value="Preventive">Preventive</Select.Option>
+              <Select.Option value="Completion Form">Completion Form</Select.Option>
             </Select>
           </Form.Item>
 
