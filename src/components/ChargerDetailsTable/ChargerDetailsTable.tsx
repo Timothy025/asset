@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { 
-  Table, 
+import {
+  Table,
   DatePicker
 } from 'antd';
 import './ChargerDetailsTable.css';
@@ -18,6 +18,7 @@ export interface ChargerData {
   numberOfConnectors: number;
   operatedBy?: string;
   isNew?: boolean;
+  requestStatus?: 'requested' | 'approved' | 'not-requested';
 }
 
 interface ChargerDetailsTableProps {
@@ -172,8 +173,8 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       render: (text: string, record: ChargerData) => (
         <a
           href={`/serial-numbers/${text}`}
-          style={{ 
-            fontSize: '12px', 
+          style={{
+            fontSize: '12px',
             color: '#E23151',
             whiteSpace: 'nowrap',
             overflow: 'visible',
@@ -191,7 +192,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
       title: 'No. of Connectors',
       dataIndex: 'numberOfConnectors',
       key: 'numberOfConnectors',
-      width: 120,
+      width: 80,
       sorter: (a, b) => {
         // Don't sort new charger rows
         if (a.isNew || b.isNew) return 0;
@@ -225,7 +226,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
                 [record.key]: dateString as string
               }));
             }}
-            style={{ 
+            style={{
               width: '100%',
               fontSize: '12px'
             }}
@@ -261,7 +262,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
   });
 
   return (
-    <div style={{ 
+    <div style={{
       width: '100%',
       margin: '0',
       padding: '0'
@@ -275,7 +276,7 @@ const ChargerDetailsTable: React.FC<ChargerDetailsTableProps> = ({
         dataSource={filteredData}
         pagination={false}
         size="small"
-        style={{ 
+        style={{
           borderRadius: 4,
           width: '100%'
         }}

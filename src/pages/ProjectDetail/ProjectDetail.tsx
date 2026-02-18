@@ -634,7 +634,8 @@ const ProjectDetail: React.FC = () => {
       power: 120,
       serialNumber: 'AES-32134',
       numberOfConnectors: 2,
-      operatedBy: 'Company'
+      operatedBy: 'Company',
+      requestStatus: 'approved'
     },
     {
       key: '2',
@@ -645,14 +646,15 @@ const ProjectDetail: React.FC = () => {
       power: 30,
       serialNumber: 'BFT-98765',
       numberOfConnectors: 1,
-      operatedBy: 'Client'
+      operatedBy: 'Client',
+      requestStatus: 'approved'
     }
   ];
 
   const project1ChargerDataWithoutSerial: ChargerData[] = [
-    { key: 'p1-c1', cpid: '', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company' },
-    { key: 'p1-c2', cpid: '', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company' },
-    { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company' }
+    { key: 'p1-c1', cpid: '', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
+    { key: 'p1-c2', cpid: '', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
+    { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' }
   ];
 
   const [chargerData, setChargerData] = useState<ChargerData[]>(defaultChargerData);
@@ -1465,10 +1467,46 @@ const ProjectDetail: React.FC = () => {
 
   const handleProjectComplete = (completionData: any) => {
     console.log('Project completed with data:', completionData);
-    // Here you would typically update the project status in your backend
-    // For now, we'll just show a success message
     message.success(`Project completed successfully on ${completionData.completionDate}`);
+    setProject(prevProject => ({
+      ...prevProject,
+      status: 'completed'
+    }));
     setIsCompleteProjectModalVisible(false);
+
+    let completionTemplateData: any | undefined;
+    try {
+      const templatesData = localStorage.getItem('templatesData');
+      if (templatesData) {
+        const templates = JSON.parse(templatesData);
+        if (Array.isArray(templates)) {
+          const completionTemplate = templates.find(
+            (template: any) => template?.templateType === 'Completion Form' && template?.status !== 'Inactive'
+          );
+
+          if (completionTemplate) {
+            completionTemplateData = {
+              templateId: completionTemplate.templateId || 'TMP-COMPLETION',
+              templateTitle: completionTemplate.templateTitle || 'Completion Form',
+              templateType: 'Completion Form',
+              ...(Array.isArray(completionTemplate.stages) ? { stages: completionTemplate.stages } : {})
+            };
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load completion template data:', error);
+    }
+
+    navigate('/template-completion', {
+      state: {
+        ...(completionTemplateData ? { templateData: completionTemplateData } : {}),
+        isEditMode: true,
+        triggerSource: 'project-completed',
+        projectId: project.id,
+        completionData
+      }
+    });
   };
 
   const handleActionClick = (key: string) => {

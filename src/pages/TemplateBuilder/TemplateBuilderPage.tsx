@@ -84,7 +84,7 @@ export type EmailScheduleType = 'project-end' | 'checklist-end' | 'stage-end' | 
 export interface ChecklistItem {
   id: string
   description: string
-  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'email'
+  dataType: 'text' | 'multiple_choice' | 'image' | 'number' | 'date' | 'checkbox' | 'radio' | 'textarea' | 'dropdown' | 'email' | 'rating'
   required?: boolean
   options?: string[]
   /** Email data type: which email (template key or label) */
@@ -129,6 +129,7 @@ export interface SubStage {
   title: string
   assignees: string[]
   approvers: string[]
+  supplierPartner?: string
   defaultAssignee?: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   items: ChecklistItem[]
@@ -370,12 +371,17 @@ const TemplateBuilderPage: React.FC = () => {
   }
 
   const [templateData, setTemplateData] = useState<TemplateData>(initialTemplateData)
+  const isCompletionFormTemplate = templateData.templateType === 'Completion Form'
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [tempTitle, setTempTitle] = useState(templateData.templateTitle)
   const [stages, setStages] = useState<Stage[]>(getInitialStages())
   const getInitialKpiTargets = (): KPITargetItem[] => {
     if (location.state?.templateData?.kpiTargets) {
       return location.state.templateData.kpiTargets as KPITargetItem[]
+    }
+
+    if (initialTemplateData.templateType === 'Completion Form') {
+      return []
     }
 
     // Default KPI targets
@@ -837,29 +843,31 @@ const TemplateBuilderPage: React.FC = () => {
   };
 
   const handleSaveTemplate = () => {
-    // Validation 1: Check if at least one milestone or KPI is linked to the template
-    const hasLinkedMilestones = stages.some(stage =>
-      stage.subStages.some(sub => sub.linkedMilestoneId)
-    )
-    const hasLinkedKPIs = kpiTargets.length > 0
-
-    if (!hasLinkedMilestones && !hasLinkedKPIs) {
-      message.error('No Milestone/KPI is linked to the template')
-      return
-    }
-
-    // Validation 2: Check if all milestones are linked with checklists
-    const unlinkedMilestones = milestones.filter(milestone => {
-      // Check if any checklist is linked to this milestone
-      const hasLinkedChecklist = stages.some(stage =>
-        stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
+    if (!isCompletionFormTemplate) {
+      // Validation 1: Check if at least one milestone or KPI is linked to the template
+      const hasLinkedMilestones = stages.some(stage =>
+        stage.subStages.some(sub => sub.linkedMilestoneId)
       )
-      return !hasLinkedChecklist
-    })
+      const hasLinkedKPIs = kpiTargets.length > 0
 
-    if (unlinkedMilestones.length > 0) {
-      // Error is displayed as a warning banner in the KPI/Milestone section
-      return
+      if (!hasLinkedMilestones && !hasLinkedKPIs) {
+        message.error('No Milestone/KPI is linked to the template')
+        return
+      }
+
+      // Validation 2: Check if all milestones are linked with checklists
+      const unlinkedMilestones = milestones.filter(milestone => {
+        // Check if any checklist is linked to this milestone
+        const hasLinkedChecklist = stages.some(stage =>
+          stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
+        )
+        return !hasLinkedChecklist
+      })
+
+      if (unlinkedMilestones.length > 0) {
+        // Error is displayed as a warning banner in the KPI/Milestone section
+        return
+      }
     }
 
     // Validation 3: Check if checklists with dependencies have duration set
@@ -2351,7 +2359,7 @@ const TemplateBuilderPage: React.FC = () => {
           strategy={verticalListSortingStrategy}
         >
           {/* Warning banner for no KPI/Milestone linked */}
-          {isEditMode && (() => {
+          {!isCompletionFormTemplate && isEditMode && (() => {
             const hasLinkedMilestones = stages.some(stage =>
               stage.subStages.some(sub => sub.linkedMilestoneId)
             )
@@ -2398,7 +2406,7 @@ const TemplateBuilderPage: React.FC = () => {
           })()}
 
           {/* Warning banner for unlinked milestones */}
-          {milestones.length > 0 && (() => {
+          {!isCompletionFormTemplate && milestones.length > 0 && (() => {
             const unlinkedMilestones = milestones.filter(milestone => {
               const hasLinkedChecklist = stages.some(stage =>
                 stage.subStages.some(sub => sub.linkedMilestoneId === milestone.id)
@@ -2425,7 +2433,7 @@ const TemplateBuilderPage: React.FC = () => {
           })()}
 
           {/* KPI Target Definition and Milestone Definition Section - Accordion */}
-          {templateData.templateType !== 'Completion Form' && (
+          {!isCompletionFormTemplate && (
             <Collapse
               ghost
               className="template-stages-collapse"

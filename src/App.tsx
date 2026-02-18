@@ -19,6 +19,7 @@ import MasterDataPage from './pages/MasterData/MasterDataPage';
 import EmailTemplateEditor from './pages/MasterData/EmailTemplateEditor';
 import SettingsPage from './pages/Settings/SettingsPage';
 import TemplateBuilderPage from './pages/TemplateBuilder';
+import TemplateCompletion from './pages/TemplateBuilder/TemplateCompletion';
 import RoleManagement from './pages/RoleManagement';
 import RoleDetail from './pages/RoleManagement/RoleDetail';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
@@ -98,6 +99,7 @@ const App = () => {
                     <Route path="/master-data/email-template-editor" element={<EmailTemplateEditor />} />
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="/template-builder" element={<TemplateBuilderPage />} />
+                    <Route path="/template-completion" element={<TemplateCompletion />} />
                     <Route path="/role-management" element={<RoleManagement />} />
                     <Route path="/role-management/:id" element={<RoleDetail />} />
                     <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />

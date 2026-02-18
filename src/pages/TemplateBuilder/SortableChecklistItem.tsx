@@ -32,6 +32,7 @@ import NumberInput from '../../components/NumberInput';
 import DependencyPopoverContent from '../../components/DependencyPopoverContent';
 
 const { Text } = Typography;
+const SUPPLIER_PARTNER_OPTIONS = ['DSO', 'Contractor', 'Sub Contractor', 'Spare'];
 
 const SortableTaskItem = React.memo(function SortableTaskItem({
     stageId,
@@ -107,6 +108,7 @@ interface SortableChecklistItemProps {
     setSelectedChecklistMilestoneId: (val: string | null) => void;
     setIsChecklistMilestoneModalOpen: (val: boolean) => void;
     hasDurationError?: boolean;
+    checklistMode?: 'standard' | 'completion';
 }
 const SortableChecklistItem = React.memo(function SortableChecklistItem({
     stageId,
@@ -123,7 +125,8 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
     setEditingChecklistForMilestone,
     setSelectedChecklistMilestoneId,
     setIsChecklistMilestoneModalOpen,
-    hasDurationError
+    hasDurationError,
+    checklistMode = 'standard'
 }: SortableChecklistItemProps) {
     const {
         attributes,
@@ -223,6 +226,8 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
         opacity: isDragging ? 0.5 : 1,
     };
 
+    const isCompletionChecklistMode = checklistMode === 'completion';
+
     return (
         <div
             ref={setNodeRef}
@@ -272,33 +277,59 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                 )}
                                 {isEditMode ? (
                                     <>
-                                        <Tooltip title={(subStage.isMilestoneChecklist || subStage.linkedMilestoneId) ? formatMilestoneText(subStage) || "Milestone Checklist" : "Click to select milestone"}>
-                                            {subStage.linkedMilestoneId ? (
-                                                <Popconfirm
-                                                    title="Are you sure you want to remove the milestone from this checklist?"
-                                                    okText="Yes"
-                                                    cancelText="No"
-                                                    onConfirm={(e?: React.MouseEvent) => {
-                                                        e?.stopPropagation();
-                                                        onUpdateSubStage(stageId, subStage.id, { linkedMilestoneId: undefined });
-                                                        message.success('Milestone removed from checklist');
-                                                    }}
-                                                    onCancel={(e?: React.MouseEvent) => {
-                                                        e?.stopPropagation();
-                                                    }}
-                                                >
+                                        {!isCompletionChecklistMode && (
+                                            <Tooltip title={(subStage.isMilestoneChecklist || subStage.linkedMilestoneId) ? formatMilestoneText(subStage) || "Milestone Checklist" : "Click to select milestone"}>
+                                                {subStage.linkedMilestoneId ? (
+                                                    <Popconfirm
+                                                        title="Are you sure you want to remove the milestone from this checklist?"
+                                                        okText="Yes"
+                                                        cancelText="No"
+                                                        onConfirm={(e?: React.MouseEvent) => {
+                                                            e?.stopPropagation();
+                                                            onUpdateSubStage(stageId, subStage.id, { linkedMilestoneId: undefined });
+                                                            message.success('Milestone removed from checklist');
+                                                        }}
+                                                        onCancel={(e?: React.MouseEvent) => {
+                                                            e?.stopPropagation();
+                                                        }}
+                                                    >
+                                                        <Button
+                                                            type="text"
+                                                            size="small"
+                                                            icon={<FontAwesomeIcon icon={faFlag} />}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                            }}
+                                                            style={{
+                                                                padding: '0 7px',
+                                                                height: '24px',
+                                                                color: '#722ed1',
+                                                                background: 'rgba(114, 46, 209, 0.06)',
+                                                                border: 'none',
+                                                                borderRadius: '4px',
+                                                                transition: 'all 0.2s',
+                                                                flexShrink: 0,
+                                                                fontWeight: 500
+                                                            }}
+                                                            className="milestone-flag-button"
+                                                        />
+                                                    </Popconfirm>
+                                                ) : (
                                                     <Button
                                                         type="text"
                                                         size="small"
                                                         icon={<FontAwesomeIcon icon={faFlag} />}
                                                         onClick={(e) => {
                                                             e.stopPropagation();
+                                                            setEditingChecklistForMilestone({ stageId, subStageId: subStage.id });
+                                                            setSelectedChecklistMilestoneId(subStage.linkedMilestoneId || null);
+                                                            setIsChecklistMilestoneModalOpen(true);
                                                         }}
                                                         style={{
                                                             padding: '0 7px',
                                                             height: '24px',
-                                                            color: '#722ed1',
-                                                            background: 'rgba(114, 46, 209, 0.06)',
+                                                            color: '#595959',
+                                                            background: 'rgba(0, 0, 0, 0.06)',
                                                             border: 'none',
                                                             borderRadius: '4px',
                                                             transition: 'all 0.2s',
@@ -307,33 +338,9 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                         }}
                                                         className="milestone-flag-button"
                                                     />
-                                                </Popconfirm>
-                                            ) : (
-                                                <Button
-                                                    type="text"
-                                                    size="small"
-                                                    icon={<FontAwesomeIcon icon={faFlag} />}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setEditingChecklistForMilestone({ stageId, subStageId: subStage.id });
-                                                        setSelectedChecklistMilestoneId(subStage.linkedMilestoneId || null);
-                                                        setIsChecklistMilestoneModalOpen(true);
-                                                    }}
-                                                    style={{
-                                                        padding: '0 7px',
-                                                        height: '24px',
-                                                        color: '#595959',
-                                                        background: 'rgba(0, 0, 0, 0.06)',
-                                                        border: 'none',
-                                                        borderRadius: '4px',
-                                                        transition: 'all 0.2s',
-                                                        flexShrink: 0,
-                                                        fontWeight: 500
-                                                    }}
-                                                    className="milestone-flag-button"
-                                                />
-                                            )}
-                                        </Tooltip>
+                                                )}
+                                            </Tooltip>
+                                        )}
                                         <Input
                                             value={localTitle}
                                             onChange={(e) => {
@@ -352,7 +359,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                     </>
                                 ) : (
                                     <>
-                                        {subStage.linkedMilestoneId && (
+                                        {!isCompletionChecklistMode && subStage.linkedMilestoneId && (
                                             <Tooltip title={formatMilestoneText(subStage) || "Milestone Checklist"}>
                                                 <FontAwesomeIcon
                                                     icon={faFlag}
@@ -372,139 +379,164 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                             </div>
                             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
                                 {isEditMode ? (
-                                    <>
-                                        <Popover
-                                            content={
-                                                <div
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    onMouseDown={(e) => e.stopPropagation()}
-                                                    onMouseUp={(e) => e.stopPropagation()}
-                                                >
-                                                    <DependencyPopoverContent
-                                                        stageId={stageId}
-                                                        subStage={subStage}
-                                                        allTasks={allTasks}
-                                                        onUpdateSubStage={onUpdateSubStage}
-                                                        showDuration={false}
-                                                    />
-                                                </div>
-                                            }
-                                            title={subStage.dependencies && subStage.dependencies.length > 0 ? "Edit Dependency" : "Add Dependency"}
-                                            trigger="click"
-                                            open={isPopoverOpen}
-                                            onOpenChange={setIsPopoverOpen}
-                                            placement="bottomLeft"
-                                            overlayStyle={{ width: 450 }}
-                                        >
-                                            <div
-                                                onClick={(e) => e.stopPropagation()}
-                                                style={{ display: 'inline-flex', alignItems: 'center', marginRight: 12, cursor: 'pointer' }}
-                                            >
-                                                {subStage.dependencies && subStage.dependencies.length > 0 ? (
-                                                    (() => {
-                                                        const dep = subStage.dependencies[0];
-                                                        const targetTask = allTasks.find(t => t.id === dep.targetId);
-                                                        const taskIdx = targetTask ? targetTask.index : -1;
-                                                        const label = taskIdx !== -1 ? `${taskIdx}${dep.type}` : `${dep.type}`;
-                                                        return (
-                                                            <Tag
-                                                                color="blue"
-                                                                closable
-                                                                onClose={(e) => {
-                                                                    e.preventDefault();
-                                                                    e.stopPropagation();
-                                                                    onUpdateSubStage(stageId, subStage.id, { dependencies: [] });
-                                                                }}
-                                                                style={{ margin: 0, fontSize: '11px' }}
-                                                            >
-                                                                {label}
-                                                            </Tag>
-                                                        );
-                                                    })()
-                                                ) : (
-                                                    <Button
-                                                        type="link"
-                                                        style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
-                                                    >
-                                                        Add Dependency
-                                                    </Button>
-                                                )}
-                                            </div>
-                                        </Popover>
-
-                                        {/* Duration */}
+                                    isCompletionChecklistMode ? (
                                         <div
                                             style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}
                                             onClick={(e) => e.stopPropagation()}
                                             onMouseDown={(e) => e.stopPropagation()}
                                         >
-                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Duration</Text>
-                                            <NumberInput
-                                                value={subStage.endDateDays}
-                                                onSave={(value) => {
-                                                    onUpdateSubStage(stageId, subStage.id, { endDateDays: value ?? undefined });
+                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Supplier Partner</Text>
+                                            <Select
+                                                placeholder="Select Supplier Partner"
+                                                style={{ minWidth: 200, maxWidth: 260 }}
+                                                value={subStage.supplierPartner || undefined}
+                                                onChange={(value) => {
+                                                    onUpdateSubStage(stageId, subStage.id, { supplierPartner: value });
                                                 }}
-                                                placeholder="enter no of days"
-                                                style={{ width: 140 }}
+                                                size="small"
+                                                allowClear
+                                                onClick={(e) => e.stopPropagation()}
+                                                options={SUPPLIER_PARTNER_OPTIONS.map((option) => ({
+                                                    label: option,
+                                                    value: option
+                                                }))}
                                             />
                                         </div>
-
-                                        {/* Default Assignee */}
-                                        <div
-                                            style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, marginLeft: 12 }}
-                                            onClick={(e) => e.stopPropagation()}
-                                            onMouseDown={(e) => e.stopPropagation()}
-                                        >
-                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Assignees</Text>
-                                            <Select
-                                                mode="multiple"
-                                                placeholder="Select Assignees"
-                                                style={{ minWidth: 160, maxWidth: 300 }}
-                                                value={subStage.assignees}
-                                                onChange={(values) => {
-                                                    onUpdateSubStage(stageId, subStage.id, { assignees: values });
-                                                }}
-                                                size="small"
-                                                allowClear
-                                                showSearch
-                                                onClick={(e) => e.stopPropagation()}
-                                                maxTagCount="responsive"
+                                    ) : (
+                                        <>
+                                            <Popover
+                                                content={
+                                                    <div
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        onMouseDown={(e) => e.stopPropagation()}
+                                                        onMouseUp={(e) => e.stopPropagation()}
+                                                    >
+                                                        <DependencyPopoverContent
+                                                            stageId={stageId}
+                                                            subStage={subStage}
+                                                            allTasks={allTasks}
+                                                            onUpdateSubStage={onUpdateSubStage}
+                                                            showDuration={false}
+                                                        />
+                                                    </div>
+                                                }
+                                                title={subStage.dependencies && subStage.dependencies.length > 0 ? "Edit Dependency" : "Add Dependency"}
+                                                trigger="click"
+                                                open={isPopoverOpen}
+                                                onOpenChange={setIsPopoverOpen}
+                                                placement="bottomLeft"
+                                                overlayStyle={{ width: 450 }}
                                             >
-                                                {AVAILABLE_USERS.map(user => (
-                                                    <Select.Option key={user} value={user}>{user}</Select.Option>
-                                                ))}
-                                            </Select>
-                                        </div>
+                                                <div
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    style={{ display: 'inline-flex', alignItems: 'center', marginRight: 12, cursor: 'pointer' }}
+                                                >
+                                                    {subStage.dependencies && subStage.dependencies.length > 0 ? (
+                                                        (() => {
+                                                            const dep = subStage.dependencies[0];
+                                                            const targetTask = allTasks.find(t => t.id === dep.targetId);
+                                                            const taskIdx = targetTask ? targetTask.index : -1;
+                                                            const label = taskIdx !== -1 ? `${taskIdx}${dep.type}` : `${dep.type}`;
+                                                            return (
+                                                                <Tag
+                                                                    color="blue"
+                                                                    closable
+                                                                    onClose={(e) => {
+                                                                        e.preventDefault();
+                                                                        e.stopPropagation();
+                                                                        onUpdateSubStage(stageId, subStage.id, { dependencies: [] });
+                                                                    }}
+                                                                    style={{ margin: 0, fontSize: '11px' }}
+                                                                >
+                                                                    {label}
+                                                                </Tag>
+                                                            );
+                                                        })()
+                                                    ) : (
+                                                        <Button
+                                                            type="link"
+                                                            style={{ fontSize: '12px', padding: 0, height: 'auto', color: '#E23151' }}
+                                                        >
+                                                            Add Dependency
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            </Popover>
 
-                                        {/* Approver */}
-                                        <div
-                                            style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, marginLeft: 12 }}
-                                            onClick={(e) => e.stopPropagation()}
-                                            onMouseDown={(e) => e.stopPropagation()}
-                                        >
-                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Approver</Text>
-                                            <Select
-                                                mode="multiple"
-                                                placeholder="Select Approvers"
-                                                style={{ minWidth: 160, maxWidth: 300 }}
-                                                value={subStage.approvers}
-                                                onChange={(values) => {
-                                                    onUpdateSubStage(stageId, subStage.id, { approvers: values });
-                                                }}
-                                                size="small"
-                                                allowClear
-                                                showSearch
+                                            {/* Duration */}
+                                            <div
+                                                style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}
                                                 onClick={(e) => e.stopPropagation()}
-                                                maxTagCount="responsive"
+                                                onMouseDown={(e) => e.stopPropagation()}
                                             >
-                                                {AVAILABLE_USERS.map(user => (
-                                                    <Select.Option key={user} value={user}>{user}</Select.Option>
-                                                ))}
-                                            </Select>
-                                        </div>
-                                    </>
+                                                <Text style={{ fontSize: '12px', color: '#262626' }}>Duration</Text>
+                                                <NumberInput
+                                                    value={subStage.endDateDays}
+                                                    onSave={(value) => {
+                                                        onUpdateSubStage(stageId, subStage.id, { endDateDays: value ?? undefined });
+                                                    }}
+                                                    placeholder="enter no of days"
+                                                    style={{ width: 140 }}
+                                                />
+                                            </div>
+
+                                            {/* Default Assignee */}
+                                            <div
+                                                style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, marginLeft: 12 }}
+                                                onClick={(e) => e.stopPropagation()}
+                                                onMouseDown={(e) => e.stopPropagation()}
+                                            >
+                                                <Text style={{ fontSize: '12px', color: '#262626' }}>Assignees</Text>
+                                                <Select
+                                                    mode="multiple"
+                                                    placeholder="Select Assignees"
+                                                    style={{ minWidth: 160, maxWidth: 300 }}
+                                                    value={subStage.assignees}
+                                                    onChange={(values) => {
+                                                        onUpdateSubStage(stageId, subStage.id, { assignees: values });
+                                                    }}
+                                                    size="small"
+                                                    allowClear
+                                                    showSearch
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    maxTagCount="responsive"
+                                                >
+                                                    {AVAILABLE_USERS.map(user => (
+                                                        <Select.Option key={user} value={user}>{user}</Select.Option>
+                                                    ))}
+                                                </Select>
+                                            </div>
+
+                                            {/* Approver */}
+                                            <div
+                                                style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, marginLeft: 12 }}
+                                                onClick={(e) => e.stopPropagation()}
+                                                onMouseDown={(e) => e.stopPropagation()}
+                                            >
+                                                <Text style={{ fontSize: '12px', color: '#262626' }}>Approver</Text>
+                                                <Select
+                                                    mode="multiple"
+                                                    placeholder="Select Approvers"
+                                                    style={{ minWidth: 160, maxWidth: 300 }}
+                                                    value={subStage.approvers}
+                                                    onChange={(values) => {
+                                                        onUpdateSubStage(stageId, subStage.id, { approvers: values });
+                                                    }}
+                                                    size="small"
+                                                    allowClear
+                                                    showSearch
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    maxTagCount="responsive"
+                                                >
+                                                    {AVAILABLE_USERS.map(user => (
+                                                        <Select.Option key={user} value={user}>{user}</Select.Option>
+                                                    ))}
+                                                </Select>
+                                            </div>
+                                        </>
+                                    )
                                 ) : (
-                                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId || subStage.assignees?.length > 0 || subStage.approvers?.length > 0) && (
+                                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId || subStage.assignees?.length > 0 || subStage.approvers?.length > 0 || subStage.supplierPartner) && (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                             {subStage.startDateType && (
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -529,11 +561,27 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                     })}
                                                 </div>
                                             )}
-                                            {subStage.linkedMilestoneId && (
+                                            {!isCompletionChecklistMode && subStage.linkedMilestoneId && (
                                                 <FontAwesomeIcon
                                                     icon={faFlag}
                                                     style={{ fontSize: '12px', color: '#722ed1' }}
                                                 />
+                                            )}
+                                            {subStage.supplierPartner && (
+                                                <Tag
+                                                    style={{
+                                                        fontSize: '11px',
+                                                        fontWeight: 500,
+                                                        padding: '2px 8px',
+                                                        borderRadius: '4px',
+                                                        background: '#f6ffed',
+                                                        color: '#237804',
+                                                        border: 'none',
+                                                        margin: 0
+                                                    }}
+                                                >
+                                                    {subStage.supplierPartner}
+                                                </Tag>
                                             )}
                                             {subStage.assignees && subStage.assignees.length > 0 && (
                                                 <div style={{ display: 'flex', gap: 4 }}>
@@ -685,7 +733,8 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
         prevProps.isEditMode === nextProps.isEditMode &&
         prevProps.allTasks === nextProps.allTasks &&
         prevProps.milestones === nextProps.milestones &&
-        prevProps.hasDurationError === nextProps.hasDurationError
+        prevProps.hasDurationError === nextProps.hasDurationError &&
+        prevProps.checklistMode === nextProps.checklistMode
     );
     return propsEqual;
 });

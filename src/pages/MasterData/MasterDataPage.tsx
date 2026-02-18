@@ -1016,6 +1016,8 @@ const MasterDataPage: React.FC = () => {
   }, [templatesData])
 
   const buildMockTemplateData = (template: Template) => {
+    const isCompletionFormTemplate = template.templateType === 'Completion Form'
+
     // Mock project template with all 5 stages used in Draft Project
     const baseStages = [
       // Executive Project
@@ -1303,9 +1305,13 @@ const MasterDataPage: React.FC = () => {
       templateTitle: template.templateTitle,
       templateType: template.templateType,
       stages: baseStages,
-      milestones: baseMilestones
+      milestones: isCompletionFormTemplate ? [] : baseMilestones,
+      kpiTargets: isCompletionFormTemplate ? [] : undefined
     }
   }
+
+  const getTemplateEditorRoute = (template: Template) =>
+    template.templateType === 'Completion Form' ? '/template-completion' : '/template-builder'
 
   // Filtered data
   const filteredSuppliers = useMemo(() => {
@@ -1997,7 +2003,7 @@ const MasterDataPage: React.FC = () => {
               onClick={(e) => {
                 e.stopPropagation()
                 console.log('Edit template:', record.templateId)
-                navigate('/template-builder', {
+                navigate(getTemplateEditorRoute(record), {
                   state: {
                     templateData: buildMockTemplateData(record),
                     isEditMode: true
@@ -2877,7 +2883,7 @@ const MasterDataPage: React.FC = () => {
                   showHeader={true}
                   onRow={(record) => ({
                     onClick: () => {
-                      navigate('/template-builder', {
+                      navigate(getTemplateEditorRoute(record), {
                         state: {
                           templateData: buildMockTemplateData(record),
                           // Open in preview mode first; user can click "Edit Template" to switch

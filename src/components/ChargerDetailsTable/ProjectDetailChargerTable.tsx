@@ -9,7 +9,8 @@ import {
   message,
   Modal,
   Popover,
-  Checkbox
+  Checkbox,
+  Tag
 } from 'antd';
 import './ChargerDetailsTable.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -30,6 +31,7 @@ export interface ChargerData {
   customer?: string;
   operatedBy?: string;
   isNew?: boolean;
+  requestStatus?: 'requested' | 'approved' | 'not-requested';
 }
 
 interface ProjectDetailChargerTableProps {
@@ -53,7 +55,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const [isAddChargerModalVisible, setIsAddChargerModalVisible] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [visibleColumns, setVisibleColumns] = useState<string[]>([
-    'make', 'model', 'type', 'power', 'serialNumber', 'numberOfConnectors', 'customer', 'cpid'
+    'make', 'model', 'type', 'power', 'serialNumber', 'numberOfConnectors', 'customer', 'status', 'cpid'
   ]);
   const [isRequestAssignmentModalVisible, setIsRequestAssignmentModalVisible] = useState(false);
   const [requestAssignmentSelectedUser, setRequestAssignmentSelectedUser] = useState<string | null>(null);
@@ -82,7 +84,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
     { label: 'Serial Number', value: 'serialNumber' },
     { label: 'Connectors', value: 'numberOfConnectors' },
     { label: 'Operations', value: 'customer' },
-    { label: 'CPID', value: 'cpid' }
+    { label: 'CPID', value: 'cpid' },
+    { label: 'Status', value: 'status' }
   ];
 
   // Mock data for demonstration
@@ -195,6 +198,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       return;
     }
     message.success(`Charger assignment request sent to ${requestAssignmentSelectedUser} for ${selectedWithoutSerial.length} charger(s).`);
+
+    // Update the status of selected chargers to 'requested'
+    const newData = displayData.map(item =>
+      selectedWithoutSerial.includes(item.key)
+        ? { ...item, requestStatus: 'requested' as const }
+        : item
+    );
+    onDataChange?.(newData);
+
     setIsRequestAssignmentModalVisible(false);
     setRequestAssignmentSelectedUser(null);
     setSelectedRowKeys(prev => prev.filter(k => !chargersWithoutSerialKeys.includes(k as string)));
@@ -212,10 +224,10 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       return;
     }
     const newData = displayData.map(item =>
-      item.key === assignChargerRecord.key ? { ...item, serialNumber: assignSerialValue } : item
+      item.key === assignChargerRecord.key ? { ...item, serialNumber: assignSerialValue, requestStatus: 'approved' as const } : item
     );
     onDataChange?.(newData);
-    message.success('Serial number assigned.');
+    message.success('Serial number assigned and request approved.');
     setIsAssignModalVisible(false);
     setAssignChargerRecord(null);
     setAssignSerialValue('');
@@ -735,7 +747,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             />
           );
         }
-        return <span style={{ fontSize: '12px' }}>{record.cpid || ''}</span>;
+        return <span style={{ fontSize: '11px' }}>{record.cpid || ''}</span>;
       }
     }] : []),
     ...(editingKey ? [] : [
@@ -743,7 +755,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         title: 'Make',
         dataIndex: 'make',
         key: 'make',
-        width: 100,
+        width: 80,
         filters: [
           { text: 'ABB', value: 'ABB' },
           { text: 'Tesla', value: 'Tesla' },
@@ -753,14 +765,14 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.make === value,
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text}</span>;
+          return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
       }] : []),
       ...(visibleColumns.includes('model') ? [{
         title: 'Model',
         dataIndex: 'model',
         key: 'model',
-        width: 100,
+        width: 90,
         filters: [
           { text: 'Terra 44', value: 'Terra 44' },
           { text: 'Terra 54', value: 'Terra 54' },
@@ -771,14 +783,14 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.model === value,
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text}</span>;
+          return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
       }] : []),
       ...(visibleColumns.includes('type') ? [{
         title: 'Type',
         dataIndex: 'type',
         key: 'type',
-        width: 80,
+        width: 60,
         filters: [
           { text: 'AC', value: 'AC' },
           { text: 'DC', value: 'DC' },
@@ -786,14 +798,14 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.type === value,
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text}</span>;
+          return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
       }] : []),
       ...(visibleColumns.includes('power') ? [{
         title: 'Power',
         dataIndex: 'power',
         key: 'power',
-        width: 80,
+        width: 70,
         filters: [
           { text: '44 kW', value: 44 },
           { text: '54 kW', value: 54 },
@@ -804,7 +816,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         filterSearch: true,
         render: (text: number, record: ChargerData) => {
           return (
-            <span style={{ fontSize: '12px' }}>
+            <span style={{ fontSize: '11px' }}>
               {text} kW
             </span>
           );
@@ -814,7 +826,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         title: 'Serial Number',
         dataIndex: 'serialNumber',
         key: 'serialNumber',
-        width: 180,
+        width: 140,
         filters: [
           { text: 'Assigned', value: 'assigned' },
           { text: 'Not assigned', value: 'not-assigned' },
@@ -840,7 +852,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
                 type="link"
                 size="small"
                 onClick={() => handleAssignClick(record)}
-                style={{ fontSize: '12px', padding: 0, height: 'auto', color: colors.primary.main }}
+                style={{ fontSize: '11px', padding: 0, height: 'auto', color: colors.primary.main }}
               >
                 Assign
               </Button>
@@ -850,7 +862,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             <a
               href={`/serial-numbers/${text}`}
               style={{
-                fontSize: '12px',
+                fontSize: '11px',
                 color: '#E23151',
                 whiteSpace: 'nowrap',
                 textDecoration: 'none',
@@ -868,7 +880,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         title: 'Connectors',
         dataIndex: 'numberOfConnectors',
         key: 'numberOfConnectors',
-        width: 100,
+        width: 65,
         filters: [
           { text: '1', value: 1 },
           { text: '2', value: 2 },
@@ -877,14 +889,14 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.numberOfConnectors === value,
         filterSearch: true,
         render: (text: number, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text}</span>;
+          return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
       }] : []),
       ...(visibleColumns.includes('customer') ? [{
         title: 'Operations',
         dataIndex: 'customer',
         key: 'customer',
-        width: 200,
+        width: 140,
         filters: [
           { text: 'Company', value: 'Company' },
           { text: 'Client', value: 'Client' },
@@ -893,14 +905,14 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
           const ops = record.customer || record.operatedBy || '';
-          return <span style={{ fontSize: '12px' }}>{ops}</span>;
+          return <span style={{ fontSize: '11px' }}>{ops}</span>;
         }
       }] : []),
       ...(visibleColumns.includes('cpid') ? [{
         title: 'CPID',
         dataIndex: 'cpid',
         key: 'cpid',
-        width: 165,
+        width: 130,
         filters: [
           { text: 'ABB_001', value: 'ABB_001' },
           { text: 'ABB_002', value: 'ABB_002' },
@@ -912,14 +924,48 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.cpid.includes(String(value)),
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
-          return <span style={{ fontSize: '12px' }}>{text}</span>;
+          return <span style={{ fontSize: '11px' }}>{text}</span>;
+        }
+      }] : []),
+      ...(visibleColumns.includes('status') ? [{
+        title: 'Status',
+        key: 'status',
+        width: 70,
+        render: (_: unknown, record: ChargerData) => {
+          const status = record.requestStatus || 'not-requested';
+          let color = '#8c8c8c';
+          let background = '#f5f5f5';
+          let text = 'None';
+
+          if (status === 'requested') {
+            color = '#faad14';
+            background = '#fff7e6';
+            text = 'Req';
+          } else if (status === 'approved' || record.serialNumber) {
+            color = '#52c41a';
+            background = '#f6ffed';
+            text = 'Appr';
+          }
+
+          return (
+            <Tag color={background} style={{
+              color,
+              borderColor: color,
+              fontSize: '11px',
+              borderRadius: '4px',
+              fontWeight: 500,
+              textTransform: 'uppercase'
+            }}>
+              {text}
+            </Tag>
+          );
         }
       }] : [])
     ]),
     {
       title: 'Actions',
       key: 'actions',
-      width: 120,
+      width: 100,
       render: (_, record: ChargerData) => {
         const editable = isEditing(record);
         return editable ? (
@@ -1000,7 +1046,7 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
 
       {/* Search Bar */}
       <div style={{
-        marginBottom: '16px',
+        marginBottom: '12px',
         display: 'flex',
         justifyContent: 'flex-end'
       }}>
@@ -1010,9 +1056,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           style={{
-            width: '400px',
-            height: '32px',
-            fontSize: '14px'
+            width: '320px',
+            height: '28px',
+            fontSize: '12px'
           }}
           allowClear
         />
@@ -1020,8 +1066,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
 
       {/* Request assignment (when chargers without serial) + Add Charger */}
       <div style={{
-        marginBottom: '0px',
-        marginTop: '-8px',
+        marginBottom: '4px',
+        marginTop: '-4px',
         display: 'flex',
         justifyContent: 'flex-end',
         alignItems: 'center',
@@ -1048,15 +1094,15 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           trigger="click"
           placement="bottomRight"
           content={
-            <div style={{ padding: '8px 0' }}>
-              <div style={{ fontWeight: 600, padding: '0 12px 8px', borderBottom: '1px solid #f0f0f0', marginBottom: 8 }}>
+            <div style={{ padding: '4px 0' }}>
+              <div style={{ fontWeight: 600, padding: '0 8px 4px', borderBottom: '1px solid #f0f0f0', marginBottom: 4, fontSize: '11px' }}>
                 Show Columns
               </div>
               <Checkbox.Group
                 options={allColumns}
                 value={visibleColumns}
                 onChange={(checkedValues) => setVisibleColumns(checkedValues as string[])}
-                style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 12px' }}
+                style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 8px' }}
               />
             </div>
           }
@@ -1065,8 +1111,10 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
             type="text"
             icon={<FontAwesomeIcon icon={faColumns} />}
             style={{
-              fontSize: '12px',
-              color: '#595959'
+              fontSize: '11px',
+              color: '#595959',
+              height: '24px',
+              padding: '0 4px'
             }}
           >
             Columns
@@ -1078,9 +1126,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           icon={<FontAwesomeIcon icon={faPlus} />}
           onClick={handleAddCharger}
           style={{
-            fontSize: '12px',
-            padding: '4px 8px',
-            height: 'auto',
+            fontSize: '11px',
+            padding: '0 4px',
+            height: '24px',
             display: 'flex',
             alignItems: 'center',
             gap: '4px',
