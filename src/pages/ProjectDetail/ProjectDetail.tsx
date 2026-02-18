@@ -3117,7 +3117,7 @@ const ProjectDetail: React.FC = () => {
                 <div style={{ padding: '0 12px' }}>
                   {/* DSO Subsection */}
                   <div style={{ marginBottom: '16px' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#1890ff', marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: colors.primary.main, marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
                       DSO
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
@@ -3165,7 +3165,7 @@ const ProjectDetail: React.FC = () => {
 
                   {/* Spares Subsection */}
                   <div style={{ marginBottom: '16px' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#1890ff', marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: colors.primary.main, marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
                       Spares
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
@@ -3202,7 +3202,7 @@ const ProjectDetail: React.FC = () => {
 
                   {/* Other Partners Subsection */}
                   <div style={{ marginBottom: '8px' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#1890ff', marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: colors.primary.main, marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
                       Other Partners
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
