@@ -156,6 +156,7 @@ const MasterDataPage: React.FC = () => {
     { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }
   ])
   const [partnerTypes, setPartnerTypes] = useState<string[]>(['DSO', 'Spare'])
+  const [partnerSearchValue, setPartnerSearchValue] = useState('')
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
@@ -3335,20 +3336,27 @@ const MasterDataPage: React.FC = () => {
               rules={[{ required: true, message: 'Please select partner type' }]}
               style={{ marginBottom: '0' }}
             >
-              <AutoComplete
-                options={partnerTypes.map((item) => ({ value: item }))}
-                style={{ width: '100%' }}
-                filterOption={(inputValue, option) =>
-                  option!.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+              <Select
+                showSearch
+                placeholder="Select or enter partner type"
+                style={{ width: '100%', height: '36px' }}
+                options={[
+                  ...partnerTypes.map((item) => ({ label: item, value: item })),
+                  ...(partnerSearchValue && !partnerTypes.includes(partnerSearchValue)
+                    ? [{ label: partnerSearchValue, value: partnerSearchValue }]
+                    : [])
+                ]}
+                onSearch={(value) => setPartnerSearchValue(value)}
+                onChange={(value) => {
+                  if (value && !partnerTypes.includes(value)) {
+                    setPartnerTypes([...partnerTypes, value])
+                  }
+                  setPartnerSearchValue('')
+                }}
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
                 }
-              >
-                <Input
-                  placeholder="Select or enter partner type"
-                  style={{ height: '36px' }}
-                  suffix={<DownOutlined style={{ color: '#d9d9d9', fontSize: '12px' }} />}
-                  bordered={false}
-                />
-              </AutoComplete>
+              />
             </Form.Item>
           </div>
 
