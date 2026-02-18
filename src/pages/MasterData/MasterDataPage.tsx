@@ -1732,7 +1732,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               size="small"
             />
           </Tooltip>
@@ -1783,7 +1783,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit Template">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               onClick={() => navigate('/master-data/email-template-editor', { state: { templateId: record.id } })}
               size="small"
             />
@@ -1862,7 +1862,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               size="small"
             />
           </Tooltip>
@@ -2071,7 +2071,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#E23151' }} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               size="small"
             />
           </Tooltip>
@@ -2328,6 +2328,23 @@ const MasterDataPage: React.FC = () => {
       key: 'action',
       render: (_, record: Template) => (
         <Space size="small">
+          <Tooltip title="Edit Template">
+            <Button
+              type="text"
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation()
+                console.log('Edit template:', record.templateId)
+                navigate('/template-builder', {
+                  state: {
+                    templateData: buildMockTemplateData(record),
+                    isEditMode: true
+                  }
+                })
+              }}
+            />
+          </Tooltip>
           <Tooltip title="Delete Template">
             <Popconfirm
               title="Are you sure you want to delete this template?"
@@ -2345,23 +2362,6 @@ const MasterDataPage: React.FC = () => {
                 size="small"
               />
             </Popconfirm>
-          </Tooltip>
-          <Tooltip title="Edit Template">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faEdit} />}
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation()
-                console.log('Edit template:', record.templateId)
-                navigate('/template-builder', {
-                  state: {
-                    templateData: buildMockTemplateData(record),
-                    isEditMode: true
-                  }
-                })
-              }}
-            />
           </Tooltip>
         </Space>
       )
@@ -2404,7 +2404,7 @@ const MasterDataPage: React.FC = () => {
           <Tooltip title="Edit Milestone">
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faEdit} />}
+              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
               size="small"
               onClick={(e) => {
                 e.stopPropagation()
@@ -3405,7 +3405,7 @@ const MasterDataPage: React.FC = () => {
                                     <Tooltip title="Edit KPI">
                                       <Button
                                         type="text"
-                                        icon={<FontAwesomeIcon icon={faEdit} />}
+                                        icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
                                         size="small"
                                         onClick={(e) => {
                                           e.stopPropagation()
@@ -4409,7 +4409,7 @@ const MasterDataPage: React.FC = () => {
                         type="link"
                         size="small"
                         onClick={() => handleEditMilestone(index)}
-                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
                       />
                       <Popconfirm
                         title="Are you sure you want to delete this milestone?"
