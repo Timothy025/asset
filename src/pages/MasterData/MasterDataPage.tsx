@@ -21,9 +21,10 @@ import {
   Checkbox,
   Upload,
   Divider,
-  AutoComplete
+  AutoComplete,
+  Input as AntInput
 } from 'antd'
-import { FilterFilled } from '@ant-design/icons'
+import { FilterFilled, DownOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faPlus, faSearch, faEdit, faTrash, faFilter, faFlag, faCircleInfo } from '@fortawesome/free-solid-svg-icons';
@@ -1634,6 +1635,15 @@ const MasterDataPage: React.FC = () => {
           </div>
         </div>
       )
+    },
+    {
+      title: 'Partner Type',
+      dataIndex: 'partnerType',
+      key: 'partnerType',
+      width: 120,
+      filters: partnerTypes.map(type => ({ text: type, value: type })),
+      onFilter: (value: any, record: Supplier) => record.partnerType === value,
+      render: (text: string) => <Tag color="blue">{text}</Tag>
     },
     {
       title: 'Contact',
@@ -3327,12 +3337,17 @@ const MasterDataPage: React.FC = () => {
             >
               <AutoComplete
                 options={partnerTypes.map((item) => ({ value: item }))}
-                placeholder="Select or enter partner type"
-                style={{ width: '100%', height: '36px' }}
+                style={{ width: '100%' }}
                 filterOption={(inputValue, option) =>
                   option!.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
                 }
-              />
+              >
+                <Input
+                  placeholder="Select or enter partner type"
+                  style={{ height: '36px' }}
+                  suffix={<DownOutlined style={{ color: '#d9d9d9', fontSize: '12px' }} />}
+                />
+              </AutoComplete>
             </Form.Item>
           </div>
 
