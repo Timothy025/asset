@@ -3346,6 +3346,7 @@ const MasterDataPage: React.FC = () => {
                   placeholder="Select or enter partner type"
                   style={{ height: '36px' }}
                   suffix={<DownOutlined style={{ color: '#d9d9d9', fontSize: '12px' }} />}
+                  bordered={false}
                 />
               </AutoComplete>
             </Form.Item>
