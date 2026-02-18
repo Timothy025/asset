@@ -19,6 +19,7 @@ import {
     faChartLine,
     faCog,
     faGears,
+    faTruck,
 } from '@fortawesome/free-solid-svg-icons';
 import './Sidebar.css';
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -98,6 +99,12 @@ const Sidebar: React.FC = () => {
             path: '/spare-management',
         },
         {
+            key: '8.2',
+            icon: <FontAwesomeIcon icon={faTruck} />,
+            label: 'Suppliers',
+            path: '/suppliers',
+        },
+        {
             key: '9',
             icon: <FontAwesomeIcon icon={faUserShield} />,
             label: 'Role Management',
@@ -122,7 +129,7 @@ const Sidebar: React.FC = () => {
         localStorage.removeItem('isAuthenticated');
         localStorage.removeItem('rememberMe');
         localStorage.removeItem('userEmail');
-        
+
         // Navigate to login page
         navigate('/login');
     };
@@ -153,9 +160,10 @@ const Sidebar: React.FC = () => {
                                                 location.pathname === '/clients' ? '7' :
                                                     location.pathname === '/inventory' ? '8' :
                                                         location.pathname === '/spare-management' ? '8.1' :
-                                                            location.pathname === '/role-management' ? '9' :
-                                                                location.pathname === '/master-data' ? '10' :
-                                                                    location.pathname === '/settings' ? '11' : ''
+                                                            location.pathname === '/suppliers' ? '8.2' :
+                                                                location.pathname === '/role-management' ? '9' :
+                                                                    location.pathname === '/master-data' ? '10' :
+                                                                        location.pathname === '/settings' ? '11' : ''
                     ]}
                     items={menuItems}
                     className="sidebar-menu"
