@@ -560,12 +560,12 @@ const SuppliersPage: React.FC = () => {
                             <Input placeholder="Enter GST number" />
                         </Form.Item>
 
-                        <div style={{ marginBottom: 24 }}>
-                            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: '#1a1a1a' }}>Attachments</div>
+                        <div style={{ marginBottom: 16 }}>
+                            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4, color: '#1a1a1a' }}>Attachments</div>
                             <Upload.Dragger
                                 name="file"
                                 multiple={true}
-                                style={{ padding: '8px 0' }}
+                                style={{ padding: '4px 0', minHeight: '60px' }}
                                 action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
                                 onChange={(info) => {
                                     const { status } = info.file;
@@ -579,10 +579,10 @@ const SuppliersPage: React.FC = () => {
                                     }
                                 }}
                             >
-                                <p className="ant-upload-drag-icon" style={{ marginBottom: 4 }}>
-                                    <FontAwesomeIcon icon={faUpload} style={{ fontSize: 20, color: colors.primary.main }} />
+                                <p className="ant-upload-drag-icon" style={{ marginBottom: 2 }}>
+                                    <FontAwesomeIcon icon={faUpload} style={{ fontSize: 16, color: colors.primary.main }} />
                                 </p>
-                                <p className="ant-upload-text" style={{ fontSize: 13, margin: 0 }}>Click or drag file to this area to upload</p>
+                                <p className="ant-upload-text" style={{ fontSize: 12, margin: 0 }}>Click or drag file to upload</p>
                             </Upload.Dragger>
                         </div>
                     </div>
