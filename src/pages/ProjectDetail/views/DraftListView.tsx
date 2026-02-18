@@ -1442,24 +1442,71 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       case 'number':
         return (
           <div className="task-options-container">
-            <InputNumber
-              style={{ width: '100%', marginTop: 8 }}
-              value={task.value}
-              onChange={(val) => onTaskUpdate(task.id, { value: val })}
-              placeholder="0"
-              bordered={false}
-            />
+            {task.options && task.options.length > 1 ? (
+              <Row gutter={12} style={{ marginTop: 8 }}>
+                {task.options.map((option, idx) => (
+                  <Col key={idx} flex={1}>
+                    <div style={{ fontSize: '11px', color: '#666', fontWeight: 500, marginBottom: 2 }}>
+                      {option || `Heading ${idx + 1}`}
+                    </div>
+                    <InputNumber
+                      style={{ width: '100%', background: '#f5f5f5', borderRadius: 4 }}
+                      value={Array.isArray(task.value) ? task.value[idx] : (idx === 0 ? task.value : undefined)}
+                      onChange={(val) => {
+                        const newValue = Array.isArray(task.value) ? [...task.value] : new Array(task.options?.length || 0).fill(undefined);
+                        newValue[idx] = val;
+                        onTaskUpdate(task.id, { value: newValue });
+                      }}
+                      placeholder="0"
+                      bordered={false}
+                      size="small"
+                    />
+                  </Col>
+                ))}
+              </Row>
+            ) : (
+              <InputNumber
+                style={{ width: '100%', marginTop: 8 }}
+                value={task.value}
+                onChange={(val) => onTaskUpdate(task.id, { value: val })}
+                placeholder="0"
+                bordered={false}
+              />
+            )}
           </div>
         );
       case 'date':
         return (
           <div className="task-options-container">
-            <DatePicker
-              style={{ width: '100%', marginTop: 8 }}
-              value={task.value ? dayjs(task.value) : null}
-              onChange={(_, dateString) => onTaskUpdate(task.id, { value: dateString })}
-              bordered={false}
-            />
+            {task.options && task.options.length > 1 ? (
+              <Row gutter={12} style={{ marginTop: 8 }}>
+                {task.options.map((option, idx) => (
+                  <Col key={idx} flex={1}>
+                    <div style={{ fontSize: '11px', color: '#666', fontWeight: 500, marginBottom: 2 }}>
+                      {option || `Heading ${idx + 1}`}
+                    </div>
+                    <DatePicker
+                      style={{ width: '100%', background: '#f5f5f5', borderRadius: 4 }}
+                      value={Array.isArray(task.value) && task.value[idx] ? dayjs(task.value[idx]) : (!Array.isArray(task.value) && task.value ? dayjs(task.value) : null)}
+                      onChange={(_, dateString) => {
+                        const newValue = Array.isArray(task.value) ? [...task.value] : new Array(task.options?.length || 0).fill(undefined);
+                        newValue[idx] = dateString;
+                        onTaskUpdate(task.id, { value: newValue });
+                      }}
+                      bordered={false}
+                      size="small"
+                    />
+                  </Col>
+                ))}
+              </Row>
+            ) : (
+              <DatePicker
+                style={{ width: '100%', marginTop: 8 }}
+                value={task.value ? dayjs(task.value) : null}
+                onChange={(_, dateString) => onTaskUpdate(task.id, { value: dateString })}
+                bordered={false}
+              />
+            )}
           </div>
         );
       case 'email':
@@ -1596,13 +1643,37 @@ const DraftListView: React.FC<DraftListViewProps> = ({
         // Default text input for value
         return (
           <div className="task-options-container">
-            <Input
-              placeholder="Enter response..."
-              value={task.value}
-              onChange={(e) => onTaskUpdate(task.id, { value: e.target.value })}
-              style={{ marginTop: 8, fontSize: '13px' }}
-              bordered={false}
-            />
+            {task.options && task.options.length > 1 ? (
+              <Row gutter={12} style={{ marginTop: 8 }}>
+                {task.options.map((option, idx) => (
+                  <Col key={idx} flex={1}>
+                    <div style={{ fontSize: '11px', color: '#666', fontWeight: 500, marginBottom: 2 }}>
+                      {option || `Heading ${idx + 1}`}
+                    </div>
+                    <Input
+                      value={Array.isArray(task.value) ? task.value[idx] : (idx === 0 ? task.value : '')}
+                      onChange={(e) => {
+                        const newValue = Array.isArray(task.value) ? [...task.value] : new Array(task.options?.length || 0).fill('');
+                        newValue[idx] = e.target.value;
+                        onTaskUpdate(task.id, { value: newValue });
+                      }}
+                      placeholder="Enter details..."
+                      style={{ background: '#f5f5f5', borderRadius: 4 }}
+                      bordered={false}
+                      size="small"
+                    />
+                  </Col>
+                ))}
+              </Row>
+            ) : (
+              <Input
+                placeholder="Enter response..."
+                value={task.value}
+                onChange={(e) => onTaskUpdate(task.id, { value: e.target.value })}
+                style={{ marginTop: 8, fontSize: '13px' }}
+                bordered={false}
+              />
+            )}
           </div>
         );
     }
