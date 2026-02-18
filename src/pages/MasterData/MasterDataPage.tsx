@@ -3226,6 +3226,14 @@ const MasterDataPage: React.FC = () => {
                                 )
                               },
                               {
+                                title: 'Partner Type',
+                                key: 'partnerType',
+                                dataIndex: 'partnerType',
+                                render: (text: string) => (
+                                  <Text style={{ fontSize: '13px' }}>{text || '-'}</Text>
+                                )
+                              },
+                              {
                                 title: 'Action',
                                 key: 'action',
                                 render: (_: any, record: CustomField) => (
