@@ -553,10 +553,12 @@ const ProjectDetail: React.FC = () => {
     stationDetails: boolean;
     dsoDetails: boolean;
     otherDetails: boolean;
+    partnerDetails: boolean;
   }>({
     stationDetails: false,
     dsoDetails: false,
-    otherDetails: false
+    otherDetails: false,
+    partnerDetails: false
   });
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
@@ -600,9 +602,12 @@ const ProjectDetail: React.FC = () => {
     cpFirmatiTotali: 0,
     ac: 0,
     dc: 0,
+
     dcPlus: 0,
     hpc: 0,
-    totaleCpInstallati: 0
+    totaleCpInstallati: 0,
+    installationPartner: '',
+    projectManager: ''
   });
   const [dsoValidationErrors, setDsoValidationErrors] = useState<DsoValidationErrors>({});
   const [filters, setFilters] = useState<FilterState>({
@@ -1484,16 +1489,16 @@ const ProjectDetail: React.FC = () => {
     setIsEditing(true);
   };
 
-  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: true }));
   };
 
-  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: false }));
-    message.success(`${section === 'stationDetails' ? 'Station' : section === 'dsoDetails' ? 'DSO' : 'Other'} details updated successfully`);
+    message.success(`${section === 'stationDetails' ? 'Station' : section === 'dsoDetails' ? 'DSO' : section === 'partnerDetails' ? 'Partner' : 'Other'} details updated successfully`);
   };
 
-  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'otherDetails') => {
+  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: false }));
   };
 
@@ -3028,6 +3033,133 @@ const ProjectDetail: React.FC = () => {
                         </Tag>
                       </div>
                     </div>
+                  </div>
+                </div>
+              </div>
+
+
+              {/* Partner Details Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '8px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                    Partner Details
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+
+                    {!editingSections.partnerDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('partnerDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('partnerDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('partnerDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                    {/* DSO info */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
+                      {editingSections.partnerDetails ? (
+                        <Input
+                          value={editableData.dsoName}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName || '-'}</span>
+                      )}
+                    </div>
+                    {/* PM Info */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PM Name</span>
+                      {editingSections.partnerDetails ? (
+                        <Input
+                          value={editableData.projectManager}
+                          onChange={(e) => setEditableData(prev => ({ ...prev, projectManager: e.target.value }))}
+                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                          placeholder="Project Manager"
+                        />
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.projectManager || 'Tamizh vanan'}</span>
+                      )}
+                    </div>
+                    {/* Installation Partner */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Installation Partner</span>
+                      {editingSections.partnerDetails ? (
+                        <Select
+                          value={editableData.installationPartner}
+                          onChange={(value) => handleFieldChange('installationPartner', value)}
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          size="small"
+                          placeholder="Select Partner"
+                        >
+                          <Option value="EcoInstall Solutions">EcoInstall Solutions</Option>
+                          <Option value="GreenPower Tech">GreenPower Tech</Option>
+                          <Option value="SolarGrid Systems">SolarGrid Systems</Option>
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.installationPartner || 'EcoInstall Solutions'}</span>
+                      )}
+                    </div>
+
                   </div>
                 </div>
               </div>
