@@ -209,11 +209,11 @@ const MasterDataPage: React.FC = () => {
     { id: 'field-6', title: 'PLANIMETRIA', datatype: 'document', value: null, mandatory: true, category: 'project-details' },
     { id: 'field-7', title: 'CONVENZIONE', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
     { id: 'field-8', title: 'PROGETTO ELETTRICO', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
-    { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
+    { id: 'field-9', title: 'DICO', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details', partnerType: 'DSO' },
     { id: 'field-10', title: 'Visura Catastale', datatype: 'document', value: null, mandatory: false, category: 'project-details' },
-    { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'], mandatory: false, category: 'project-details' },
+    { id: 'field-11', title: "PROPRIETA' PARCHEGGIO", datatype: 'select', value: undefined, options: ['PUBBLICO', 'PRIVATO'], mandatory: false, category: 'project-details', partnerType: 'Spare' },
     { id: 'field-12', title: 'CPI', datatype: 'select', value: undefined, options: ['SI', 'NO'], mandatory: false, category: 'project-details' },
-    { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'], mandatory: false, category: 'project-details' },
+    { id: 'field-13', title: 'POD', datatype: 'select', value: undefined, options: ['SHARED', 'DEDICATED'], mandatory: false, category: 'project-details', partnerType: 'DSO' },
     { id: 'field-14', title: 'STATUS PROGETTO', datatype: 'text', value: '', mandatory: true, category: 'project-details' },
     { id: 'field-15', title: 'ASSEGNAZIONE', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
     { id: 'field-16', title: 'PM', datatype: 'text', value: '', mandatory: false, category: 'project-details' },
@@ -3230,7 +3230,7 @@ const MasterDataPage: React.FC = () => {
                                 key: 'partnerType',
                                 dataIndex: 'partnerType',
                                 render: (text: string) => (
-                                  <Text style={{ fontSize: '13px' }}>{text || '-'}</Text>
+                                  text ? <Tag color="blue">{text}</Tag> : <Text type="secondary">-</Text>
                                 )
                               },
                               {
