@@ -1248,8 +1248,7 @@ const TemplateBuilderPage: React.FC = () => {
                       const newOptions = [...(item.options || ['']), '']
                       handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
                     }}
-                    className="add-option-button"
-                    style={{ color: colors.primary.main, padding: '0 4px', height: 'auto' }}
+                    className="add-task-button"
                   >
                     + Add Another
                   </Button>
