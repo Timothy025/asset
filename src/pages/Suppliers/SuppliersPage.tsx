@@ -452,139 +452,139 @@ const SuppliersPage: React.FC = () => {
                 destroyOnClose
             >
                 <Form form={form} layout="vertical" onFinish={handleAddSupplier} style={{ marginTop: 24 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px' }}>
-                        <Form.Item name="supplierName" label="Supplier Name" rules={[{ required: true }]}>
-                            <Input placeholder="Enter supplier name" />
-                        </Form.Item>
-                        <Form.Item name="partnerType" label="Partner Type" rules={[{ required: true }]}>
-                            <Select
-                                showSearch
-                                placeholder="Select type"
-                                options={partnerTypes.map(t => ({ label: t, value: t }))}
-                                onSearch={setPartnerSearchValue}
-                                filterOption={(input, option) =>
-                                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                                }
-                            />
-                        </Form.Item>
-                    </div>
-
-                    <Form.Item name="description" label="Description" rules={[{ required: true }]}>
-                        <Input placeholder="Enter description" />
-                    </Form.Item>
-
-                    <div style={{ marginBottom: 24 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                            <Text strong style={{ fontSize: '13px' }}>Contact Persons <span style={{ color: '#ff4d4f' }}>*</span></Text>
-                            <Button
-                                type="dashed"
-                                onClick={() => setSupplierContacts([...supplierContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])}
-                                icon={<FontAwesomeIcon icon={faPlus} />}
-                                size="small"
-                            >
-                                Add Contact
-                            </Button>
+                    <div style={{ maxHeight: 'calc(100vh - 300px)', overflowY: 'auto', overflowX: 'hidden', padding: '0 8px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px' }}>
+                            <Form.Item name="supplierName" label="Supplier Name" rules={[{ required: true }]}>
+                                <Input placeholder="Enter supplier name" />
+                            </Form.Item>
+                            <Form.Item name="partnerType" label="Partner Type" rules={[{ required: true }]}>
+                                <Select
+                                    showSearch
+                                    placeholder="Select type"
+                                    options={partnerTypes.map(t => ({ label: t, value: t }))}
+                                    onSearch={setPartnerSearchValue}
+                                    filterOption={(input, option) =>
+                                        (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                                    }
+                                />
+                            </Form.Item>
                         </div>
 
-                        <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 12, backgroundColor: '#fafafa' }}>
-                            {supplierContacts.map((contact, index) => (
-                                <div key={index} style={{ marginBottom: index === supplierContacts.length - 1 ? 0 : 12, paddingBottom: index === supplierContacts.length - 1 ? 0 : 12, borderBottom: index === supplierContacts.length - 1 ? 'none' : '1px solid #f0f0f0' }}>
-                                    <div style={{ display: 'flex', gap: 12 }}>
-                                        <div style={{ flex: 1 }}>
-                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 8 }}>
-                                                <Input
-                                                    placeholder="Name"
-                                                    value={contact.contactPersonName}
-                                                    onChange={e => {
-                                                        const newContacts = [...supplierContacts];
-                                                        newContacts[index].contactPersonName = e.target.value;
-                                                        setSupplierContacts(newContacts);
-                                                    }}
-                                                />
-                                                <div style={{ display: 'flex', gap: 8 }}>
-                                                    <Select
-                                                        value={contact.countryCode}
-                                                        onChange={val => {
-                                                            const newContacts = [...supplierContacts];
-                                                            newContacts[index].countryCode = val;
-                                                            setSupplierContacts(newContacts);
-                                                        }}
-                                                        style={{ width: 90 }}
-                                                    >
-                                                        <Select.Option value="+91">🇮🇳 +91</Select.Option>
-                                                        <Select.Option value="+1">🇺🇸 +1</Select.Option>
-                                                        <Select.Option value="+44">🇬🇧 +44</Select.Option>
-                                                    </Select>
+                        <Form.Item name="description" label="Description" rules={[{ required: true }]}>
+                            <Input placeholder="Enter description" />
+                        </Form.Item>
+
+                        <div style={{ marginBottom: 24 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                                <Text strong style={{ fontSize: '13px' }}>Contact Persons <span style={{ color: '#ff4d4f' }}>*</span></Text>
+                                <Button
+                                    type="dashed"
+                                    onClick={() => setSupplierContacts([...supplierContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])}
+                                    icon={<FontAwesomeIcon icon={faPlus} />}
+                                    size="small"
+                                >
+                                    Add Contact
+                                </Button>
+                            </div>
+
+                            <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: 12, backgroundColor: '#fafafa' }}>
+                                {supplierContacts.map((contact, index) => (
+                                    <div key={index} style={{ marginBottom: index === supplierContacts.length - 1 ? 0 : 12, paddingBottom: index === supplierContacts.length - 1 ? 0 : 12, borderBottom: index === supplierContacts.length - 1 ? 'none' : '1px solid #f0f0f0' }}>
+                                        <div style={{ display: 'flex', gap: 12 }}>
+                                            <div style={{ flex: 1 }}>
+                                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 8 }}>
                                                     <Input
-                                                        placeholder="Number"
-                                                        value={contact.contactNumber}
+                                                        placeholder="Name"
+                                                        value={contact.contactPersonName}
                                                         onChange={e => {
                                                             const newContacts = [...supplierContacts];
-                                                            newContacts[index].contactNumber = e.target.value;
+                                                            newContacts[index].contactPersonName = e.target.value;
                                                             setSupplierContacts(newContacts);
                                                         }}
                                                     />
+                                                    <div style={{ display: 'flex', gap: 8 }}>
+                                                        <Select
+                                                            value={contact.countryCode}
+                                                            onChange={val => {
+                                                                const newContacts = [...supplierContacts];
+                                                                newContacts[index].countryCode = val;
+                                                                setSupplierContacts(newContacts);
+                                                            }}
+                                                            style={{ width: 90 }}
+                                                        >
+                                                            <Select.Option value="+91">🇮🇳 +91</Select.Option>
+                                                            <Select.Option value="+1">🇺🇸 +1</Select.Option>
+                                                            <Select.Option value="+44">🇬🇧 +44</Select.Option>
+                                                        </Select>
+                                                        <Input
+                                                            placeholder="Number"
+                                                            value={contact.contactNumber}
+                                                            onChange={e => {
+                                                                const newContacts = [...supplierContacts];
+                                                                newContacts[index].contactNumber = e.target.value;
+                                                                setSupplierContacts(newContacts);
+                                                            }}
+                                                        />
+                                                    </div>
                                                 </div>
+                                                <Input
+                                                    placeholder="Email"
+                                                    value={contact.email}
+                                                    onChange={e => {
+                                                        const newContacts = [...supplierContacts];
+                                                        newContacts[index].email = e.target.value;
+                                                        setSupplierContacts(newContacts);
+                                                    }}
+                                                />
                                             </div>
-                                            <Input
-                                                placeholder="Email"
-                                                value={contact.email}
-                                                onChange={e => {
-                                                    const newContacts = [...supplierContacts];
-                                                    newContacts[index].email = e.target.value;
-                                                    setSupplierContacts(newContacts);
-                                                }}
-                                            />
+                                            {supplierContacts.length > 1 && (
+                                                <Button type="text" danger icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => setSupplierContacts(supplierContacts.filter((_, i) => i !== index))} />
+                                            )}
                                         </div>
-                                        {supplierContacts.length > 1 && (
-                                            <Button type="text" danger icon={<FontAwesomeIcon icon={faTrash} />} onClick={() => setSupplierContacts(supplierContacts.filter((_, i) => i !== index))} />
-                                        )}
                                     </div>
-                                </div>
-                            ))}
+                                ))}
+                            </div>
                         </div>
-                    </div>
 
-                    <div style={{ padding: 12, backgroundColor: '#f9f9f9', borderRadius: 8, border: '1px dashed #d9d9d9', marginBottom: 16 }}>
-                        <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: '#666' }}>Address Details (Optional)</div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                            <Form.Item name="mainAddress" style={{ marginBottom: 8 }}><Input placeholder="Street Address" /></Form.Item>
-                            <Form.Item name="city" style={{ marginBottom: 8 }}><Input placeholder="City" /></Form.Item>
-                            <Form.Item name="state" style={{ marginBottom: 0 }}><Input placeholder="State" /></Form.Item>
-                            <Form.Item name="country" style={{ marginBottom: 0 }}><Input placeholder="Country" /></Form.Item>
+                        <div style={{ padding: 12, backgroundColor: '#f9f9f9', borderRadius: 8, border: '1px dashed #d9d9d9', marginBottom: 16 }}>
+                            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: '#666' }}>Address Details (Optional)</div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                                <Form.Item name="mainAddress" style={{ marginBottom: 8 }}><Input placeholder="Street Address" /></Form.Item>
+                                <Form.Item name="city" style={{ marginBottom: 8 }}><Input placeholder="City" /></Form.Item>
+                                <Form.Item name="state" style={{ marginBottom: 0 }}><Input placeholder="State" /></Form.Item>
+                                <Form.Item name="country" style={{ marginBottom: 0 }}><Input placeholder="Country" /></Form.Item>
+                            </div>
                         </div>
-                    </div>
 
-                    <Form.Item name="gstNumber" label="GST Number (Optional)" rules={[{ pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, message: 'Invalid format' }]}>
-                        <Input placeholder="Enter GST number" />
-                    </Form.Item>
+                        <Form.Item name="gstNumber" label="GST Number (Optional)" rules={[{ pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, message: 'Invalid format' }]}>
+                            <Input placeholder="Enter GST number" />
+                        </Form.Item>
 
-                    <div style={{ marginBottom: 24 }}>
-                        <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: '#1a1a1a' }}>Attachments</div>
-                        <Upload.Dragger
-                            name="file"
-                            multiple={true}
-                            action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                            onChange={(info) => {
-                                const { status } = info.file;
-                                if (status !== 'uploading') {
-                                    console.log(info.file, info.fileList);
-                                }
-                                if (status === 'done') {
-                                    message.success(`${info.file.name} file uploaded successfully.`);
-                                } else if (status === 'error') {
-                                    message.error(`${info.file.name} file upload failed.`);
-                                }
-                            }}
-                        >
-                            <p className="ant-upload-drag-icon">
-                                <FontAwesomeIcon icon={faUpload} style={{ fontSize: 24, color: colors.primary.main }} />
-                            </p>
-                            <p className="ant-upload-text" style={{ fontSize: 13 }}>Click or drag file to this area to upload</p>
-                            <p className="ant-upload-hint" style={{ fontSize: 12 }}>
-                                Support for a single or bulk upload. Strictly prohibited from uploading company data or other banned files.
-                            </p>
-                        </Upload.Dragger>
+                        <div style={{ marginBottom: 24 }}>
+                            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: '#1a1a1a' }}>Attachments</div>
+                            <Upload.Dragger
+                                name="file"
+                                multiple={true}
+                                style={{ padding: '8px 0' }}
+                                action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                                onChange={(info) => {
+                                    const { status } = info.file;
+                                    if (status !== 'uploading') {
+                                        console.log(info.file, info.fileList);
+                                    }
+                                    if (status === 'done') {
+                                        message.success(`${info.file.name} file uploaded successfully.`);
+                                    } else if (status === 'error') {
+                                        message.error(`${info.file.name} file upload failed.`);
+                                    }
+                                }}
+                            >
+                                <p className="ant-upload-drag-icon" style={{ marginBottom: 4 }}>
+                                    <FontAwesomeIcon icon={faUpload} style={{ fontSize: 20, color: colors.primary.main }} />
+                                </p>
+                                <p className="ant-upload-text" style={{ fontSize: 13, margin: 0 }}>Click or drag file to this area to upload</p>
+                            </Upload.Dragger>
+                        </div>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
