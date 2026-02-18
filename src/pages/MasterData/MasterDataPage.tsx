@@ -53,36 +53,7 @@ export interface MilestoneTemplateMilestone {
 }
 
 // Master Data Interfaces
-interface SupplierContact {
-  contactPersonName: string
-  countryCode: string
-  contactNumber: string
-  email: string
-}
 
-interface Supplier {
-  key: string
-  supplierId: string
-  supplierName: string
-  partnerType: string
-  description?: string
-  contacts: SupplierContact[]
-  email: string
-  phone: string
-  mainAddress?: string
-  area?: string
-  city?: string
-  state?: string
-  country?: string
-  gstNumber?: string
-  status: 'Active' | 'Inactive' | 'Suspended'
-  rating: number
-  lastOrderDate: string
-  totalOrders: number
-  paymentTerms: string
-  notes?: string
-  attachment?: any
-}
 
 
 interface SparePart {
@@ -148,14 +119,10 @@ interface EmailTemplate {
 
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
+  const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('templates')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
-  const [searchValue, setSearchValue] = useState<string>('')
-  const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
-  const [supplierContacts, setSupplierContacts] = useState<SupplierContact[]>([
-    { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }
-  ])
   const [partnerTypes, setPartnerTypes] = useState<string[]>(['DSO', 'Spare'])
   const [partnerSearchValue, setPartnerSearchValue] = useState('')
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
@@ -195,7 +162,6 @@ const MasterDataPage: React.FC = () => {
   const [kpiNameInput, setKpiNameInput] = useState('')
   const [selectedStartMilestoneId, setSelectedStartMilestoneId] = useState<string | undefined>(undefined)
   const [selectedEndMilestoneId, setSelectedEndMilestoneId] = useState<string | undefined>(undefined)
-  const [addSupplierForm] = Form.useForm()
   const [addSpareForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
@@ -477,74 +443,7 @@ const MasterDataPage: React.FC = () => {
   ])
 
   // Mock data
-  const [suppliersData, setSuppliersData] = useState<Supplier[]>([
-    {
-      key: '1',
-      supplierId: 'SUP001',
-      supplierName: 'TechCorp Solutions',
-      partnerType: 'Supplier',
-      description: 'Reliable supplier for electronic components',
-      contacts: [{ contactPersonName: 'John Smith', countryCode: '+1', contactNumber: '5550123', email: 'john@techcorp.com' }],
-      email: 'john@techcorp.com',
-      phone: '+1-555-0123',
-      mainAddress: '123 Tech Street',
-      area: 'Downtown',
-      city: 'San Francisco',
-      state: 'California',
-      country: 'USA',
-      gstNumber: '22ABCDE1234F1Z5',
-      status: 'Active',
-      rating: 4.5,
-      lastOrderDate: '2024-01-15',
-      totalOrders: 25,
-      paymentTerms: 'Net 30',
-      notes: 'Reliable supplier for electronic components'
-    },
-    {
-      key: '2',
-      supplierId: 'SUP002',
-      supplierName: 'Global Parts Ltd',
-      partnerType: 'Spare',
-      description: 'Specializes in mechanical components',
-      contacts: [{ contactPersonName: 'Sarah Johnson', countryCode: '+1', contactNumber: '5550456', email: 'sarah@globalparts.com' }],
-      email: 'sarah@globalparts.com',
-      phone: '+1-555-0456',
-      mainAddress: '456 Industrial Ave',
-      area: 'Industrial District',
-      city: 'Chicago',
-      state: 'Illinois',
-      country: 'USA',
-      gstNumber: '22FGHIJ5678K2L6',
-      status: 'Active',
-      rating: 4.2,
-      lastOrderDate: '2024-01-10',
-      totalOrders: 18,
-      paymentTerms: 'Net 15',
-      notes: 'Specializes in mechanical components'
-    },
-    {
-      key: '3',
-      supplierId: 'SUP003',
-      supplierName: 'ElectroMax Inc',
-      partnerType: 'DSO',
-      description: 'Premier supplier of high-voltage equipment',
-      contacts: [{ contactPersonName: 'Mike Chen', countryCode: '+1', contactNumber: '5550789', email: 'mike@electromax.com' }],
-      email: 'mike@electromax.com',
-      phone: '+1-555-0789',
-      mainAddress: '789 Electric Blvd',
-      area: 'Tech Hub',
-      city: 'Austin',
-      state: 'Texas',
-      country: 'USA',
-      gstNumber: '22KLMNO9012P3Q7',
-      status: 'Inactive',
-      rating: 3.8,
-      lastOrderDate: '2023-12-05',
-      totalOrders: 10,
-      paymentTerms: 'COD',
-      notes: 'Reliable for small batches'
-    }
-  ])
+
 
 
   const emailTemplatesData: EmailTemplate[] = [
@@ -1314,17 +1213,7 @@ const MasterDataPage: React.FC = () => {
     template.templateType === 'Completion Form' ? '/template-completion' : '/template-builder'
 
   // Filtered data
-  const filteredSuppliers = useMemo(() => {
-    if (!searchValue) return suppliersData
-    const searchLower = searchValue.toLowerCase()
-    return suppliersData.filter(supplier =>
-      supplier.supplierName.toLowerCase().includes(searchLower) ||
-      supplier.contacts.some(c => c.contactPersonName.toLowerCase().includes(searchLower)) ||
-      supplier.email.toLowerCase().includes(searchLower) ||
-      (supplier.city && supplier.city.toLowerCase().includes(searchLower)) ||
-      (supplier.gstNumber && supplier.gstNumber.toLowerCase().includes(searchLower))
-    )
-  }, [searchValue, suppliersData])
+
 
 
   const filteredEmailTemplates = useMemo(() => {
@@ -1638,95 +1527,7 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  // Supplier columns
-  const supplierColumns: ColumnsType<Supplier> = [
-    {
-      title: 'Supplier Name',
-      dataIndex: 'supplierName',
-      key: 'supplierName',
-      sorter: (a, b) => a.supplierName.localeCompare(b.supplierName),
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontWeight: 500 }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>
-            {record.contacts.length > 0 ? record.contacts[0].contactPersonName : '-'}
-            {record.contacts.length > 1 && ` (+${record.contacts.length - 1} more)`}
-          </div>
-        </div>
-      )
-    },
-    {
-      title: 'Partner Type',
-      dataIndex: 'partnerType',
-      key: 'partnerType',
-      width: 120,
-      filters: partnerTypes.map(type => ({ text: type, value: type })),
-      onFilter: (value: any, record: Supplier) => record.partnerType === value,
-      render: (text: string) => <Tag color="blue">{text}</Tag>
-    },
-    {
-      title: 'Contact',
-      dataIndex: 'email',
-      key: 'email',
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>
-            {record.contacts.length > 0 ? `${record.contacts[0].countryCode}${record.contacts[0].contactNumber}` : record.phone}
-          </div>
-        </div>
-      )
-    },
-    {
-      title: 'Location',
-      dataIndex: 'city',
-      key: 'city',
-      render: (text: string, record: Supplier) => (
-        <div>
-          <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.country}</div>
-        </div>
-      )
-    },
-    {
-      title: 'GST Number',
-      dataIndex: 'gstNumber',
-      key: 'gstNumber',
-      sorter: (a, b) => (a.gstNumber || '').localeCompare(b.gstNumber || ''),
-      render: (text: string) => (
-        <div style={{ fontSize: '13px', fontFamily: 'monospace' }}>{text || '-'}</div>
-      )
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
-      render: (_, record) => (
-        <Space size="small">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
-              size="small"
-            />
-          </Tooltip>
-          <Popconfirm
-            title="Delete this supplier?"
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title="Delete">
-              <Button
-                type="text"
-                icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
-                size="small"
-              />
-            </Tooltip>
-          </Popconfirm>
-        </Space>
-      )
-    }
-  ]
+
 
 
   // Template columns
@@ -2116,48 +1917,7 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  const handleAddSupplier = (values: any) => {
-    // Filter out empty contacts
-    const filteredContacts = supplierContacts.filter(c => c.contactPersonName.trim() || c.contactNumber.trim())
 
-    if (filteredContacts.length === 0) {
-      message.error('Please add at least one contact person')
-      return
-    }
-
-    const newSupplier: Supplier = {
-      key: String(suppliersData.length + 1),
-      supplierId: `SUP00${suppliersData.length + 1}`,
-      supplierName: values.supplierName,
-      partnerType: values.partnerType,
-      description: values.description,
-      contacts: filteredContacts,
-      email: filteredContacts[0].email || '',
-      phone: filteredContacts[0].contactNumber, // Use first contact as primary phone
-      mainAddress: values.mainAddress,
-      area: values.area,
-      city: values.city,
-      state: values.state,
-      country: values.country,
-      gstNumber: values.gstNumber,
-      status: 'Active',
-      rating: 0,
-      lastOrderDate: new Date().toISOString().split('T')[0],
-      totalOrders: 0,
-      paymentTerms: 'Net 30',
-      notes: values.description
-    }
-
-    if (values.partnerType && !partnerTypes.includes(values.partnerType)) {
-      setPartnerTypes([...partnerTypes, values.partnerType])
-    }
-
-    setSuppliersData([...suppliersData, newSupplier])
-    message.success('Supplier added successfully')
-    setIsAddSupplierModalOpen(false)
-    addSupplierForm.resetFields()
-    setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])
-  }
 
 
 
@@ -2560,7 +2320,6 @@ const MasterDataPage: React.FC = () => {
   }
 
   const getAddButtonText = () => {
-    if (activeTab === 'suppliers') return 'Add Supplier'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     if (activeTab === 'rules') {
@@ -2672,9 +2431,7 @@ const MasterDataPage: React.FC = () => {
   }
 
   const handleAddClick = () => {
-    if (activeTab === 'suppliers') {
-      setIsAddSupplierModalOpen(true)
-    } else if (activeTab === 'templates') {
+    if (activeTab === 'templates') {
       setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
       setEditingMilestoneTemplate(null)
@@ -2920,30 +2677,7 @@ const MasterDataPage: React.FC = () => {
                 />
               )
             },
-            {
-              key: 'suppliers',
-              label: 'Suppliers',
-              children: (
-                <Table
-                  columns={supplierColumns}
-                  dataSource={filteredSuppliers}
-                  rowKey="key"
-                  pagination={{
-                    total: filteredSuppliers.length,
-                    pageSize: 15,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    size: 'small',
-                    showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
-                />
-              )
-            },
+
             {
               key: 'rules',
               label: 'Project Metrics',
@@ -3357,279 +3091,6 @@ const MasterDataPage: React.FC = () => {
           ]}
         />
       </div>
-      <Modal
-        title="Add Supplier"
-        open={isAddSupplierModalOpen}
-        onCancel={() => {
-          setIsAddSupplierModalOpen(false)
-          addSupplierForm.resetFields()
-          setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])
-        }}
-        footer={null}
-        width={700}
-        destroyOnClose
-      >
-        <Form
-          form={addSupplierForm}
-          layout="vertical"
-          onFinish={handleAddSupplier}
-          style={{ marginTop: 16 }}
-        >
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px', marginBottom: '12px' }}>
-            <Form.Item
-              name="supplierName"
-              label="Supplier Name"
-              rules={[{ required: true, message: 'Please enter supplier name' }]}
-              style={{ marginBottom: '0' }}
-            >
-              <Input
-                placeholder="Enter supplier name"
-                maxLength={150}
-                showCount
-                style={{ height: '36px' }}
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="partnerType"
-              label="Partner Type"
-              rules={[{ required: true, message: 'Please select partner type' }]}
-              style={{ marginBottom: '0' }}
-            >
-              <Select
-                showSearch
-                placeholder="Select or enter partner type"
-                style={{ width: '100%', height: '36px' }}
-                options={[
-                  ...partnerTypes.map((item) => ({ label: item, value: item })),
-                  ...(partnerSearchValue && !partnerTypes.includes(partnerSearchValue)
-                    ? [{ label: partnerSearchValue, value: partnerSearchValue }]
-                    : [])
-                ]}
-                onSearch={(value) => setPartnerSearchValue(value)}
-                onChange={(value) => {
-                  if (value && !partnerTypes.includes(value)) {
-                    setPartnerTypes([...partnerTypes, value])
-                  }
-                  setPartnerSearchValue('')
-                }}
-                filterOption={(input, option) =>
-                  (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
-                }
-              />
-            </Form.Item>
-          </div>
-
-          <Form.Item
-            name="description"
-            label="Description"
-            rules={[{ required: true, message: 'Please enter description' }]}
-            style={{ marginBottom: '20px' }}
-          >
-            <Input
-              placeholder="Enter description"
-              maxLength={150}
-              showCount
-              style={{ height: '36px' }}
-            />
-          </Form.Item>
-
-          {/* Contact Persons Section */}
-          <div style={{ marginBottom: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span style={{ fontSize: '14px', fontWeight: 500, color: '#262626' }}>
-                <span style={{ color: '#E23151', marginRight: '4px' }}>*</span> Contact Persons
-              </span>
-              <Button
-                type="text"
-                onClick={() => setSupplierContacts([...supplierContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])}
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                style={{
-                  color: '#262626',
-                  backgroundColor: '#f5f5f5',
-                  borderRadius: '6px',
-                  border: '1px solid #d9d9d9',
-                  height: '28px',
-                  padding: '0 12px'
-                }}
-                size="small"
-              >
-                Add Contact
-              </Button>
-            </div>
-
-            <div style={{
-              border: '1px solid #f0f0f0',
-              borderRadius: '8px',
-              padding: '12px',
-              backgroundColor: '#fafafa'
-            }}>
-              {supplierContacts.map((contact, index) => (
-                <div key={index} style={{
-                  marginBottom: index === supplierContacts.length - 1 ? 0 : '12px',
-                  paddingBottom: index === supplierContacts.length - 1 ? 0 : '12px',
-                  borderBottom: index === supplierContacts.length - 1 ? 'none' : '1px solid #f0f0f0'
-                }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '12px', marginBottom: '8px' }}>
-                          <Input
-                            placeholder="Contact Person Name"
-                            value={contact.contactPersonName}
-                            onChange={(e) => {
-                              const newContacts = [...supplierContacts]
-                              newContacts[index].contactPersonName = e.target.value
-                              setSupplierContacts(newContacts)
-                            }}
-                            style={{ height: '36px' }}
-                          />
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <Select
-                              value={contact.countryCode}
-                              onChange={(value) => {
-                                const newContacts = [...supplierContacts]
-                                newContacts[index].countryCode = value
-                                setSupplierContacts(newContacts)
-                              }}
-                              style={{ width: '90px', height: '36px' }}
-                            >
-                              <Select.Option value="+91">🇮🇳 +91</Select.Option>
-                              <Select.Option value="+1">🇺🇸 +1</Select.Option>
-                              <Select.Option value="+44">🇬🇧 +44</Select.Option>
-                            </Select>
-                            <Input
-                              placeholder="Number"
-                              value={contact.contactNumber}
-                              onChange={(e) => {
-                                const newContacts = [...supplierContacts]
-                                newContacts[index].contactNumber = e.target.value
-                                setSupplierContacts(newContacts)
-                              }}
-                              style={{ flex: 1, height: '36px' }}
-                            />
-                          </div>
-                        </div>
-                        <Input
-                          placeholder="Email Address"
-                          value={contact.email}
-                          onChange={(e) => {
-                            const newContacts = [...supplierContacts]
-                            newContacts[index].email = e.target.value
-                            setSupplierContacts(newContacts)
-                          }}
-                          style={{ height: '36px' }}
-                        />
-                      </div>
-                      {supplierContacts.length > 1 && (
-                        <Button
-                          type="text"
-                          danger
-                          icon={<FontAwesomeIcon icon={faTrash} />}
-                          onClick={() => {
-                            const newContacts = supplierContacts.filter((_, i) => i !== index)
-                            setSupplierContacts(newContacts)
-                          }}
-                          style={{ marginTop: '4px' }}
-                        />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div style={{
-            marginTop: '8px',
-            padding: '12px',
-            backgroundColor: '#f9f9f9',
-            borderRadius: '8px',
-            border: '1px dashed #d9d9d9',
-            marginBottom: '16px'
-          }}>
-            <div style={{ fontSize: '13px', fontWeight: 500, marginBottom: '8px', color: '#666' }}>
-              Address Details (Optional)
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              <Form.Item name="mainAddress" style={{ marginBottom: '8px' }}>
-                <Input placeholder="Street Address" style={{ height: '36px' }} />
-              </Form.Item>
-              <Form.Item name="area" style={{ marginBottom: '8px' }}>
-                <Input placeholder="Area" style={{ height: '36px' }} />
-              </Form.Item>
-              <Form.Item name="city" style={{ marginBottom: '8px' }}>
-                <Input placeholder="City" style={{ height: '36px' }} />
-              </Form.Item>
-              <Form.Item name="state" style={{ marginBottom: '8px' }}>
-                <Input placeholder="State" style={{ height: '36px' }} />
-              </Form.Item>
-              <Form.Item name="country" style={{ marginBottom: '0' }}>
-                <Input placeholder="Country" style={{ height: '36px' }} />
-              </Form.Item>
-            </div>
-          </div>
-
-          <Form.Item
-            name="attachment"
-            label="Attachment"
-            style={{ marginBottom: '16px' }}
-          >
-            <Upload beforeUpload={() => false} maxCount={1}>
-              <Button icon={<FontAwesomeIcon icon={faPlus} />} style={{ width: '100%', height: '36px' }}>
-                Click to upload attachment
-              </Button>
-            </Upload>
-          </Form.Item>
-
-          <Form.Item
-            name="gstNumber"
-            label="GST Number (Optional)"
-            rules={[
-              {
-                pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
-                message: 'Please enter valid GST number format'
-              }
-            ]}
-            style={{ marginBottom: '0' }}
-          >
-            <Input placeholder="Enter GST number" style={{ height: '36px' }} />
-          </Form.Item>
-
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '12px',
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button
-              onClick={() => {
-                setIsAddSupplierModalOpen(false)
-                addSupplierForm.resetFields()
-                setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])
-              }}
-              style={{ height: '40px', padding: '0 24px' }}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              style={{
-                backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main,
-                height: '40px',
-                padding: '0 24px'
-              }}
-            >
-              Save Supplier
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-
 
       {/* Add Spare Part Modal */}
       <Modal
