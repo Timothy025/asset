@@ -192,7 +192,7 @@ export interface MilestoneItem {
 interface TemplateData {
   templateId: string
   templateTitle: string
-  templateType: 'Installation' | 'Service' | 'Preventive'
+  templateType: 'Installation' | 'Service' | 'Preventive' | 'Completion Form'
   stages?: Stage[]
   checklistGroups?: any[] // Legacy support
   kpiTargets?: KPITargetItem[]
@@ -993,7 +993,8 @@ const TemplateBuilderPage: React.FC = () => {
     const colors = {
       'Installation': 'blue',
       'Service': 'green',
-      'Preventive': 'orange'
+      'Preventive': 'orange',
+      'Completion Form': 'purple'
     }
     return colors[type as keyof typeof colors] || 'default'
   }
@@ -2424,334 +2425,336 @@ const TemplateBuilderPage: React.FC = () => {
           })()}
 
           {/* KPI Target Definition and Milestone Definition Section - Accordion */}
-          <Collapse
-            ghost
-            className="template-stages-collapse"
-            expandIconPosition="end"
-            expandIcon={({ isActive }) => (
-              <FontAwesomeIcon
-                icon={faChevronDown}
-                style={{
-                  transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.3s'
-                }}
-              />
-            )}
-            style={{ marginBottom: 16 }}
-          >
-            <Panel
-              key="kpi-milestone-definition"
-              header={
-                <Title level={4} className="stage-title" style={{ margin: 0, color: '#262626' }}>
-                  KPI Target Definition & Milestone Definition
-                </Title>
-              }
-              className="template-stage-panel"
+          {templateData.templateType !== 'Completion Form' && (
+            <Collapse
+              ghost
+              className="template-stages-collapse"
+              expandIconPosition="end"
+              expandIcon={({ isActive }) => (
+                <FontAwesomeIcon
+                  icon={faChevronDown}
+                  style={{
+                    transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 0.3s'
+                  }}
+                />
+              )}
+              style={{ marginBottom: 16 }}
             >
+              <Panel
+                key="kpi-milestone-definition"
+                header={
+                  <Title level={4} className="stage-title" style={{ margin: 0, color: '#262626' }}>
+                    KPI Target Definition & Milestone Definition
+                  </Title>
+                }
+                className="template-stage-panel"
+              >
 
 
-              <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden', width: '100%' }}>
-                <Table
-                  dataSource={kpiTargets.map((kpi, index) => {
-                    const masterKpi = KPI_MASTER_DATA[kpi.id as keyof typeof KPI_MASTER_DATA];
-                    return {
-                      key: kpi.id,
-                      id: kpi.id,
-                      name: kpi.name,
-                      type: 'kpi',
-                      targetDays: kpi.targetDays,
-                      index: index + 1,
-                      original: kpi,
-                      children: [
-                        {
-                          key: `${kpi.id}-start`,
-                          id: `${kpi.id}-start`,
-                          name: masterKpi?.startMilestoneName || 'Start Milestone',
-                          type: 'start',
-                          parentId: kpi.id,
-                          original: kpi
-                        },
-                        {
-                          key: `${kpi.id}-end`,
-                          id: `${kpi.id}-end`,
-                          name: masterKpi?.endMilestoneName || 'End Milestone',
-                          type: 'end',
-                          parentId: kpi.id,
-                          original: kpi
+                <div style={{ border: '1px solid rgba(0, 0, 0, 0.06)', borderRadius: '4px', overflow: 'hidden', width: '100%' }}>
+                  <Table
+                    dataSource={kpiTargets.map((kpi, index) => {
+                      const masterKpi = KPI_MASTER_DATA[kpi.id as keyof typeof KPI_MASTER_DATA];
+                      return {
+                        key: kpi.id,
+                        id: kpi.id,
+                        name: kpi.name,
+                        type: 'kpi',
+                        targetDays: kpi.targetDays,
+                        index: index + 1,
+                        original: kpi,
+                        children: [
+                          {
+                            key: `${kpi.id}-start`,
+                            id: `${kpi.id}-start`,
+                            name: masterKpi?.startMilestoneName || 'Start Milestone',
+                            type: 'start',
+                            parentId: kpi.id,
+                            original: kpi
+                          },
+                          {
+                            key: `${kpi.id}-end`,
+                            id: `${kpi.id}-end`,
+                            name: masterKpi?.endMilestoneName || 'End Milestone',
+                            type: 'end',
+                            parentId: kpi.id,
+                            original: kpi
+                          }
+                        ]
+                      };
+                    })}
+                    rowKey="key"
+                    pagination={false}
+                    size="small"
+                    bordered={false}
+                    defaultExpandAllRows={true}
+                    indentSize={24}
+
+                    columns={[
+                      {
+                        title: '#',
+                        key: 'sno',
+                        width: 50,
+                        render: (_: any, record: any) => {
+                          if (record.type === 'kpi') {
+                            return <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{record.index}</Text>;
+                          }
+                          return null;
                         }
-                      ]
-                    };
-                  })}
-                  rowKey="key"
-                  pagination={false}
-                  size="small"
-                  bordered={false}
-                  defaultExpandAllRows={true}
-                  indentSize={24}
-
-                  columns={[
-                    {
-                      title: '#',
-                      key: 'sno',
-                      width: 50,
-                      render: (_: any, record: any) => {
-                        if (record.type === 'kpi') {
-                          return <Text style={{ fontSize: '12px', color: '#8c8c8c' }}>{record.index}</Text>;
+                      },
+                      {
+                        title: 'KPI Name',
+                        key: 'name',
+                        dataIndex: 'name',
+                        render: (text: string, record: any) => {
+                          if (record.type === 'kpi') {
+                            return <Text strong>{text}</Text>
+                          }
+                          return null;
                         }
-                        return null;
-                      }
-                    },
-                    {
-                      title: 'KPI Name',
-                      key: 'name',
-                      dataIndex: 'name',
-                      render: (text: string, record: any) => {
-                        if (record.type === 'kpi') {
-                          return <Text strong>{text}</Text>
+                      },
+                      {
+                        title: 'Milestones',
+                        key: 'milestones',
+                        render: (_: any, record: any) => {
+                          if (record.type === 'start' || record.type === 'end') {
+                            const prefix = record.type === 'start' ? 'Start - ' : 'End - ';
+                            return <Text type="secondary" style={{ paddingLeft: 8 }}>{prefix}{record.name}</Text>;
+                          }
+                          return null;
                         }
-                        return null;
-                      }
-                    },
-                    {
-                      title: 'Milestones',
-                      key: 'milestones',
-                      render: (_: any, record: any) => {
-                        if (record.type === 'start' || record.type === 'end') {
-                          const prefix = record.type === 'start' ? 'Start - ' : 'End - ';
-                          return <Text type="secondary" style={{ paddingLeft: 8 }}>{prefix}{record.name}</Text>;
+                      },
+                      {
+                        title: 'Checklist',
+                        key: 'checklist',
+                        render: (_: any, record: any) => {
+                          if (record.type === 'kpi') return null;
+                          const kpi = record.original as KPITargetItem;
+
+                          // Get all checklists
+                          const allChecklists = stages.flatMap(stage =>
+                            stage.subStages.map(subStage => ({
+                              id: subStage.id,
+                              title: subStage.title || 'Untitled checklist',
+                              stageLabel: stage.stageLabel
+                            }))
+                          );
+
+                          const handleChange = (val: string) => {
+                            setKpiTargets(prev => prev.map(k => {
+                              if (k.id !== kpi.id) return k;
+
+                              // For Start Milestone
+                              if (record.type === 'start') {
+                                return {
+                                  ...k,
+                                  dateType: val ? 'checklist-start-date' : 'signature-date',
+                                  startDateSource: 'actual',
+                                  startChecklistId: val || undefined
+                                };
+                              }
+
+                              // For End Milestone
+                              if (record.type === 'end') {
+                                return {
+                                  ...k,
+                                  completionTargetType: val ? 'checklist' : 'project',
+                                  endChecklistId: val || undefined
+                                };
+                              }
+                              return k;
+                            }));
+                          };
+
+                          // Determine current value
+                          let currentValue: string | undefined = undefined;
+                          if (record.type === 'start') {
+                            currentValue = kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0];
+                          } else if (record.type === 'end') {
+                            currentValue = kpi.endChecklistId || kpi.linkedChecklistItemIds?.[0];
+                          }
+
+                          if (!isEditMode) {
+                            const found = allChecklists.find(c => c.id === currentValue);
+                            return found ? <Text style={{ fontSize: 13 }}>{found.stageLabel} - {found.title}</Text> : <Text type="secondary">-</Text>;
+                          }
+
+                          return (
+                            <Select
+                              placeholder="Select checklist"
+                              value={currentValue}
+                              onChange={handleChange}
+                              style={{ width: '100%' }}
+                              size="small"
+                              allowClear
+                              showSearch
+                              bordered={false}
+                              filterOption={(input, option) =>
+                                String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                              }
+                            >
+                              {allChecklists.map((c: any) => (
+                                <Select.Option key={c.id} value={c.id} label={`${c.stageLabel} - ${c.title}`}>
+                                  {c.stageLabel} - {c.title}
+                                </Select.Option>
+                              ))}
+                            </Select>
+                          );
                         }
-                        return null;
-                      }
-                    },
-                    {
-                      title: 'Checklist',
-                      key: 'checklist',
-                      render: (_: any, record: any) => {
-                        if (record.type === 'kpi') return null;
-                        const kpi = record.original as KPITargetItem;
+                      },
+                      {
+                        title: 'Target Days',
+                        key: 'targetDays',
+                        width: 120,
+                        render: (_: any, record: any) => {
+                          if (record.type === 'kpi') {
+                            // Calculate expected target days logic
+                            const kpi = record.original;
+                            let cumulativeDays = 0;
+                            const checklistEndDays = new Map<string, number>();
 
-                        // Get all checklists
-                        const allChecklists = stages.flatMap(stage =>
-                          stage.subStages.map(subStage => ({
-                            id: subStage.id,
-                            title: subStage.title || 'Untitled checklist',
-                            stageLabel: stage.stageLabel
-                          }))
-                        );
+                            stages.forEach(stage => {
+                              stage.subStages.forEach(sub => {
+                                const duration = sub.endDateDays || 0;
+                                cumulativeDays += duration;
+                                checklistEndDays.set(sub.id, cumulativeDays);
+                              })
+                            });
 
-                        const handleChange = (val: string) => {
-                          setKpiTargets(prev => prev.map(k => {
-                            if (k.id !== kpi.id) return k;
+                            const projectTotalDays = cumulativeDays;
 
-                            // For Start Milestone
-                            if (record.type === 'start') {
-                              return {
-                                ...k,
-                                dateType: val ? 'checklist-start-date' : 'signature-date',
-                                startDateSource: 'actual',
-                                startChecklistId: val || undefined
-                              };
+                            let startDay = 0;
+                            if (kpi.startChecklistId) {
+                              startDay = checklistEndDays.get(kpi.startChecklistId) || 0;
                             }
 
-                            // For End Milestone
-                            if (record.type === 'end') {
-                              return {
-                                ...k,
-                                completionTargetType: val ? 'checklist' : 'project',
-                                endChecklistId: val || undefined
-                              };
+                            let endDay = projectTotalDays;
+                            if (kpi.endChecklistId) {
+                              endDay = checklistEndDays.get(kpi.endChecklistId) || 0;
+                            } else if (kpi.completionTargetType === 'project') {
+                              endDay = projectTotalDays;
                             }
-                            return k;
-                          }));
-                        };
 
-                        // Determine current value
-                        let currentValue: string | undefined = undefined;
-                        if (record.type === 'start') {
-                          currentValue = kpi.startChecklistId || kpi.linkedChecklistItemIds?.[0];
-                        } else if (record.type === 'end') {
-                          currentValue = kpi.endChecklistId || kpi.linkedChecklistItemIds?.[0];
-                        }
+                            const calculatedDays = Math.max(0, endDay - startDay);
+                            const isModified = record.targetDays !== calculatedDays;
 
-                        if (!isEditMode) {
-                          const found = allChecklists.find(c => c.id === currentValue);
-                          return found ? <Text style={{ fontSize: 13 }}>{found.stageLabel} - {found.title}</Text> : <Text type="secondary">-</Text>;
+                            if (isEditMode) {
+                              return (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <InputNumber
+                                    min={0}
+                                    value={record.targetDays}
+                                    onChange={(val) => {
+                                      setKpiTargets(prev =>
+                                        prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
+                                      )
+                                    }}
+                                    size="small"
+                                    style={{ width: '100%', backgroundColor: '#FAFAFA', border: '1px solid #D9D9D9', borderRadius: '4px' }}
+                                  />
+                                  {isModified && (
+                                    <Tooltip title={`Reset to calculated: ${calculatedDays} days`}>
+                                      <Button
+                                        type="text"
+                                        size="small"
+                                        onClick={() => {
+                                          setKpiTargets(prev => prev.map(k => k.id === record.id ? { ...k, targetDays: calculatedDays } : k))
+                                        }}
+                                        style={{ padding: 0, minWidth: 24, height: 24, color: '#8c8c8c' }}
+                                      >
+                                        <FontAwesomeIcon icon={faRotateLeft} />
+                                      </Button>
+                                    </Tooltip>
+                                  )}
+                                </div>
+                              );
+                            } else {
+                              return (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <Text>{record.targetDays ?? '-'}</Text>
+                                  {isModified && (
+                                    <Tooltip title={`Default calculation: ${calculatedDays} days`}>
+                                      <FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: 10, color: '#bfbfbf' }} />
+                                    </Tooltip>
+                                  )}
+                                </div>
+                              );
+                            }
+                          }
+                          return null
                         }
+                      },
+                    ]}
+                    expandable={{
+                      expandIconColumnIndex: 0,
+                      expandIcon: ({ expanded, onExpand, record }) => {
+                        // Only show icon if there are children (implicit in antd table tree data, but good to be safe)
+                        // In this case, KPIs always have children (Start/End milestones)
+                        if (!record.children || record.children.length === 0) return null;
 
                         return (
-                          <Select
-                            placeholder="Select checklist"
-                            value={currentValue}
-                            onChange={handleChange}
-                            style={{ width: '100%' }}
-                            size="small"
-                            allowClear
-                            showSearch
-                            bordered={false}
-                            filterOption={(input, option) =>
-                              String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                            }
-                          >
-                            {allChecklists.map((c: any) => (
-                              <Select.Option key={c.id} value={c.id} label={`${c.stageLabel} - ${c.title}`}>
-                                {c.stageLabel} - {c.title}
-                              </Select.Option>
-                            ))}
-                          </Select>
+                          <FontAwesomeIcon
+                            icon={expanded ? faChevronDown : faChevronRight}
+                            onClick={e => onExpand(record, e as any)}
+                            style={{
+                              cursor: 'pointer',
+                              fontSize: '12px',
+                              marginRight: 8,
+                              width: 12,
+                              transition: 'transform 0.3s'
+                            }}
+                          />
                         );
                       }
-                    },
-                    {
-                      title: 'Target Days',
-                      key: 'targetDays',
-                      width: 120,
-                      render: (_: any, record: any) => {
-                        if (record.type === 'kpi') {
-                          // Calculate expected target days logic
-                          const kpi = record.original;
-                          let cumulativeDays = 0;
-                          const checklistEndDays = new Map<string, number>();
+                    }}
+                  />
+                  {isEditMode && (
+                    <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0' }}>
+                      <Button
+                        type="primary"
+                        disabled={!kpiTargets.some(k => k.startChecklistId || k.endChecklistId)}
+                        onClick={() => {
+                          let cumulativeDays = 0
+                          const checklistEndDays = new Map<string, number>()
 
                           stages.forEach(stage => {
                             stage.subStages.forEach(sub => {
-                              const duration = sub.endDateDays || 0;
-                              cumulativeDays += duration;
-                              checklistEndDays.set(sub.id, cumulativeDays);
+                              const duration = sub.endDateDays || 0
+                              cumulativeDays += duration
+                              checklistEndDays.set(sub.id, cumulativeDays)
                             })
-                          });
-
-                          const projectTotalDays = cumulativeDays;
-
-                          let startDay = 0;
-                          if (kpi.startChecklistId) {
-                            startDay = checklistEndDays.get(kpi.startChecklistId) || 0;
-                          }
-
-                          let endDay = projectTotalDays;
-                          if (kpi.endChecklistId) {
-                            endDay = checklistEndDays.get(kpi.endChecklistId) || 0;
-                          } else if (kpi.completionTargetType === 'project') {
-                            endDay = projectTotalDays;
-                          }
-
-                          const calculatedDays = Math.max(0, endDay - startDay);
-                          const isModified = record.targetDays !== calculatedDays;
-
-                          if (isEditMode) {
-                            return (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <InputNumber
-                                  min={0}
-                                  value={record.targetDays}
-                                  onChange={(val) => {
-                                    setKpiTargets(prev =>
-                                      prev.map(k => k.id === record.id ? { ...k, targetDays: typeof val === 'number' ? val : undefined } : k)
-                                    )
-                                  }}
-                                  size="small"
-                                  style={{ width: '100%', backgroundColor: '#FAFAFA', border: '1px solid #D9D9D9', borderRadius: '4px' }}
-                                />
-                                {isModified && (
-                                  <Tooltip title={`Reset to calculated: ${calculatedDays} days`}>
-                                    <Button
-                                      type="text"
-                                      size="small"
-                                      onClick={() => {
-                                        setKpiTargets(prev => prev.map(k => k.id === record.id ? { ...k, targetDays: calculatedDays } : k))
-                                      }}
-                                      style={{ padding: 0, minWidth: 24, height: 24, color: '#8c8c8c' }}
-                                    >
-                                      <FontAwesomeIcon icon={faRotateLeft} />
-                                    </Button>
-                                  </Tooltip>
-                                )}
-                              </div>
-                            );
-                          } else {
-                            return (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <Text>{record.targetDays ?? '-'}</Text>
-                                {isModified && (
-                                  <Tooltip title={`Default calculation: ${calculatedDays} days`}>
-                                    <FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: 10, color: '#bfbfbf' }} />
-                                  </Tooltip>
-                                )}
-                              </div>
-                            );
-                          }
-                        }
-                        return null
-                      }
-                    },
-                  ]}
-                  expandable={{
-                    expandIconColumnIndex: 0,
-                    expandIcon: ({ expanded, onExpand, record }) => {
-                      // Only show icon if there are children (implicit in antd table tree data, but good to be safe)
-                      // In this case, KPIs always have children (Start/End milestones)
-                      if (!record.children || record.children.length === 0) return null;
-
-                      return (
-                        <FontAwesomeIcon
-                          icon={expanded ? faChevronDown : faChevronRight}
-                          onClick={e => onExpand(record, e as any)}
-                          style={{
-                            cursor: 'pointer',
-                            fontSize: '12px',
-                            marginRight: 8,
-                            width: 12,
-                            transition: 'transform 0.3s'
-                          }}
-                        />
-                      );
-                    }
-                  }}
-                />
-                {isEditMode && (
-                  <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #f0f0f0' }}>
-                    <Button
-                      type="primary"
-                      disabled={!kpiTargets.some(k => k.startChecklistId || k.endChecklistId)}
-                      onClick={() => {
-                        let cumulativeDays = 0
-                        const checklistEndDays = new Map<string, number>()
-
-                        stages.forEach(stage => {
-                          stage.subStages.forEach(sub => {
-                            const duration = sub.endDateDays || 0
-                            cumulativeDays += duration
-                            checklistEndDays.set(sub.id, cumulativeDays)
                           })
-                        })
 
-                        const projectTotalDays = cumulativeDays
+                          const projectTotalDays = cumulativeDays
 
-                        setKpiTargets(prev => prev.map(kpi => {
-                          let startDay = 0
-                          if (kpi.startChecklistId) {
-                            startDay = checklistEndDays.get(kpi.startChecklistId) || 0
-                          }
+                          setKpiTargets(prev => prev.map(kpi => {
+                            let startDay = 0
+                            if (kpi.startChecklistId) {
+                              startDay = checklistEndDays.get(kpi.startChecklistId) || 0
+                            }
 
-                          let endDay = projectTotalDays
-                          if (kpi.endChecklistId) {
-                            endDay = checklistEndDays.get(kpi.endChecklistId) || 0
-                          } else if (kpi.completionTargetType === 'project') {
-                            endDay = projectTotalDays
-                          }
+                            let endDay = projectTotalDays
+                            if (kpi.endChecklistId) {
+                              endDay = checklistEndDays.get(kpi.endChecklistId) || 0
+                            } else if (kpi.completionTargetType === 'project') {
+                              endDay = projectTotalDays
+                            }
 
-                          const newTarget = Math.max(0, endDay - startDay)
-                          return { ...kpi, targetDays: newTarget }
-                        }))
-                        message.success('Target days calculated successfully')
-                      }}
-                    >
-                      Calculate Target Days
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </Panel>
-          </Collapse>
+                            const newTarget = Math.max(0, endDay - startDay)
+                            return { ...kpi, targetDays: newTarget }
+                          }))
+                          message.success('Target days calculated successfully')
+                        }}
+                      >
+                        Calculate Target Days
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </Panel>
+            </Collapse>
+          )}
           <Collapse
             activeKey={expandedStages}
             onChange={(keys) => {

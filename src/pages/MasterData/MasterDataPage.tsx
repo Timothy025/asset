@@ -109,7 +109,7 @@ interface Template {
   key: string
   templateId: string
   templateTitle: string
-  templateType: 'Installation' | 'Service' | 'Preventive'
+  templateType: 'Installation' | 'Service' | 'Preventive' | 'Completion Form'
   noOfChecklistGroups: number
   status: 'Active' | 'Inactive'
   createdDate: string
@@ -995,6 +995,17 @@ const MasterDataPage: React.FC = () => {
       createdDate: '2024-02-03',
       lastModified: '2024-02-03',
       createdBy: 'Mike Wilson'
+    },
+    {
+      key: '9',
+      templateId: 'TMP010',
+      templateTitle: 'Site Handover Completion Form',
+      templateType: 'Completion Form',
+      noOfChecklistGroups: 4,
+      status: 'Active',
+      createdDate: '2024-02-18',
+      lastModified: '2024-02-18',
+      createdBy: 'Tamizh vanan'
     }
   ], [])
 
@@ -1821,6 +1832,36 @@ const MasterDataPage: React.FC = () => {
                     </span>
                     Preventive
                   </div>
+                  <div
+                    style={{
+                      padding: '6px 12px',
+                      cursor: 'pointer',
+                      backgroundColor: templateTypeFilter.includes('Completion Form') ? colors.primary.light : 'transparent',
+                      color: templateTypeFilter.includes('Completion Form') ? colors.primary.main : '#262626',
+                      borderRadius: '4px',
+                      fontSize: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                    onClick={() => handleTemplateTypeToggle('Completion Form')}
+                  >
+                    <span style={{
+                      width: '12px',
+                      height: '12px',
+                      border: '1px solid #d9d9d9',
+                      borderRadius: '2px',
+                      backgroundColor: templateTypeFilter.includes('Completion Form') ? colors.primary.main : 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '8px',
+                      color: 'white'
+                    }}>
+                      {templateTypeFilter.includes('Completion Form') && '✓'}
+                    </span>
+                    Completion Form
+                  </div>
                   {templateTypeFilter.length > 0 && (
                     <div
                       style={{
@@ -1854,7 +1895,8 @@ const MasterDataPage: React.FC = () => {
         const colors = {
           'Installation': 'blue',
           'Service': 'green',
-          'Preventive': 'orange'
+          'Preventive': 'orange',
+          'Completion Form': 'purple'
         }
         return <Tag color={colors[type as keyof typeof colors]}>{type}</Tag>
       }
