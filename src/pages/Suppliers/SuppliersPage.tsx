@@ -28,7 +28,8 @@ import {
     faEnvelope,
     faPhone,
     faArrowUp,
-    faArrowDown
+    faArrowDown,
+    faUpload
 } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import { colors } from '../../styles/theme';
@@ -557,6 +558,34 @@ const SuppliersPage: React.FC = () => {
                     <Form.Item name="gstNumber" label="GST Number (Optional)" rules={[{ pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, message: 'Invalid format' }]}>
                         <Input placeholder="Enter GST number" />
                     </Form.Item>
+
+                    <div style={{ marginBottom: 24 }}>
+                        <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: '#1a1a1a' }}>Attachments</div>
+                        <Upload.Dragger
+                            name="file"
+                            multiple={true}
+                            action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+                            onChange={(info) => {
+                                const { status } = info.file;
+                                if (status !== 'uploading') {
+                                    console.log(info.file, info.fileList);
+                                }
+                                if (status === 'done') {
+                                    message.success(`${info.file.name} file uploaded successfully.`);
+                                } else if (status === 'error') {
+                                    message.error(`${info.file.name} file upload failed.`);
+                                }
+                            }}
+                        >
+                            <p className="ant-upload-drag-icon">
+                                <FontAwesomeIcon icon={faUpload} style={{ fontSize: 24, color: colors.primary.main }} />
+                            </p>
+                            <p className="ant-upload-text" style={{ fontSize: 13 }}>Click or drag file to this area to upload</p>
+                            <p className="ant-upload-hint" style={{ fontSize: 12 }}>
+                                Support for a single or bulk upload. Strictly prohibited from uploading company data or other banned files.
+                            </p>
+                        </Upload.Dragger>
+                    </div>
 
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24, paddingTop: 16, borderTop: '1px solid #f0f0f0' }}>
                         <Button onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
