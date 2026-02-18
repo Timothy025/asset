@@ -607,7 +607,12 @@ const ProjectDetail: React.FC = () => {
     hpc: 0,
     totaleCpInstallati: 0,
     installationPartner: '',
-    projectManager: ''
+    projectManager: '',
+    sparesContactPerson: '',
+    sparesContactNumber: '',
+    contractorName: '',
+    municipalityName: '',
+    municipalityContact: ''
   });
   const [dsoValidationErrors, setDsoValidationErrors] = useState<DsoValidationErrors>({});
   const [filters, setFilters] = useState<FilterState>({
@@ -3110,56 +3115,145 @@ const ProjectDetail: React.FC = () => {
                 </div>
 
                 <div style={{ padding: '0 12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-                    {/* DSO info */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
-                      {editingSections.partnerDetails ? (
-                        <Input
-                          value={editableData.dsoName}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                        />
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName || '-'}</span>
-                      )}
+                  {/* DSO Subsection */}
+                  <div style={{ marginBottom: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#1890ff', marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
+                      DSO
                     </div>
-                    {/* PM Info */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>PM Name</span>
-                      {editingSections.partnerDetails ? (
-                        <Input
-                          value={editableData.projectManager}
-                          onChange={(e) => setEditableData(prev => ({ ...prev, projectManager: e.target.value }))}
-                          style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                          placeholder="Project Manager"
-                        />
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.projectManager || 'Tamizh vanan'}</span>
-                      )}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>DSO Name</span>
+                        {editingSections.partnerDetails ? (
+                          <Input
+                            value={editableData.dsoName}
+                            onChange={(e) => setEditableData(prev => ({ ...prev, dsoName: e.target.value }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoName || '-'}</span>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Application Number</span>
+                        {editingSections.partnerDetails ? (
+                          <Input
+                            value={editableData.dsoApplicationNumber}
+                            onChange={(e) => setEditableData(prev => ({ ...prev, dsoApplicationNumber: e.target.value }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber || '-'}</span>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
+                        {editingSections.partnerDetails ? (
+                          <Input
+                            value={editableData.contactPerson}
+                            onChange={(e) => setEditableData(prev => ({ ...prev, contactPerson: e.target.value }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactPerson || '-'}</span>
+                        )}
+                      </div>
                     </div>
-                    {/* Installation Partner */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Installation Partner</span>
-                      {editingSections.partnerDetails ? (
-                        <Select
-                          value={editableData.installationPartner}
-                          onChange={(value) => handleFieldChange('installationPartner', value)}
-                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                          size="small"
-                          placeholder="Select Partner"
-                        >
-                          <Option value="EcoInstall Solutions">EcoInstall Solutions</Option>
-                          <Option value="GreenPower Tech">GreenPower Tech</Option>
-                          <Option value="SolarGrid Systems">SolarGrid Systems</Option>
-                        </Select>
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.installationPartner || 'EcoInstall Solutions'}</span>
-                      )}
-                    </div>
+                  </div>
 
+                  {/* Spares Subsection */}
+                  <div style={{ marginBottom: '16px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#1890ff', marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
+                      Spares
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Person</span>
+                        {editingSections.partnerDetails ? (
+                          <Input
+                            value={editableData.sparesContactPerson}
+                            onChange={(e) => setEditableData(prev => ({ ...prev, sparesContactPerson: e.target.value }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                            placeholder="Spares Contact"
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.sparesContactPerson || '-'}</span>
+                        )}
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contact Number</span>
+                        {editingSections.partnerDetails ? (
+                          <Input
+                            value={editableData.sparesContactNumber}
+                            onChange={(e) => setEditableData(prev => ({ ...prev, sparesContactNumber: e.target.value }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                            placeholder="+XX XXXX"
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.sparesContactNumber || '-'}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Other Partners Subsection */}
+                  <div style={{ marginBottom: '8px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#1890ff', marginBottom: '8px', borderBottom: '1px solid #f0f0f0', paddingBottom: '4px' }}>
+                      Other Partners
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                      {/* Installation Partner */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Installation Partner</span>
+                        {editingSections.partnerDetails ? (
+                          <Select
+                            value={editableData.installationPartner}
+                            onChange={(value) => handleFieldChange('installationPartner', value)}
+                            style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                            placeholder="Select Partner"
+                          >
+                            <Option value="EcoInstall Solutions">EcoInstall Solutions</Option>
+                            <Option value="GreenPower Tech">GreenPower Tech</Option>
+                            <Option value="SolarGrid Systems">SolarGrid Systems</Option>
+                          </Select>
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.installationPartner || 'EcoInstall Solutions'}</span>
+                        )}
+                      </div>
+                      {/* Contractor */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Contractor Name</span>
+                        {editingSections.partnerDetails ? (
+                          <Input
+                            value={editableData.contractorName}
+                            onChange={(e) => setEditableData(prev => ({ ...prev, contractorName: e.target.value }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contractorName || '-'}</span>
+                        )}
+                      </div>
+                      {/* Municipality */}
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>Municipality</span>
+                        {editingSections.partnerDetails ? (
+                          <Input
+                            value={editableData.municipalityName}
+                            onChange={(e) => setEditableData(prev => ({ ...prev, municipalityName: e.target.value }))}
+                            style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                            size="small"
+                          />
+                        ) : (
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.municipalityName || '-'}</span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
