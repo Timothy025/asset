@@ -70,17 +70,6 @@ interface Supplier {
   notes?: string
 }
 
-interface DSOContact {
-  contactPersonName: string
-  contactNumber: string
-}
-
-interface DSO {
-  key: string
-  dsoName: string
-  region: string
-  contacts: DSOContact[]
-}
 
 interface SparePart {
   key: string
@@ -128,7 +117,7 @@ interface CustomField {
   value?: any
   options?: string[] // For select, checkbox, radio
   mandatory?: boolean
-  category: 'charging-stations' | 'project-details' | 'dso-details'
+  category: 'charging-stations' | 'project-details'
 }
 
 interface EmailTemplate {
@@ -152,7 +141,6 @@ const MasterDataPage: React.FC = () => {
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
-  const [isAddDsoModalOpen, setIsAddDsoModalOpen] = useState(false)
   const [kpiData, setKpiData] = useState<Array<{ key: string; name: string; startMilestoneId?: string; endMilestoneId?: string }>>([
     { key: '1', name: 'Time to ground', startMilestoneId: 'mt-1-m1', endMilestoneId: 'mt-1-m2' },
     { key: '2', name: 'Awaiting connection', startMilestoneId: 'mt-1-m3', endMilestoneId: 'mt-1-m4' },
@@ -220,11 +208,6 @@ const MasterDataPage: React.FC = () => {
     { id: 'field-23', title: 'Model', datatype: 'text', value: '', mandatory: true, category: 'charging-stations' },
     { id: 'field-24', title: 'Power Rating', datatype: 'number', value: undefined, mandatory: false, category: 'charging-stations' },
     { id: 'field-25', title: 'Installation Date', datatype: 'date', value: null, mandatory: false, category: 'charging-stations' },
-    // DSO Details fields
-    { id: 'field-26', title: 'DSO Name', datatype: 'text', value: '', mandatory: true, category: 'dso-details' },
-    { id: 'field-27', title: 'Region', datatype: 'text', value: '', mandatory: true, category: 'dso-details' },
-    { id: 'field-28', title: 'Contact Person', datatype: 'text', value: '', mandatory: false, category: 'dso-details' },
-    { id: 'field-29', title: 'Contact Number', datatype: 'text', value: '', mandatory: false, category: 'dso-details' }
   ])
   const [isAddCustomFieldModalOpen, setIsAddCustomFieldModalOpen] = useState(false)
   const [editingCustomField, setEditingCustomField] = useState<CustomField | null>(null)
@@ -271,12 +254,6 @@ const MasterDataPage: React.FC = () => {
   const [skuFilter, setSkuFilter] = useState<string>('')
   const [templateTypeFilter, setTemplateTypeFilter] = useState<string[]>([])
   const [createdByFilter, setCreatedByFilter] = useState<string[]>([])
-  const [regionFilter, setRegionFilter] = useState<string>('')
-  // DSO column filters
-  const [dsoNameFilter, setDsoNameFilter] = useState<string>('')
-  const [regionFilterColumn, setRegionFilterColumn] = useState<string>('')
-  const [contactPersonFilter, setContactPersonFilter] = useState<string>('')
-  // const [contactNumberFilter, setContactNumberFilter] = useState<string>('') // Unused - filter UI removed
 
   // Stage labels and order (matching Project Detail)
   const stageLabels: Record<ProjectStage, string> = {
@@ -544,155 +521,6 @@ const MasterDataPage: React.FC = () => {
     }
   ], [])
 
-  const [dsoContacts, setDsoContacts] = useState<Array<{ contactPersonName: string; countryCode: string; contactNumber: string }>>([
-    { contactPersonName: '', countryCode: '+91', contactNumber: '' }
-  ])
-
-  const [dsoData, setDsoData] = useState<DSO[]>([
-    {
-      key: '1',
-      dsoName: 'North America Distribution',
-      region: 'United States',
-      contacts: [{ contactPersonName: 'James Anderson', contactNumber: '+1-555-234-5678' }]
-    },
-    {
-      key: '2',
-      dsoName: 'European Operations Center',
-      region: 'United Kingdom',
-      contacts: [
-        { contactPersonName: 'Emma Thompson', contactNumber: '+44-20-7946-0958' },
-        { contactPersonName: 'David Williams', contactNumber: '+44-20-7946-0959' },
-        { contactPersonName: 'Sarah Johnson', contactNumber: '+44-20-7946-0960' }
-      ]
-    },
-    {
-      key: '3',
-      dsoName: 'Asia Pacific Hub',
-      region: 'Singapore',
-      contacts: [{ contactPersonName: 'Wei Chen', contactNumber: '+65-6123-4567' }]
-    },
-    {
-      key: '4',
-      dsoName: 'Middle East Distribution',
-      region: 'United Arab Emirates',
-      contacts: [{ contactPersonName: 'Ahmed Al-Mansoori', contactNumber: '+971-4-123-4567' }]
-    },
-    {
-      key: '5',
-      dsoName: 'Latin America Network',
-      region: 'Brazil',
-      contacts: [
-        { contactPersonName: 'Maria Silva', contactNumber: '+55-11-9876-5432' },
-        { contactPersonName: 'Carlos Mendez', contactNumber: '+55-11-9876-5433' }
-      ]
-    },
-    {
-      key: '6',
-      dsoName: 'Nordic Region Office',
-      region: 'Sweden',
-      contacts: [{ contactPersonName: 'Erik Johansson', contactNumber: '+46-8-123-4567' }]
-    },
-    {
-      key: '7',
-      dsoName: 'Central Europe Division',
-      region: 'Germany',
-      contacts: [
-        { contactPersonName: 'Klaus Mueller', contactNumber: '+49-30-1234-5678' },
-        { contactPersonName: 'Anna Schmidt', contactNumber: '+49-30-1234-5679' },
-        { contactPersonName: 'Thomas Weber', contactNumber: '+49-30-1234-5680' },
-        { contactPersonName: 'Lisa Fischer', contactNumber: '+49-30-1234-5681' }
-      ]
-    },
-    {
-      key: '8',
-      dsoName: 'South Asia Operations',
-      region: 'India',
-      contacts: [{ contactPersonName: 'Priya Sharma', contactNumber: '+91-11-2345-6789' }]
-    },
-    {
-      key: '9',
-      dsoName: 'East Asia Distribution',
-      region: 'Japan',
-      contacts: [{ contactPersonName: 'Yuki Tanaka', contactNumber: '+81-3-1234-5678' }]
-    },
-    {
-      key: '10',
-      dsoName: 'Oceania Regional Office',
-      region: 'Australia',
-      contacts: [{ contactPersonName: 'Sarah Mitchell', contactNumber: '+61-2-9876-5432' }]
-    },
-    {
-      key: '11',
-      dsoName: 'Southern Europe Hub',
-      region: 'Spain',
-      contacts: [
-        { contactPersonName: 'Carlos Rodriguez', contactNumber: '+34-91-123-4567' },
-        { contactPersonName: 'Isabella Garcia', contactNumber: '+34-91-123-4568' }
-      ]
-    },
-    {
-      key: '12',
-      dsoName: 'Eastern Europe Network',
-      region: 'Poland',
-      contacts: [{ contactPersonName: 'Anna Kowalski', contactNumber: '+48-22-123-4567' }]
-    },
-    {
-      key: '13',
-      dsoName: 'African Operations',
-      region: 'South Africa',
-      contacts: [{ contactPersonName: 'Thabo Mbeki', contactNumber: '+27-11-234-5678' }]
-    },
-    {
-      key: '14',
-      dsoName: 'Southeast Asia Division',
-      region: 'Thailand',
-      contacts: [{ contactPersonName: 'Somsak Chai', contactNumber: '+66-2-123-4567' }]
-    },
-    {
-      key: '15',
-      dsoName: 'Canadian Distribution',
-      region: 'Canada',
-      contacts: [
-        { contactPersonName: 'Michael Brown', contactNumber: '+1-416-555-1234' },
-        { contactPersonName: 'Jennifer Lee', contactNumber: '+1-416-555-1235' },
-        { contactPersonName: 'Robert Wilson', contactNumber: '+1-416-555-1236' }
-      ]
-    },
-    {
-      key: '16',
-      dsoName: 'Benelux Regional Office',
-      region: 'Netherlands',
-      contacts: [{ contactPersonName: 'Sophie van der Berg', contactNumber: '+31-20-123-4567' }]
-    },
-    {
-      key: '17',
-      dsoName: 'Scandinavian Network',
-      region: 'Norway',
-      contacts: [{ contactPersonName: 'Lars Hansen', contactNumber: '+47-22-123-4567' }]
-    },
-    {
-      key: '18',
-      dsoName: 'Mediterranean Operations',
-      region: 'Italy',
-      contacts: [
-        { contactPersonName: 'Giuseppe Rossi', contactNumber: '+39-02-1234-5678' },
-        { contactPersonName: 'Francesca Bianchi', contactNumber: '+39-02-1234-5679' },
-        { contactPersonName: 'Marco Romano', contactNumber: '+39-02-1234-5680' }
-      ]
-    },
-    {
-      key: '19',
-      dsoName: 'Central Asia Hub',
-      region: 'Turkey',
-      contacts: [{ contactPersonName: 'Mehmet Yılmaz', contactNumber: '+90-212-123-4567' }]
-    },
-    {
-      key: '20',
-      dsoName: 'Caribbean Distribution',
-      region: 'Mexico',
-      contacts: [{ contactPersonName: 'Roberto Martinez', contactNumber: '+52-55-1234-5678' }]
-    }
-  ])
 
   const emailTemplatesData: EmailTemplate[] = [
     {
@@ -1455,47 +1283,6 @@ const MasterDataPage: React.FC = () => {
     )
   }, [searchValue, suppliersData])
 
-  const filteredDSOs = useMemo(() => {
-    let filtered = dsoData
-
-    // Apply search filter
-    if (searchValue) {
-      filtered = filtered.filter(dso => {
-        const contactPersons = dso.contacts.map(c => c.contactPersonName).join(' ')
-        const contactNumbers = dso.contacts.map(c => c.contactNumber).join(' ')
-        return dso.dsoName.toLowerCase().includes(searchValue.toLowerCase()) ||
-          dso.region.toLowerCase().includes(searchValue.toLowerCase()) ||
-          contactPersons.toLowerCase().includes(searchValue.toLowerCase()) ||
-          contactNumbers.toLowerCase().includes(searchValue.toLowerCase())
-      })
-    }
-
-    // Apply header region filter (from header dropdown)
-    if (regionFilter) {
-      filtered = filtered.filter(dso => dso.region === regionFilter)
-    }
-
-    // Apply column filters
-    if (dsoNameFilter) {
-      filtered = filtered.filter(dso =>
-        dso.dsoName.toLowerCase().includes(dsoNameFilter.toLowerCase())
-      )
-    }
-
-    if (regionFilterColumn) {
-      filtered = filtered.filter(dso => dso.region === regionFilterColumn)
-    }
-
-    if (contactPersonFilter) {
-      filtered = filtered.filter(dso =>
-        dso.contacts.some(c => c.contactPersonName.toLowerCase().includes(contactPersonFilter.toLowerCase()))
-      )
-    }
-
-    // Contact number filter removed - can be re-added if needed
-
-    return filtered
-  }, [searchValue, regionFilter, dsoNameFilter, regionFilterColumn, contactPersonFilter, dsoData])
 
   const filteredEmailTemplates = useMemo(() => {
     if (!searchValue) return emailTemplatesData
@@ -1884,214 +1671,6 @@ const MasterDataPage: React.FC = () => {
     }
   ]
 
-  // DSO columns
-  const dsoColumns: ColumnsType<DSO> = [
-    {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>DSO Name</span>
-          <Popover
-            content={
-              <div style={{ width: 200 }}>
-                <Input
-                  placeholder="Filter by DSO Name"
-                  value={dsoNameFilter}
-                  onChange={(e) => setDsoNameFilter(e.target.value)}
-                  size="small"
-                  allowClear
-                  prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999', fontSize: '12px' }} />}
-                />
-              </div>
-            }
-            title="Filter by DSO Name"
-            trigger="click"
-            placement="bottomRight"
-          >
-            {renderTableFilterIcon(Boolean(dsoNameFilter))}
-          </Popover>
-        </div>
-      ),
-      dataIndex: 'dsoName',
-      key: 'dsoName',
-      sorter: (a, b) => a.dsoName.localeCompare(b.dsoName),
-      render: (text: string) => (
-        <div style={{ fontWeight: 500, color: '#262626' }}>{text}</div>
-      )
-    },
-    {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Region</span>
-          <Popover
-            content={
-              <div style={{ width: 200 }}>
-                <Select
-                  placeholder="Filter by Region"
-                  value={regionFilterColumn || undefined}
-                  onChange={(value) => setRegionFilterColumn(value || '')}
-                  style={{ width: '100%' }}
-                  size="small"
-                  allowClear
-                  showSearch
-                  filterOption={(input, option) =>
-                    (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
-                  }
-                >
-                  {Array.from(new Set(dsoData.map(dso => dso.region))).map(region => (
-                    <Select.Option key={region} value={region}>{region}</Select.Option>
-                  ))}
-                </Select>
-              </div>
-            }
-            title="Filter by Region"
-            trigger="click"
-            placement="bottomRight"
-          >
-            {renderTableFilterIcon(Boolean(regionFilterColumn))}
-          </Popover>
-        </div>
-      ),
-      dataIndex: 'region',
-      key: 'region',
-      sorter: (a, b) => a.region.localeCompare(b.region),
-      render: (text: string) => (
-        <div style={{ fontSize: '13px', color: '#262626' }}>{text}</div>
-      )
-    },
-    {
-      title: (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>Contact Person Name</span>
-          <Popover
-            content={
-              <div style={{ width: 200 }}>
-                <Input
-                  placeholder="Filter by Contact Person"
-                  value={contactPersonFilter}
-                  onChange={(e) => setContactPersonFilter(e.target.value)}
-                  size="small"
-                  allowClear
-                  prefix={<FontAwesomeIcon icon={faSearch} style={{ color: '#999', fontSize: '12px' }} />}
-                />
-              </div>
-            }
-            title="Filter by Contact Person Name"
-            trigger="click"
-            placement="bottomRight"
-          >
-            {renderTableFilterIcon(Boolean(contactPersonFilter))}
-          </Popover>
-        </div>
-      ),
-      dataIndex: 'contactPersonName',
-      key: 'contactPersonName',
-      sorter: (a, b) => {
-        const aNames = a.contacts.map(c => c.contactPersonName).join(', ')
-        const bNames = b.contacts.map(c => c.contactPersonName).join(', ')
-        return aNames.localeCompare(bNames)
-      },
-      render: (_: any, record: DSO) => {
-        const firstContact = record.contacts[0]
-        const additionalCount = record.contacts.length - 1
-
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <div>
-              <div style={{ fontSize: '13px', color: '#262626', fontWeight: 500 }}>
-                {firstContact.contactPersonName}
-              </div>
-              <div style={{ fontSize: '12px', color: '#666' }}>
-                {firstContact.contactNumber}
-              </div>
-            </div>
-            {additionalCount > 0 && (
-              <Popover
-                content={
-                  <div style={{ maxWidth: '320px' }}>
-                    <div style={{
-                      color: '#666',
-                      fontSize: '13px',
-                      padding: '8px',
-                      backgroundColor: '#f8f9fa',
-                      borderRadius: '4px',
-                      border: '1px solid #e9ecef'
-                    }}>
-                      <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                        Contact Person Details
-                      </div>
-                      {record.contacts.map((contact, idx) => (
-                        <div key={idx} style={{
-                          marginBottom: idx < record.contacts.length - 1 ? '4px' : 0,
-                          padding: '4px',
-                          backgroundColor: 'white',
-                          borderRadius: '3px',
-                          border: '1px solid #e9ecef'
-                        }}>
-                          <div style={{ fontSize: '13px', lineHeight: '1.3' }}>
-                            <div><strong>Name:</strong> {contact.contactPersonName}</div>
-                            <div><strong>Phone:</strong> {contact.contactNumber}</div>
-                          </div>
-                        </div>
-                      ))}
-                      <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #e9ecef' }}>
-                        <strong>Total: {record.contacts.length} {record.contacts.length === 1 ? 'contact' : 'contacts'}</strong>
-                      </div>
-                    </div>
-                  </div>
-                }
-                trigger="hover"
-                placement="right"
-              >
-                <Tag
-                  style={{
-                    margin: 0,
-                    cursor: 'pointer',
-                    fontSize: '11px',
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    backgroundColor: '#f0f0f0',
-                    color: '#666',
-                    border: '1px solid #d9d9d9'
-                  }}
-                >
-                  +{additionalCount}
-                </Tag>
-              </Popover>
-            )}
-          </div>
-        )
-      }
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 100,
-      render: (_, record) => (
-        <Space size="small">
-          <Tooltip title="Edit">
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#000000' }} />}
-              size="small"
-            />
-          </Tooltip>
-          <Popconfirm
-            title="Delete this DSO?"
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title="Delete">
-              <Button
-                type="text"
-                icon={<FontAwesomeIcon icon={faTrash} style={{ color: '#ff4d4f' }} />}
-                size="small"
-              />
-            </Tooltip>
-          </Popconfirm>
-        </Space>
-      )
-    }
-  ]
 
   // Template columns
   const templateColumns: ColumnsType<Template> = [
@@ -2456,37 +2035,6 @@ const MasterDataPage: React.FC = () => {
     addSupplierForm.resetFields()
   }
 
-  const handleAddDso = (values: any) => {
-    // Filter out empty contacts and build contacts array
-    const contacts: DSOContact[] = dsoContacts
-      .filter(contact => contact.contactPersonName.trim() && contact.contactNumber.trim())
-      .map(contact => {
-        const fullNumber = contact.countryCode && contact.contactNumber
-          ? `${contact.countryCode}${contact.contactNumber}`
-          : contact.contactNumber
-        return {
-          contactPersonName: contact.contactPersonName.trim(),
-          contactNumber: fullNumber.trim()
-        }
-      })
-
-    if (contacts.length === 0) {
-      message.error('Please add at least one contact person with a contact number')
-      return
-    }
-
-    const newDso: DSO = {
-      key: String(dsoData.length + 1),
-      dsoName: values.dsoName,
-      region: values.region,
-      contacts: contacts
-    }
-    setDsoData([...dsoData, newDso])
-    message.success('DSO added successfully')
-    setIsAddDsoModalOpen(false)
-    addDsoForm.resetFields()
-    setDsoContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
-  }
 
 
   const handleAddSparePart = (values: any) => {
@@ -2889,7 +2437,6 @@ const MasterDataPage: React.FC = () => {
 
   const getAddButtonText = () => {
     if (activeTab === 'suppliers') return 'Add Supplier'
-    if (activeTab === 'dso') return 'Add DSO'
     if (activeTab === 'templates') return 'Add Template'
     if (activeTab === 'milestone-templates') return 'Add Milestone Template'
     if (activeTab === 'rules') {
@@ -3000,8 +2547,6 @@ const MasterDataPage: React.FC = () => {
   const handleAddClick = () => {
     if (activeTab === 'suppliers') {
       setIsAddSupplierModalOpen(true)
-    } else if (activeTab === 'dso') {
-      setIsAddDsoModalOpen(true)
     } else if (activeTab === 'templates') {
       setIsAddTemplateModalOpen(true)
     } else if (activeTab === 'milestone-templates') {
@@ -3155,7 +2700,7 @@ const MasterDataPage: React.FC = () => {
             margin: '0 24px'
           }}>
             <Input
-              placeholder={activeTab === 'dso' ? "Search for all fields" : "Search master data..."}
+              placeholder="Search master data..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               style={{ width: 400 }}
@@ -3262,30 +2807,6 @@ const MasterDataPage: React.FC = () => {
                     showSizeChanger: true,
                     showQuickJumper: true,
                     showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
-                    size: 'small',
-                    showLessItems: true
-                  }}
-                  scroll={{ x: 'max-content' }}
-                  size="small"
-                  bordered={false}
-                  showHeader={true}
-                />
-              )
-            },
-            {
-              key: 'dso',
-              label: 'DSO',
-              children: (
-                <Table
-                  columns={dsoColumns}
-                  dataSource={filteredDSOs}
-                  rowKey="key"
-                  pagination={{
-                    total: filteredDSOs.length,
-                    pageSize: 10,
-                    showSizeChanger: true,
-                    showQuickJumper: true,
-                    showTotal: (total) => `Total ${total} items`,
                     size: 'small',
                     showLessItems: true
                   }}
@@ -3668,107 +3189,6 @@ const MasterDataPage: React.FC = () => {
                           />
                         )
                       },
-                      {
-                        key: 'dso-details',
-                        label: 'DSO Details',
-                        children: (
-                          <Table
-                            columns={[
-                              {
-                                title: 'Name',
-                                key: 'name',
-                                dataIndex: 'title',
-                                render: (text: string) => (
-                                  <Text style={{ fontSize: '13px' }}>{text || 'Untitled Field'}</Text>
-                                )
-                              },
-                              {
-                                title: 'Type',
-                                key: 'type',
-                                dataIndex: 'datatype',
-                                sorter: (a: CustomField, b: CustomField) => {
-                                  const aOption = getDataTypeOptions().find(opt => opt.value === a.datatype)
-                                  const bOption = getDataTypeOptions().find(opt => opt.value === b.datatype)
-                                  const aLabel = aOption ? aOption.label : a.datatype
-                                  const bLabel = bOption ? bOption.label : b.datatype
-                                  return aLabel.localeCompare(bLabel)
-                                },
-                                filters: getDataTypeOptions().map(opt => ({
-                                  text: opt.label,
-                                  value: opt.value
-                                })),
-                                onFilter: (value: boolean | React.Key, record: CustomField) => record.datatype === String(value),
-                                render: (datatype: string) => {
-                                  const option = getDataTypeOptions().find(opt => opt.value === datatype)
-                                  return (
-                                    <Tag color="blue" style={{ fontSize: '12px' }}>
-                                      {option ? option.label : datatype}
-                                    </Tag>
-                                  )
-                                }
-                              },
-                              {
-                                title: 'Mandatory',
-                                key: 'mandatory',
-                                dataIndex: 'mandatory',
-                                filters: [
-                                  { text: 'Yes', value: true },
-                                  { text: 'No', value: false }
-                                ],
-                                onFilter: (value: boolean | React.Key, record: CustomField) => {
-                                  if (value === true) return record.mandatory === true
-                                  if (value === false) return record.mandatory !== true
-                                  return true
-                                },
-                                render: (mandatory: boolean | undefined) => (
-                                  <Text style={{ fontSize: '13px', color: mandatory ? '#52c41a' : '#E23151' }}>
-                                    {mandatory ? 'Yes' : 'No'}
-                                  </Text>
-                                )
-                              },
-                              {
-                                title: 'Action',
-                                key: 'action',
-                                render: (_: any, record: CustomField) => (
-                                  <Space size="small">
-                                    <Tooltip title="Edit Field">
-                                      <Button
-                                        type="text"
-                                        icon={<FontAwesomeIcon icon={faEdit} />}
-                                        onClick={() => handleEditCustomField(record)}
-                                        size="small"
-                                        style={{ color: '#000000' }}
-                                      />
-                                    </Tooltip>
-                                    <Tooltip title="Delete Field">
-                                      <Popconfirm
-                                        title="Are you sure you want to delete this field?"
-                                        okText="Yes"
-                                        cancelText="No"
-                                        onConfirm={() => handleDeleteCustomField(record.id)}
-                                      >
-                                        <Button
-                                          type="text"
-                                          danger
-                                          icon={<FontAwesomeIcon icon={faTrash} />}
-                                          size="small"
-                                          style={{ color: '#E23151' }}
-                                        />
-                                      </Popconfirm>
-                                    </Tooltip>
-                                  </Space>
-                                )
-                              }
-                            ]}
-                            dataSource={customFields.filter(f => f.category === 'dso-details')}
-                            rowKey="id"
-                            pagination={false}
-                            size="small"
-                            bordered={false}
-                            locale={{ emptyText: 'No custom fields added yet. Click "Add Field" to create one.' }}
-                          />
-                        )
-                      }
                     ]}
                   />
                 </div>
@@ -3948,175 +3368,6 @@ const MasterDataPage: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* Add DSO Modal */}
-      <Modal
-        title="Create New DSO"
-        open={isAddDsoModalOpen}
-        onCancel={() => {
-          setIsAddDsoModalOpen(false)
-          addDsoForm.resetFields()
-          setDsoContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
-        }}
-        footer={null}
-        width={600}
-        destroyOnClose
-      >
-        <Form
-          form={addDsoForm}
-          layout="vertical"
-          onFinish={handleAddDso}
-          style={{ marginTop: 16 }}
-        >
-          <Form.Item
-            name="dsoName"
-            label={
-              <span>
-                <span style={{ color: '#ff4d4f' }}>*</span> DSO Name
-              </span>
-            }
-            rules={[{ required: true, message: 'Please enter DSO name' }]}
-            style={{ marginBottom: '16px' }}
-          >
-            <Input
-              placeholder="Enter DSO name"
-              maxLength={150}
-              showCount
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="region"
-            label={
-              <span>
-                <span style={{ color: '#ff4d4f' }}>*</span> Region
-              </span>
-            }
-            rules={[{ required: true, message: 'Please enter region' }]}
-            style={{ marginBottom: '16px' }}
-          >
-            <Input
-              placeholder="Enter region"
-              maxLength={100}
-              showCount
-            />
-          </Form.Item>
-
-          <div style={{ marginBottom: '16px' }}>
-            <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontWeight: 500 }}>
-                <span style={{ color: '#ff4d4f' }}>*</span> Contact Persons
-              </span>
-              <Button
-                type="dashed"
-                size="small"
-                icon={<FontAwesomeIcon icon={faPlus} />}
-                onClick={() => {
-                  setDsoContacts([...dsoContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '' }])
-                }}
-              >
-                Add Contact
-              </Button>
-            </div>
-            {dsoContacts.map((contact, index) => (
-              <div key={index} style={{ marginBottom: '12px', padding: '12px', border: '1px solid #d9d9d9', borderRadius: '4px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <Input
-                    placeholder="Contact Person Name"
-                    value={contact.contactPersonName}
-                    onChange={(e) => {
-                      const newContacts = [...dsoContacts]
-                      newContacts[index].contactPersonName = e.target.value
-                      setDsoContacts(newContacts)
-                    }}
-                    style={{ flex: 1 }}
-                  />
-                  {dsoContacts.length > 1 && (
-                    <Button
-                      type="text"
-                      danger
-                      icon={<FontAwesomeIcon icon={faTrash} />}
-                      onClick={() => {
-                        setDsoContacts(dsoContacts.filter((_, i) => i !== index))
-                      }}
-                    />
-                  )}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Select
-                    value={contact.countryCode}
-                    onChange={(value) => {
-                      const newContacts = [...dsoContacts]
-                      newContacts[index].countryCode = value
-                      setDsoContacts(newContacts)
-                    }}
-                    style={{ width: '120px' }}
-                    showSearch
-                    filterOption={(input, option) =>
-                      (option?.label as string)?.toLowerCase().includes(input.toLowerCase())
-                    }
-                  >
-                    <Select.Option value="+1" label="🇺🇸 +1">🇺🇸 +1</Select.Option>
-                    <Select.Option value="+44" label="🇬🇧 +44">🇬🇧 +44</Select.Option>
-                    <Select.Option value="+91" label="🇮🇳 +91">🇮🇳 +91</Select.Option>
-                    <Select.Option value="+65" label="🇸🇬 +65">🇸🇬 +65</Select.Option>
-                    <Select.Option value="+971" label="🇦🇪 +971">🇦🇪 +971</Select.Option>
-                    <Select.Option value="+55" label="🇧🇷 +55">🇧🇷 +55</Select.Option>
-                    <Select.Option value="+46" label="🇸🇪 +46">🇸🇪 +46</Select.Option>
-                    <Select.Option value="+49" label="🇩🇪 +49">🇩🇪 +49</Select.Option>
-                    <Select.Option value="+81" label="🇯🇵 +81">🇯🇵 +81</Select.Option>
-                    <Select.Option value="+61" label="🇦🇺 +61">🇦🇺 +61</Select.Option>
-                    <Select.Option value="+34" label="🇪🇸 +34">🇪🇸 +34</Select.Option>
-                    <Select.Option value="+48" label="🇵🇱 +48">🇵🇱 +48</Select.Option>
-                    <Select.Option value="+27" label="🇿🇦 +27">🇿🇦 +27</Select.Option>
-                    <Select.Option value="+66" label="🇹🇭 +66">🇹🇭 +66</Select.Option>
-                    <Select.Option value="+31" label="🇳🇱 +31">🇳🇱 +31</Select.Option>
-                    <Select.Option value="+47" label="🇳🇴 +47">🇳🇴 +47</Select.Option>
-                    <Select.Option value="+39" label="🇮🇹 +39">🇮🇹 +39</Select.Option>
-                    <Select.Option value="+90" label="🇹🇷 +90">🇹🇷 +90</Select.Option>
-                    <Select.Option value="+52" label="🇲🇽 +52">🇲🇽 +52</Select.Option>
-                  </Select>
-                  <Input
-                    placeholder="Contact Number"
-                    value={contact.contactNumber}
-                    onChange={(e) => {
-                      const newContacts = [...dsoContacts]
-                      newContacts[index].contactNumber = e.target.value
-                      setDsoContacts(newContacts)
-                    }}
-                    style={{ flex: 1 }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '12px',
-            marginTop: '24px',
-            paddingTop: '16px',
-            borderTop: '1px solid #f0f0f0'
-          }}>
-            <Button onClick={() => {
-              setIsAddDsoModalOpen(false)
-              addDsoForm.resetFields()
-            }}>
-              Cancel
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              style={{
-                backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main
-              }}
-            >
-              Save DSO
-            </Button>
-          </div>
-        </Form>
-      </Modal>
 
       {/* Add Spare Part Modal */}
       <Modal
@@ -5431,7 +4682,6 @@ const MasterDataPage: React.FC = () => {
             <Select placeholder="Select category" disabled={!!editingCustomField}>
               <Select.Option value="charging-stations">Charging Stations</Select.Option>
               <Select.Option value="project-details">Project Details</Select.Option>
-              <Select.Option value="dso-details">DSO Details</Select.Option>
             </Select>
           </Form.Item>
 
