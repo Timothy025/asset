@@ -19,7 +19,8 @@ import {
   Popover,
   Radio,
   Checkbox,
-  Upload
+  Upload,
+  Divider
 } from 'antd'
 import { FilterFilled } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -54,12 +55,14 @@ interface SupplierContact {
   contactPersonName: string
   countryCode: string
   contactNumber: string
+  email: string
 }
 
 interface Supplier {
   key: string
   supplierId: string
   supplierName: string
+  partnerType: string
   description?: string
   contacts: SupplierContact[]
   email: string
@@ -148,8 +151,10 @@ const MasterDataPage: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>('')
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
   const [supplierContacts, setSupplierContacts] = useState<SupplierContact[]>([
-    { contactPersonName: '', countryCode: '+91', contactNumber: '' }
+    { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }
   ])
+  const [partnerTypes, setPartnerTypes] = useState<string[]>(['DSO', 'Spare'])
+  const [newPartnerType, setNewPartnerType] = useState('')
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
@@ -190,7 +195,6 @@ const MasterDataPage: React.FC = () => {
   const [addSupplierForm] = Form.useForm()
   const [addSpareForm] = Form.useForm()
   const [addTemplateForm] = Form.useForm()
-  const [addDsoForm] = Form.useForm()
   const [editingMilestoneTemplate, setEditingMilestoneTemplate] = useState<MilestoneTemplate | null>(null)
   const [customFields, setCustomFields] = useState<CustomField[]>([
     // Project Details fields
@@ -475,8 +479,9 @@ const MasterDataPage: React.FC = () => {
       key: '1',
       supplierId: 'SUP001',
       supplierName: 'TechCorp Solutions',
+      partnerType: 'Supplier',
       description: 'Reliable supplier for electronic components',
-      contacts: [{ contactPersonName: 'John Smith', countryCode: '+1', contactNumber: '5550123' }],
+      contacts: [{ contactPersonName: 'John Smith', countryCode: '+1', contactNumber: '5550123', email: 'john@techcorp.com' }],
       email: 'john@techcorp.com',
       phone: '+1-555-0123',
       mainAddress: '123 Tech Street',
@@ -496,8 +501,9 @@ const MasterDataPage: React.FC = () => {
       key: '2',
       supplierId: 'SUP002',
       supplierName: 'Global Parts Ltd',
+      partnerType: 'Spare',
       description: 'Specializes in mechanical components',
-      contacts: [{ contactPersonName: 'Sarah Johnson', countryCode: '+1', contactNumber: '5550456' }],
+      contacts: [{ contactPersonName: 'Sarah Johnson', countryCode: '+1', contactNumber: '5550456', email: 'sarah@globalparts.com' }],
       email: 'sarah@globalparts.com',
       phone: '+1-555-0456',
       mainAddress: '456 Industrial Ave',
@@ -517,8 +523,9 @@ const MasterDataPage: React.FC = () => {
       key: '3',
       supplierId: 'SUP003',
       supplierName: 'ElectroMax Inc',
+      partnerType: 'DSO',
       description: 'Premier supplier of high-voltage equipment',
-      contacts: [{ contactPersonName: 'Mike Chen', countryCode: '+1', contactNumber: '5550789' }],
+      contacts: [{ contactPersonName: 'Mike Chen', countryCode: '+1', contactNumber: '5550789', email: 'mike@electromax.com' }],
       email: 'mike@electromax.com',
       phone: '+1-555-0789',
       mainAddress: '789 Electric Blvd',
@@ -2050,10 +2057,42 @@ const MasterDataPage: React.FC = () => {
   ]
 
   const handleAddSupplier = (values: any) => {
-    console.log('Add supplier:', values)
+    // Filter out empty contacts
+    const filteredContacts = supplierContacts.filter(c => c.contactPersonName.trim() || c.contactNumber.trim())
+
+    if (filteredContacts.length === 0) {
+      message.error('Please add at least one contact person')
+      return
+    }
+
+    const newSupplier: Supplier = {
+      key: String(suppliersData.length + 1),
+      supplierId: `SUP00${suppliersData.length + 1}`,
+      supplierName: values.supplierName,
+      partnerType: values.partnerType,
+      description: values.description,
+      contacts: filteredContacts,
+      email: filteredContacts[0].email || '',
+      phone: filteredContacts[0].contactNumber, // Use first contact as primary phone
+      mainAddress: values.mainAddress,
+      area: values.area,
+      city: values.city,
+      state: values.state,
+      country: values.country,
+      gstNumber: values.gstNumber,
+      status: 'Active',
+      rating: 0,
+      lastOrderDate: new Date().toISOString().split('T')[0],
+      totalOrders: 0,
+      paymentTerms: 'Net 30',
+      notes: values.description
+    }
+
+    setSuppliersData([...suppliersData, newSupplier])
     message.success('Supplier added successfully')
     setIsAddSupplierModalOpen(false)
     addSupplierForm.resetFields()
+    setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])
   }
 
 
@@ -3249,7 +3288,7 @@ const MasterDataPage: React.FC = () => {
         onCancel={() => {
           setIsAddSupplierModalOpen(false)
           addSupplierForm.resetFields()
-          setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
+          setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])
         }}
         footer={null}
         width={700}
@@ -3267,11 +3306,7 @@ const MasterDataPage: React.FC = () => {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '8px' }}>
             <Form.Item
               name="supplierName"
-              label={
-                <span style={{ display: 'flex', gap: '4px' }}>
-                  <span style={{ color: '#E23151' }}>* *</span> Supplier Name
-                </span>
-              }
+              label="Supplier Name"
               rules={[{ required: true, message: 'Please enter supplier name' }]}
               style={{ marginBottom: '16px' }}
             >
@@ -3285,11 +3320,7 @@ const MasterDataPage: React.FC = () => {
 
             <Form.Item
               name="description"
-              label={
-                <span style={{ display: 'flex', gap: '4px' }}>
-                  <span style={{ color: '#E23151' }}>* *</span> Description
-                </span>
-              }
+              label="Description"
               rules={[{ required: true, message: 'Please enter description' }]}
               style={{ marginBottom: '16px' }}
             >
@@ -3303,15 +3334,46 @@ const MasterDataPage: React.FC = () => {
           </div>
 
           <Form.Item
-            name="attachment"
-            label="Attachment"
-            style={{ marginBottom: '16px' }}
+            name="partnerType"
+            label="Partner Type"
+            style={{ marginBottom: '24px' }}
+            rules={[{ required: true, message: 'Please select partner type' }]}
           >
-            <Upload beforeUpload={() => false} maxCount={1}>
-              <Button icon={<FontAwesomeIcon icon={faPlus} />} style={{ width: '100%' }}>
-                Click to upload attachment
-              </Button>
-            </Upload>
+            <Select
+              placeholder="Select or enter partner type"
+              style={{ width: '100%', height: '40px' }}
+              dropdownRender={(menu) => (
+                <>
+                  {menu}
+                  <Divider style={{ margin: '8px 0' }} />
+                  <Space style={{ padding: '0 8px 4px' }}>
+                    <Input
+                      placeholder="Please enter item"
+                      value={newPartnerType}
+                      onChange={(e) => setNewPartnerType(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault() // prevent form submission
+                          if (newPartnerType && !partnerTypes.includes(newPartnerType)) {
+                            setPartnerTypes([...partnerTypes, newPartnerType])
+                            setNewPartnerType('')
+                          }
+                        }
+                      }}
+                    />
+                    <Button type="text" icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => {
+                      if (newPartnerType && !partnerTypes.includes(newPartnerType)) {
+                        setPartnerTypes([...partnerTypes, newPartnerType])
+                        setNewPartnerType('')
+                      }
+                    }}>
+                      Add item
+                    </Button>
+                  </Space>
+                </>
+              )}
+              options={partnerTypes.map((item) => ({ label: item, value: item }))}
+            />
           </Form.Item>
 
           {/* Contact Persons Section */}
@@ -3322,7 +3384,7 @@ const MasterDataPage: React.FC = () => {
               </span>
               <Button
                 type="text"
-                onClick={() => setSupplierContacts([...supplierContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '' }])}
+                onClick={() => setSupplierContacts([...supplierContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])}
                 icon={<FontAwesomeIcon icon={faPlus} />}
                 style={{
                   color: '#262626',
@@ -3348,74 +3410,75 @@ const MasterDataPage: React.FC = () => {
                   paddingBottom: index === supplierContacts.length - 1 ? 0 : '16px',
                   borderBottom: index === supplierContacts.length - 1 ? 'none' : '1px solid #f0f0f0'
                 }}>
-                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                    <div style={{ flex: 1 }}>
-                      <Input
-                        placeholder="Contact Person Name"
-                        value={contact.contactPersonName}
-                        onChange={(e) => {
-                          const newContacts = [...supplierContacts]
-                          newContacts[index].contactPersonName = e.target.value
-                          setSupplierContacts(newContacts)
-                        }}
-                        style={{ marginBottom: '8px', height: '40px' }}
-                      />
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <Select
-                          value={contact.countryCode}
-                          onChange={(value) => {
-                            const newContacts = [...supplierContacts]
-                            newContacts[index].countryCode = value
-                            setSupplierContacts(newContacts)
-                          }}
-                          style={{ width: '100px', height: '40px' }}
-                        >
-                          <Select.Option value="+91"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇮🇳 +91</span></Select.Option>
-                          <Select.Option value="+1"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇺🇸 +1</span></Select.Option>
-                          <Select.Option value="+44"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇬🇧 +44</span></Select.Option>
-                        </Select>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                      <div style={{ flex: 1 }}>
                         <Input
-                          placeholder="Contact Number"
-                          value={contact.contactNumber}
+                          placeholder="Contact Person Name"
+                          value={contact.contactPersonName}
                           onChange={(e) => {
                             const newContacts = [...supplierContacts]
-                            newContacts[index].contactNumber = e.target.value
+                            newContacts[index].contactPersonName = e.target.value
                             setSupplierContacts(newContacts)
                           }}
-                          style={{ flex: 1, height: '40px' }}
+                          style={{ marginBottom: '8px', height: '40px' }}
+                        />
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <Select
+                            value={contact.countryCode}
+                            onChange={(value) => {
+                              const newContacts = [...supplierContacts]
+                              newContacts[index].countryCode = value
+                              setSupplierContacts(newContacts)
+                            }}
+                            style={{ width: '100px', height: '40px' }}
+                          >
+                            <Select.Option value="+91"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇮🇳 +91</span></Select.Option>
+                            <Select.Option value="+1"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇺🇸 +1</span></Select.Option>
+                            <Select.Option value="+44"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇬🇧 +44</span></Select.Option>
+                          </Select>
+                          <Input
+                            placeholder="Contact Number"
+                            value={contact.contactNumber}
+                            onChange={(e) => {
+                              const newContacts = [...supplierContacts]
+                              newContacts[index].contactNumber = e.target.value
+                              setSupplierContacts(newContacts)
+                            }}
+                            style={{ flex: 1, height: '40px' }}
+                          />
+                        </div>
+                        <Input
+                          placeholder="Email Address"
+                          value={contact.email}
+                          onChange={(e) => {
+                            const newContacts = [...supplierContacts]
+                            newContacts[index].email = e.target.value
+                            setSupplierContacts(newContacts)
+                          }}
+                          style={{ marginTop: '8px', height: '40px' }}
                         />
                       </div>
+                      {supplierContacts.length > 1 && (
+                        <Button
+                          type="text"
+                          danger
+                          icon={<FontAwesomeIcon icon={faTrash} />}
+                          onClick={() => {
+                            const newContacts = supplierContacts.filter((_, i) => i !== index)
+                            setSupplierContacts(newContacts)
+                          }}
+                          style={{ marginTop: '4px' }}
+                        />
+                      )}
                     </div>
-                    {supplierContacts.length > 1 && (
-                      <Button
-                        type="text"
-                        danger
-                        icon={<FontAwesomeIcon icon={faTrash} />}
-                        onClick={() => {
-                          const newContacts = supplierContacts.filter((_, i) => i !== index)
-                          setSupplierContacts(newContacts)
-                        }}
-                        style={{ marginTop: '4px' }}
-                      />
-                    )}
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-            <Form.Item
-              name="email"
-              label="Email"
-              rules={[
-                { type: 'email', message: 'Please enter valid email' }
-              ]}
-              style={{ marginBottom: '16px' }}
-            >
-              <Input placeholder="Enter email address" style={{ height: '40px' }} />
-            </Form.Item>
-
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px' }}>
             <Form.Item
               name="gstNumber"
               label="GST Number (Optional)"
@@ -3460,6 +3523,18 @@ const MasterDataPage: React.FC = () => {
             </div>
           </div>
 
+          <Form.Item
+            name="attachment"
+            label="Attachment"
+            style={{ marginTop: '16px', marginBottom: '8px' }}
+          >
+            <Upload beforeUpload={() => false} maxCount={1}>
+              <Button icon={<FontAwesomeIcon icon={faPlus} />} style={{ width: '100%' }}>
+                Click to upload attachment
+              </Button>
+            </Upload>
+          </Form.Item>
+
           <div style={{
             display: 'flex',
             justifyContent: 'flex-end',
@@ -3472,7 +3547,7 @@ const MasterDataPage: React.FC = () => {
               onClick={() => {
                 setIsAddSupplierModalOpen(false)
                 addSupplierForm.resetFields()
-                setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
+                setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }])
               }}
               style={{ height: '40px', padding: '0 24px' }}
             >
