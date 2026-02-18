@@ -91,6 +91,7 @@ export interface ChecklistItem {
   emailChoice?: string
   /** Email data type: when to send – project end, checklist end, stage end, or custom date/time */
   emailScheduleType?: EmailScheduleType
+  isMultiple?: boolean
 }
 
 export const AVAILABLE_USERS = [
@@ -1183,23 +1184,92 @@ const TemplateBuilderPage: React.FC = () => {
         )}
 
         {/* Preview-only inputs for text and textarea data types */}
-        {(item.dataType === 'text' || item.dataType === 'textarea') && (
+        {item.dataType === 'textarea' && (
           <div className="task-options-container">
-            {item.dataType === 'textarea' ? (
-              <Input.TextArea
-                placeholder="User will type a longer answer here"
-                rows={3}
-                style={{ fontSize: '12px', minHeight: '60px' }}
-                bordered={false}
-                disabled
-              />
+            <Input.TextArea
+              placeholder="User will type a longer answer here"
+              rows={3}
+              style={{ fontSize: '12px', minHeight: '60px' }}
+              bordered={false}
+              disabled
+            />
+          </div>
+        )}
+
+        {(item.dataType === 'text' || item.dataType === 'number' || item.dataType === 'date') && (
+          <div className="task-options-container">
+            {editMode ? (
+              <Space direction="vertical" style={{ width: '100%' }} size={4}>
+                {(item.options || ['']).map((option, optionIndex) => (
+                  <div key={optionIndex} className="task-option-item">
+                    <Input
+                      value={option}
+                      onChange={(e) => {
+                        const newOptions = [...(item.options || [''])]
+                        newOptions[optionIndex] = e.target.value
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                      }}
+                      placeholder="Heading Name"
+                      size="small"
+                      bordered={false}
+                      style={{ flex: 1, fontSize: '12px', fontWeight: 500 }}
+                    />
+                    <div style={{ flex: 1 }}>
+                      {item.dataType === 'text' && (
+                        <Input placeholder="Text input placeholder" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'number' && (
+                        <Input type="number" placeholder="Number input placeholder" size="small" disabled style={{ fontSize: '11px' }} />
+                      )}
+                      {item.dataType === 'date' && (
+                        <DatePicker placeholder="Select date" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
+                      )}
+                    </div>
+                    {(item.options || []).length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newOptions = (item.options || []).filter((_, i) => i !== optionIndex)
+                          handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions.length > 0 ? newOptions : [''] })
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+                <div style={{ marginTop: 4 }}>
+                  <Button
+                    type="text"
+                    onClick={() => {
+                      const newOptions = [...(item.options || ['']), '']
+                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                    }}
+                    className="add-option-button"
+                    style={{ color: colors.primary.main, padding: '0 4px', height: 'auto' }}
+                  >
+                    + Add Another
+                  </Button>
+                </div>
+              </Space>
             ) : (
-              <Input
-                placeholder="User will type an answer here"
-                style={{ fontSize: '12px' }}
-                bordered={false}
-                disabled
-              />
+              <div style={{ padding: '4px 0' }}>
+                {(item.options || ['']).map((option, idx) => (
+                  <div key={idx} style={{ marginBottom: idx < (item.options || ['']).length - 1 ? '12px' : 0 }}>
+                    {option && <div style={{ fontSize: '12px', fontWeight: 500, color: '#666', marginBottom: '4px' }}>{option}</div>}
+                    {item.dataType === 'text' && (
+                      <Input placeholder="User will enter text" size="small" disabled style={{ fontSize: '11px' }} />
+                    )}
+                    {item.dataType === 'number' && (
+                      <Input type="number" placeholder="User will enter a number" size="small" disabled style={{ fontSize: '11px' }} />
+                    )}
+                    {item.dataType === 'date' && (
+                      <DatePicker placeholder="User will select a date" size="small" disabled style={{ width: '100%', fontSize: '11px' }} />
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}
@@ -1270,30 +1340,6 @@ const TemplateBuilderPage: React.FC = () => {
           </div>
         )}
 
-        {/* Preview-only input for number data type */}
-        {item.dataType === 'number' && (
-          <div className="task-options-container">
-            <Input
-              type="number"
-              placeholder="User will enter a number"
-              style={{ fontSize: '12px' }}
-              bordered={false}
-              disabled
-            />
-          </div>
-        )}
-
-        {/* Preview-only date picker for date data type */}
-        {item.dataType === 'date' && (
-          <div className="task-options-container">
-            <DatePicker
-              placeholder="User will select a date"
-              style={{ width: '100%', fontSize: '12px' }}
-              size="small"
-              disabled
-            />
-          </div>
-        )}
 
         {/* Show checkbox options for checkbox data type */}
         {item.dataType === 'checkbox' && (
