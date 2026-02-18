@@ -20,7 +20,8 @@ import {
   Radio,
   Checkbox,
   Upload,
-  Divider
+  Divider,
+  AutoComplete
 } from 'antd'
 import { FilterFilled } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -154,7 +155,6 @@ const MasterDataPage: React.FC = () => {
     { contactPersonName: '', countryCode: '+91', contactNumber: '', email: '' }
   ])
   const [partnerTypes, setPartnerTypes] = useState<string[]>(['DSO', 'Spare'])
-  const [newPartnerType, setNewPartnerType] = useState('')
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
@@ -2088,6 +2088,10 @@ const MasterDataPage: React.FC = () => {
       notes: values.description
     }
 
+    if (values.partnerType && !partnerTypes.includes(values.partnerType)) {
+      setPartnerTypes([...partnerTypes, values.partnerType])
+    }
+
     setSuppliersData([...suppliersData, newSupplier])
     message.success('Supplier added successfully')
     setIsAddSupplierModalOpen(false)
@@ -3321,40 +3325,13 @@ const MasterDataPage: React.FC = () => {
               rules={[{ required: true, message: 'Please select partner type' }]}
               style={{ marginBottom: '0' }}
             >
-              <Select
+              <AutoComplete
+                options={partnerTypes.map((item) => ({ value: item }))}
                 placeholder="Select or enter partner type"
                 style={{ width: '100%', height: '36px' }}
-                dropdownRender={(menu) => (
-                  <>
-                    {menu}
-                    <Divider style={{ margin: '8px 0' }} />
-                    <Space style={{ padding: '0 8px 4px' }}>
-                      <Input
-                        placeholder="Please enter item"
-                        value={newPartnerType}
-                        onChange={(e) => setNewPartnerType(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault() // prevent form submission
-                            if (newPartnerType && !partnerTypes.includes(newPartnerType)) {
-                              setPartnerTypes([...partnerTypes, newPartnerType])
-                              setNewPartnerType('')
-                            }
-                          }
-                        }}
-                      />
-                      <Button type="text" icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => {
-                        if (newPartnerType && !partnerTypes.includes(newPartnerType)) {
-                          setPartnerTypes([...partnerTypes, newPartnerType])
-                          setNewPartnerType('')
-                        }
-                      }}>
-                        Add item
-                      </Button>
-                    </Space>
-                  </>
-                )}
-                options={partnerTypes.map((item) => ({ label: item, value: item }))}
+                filterOption={(inputValue, option) =>
+                  option!.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
+                }
               />
             </Form.Item>
           </div>
