@@ -1241,18 +1241,21 @@ const TemplateBuilderPage: React.FC = () => {
                     )}
                   </div>
                 ))}
-                <div style={{ marginTop: 4 }}>
-                  <Button
-                    type="text"
-                    onClick={() => {
-                      const newOptions = [...(item.options || ['']), '']
-                      handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
-                    }}
-                    className="add-task-button"
-                  >
-                    + Add Another
-                  </Button>
-                </div>
+                {(item.options || []).length < 4 && (
+                  <div style={{ marginTop: 4 }}>
+                    <Button
+                      type="text"
+                      block
+                      onClick={() => {
+                        const newOptions = [...(item.options || ['']), '']
+                        handleUpdateChecklistItem(stageId, subStageId, item.id, { options: newOptions })
+                      }}
+                      className="add-task-button"
+                    >
+                      + Add Another
+                    </Button>
+                  </div>
+                )}
               </Space>
             ) : (
               <div style={{ padding: '4px 0' }}>
