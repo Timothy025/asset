@@ -3298,87 +3298,84 @@ const MasterDataPage: React.FC = () => {
           form={addSupplierForm}
           layout="vertical"
           onFinish={handleAddSupplier}
-          initialValues={{
-            email: ''
-          }}
           style={{ marginTop: 16 }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px', marginBottom: '12px' }}>
             <Form.Item
               name="supplierName"
               label="Supplier Name"
               rules={[{ required: true, message: 'Please enter supplier name' }]}
-              style={{ marginBottom: '16px' }}
+              style={{ marginBottom: '0' }}
             >
               <Input
                 placeholder="Enter supplier name"
                 maxLength={150}
                 showCount
-                style={{ height: '40px' }}
+                style={{ height: '36px' }}
               />
             </Form.Item>
 
             <Form.Item
-              name="description"
-              label="Description"
-              rules={[{ required: true, message: 'Please enter description' }]}
-              style={{ marginBottom: '16px' }}
+              name="partnerType"
+              label="Partner Type"
+              rules={[{ required: true, message: 'Please select partner type' }]}
+              style={{ marginBottom: '0' }}
             >
-              <Input
-                placeholder="Enter description"
-                maxLength={150}
-                showCount
-                style={{ height: '40px' }}
+              <Select
+                placeholder="Select or enter partner type"
+                style={{ width: '100%', height: '36px' }}
+                dropdownRender={(menu) => (
+                  <>
+                    {menu}
+                    <Divider style={{ margin: '8px 0' }} />
+                    <Space style={{ padding: '0 8px 4px' }}>
+                      <Input
+                        placeholder="Please enter item"
+                        value={newPartnerType}
+                        onChange={(e) => setNewPartnerType(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault() // prevent form submission
+                            if (newPartnerType && !partnerTypes.includes(newPartnerType)) {
+                              setPartnerTypes([...partnerTypes, newPartnerType])
+                              setNewPartnerType('')
+                            }
+                          }
+                        }}
+                      />
+                      <Button type="text" icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => {
+                        if (newPartnerType && !partnerTypes.includes(newPartnerType)) {
+                          setPartnerTypes([...partnerTypes, newPartnerType])
+                          setNewPartnerType('')
+                        }
+                      }}>
+                        Add item
+                      </Button>
+                    </Space>
+                  </>
+                )}
+                options={partnerTypes.map((item) => ({ label: item, value: item }))}
               />
             </Form.Item>
           </div>
 
           <Form.Item
-            name="partnerType"
-            label="Partner Type"
-            style={{ marginBottom: '24px' }}
-            rules={[{ required: true, message: 'Please select partner type' }]}
+            name="description"
+            label="Description"
+            rules={[{ required: true, message: 'Please enter description' }]}
+            style={{ marginBottom: '20px' }}
           >
-            <Select
-              placeholder="Select or enter partner type"
-              style={{ width: '100%', height: '40px' }}
-              dropdownRender={(menu) => (
-                <>
-                  {menu}
-                  <Divider style={{ margin: '8px 0' }} />
-                  <Space style={{ padding: '0 8px 4px' }}>
-                    <Input
-                      placeholder="Please enter item"
-                      value={newPartnerType}
-                      onChange={(e) => setNewPartnerType(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault() // prevent form submission
-                          if (newPartnerType && !partnerTypes.includes(newPartnerType)) {
-                            setPartnerTypes([...partnerTypes, newPartnerType])
-                            setNewPartnerType('')
-                          }
-                        }
-                      }}
-                    />
-                    <Button type="text" icon={<FontAwesomeIcon icon={faPlus} />} onClick={() => {
-                      if (newPartnerType && !partnerTypes.includes(newPartnerType)) {
-                        setPartnerTypes([...partnerTypes, newPartnerType])
-                        setNewPartnerType('')
-                      }
-                    }}>
-                      Add item
-                    </Button>
-                  </Space>
-                </>
-              )}
-              options={partnerTypes.map((item) => ({ label: item, value: item }))}
+            <Input
+              placeholder="Enter description"
+              maxLength={150}
+              showCount
+              style={{ height: '36px' }}
             />
           </Form.Item>
 
           {/* Contact Persons Section */}
-          <div style={{ marginBottom: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+          <div style={{ marginBottom: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
               <span style={{ fontSize: '14px', fontWeight: 500, color: '#262626' }}>
                 <span style={{ color: '#E23151', marginRight: '4px' }}>*</span> Contact Persons
               </span>
@@ -3390,9 +3387,11 @@ const MasterDataPage: React.FC = () => {
                   color: '#262626',
                   backgroundColor: '#f5f5f5',
                   borderRadius: '6px',
-                  border: '1px solid #d9d9d9'
+                  border: '1px solid #d9d9d9',
+                  height: '28px',
+                  padding: '0 12px'
                 }}
-                size="middle"
+                size="small"
               >
                 Add Contact
               </Button>
@@ -3401,52 +3400,54 @@ const MasterDataPage: React.FC = () => {
             <div style={{
               border: '1px solid #f0f0f0',
               borderRadius: '8px',
-              padding: '16px',
+              padding: '12px',
               backgroundColor: '#fafafa'
             }}>
               {supplierContacts.map((contact, index) => (
                 <div key={index} style={{
-                  marginBottom: index === supplierContacts.length - 1 ? 0 : '16px',
-                  paddingBottom: index === supplierContacts.length - 1 ? 0 : '16px',
+                  marginBottom: index === supplierContacts.length - 1 ? 0 : '12px',
+                  paddingBottom: index === supplierContacts.length - 1 ? 0 : '12px',
                   borderBottom: index === supplierContacts.length - 1 ? 'none' : '1px solid #f0f0f0'
                 }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
                       <div style={{ flex: 1 }}>
-                        <Input
-                          placeholder="Contact Person Name"
-                          value={contact.contactPersonName}
-                          onChange={(e) => {
-                            const newContacts = [...supplierContacts]
-                            newContacts[index].contactPersonName = e.target.value
-                            setSupplierContacts(newContacts)
-                          }}
-                          style={{ marginBottom: '8px', height: '40px' }}
-                        />
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <Select
-                            value={contact.countryCode}
-                            onChange={(value) => {
-                              const newContacts = [...supplierContacts]
-                              newContacts[index].countryCode = value
-                              setSupplierContacts(newContacts)
-                            }}
-                            style={{ width: '100px', height: '40px' }}
-                          >
-                            <Select.Option value="+91"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇮🇳 +91</span></Select.Option>
-                            <Select.Option value="+1"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇺🇸 +1</span></Select.Option>
-                            <Select.Option value="+44"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇬🇧 +44</span></Select.Option>
-                          </Select>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '12px', marginBottom: '8px' }}>
                           <Input
-                            placeholder="Contact Number"
-                            value={contact.contactNumber}
+                            placeholder="Contact Person Name"
+                            value={contact.contactPersonName}
                             onChange={(e) => {
                               const newContacts = [...supplierContacts]
-                              newContacts[index].contactNumber = e.target.value
+                              newContacts[index].contactPersonName = e.target.value
                               setSupplierContacts(newContacts)
                             }}
-                            style={{ flex: 1, height: '40px' }}
+                            style={{ height: '36px' }}
                           />
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            <Select
+                              value={contact.countryCode}
+                              onChange={(value) => {
+                                const newContacts = [...supplierContacts]
+                                newContacts[index].countryCode = value
+                                setSupplierContacts(newContacts)
+                              }}
+                              style={{ width: '90px', height: '36px' }}
+                            >
+                              <Select.Option value="+91">🇮🇳 +91</Select.Option>
+                              <Select.Option value="+1">🇺🇸 +1</Select.Option>
+                              <Select.Option value="+44">🇬🇧 +44</Select.Option>
+                            </Select>
+                            <Input
+                              placeholder="Number"
+                              value={contact.contactNumber}
+                              onChange={(e) => {
+                                const newContacts = [...supplierContacts]
+                                newContacts[index].contactNumber = e.target.value
+                                setSupplierContacts(newContacts)
+                              }}
+                              style={{ flex: 1, height: '36px' }}
+                            />
+                          </div>
                         </div>
                         <Input
                           placeholder="Email Address"
@@ -3456,7 +3457,7 @@ const MasterDataPage: React.FC = () => {
                             newContacts[index].email = e.target.value
                             setSupplierContacts(newContacts)
                           }}
-                          style={{ marginTop: '8px', height: '40px' }}
+                          style={{ height: '36px' }}
                         />
                       </div>
                       {supplierContacts.length > 1 && (
@@ -3478,33 +3479,18 @@ const MasterDataPage: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '20px' }}>
-            <Form.Item
-              name="gstNumber"
-              label="GST Number (Optional)"
-              rules={[
-                {
-                  pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
-                  message: 'Please enter valid GST number format'
-                }
-              ]}
-              style={{ marginBottom: '16px' }}
-            >
-              <Input placeholder="Enter GST number" style={{ height: '40px' }} />
-            </Form.Item>
-          </div>
-
           <div style={{
             marginTop: '8px',
-            padding: '16px',
+            padding: '12px',
             backgroundColor: '#f9f9f9',
             borderRadius: '8px',
-            border: '1px dashed #d9d9d9'
+            border: '1px dashed #d9d9d9',
+            marginBottom: '16px'
           }}>
-            <div style={{ fontSize: '13px', fontWeight: 500, marginBottom: '12px', color: '#666' }}>
+            <div style={{ fontSize: '13px', fontWeight: 500, marginBottom: '8px', color: '#666' }}>
               Address Details (Optional)
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <Form.Item name="mainAddress" style={{ marginBottom: '8px' }}>
                 <Input placeholder="Street Address" style={{ height: '36px' }} />
               </Form.Item>
@@ -3526,13 +3512,27 @@ const MasterDataPage: React.FC = () => {
           <Form.Item
             name="attachment"
             label="Attachment"
-            style={{ marginTop: '16px', marginBottom: '8px' }}
+            style={{ marginBottom: '16px' }}
           >
             <Upload beforeUpload={() => false} maxCount={1}>
-              <Button icon={<FontAwesomeIcon icon={faPlus} />} style={{ width: '100%' }}>
+              <Button icon={<FontAwesomeIcon icon={faPlus} />} style={{ width: '100%', height: '36px' }}>
                 Click to upload attachment
               </Button>
             </Upload>
+          </Form.Item>
+
+          <Form.Item
+            name="gstNumber"
+            label="GST Number (Optional)"
+            rules={[
+              {
+                pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
+                message: 'Please enter valid GST number format'
+              }
+            ]}
+            style={{ marginBottom: '0' }}
+          >
+            <Input placeholder="Enter GST number" style={{ height: '36px' }} />
           </Form.Item>
 
           <div style={{
