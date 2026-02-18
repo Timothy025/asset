@@ -391,7 +391,7 @@ const MasterDataPage: React.FC = () => {
   const renderTableFilterIcon = (isActive: boolean) => (
     <FilterFilled
       style={{
-        color: isActive ? colors.primary.main : undefined,
+        color: isActive ? colors.primary.main : '#bfbfbf',
         cursor: 'pointer'
       }}
     />
@@ -1626,7 +1626,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>Category</span>
           <Popover
             content={
@@ -1672,7 +1672,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>Stock Keeping Unit</span>
           <Popover
             content={
@@ -1888,7 +1888,7 @@ const MasterDataPage: React.FC = () => {
   const dsoColumns: ColumnsType<DSO> = [
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>DSO Name</span>
           <Popover
             content={
@@ -1920,7 +1920,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>Region</span>
           <Popover
             content={
@@ -1960,7 +1960,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>Contact Person Name</span>
           <Popover
             content={
@@ -2106,7 +2106,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>Template Type</span>
           <Popover
             content={
@@ -2249,7 +2249,7 @@ const MasterDataPage: React.FC = () => {
     },
     {
       title: (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>Created By</span>
           <Popover
             content={
