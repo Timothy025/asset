@@ -18,7 +18,8 @@ import {
   Typography,
   Popover,
   Radio,
-  Checkbox
+  Checkbox,
+  Upload
 } from 'antd'
 import { FilterFilled } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -49,25 +50,33 @@ export interface MilestoneTemplateMilestone {
 }
 
 // Master Data Interfaces
+interface SupplierContact {
+  contactPersonName: string
+  countryCode: string
+  contactNumber: string
+}
+
 interface Supplier {
   key: string
   supplierId: string
   supplierName: string
-  contactPerson: string
+  description?: string
+  contacts: SupplierContact[]
   email: string
   phone: string
-  mainAddress: string
-  area: string
-  city: string
-  state: string
-  country: string
-  gstNumber: string
+  mainAddress?: string
+  area?: string
+  city?: string
+  state?: string
+  country?: string
+  gstNumber?: string
   status: 'Active' | 'Inactive' | 'Suspended'
   rating: number
   lastOrderDate: string
   totalOrders: number
   paymentTerms: string
   notes?: string
+  attachment?: any
 }
 
 
@@ -138,6 +147,9 @@ const MasterDataPage: React.FC = () => {
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
   const [searchValue, setSearchValue] = useState<string>('')
   const [isAddSupplierModalOpen, setIsAddSupplierModalOpen] = useState(false)
+  const [supplierContacts, setSupplierContacts] = useState<SupplierContact[]>([
+    { contactPersonName: '', countryCode: '+91', contactNumber: '' }
+  ])
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
@@ -458,12 +470,13 @@ const MasterDataPage: React.FC = () => {
   ])
 
   // Mock data
-  const suppliersData: Supplier[] = useMemo(() => [
+  const [suppliersData, setSuppliersData] = useState<Supplier[]>([
     {
       key: '1',
       supplierId: 'SUP001',
       supplierName: 'TechCorp Solutions',
-      contactPerson: 'John Smith',
+      description: 'Reliable supplier for electronic components',
+      contacts: [{ contactPersonName: 'John Smith', countryCode: '+1', contactNumber: '5550123' }],
       email: 'john@techcorp.com',
       phone: '+1-555-0123',
       mainAddress: '123 Tech Street',
@@ -483,7 +496,8 @@ const MasterDataPage: React.FC = () => {
       key: '2',
       supplierId: 'SUP002',
       supplierName: 'Global Parts Ltd',
-      contactPerson: 'Sarah Johnson',
+      description: 'Specializes in mechanical components',
+      contacts: [{ contactPersonName: 'Sarah Johnson', countryCode: '+1', contactNumber: '5550456' }],
       email: 'sarah@globalparts.com',
       phone: '+1-555-0456',
       mainAddress: '456 Industrial Ave',
@@ -503,7 +517,8 @@ const MasterDataPage: React.FC = () => {
       key: '3',
       supplierId: 'SUP003',
       supplierName: 'ElectroMax Inc',
-      contactPerson: 'Mike Chen',
+      description: 'Premier supplier of high-voltage equipment',
+      contacts: [{ contactPersonName: 'Mike Chen', countryCode: '+1', contactNumber: '5550789' }],
       email: 'mike@electromax.com',
       phone: '+1-555-0789',
       mainAddress: '789 Electric Blvd',
@@ -511,15 +526,15 @@ const MasterDataPage: React.FC = () => {
       city: 'Austin',
       state: 'Texas',
       country: 'USA',
-      gstNumber: '22MNOPQ9012R3S7',
+      gstNumber: '22KLMNO9012P3Q7',
       status: 'Inactive',
       rating: 3.8,
-      lastOrderDate: '2023-12-20',
-      totalOrders: 12,
+      lastOrderDate: '2023-12-05',
+      totalOrders: 10,
       paymentTerms: 'COD',
-      notes: 'Temporarily suspended due to quality issues'
+      notes: 'Reliable for small batches'
     }
-  ], [])
+  ])
 
 
   const emailTemplatesData: EmailTemplate[] = [
@@ -1274,12 +1289,13 @@ const MasterDataPage: React.FC = () => {
   // Filtered data
   const filteredSuppliers = useMemo(() => {
     if (!searchValue) return suppliersData
+    const searchLower = searchValue.toLowerCase()
     return suppliersData.filter(supplier =>
-      supplier.supplierName.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.contactPerson.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.email.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.city.toLowerCase().includes(searchValue.toLowerCase()) ||
-      supplier.gstNumber.toLowerCase().includes(searchValue.toLowerCase())
+      supplier.supplierName.toLowerCase().includes(searchLower) ||
+      supplier.contacts.some(c => c.contactPersonName.toLowerCase().includes(searchLower)) ||
+      supplier.email.toLowerCase().includes(searchLower) ||
+      (supplier.city && supplier.city.toLowerCase().includes(searchLower)) ||
+      (supplier.gstNumber && supplier.gstNumber.toLowerCase().includes(searchLower))
     )
   }, [searchValue, suppliersData])
 
@@ -1605,7 +1621,10 @@ const MasterDataPage: React.FC = () => {
       render: (text: string, record: Supplier) => (
         <div>
           <div style={{ fontWeight: 500 }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.contactPerson}</div>
+          <div style={{ fontSize: '12px', color: '#666' }}>
+            {record.contacts.length > 0 ? record.contacts[0].contactPersonName : '-'}
+            {record.contacts.length > 1 && ` (+${record.contacts.length - 1} more)`}
+          </div>
         </div>
       )
     },
@@ -1616,7 +1635,9 @@ const MasterDataPage: React.FC = () => {
       render: (text: string, record: Supplier) => (
         <div>
           <div style={{ fontSize: '13px' }}>{text}</div>
-          <div style={{ fontSize: '12px', color: '#666' }}>{record.phone}</div>
+          <div style={{ fontSize: '12px', color: '#666' }}>
+            {record.contacts.length > 0 ? `${record.contacts[0].countryCode}${record.contacts[0].contactNumber}` : record.phone}
+          </div>
         </div>
       )
     },
@@ -1635,7 +1656,7 @@ const MasterDataPage: React.FC = () => {
       title: 'GST Number',
       dataIndex: 'gstNumber',
       key: 'gstNumber',
-      sorter: (a, b) => a.gstNumber.localeCompare(b.gstNumber),
+      sorter: (a, b) => (a.gstNumber || '').localeCompare(b.gstNumber || ''),
       render: (text: string) => (
         <div style={{ fontSize: '13px', fontFamily: 'monospace' }}>{text || '-'}</div>
       )
@@ -3222,122 +3243,221 @@ const MasterDataPage: React.FC = () => {
           ]}
         />
       </div>
-      {/* Add Supplier Modal */}
       <Modal
         title="Add Supplier"
         open={isAddSupplierModalOpen}
         onCancel={() => {
           setIsAddSupplierModalOpen(false)
           addSupplierForm.resetFields()
+          setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
         }}
         footer={null}
-        width={800}
+        width={700}
         destroyOnClose
       >
         <Form
           form={addSupplierForm}
           layout="vertical"
           onFinish={handleAddSupplier}
+          initialValues={{
+            email: ''
+          }}
           style={{ marginTop: 16 }}
         >
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '8px' }}>
             <Form.Item
               name="supplierName"
-              label="Supplier Name"
+              label={
+                <span style={{ display: 'flex', gap: '4px' }}>
+                  <span style={{ color: '#E23151' }}>* *</span> Supplier Name
+                </span>
+              }
               rules={[{ required: true, message: 'Please enter supplier name' }]}
-              style={{ marginBottom: '8px' }}
+              style={{ marginBottom: '16px' }}
             >
-              <Input placeholder="Enter supplier name" />
+              <Input
+                placeholder="Enter supplier name"
+                maxLength={150}
+                showCount
+                style={{ height: '40px' }}
+              />
             </Form.Item>
 
             <Form.Item
-              name="contactPerson"
-              label="Contact Person"
-              rules={[{ required: true, message: 'Please enter contact person' }]}
-              style={{ marginBottom: '8px' }}
+              name="description"
+              label={
+                <span style={{ display: 'flex', gap: '4px' }}>
+                  <span style={{ color: '#E23151' }}>* *</span> Description
+                </span>
+              }
+              rules={[{ required: true, message: 'Please enter description' }]}
+              style={{ marginBottom: '16px' }}
             >
-              <Input placeholder="Enter contact person name" />
+              <Input
+                placeholder="Enter description"
+                maxLength={150}
+                showCount
+                style={{ height: '40px' }}
+              />
             </Form.Item>
+          </div>
 
+          <Form.Item
+            name="attachment"
+            label="Attachment"
+            style={{ marginBottom: '16px' }}
+          >
+            <Upload beforeUpload={() => false} maxCount={1}>
+              <Button icon={<FontAwesomeIcon icon={faPlus} />} style={{ width: '100%' }}>
+                Click to upload attachment
+              </Button>
+            </Upload>
+          </Form.Item>
+
+          {/* Contact Persons Section */}
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <span style={{ fontSize: '14px', fontWeight: 500, color: '#262626' }}>
+                <span style={{ color: '#E23151', marginRight: '4px' }}>*</span> Contact Persons
+              </span>
+              <Button
+                type="text"
+                onClick={() => setSupplierContacts([...supplierContacts, { contactPersonName: '', countryCode: '+91', contactNumber: '' }])}
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                style={{
+                  color: '#262626',
+                  backgroundColor: '#f5f5f5',
+                  borderRadius: '6px',
+                  border: '1px solid #d9d9d9'
+                }}
+                size="middle"
+              >
+                Add Contact
+              </Button>
+            </div>
+
+            <div style={{
+              border: '1px solid #f0f0f0',
+              borderRadius: '8px',
+              padding: '16px',
+              backgroundColor: '#fafafa'
+            }}>
+              {supplierContacts.map((contact, index) => (
+                <div key={index} style={{
+                  marginBottom: index === supplierContacts.length - 1 ? 0 : '16px',
+                  paddingBottom: index === supplierContacts.length - 1 ? 0 : '16px',
+                  borderBottom: index === supplierContacts.length - 1 ? 'none' : '1px solid #f0f0f0'
+                }}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                    <div style={{ flex: 1 }}>
+                      <Input
+                        placeholder="Contact Person Name"
+                        value={contact.contactPersonName}
+                        onChange={(e) => {
+                          const newContacts = [...supplierContacts]
+                          newContacts[index].contactPersonName = e.target.value
+                          setSupplierContacts(newContacts)
+                        }}
+                        style={{ marginBottom: '8px', height: '40px' }}
+                      />
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <Select
+                          value={contact.countryCode}
+                          onChange={(value) => {
+                            const newContacts = [...supplierContacts]
+                            newContacts[index].countryCode = value
+                            setSupplierContacts(newContacts)
+                          }}
+                          style={{ width: '100px', height: '40px' }}
+                        >
+                          <Select.Option value="+91"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇮🇳 +91</span></Select.Option>
+                          <Select.Option value="+1"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇺🇸 +1</span></Select.Option>
+                          <Select.Option value="+44"><span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>🇬🇧 +44</span></Select.Option>
+                        </Select>
+                        <Input
+                          placeholder="Contact Number"
+                          value={contact.contactNumber}
+                          onChange={(e) => {
+                            const newContacts = [...supplierContacts]
+                            newContacts[index].contactNumber = e.target.value
+                            setSupplierContacts(newContacts)
+                          }}
+                          style={{ flex: 1, height: '40px' }}
+                        />
+                      </div>
+                    </div>
+                    {supplierContacts.length > 1 && (
+                      <Button
+                        type="text"
+                        danger
+                        icon={<FontAwesomeIcon icon={faTrash} />}
+                        onClick={() => {
+                          const newContacts = supplierContacts.filter((_, i) => i !== index)
+                          setSupplierContacts(newContacts)
+                        }}
+                        style={{ marginTop: '4px' }}
+                      />
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
             <Form.Item
               name="email"
               label="Email"
               rules={[
-                { required: true, message: 'Please enter email' },
                 { type: 'email', message: 'Please enter valid email' }
               ]}
-              style={{ marginBottom: '8px' }}
+              style={{ marginBottom: '16px' }}
             >
-              <Input placeholder="Enter email address" />
-            </Form.Item>
-
-            <Form.Item
-              name="phone"
-              label="Phone"
-              rules={[{ required: true, message: 'Please enter phone number' }]}
-              style={{ marginBottom: '8px' }}
-            >
-              <Input placeholder="Enter phone number" />
-            </Form.Item>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="mainAddress"
-              label="Address"
-              rules={[{ required: true, message: 'Please enter address' }]}
-            >
-              <Input placeholder="Enter address" />
-            </Form.Item>
-
-            <Form.Item
-              name="area"
-              label="Area"
-              rules={[{ required: true, message: 'Please enter area' }]}
-            >
-              <Input placeholder="Area" />
-            </Form.Item>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="city"
-              label="City"
-              rules={[{ required: true, message: 'Please enter city' }]}
-            >
-              <Input placeholder="City" />
-            </Form.Item>
-
-            <Form.Item
-              name="state"
-              label="State"
-              rules={[{ required: true, message: 'Please enter state' }]}
-            >
-              <Input placeholder="State" />
-            </Form.Item>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <Form.Item
-              name="country"
-              label="Country"
-              rules={[{ required: true, message: 'Please enter country' }]}
-            >
-              <Input placeholder="Country" />
+              <Input placeholder="Enter email address" style={{ height: '40px' }} />
             </Form.Item>
 
             <Form.Item
               name="gstNumber"
-              label="GST Number"
+              label="GST Number (Optional)"
               rules={[
                 {
                   pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
-                  message: 'Please enter valid GST number format (e.g., 22ABCDE1234F1Z5)'
+                  message: 'Please enter valid GST number format'
                 }
               ]}
+              style={{ marginBottom: '16px' }}
             >
-              <Input placeholder="Enter GST number" />
+              <Input placeholder="Enter GST number" style={{ height: '40px' }} />
             </Form.Item>
+          </div>
+
+          <div style={{
+            marginTop: '8px',
+            padding: '16px',
+            backgroundColor: '#f9f9f9',
+            borderRadius: '8px',
+            border: '1px dashed #d9d9d9'
+          }}>
+            <div style={{ fontSize: '13px', fontWeight: 500, marginBottom: '12px', color: '#666' }}>
+              Address Details (Optional)
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <Form.Item name="mainAddress" style={{ marginBottom: '8px' }}>
+                <Input placeholder="Street Address" style={{ height: '36px' }} />
+              </Form.Item>
+              <Form.Item name="area" style={{ marginBottom: '8px' }}>
+                <Input placeholder="Area" style={{ height: '36px' }} />
+              </Form.Item>
+              <Form.Item name="city" style={{ marginBottom: '8px' }}>
+                <Input placeholder="City" style={{ height: '36px' }} />
+              </Form.Item>
+              <Form.Item name="state" style={{ marginBottom: '8px' }}>
+                <Input placeholder="State" style={{ height: '36px' }} />
+              </Form.Item>
+              <Form.Item name="country" style={{ marginBottom: '0' }}>
+                <Input placeholder="Country" style={{ height: '36px' }} />
+              </Form.Item>
+            </div>
           </div>
 
           <div style={{
@@ -3348,10 +3468,14 @@ const MasterDataPage: React.FC = () => {
             paddingTop: '16px',
             borderTop: '1px solid #f0f0f0'
           }}>
-            <Button onClick={() => {
-              setIsAddSupplierModalOpen(false)
-              addSupplierForm.resetFields()
-            }}>
+            <Button
+              onClick={() => {
+                setIsAddSupplierModalOpen(false)
+                addSupplierForm.resetFields()
+                setSupplierContacts([{ contactPersonName: '', countryCode: '+91', contactNumber: '' }])
+              }}
+              style={{ height: '40px', padding: '0 24px' }}
+            >
               Cancel
             </Button>
             <Button
@@ -3359,10 +3483,12 @@ const MasterDataPage: React.FC = () => {
               htmlType="submit"
               style={{
                 backgroundColor: colors.primary.main,
-                borderColor: colors.primary.main
+                borderColor: colors.primary.main,
+                height: '40px',
+                padding: '0 24px'
               }}
             >
-              Add Supplier
+              Save Supplier
             </Button>
           </div>
         </Form>
