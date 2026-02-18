@@ -34,6 +34,7 @@ interface ChargerData {
   model: string;
   client?: string;
   capacity?: string;
+  power?: string;
   ownership?: string;
 }
 
@@ -53,7 +54,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       serialNumber: '',
       chargerType: '',
       make: '',
-      model: ''
+      model: '',
+      power: ''
     }
   ]);
   const [customerOptions] = useState([
@@ -72,6 +74,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       chargerType: '',
       make: '',
       model: '',
+      power: '',
       client: '',
       capacity: '',
       ownership: ''
@@ -112,7 +115,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         serialNumber: '',
         chargerType: '',
         make: '',
-        model: ''
+        model: '',
+        power: ''
       }]);
     } catch (error) {
       message.error('Please fill in all required fields');
@@ -129,7 +133,8 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       serialNumber: '',
       chargerType: '',
       make: '',
-      model: ''
+      model: '',
+      power: ''
     }]);
     onClose();
   };
@@ -506,7 +511,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 {/* Table Header */}
                 <div style={{
                   display: 'grid',
-                  gridTemplateColumns: '1.2fr 1fr 1fr 1fr 1.5fr 60px',
+                  gridTemplateColumns: '1fr 0.8fr 0.8fr 1fr 0.8fr 1.2fr 60px',
                   backgroundColor: '#fafafa',
                   borderBottom: '1px solid #f0f0f0',
                   padding: '8px 12px'
@@ -515,6 +520,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Charger Type</div>
                   <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Make</div>
                   <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Model</div>
+                  <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Power</div>
                   <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', borderRight: '1px solid #f0f0f0', paddingLeft: '8px' }}>Serial Number</div>
                   <div style={{ fontWeight: '600', fontSize: '12px', color: '#595959', textAlign: 'center' }}>Actions</div>
                 </div>
@@ -524,7 +530,7 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   {chargers.map((charger, index) => (
                     <div key={charger.id} style={{
                       display: 'grid',
-                      gridTemplateColumns: '1.2fr 1fr 1fr 1fr 1.5fr 60px',
+                      gridTemplateColumns: '1fr 0.8fr 0.8fr 1fr 0.8fr 1.2fr 60px',
                       gap: '8px',
                       padding: '8px',
                       alignItems: 'center',
@@ -570,6 +576,13 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                         <Option value="Tera 7">Tera 7</Option>
                         <Option value="Wall Connector">Wall Connector</Option>
                       </Select>
+                      <Input
+                        value={charger.power}
+                        onChange={(e) => handleChargerChange(charger.id, 'power', e.target.value)}
+                        placeholder="Power"
+                        size="middle"
+                        style={{ borderRadius: '6px' }}
+                      />
                       <Select
                         value={charger.serialNumber || undefined}
                         onChange={(val) => handleChargerChange(charger.id, 'serialNumber', val)}
