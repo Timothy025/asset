@@ -132,6 +132,7 @@ interface CustomField {
   options?: string[] // For select, checkbox, radio
   mandatory?: boolean
   category: 'charging-stations' | 'project-details'
+  partnerType?: string
 }
 
 interface EmailTemplate {
@@ -2549,6 +2550,7 @@ const MasterDataPage: React.FC = () => {
         datatype: values.datatype,
         mandatory: values.mandatory || false,
         category: values.category,
+        partnerType: values.category === 'project-details' ? values.partnerType : undefined,
         options: (values.datatype === 'select' || values.datatype === 'checkbox' || values.datatype === 'radio')
           ? (options && options.length > 0 ? options : undefined)
           : undefined
@@ -2562,6 +2564,7 @@ const MasterDataPage: React.FC = () => {
         value: '',
         mandatory: values.mandatory || false,
         category: values.category,
+        partnerType: values.category === 'project-details' ? values.partnerType : undefined,
         options: (values.datatype === 'select' || values.datatype === 'checkbox' || values.datatype === 'radio')
           ? (options && options.length > 0 ? options : undefined)
           : undefined
@@ -2579,7 +2582,8 @@ const MasterDataPage: React.FC = () => {
       title: field.title,
       datatype: field.datatype,
       mandatory: field.mandatory || false,
-      category: field.category
+      category: field.category,
+      partnerType: field.partnerType
     }
     // Only set options if the datatype requires them
     if (field.datatype === 'select' || field.datatype === 'checkbox' || field.datatype === 'radio') {
@@ -4885,6 +4889,42 @@ const MasterDataPage: React.FC = () => {
               <Select.Option value="charging-stations">Charging Stations</Select.Option>
               <Select.Option value="project-details">Project Details</Select.Option>
             </Select>
+          </Form.Item>
+
+          <Form.Item
+            noStyle
+            shouldUpdate={(prevValues, currentValues) => prevValues.category !== currentValues.category}
+          >
+            {({ getFieldValue }) =>
+              getFieldValue('category') === 'project-details' ? (
+                <Form.Item
+                  name="partnerType"
+                  label="Partner Type"
+                >
+                  <Select
+                    showSearch
+                    placeholder="Select or enter partner type"
+                    style={{ width: '100%' }}
+                    options={[
+                      ...partnerTypes.map((item) => ({ label: item, value: item })),
+                      ...(partnerSearchValue && !partnerTypes.includes(partnerSearchValue)
+                        ? [{ label: partnerSearchValue, value: partnerSearchValue }]
+                        : [])
+                    ]}
+                    onSearch={(value) => setPartnerSearchValue(value)}
+                    onChange={(value) => {
+                      if (value && !partnerTypes.includes(value)) {
+                        setPartnerTypes([...partnerTypes, value])
+                      }
+                      setPartnerSearchValue('')
+                    }}
+                    filterOption={(input, option) =>
+                      (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                    }
+                  />
+                </Form.Item>
+              ) : null
+            }
           </Form.Item>
 
           <Form.Item
