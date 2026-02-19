@@ -62,6 +62,10 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
   const [isAssignModalVisible, setIsAssignModalVisible] = useState(false);
   const [assignChargerRecord, setAssignChargerRecord] = useState<ChargerData | null>(null);
   const [assignSerialValue, setAssignSerialValue] = useState('');
+  const [isAssignCpidModalVisible, setIsAssignCpidModalVisible] = useState(false);
+  const [assignCpidRecord, setAssignCpidRecord] = useState<ChargerData | null>(null);
+  const [assignCpidValue, setAssignCpidValue] = useState('');
+
 
   const userListForRequest = [
     'Sarah Johnson',
@@ -139,6 +143,9 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       numberOfConnectors: 1,
       customer: 'Company'
     },
+
+
+
     {
       key: '3',
       cpid: 'Siemens_Tera_AC',
@@ -171,6 +178,18 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
       serialNumber: 'ASD-0235D',
       numberOfConnectors: 1,
       customer: 'Company'
+    },
+    {
+      key: '6',
+      cpid: '',
+      make: 'Delta',
+      model: 'CityCharger',
+      type: 'AC',
+      power: 22,
+      serialNumber: '',
+      numberOfConnectors: 2,
+      customer: 'Company',
+      requestStatus: 'approved'
     }
   ];
 
@@ -238,6 +257,34 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
     setAssignChargerRecord(null);
     setAssignSerialValue('');
   };
+
+  const handleAssignCpidClick = (record: ChargerData) => {
+    setAssignCpidRecord(record);
+    setAssignCpidValue(record.cpid || '');
+    setIsAssignCpidModalVisible(true);
+  };
+
+  const handleAssignCpidSave = () => {
+    if (!assignCpidRecord || !assignCpidValue) {
+      message.warning('Please enter a CPID.');
+      return;
+    }
+    const newData = displayData.map(item =>
+      item.key === assignCpidRecord.key ? { ...item, cpid: assignCpidValue } : item
+    );
+    onDataChange?.(newData);
+    message.success('CPID assigned successfully.');
+    setIsAssignCpidModalVisible(false);
+    setAssignCpidRecord(null);
+    setAssignCpidValue('');
+  };
+
+  const handleAssignCpidCancel = () => {
+    setIsAssignCpidModalVisible(false);
+    setAssignCpidRecord(null);
+    setAssignCpidValue('');
+  };
+
 
   // Available serial numbers for a given make/model (from charger options + project 1 models)
   const getSerialOptionsForModel = (make: string, model: string): { value: string; label: string }[] => {
@@ -846,7 +893,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
           const noSerial = hasNoSerial(record);
-          if (noSerial) {
+          const isApproved = record.requestStatus === 'approved';
+          if (noSerial && !isApproved) {
             return (
               <Button
                 type="link"
@@ -858,6 +906,8 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
               </Button>
             );
           }
+
+
           return (
             <a
               href={`/serial-numbers/${text}`}
@@ -924,8 +974,24 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
         onFilter: (value: any, record: ChargerData) => record.cpid.includes(String(value)),
         filterSearch: true,
         render: (text: string, record: ChargerData) => {
+          const isApproved = record.requestStatus === 'approved';
+          const noCpid = !record.cpid || record.cpid.trim() === '';
+
+          if (noCpid && isApproved) {
+            return (
+              <Button
+                type="link"
+                size="small"
+                onClick={() => handleAssignCpidClick(record)}
+                style={{ fontSize: '11px', padding: 0, height: 'auto', color: colors.primary.main }}
+              >
+                Assign
+              </Button>
+            );
+          }
           return <span style={{ fontSize: '11px' }}>{text}</span>;
         }
+
       }] : []),
       ...(visibleColumns.includes('status') ? [{
         title: 'Status',
@@ -1160,9 +1226,17 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           borderRadius: 4,
           width: '100%'
         }}
-        rowClassName={(record) =>
-          record.isNew ? 'new-charger-row' : hasNoSerial(record) ? 'charger-row-no-serial' : 'existing-charger-row'
-        }
+        rowClassName={(record) => {
+          const classes = [];
+          if (record.isNew) classes.push('new-charger-row');
+          else if (hasNoSerial(record)) classes.push('charger-row-no-serial');
+          else classes.push('existing-charger-row');
+
+          if ((!record.cpid || String(record.cpid).trim() === '') && record.requestStatus === 'approved') {
+            classes.push('charger-row-no-cpid');
+          }
+          return classes.join(' ');
+        }}
         className="charger-details-table"
         components={{
           body: {
@@ -1392,6 +1466,38 @@ const ProjectDetailChargerTable: React.FC<ProjectDetailChargerTableProps> = ({
           </>
         )}
       </Modal>
+
+      {/* Assign CPID */}
+      <Modal
+        title="Assign CPID"
+        open={isAssignCpidModalVisible}
+        onCancel={handleAssignCpidCancel}
+        onOk={handleAssignCpidSave}
+        okText="Assign"
+        cancelText="Cancel"
+        maskClosable={true}
+        okButtonProps={{
+          style: { backgroundColor: colors.primary.main, borderColor: colors.primary.main, color: '#fff' }
+        }}
+      >
+        {assignCpidRecord && (
+          <>
+            <p style={{ marginBottom: 8, fontSize: 13, color: '#666' }}>
+              {assignCpidRecord.make} {assignCpidRecord.model}
+            </p>
+            <div style={{ marginBottom: 0 }}>
+              <label style={{ display: 'block', marginBottom: 6, fontWeight: 500 }}>CPID</label>
+              <Input
+                placeholder="Enter CPID"
+                value={assignCpidValue}
+                onChange={(e) => setAssignCpidValue(e.target.value)}
+                style={{ width: '100%' }}
+              />
+            </div>
+          </>
+        )}
+      </Modal>
+
 
       {/* Add Charger Modal */}
       <AddChargerModal

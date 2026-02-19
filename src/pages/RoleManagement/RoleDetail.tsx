@@ -892,8 +892,11 @@ const RoleDetail: React.FC = () => {
                                   key: 'installation_module',
                                   action: 'Installation',
                                   children: [
+                                    { key: 'view_statistics', action: 'View Statistics' },
                                     { key: 'assign_team', action: 'Assign Team Members' },
+                                    { key: 'bulk_move_projects', action: 'Bulk Move Projects' },
                                     { key: 'generate_reports', action: 'Generate Reports' },
+                                    { key: 'export_installation_data', action: 'Export Data' },
                                     { key: 'assign_spare_parts', action: 'Assign Spare Parts' },
                                     { key: 'unassign_spare_parts', action: 'Unassign Spare Parts' },
                                   ]
@@ -909,6 +912,20 @@ const RoleDetail: React.FC = () => {
                                     { key: 'reject_project', action: 'Reject Project' },
                                     { key: 'update_status', action: 'Update Project Status' },
                                     { key: 'manage_budget', action: 'Manage Budget' },
+                                  ]
+                                },
+                                {
+                                  key: 'project_details_modal_module',
+                                  action: 'Project Details Modal',
+                                  children: [
+                                    { key: 'modal_station_details', action: 'Station Details' },
+                                    { key: 'modal_team_details', action: 'Team Details' },
+                                    { key: 'modal_charger_details', action: 'Charger Details' },
+                                    { key: 'modal_dso_details', action: 'DSO Details' },
+                                    { key: 'modal_contractor_details', action: 'Contractor Details' },
+                                    { key: 'modal_sub_contractor_details', action: 'Sub Contractor Details' },
+                                    { key: 'modal_attachments', action: 'Attachments' },
+                                    { key: 'modal_edit_details', action: 'Edit Details' },
                                   ]
                                 },
                                 {

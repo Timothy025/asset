@@ -260,3 +260,11 @@
   margin-right: 0 !important;
   padding-right: 0 !important;
 }
+
+.charger-details-table .ant-table-tbody .charger-row-no-cpid>td {
+  background-color: #fff1f0 !important;
+}
+
+.charger-details-table .ant-table-tbody .charger-row-no-cpid:hover>td {
+  background-color: #ffccc7 !important;
+}

@@ -6,7 +6,7 @@ import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend, getEmptyImage } from 'react-dnd-html5-backend';
 import update from 'immutability-helper';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faColumns, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faGear } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight, faCalendar, faPlus, faCheck, faClock, faFolderPlus, faCircleInfo, faChevronDown, faCaretUp, faCaretDown, faColumns, faBars, faRightLeft, faHome, faCheckDouble, faHourglassStart, faGripVertical, faFlag, faGear, faEye } from '@fortawesome/free-solid-svg-icons';
 import { FilterFilled } from '@ant-design/icons';
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -15,6 +15,7 @@ import { ProjectData } from '../../components/ProjectsList/ProjectsList';
 import ProjectDetail from '../ProjectDetail/ProjectDetail';
 import DraftProjectDetail from '../ProjectDetail/DraftProjectDetail';
 import ProjectDragPreview from './ProjectDragPreview';
+import ProjectDetailsModal from '../../components/ProjectDetailsModal/ProjectDetailsModal';
 // Reverted: remove external Gantt library usage
 import './Installation.css';
 import { parseISO } from 'date-fns';
@@ -618,6 +619,10 @@ const Installation: React.FC = () => {
     const [selectedProjectKeys, setSelectedProjectKeys] = useState<string[]>([]);
     const [isBulkMoveModalVisible, setIsBulkMoveModalVisible] = useState(false);
     const [bulkMoveTarget, setBulkMoveTarget] = useState<string | null>(null);
+
+    // Project Details Modal state
+    const [projectDetailsModalVisible, setProjectDetailsModalVisible] = useState(false);
+    const [selectedProjectForModal, setSelectedProjectForModal] = useState<ProjectData | null>(null);
 
     // Inline FC editing state
     const [inlineEditingProject, setInlineEditingProject] = useState<string | null>(null);
@@ -2951,11 +2956,24 @@ const Installation: React.FC = () => {
                                                     sorter: (a: any, b: any) => a.key.localeCompare(b.key),
                                                     sortDirections: ['ascend', 'descend'] as any[],
                                                     render: (text: string, record: any) => (
-                                                        <span
-                                                            style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}
-                                                        >
-                                                            {text}
-                                                        </span>
+                                                        <Space size="small">
+                                                            <span
+                                                                style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}
+                                                            >
+                                                                {text}
+                                                            </span>
+                                                            <Button
+                                                                type="text"
+                                                                size="small"
+                                                                icon={<FontAwesomeIcon icon={faEye} style={{ fontSize: '11px', color: colors.primary.main }} />}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setSelectedProjectForModal(record);
+                                                                    setProjectDetailsModalVisible(true);
+                                                                }}
+                                                                style={{ padding: '0 4px', height: '22px' }}
+                                                            />
+                                                        </Space>
                                                     )
                                                 },
                                                 {
@@ -5277,6 +5295,15 @@ const Installation: React.FC = () => {
                     </div>
                 </div>
             </Modal>
+            {/* Project Details Modal */}
+            <ProjectDetailsModal
+                visible={projectDetailsModalVisible}
+                onClose={() => {
+                    setProjectDetailsModalVisible(false);
+                    setSelectedProjectForModal(null);
+                }}
+                project={selectedProjectForModal}
+            />
         </React.Fragment>
     );
 };

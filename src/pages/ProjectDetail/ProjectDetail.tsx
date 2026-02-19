@@ -702,7 +702,7 @@ const ProjectDetail: React.FC = () => {
   const project1ChargerDataWithoutSerial: ChargerData[] = [
     { key: 'p1-c1', cpid: '', make: 'ABB', model: 'Terra 184', type: 'DC', power: 150, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' },
     { key: 'p1-c2', cpid: '', make: 'Tesla', model: 'Supercharger V3', type: 'DC', power: 250, serialNumber: '', numberOfConnectors: 1, operatedBy: 'Company', requestStatus: 'not-requested' },
-    { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: '', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'not-requested' }
+    { key: 'p1-c3', cpid: '', make: 'Siemens', model: 'VersiCharge', type: 'AC', power: 22, serialNumber: 'SVC-77281', numberOfConnectors: 2, operatedBy: 'Company', requestStatus: 'approved' }
   ];
 
   const [chargerData, setChargerData] = useState<ChargerData[]>(defaultChargerData);
@@ -1945,6 +1945,12 @@ const ProjectDetail: React.FC = () => {
                 </div>
               </div>
 
+              {/* Calculate if any CPID is not assigned for approved rows */}
+              {(() => {
+                const hasUnassignedCpid = chargerData.some(c => (!c.cpid || c.cpid.trim() === '') && c.requestStatus === 'approved');
+                return null;
+              })()}
+
 
 
 
@@ -1953,33 +1959,39 @@ const ProjectDetail: React.FC = () => {
             <Col>
               <Space size="middle">
                 <Tooltip title="Project Details">
-                  <Button
-                    type="text"
-                    icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
-                    onClick={() => setIsInfoModalVisible(true)}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      padding: '0',
-                      border: '1px solid #d9d9d9',
-                      borderRadius: '8px',
-                      backgroundColor: '#ffffff',
-                      color: '#666666',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.border = '1px solid #1890ff';
-                      e.currentTarget.style.backgroundColor = '#f0f8ff';
-                      e.currentTarget.style.color = '#1890ff';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.border = '1px solid #d9d9d9';
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.color = '#666666';
-                    }}
-                  />
+                  <Badge
+                    dot={chargerData.some(c => (!c.cpid || c.cpid.trim() === '') && c.requestStatus === 'approved')}
+                    offset={[-2, 5]}
+                    style={{ width: '10px', height: '10px', backgroundColor: '#ff4d4f' }}
+                  >
+                    <Button
+                      type="text"
+                      icon={<FontAwesomeIcon icon={faInfoCircle} style={{ fontSize: '16px' }} />}
+                      onClick={() => setIsInfoModalVisible(true)}
+                      style={{
+                        width: '40px',
+                        height: '40px',
+                        padding: '0',
+                        border: '1px solid #d9d9d9',
+                        borderRadius: '8px',
+                        backgroundColor: '#ffffff',
+                        color: '#666666',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.border = '1px solid #1890ff';
+                        e.currentTarget.style.backgroundColor = '#f0f8ff';
+                        e.currentTarget.style.color = '#1890ff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.border = '1px solid #d9d9d9';
+                        e.currentTarget.style.backgroundColor = '#ffffff';
+                        e.currentTarget.style.color = '#666666';
+                      }}
+                    />
+                  </Badge>
                 </Tooltip>
                 <Tooltip title="KPI">
                   <Button
