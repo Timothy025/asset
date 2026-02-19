@@ -17,7 +17,7 @@ import {
   Table,
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faSearch, faUsers, faEdit, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faSearch, faUsers, faEdit, faUser, faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { primaryButtonStyle, colors } from '../../styles/theme';
 import HierarchicalCheckbox, { HierarchyNode } from '../../components/HierarchicalCheckbox/HierarchicalCheckbox';
@@ -949,7 +949,17 @@ const RoleDetail: React.FC = () => {
                               className="actions-table"
                               size="small"
                               expandable={{
-                                defaultExpandAllRows: true
+                                defaultExpandAllRows: true,
+                                expandIcon: ({ expanded, onExpand, record }) =>
+                                  record.children ? (
+                                    <FontAwesomeIcon
+                                      icon={expanded ? faChevronDown : faChevronRight}
+                                      onClick={e => onExpand(record, e as any)}
+                                      style={{ marginRight: 8, cursor: 'pointer', fontSize: '10px' }}
+                                    />
+                                  ) : (
+                                    <span style={{ marginRight: 18 }} />
+                                  )
                               }}
                             />
                           </div>
