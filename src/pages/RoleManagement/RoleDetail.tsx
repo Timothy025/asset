@@ -209,7 +209,7 @@ const RoleDetail: React.FC = () => {
   // Helper function to handle hierarchy selection changes
   const handleHierarchyChange = (selectedItems: string[]) => {
     form.setFieldValue('hierarchy', selectedItems);
-    
+
     // Update role state
     setRole(prev => prev ? {
       ...prev,
@@ -530,12 +530,12 @@ const RoleDetail: React.FC = () => {
   return (
     <div className="role-management-page">
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<ArrowLeftOutlined />} 
+            {
+              title: <Button
+                type="text"
+                icon={<ArrowLeftOutlined />}
                 onClick={() => navigate('/role-management')}
                 style={{ padding: 0, height: 'auto' }}
               >
@@ -577,7 +577,7 @@ const RoleDetail: React.FC = () => {
           <div className="access-level-content">
             <div className="access-level-section">
               <Title level={4} style={{ marginBottom: 4, marginTop: 0 }}>Access Level Hierarchy</Title>
-              <div 
+              <div
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
               >
@@ -616,7 +616,7 @@ const RoleDetail: React.FC = () => {
                             form.setFieldValue(['accessControl', category.key, 'modify'], false);
                             form.setFieldValue(['accessControl', category.key, 'delete'], false);
                           }
-                          
+
                           // Update role state
                           setRole(prev => prev ? {
                             ...prev,
@@ -644,261 +644,318 @@ const RoleDetail: React.FC = () => {
               <Col span={18}>
                 <div className="right-panel-container">
                   <div className="permission-table-container">
-                  {(() => {
-                    const category = permissionCategories.find(cat => cat.key === selectedCategory);
-                    if (!category) return null;
+                    {(() => {
+                      const category = permissionCategories.find(cat => cat.key === selectedCategory);
+                      if (!category) return null;
 
-                    const columns = [
-                      {
-                        title: 'Data',
-                        dataIndex: 'label',
-                        key: 'data',
-                        width: 200,
-                        render: (text: string) => (
-                          <span style={{ fontWeight: 500 }}>{text}</span>
-                        ),
-                      },
-                      {
-                        title: 'All',
-                        key: 'all',
-                        width: 80,
-                        render: (_: any, record: any) => {
-                          const allChecked = record.permissions && role?.accessControl?.[record.key] ? 
-                            record.permissions.every((perm: string) => 
-                              role.accessControl[record.key][perm.toLowerCase().replace(' ', '_') as keyof typeof role.accessControl[string]]
-                            ) : false;
-                          
-                          return (
+                      const columns = [
+                        {
+                          title: 'Data',
+                          dataIndex: 'label',
+                          key: 'data',
+                          width: 200,
+                          render: (text: string) => (
+                            <span style={{ fontWeight: 500 }}>{text}</span>
+                          ),
+                        },
+                        {
+                          title: 'All',
+                          key: 'all',
+                          width: 80,
+                          render: (_: any, record: any) => {
+                            const allChecked = record.permissions && role?.accessControl?.[record.key] ?
+                              record.permissions.every((perm: string) =>
+                                role.accessControl[record.key][perm.toLowerCase().replace(' ', '_') as keyof typeof role.accessControl[string]]
+                              ) : false;
+
+                            return (
+                              <Checkbox
+                                checked={allChecked}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  if (record.permissions) {
+                                    record.permissions.forEach((permission: string) => {
+                                      const fieldName = permission.toLowerCase().replace(' ', '_');
+                                      form.setFieldValue(['accessControl', record.key, fieldName], checked);
+                                    });
+
+                                    // Update role state
+                                    setRole(prev => prev ? {
+                                      ...prev,
+                                      accessControl: {
+                                        ...prev.accessControl,
+                                        [record.key]: {
+                                          ...prev.accessControl[record.key],
+                                          view: checked,
+                                          create: checked,
+                                          modify: checked,
+                                          delete: checked
+                                        }
+                                      }
+                                    } : null);
+                                  }
+                                }}
+                              />
+                            );
+                          },
+                        },
+                        {
+                          title: 'View',
+                          key: 'view',
+                          width: 80,
+                          render: (_: any, record: any) => (
                             <Checkbox
-                              checked={allChecked}
+                              checked={role?.accessControl?.[record.key]?.view || false}
                               onChange={(e) => {
-                                const checked = e.target.checked;
-                                if (record.permissions) {
-                                  record.permissions.forEach((permission: string) => {
-                                    const fieldName = permission.toLowerCase().replace(' ', '_');
-                                    form.setFieldValue(['accessControl', record.key, fieldName], checked);
-                                  });
-                                  
-                                  // Update role state
+                                const newValue = e.target.checked;
+                                form.setFieldValue(['accessControl', record.key, 'view'], newValue);
+                                setRole(prev => prev ? {
+                                  ...prev,
+                                  accessControl: {
+                                    ...prev.accessControl,
+                                    [record.key]: {
+                                      ...prev.accessControl[record.key],
+                                      view: newValue
+                                    }
+                                  }
+                                } : null);
+                              }}
+                            />
+                          ),
+                        },
+                        {
+                          title: 'Create',
+                          key: 'create',
+                          width: 80,
+                          render: (_: any, record: any) => {
+                            const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
+                            return (
+                              <Checkbox
+                                checked={role?.accessControl?.[record.key]?.create || false}
+                                disabled={isDisabled}
+                                onChange={(e) => {
+                                  const newValue = e.target.checked;
+                                  form.setFieldValue(['accessControl', record.key, 'create'], newValue);
                                   setRole(prev => prev ? {
                                     ...prev,
                                     accessControl: {
                                       ...prev.accessControl,
                                       [record.key]: {
                                         ...prev.accessControl[record.key],
-                                        view: checked,
-                                        create: checked,
-                                        modify: checked,
-                                        delete: checked
+                                        create: newValue
                                       }
                                     }
                                   } : null);
-                                }
-                              }}
-                            />
-                          );
+                                }}
+                              />
+                            );
+                          },
                         },
-                      },
-                      {
-                        title: 'View',
-                        key: 'view',
-                        width: 80,
-                        render: (_: any, record: any) => (
-                          <Checkbox
-                            checked={role?.accessControl?.[record.key]?.view || false}
-                            onChange={(e) => {
-                              const newValue = e.target.checked;
-                              form.setFieldValue(['accessControl', record.key, 'view'], newValue);
-                              setRole(prev => prev ? {
-                                ...prev,
-                                accessControl: {
-                                  ...prev.accessControl,
-                                  [record.key]: {
-                                    ...prev.accessControl[record.key],
-                                    view: newValue
-                                  }
-                                }
-                              } : null);
-                            }}
-                          />
-                        ),
-                      },
-                      {
-                        title: 'Create',
-                        key: 'create',
-                        width: 80,
-                        render: (_: any, record: any) => {
-                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
-                          return (
-                            <Checkbox
-                              checked={role?.accessControl?.[record.key]?.create || false}
-                              disabled={isDisabled}
-                              onChange={(e) => {
-                                const newValue = e.target.checked;
-                                form.setFieldValue(['accessControl', record.key, 'create'], newValue);
-                                setRole(prev => prev ? {
-                                  ...prev,
-                                  accessControl: {
-                                    ...prev.accessControl,
-                                    [record.key]: {
-                                      ...prev.accessControl[record.key],
-                                      create: newValue
+                        {
+                          title: 'Edit',
+                          key: 'edit',
+                          width: 80,
+                          render: (_: any, record: any) => {
+                            const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
+                            return (
+                              <Checkbox
+                                checked={role?.accessControl?.[record.key]?.modify || false}
+                                disabled={isDisabled}
+                                onChange={(e) => {
+                                  const newValue = e.target.checked;
+                                  form.setFieldValue(['accessControl', record.key, 'modify'], newValue);
+                                  setRole(prev => prev ? {
+                                    ...prev,
+                                    accessControl: {
+                                      ...prev.accessControl,
+                                      [record.key]: {
+                                        ...prev.accessControl[record.key],
+                                        modify: newValue
+                                      }
                                     }
-                                  }
-                                } : null);
-                              }}
-                            />
-                          );
+                                  } : null);
+                                }}
+                              />
+                            );
+                          },
                         },
-                      },
-                      {
-                        title: 'Edit',
-                        key: 'edit',
-                        width: 80,
-                        render: (_: any, record: any) => {
-                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
-                          return (
-                            <Checkbox
-                              checked={role?.accessControl?.[record.key]?.modify || false}
-                              disabled={isDisabled}
-                              onChange={(e) => {
-                                const newValue = e.target.checked;
-                                form.setFieldValue(['accessControl', record.key, 'modify'], newValue);
-                                setRole(prev => prev ? {
-                                  ...prev,
-                                  accessControl: {
-                                    ...prev.accessControl,
-                                    [record.key]: {
-                                      ...prev.accessControl[record.key],
-                                      modify: newValue
+                        {
+                          title: 'Delete',
+                          key: 'delete',
+                          width: 80,
+                          render: (_: any, record: any) => {
+                            const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
+                            return (
+                              <Checkbox
+                                checked={role?.accessControl?.[record.key]?.delete || false}
+                                disabled={isDisabled}
+                                onChange={(e) => {
+                                  const newValue = e.target.checked;
+                                  form.setFieldValue(['accessControl', record.key, 'delete'], newValue);
+                                  setRole(prev => prev ? {
+                                    ...prev,
+                                    accessControl: {
+                                      ...prev.accessControl,
+                                      [record.key]: {
+                                        ...prev.accessControl[record.key],
+                                        delete: newValue
+                                      }
                                     }
-                                  }
-                                } : null);
-                              }}
-                            />
-                          );
+                                  } : null);
+                                }}
+                              />
+                            );
+                          },
                         },
-                      },
-                      {
-                        title: 'Delete',
-                        key: 'delete',
-                        width: 80,
-                        render: (_: any, record: any) => {
-                          const isDisabled = record.key === 'project_timeline' || record.key === 'alert_dashboard' || record.key === 'session_monitoring' || record.key === 'session_analytics' || record.key === 'station_monitoring' || record.key === 'chargepoint_monitoring' || record.key === 'stock_monitoring' || record.key === 'spare_history' || record.key === 'dashboard_analytics' || record.key === 'audit_logs';
-                          return (
-                            <Checkbox
-                              checked={role?.accessControl?.[record.key]?.delete || false}
-                              disabled={isDisabled}
-                              onChange={(e) => {
-                                const newValue = e.target.checked;
-                                form.setFieldValue(['accessControl', record.key, 'delete'], newValue);
-                                setRole(prev => prev ? {
-                                  ...prev,
-                                  accessControl: {
-                                    ...prev.accessControl,
-                                    [record.key]: {
-                                      ...prev.accessControl[record.key],
-                                      delete: newValue
-                                    }
-                                  }
-                                } : null);
-                              }}
-                            />
-                          );
-                        },
-                      },
-                    ];
+                      ];
 
-                    return (
-                      <div>
-                        <div className="permission-section-header">
-                          <Title level={4}>{category.label}</Title>
-                        </div>
-                        
-                        {category.description && (
-                          <div className="permission-description">
-                            {category.description}
+                      return (
+                        <div>
+                          <div className="permission-section-header">
+                            <Title level={4}>{category.label}</Title>
                           </div>
-                        )}
 
-                        <Table
-                          columns={columns}
-                          dataSource={category.items}
-                          pagination={false}
-                          rowKey="key"
-                          className="permission-table"
-                          size="small"
-                        />
+                          {category.description && (
+                            <div className="permission-description">
+                              {category.description}
+                            </div>
+                          )}
 
-                        {/* Actions Section */}
-                        <div className="actions-section">
-                          <Title level={4} style={{ marginBottom: 12, marginTop: 12 }}>Actions</Title>
                           <Table
-                            columns={[
-                              {
-                                title: 'Actions',
-                                dataIndex: 'action',
-                                key: 'action',
-                                width: '80%',
-                                render: (text: string) => (
-                                  <span style={{ fontWeight: 500 }}>{text}</span>
-                                ),
-                              },
-                              {
-                                title: 'Allow',
-                                key: 'allow',
-                                width: '20%',
-                                render: (_: any, record: any) => (
-                                  <Checkbox
-                                    checked={role?.actions?.[record.key] || false}
-                                    onChange={(e) => {
-                                      const newValue = e.target.checked;
-                                      const currentActions = form.getFieldValue('actions') || {};
-                                      form.setFieldValue('actions', {
-                                        ...currentActions,
-                                        [record.key]: newValue
-                                      });
-                                      
-                                      // Update role state
-                                      setRole(prev => prev ? {
-                                        ...prev,
-                                        actions: {
-                                          ...prev.actions,
-                                          [record.key]: newValue
-                                        }
-                                      } : null);
-                                    }}
-                                  />
-                                ),
-                              },
-                            ]}
-                            dataSource={[
-                              { key: 'approve_project', action: 'Approve Project' },
-                              { key: 'reject_project', action: 'Reject Project' },
-                              { key: 'assign_team', action: 'Assign Team Members' },
-                              { key: 'update_status', action: 'Update Project Status' },
-                              { key: 'generate_reports', action: 'Generate Reports' },
-                              { key: 'manage_budget', action: 'Manage Budget' },
-                              { key: 'schedule_maintenance', action: 'Schedule Maintenance' },
-                              { key: 'handle_alerts', action: 'Handle Alerts' },
-                              { key: 'configure_stations', action: 'Configure Stations' },
-                              { key: 'monitor_sessions', action: 'Monitor Sessions' },
-                              { key: 'manage_inventory', action: 'Manage Inventory' },
-                              { key: 'assign_spare_parts', action: 'Assign Spare Parts' },
-                              { key: 'unassign_spare_parts', action: 'Unassign Spare Parts' },
-                              { key: 'move_spare_parts', action: 'Move Spare Parts' },
-                              { key: 'mark_spare_damaged', action: 'Mark Spare as Damaged' },
-                              { key: 'export_stock', action: 'Export Stock Data' },
-                            ]}
+                            columns={columns}
+                            dataSource={category.items}
                             pagination={false}
                             rowKey="key"
-                            className="actions-table"
+                            className="permission-table"
                             size="small"
                           />
+
+                          {/* Actions Section */}
+                          {/* Actions Section */}
+                          <div className="actions-section">
+                            <Title level={4} style={{ marginBottom: 12, marginTop: 12 }}>Actions</Title>
+                            <Table
+                              columns={[
+                                {
+                                  title: 'Actions',
+                                  dataIndex: 'action',
+                                  key: 'action',
+                                  width: '80%',
+                                  render: (text: string, record: any) => (
+                                    <span style={{ fontWeight: record.children ? 600 : 400 }}>{text}</span>
+                                  ),
+                                },
+                                {
+                                  title: 'Allow',
+                                  key: 'allow',
+                                  width: '20%',
+                                  render: (_: any, record: any) => {
+                                    const isChecked = record.children
+                                      ? record.children.every((child: any) => role?.actions?.[child.key])
+                                      : !!role?.actions?.[record.key];
+
+                                    const isIndeterminate = record.children &&
+                                      !isChecked &&
+                                      record.children.some((child: any) => role?.actions?.[child.key]);
+
+                                    return (
+                                      <Checkbox
+                                        checked={isChecked}
+                                        indeterminate={isIndeterminate}
+                                        onChange={(e) => {
+                                          const newValue = e.target.checked;
+                                          const currentActions = { ...(form.getFieldValue('actions') || {}) };
+
+                                          if (record.children) {
+                                            record.children.forEach((child: any) => {
+                                              currentActions[child.key] = newValue;
+                                            });
+                                          } else {
+                                            currentActions[record.key] = newValue;
+                                          }
+
+                                          form.setFieldValue('actions', currentActions);
+
+                                          // Update role state
+                                          setRole(prev => prev ? {
+                                            ...prev,
+                                            actions: currentActions
+                                          } : null);
+                                        }}
+                                      />
+                                    );
+                                  },
+                                },
+                              ]}
+                              dataSource={[
+                                {
+                                  key: 'installation_module',
+                                  action: 'Installation',
+                                  children: [
+                                    { key: 'assign_team', action: 'Assign Team Members' },
+                                    { key: 'generate_reports', action: 'Generate Reports' },
+                                    { key: 'assign_spare_parts', action: 'Assign Spare Parts' },
+                                    { key: 'unassign_spare_parts', action: 'Unassign Spare Parts' },
+                                  ]
+                                },
+                                {
+                                  key: 'project_details_module',
+                                  action: 'Project Details',
+                                  children: [
+                                    { key: 'take_live', action: 'Take Live' },
+                                    { key: 'complete_project', action: 'Complete' },
+                                    { key: 'rebase_project', action: 'Rebase' },
+                                    { key: 'approve_project', action: 'Approve Project' },
+                                    { key: 'reject_project', action: 'Reject Project' },
+                                    { key: 'update_status', action: 'Update Project Status' },
+                                    { key: 'manage_budget', action: 'Manage Budget' },
+                                  ]
+                                },
+                                {
+                                  key: 'work_management_module',
+                                  action: 'Work Management',
+                                  children: [
+                                    { key: 'schedule_maintenance', action: 'Schedule Maintenance' },
+                                  ]
+                                },
+                                {
+                                  key: 'alerts_module',
+                                  action: 'Alerts',
+                                  children: [
+                                    { key: 'handle_alerts', action: 'Handle Alerts' },
+                                  ]
+                                },
+                                {
+                                  key: 'infrastructure_module',
+                                  action: 'Infrastructure',
+                                  children: [
+                                    { key: 'configure_stations', action: 'Configure Stations' },
+                                    { key: 'monitor_sessions', action: 'Monitor Sessions' },
+                                  ]
+                                },
+                                {
+                                  key: 'inventory_module',
+                                  action: 'Inventory',
+                                  children: [
+                                    { key: 'manage_inventory', action: 'Manage Inventory' },
+                                    { key: 'move_spare_parts', action: 'Move Spare Parts' },
+                                    { key: 'mark_spare_damaged', action: 'Mark Spare as Damaged' },
+                                    { key: 'export_stock', action: 'Export Stock Data' },
+                                  ]
+                                }
+                              ]}
+                              pagination={false}
+                              rowKey="key"
+                              className="actions-table"
+                              size="small"
+                              expandable={{
+                                defaultExpandAllRows: true
+                              }}
+                            />
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })()}
+                      );
+                    })()}
                   </div>
                 </div>
               </Col>
@@ -911,12 +968,12 @@ const RoleDetail: React.FC = () => {
               <Button onClick={() => navigate('/role-management')}>
                 Cancel
               </Button>
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 htmlType="submit"
-                style={{ 
-                  backgroundColor: colors.primary.main, 
-                  borderColor: colors.primary.main 
+                style={{
+                  backgroundColor: colors.primary.main,
+                  borderColor: colors.primary.main
                 }}
               >
                 Save
