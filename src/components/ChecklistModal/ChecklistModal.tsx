@@ -17,10 +17,11 @@ import {
   Dropdown,
   Tooltip,
   Row,
-  Col
+  Col,
+  Divider
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle, faFlag, faUser, faEnvelope, faClock } from '@fortawesome/free-solid-svg-icons';
+import { faImage, faVideo, faFile, faPaperclip, faChevronDown, faPlus, faXmark, faComment, faHistory, faRightLeft, faCheckCircle, faTimesCircle, faInfoCircle, faFlag, faUser, faEnvelope, faClock, faBan } from '@fortawesome/free-solid-svg-icons';
 import { Checklist, ChecklistItem } from '../../pages/ProjectDetail/data/mockData';
 import { Task, ProjectDetailData } from '../../pages/ProjectDetail/ProjectDetail';
 import AttachmentModal from '../AttachmentModal';
@@ -557,7 +558,7 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
     if (!effectiveChecklist) return false;
 
     const formValues = form.getFieldsValue();
-    const requiredItems = effectiveChecklist.items.filter(item => item.required);
+    const requiredItems = effectiveChecklist.items.filter(item => item.required && !item.notApplicable);
 
     return requiredItems.every(item => {
       const value = formValues[item.id] || item.value;
@@ -724,6 +725,40 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   />
                 )}
               </div>
+
+              {!readOnly && (
+                <div style={{ flexShrink: 0 }}>
+                  {isNACard ? (
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() => handleChecklistItemNotApplicable(item.id, false)}
+                      style={{ fontSize: '11px', padding: '0 4px' }}
+                    >
+                      Mark as applicable
+                    </Button>
+                  ) : (
+                    <Tooltip title="Mark as Not Applicable">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faBan} />}
+                        onClick={() => handleChecklistItemNotApplicable(item.id, true)}
+                        style={{
+                          color: '#ff4d4f',
+                          fontSize: '11px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '0 4px'
+                        }}
+                      >
+                        Not Applicable
+                      </Button>
+                    </Tooltip>
+                  )}
+                </div>
+              )}
             </div>
 
             {!isNACard && description && (
@@ -1133,20 +1168,40 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '16px' }}>
               {((task as any).stage === 'unassigned' || (task as any).stage === 'assigned' || (task as any).stage === 'working') && (
-                <Button
-                  type="primary"
-                  size="small"
-                  icon={<FontAwesomeIcon icon={faRightLeft} />}
-                  onClick={() => setIsTemplateModalVisible(true)}
-                  style={{
-                    backgroundColor: '#E23151',
-                    borderColor: '#E23151',
-                    color: '#fff',
-                    marginLeft: '8px'
-                  }}
-                >
-                  Swap Template
-                </Button>
+                <Space size="small">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faBan} />}
+                    onClick={() => {
+                      message.info('Checklist marked as Not Applicable');
+                      onClose();
+                    }}
+                    style={{
+                      color: '#E23151',
+                      fontSize: '13px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    Not Applicable
+                  </Button>
+                  <Button
+                    type="primary"
+                    size="small"
+                    icon={<FontAwesomeIcon icon={faRightLeft} />}
+                    onClick={() => setIsTemplateModalVisible(true)}
+                    style={{
+                      backgroundColor: '#E23151',
+                      borderColor: '#E23151',
+                      color: '#fff',
+                      marginLeft: '0'
+                    }}
+                  >
+                    Swap Template
+                  </Button>
+                </Space>
               )}
             </div>
           </div>
@@ -1549,10 +1604,30 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
               }}>
                 <div style={{ height: 'auto', paddingTop: '4px' }}>
                   {(() => {
-                    const items = getCompletedChecklist()?.items || [];
+                    const allItems = getCompletedChecklist()?.items || [];
+                    const applicableItems = allItems.filter(item => !item.notApplicable);
+                    const nonApplicableItems = allItems.filter(item => item.notApplicable);
+
                     return (
                       <>
-                        {items.map(item => renderChecklistItem(item))}
+                        {applicableItems.map(item => renderChecklistItem(item))}
+                        {nonApplicableItems.length > 0 && applicableItems.length > 0 && (
+                          <Divider
+                            orientation="left"
+                            style={{
+                              margin: '24px 0 12px 0',
+                              borderTopColor: '#e8e8e8',
+                              fontSize: '12px',
+                              color: '#8c8c8c',
+                              fontWeight: 400,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.05em'
+                            }}
+                          >
+                            Non-Applicable Tasks
+                          </Divider>
+                        )}
+                        {nonApplicableItems.map(item => renderChecklistItem(item))}
                       </>
                     );
                   })()}

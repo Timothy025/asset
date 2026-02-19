@@ -331,8 +331,9 @@ const PartnersPage: React.FC = () => {
             )
         },
         {
-            title: 'Rating',
+            title: <div style={{ textAlign: 'center' }}>Rating</div>,
             key: 'rating',
+            align: 'center',
             children: [
                 {
                     title: 'Time',
@@ -372,11 +373,30 @@ const PartnersPage: React.FC = () => {
                             <Tag color={getRatingColor(value)} style={{ margin: 0 }}>{value}%</Tag>
                         </div>
                     )
+                },
+                {
+                    title: 'Overall',
+                    key: 'overall',
+                    width: 80,
+                    align: 'center',
+                    sorter: (a, b) => {
+                        const aOverall = Math.round((a.ratings.time + a.ratings.cost + a.ratings.quality) / 3);
+                        const bOverall = Math.round((b.ratings.time + b.ratings.cost + b.ratings.quality) / 3);
+                        return aOverall - bOverall;
+                    },
+                    render: (_, record) => {
+                        const overall = Math.round((record.ratings.time + record.ratings.cost + record.ratings.quality) / 3);
+                        return (
+                            <div style={{ textAlign: 'center', width: '100%' }}>
+                                <Tag color={getRatingColor(overall)} style={{ margin: 0 }}>{overall}%</Tag>
+                            </div>
+                        );
+                    }
                 }
             ]
         },
         {
-            title: 'Overall Rating',
+            title: 'Average',
             key: 'overallRating',
             width: 150,
             align: 'center',

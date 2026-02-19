@@ -36,6 +36,7 @@ interface PartnerRating {
   time: number;
   cost: number;
   quality: number;
+  overall: number;
   comments: string;
 }
 
@@ -43,6 +44,7 @@ const defaultPartnerRating: PartnerRating = {
   time: 0,
   cost: 0,
   quality: 0,
+  overall: 0,
   comments: ''
 };
 
@@ -117,11 +119,11 @@ const CompleteProjectModal: React.FC<CompleteProjectModalProps> = ({
 
     const incompleteRatings = partnersForRating.filter(partner => {
       const rating = partnerRatings[getPartnerKey(partner)];
-      return !rating || rating.time === 0 || rating.cost === 0 || rating.quality === 0;
+      return !rating || rating.time === 0 || rating.cost === 0 || rating.quality === 0 || rating.overall === 0;
     });
 
     if (incompleteRatings.length > 0) {
-      message.warning('Please provide Time, Cost, and Quality ratings for all partners.');
+      message.warning('Please provide Time, Cost, Quality, and Overall ratings for all partners.');
       return;
     }
 
@@ -133,6 +135,7 @@ const CompleteProjectModal: React.FC<CompleteProjectModalProps> = ({
         time: rating.time,
         cost: rating.cost,
         quality: rating.quality,
+        overall: rating.overall,
         comments: rating.comments
       };
     });
@@ -289,7 +292,7 @@ const CompleteProjectModal: React.FC<CompleteProjectModalProps> = ({
                   <div style={{ fontSize: 12, color: '#8c8c8c' }}>{partner.role || 'Partner'}</div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 12 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 16, marginBottom: 12 }}>
                   <div>
                     <div style={{ fontSize: 12, color: '#595959', marginBottom: 6 }}>Time</div>
                     <Rate
@@ -309,6 +312,13 @@ const CompleteProjectModal: React.FC<CompleteProjectModalProps> = ({
                     <Rate
                       value={currentRating.quality}
                       onChange={(value) => handlePartnerRatingChange(partner, 'quality', value)}
+                    />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 12, color: '#595959', marginBottom: 6 }}>Overall Rating</div>
+                    <Rate
+                      value={currentRating.overall}
+                      onChange={(value) => handlePartnerRatingChange(partner, 'overall', value)}
                     />
                   </div>
                 </div>

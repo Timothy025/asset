@@ -3421,40 +3421,40 @@ const ProjectDetail: React.FC = () => {
                     {/* _RICHIESTA ALLACCIO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_RICHIESTA ALLACCIO</span>
-                      <Upload listType="picture-card" fileList={editableData.dsoRichiestaAllaccio} onChange={({ fileList }) => handleFieldChange('dsoRichiestaAllaccio', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
-                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      <Upload fileList={editableData.dsoRichiestaAllaccio} onChange={({ fileList }) => handleFieldChange('dsoRichiestaAllaccio', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
                       </Upload>
                     </div>
 
                     {/* _SPECIFICA TECNICA */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_SPECIFICA TECNICA</span>
-                      <Upload listType="picture-card" fileList={editableData.dsoSpecificaTecnica} onChange={({ fileList }) => handleFieldChange('dsoSpecificaTecnica', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
-                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      <Upload fileList={editableData.dsoSpecificaTecnica} onChange={({ fileList }) => handleFieldChange('dsoSpecificaTecnica', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
                       </Upload>
                     </div>
 
                     {/* _PREVENTIVO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_PREVENTIVO</span>
-                      <Upload listType="picture-card" fileList={editableData.dsoPreventivo} onChange={({ fileList }) => handleFieldChange('dsoPreventivo', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
-                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      <Upload fileList={editableData.dsoPreventivo} onChange={({ fileList }) => handleFieldChange('dsoPreventivo', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
                       </Upload>
                     </div>
 
                     {/* _ISTANZA URBANISTICA */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_ISTANZA URBANISTICA</span>
-                      <Upload listType="picture-card" fileList={editableData.dsoIstanzaUrbanistica} onChange={({ fileList }) => handleFieldChange('dsoIstanzaUrbanistica', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
-                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      <Upload fileList={editableData.dsoIstanzaUrbanistica} onChange={({ fileList }) => handleFieldChange('dsoIstanzaUrbanistica', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
                       </Upload>
                     </div>
 
                     {/* _QUIETANZA PAGAMENTO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_QUIETANZA PAGAMENTO</span>
-                      <Upload listType="picture-card" fileList={editableData.dsoQuietanzaPagamento} onChange={({ fileList }) => handleFieldChange('dsoQuietanzaPagamento', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
-                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      <Upload fileList={editableData.dsoQuietanzaPagamento} onChange={({ fileList }) => handleFieldChange('dsoQuietanzaPagamento', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
                       </Upload>
                     </div>
 
@@ -3481,8 +3481,8 @@ const ProjectDetail: React.FC = () => {
                     {/* RICHIESTA CONNESSIONE */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>RICHIESTA CONNESSIONE</span>
-                      <Upload listType="picture-card" fileList={editableData.dsoRichiestaConnessione} onChange={({ fileList }) => handleFieldChange('dsoRichiestaConnessione', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
-                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      <Upload fileList={editableData.dsoRichiestaConnessione} onChange={({ fileList }) => handleFieldChange('dsoRichiestaConnessione', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
                       </Upload>
                     </div>
 
@@ -3499,8 +3499,8 @@ const ProjectDetail: React.FC = () => {
                     {/* PREVENTIVO RICEVUTO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO RICEVUTO</span>
-                      <Upload listType="picture-card" fileList={editableData.dsoPreventivoRicevuto} onChange={({ fileList }) => handleFieldChange('dsoPreventivoRicevuto', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
-                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      <Upload fileList={editableData.dsoPreventivoRicevuto} onChange={({ fileList }) => handleFieldChange('dsoPreventivoRicevuto', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
                       </Upload>
                     </div>
 
@@ -3517,8 +3517,8 @@ const ProjectDetail: React.FC = () => {
                     {/* PREVENTIVO ACCETTATO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO ACCETTATO</span>
-                      <Upload listType="picture-card" fileList={editableData.dsoPreventivoAccettato} onChange={({ fileList }) => handleFieldChange('dsoPreventivoAccettato', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
-                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      <Upload fileList={editableData.dsoPreventivoAccettato} onChange={({ fileList }) => handleFieldChange('dsoPreventivoAccettato', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        <Button icon={<FontAwesomeIcon icon={faUpload} />} disabled={!editingSections.partnerDetails}>Upload</Button>
                       </Upload>
                     </div>
 
