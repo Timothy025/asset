@@ -101,8 +101,8 @@ const Sidebar: React.FC = () => {
         {
             key: '8.2',
             icon: <FontAwesomeIcon icon={faTruck} />,
-            label: 'Suppliers',
-            path: '/suppliers',
+            label: 'Partners',
+            path: '/partners',
         },
         {
             key: '9',
@@ -160,7 +160,7 @@ const Sidebar: React.FC = () => {
                                                 location.pathname === '/clients' ? '7' :
                                                     location.pathname === '/inventory' ? '8' :
                                                         location.pathname === '/spare-management' ? '8.1' :
-                                                            location.pathname === '/suppliers' ? '8.2' :
+                                                            location.pathname === '/partners' ? '8.2' :
                                                                 location.pathname === '/role-management' ? '9' :
                                                                     location.pathname === '/master-data' ? '10' :
                                                                         location.pathname === '/settings' ? '11' : ''

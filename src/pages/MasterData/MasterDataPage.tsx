@@ -61,7 +61,7 @@ interface SparePart {
   partNumberSeries: string
   partName: string
   category: string
-  supplier: string
+  partner: string
   stock: number
   minStock: number
   skuUnits: string
@@ -98,12 +98,43 @@ interface MilestoneTemplate {
 interface CustomField {
   id: string
   title: string
-  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio'
+  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'multiselect' | 'image' | 'video' | 'document' | 'checkbox' | 'radio'
   value?: any
   options?: string[] // For select, checkbox, radio
   mandatory?: boolean
   category: 'charging-stations' | 'project-details'
   partnerType?: string
+  sectionName?: string
+  optionSource?: CustomFieldOptionSource
+}
+
+type CustomFieldOptionSource =
+  | 'manual'
+  | 'spares-list'
+  | 'partner-list'
+
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields'
+
+const DEFAULT_PROJECT_DETAIL_SECTIONS = [
+  'Station Details',
+  'Team Details',
+  'DSO',
+  'Contractor Details',
+  'Sub Contractor Details',
+  'Other Details'
+] as const
+
+const LINKED_OPTION_SOURCE_OPTIONS: Array<{ value: CustomFieldOptionSource; label: string }> = [
+  { value: 'spares-list', label: 'Spares' },
+  { value: 'partner-list', label: 'Partner' }
+]
+
+const STATIC_PARTNER_OPTIONS_BY_TYPE: Record<string, string[]> = {
+  'dso': ['Wiener Netze', 'Enel Distribuzione', 'A2A Reti Elettriche'],
+  'contractor': ['Rapid Logistics', 'EcoInstall Solutions'],
+  'sub contractor': ['BrightBlu Charging', 'FastNet Electrical'],
+  'municipality': ['City of Milan', 'City of Rome', 'Municipality of Turin'],
+  'hse': ['SafeGrid HSE Services', 'Shield Compliance Group']
 }
 
 interface EmailTemplate {
@@ -117,14 +148,28 @@ interface EmailTemplate {
   status: 'Active' | 'Inactive'
 }
 
+interface PartnerType {
+  id: string
+  name: string
+  description: string
+}
+
 const MasterDataPage: React.FC = () => {
   const navigate = useNavigate()
   const [searchValue, setSearchValue] = useState<string>('')
   const [activeTab, setActiveTab] = useState<string>('templates')
   const [rulesSubTab, setRulesSubTab] = useState<string>('milestone')
   const [customFieldsSubTab, setCustomFieldsSubTab] = useState<string>('charging-stations')
-  const [partnerTypes, setPartnerTypes] = useState<string[]>(['DSO', 'Spare'])
-  const [partnerSearchValue, setPartnerSearchValue] = useState('')
+  const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>([
+    { id: '1', name: 'DSO', description: 'Distribution System Operator' },
+    { id: '2', name: 'Contractor', description: 'Main Contractor' },
+    { id: '3', name: 'Sub Contractor', description: 'Secondary Contractor' },
+    { id: '4', name: 'Municipality', description: 'Local Government Body' },
+    { id: '5', name: 'HSE', description: 'Health, Safety, and Environment' }
+  ])
+  const [isAddPartnerTypeModalOpen, setIsAddPartnerTypeModalOpen] = useState(false)
+  const [editingPartnerType, setEditingPartnerType] = useState<PartnerType | null>(null)
+  const [partnerTypeForm] = Form.useForm()
   const [isAddSpareModalOpen, setIsAddSpareModalOpen] = useState(false)
   const [isAddTemplateModalOpen, setIsAddTemplateModalOpen] = useState(false)
   const [isMilestoneTemplateModalOpen, setIsMilestoneTemplateModalOpen] = useState(false)
@@ -197,6 +242,28 @@ const MasterDataPage: React.FC = () => {
   const [isAddCustomFieldModalOpen, setIsAddCustomFieldModalOpen] = useState(false)
   const [editingCustomField, setEditingCustomField] = useState<CustomField | null>(null)
   const [customFieldForm] = Form.useForm()
+  const [showMasterDataLinkSelector, setShowMasterDataLinkSelector] = useState(false)
+
+  useEffect(() => {
+    try {
+      const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY)
+      if (!storedCustomFields) return
+      const parsedCustomFields = JSON.parse(storedCustomFields)
+      if (Array.isArray(parsedCustomFields) && parsedCustomFields.length > 0) {
+        setCustomFields(parsedCustomFields as CustomField[])
+      }
+    } catch (error) {
+      console.error('Failed to load custom fields from localStorage:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY, JSON.stringify(customFields))
+    } catch (error) {
+      console.error('Failed to save custom fields to localStorage:', error)
+    }
+  }, [customFields])
 
   // Milestone configuration state (matching Project Detail)
   const [templateNameInput, setTemplateNameInput] = useState<string>('')
@@ -505,7 +572,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CBL-SERIES-A',
       partName: 'Charging Cable Type 2',
       category: 'Cables',
-      supplier: 'TechCorp Solutions',
+      partner: 'TechCorp Solutions',
       stock: 45,
       minStock: 20,
       skuUnits: 'mts',
@@ -524,7 +591,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PWR-SERIES-B',
       partName: 'Power Module 22kW',
       category: 'Power Components',
-      supplier: 'Global Parts Ltd',
+      partner: 'Global Parts Ltd',
       stock: 12,
       minStock: 15,
       skuUnits: 'Nos',
@@ -543,7 +610,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'DSP-SERIES-C',
       partName: 'Display Screen 7"',
       category: 'Display Components',
-      supplier: 'TechCorp Solutions',
+      partner: 'TechCorp Solutions',
       stock: 0,
       minStock: 5,
       skuUnits: 'Nos',
@@ -562,7 +629,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CON-SERIES-D',
       partName: 'Connector Type 2 Male',
       category: 'Connectors',
-      supplier: 'Global Parts Ltd',
+      partner: 'Global Parts Ltd',
       stock: 78,
       minStock: 30,
       skuUnits: 'Nos',
@@ -581,7 +648,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CTL-SERIES-E',
       partName: 'Control Board Main',
       category: 'Control Components',
-      supplier: 'ElectroMax Inc',
+      partner: 'ElectroMax Inc',
       stock: 8,
       minStock: 10,
       skuUnits: 'boards',
@@ -600,7 +667,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CHG-SERIES-A',
       partName: 'AC/DC Converter Module 22kW',
       category: 'Charging Modules',
-      supplier: 'ABB Ltd',
+      partner: 'ABB Ltd',
       stock: 15,
       minStock: 8,
       skuUnits: 'Nos',
@@ -619,7 +686,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'CHG-SERIES-B',
       partName: 'DC Fast Charging Module 50kW',
       category: 'Charging Modules',
-      supplier: 'Tesla Energy',
+      partner: 'Tesla Energy',
       stock: 8,
       minStock: 5,
       skuUnits: 'Nos',
@@ -638,7 +705,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COM-SERIES-A',
       partName: 'OCPP Communication Module',
       category: 'Communication Modules',
-      supplier: 'ChargePoint Technologies',
+      partner: 'ChargePoint Technologies',
       stock: 25,
       minStock: 12,
       skuUnits: 'Nos',
@@ -657,7 +724,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COM-SERIES-B',
       partName: '4G/5G Communication Board',
       category: 'Communication Modules',
-      supplier: 'Siemens',
+      partner: 'Siemens',
       stock: 12,
       minStock: 8,
       skuUnits: 'Nos',
@@ -676,7 +743,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COOL-SERIES-A',
       partName: 'Cooling Fan 12V DC',
       category: 'Cooling Systems',
-      supplier: 'Delta Electronics',
+      partner: 'Delta Electronics',
       stock: 35,
       minStock: 15,
       skuUnits: 'Nos',
@@ -695,7 +762,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'COOL-SERIES-B',
       partName: 'Heat Sink Aluminum 200x150mm',
       category: 'Cooling Systems',
-      supplier: 'Thermal Solutions Inc',
+      partner: 'Thermal Solutions Inc',
       stock: 20,
       minStock: 10,
       skuUnits: 'Nos',
@@ -714,7 +781,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PROT-SERIES-A',
       partName: 'Ground Fault Circuit Interrupter (GFCI)',
       category: 'Protection Devices',
-      supplier: 'Schneider Electric',
+      partner: 'Schneider Electric',
       stock: 18,
       minStock: 8,
       skuUnits: 'Nos',
@@ -733,7 +800,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'PROT-SERIES-B',
       partName: 'Surge Protection Device (SPD)',
       category: 'Protection Devices',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       stock: 22,
       minStock: 10,
       skuUnits: 'Nos',
@@ -752,7 +819,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'MTR-SERIES-A',
       partName: 'Energy Meter 3-Phase',
       category: 'Metering Components',
-      supplier: 'Landis+Gyr',
+      partner: 'Landis+Gyr',
       stock: 14,
       minStock: 8,
       skuUnits: 'Nos',
@@ -771,7 +838,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'ENC-SERIES-A',
       partName: 'Charging Station Enclosure Door',
       category: 'Enclosure Components',
-      supplier: 'Rittal',
+      partner: 'Rittal',
       stock: 8,
       minStock: 5,
       skuUnits: 'Nos',
@@ -790,7 +857,7 @@ const MasterDataPage: React.FC = () => {
       partNumberSeries: 'ENC-SERIES-B',
       partName: 'IP65 Gland Kit for Cable Entry',
       category: 'Enclosure Components',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       stock: 30,
       minStock: 15,
       skuUnits: 'sets',
@@ -1234,7 +1301,7 @@ const MasterDataPage: React.FC = () => {
       filtered = filtered.filter(part =>
         part.partName.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.category.toLowerCase().includes(searchValue.toLowerCase()) ||
-        part.supplier.toLowerCase().includes(searchValue.toLowerCase()) ||
+        part.partner.toLowerCase().includes(searchValue.toLowerCase()) ||
         part.skuUnits.toLowerCase().includes(searchValue.toLowerCase())
       )
     }
@@ -2327,6 +2394,7 @@ const MasterDataPage: React.FC = () => {
       if (rulesSubTab === 'kpi') return 'Add KPI'
     }
     if (activeTab === 'custom-fields') return 'Add Field'
+    if (activeTab === 'partner-type') return 'Add Partner Type'
     if (activeTab === 'email-templates') return 'Create Email Template'
     return 'Add Spare Part'
   }
@@ -2337,6 +2405,7 @@ const MasterDataPage: React.FC = () => {
     { value: 'textarea', label: 'Long Text' },
     { value: 'date', label: 'Date' },
     { value: 'select', label: 'Dropdown' },
+    { value: 'multiselect', label: 'Multiselect Dropdown' },
     { value: 'image', label: 'Image' },
     { value: 'video', label: 'Video' },
     { value: 'document', label: 'Document' },
@@ -2344,11 +2413,54 @@ const MasterDataPage: React.FC = () => {
     { value: 'radio', label: 'Radio' }
   ]
 
+  const projectDetailSectionOptions = useMemo(() => {
+    const existingSections = customFields
+      .filter(field => field.category === 'project-details' && field.sectionName && field.sectionName.trim() !== '')
+      .map(field => field.sectionName!.trim())
+
+    const uniqueSections = Array.from(new Set([...DEFAULT_PROJECT_DETAIL_SECTIONS, ...existingSections]))
+    return uniqueSections.map(section => ({ value: section }))
+  }, [customFields])
+
+  const getLinkedOptionValues = (source: CustomFieldOptionSource | undefined, selectedPartnerType?: string): string[] => {
+    if (!source || source === 'manual') return []
+
+    if (source === 'spares-list') {
+      return Array.from(
+        new Set(
+          sparePartsData
+            .map(part => part.partName?.trim())
+            .filter((name): name is string => Boolean(name))
+        )
+      )
+    }
+
+    if (source === 'partner-list') {
+      const normalizedPartnerType = (selectedPartnerType || '').trim().toLowerCase()
+      if (!normalizedPartnerType) return []
+
+      return STATIC_PARTNER_OPTIONS_BY_TYPE[normalizedPartnerType] || []
+    }
+
+    return []
+  }
+
   const handleSaveCustomField = (values: any) => {
-    // Filter out empty options
-    const options = values.options && Array.isArray(values.options)
+    const isOptionsDatatype = values.datatype === 'select' || values.datatype === 'multiselect' || values.datatype === 'checkbox' || values.datatype === 'radio'
+    const optionSource = isOptionsDatatype ? ((values.optionSource || 'manual') as CustomFieldOptionSource) : undefined
+    const isLinkedProjectDetailsSource = isOptionsDatatype && values.category === 'project-details' && optionSource !== 'manual'
+    const linkedOptions = isOptionsDatatype ? getLinkedOptionValues(optionSource, values.partnerType) : []
+    const manualOptions = !isLinkedProjectDetailsSource && values.options && Array.isArray(values.options)
       ? values.options.filter((opt: string) => opt && opt.trim() !== '')
-      : undefined
+      : []
+    const combinedOptions = isLinkedProjectDetailsSource
+      ? linkedOptions
+      : Array.from(new Set([...linkedOptions, ...manualOptions]))
+
+    if (isOptionsDatatype && combinedOptions.length === 0) {
+      message.error('Please add at least one option or link options from a list')
+      return
+    }
 
     if (editingCustomField) {
       // Update existing field
@@ -2357,10 +2469,10 @@ const MasterDataPage: React.FC = () => {
         datatype: values.datatype,
         mandatory: values.mandatory || false,
         category: values.category,
-        partnerType: values.category === 'project-details' ? values.partnerType : undefined,
-        options: (values.datatype === 'select' || values.datatype === 'checkbox' || values.datatype === 'radio')
-          ? (options && options.length > 0 ? options : undefined)
-          : undefined
+        sectionName: values.category === 'project-details' ? values.sectionName?.trim() : undefined,
+        partnerType: optionSource === 'partner-list' ? values.partnerType : undefined,
+        optionSource,
+        options: isOptionsDatatype ? combinedOptions : undefined
       })
     } else {
       // Create new field
@@ -2371,15 +2483,16 @@ const MasterDataPage: React.FC = () => {
         value: '',
         mandatory: values.mandatory || false,
         category: values.category,
-        partnerType: values.category === 'project-details' ? values.partnerType : undefined,
-        options: (values.datatype === 'select' || values.datatype === 'checkbox' || values.datatype === 'radio')
-          ? (options && options.length > 0 ? options : undefined)
-          : undefined
+        sectionName: values.category === 'project-details' ? values.sectionName?.trim() : undefined,
+        partnerType: optionSource === 'partner-list' ? values.partnerType : undefined,
+        optionSource,
+        options: isOptionsDatatype ? combinedOptions : undefined
       }
       setCustomFields([...customFields, newField])
     }
     setIsAddCustomFieldModalOpen(false)
     setEditingCustomField(null)
+    setShowMasterDataLinkSelector(false)
     customFieldForm.resetFields()
   }
 
@@ -2390,13 +2503,16 @@ const MasterDataPage: React.FC = () => {
       datatype: field.datatype,
       mandatory: field.mandatory || false,
       category: field.category,
-      partnerType: field.partnerType
+      sectionName: field.category === 'project-details' ? (field.sectionName || 'Other Details') : undefined,
+      partnerType: field.partnerType,
+      optionSource: field.optionSource && field.optionSource !== 'manual' ? field.optionSource : undefined
     }
     // Only set options if the datatype requires them
-    if (field.datatype === 'select' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+    if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'checkbox' || field.datatype === 'radio') {
       formValues.options = field.options && field.options.length > 0 ? field.options : ['']
     }
     customFieldForm.setFieldsValue(formValues)
+    setShowMasterDataLinkSelector(Boolean(field.optionSource && field.optionSource !== 'manual'))
     setIsAddCustomFieldModalOpen(true)
   }
 
@@ -2405,15 +2521,19 @@ const MasterDataPage: React.FC = () => {
       if (field.id === id) {
         const updatedField = { ...field, ...updates }
         // If datatype is being changed to select/checkbox/radio, initialize options if not present
-        if (updates.datatype && (updates.datatype === 'select' || updates.datatype === 'checkbox' || updates.datatype === 'radio')) {
+        if (updates.datatype && (updates.datatype === 'select' || updates.datatype === 'multiselect' || updates.datatype === 'checkbox' || updates.datatype === 'radio')) {
           if (!updatedField.options || updatedField.options.length === 0) {
             updatedField.options = ['']
           }
+          if (!updatedField.optionSource) {
+            updatedField.optionSource = 'manual'
+          }
         }
         // If datatype is being changed away from select/checkbox/radio, clear options
-        if (updates.datatype && updates.datatype !== 'select' && updates.datatype !== 'checkbox' && updates.datatype !== 'radio') {
-          if (field.datatype === 'select' || field.datatype === 'checkbox' || field.datatype === 'radio') {
+        if (updates.datatype && updates.datatype !== 'select' && updates.datatype !== 'multiselect' && updates.datatype !== 'checkbox' && updates.datatype !== 'radio') {
+          if (field.datatype === 'select' || field.datatype === 'multiselect' || field.datatype === 'checkbox' || field.datatype === 'radio') {
             updatedField.options = undefined
+            updatedField.optionSource = undefined
             updatedField.value = undefined
           }
         }
@@ -2421,6 +2541,34 @@ const MasterDataPage: React.FC = () => {
       }
       return field
     }))
+  }
+
+  const handleEditPartnerType = (record: PartnerType) => {
+    setEditingPartnerType(record)
+    partnerTypeForm.setFieldsValue(record)
+    setIsAddPartnerTypeModalOpen(true)
+  }
+
+  const handleDeletePartnerType = (id: string) => {
+    setPartnerTypes(prev => prev.filter(p => p.id !== id))
+    message.success('Partner type deleted successfully')
+  }
+
+  const handlePartnerTypeSubmit = (values: any) => {
+    if (editingPartnerType) {
+      setPartnerTypes(prev => prev.map(p => p.id === editingPartnerType.id ? { ...p, ...values } : p))
+      message.success('Partner type updated successfully')
+    } else {
+      const newPartnerType = {
+        id: String(Date.now()),
+        ...values
+      }
+      setPartnerTypes(prev => [...prev, newPartnerType])
+      message.success('Partner type added successfully')
+    }
+    setIsAddPartnerTypeModalOpen(false)
+    setEditingPartnerType(null)
+    partnerTypeForm.resetFields()
   }
 
   const handleDeleteCustomField = (id: string) => {
@@ -2451,16 +2599,23 @@ const MasterDataPage: React.FC = () => {
       }
     } else if (activeTab === 'custom-fields') {
       setEditingCustomField(null)
+      setShowMasterDataLinkSelector(false)
       customFieldForm.resetFields()
       customFieldForm.setFieldsValue({
         category: customFieldsSubTab,
         mandatory: false,
         datatype: 'text',
+        sectionName: customFieldsSubTab === 'project-details' ? 'Other Details' : undefined,
+        optionSource: undefined,
         options: []
       })
       setIsAddCustomFieldModalOpen(true)
     } else if (activeTab === 'email-templates') {
       navigate('/master-data/email-template-editor')
+    } else if (activeTab === 'partner-type') {
+      setEditingPartnerType(null)
+      partnerTypeForm.resetFields()
+      setIsAddPartnerTypeModalOpen(true)
     } else {
       setIsAddSpareModalOpen(true)
     }
@@ -2600,8 +2755,8 @@ const MasterDataPage: React.FC = () => {
               icon={<FontAwesomeIcon icon={faPlus} />}
               onClick={handleAddClick}
               style={{
-                backgroundColor: activeTab === 'rules' ? '#E23151' : colors.primary.main,
-                borderColor: activeTab === 'rules' ? '#E23151' : colors.primary.main
+                backgroundColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main,
+                borderColor: (activeTab === 'rules' || activeTab === 'partner-type') ? '#E23151' : colors.primary.main
               }}
             >
               {getAddButtonText()}
@@ -2839,6 +2994,71 @@ const MasterDataPage: React.FC = () => {
               )
             },
             {
+              key: 'partner-type',
+              label: 'Partner Type',
+              children: (
+                <Table
+                  columns={[
+                    {
+                      title: 'Partner Type',
+                      key: 'name',
+                      dataIndex: 'name',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', fontWeight: 500 }}>{text}</Text>
+                      )
+                    },
+                    {
+                      title: 'Description',
+                      key: 'description',
+                      dataIndex: 'description',
+                      render: (text: string) => (
+                        <Text style={{ fontSize: '13px', color: '#666' }}>{text || '-'}</Text>
+                      )
+                    },
+                    {
+                      title: 'Action',
+                      key: 'action',
+                      width: 100,
+                      render: (_: any, record: PartnerType) => (
+                        <Space size="small">
+                          <Tooltip title="Edit">
+                            <Button
+                              type="text"
+                              icon={<FontAwesomeIcon icon={faEdit} />}
+                              onClick={() => handleEditPartnerType(record)}
+                              size="small"
+                              style={{ color: '#000000' }}
+                            />
+                          </Tooltip>
+                          <Tooltip title="Delete">
+                            <Popconfirm
+                              title="Are you sure you want to delete this partner type?"
+                              onConfirm={() => handleDeletePartnerType(record.id)}
+                              okText="Yes"
+                              cancelText="No"
+                            >
+                              <Button
+                                type="text"
+                                danger
+                                icon={<FontAwesomeIcon icon={faTrash} />}
+                                size="small"
+                                style={{ color: '#E23151' }}
+                              />
+                            </Popconfirm>
+                          </Tooltip>
+                        </Space>
+                      )
+                    }
+                  ]}
+                  dataSource={partnerTypes}
+                  rowKey="id"
+                  pagination={false}
+                  size="small"
+                  bordered={false}
+                />
+              )
+            },
+            {
               key: 'custom-fields',
               label: 'Custom Fields',
               children: (
@@ -2886,6 +3106,14 @@ const MasterDataPage: React.FC = () => {
                                     </Tag>
                                   )
                                 }
+                              },
+                              {
+                                title: 'Section',
+                                key: 'sectionName',
+                                dataIndex: 'sectionName',
+                                render: (text: string) => (
+                                  text ? <Tag color="geekblue">{text}</Tag> : <Text type="secondary">-</Text>
+                                )
                               },
                               {
                                 title: 'Mandatory',
@@ -4378,10 +4606,11 @@ const MasterDataPage: React.FC = () => {
         onCancel={() => {
           setIsAddCustomFieldModalOpen(false)
           setEditingCustomField(null)
+          setShowMasterDataLinkSelector(false)
           customFieldForm.resetFields()
         }}
         footer={null}
-        width={600}
+        width={680}
         destroyOnClose
       >
         <Form
@@ -4416,28 +4645,15 @@ const MasterDataPage: React.FC = () => {
             {({ getFieldValue }) =>
               getFieldValue('category') === 'project-details' ? (
                 <Form.Item
-                  name="partnerType"
-                  label="Partner Type"
+                  name="sectionName"
+                  label="Section"
+                  rules={[{ required: true, message: 'Please select or enter a section' }]}
                 >
-                  <Select
-                    showSearch
-                    placeholder="Select or enter partner type"
-                    style={{ width: '100%' }}
-                    options={[
-                      ...partnerTypes.map((item) => ({ label: item, value: item })),
-                      ...(partnerSearchValue && !partnerTypes.includes(partnerSearchValue)
-                        ? [{ label: partnerSearchValue, value: partnerSearchValue }]
-                        : [])
-                    ]}
-                    onSearch={(value) => setPartnerSearchValue(value)}
-                    onChange={(value) => {
-                      if (value && !partnerTypes.includes(value)) {
-                        setPartnerTypes([...partnerTypes, value])
-                      }
-                      setPartnerSearchValue('')
-                    }}
+                  <AutoComplete
+                    placeholder="Select default section or type a custom section"
+                    options={projectDetailSectionOptions}
                     filterOption={(input, option) =>
-                      (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                      String(option?.value ?? '').toLowerCase().includes(input.toLowerCase())
                     }
                   />
                 </Form.Item>
@@ -4461,64 +4677,112 @@ const MasterDataPage: React.FC = () => {
 
           <Form.Item
             noStyle
-            shouldUpdate={(prevValues, currentValues) => prevValues.datatype !== currentValues.datatype}
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.category !== currentValues.category ||
+              prevValues.datatype !== currentValues.datatype ||
+              prevValues.optionSource !== currentValues.optionSource ||
+              prevValues.partnerType !== currentValues.partnerType
+            }
           >
             {({ getFieldValue }) => {
+              const category = getFieldValue('category')
               const datatype = getFieldValue('datatype')
-              if (datatype === 'select' || datatype === 'checkbox' || datatype === 'radio') {
+              if (datatype === 'select' || datatype === 'multiselect' || datatype === 'checkbox' || datatype === 'radio') {
+                const isProjectDetailsCategory = category === 'project-details'
+                const optionSource = (getFieldValue('optionSource') || 'manual') as CustomFieldOptionSource
+                const isLinkedToMasterData = isProjectDetailsCategory && optionSource !== 'manual'
+                const shouldShowLinkDropdown = isProjectDetailsCategory && (showMasterDataLinkSelector || isLinkedToMasterData)
+
                 return (
-                  <Form.Item
-                    name="options"
-                    label="Options"
-                    rules={[
-                      { required: true, message: 'Please add at least one option' },
-                      {
-                        validator: (_: any, value: string[]) => {
-                          if (!value || value.length === 0) {
-                            return Promise.reject(new Error('Please add at least one option'))
-                          }
-                          const nonEmptyOptions = value.filter(opt => opt && opt.trim() !== '')
-                          if (nonEmptyOptions.length === 0) {
-                            return Promise.reject(new Error('Please add at least one option'))
-                          }
-                          return Promise.resolve()
-                        }
-                      }
-                    ]}
-                  >
-                    <Form.List name="options">
-                      {(fields, { add, remove }) => (
-                        <>
-                          {fields.map((field) => (
-                            <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
-                              <Form.Item
-                                {...field}
-                                rules={[{ required: true, message: 'Please enter option text' }]}
-                              >
-                                <Input placeholder="Option text" style={{ width: 300 }} />
-                              </Form.Item>
-                              {fields.length > 1 && (
-                                <Button
-                                  type="text"
-                                  danger
-                                  icon={<FontAwesomeIcon icon={faTrash} />}
-                                  onClick={() => remove(field.name)}
-                                />
-                              )}
-                            </Space>
-                          ))}
-                          <Button
-                            type="dashed"
-                            onClick={() => add('')}
-                            icon={<FontAwesomeIcon icon={faPlus} />}
-                            style={{ width: '100%' }}
+                  <>
+                    {isProjectDetailsCategory && (
+                      <div style={{ marginBottom: 12 }}>
+                        <Button
+                          type="link"
+                          style={{ padding: 0, fontSize: 13, height: 'auto', color: colors.primary.main }}
+                          onClick={() => setShowMasterDataLinkSelector(true)}
+                        >
+                          link to existing data
+                        </Button>
+                      </div>
+                    )}
+
+                    {shouldShowLinkDropdown && (
+                      <>
+                        <Form.Item
+                          name="optionSource"
+                          label="Existing Data"
+                          tooltip="Options will be pulled from the selected existing data source."
+                        >
+                          <Select
+                            options={LINKED_OPTION_SOURCE_OPTIONS}
+                            placeholder="Choose master data heading"
+                            allowClear
+                            onChange={(value) => {
+                              if (value !== 'partner-list') {
+                                customFieldForm.setFieldsValue({ partnerType: undefined })
+                              }
+                              if (value) {
+                                customFieldForm.setFieldsValue({ options: [] })
+                              }
+                              if (!value) {
+                                setShowMasterDataLinkSelector(false)
+                              }
+                            }}
+                          />
+                        </Form.Item>
+
+                        {optionSource === 'partner-list' && (
+                          <Form.Item
+                            name="partnerType"
+                            label="Partner Type"
+                            rules={[{ required: true, message: 'Please select partner type' }]}
                           >
-                            Add Option
-                          </Button>
-                        </>
-                      )}
-                    </Form.List>
-                  </Form.Item>
+                            <Select
+                              placeholder="Select partner type"
+                              options={partnerTypes.map((partnerType) => ({ label: partnerType.name, value: partnerType.name }))}
+                              allowClear
+                            />
+                          </Form.Item>
+                        )}
+                      </>
+                    )}
+
+                    {!isLinkedToMasterData && (
+                      <Form.Item name="options" label="Options">
+                        <Form.List name="options">
+                          {(fields, { add, remove }) => (
+                            <>
+                              {fields.map((field) => (
+                                <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                                  <Form.Item
+                                    {...field}
+                                    rules={[{ required: true, message: 'Please enter option text' }]}
+                                  >
+                                    <Input placeholder="Option text" style={{ width: 360 }} />
+                                  </Form.Item>
+                                  <Button
+                                    type="text"
+                                    danger
+                                    icon={<FontAwesomeIcon icon={faTrash} />}
+                                    onClick={() => remove(field.name)}
+                                  />
+                                </Space>
+                              ))}
+                              <Button
+                                type="dashed"
+                                onClick={() => add('')}
+                                icon={<FontAwesomeIcon icon={faPlus} />}
+                                style={{ width: '100%' }}
+                              >
+                                Add Option
+                              </Button>
+                            </>
+                          )}
+                        </Form.List>
+                      </Form.Item>
+                    )}
+                  </>
                 )
               }
               return null
@@ -4544,6 +4808,7 @@ const MasterDataPage: React.FC = () => {
             <Button onClick={() => {
               setIsAddCustomFieldModalOpen(false)
               setEditingCustomField(null)
+              setShowMasterDataLinkSelector(false)
               customFieldForm.resetFields()
             }}>
               Cancel
@@ -4559,6 +4824,45 @@ const MasterDataPage: React.FC = () => {
               {editingCustomField ? 'Update Field' : 'Add Field'}
             </Button>
           </div>
+        </Form>
+      </Modal>
+      {/* Add Partner Type Modal */}
+      <Modal
+        title={editingPartnerType ? 'Edit Partner Type' : 'Add Partner Type'}
+        open={isAddPartnerTypeModalOpen}
+        onCancel={() => {
+          setIsAddPartnerTypeModalOpen(false)
+          setEditingPartnerType(null)
+          partnerTypeForm.resetFields()
+        }}
+        onOk={() => partnerTypeForm.submit()}
+        okText={editingPartnerType ? 'Update' : 'Add'}
+        okButtonProps={{
+          style: {
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
+          }
+        }}
+      >
+        <Form
+          form={partnerTypeForm}
+          layout="vertical"
+          onFinish={handlePartnerTypeSubmit}
+          style={{ marginTop: 16 }}
+        >
+          <Form.Item
+            name="name"
+            label="Partner Type Name"
+            rules={[{ required: true, message: 'Please enter partner type name' }]}
+          >
+            <Input placeholder="e.g. DSO, Contractor, Sub Contractor" />
+          </Form.Item>
+          <Form.Item
+            name="description"
+            label="Description"
+          >
+            <TextArea rows={4} placeholder="Enter description" />
+          </Form.Item>
         </Form>
       </Modal>
     </div>

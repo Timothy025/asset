@@ -35,8 +35,8 @@ import {
   type ProjectDateImpact
 } from '../../../utils/dependencyUtils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faForwardStep, faCalendar, faChevronDown, faGripVertical, faFlag, faImage, faInbox } from '@fortawesome/free-solid-svg-icons';
-import { DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
+import { faPlus, faBan, faCalendar, faChevronDown, faGripVertical, faFlag, faImage, faInbox } from '@fortawesome/free-solid-svg-icons';
+import { CalendarOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
 import dayjs from 'dayjs';
@@ -1257,13 +1257,23 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                     />
                   </div>
                 </div>
-                <Button
-                  type="text"
-                  icon={<FontAwesomeIcon icon={faForwardStep} />}
-                  onClick={() => onDeleteChecklist(stage, checklist.id)}
-                  size="small"
-                  className="not-applicable-checklist-button"
-                />
+                <Tooltip title={checklist.isMilestoneChecklist ? "Milestone checklists cannot be set to non-applicable" : "Mark as non-applicable"}>
+                  <Button
+                    type="text"
+                    icon={<FontAwesomeIcon icon={faBan} />}
+                    onClick={() => {
+                      if (checklist.isMilestoneChecklist) return;
+                      onDeleteChecklist(stage, checklist.id);
+                    }}
+                    disabled={checklist.isMilestoneChecklist}
+                    size="small"
+                    style={{
+                      color: checklist.isMilestoneChecklist ? '#bfbfbf' : '#E23151',
+                      cursor: checklist.isMilestoneChecklist ? 'not-allowed' : 'pointer'
+                    }}
+                    className="delete-checklist-button"
+                  />
+                </Tooltip>
               </Space>
             }
           >
@@ -1312,6 +1322,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                       checklistId={checklist.id}
                       task={task}
                       renderChecklistItem={renderChecklistItem}
+                      isChecklistMilestone={checklist.isMilestoneChecklist}
                     />
                   ))}
                 </SortableContext>
@@ -1345,7 +1356,8 @@ const DraftListView: React.FC<DraftListViewProps> = ({
       prevProps.checklist.title === nextProps.checklist.title &&
       prevProps.checklistTitle === nextProps.checklistTitle &&
       prevProps.isExpanded === nextProps.isExpanded &&
-      prevProps.checklist.tasks.length === nextProps.checklist.tasks.length
+      prevProps.checklist.tasks.length === nextProps.checklist.tasks.length &&
+      prevProps.checklist.isMilestoneChecklist === nextProps.checklist.isMilestoneChecklist
     );
   });
 
@@ -1375,12 +1387,14 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     stage,
     checklistId,
     task,
-    renderChecklistItem
+    renderChecklistItem,
+    isChecklistMilestone
   }: {
     stage: ProjectStage;
     checklistId: string;
     task: Task;
-    renderChecklistItem: (task: Task) => React.ReactNode;
+    renderChecklistItem: (task: Task, isMilestone?: boolean) => React.ReactNode;
+    isChecklistMilestone?: boolean;
   }) {
     const {
       attributes,
@@ -1418,7 +1432,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
             <FontAwesomeIcon icon={faGripVertical} style={{ fontSize: '12px' }} />
           </div>
           <div style={{ marginLeft: '24px' }}>
-            {renderChecklistItem(task)}
+            {renderChecklistItem(task, isChecklistMilestone)}
           </div>
         </div>
       </div>
@@ -1679,7 +1693,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
     }
   };
 
-  const renderChecklistItem = (task: Task) => {
+  const renderChecklistItem = (task: Task, isMilestone: boolean = false) => {
     return (
       <div
         key={task.id}
@@ -1723,17 +1737,24 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           </Col>
 
           <Col>
-            <Button
-              type="text"
-              icon={<FontAwesomeIcon icon={faForwardStep} />}
-              onClick={() => message.info('Not Applicable functionality would be implemented here')}
-              size="small"
-              style={{
-                color: '#666',
-                border: 'none',
-                boxShadow: 'none'
-              }}
-            />
+            <Tooltip title={isMilestone ? "Milestone tasks cannot be set to non-applicable" : "Mark as non-applicable"}>
+              <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faBan} />}
+                onClick={() => {
+                  if (isMilestone) return;
+                  message.info('Delete functionality would be implemented here');
+                }}
+                disabled={isMilestone}
+                size="small"
+                style={{
+                  color: isMilestone ? '#bfbfbf' : '#E23151',
+                  border: 'none',
+                  boxShadow: 'none',
+                  cursor: isMilestone ? 'not-allowed' : 'pointer'
+                }}
+              />
+            </Tooltip>
           </Col>
         </Row>
 
@@ -2041,7 +2062,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                         <Button
                           type="text"
                           size="small"
-                          icon={<FontAwesomeIcon icon={faForwardStep} />}
+                          icon={<FontAwesomeIcon icon={faBan} />}
                           onClick={(e) => {
                             e.stopPropagation();
                             setChecklists(prev => ({

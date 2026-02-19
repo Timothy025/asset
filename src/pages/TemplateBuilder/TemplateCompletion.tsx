@@ -127,7 +127,7 @@ export interface SubStage {
   title: string
   assignees: string[]
   approvers: string[]
-  supplierPartner?: string
+  partner?: string
   defaultAssignee?: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   items: ChecklistItem[]
@@ -312,7 +312,7 @@ const TemplateCompletion: React.FC = () => {
           title: 'Project Charter Development',
           assignees: [],
           approvers: [],
-          supplierPartner: undefined,
+          partner: undefined,
           dateRange: null,
           items: [
             { id: 'item_1', description: 'Create comprehensive project charter with scope, timeline, and budget', dataType: 'text', required: false },
@@ -327,7 +327,7 @@ const TemplateCompletion: React.FC = () => {
           title: 'Permits & Approvals',
           assignees: [],
           approvers: [],
-          supplierPartner: undefined,
+          partner: undefined,
           dateRange: null,
           items: [
             { id: 'item_3', description: 'Submit permit applications to all required authorities', dataType: 'text', required: false },
@@ -342,7 +342,7 @@ const TemplateCompletion: React.FC = () => {
           title: 'Installation Schedule & Resources',
           assignees: [],
           approvers: [],
-          supplierPartner: undefined,
+          partner: undefined,
           dateRange: null,
           items: [
             { id: 'item_5', description: 'Plan installation schedule', dataType: 'text', required: false }
@@ -521,7 +521,7 @@ const TemplateCompletion: React.FC = () => {
       title: '',
       assignees: [],
       approvers: [],
-      supplierPartner: undefined,
+      partner: undefined,
       dateRange: null,
       items: []
     }
@@ -2083,7 +2083,7 @@ const TemplateCompletion: React.FC = () => {
         dateRange: null as [Dayjs | null, Dayjs | null] | null,
         assignees: [],
         approvers: [],
-        supplierPartner: undefined
+        partner: undefined
       }
 
       setStages(prev =>

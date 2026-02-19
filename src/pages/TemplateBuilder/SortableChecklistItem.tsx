@@ -32,7 +32,7 @@ import NumberInput from '../../components/NumberInput';
 import DependencyPopoverContent from '../../components/DependencyPopoverContent';
 
 const { Text } = Typography;
-const SUPPLIER_PARTNER_OPTIONS = ['DSO', 'Contractor', 'Sub Contractor', 'Spare'];
+const PARTNER_OPTIONS = ['DSO', 'Contractor', 'Sub Contractor', 'Spare'];
 
 const SortableTaskItem = React.memo(function SortableTaskItem({
     stageId,
@@ -385,18 +385,18 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                             onClick={(e) => e.stopPropagation()}
                                             onMouseDown={(e) => e.stopPropagation()}
                                         >
-                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Supplier Partner</Text>
+                                            <Text style={{ fontSize: '12px', color: '#262626' }}>Partner</Text>
                                             <Select
-                                                placeholder="Select Supplier Partner"
+                                                placeholder="Select Partner"
                                                 style={{ minWidth: 200, maxWidth: 260 }}
-                                                value={subStage.supplierPartner || undefined}
+                                                value={subStage.partner || undefined}
                                                 onChange={(value) => {
-                                                    onUpdateSubStage(stageId, subStage.id, { supplierPartner: value });
+                                                    onUpdateSubStage(stageId, subStage.id, { partner: value });
                                                 }}
                                                 size="small"
                                                 allowClear
                                                 onClick={(e) => e.stopPropagation()}
-                                                options={SUPPLIER_PARTNER_OPTIONS.map((option) => ({
+                                                options={PARTNER_OPTIONS.map((option) => ({
                                                     label: option,
                                                     value: option
                                                 }))}
@@ -536,7 +536,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                         </>
                                     )
                                 ) : (
-                                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId || subStage.assignees?.length > 0 || subStage.approvers?.length > 0 || subStage.supplierPartner) && (
+                                    (subStage.startDateType || subStage.endDateDays || subStage.endDateType || subStage.linkedMilestoneId || subStage.assignees?.length > 0 || subStage.approvers?.length > 0 || subStage.partner) && (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                             {subStage.startDateType && (
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -567,7 +567,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                     style={{ fontSize: '12px', color: '#722ed1' }}
                                                 />
                                             )}
-                                            {subStage.supplierPartner && (
+                                            {subStage.partner && (
                                                 <Tag
                                                     style={{
                                                         fontSize: '11px',
@@ -580,7 +580,7 @@ const SortableChecklistItem = React.memo(function SortableChecklistItem({
                                                         margin: 0
                                                     }}
                                                 >
-                                                    {subStage.supplierPartner}
+                                                    {subStage.partner}
                                                 </Tag>
                                             )}
                                             {subStage.assignees && subStage.assignees.length > 0 && (

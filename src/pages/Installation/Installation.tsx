@@ -803,6 +803,16 @@ const Installation: React.FC = () => {
         setTableFilters({});
     }, []);
 
+    const resetStageFilters = useCallback(() => {
+        const newFilters = { ...tableFilters };
+        Object.keys(newFilters).forEach(key => {
+            if (key.startsWith('stage')) {
+                delete newFilters[key];
+            }
+        });
+        setTableFilters(newFilters);
+    }, [tableFilters]);
+
     // Enhanced filtered projects with table filters
     const filteredProjects = useMemo(() => {
         return projectsData.filter(project => {
@@ -3502,7 +3512,35 @@ const Installation: React.FC = () => {
                                                 }] : []),
                                                 // Stage column - not shown in completed tab
                                                 ...(selectedTab !== 'completed' ? [{
-                                                    title: 'Stage',
+                                                    title: (
+                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', width: '100%', minHeight: '24px' }}>
+                                                            <span>Stage</span>
+                                                            {Object.keys(tableFilters).some(key => key.startsWith('stage')) && (
+                                                                <div style={{ position: 'absolute', right: 0 }}>
+                                                                    <Tooltip title="Reset all stage filters">
+                                                                        <Button
+                                                                            type="link"
+                                                                            size="small"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                resetStageFilters();
+                                                                            }}
+                                                                            style={{
+                                                                                padding: '0 4px',
+                                                                                height: 'auto',
+                                                                                lineHeight: 1,
+                                                                                fontSize: '11px',
+                                                                                color: colors.primary.main,
+                                                                                fontWeight: '500'
+                                                                            }}
+                                                                        >
+                                                                            Reset
+                                                                        </Button>
+                                                                    </Tooltip>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ),
                                                     key: 'stage',
                                                     width: 720, // 9 stages × 80px each
                                                     children: [

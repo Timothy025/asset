@@ -129,7 +129,7 @@ export interface SubStage {
   title: string
   assignees: string[]
   approvers: string[]
-  supplierPartner?: string
+  partner?: string
   defaultAssignee?: string
   dateRange: [Dayjs | null, Dayjs | null] | null
   items: ChecklistItem[]

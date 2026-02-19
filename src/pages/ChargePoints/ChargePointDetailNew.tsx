@@ -52,7 +52,7 @@ const getAddressFromCoordinates = async (latitude: number, longitude: number): P
       `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAPS_API_KEY}`
     );
     const data = await response.json();
-    
+
     if (data.status === 'OK' && data.results.length > 0) {
       return data.results[0].formatted_address;
     }
@@ -74,13 +74,13 @@ interface ChargePointDetailData {
   power: number;
   status: string;
   connectorStatus: string;
-  
+
   // Performance Metrics
   performanceScore: number; // R-score
   utilization: number; // Average utilization percentage
   energyDelivered: number;
   sessions: number;
-  
+
   // Technical Specifications
   technicalSpecs: {
     outputVoltage: string; // DC/AC Output Voltage based on charger type
@@ -95,7 +95,7 @@ interface ChargePointDetailData {
     maxPowerOutput: number;
     connectorCount: number;
   };
-  
+
   // Location & Warranty
   location: {
     address: string;
@@ -106,7 +106,7 @@ interface ChargePointDetailData {
   ownership: 'Company' | 'Client';
   manufacturingDate: string;
   commissionedDate: string;
-  
+
   // Live Session Data (if active)
   liveSession?: {
     vehicleId: string;
@@ -118,7 +118,7 @@ interface ChargePointDetailData {
     voltage: number;
     current: number;
   };
-  
+
   // Connector Details
   connectors: Array<{
     id: string;
@@ -128,7 +128,7 @@ interface ChargePointDetailData {
     voltage: number;
     current: number;
   }>;
-  
+
   // Historical Data
   sessionsHistory: Array<{
     id: string;
@@ -153,7 +153,7 @@ interface ChargePointDetailData {
     vehicleMake: string;
     vehicleModel: string;
   }>;
-  
+
   // Maintenance & Service
   maintenanceHistory: Array<{
     id: string;
@@ -171,7 +171,7 @@ interface ChargePointDetailData {
     description: string;
     status: 'Completed' | 'In Progress' | 'Scheduled' | 'Cancelled';
   }>;
-  
+
   // Spare Parts
   assignedSpares: Array<{
     partId: string;
@@ -181,12 +181,12 @@ interface ChargePointDetailData {
     status: string;
     // Extended fields to match Spare Management table style
     category?: string;
-    supplier?: string;
+    partner?: string;
     location?: string;
     batch?: string;
     currentStock?: number;
   }>;
-  
+
   // Archived Spare Parts
   archivedSpares: Array<{
     partId: string;
@@ -195,7 +195,7 @@ interface ChargePointDetailData {
     assignmentDate: string;
     status: string;
     category?: string;
-    supplier?: string;
+    partner?: string;
     location?: string;
     batch?: string;
     currentStock?: number;
@@ -203,7 +203,7 @@ interface ChargePointDetailData {
     updatedBy: string;
     reason: string;
   }>;
-  
+
   // Alerts & Issues
   alerts: Array<{
     id: string;
@@ -212,7 +212,7 @@ interface ChargePointDetailData {
     timestamp: string;
     resolved: boolean;
   }>;
-  
+
   // Alerts table data
   alertsTable: Array<{
     id: string;
@@ -235,7 +235,7 @@ interface ChargePointDetailData {
     cpType?: string;
     serialId?: string;
   }>;
-  
+
   // Lifecycle timeline data
   lifecycleEvents: Array<{
     id: string;
@@ -263,12 +263,12 @@ function ChargePointDetailNew() {
   // Inventory list for Assign Spare dropdown with rich details (prototype)
   const availableSpares = useMemo(() => (
     [
-      { partNumber: 'SP001-01', partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, location: 'A-12-3', batch: 'B-2024-01' },
-      { partNumber: 'SP001-02', partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 12, location: 'A-12-4', batch: 'B-2024-01' },
-      { partNumber: 'SP002-01', partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, location: 'B-03-7', batch: 'B-2024-02' },
-      { partNumber: 'SP003-01', partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' },
-      { partNumber: 'SP004-01', partName: 'Communication Board', category: 'Communication', supplier: 'Phoenix Contact', currentStock: 6, location: 'D-05-1', batch: 'B-2024-04' },
-      { partNumber: 'SP005-01', partName: 'Display Screen 7"', category: 'Display Components', supplier: 'TechCorp', currentStock: 9, location: 'E-08-4', batch: 'B-2024-05' }
+      { partNumber: 'SP001-01', partName: 'DC Connector Type 2', category: 'Connectors', partner: 'ABB Ltd', currentStock: 15, location: 'A-12-3', batch: 'B-2024-01' },
+      { partNumber: 'SP001-02', partName: 'DC Connector Type 2', category: 'Connectors', partner: 'ABB Ltd', currentStock: 12, location: 'A-12-4', batch: 'B-2024-01' },
+      { partNumber: 'SP002-01', partName: 'AC Wallbox Controller', category: 'Controllers', partner: 'Siemens', currentStock: 8, location: 'B-03-7', batch: 'B-2024-02' },
+      { partNumber: 'SP003-01', partName: 'Power Module 50kW', category: 'Power Modules', partner: 'Delta', currentStock: 4, location: 'C-09-2', batch: 'B-2024-03' },
+      { partNumber: 'SP004-01', partName: 'Communication Board', category: 'Communication', partner: 'Phoenix Contact', currentStock: 6, location: 'D-05-1', batch: 'B-2024-04' },
+      { partNumber: 'SP005-01', partName: 'Display Screen 7"', category: 'Display Components', partner: 'TechCorp', currentStock: 9, location: 'E-08-4', batch: 'B-2024-05' }
     ]
   ), []);
   const [isGlobalUnassignModalOpen, setIsGlobalUnassignModalOpen] = useState(false);
@@ -563,8 +563,8 @@ function ChargePointDetailNew() {
       }
     ],
     maintenanceHistory: [
-      { 
-        id: 'WID:7773', 
+      {
+        id: 'WID:7773',
         workOrderId: 'WO-2024-001',
         chargerStation: "Ornate Restaurant Station",
         cpid: 'CPID001',
@@ -573,14 +573,14 @@ function ChargePointDetailNew() {
         age: 4,
         scheduledStart: '2025-10-01',
         scheduledEnd: '2025-10-09',
-        type: 'Maintenance', 
-        date: '2024-01-10', 
-        technician: 'Tech A', 
-        description: 'Routine inspection', 
+        type: 'Maintenance',
+        date: '2024-01-10',
+        technician: 'Tech A',
+        description: 'Routine inspection',
         status: 'Completed'
       },
-      { 
-        id: 'WID:7767', 
+      {
+        id: 'WID:7767',
         workOrderId: 'WO-2024-002',
         chargerStation: "Ornate Restaurant Station",
         cpid: 'CPID001',
@@ -589,14 +589,14 @@ function ChargePointDetailNew() {
         age: 8,
         scheduledStart: '2025-09-17',
         scheduledEnd: '2025-09-24',
-        type: 'Replacement', 
-        date: '2024-01-05', 
-        technician: 'Tech B', 
-        description: 'Connector replacement', 
+        type: 'Replacement',
+        date: '2024-01-05',
+        technician: 'Tech B',
+        description: 'Connector replacement',
         status: 'Completed'
       },
-      { 
-        id: 'WID:7766', 
+      {
+        id: 'WID:7766',
         workOrderId: 'WO-2023-045',
         chargerStation: 'Ornate Restaurant Station',
         cpid: 'CPID001',
@@ -605,14 +605,14 @@ function ChargePointDetailNew() {
         age: 8,
         scheduledStart: '2025-09-30',
         scheduledEnd: '2025-09-30',
-        type: 'Maintenance', 
-        date: '2023-12-20', 
-        technician: 'Tech C', 
-        description: 'Safety check', 
+        type: 'Maintenance',
+        date: '2023-12-20',
+        technician: 'Tech C',
+        description: 'Safety check',
         status: 'Completed'
       },
-      { 
-        id: 'WID:7400', 
+      {
+        id: 'WID:7400',
         workOrderId: 'WO-2024-003',
         chargerStation: 'Ornate Restaurant Station',
         cpid: 'CPID001',
@@ -621,14 +621,14 @@ function ChargePointDetailNew() {
         age: 10,
         scheduledStart: '2025-09-05',
         scheduledEnd: '2025-09-13',
-        type: 'Maintenance', 
-        date: '2024-01-15', 
-        technician: 'Tech D', 
-        description: 'Test maintenance', 
+        type: 'Maintenance',
+        date: '2024-01-15',
+        technician: 'Tech D',
+        description: 'Test maintenance',
         status: 'Scheduled'
       },
-      { 
-        id: 'WID:7399', 
+      {
+        id: 'WID:7399',
         workOrderId: 'WO-2024-004',
         chargerStation: 'Ornate Restaurant Station',
         cpid: 'CPID001',
@@ -637,14 +637,14 @@ function ChargePointDetailNew() {
         age: 10,
         scheduledStart: '2025-09-29',
         scheduledEnd: '2025-09-30',
-        type: 'Maintenance', 
-        date: '2024-01-12', 
-        technician: 'Tech E', 
-        description: 'Integration testing', 
+        type: 'Maintenance',
+        date: '2024-01-12',
+        technician: 'Tech E',
+        description: 'Integration testing',
         status: 'In Progress'
       },
-      { 
-        id: 'WID:6816', 
+      {
+        id: 'WID:6816',
         workOrderId: 'WO-2024-005',
         chargerStation: 'Ornate Restaurant Station',
         cpid: 'CPID001',
@@ -653,14 +653,14 @@ function ChargePointDetailNew() {
         age: 30,
         scheduledStart: '2025-09-21',
         scheduledEnd: '2025-09-22',
-        type: 'Maintenance', 
-        date: '2024-01-08', 
-        technician: 'Tech F', 
-        description: 'Restaurant station check', 
+        type: 'Maintenance',
+        date: '2024-01-08',
+        technician: 'Tech F',
+        description: 'Restaurant station check',
         status: 'Scheduled'
       },
-      { 
-        id: 'WID:6798', 
+      {
+        id: 'WID:6798',
         workOrderId: 'WO-2024-006',
         chargerStation: 'Ornate Restaurant Station',
         cpid: 'CPID001',
@@ -669,14 +669,14 @@ function ChargePointDetailNew() {
         age: 30,
         scheduledStart: '2025-09-10',
         scheduledEnd: '2025-09-20',
-        type: 'Preventive', 
-        date: '2024-01-06', 
-        technician: 'Tech G', 
-        description: 'Preventive maintenance', 
+        type: 'Preventive',
+        date: '2024-01-06',
+        technician: 'Tech G',
+        description: 'Preventive maintenance',
         status: 'Scheduled'
       },
-      { 
-        id: 'WID:6797', 
+      {
+        id: 'WID:6797',
         workOrderId: 'WO-2024-007',
         chargerStation: 'Ornate Restaurant Station',
         cpid: 'CPID001',
@@ -685,22 +685,22 @@ function ChargePointDetailNew() {
         age: 30,
         scheduledStart: '2025-09-10',
         scheduledEnd: '2025-09-19',
-        type: 'Maintenance', 
-        date: '2024-01-04', 
-        technician: 'Tech H', 
-        description: 'Low priority check', 
+        type: 'Maintenance',
+        date: '2024-01-04',
+        technician: 'Tech H',
+        description: 'Low priority check',
         status: 'Completed'
       }
     ],
     assignedSpares: [
-      { partId: 'PART001', name: 'CCS Connector', quantity: 2, assignmentDate: '2024-01-10', status: 'Installed', category: 'Connectors', supplier: 'ABB Ltd', location: 'Zone A - S1 - B3', batch: 'B-2024-01', currentStock: 12 },
-      { partId: 'PART002', name: 'Communication Board', quantity: 1, assignmentDate: '2024-01-05', status: 'Installed', category: 'Communication', supplier: 'Phoenix Contact', location: 'Zone B - S2 - B1', batch: 'B-2023-12', currentStock: 5 },
-      { partId: 'PART003', name: 'Power Module', quantity: 1, assignmentDate: '2024-01-01', status: 'In Stock', category: 'Power Modules', supplier: 'Delta Electronics', location: 'Zone C - S4 - B7', batch: 'B-2023-11', currentStock: 3 }
+      { partId: 'PART001', name: 'CCS Connector', quantity: 2, assignmentDate: '2024-01-10', status: 'Installed', category: 'Connectors', partner: 'ABB Ltd', location: 'Zone A - S1 - B3', batch: 'B-2024-01', currentStock: 12 },
+      { partId: 'PART002', name: 'Communication Board', quantity: 1, assignmentDate: '2024-01-05', status: 'Installed', category: 'Communication', partner: 'Phoenix Contact', location: 'Zone B - S2 - B1', batch: 'B-2023-12', currentStock: 5 },
+      { partId: 'PART003', name: 'Power Module', quantity: 1, assignmentDate: '2024-01-01', status: 'In Stock', category: 'Power Modules', partner: 'Delta Electronics', location: 'Zone C - S4 - B7', batch: 'B-2023-11', currentStock: 3 }
     ],
     archivedSpares: [
-      { partId: 'PART-ARCH-001', name: 'Legacy AC Connector', quantity: 1, assignmentDate: '2023-06-15', status: 'Archived', category: 'Connectors', supplier: 'Legacy Electronics', location: 'Archive Storage', batch: 'B-2023-06', currentStock: 0, lastUpdated: '2024-01-15T10:30:00', updatedBy: 'System Admin', reason: 'Obsolete - Replaced by newer model' },
-      { partId: 'PART-ARCH-002', name: 'Old DC Cable', quantity: 1, assignmentDate: '2023-08-20', status: 'Archived', category: 'Cables', supplier: 'Old Tech Corp', location: 'Archive Storage', batch: 'B-2023-08', currentStock: 0, lastUpdated: '2024-02-20T14:45:00', updatedBy: 'Inventory Manager', reason: 'End of life - No longer supported' },
-      { partId: 'PART-ARCH-003', name: 'Vintage Charging Module', quantity: 1, assignmentDate: '2023-09-10', status: 'Archived', category: 'Modules', supplier: 'Vintage Electronics', location: 'Archive Storage', batch: 'B-2023-09', currentStock: 0, lastUpdated: '2024-03-10T09:15:00', updatedBy: 'Technical Lead', reason: 'Discontinued - Replaced by newer version' }
+      { partId: 'PART-ARCH-001', name: 'Legacy AC Connector', quantity: 1, assignmentDate: '2023-06-15', status: 'Archived', category: 'Connectors', partner: 'Legacy Electronics', location: 'Archive Storage', batch: 'B-2023-06', currentStock: 0, lastUpdated: '2024-01-15T10:30:00', updatedBy: 'System Admin', reason: 'Obsolete - Replaced by newer model' },
+      { partId: 'PART-ARCH-002', name: 'Old DC Cable', quantity: 1, assignmentDate: '2023-08-20', status: 'Archived', category: 'Cables', partner: 'Old Tech Corp', location: 'Archive Storage', batch: 'B-2023-08', currentStock: 0, lastUpdated: '2024-02-20T14:45:00', updatedBy: 'Inventory Manager', reason: 'End of life - No longer supported' },
+      { partId: 'PART-ARCH-003', name: 'Vintage Charging Module', quantity: 1, assignmentDate: '2023-09-10', status: 'Archived', category: 'Modules', partner: 'Vintage Electronics', location: 'Archive Storage', batch: 'B-2023-09', currentStock: 0, lastUpdated: '2024-03-10T09:15:00', updatedBy: 'Technical Lead', reason: 'Discontinued - Replaced by newer version' }
     ],
     alerts: [
       { id: 'ALERT001', type: 'Warning', message: 'High temperature detected', timestamp: '2024-01-15T14:30:00', resolved: false },
@@ -1019,7 +1019,7 @@ function ChargePointDetailNew() {
       );
       setDynamicAddress(address);
     };
-    
+
     fetchAddress();
   }, [chargePointData.location.coordinates]);
 
@@ -1058,18 +1058,18 @@ function ChargePointDetailNew() {
     // When 'ALL' is selected, average uptime across all CPIDs for each period
     const selectedData = selectedCpid === 'ALL'
       ? (() => {
-          const keys = Object.keys(cpidUptimeData) as (keyof typeof cpidUptimeData)[];
-          const base = cpidUptimeData[keys[0]];
-          const averagedData = base.data.map((_, idx) => {
-            const sum = keys.reduce((acc, k) => acc + cpidUptimeData[k].data[idx], 0);
-            return Math.round(sum / keys.length);
-          });
-          return { ...base, data: averagedData, isCurrent: false };
-        })()
+        const keys = Object.keys(cpidUptimeData) as (keyof typeof cpidUptimeData)[];
+        const base = cpidUptimeData[keys[0]];
+        const averagedData = base.data.map((_, idx) => {
+          const sum = keys.reduce((acc, k) => acc + cpidUptimeData[k].data[idx], 0);
+          return Math.round(sum / keys.length);
+        });
+        return { ...base, data: averagedData, isCurrent: false };
+      })()
       : (cpidUptimeData[selectedCpid as keyof typeof cpidUptimeData] || cpidUptimeData['CPID001']);
     const slaTarget = 97; // SLA threshold line
     return {
-      tooltip: { 
+      tooltip: {
         trigger: 'axis',
         formatter: (params: any) => {
           const data = params[0];
@@ -1081,31 +1081,31 @@ function ChargePointDetailNew() {
         }
       },
       grid: { left: 48, right: 20, top: 16, bottom: 36, containLabel: true },
-      xAxis: { 
-        type: 'category', 
+      xAxis: {
+        type: 'category',
         data: selectedData.periods,
-        axisLabel: { 
+        axisLabel: {
           rotate: 45,
           fontSize: 10,
           interval: 0,
           margin: 6
         }
       },
-      yAxis: { 
-        type: 'value', 
-        name: 'Uptime %', 
-        min: 80, 
+      yAxis: {
+        type: 'value',
+        name: 'Uptime %',
+        min: 80,
         max: 100,
         axisLabel: { formatter: '{value}%' }
       },
       legend: { show: false },
       dataZoom: [
-        { 
-          type: 'slider', 
-          start: selectedData.isCurrent ? 50 : 0, 
-          end: 100, 
-          bottom: 2, 
-          height: 12 
+        {
+          type: 'slider',
+          start: selectedData.isCurrent ? 50 : 0,
+          end: 100,
+          bottom: 2,
+          height: 12
         },
         { type: 'inside' }
       ],
@@ -1137,48 +1137,62 @@ function ChargePointDetailNew() {
 
   // Mock data for 7 days - each day has different status patterns
   const mockDailyStatus = [
-    { day: 'Mon', date: '2024-01-15', intervals: [
-      { start: 0, end: 480, status: 'Available' },     // 00:00-08:00
-      { start: 480, end: 720, status: 'Charging' },   // 08:00-12:00
-      { start: 720, end: 900, status: 'Available' },   // 12:00-15:00
-      { start: 900, end: 1080, status: 'Charging' }, // 15:00-18:00
-      { start: 1080, end: 1440, status: 'Available' } // 18:00-24:00
-    ]},
-    { day: 'Tue', date: '2024-01-16', intervals: [
-      { start: 0, end: 120, status: 'Available' },    // 00:00-02:00
-      { start: 120, end: 180, status: 'Faulted' },    // 02:00-03:00
-      { start: 180, end: 600, status: 'Available' },  // 03:00-10:00
-      { start: 600, end: 840, status: 'Charging' },   // 10:00-14:00
-      { start: 840, end: 1440, status: 'Available' }  // 14:00-24:00
-    ]},
-    { day: 'Wed', date: '2024-01-17', intervals: [
-      { start: 0, end: 360, status: 'Available' },     // 00:00-06:00
-      { start: 360, end: 480, status: 'Maintenance' }, // 06:00-08:00
-      { start: 480, end: 1200, status: 'Available' },  // 08:00-20:00
-      { start: 1200, end: 1440, status: 'Charging' }   // 20:00-24:00
-    ]},
-    { day: 'Thu', date: '2024-01-18', intervals: [
-      { start: 0, end: 1440, status: 'Available' }     // 24h Available
-    ]},
-    { day: 'Fri', date: '2024-01-19', intervals: [
-      { start: 0, end: 300, status: 'Available' },     // 00:00-05:00
-      { start: 300, end: 600, status: 'Charging' },   // 05:00-10:00
-      { start: 600, end: 900, status: 'Available' },   // 10:00-15:00
-      { start: 900, end: 1200, status: 'Charging' },  // 15:00-20:00
-      { start: 1200, end: 1440, status: 'Available' } // 20:00-24:00
-    ]},
-    { day: 'Sat', date: '2024-01-20', intervals: [
-      { start: 0, end: 720, status: 'Available' },     // 00:00-12:00
-      { start: 720, end: 960, status: 'Charging' },   // 12:00-16:00
-      { start: 960, end: 1440, status: 'Available' }  // 16:00-24:00
-    ]},
-    { day: 'Sun', date: '2024-01-21', intervals: [
-      { start: 0, end: 480, status: 'Available' },     // 00:00-08:00
-      { start: 480, end: 720, status: 'Charging' },   // 08:00-12:00
-      { start: 720, end: 1080, status: 'Available' }, // 12:00-18:00
-      { start: 1080, end: 1320, status: 'Charging' },  // 18:00-22:00
-      { start: 1320, end: 1440, status: 'Available' } // 22:00-24:00
-    ]}
+    {
+      day: 'Mon', date: '2024-01-15', intervals: [
+        { start: 0, end: 480, status: 'Available' },     // 00:00-08:00
+        { start: 480, end: 720, status: 'Charging' },   // 08:00-12:00
+        { start: 720, end: 900, status: 'Available' },   // 12:00-15:00
+        { start: 900, end: 1080, status: 'Charging' }, // 15:00-18:00
+        { start: 1080, end: 1440, status: 'Available' } // 18:00-24:00
+      ]
+    },
+    {
+      day: 'Tue', date: '2024-01-16', intervals: [
+        { start: 0, end: 120, status: 'Available' },    // 00:00-02:00
+        { start: 120, end: 180, status: 'Faulted' },    // 02:00-03:00
+        { start: 180, end: 600, status: 'Available' },  // 03:00-10:00
+        { start: 600, end: 840, status: 'Charging' },   // 10:00-14:00
+        { start: 840, end: 1440, status: 'Available' }  // 14:00-24:00
+      ]
+    },
+    {
+      day: 'Wed', date: '2024-01-17', intervals: [
+        { start: 0, end: 360, status: 'Available' },     // 00:00-06:00
+        { start: 360, end: 480, status: 'Maintenance' }, // 06:00-08:00
+        { start: 480, end: 1200, status: 'Available' },  // 08:00-20:00
+        { start: 1200, end: 1440, status: 'Charging' }   // 20:00-24:00
+      ]
+    },
+    {
+      day: 'Thu', date: '2024-01-18', intervals: [
+        { start: 0, end: 1440, status: 'Available' }     // 24h Available
+      ]
+    },
+    {
+      day: 'Fri', date: '2024-01-19', intervals: [
+        { start: 0, end: 300, status: 'Available' },     // 00:00-05:00
+        { start: 300, end: 600, status: 'Charging' },   // 05:00-10:00
+        { start: 600, end: 900, status: 'Available' },   // 10:00-15:00
+        { start: 900, end: 1200, status: 'Charging' },  // 15:00-20:00
+        { start: 1200, end: 1440, status: 'Available' } // 20:00-24:00
+      ]
+    },
+    {
+      day: 'Sat', date: '2024-01-20', intervals: [
+        { start: 0, end: 720, status: 'Available' },     // 00:00-12:00
+        { start: 720, end: 960, status: 'Charging' },   // 12:00-16:00
+        { start: 960, end: 1440, status: 'Available' }  // 16:00-24:00
+      ]
+    },
+    {
+      day: 'Sun', date: '2024-01-21', intervals: [
+        { start: 0, end: 480, status: 'Available' },     // 00:00-08:00
+        { start: 480, end: 720, status: 'Charging' },   // 08:00-12:00
+        { start: 720, end: 1080, status: 'Available' }, // 12:00-18:00
+        { start: 1080, end: 1320, status: 'Charging' },  // 18:00-22:00
+        { start: 1320, end: 1440, status: 'Available' } // 22:00-24:00
+      ]
+    }
   ];
 
   // Mock alert data for timeline - maps day index and hour to alert details
@@ -1294,7 +1308,7 @@ function ChargePointDetailNew() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    
+
     message.success('Data exported to CSV successfully!');
   };
 
@@ -1384,13 +1398,13 @@ function ChargePointDetailNew() {
 
     // Get failed transaction details
     const failedTransactions = failedSessions.map((session: any) => {
-      const errorCode = session.errors && session.errors.length > 0 
+      const errorCode = session.errors && session.errors.length > 0
         ? (typeof session.errors[0] === 'string' ? session.errors[0] : session.errors[0].code)
         : '';
-      const errorInfo = session.errors && session.errors.length > 0 
+      const errorInfo = session.errors && session.errors.length > 0
         ? (typeof session.errors[0] === 'string' ? '' : session.errors[0].info)
         : '';
-      
+
       // Map stop reason to OCPP error
       const ocppErrorMap: Record<string, string> = {
         'emergency_stop': 'EVCommunicationError',
@@ -1432,27 +1446,27 @@ function ChargePointDetailNew() {
 
     // Create PDF
     const doc = new jsPDF();
-    
+
     // Header
     doc.setFontSize(18);
     doc.setFont(undefined, 'bold');
     doc.text('Charger Health Report - Serial Number: ' + chargePointData.serialNumber, 14, 20);
-    
+
     // Date Range
     doc.setFontSize(12);
     doc.setFont(undefined, 'normal');
     doc.text(`Date Range: ${startDate.format('D MMM YYYY')} - ${endDate.format('D MMM YYYY')}`, 14, 30);
-    
+
     // Summary Table
     doc.setFontSize(11);
     doc.setFont(undefined, 'bold');
     doc.text('Data for the selected date range', 14, 45);
-    
+
     const summaryData = [
       ['Average Uptime %', 'Total Sessions', 'Session Failures'],
       [`${averageUptime}%`, totalSessions.toString(), sessionFailures.toString()]
     ];
-    
+
     autoTable(doc, {
       startY: 50,
       head: [summaryData[0]],
@@ -1504,7 +1518,7 @@ function ChargePointDetailNew() {
 
     // Generate blob for download
     const pdfBlob = doc.output('blob');
-    
+
     return { filtered, pdfBlob };
   };
 
@@ -1527,13 +1541,13 @@ function ChargePointDetailNew() {
       exportDateRange[0].format('YYYY-MM-DD'),
       exportDateRange[1].format('YYYY-MM-DD')
     );
-    
+
     // Update mock data with actual charger details if available
     mockData.make = chargePointData.oem;
     mockData.model = chargePointData.model;
     mockData.station = chargePointData.chargeStation;
     mockData.capacity = `${chargePointData.technicalSpecs.maxPowerOutput} kW`;
-    
+
     setHealthReportData(mockData);
     setIsExportModalOpen(false);
     setIsPreviewModalOpen(true);
@@ -1554,7 +1568,7 @@ function ChargePointDetailNew() {
 
       // Try to get the preview element - use ref if available, otherwise query for it
       let previewElement: HTMLDivElement | null = previewComponentRef;
-      
+
       if (!previewElement) {
         // Try to find the element by class name
         const foundElement = document.querySelector('.pdf-report-container') as HTMLDivElement;
@@ -1577,20 +1591,20 @@ function ChargePointDetailNew() {
       // A4 size in mm (for jsPDF)
       const A4_WIDTH_MM = 210;
       const A4_HEIGHT_MM = 297;
-      
+
       // Container is 794px wide (A4 at 96 DPI)
       // Use scale 2 for better quality in PDF
       const scale = 2;
-      
+
       // Get content dimensions
       const contentWidth = previewElement.scrollWidth || previewElement.offsetWidth || 794;
       const contentHeight = previewElement.scrollHeight || previewElement.offsetHeight;
-      
+
       if (!contentWidth || !contentHeight) {
         message.error({ content: 'Cannot determine content dimensions. Please try again.', key: 'pdf-gen' });
         return;
       }
-      
+
       // Capture the preview component as canvas
       let canvas;
       try {
@@ -1617,41 +1631,41 @@ function ChargePointDetailNew() {
       }
 
       const pdf = new jsPDF('p', 'mm', 'a4');
-      
+
       // Calculate the scaling to fit A4 width
       // Canvas is at contentWidth * scale, we need to fit it to 210mm
       const imgWidthMm = A4_WIDTH_MM; // Always fit to A4 width
       const imgHeightMm = (canvas.height / canvas.width) * A4_WIDTH_MM;
-      
+
       // Calculate page height in canvas pixels
       const pageHeightPx = (A4_HEIGHT_MM / imgHeightMm) * canvas.height;
-      
+
       // Calculate number of pages needed
       const totalPages = Math.ceil(imgHeightMm / A4_HEIGHT_MM) || 1;
-      
+
       // Split image into pages
       for (let page = 0; page < totalPages; page++) {
         if (page > 0) {
           pdf.addPage();
         }
-        
+
         // Calculate the source Y position in pixels
         const sourceYPx = page * pageHeightPx;
         const currentPageHeightPx = Math.min(pageHeightPx, canvas.height - sourceYPx);
-        
+
         if (currentPageHeightPx <= 0) break;
-        
+
         // Create a canvas for this page
         const pageCanvas = document.createElement('canvas');
         pageCanvas.width = canvas.width;
         pageCanvas.height = currentPageHeightPx;
         const pageCtx = pageCanvas.getContext('2d');
-        
+
         if (!pageCtx) {
           console.error('Failed to get 2d context for page canvas');
           continue;
         }
-        
+
         try {
           // Draw the portion of the image for this page
           pageCtx.drawImage(
@@ -1659,16 +1673,16 @@ function ChargePointDetailNew() {
             0, sourceYPx, canvas.width, currentPageHeightPx, // source rectangle
             0, 0, canvas.width, currentPageHeightPx // destination rectangle
           );
-          
+
           const pageImgData = pageCanvas.toDataURL('image/png', 1.0);
-          
+
           if (!pageImgData || pageImgData === 'data:,') {
             console.error('Failed to generate image data for page', page);
             continue;
           }
-          
+
           const currentPageHeightMm = (currentPageHeightPx / canvas.height) * imgHeightMm;
-          
+
           // Add image to PDF page - fit to A4 width
           pdf.addImage(pageImgData, 'PNG', 0, 0, A4_WIDTH_MM, currentPageHeightMm, undefined, 'FAST');
         } catch (pageError) {
@@ -1794,7 +1808,7 @@ function ChargePointDetailNew() {
     const loadSerialNumberData = async () => {
       setIsLoading(true);
       setError(null);
-      
+
       try {
         // Validate serial number
         if (!validateSerialNumber(serialParam || '')) {
@@ -1807,10 +1821,10 @@ function ChargePointDetailNew() {
 
         // Check if unassigned
         const unassigned = checkIfUnassigned();
-        
+
         // Simulate API call delay
         await new Promise(resolve => setTimeout(resolve, 1000));
-        
+
         // Load address
         if (chargePointData.location.coordinates) {
           const address = await getAddressFromCoordinates(
@@ -1819,7 +1833,7 @@ function ChargePointDetailNew() {
           );
           setDynamicAddress(address);
         }
-        
+
       } catch (err) {
         setError('Failed to load serial number data. Please try again later or contact support.');
         console.error('Error loading serial number data:', err);
@@ -1841,12 +1855,12 @@ function ChargePointDetailNew() {
         <Title level={2} style={{ color: '#ff4d4f', marginBottom: '16px' }}>
           {error}
         </Title>
-        <Button 
-          type="primary" 
+        <Button
+          type="primary"
           onClick={() => window.location.reload()}
-          style={{ 
-            backgroundColor: colors.primary.main, 
-            borderColor: colors.primary.main 
+          style={{
+            backgroundColor: colors.primary.main,
+            borderColor: colors.primary.main
           }}
         >
           Try Again
@@ -2143,7 +2157,7 @@ function ChargePointDetailNew() {
         </Tag>
       ),
     },
-    
+
     {
       title: '# Transactions',
       key: 'transaction',
@@ -2271,12 +2285,12 @@ function ChargePointDetailNew() {
     <div className="charge-point-detail-page">
       {/* Page Header */}
       <div className="page-header">
-        <Breadcrumb 
+        <Breadcrumb
           items={[
-            { 
-              title: <Button 
-                type="text" 
-                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />} 
+            {
+              title: <Button
+                type="text"
+                icon={<FontAwesomeIcon icon={faHome} style={{ color: '#666666' }} />}
                 onClick={() => navigate('/')}
                 style={{ padding: 0, height: 'auto', color: '#666666' }}
               />
@@ -2290,11 +2304,11 @@ function ChargePointDetailNew() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <h1>Serial Number {chargePointData.serialNumber}</h1>
           </div>
-          
+
           {/* Search Bar - Center aligned */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             flex: 1,
             margin: '0 24px'
@@ -2308,7 +2322,7 @@ function ChargePointDetailNew() {
               allowClear
             />
           </div>
-          
+
           <div style={{ display: 'flex', gap: 12 }}>
             <Button
               size="large"
@@ -2391,8 +2405,8 @@ function ChargePointDetailNew() {
       {/* CPID history chips - moved outside the card */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 8px 8px' }}>
         {/* All chip */}
-        <Tag 
-          color={selectedCpid === 'ALL' ? 'processing' : 'default'} 
+        <Tag
+          color={selectedCpid === 'ALL' ? 'processing' : 'default'}
           style={{ cursor: 'pointer' }}
           onClick={() => setSelectedCpid('ALL')}
         >
@@ -2401,9 +2415,9 @@ function ChargePointDetailNew() {
         {['CPID001', 'CPID0101', 'CPID0102'].map((id) => {
           const isSelected = id === selectedCpid;
           return (
-            <Tag 
-              key={id} 
-              color={isSelected ? 'processing' : 'default'} 
+            <Tag
+              key={id}
+              color={isSelected ? 'processing' : 'default'}
               style={{ cursor: 'pointer' }}
               onClick={() => setSelectedCpid(id)}
             >
@@ -2415,7 +2429,7 @@ function ChargePointDetailNew() {
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <Text strong style={{ fontSize: 14 }}>Uptime History</Text>
-          <DatePicker.RangePicker 
+          <DatePicker.RangePicker
             value={dateRange}
             onChange={(dates) => setDateRange(dates as [dayjs.Dayjs, dayjs.Dayjs] | null)}
             allowEmpty={[true, true]}
@@ -2446,354 +2460,354 @@ function ChargePointDetailNew() {
       {/* Removed Common Header overview card (Make & Model, Warranty) as requested */}
 
       {/* Main Content Tabs */}
-      <Tabs 
+      <Tabs
         defaultActiveKey={activeTab}
-        activeKey={activeTab} 
+        activeKey={activeTab}
         onChange={setActiveTab}
         style={{ marginLeft: 8, marginRight: 8 }}
         items={[
-          
+
           {
             key: 'general',
             label: 'General Information',
             children: (
               <>
                 <Row gutter={[16, 16]} align="stretch">
-            <Col xs={24} lg={12}>
-              <Card title="Charger Details" size="small" style={{ height: '100%' }}>
-                <Descriptions 
-                  column={2} 
-                  size="small"
-                  labelStyle={{ fontSize: 12 }}
-                  contentStyle={{ fontSize: 12 }}
-                >
-                  <Descriptions.Item label="Serial Number">
-                    <Text code>{effectiveDetails.serialNumber}</Text>
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Make & Model">
-                    {effectiveDetails.oem} {effectiveDetails.model}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Charging Station">
-                    {chargePointData.chargeStation}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Peak Power">
-                    {effectiveDetails.technicalSpecs.maxPowerOutput} kW
-                  </Descriptions.Item>
-                  <Descriptions.Item label={effectiveDetails.type === 'DC' ? 'DC Output Voltage' : 'AC Output Voltage'}>
-                    {effectiveDetails.technicalSpecs.outputVoltage}
-                  </Descriptions.Item>
-                  <Descriptions.Item label={effectiveDetails.type === 'DC' ? 'DC Output Current' : 'AC Output Current'}>
-                    {effectiveDetails.technicalSpecs.outputCurrent}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="AC Input Voltage">
-                    {effectiveDetails.technicalSpecs.acInputVoltage}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="AC Input Current">
-                    {effectiveDetails.technicalSpecs.acInputCurrent}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Connector Count">
-                    {effectiveDetails.technicalSpecs.connectorCount}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Commissioned On">
-                    {dayjs(effectiveMeta.commissionedDate).format('D MMM YYYY')}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Warranty Expiry">
-                    {dayjs(effectiveMeta.warrantyExpiry).format('D MMM YYYY')}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Ownership">
-                    <Tag color={chargePointData.ownership === 'Company' ? 'green' : 'blue'}>
-                      {chargePointData.ownership}
-                    </Tag>
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Operated By">
-                    {chargePointData.ownership === 'Company' ? 'Company' : 'Client'}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Charger Type">
-                    {effectiveDetails.type}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Status">
-                    {(() => {
-                      const currentCpidData = cpidUptimeData[selectedCpid as keyof typeof cpidUptimeData];
-                      const isCurrentCpid = currentCpidData?.isCurrent || false;
+                  <Col xs={24} lg={12}>
+                    <Card title="Charger Details" size="small" style={{ height: '100%' }}>
+                      <Descriptions
+                        column={2}
+                        size="small"
+                        labelStyle={{ fontSize: 12 }}
+                        contentStyle={{ fontSize: 12 }}
+                      >
+                        <Descriptions.Item label="Serial Number">
+                          <Text code>{effectiveDetails.serialNumber}</Text>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Make & Model">
+                          {effectiveDetails.oem} {effectiveDetails.model}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Charging Station">
+                          {chargePointData.chargeStation}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Peak Power">
+                          {effectiveDetails.technicalSpecs.maxPowerOutput} kW
+                        </Descriptions.Item>
+                        <Descriptions.Item label={effectiveDetails.type === 'DC' ? 'DC Output Voltage' : 'AC Output Voltage'}>
+                          {effectiveDetails.technicalSpecs.outputVoltage}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={effectiveDetails.type === 'DC' ? 'DC Output Current' : 'AC Output Current'}>
+                          {effectiveDetails.technicalSpecs.outputCurrent}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="AC Input Voltage">
+                          {effectiveDetails.technicalSpecs.acInputVoltage}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="AC Input Current">
+                          {effectiveDetails.technicalSpecs.acInputCurrent}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Connector Count">
+                          {effectiveDetails.technicalSpecs.connectorCount}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Commissioned On">
+                          {dayjs(effectiveMeta.commissionedDate).format('D MMM YYYY')}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Warranty Expiry">
+                          {dayjs(effectiveMeta.warrantyExpiry).format('D MMM YYYY')}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Ownership">
+                          <Tag color={chargePointData.ownership === 'Company' ? 'green' : 'blue'}>
+                            {chargePointData.ownership}
+                          </Tag>
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Operated By">
+                          {chargePointData.ownership === 'Company' ? 'Company' : 'Client'}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Charger Type">
+                          {effectiveDetails.type}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Status">
+                          {(() => {
+                            const currentCpidData = cpidUptimeData[selectedCpid as keyof typeof cpidUptimeData];
+                            const isCurrentCpid = currentCpidData?.isCurrent || false;
 
-                      const statusTag = (
-                        <Tag color="red" style={{ cursor: isCurrentCpid ? 'pointer' : 'default' }}>
-                          Unlinked charger
-                        </Tag>
-                      );
+                            const statusTag = (
+                              <Tag color="red" style={{ cursor: isCurrentCpid ? 'pointer' : 'default' }}>
+                                Unlinked charger
+                              </Tag>
+                            );
 
-                      if (isCurrentCpid) {
-                        return (
-                          <Popconfirm
-                            title="Unlink Charger"
-                            description="Are you sure you want to unassign this charger from the current CPID? This action will remove the charger from the current charge point."
-                            onConfirm={handleUnassignCharger}
-                            okText="Yes, Unassign"
-                            cancelText="Cancel"
-                            okType="danger"
-                          >
-                            {statusTag}
-                          </Popconfirm>
-                        );
-                      }
-
-                      return statusTag;
-                    })()}
-                  </Descriptions.Item>
-                  {/* CPID row removed as requested */}
-                </Descriptions>
-              </Card>
-            </Col>
-            <Col xs={24} lg={12}>
-              <Card title="Location" size="small" style={{ height: '100%' }}>
-                <div style={{ height: '150px', width: '100%' }}>
-                  <iframe
-                    title="Google Maps Embed"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0, borderRadius: '4px' }}
-                    src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${chargePointData.location.coordinates[0]},${chargePointData.location.coordinates[1]}&zoom=15`}
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
-                <div style={{ marginTop: 6 }}>
-                  <Space size={4}>
-                    <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '10px' }} />
-                    <Text style={{ fontSize: '11px' }}>
-                      {dynamicAddress || chargePointData.location.address}
-                    </Text>
-                  </Space>
-                </div>
-              </Card>
-            </Col>
-          </Row>
-
-          <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-            <Col xs={24}>
-              <Card title="Connector Status" size="small">
-                <Row gutter={[16, 16]}>
-                  {chargePointData.connectors.map((connector) => {
-                    const bg = connector.status === 'Available' ? '#f6ffed' :
-                               connector.status === 'Charging' ? '#e6f7ff' : '#fff2f0'
-                    const border = connector.status === 'Available' ? '#b7eb8f' :
-                                   connector.status === 'Charging' ? '#91d5ff' : '#ffccc7'
-                    const color = connector.status === 'Available' ? '#52c41a' :
-                                  connector.status === 'Charging' ? '#1890ff' : '#ff4d4f'
-                    return (
-                      <Col xs={24} sm={12} key={connector.id}>
-                        <Card 
-                          size="small" 
-                          style={{ 
-                            textAlign: 'center', 
-                            background: bg,
-                            borderColor: border
-                          }}
-                          bodyStyle={{ padding: 12 }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
-                            <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, display: 'inline-block' }} />
-                            <Text strong style={{ color }}>{connector.status}</Text>
-                          </div>
-                          <div style={{ marginTop: 8 }}>
-                            <Text strong style={{ color: '#262626' }}>{connector.power} kW {connector.type}</Text>
-                          </div>
-                        </Card>
-                      </Col>
-                    )
-                  })}
-                </Row>
-              </Card>
-            </Col>
-          </Row>
-
-
-          <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-            <Col xs={24}>
-              <Card title="Connector Status History (Last 7 Days)" size="small">
-                <div style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                    <div style={{ fontWeight: 600, fontSize: 14, color: '#262626' }}>Availability Timeline (Last 7 Days)</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <FontAwesomeIcon icon={faTriangleExclamation} style={{ fontSize: 14, color: '#faad14' }} />
-                        <span style={{ fontSize: 12, color: '#666' }}>12 alerts</span>
-                      </div>
-                      <DatePicker.RangePicker
-                        value={dateRange}
-                        onChange={handleDateRangeChange}
-                        style={{ width: 250 }}
-                        placeholder={['Start Date', 'End Date']}
-                        disabledDate={(current) => {
-                          // Only allow 7-day ranges
-                          if (!dateRange) return false;
-                          const start = dateRange[0];
-                          const end = dateRange[1];
-                          if (start && end) {
-                            const diffDays = end.diff(start, 'day');
-                            return diffDays > 7 || diffDays < 0;
-                          }
-                          return false;
-                        }}
-                        onCalendarChange={(dates) => {
-                          if (dates && dates[0] && dates[1]) {
-                            const diffDays = dates[1].diff(dates[0], 'day');
-                            if (diffDays > 7) {
-                              message.warning('Please select a maximum of 7 days');
-                              return;
+                            if (isCurrentCpid) {
+                              return (
+                                <Popconfirm
+                                  title="Unlink Charger"
+                                  description="Are you sure you want to unassign this charger from the current CPID? This action will remove the charger from the current charge point."
+                                  onConfirm={handleUnassignCharger}
+                                  okText="Yes, Unassign"
+                                  cancelText="Cancel"
+                                  okType="danger"
+                                >
+                                  {statusTag}
+                                </Popconfirm>
+                              );
                             }
-                          }
-                        }}
-                      />
-                    </div>
-                  </div>
-                  
-                  {/* Compact Legend */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                    {Object.entries(CONNECTOR_STATUS_COLORS).map(([label, color]) => (
-                      <span key={label} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: '#666' }}>
-                        <span style={{ width: 10, height: 6, borderRadius: 1, background: color, display: 'inline-block' }} /> {label}
-                      </span>
-                    ))}
-                  </div>
 
-                  {/* 7 Daily Horizontal Timeline Bars */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
-                    {mockDailyStatus.map((dayData, dayIndex) => (
-                      <div key={dayIndex} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        {/* Date Label */}
-                        <div style={{ 
-                          minWidth: 60, 
-                          fontSize: 11, 
-                          color: '#666', 
-                          fontWeight: 500,
-                          textAlign: 'right'
-                        }}>
-                          {dayData.date.split('-')[2]} {dayData.day}
-                        </div>
-                        
-                        {/* Timeline Bar */}
-                        <div style={{ 
-                          position: 'relative', 
-                          background: '#eee', 
-                          borderRadius: 3, 
-                          height: 20, 
-                          flex: 1,
-                          overflow: 'hidden', 
-                          display: 'flex',
-                          border: '1px solid #d9d9d9'
-                        }}>
-                          {dayData.intervals.map((seg, i) => {
-                            const widthPct = ((seg.end - seg.start) / 1440) * 100
-                            return (
-                              <div key={i} style={{
-                                width: `${widthPct}%`,
-                                height: '100%',
-                                background: CONNECTOR_STATUS_COLORS[seg.status],
-                                borderTopLeftRadius: i === 0 ? 2 : 0,
-                                borderBottomLeftRadius: i === 0 ? 2 : 0,
-                                borderTopRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
-                                borderBottomRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
-                              }} />
-                            )
-                          })}
-                          
-                          {/* Alert markers for this day */}
-                          {timelineAlerts[dayIndex.toString()]?.map((alertData, alertIndex) => {
-                            const leftPct = (alertData.hour * 60 / 1440) * 100
-                            const tooltipContent = (
-                              <div style={{ maxWidth: '320px' }}>
-                                <div style={{ 
-                                  color: '#666', 
-                                  fontSize: '13px',
-                                  padding: '8px',
-                                  backgroundColor: '#f8f9fa',
-                                  borderRadius: '4px',
-                                  border: '1px solid #e9ecef'
-                                }}>
-                                  <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
-                                    Alert Details
-                                  </div>
-                                  <div style={{
-                                    padding: '4px',
-                                    backgroundColor: 'white',
-                                    borderRadius: '3px',
-                                    border: '1px solid #e9ecef'
-                                  }}>
-                                    <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
-                                      <div><strong>Alert Name:</strong> {alertData.alertName}</div>
-                                      <div><strong>Alert ID:</strong> <span style={{ color: '#E23151', fontWeight: 600 }}>{alertData.alertId}</span></div>
-                                      <div><strong>Error Code:</strong> {alertData.errorCode}</div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            )
-                            
-                            return (
-                              <Tooltip
-                                key={alertIndex}
-                                title={tooltipContent}
-                                placement="top"
-                                overlayStyle={{ maxWidth: '320px' }}
+                            return statusTag;
+                          })()}
+                        </Descriptions.Item>
+                        {/* CPID row removed as requested */}
+                      </Descriptions>
+                    </Card>
+                  </Col>
+                  <Col xs={24} lg={12}>
+                    <Card title="Location" size="small" style={{ height: '100%' }}>
+                      <div style={{ height: '150px', width: '100%' }}>
+                        <iframe
+                          title="Google Maps Embed"
+                          width="100%"
+                          height="100%"
+                          style={{ border: 0, borderRadius: '4px' }}
+                          src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${chargePointData.location.coordinates[0]},${chargePointData.location.coordinates[1]}&zoom=15`}
+                          allowFullScreen
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                        />
+                      </div>
+                      <div style={{ marginTop: 6 }}>
+                        <Space size={4}>
+                          <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '10px' }} />
+                          <Text style={{ fontSize: '11px' }}>
+                            {dynamicAddress || chargePointData.location.address}
+                          </Text>
+                        </Space>
+                      </div>
+                    </Card>
+                  </Col>
+                </Row>
+
+                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                  <Col xs={24}>
+                    <Card title="Connector Status" size="small">
+                      <Row gutter={[16, 16]}>
+                        {chargePointData.connectors.map((connector) => {
+                          const bg = connector.status === 'Available' ? '#f6ffed' :
+                            connector.status === 'Charging' ? '#e6f7ff' : '#fff2f0'
+                          const border = connector.status === 'Available' ? '#b7eb8f' :
+                            connector.status === 'Charging' ? '#91d5ff' : '#ffccc7'
+                          const color = connector.status === 'Available' ? '#52c41a' :
+                            connector.status === 'Charging' ? '#1890ff' : '#ff4d4f'
+                          return (
+                            <Col xs={24} sm={12} key={connector.id}>
+                              <Card
+                                size="small"
+                                style={{
+                                  textAlign: 'center',
+                                  background: bg,
+                                  borderColor: border
+                                }}
+                                bodyStyle={{ padding: 12 }}
                               >
-                                <div style={{
-                                  position: 'absolute',
-                                  left: `calc(${leftPct}% - 1px)`,
-                                  top: 0,
-                                  width: 2,
-                                  height: '100%',
-                                  background: '#ff4d4f',
-                                  zIndex: 3,
-                                  cursor: 'pointer',
-                                  boxShadow: '0 0 4px #ff4d4f',
-                                  borderRadius: '1px'
-                                }}>
-                                  <div style={{
-                                    position: 'absolute',
-                                    top: '50%',
-                                    left: '50%',
-                                    transform: 'translate(-50%, -50%)',
-                                    width: '10px',
-                                    height: '10px',
-                                    background: '#ff4d4f',
-                                    borderRadius: '50%',
-                                    border: '1px solid #fff',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    fontSize: '7px',
-                                    fontWeight: 'bold',
-                                    color: '#fff',
-                                    boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
-                                    zIndex: 4
-                                  }}>
-                                    {alertIndex + 1}
-                                  </div>
+                                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
+                                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, display: 'inline-block' }} />
+                                  <Text strong style={{ color }}>{connector.status}</Text>
                                 </div>
-                              </Tooltip>
-                            )
-                          })}
+                                <div style={{ marginTop: 8 }}>
+                                  <Text strong style={{ color: '#262626' }}>{connector.power} kW {connector.type}</Text>
+                                </div>
+                              </Card>
+                            </Col>
+                          )
+                        })}
+                      </Row>
+                    </Card>
+                  </Col>
+                </Row>
+
+
+                <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+                  <Col xs={24}>
+                    <Card title="Connector Status History (Last 7 Days)" size="small">
+                      <div style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0', width: '100%' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                          <div style={{ fontWeight: 600, fontSize: 14, color: '#262626' }}>Availability Timeline (Last 7 Days)</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <FontAwesomeIcon icon={faTriangleExclamation} style={{ fontSize: 14, color: '#faad14' }} />
+                              <span style={{ fontSize: 12, color: '#666' }}>12 alerts</span>
+                            </div>
+                            <DatePicker.RangePicker
+                              value={dateRange}
+                              onChange={handleDateRangeChange}
+                              style={{ width: 250 }}
+                              placeholder={['Start Date', 'End Date']}
+                              disabledDate={(current) => {
+                                // Only allow 7-day ranges
+                                if (!dateRange) return false;
+                                const start = dateRange[0];
+                                const end = dateRange[1];
+                                if (start && end) {
+                                  const diffDays = end.diff(start, 'day');
+                                  return diffDays > 7 || diffDays < 0;
+                                }
+                                return false;
+                              }}
+                              onCalendarChange={(dates) => {
+                                if (dates && dates[0] && dates[1]) {
+                                  const diffDays = dates[1].diff(dates[0], 'day');
+                                  if (diffDays > 7) {
+                                    message.warning('Please select a maximum of 7 days');
+                                    return;
+                                  }
+                                }
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Compact Legend */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+                          {Object.entries(CONNECTOR_STATUS_COLORS).map(([label, color]) => (
+                            <span key={label} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: '#666' }}>
+                              <span style={{ width: 10, height: 6, borderRadius: 1, background: color, display: 'inline-block' }} /> {label}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* 7 Daily Horizontal Timeline Bars */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
+                          {mockDailyStatus.map((dayData, dayIndex) => (
+                            <div key={dayIndex} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                              {/* Date Label */}
+                              <div style={{
+                                minWidth: 60,
+                                fontSize: 11,
+                                color: '#666',
+                                fontWeight: 500,
+                                textAlign: 'right'
+                              }}>
+                                {dayData.date.split('-')[2]} {dayData.day}
+                              </div>
+
+                              {/* Timeline Bar */}
+                              <div style={{
+                                position: 'relative',
+                                background: '#eee',
+                                borderRadius: 3,
+                                height: 20,
+                                flex: 1,
+                                overflow: 'hidden',
+                                display: 'flex',
+                                border: '1px solid #d9d9d9'
+                              }}>
+                                {dayData.intervals.map((seg, i) => {
+                                  const widthPct = ((seg.end - seg.start) / 1440) * 100
+                                  return (
+                                    <div key={i} style={{
+                                      width: `${widthPct}%`,
+                                      height: '100%',
+                                      background: CONNECTOR_STATUS_COLORS[seg.status],
+                                      borderTopLeftRadius: i === 0 ? 2 : 0,
+                                      borderBottomLeftRadius: i === 0 ? 2 : 0,
+                                      borderTopRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
+                                      borderBottomRightRadius: i === dayData.intervals.length - 1 ? 2 : 0,
+                                    }} />
+                                  )
+                                })}
+
+                                {/* Alert markers for this day */}
+                                {timelineAlerts[dayIndex.toString()]?.map((alertData, alertIndex) => {
+                                  const leftPct = (alertData.hour * 60 / 1440) * 100
+                                  const tooltipContent = (
+                                    <div style={{ maxWidth: '320px' }}>
+                                      <div style={{
+                                        color: '#666',
+                                        fontSize: '13px',
+                                        padding: '8px',
+                                        backgroundColor: '#f8f9fa',
+                                        borderRadius: '4px',
+                                        border: '1px solid #e9ecef'
+                                      }}>
+                                        <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#333', fontSize: '13px' }}>
+                                          Alert Details
+                                        </div>
+                                        <div style={{
+                                          padding: '4px',
+                                          backgroundColor: 'white',
+                                          borderRadius: '3px',
+                                          border: '1px solid #e9ecef'
+                                        }}>
+                                          <div style={{ fontSize: '12px', lineHeight: '1.3' }}>
+                                            <div><strong>Alert Name:</strong> {alertData.alertName}</div>
+                                            <div><strong>Alert ID:</strong> <span style={{ color: '#E23151', fontWeight: 600 }}>{alertData.alertId}</span></div>
+                                            <div><strong>Error Code:</strong> {alertData.errorCode}</div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )
+
+                                  return (
+                                    <Tooltip
+                                      key={alertIndex}
+                                      title={tooltipContent}
+                                      placement="top"
+                                      overlayStyle={{ maxWidth: '320px' }}
+                                    >
+                                      <div style={{
+                                        position: 'absolute',
+                                        left: `calc(${leftPct}% - 1px)`,
+                                        top: 0,
+                                        width: 2,
+                                        height: '100%',
+                                        background: '#ff4d4f',
+                                        zIndex: 3,
+                                        cursor: 'pointer',
+                                        boxShadow: '0 0 4px #ff4d4f',
+                                        borderRadius: '1px'
+                                      }}>
+                                        <div style={{
+                                          position: 'absolute',
+                                          top: '50%',
+                                          left: '50%',
+                                          transform: 'translate(-50%, -50%)',
+                                          width: '10px',
+                                          height: '10px',
+                                          background: '#ff4d4f',
+                                          borderRadius: '50%',
+                                          border: '1px solid #fff',
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          justifyContent: 'center',
+                                          fontSize: '7px',
+                                          fontWeight: 'bold',
+                                          color: '#fff',
+                                          boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+                                          zIndex: 4
+                                        }}>
+                                          {alertIndex + 1}
+                                        </div>
+                                      </div>
+                                    </Tooltip>
+                                  )
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Time Labels - Horizontal */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#888', marginTop: 4, marginLeft: 72 }}>
+                          <span>00:00</span>
+                          <span>06:00</span>
+                          <span>12:00</span>
+                          <span>18:00</span>
+                          <span>23:59</span>
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    </Card>
+                  </Col>
+                </Row>
 
-                  {/* Time Labels - Horizontal */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#888', marginTop: 4, marginLeft: 72 }}>
-                    <span>00:00</span>
-                    <span>06:00</span>
-                    <span>12:00</span>
-                    <span>18:00</span>
-                    <span>23:59</span>
-                  </div>
-                </div>
-              </Card>
-            </Col>
-          </Row>
-
-          {/* Note: Service & Maintenance and Spare Parts moved to Sessions tab per spec */}
+                {/* Note: Service & Maintenance and Spare Parts moved to Sessions tab per spec */}
               </>
             )
           },
@@ -2810,18 +2824,18 @@ function ChargePointDetailNew() {
                     )}
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <Button 
+                    <Button
                       type="default"
-                      size="small" 
+                      size="small"
                       icon={<FontAwesomeIcon icon={faDownload} />}
                       onClick={handleExportAlerts}
                       disabled={chargePointData.alertsTable.length === 0}
                     >
                       Export CSV
                     </Button>
-                    <Button 
+                    <Button
                       type="default"
-                      size="small" 
+                      size="small"
                       icon={<FontAwesomeIcon icon={faFilePdf} />}
                       onClick={exportToPDF}
                       disabled={chargePointData.alertsTable.length === 0}
@@ -2861,18 +2875,18 @@ function ChargePointDetailNew() {
                       )}
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <Button 
+                      <Button
                         type="default"
-                        size="small" 
+                        size="small"
                         icon={<FontAwesomeIcon icon={faDownload} />}
                         onClick={handleExportSessions}
                         disabled={chargePointData.sessionsHistory.length === 0}
                       >
                         Export CSV
                       </Button>
-                      <Button 
+                      <Button
                         type="default"
-                        size="small" 
+                        size="small"
                         icon={<FontAwesomeIcon icon={faFilePdf} />}
                         onClick={exportToPDF}
                         disabled={chargePointData.sessionsHistory.length === 0}
@@ -3124,18 +3138,18 @@ function ChargePointDetailNew() {
                       Work Orders
                     </Title>
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <Button 
+                      <Button
                         type="default"
-                        size="small" 
+                        size="small"
                         icon={<FontAwesomeIcon icon={faDownload} />}
                         onClick={handleExportWorkOrders}
                         disabled={chargePointData.maintenanceHistory.length === 0}
                       >
                         Export CSV
                       </Button>
-                      <Button 
+                      <Button
                         type="default"
-                        size="small" 
+                        size="small"
                         icon={<FontAwesomeIcon icon={faFilePdf} />}
                         onClick={exportToPDF}
                         disabled={chargePointData.maintenanceHistory.length === 0}
@@ -3144,7 +3158,7 @@ function ChargePointDetailNew() {
                       </Button>
                     </div>
                   </div>
-                  
+
                   <Table
                     columns={[
                       {
@@ -3399,7 +3413,7 @@ function ChargePointDetailNew() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     {selectedSparesForUnassign.length > 0 && (
-                      <Button 
+                      <Button
                         danger
                         onClick={handleGlobalUnassign}
                         disabled={selectedSparesForUnassign.length === 0}
@@ -3407,8 +3421,8 @@ function ChargePointDetailNew() {
                         Unassign Selected ({selectedSparesForUnassign.length})
                       </Button>
                     )}
-                    <Button 
-                      type="primary" 
+                    <Button
+                      type="primary"
                       icon={<FontAwesomeIcon icon={faPlus} />}
                       onClick={handleAssignSpare}
                       style={{ backgroundColor: '#E23151', borderColor: '#E23151' }}
@@ -3483,12 +3497,12 @@ function ChargePointDetailNew() {
                       onFilter: (value: any, record: any) => record.category === value,
                     },
                     {
-                      title: 'Supplier',
-                      dataIndex: 'supplier',
-                      key: 'supplier',
+                      title: 'Partner',
+                      dataIndex: 'partner',
+                      key: 'partner',
                       width: 180,
                       ellipsis: true,
-                      sorter: (a: any, b: any) => (a.supplier || '').localeCompare(b.supplier || ''),
+                      sorter: (a: any, b: any) => (a.partner || '').localeCompare(b.partner || ''),
                       render: (text: string) => (
                         <div style={{ whiteSpace: 'nowrap', fontSize: '13px' }}>{text}</div>
                       ),
@@ -3522,9 +3536,9 @@ function ChargePointDetailNew() {
                       width: 120,
                       fixed: 'right',
                       render: (_: any, record: any) => (
-                        <Button 
-                          type="link" 
-                          danger 
+                        <Button
+                          type="link"
+                          danger
                           size="small"
                           onClick={() => handleUnassignSpare(record)}
                           style={{ fontSize: '12px', padding: '4px 8px' }}
@@ -3543,7 +3557,7 @@ function ChargePointDetailNew() {
               </>
             )
           }
-          
+
         ]}
       />
 
@@ -3637,12 +3651,12 @@ function ChargePointDetailNew() {
             <Button onClick={() => setIsEditModalOpen(false)}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
-              style={{ 
-                backgroundColor: colors.primary.main, 
-                borderColor: colors.primary.main 
+              style={{
+                backgroundColor: colors.primary.main,
+                borderColor: colors.primary.main
               }}
             >
               Save Changes
@@ -3694,7 +3708,7 @@ function ChargePointDetailNew() {
                     </div>
                     <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
                     <div style={{ fontSize: 11, color: '#777' }}>
-                      {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                      {spare.category} • {spare.partner} • Loc {spare.location} • Batch {spare.batch}
                     </div>
                   </div>
                 )
@@ -3728,8 +3742,8 @@ function ChargePointDetailNew() {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               style={{
                 backgroundColor: '#E23151',
@@ -3845,8 +3859,8 @@ function ChargePointDetailNew() {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               style={{
                 backgroundColor: '#E23151',
@@ -3945,8 +3959,8 @@ function ChargePointDetailNew() {
             }}>
               Cancel
             </Button>
-            <Button 
-              type="primary" 
+            <Button
+              type="primary"
               htmlType="submit"
               style={{
                 backgroundColor: '#E23151',
@@ -4056,7 +4070,7 @@ function ChargePointDetailNew() {
         destroyOnClose={true}
         centered={true}
         style={{ top: 20 }}
-        bodyStyle={{ 
+        bodyStyle={{
           padding: 0,
           maxHeight: '85vh',
           overflow: 'hidden',
@@ -4066,9 +4080,9 @@ function ChargePointDetailNew() {
         }}
       >
         {/* PDF Viewer Container */}
-        <div style={{ 
-          padding: '24px', 
-          height: '85vh', 
+        <div style={{
+          padding: '24px',
+          height: '85vh',
           overflowY: 'auto',
           overflowX: 'hidden',
           backgroundColor: '#525659',
@@ -4103,7 +4117,7 @@ function ChargePointDetailNew() {
                         const pages = Math.max(1, Math.ceil(contentHeight / A4_HEIGHT_PX));
                         setTotalPages(pages);
                       }, 1000);
-                      
+
                       // Recalculate after a longer delay to catch any late renders
                       setTimeout(() => {
                         const contentHeight = ref.scrollHeight || ref.offsetHeight;
@@ -4115,7 +4129,7 @@ function ChargePointDetailNew() {
                   }}
                 />
               </div>
-              
+
               {/* Page Info */}
               <div style={{
                 color: 'rgba(255, 255, 255, 0.7)',
@@ -4129,10 +4143,10 @@ function ChargePointDetailNew() {
               </div>
             </>
           ) : (
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
               height: '100%',
               padding: '40px'
             }}>

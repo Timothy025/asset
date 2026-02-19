@@ -724,16 +724,6 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                   />
                 )}
               </div>
-              {!readOnly && (
-                <Button
-                  type="link"
-                  size="small"
-                  onClick={() => handleChecklistItemNotApplicable(item.id, !item.notApplicable)}
-                  style={{ fontSize: '12px', padding: '0 4px', flexShrink: 0 }}
-                >
-                  {item.notApplicable ? 'Mark as applicable' : 'Not applicable'}
-                </Button>
-              )}
             </div>
 
             {!isNACard && description && (
@@ -1560,19 +1550,9 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
                 <div style={{ height: 'auto', paddingTop: '4px' }}>
                   {(() => {
                     const items = getCompletedChecklist()?.items || [];
-                    const applicable = items.filter(i => !i.notApplicable);
-                    const notApplicable = items.filter(i => i.notApplicable);
                     return (
                       <>
-                        {applicable.map(item => renderChecklistItem(item))}
-                        {notApplicable.length > 0 && (
-                          <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #e8e8e8' }}>
-                            <Text type="secondary" strong style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8c8c8c', display: 'block', marginBottom: '12px' }}>
-                              Not applicable
-                            </Text>
-                            {notApplicable.map(item => renderChecklistItem(item))}
-                          </div>
-                        )}
+                        {items.map(item => renderChecklistItem(item))}
                       </>
                     );
                   })()}
@@ -1928,10 +1908,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             </div>
           </div>
         </div>
-      </Modal>
+      </Modal >
 
       {/* Add New Item Modal */}
-      <Modal
+      < Modal
         title="Add New Checklist Item"
         open={isAddItemModalVisible}
         onOk={handleSaveNewItem}
@@ -2001,60 +1981,61 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             />
           </Form.Item>
         </Form>
-      </Modal>
+      </Modal >
 
       {/* Template Selection Modal */}
-      <Modal
+      < Modal
         title="Choose Template"
         open={isTemplateModalVisible}
         onCancel={() => {
           setIsTemplateModalVisible(false);
           setSelectedTemplate('');
         }}
-        footer={[
-          <Button key="cancel" onClick={() => {
-            setIsTemplateModalVisible(false);
-            setSelectedTemplate('');
-          }}>
-            Cancel
-          </Button>,
-          <Button
-            key="apply"
-            type="primary"
-            disabled={!selectedTemplate}
-            onClick={() => {
-              Modal.confirm({
-                title: 'Confirm Template Application',
-                content: (
-                  <div>
-                    <p>Are you sure you want to apply the template "{selectedTemplate}"?</p>
-                    <p style={{ color: '#ff4d4f', fontWeight: 'bold' }}>
-                      ⚠️ Warning: This will replace all existing checklist data and cannot be undone.
-                    </p>
-                  </div>
-                ),
-                okText: 'Yes, Apply Template',
-                cancelText: 'Cancel',
-                okType: 'danger',
-                onOk() {
-                  message.success(`Template "${selectedTemplate}" applied successfully!`);
-                  setIsTemplateModalVisible(false);
-                  setSelectedTemplate('');
-                },
-                onCancel() {
-                  console.log('Template application cancelled');
-                },
-              });
-            }}
-            style={{
-              backgroundColor: '#E23151',
-              borderColor: '#E23151',
-              color: '#fff',
-            }}
-          >
-            Apply Template
-          </Button>
-        ]}
+        footer={
+          [
+            <Button key="cancel" onClick={() => {
+              setIsTemplateModalVisible(false);
+              setSelectedTemplate('');
+            }}>
+              Cancel
+            </Button>,
+            <Button
+              key="apply"
+              type="primary"
+              disabled={!selectedTemplate}
+              onClick={() => {
+                Modal.confirm({
+                  title: 'Confirm Template Application',
+                  content: (
+                    <div>
+                      <p>Are you sure you want to apply the template "{selectedTemplate}"?</p>
+                      <p style={{ color: '#ff4d4f', fontWeight: 'bold' }}>
+                        ⚠️ Warning: This will replace all existing checklist data and cannot be undone.
+                      </p>
+                    </div>
+                  ),
+                  okText: 'Yes, Apply Template',
+                  cancelText: 'Cancel',
+                  okType: 'danger',
+                  onOk() {
+                    message.success(`Template "${selectedTemplate}" applied successfully!`);
+                    setIsTemplateModalVisible(false);
+                    setSelectedTemplate('');
+                  },
+                  onCancel() {
+                    console.log('Template application cancelled');
+                  },
+                });
+              }}
+              style={{
+                backgroundColor: '#E23151',
+                borderColor: '#E23151',
+                color: '#fff',
+              }}
+            >
+              Apply Template
+            </Button>
+          ]}
         width={500}
       >
         <div style={{ marginTop: 16 }}>
@@ -2075,10 +2056,10 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
             <Option value="Preventive Maintenance Template">Preventive Maintenance Template</Option>
           </Select>
         </div>
-      </Modal>
+      </Modal >
 
       {/* Attachment Modal */}
-      <AttachmentModal
+      < AttachmentModal
         visible={isAttachmentModalVisible}
         onClose={() => setIsAttachmentModalVisible(false)}
         attachments={[]}
@@ -2086,22 +2067,24 @@ const ChecklistModal: React.FC<ChecklistModalProps> = ({
       />
 
       {/* Date Change Confirmation Modal */}
-      {pendingDateChange && task && (
-        <DateChangeConfirmationModal
-          visible={dateChangeModalVisible}
-          onConfirm={handleDateChangeConfirm}
-          onCancel={handleDateChangeCancel}
-          checklistTitle={task.title}
-          newStartDate={pendingDateChange.field === 'start'
-            ? pendingDateChange.newDate.format('YYYY-MM-DD')
-            : (localDateRange[0] ? localDateRange[0].format('YYYY-MM-DD') : '')}
-          newEndDate={pendingDateChange.field === 'end'
-            ? pendingDateChange.newDate.format('YYYY-MM-DD')
-            : (localDateRange[1] ? localDateRange[1].format('YYYY-MM-DD') : '')}
-          dependencyImpacts={pendingDateChange.dependencyImpacts}
-          projectDateImpact={pendingDateChange.projectDateImpact}
-        />
-      )}
+      {
+        pendingDateChange && task && (
+          <DateChangeConfirmationModal
+            visible={dateChangeModalVisible}
+            onConfirm={handleDateChangeConfirm}
+            onCancel={handleDateChangeCancel}
+            checklistTitle={task.title}
+            newStartDate={pendingDateChange.field === 'start'
+              ? pendingDateChange.newDate.format('YYYY-MM-DD')
+              : (localDateRange[0] ? localDateRange[0].format('YYYY-MM-DD') : '')}
+            newEndDate={pendingDateChange.field === 'end'
+              ? pendingDateChange.newDate.format('YYYY-MM-DD')
+              : (localDateRange[1] ? localDateRange[1].format('YYYY-MM-DD') : '')}
+            dependencyImpacts={pendingDateChange.dependencyImpacts}
+            projectDateImpact={pendingDateChange.projectDateImpact}
+          />
+        )
+      }
 
       {/* Work Details Modal */}
       <Modal

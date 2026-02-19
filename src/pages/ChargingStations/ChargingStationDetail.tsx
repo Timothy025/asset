@@ -283,7 +283,7 @@ function ChargingStationDetail() {
       partId: 'SP001-01',
       name: 'DC Connector Type 2',
       category: 'Connectors',
-      supplier: 'ABB Ltd',
+      partner: 'ABB Ltd',
       batch: 'B-2024-01',
       assignmentDate: '2024-01-15'
     },
@@ -292,7 +292,7 @@ function ChargingStationDetail() {
       partId: 'SP002-01',
       name: 'Power Module 250kW',
       category: 'Power Modules',
-      supplier: 'Delta Electronics',
+      partner: 'Delta Electronics',
       batch: 'B-2024-02',
       assignmentDate: '2024-01-10'
     },
@@ -301,7 +301,7 @@ function ChargingStationDetail() {
       partId: 'SP003-01',
       name: 'Cooling System Fan',
       category: 'Cooling',
-      supplier: 'Noctua',
+      partner: 'Noctua',
       batch: 'B-2024-03',
       assignmentDate: '2024-01-12'
     },
@@ -310,7 +310,7 @@ function ChargingStationDetail() {
       partId: 'SP004-01',
       name: 'Communication Board',
       category: 'Communication',
-      supplier: 'Phoenix Contact',
+      partner: 'Phoenix Contact',
       batch: 'B-2024-04',
       assignmentDate: '2024-01-08'
     },
@@ -319,7 +319,7 @@ function ChargingStationDetail() {
       partId: 'SP005-01',
       name: 'Safety Relay Module',
       category: 'Safety',
-      supplier: 'Schneider Electric',
+      partner: 'Schneider Electric',
       batch: 'B-2023-12',
       assignmentDate: '2024-01-05'
     }
@@ -352,7 +352,7 @@ function ChargingStationDetail() {
 
   // Get unique values for spare parts filters
   const uniqueSpareCategories = Array.from(new Set(sparePartsData.map(s => s.category))).sort();
-  const uniqueSpareSuppliers = Array.from(new Set(sparePartsData.map(s => s.supplier))).sort();
+  const uniqueSparePartners = Array.from(new Set(sparePartsData.map(s => s.partner))).sort();
 
   // Table columns
   const columns = [
@@ -697,14 +697,14 @@ function ChargingStationDetail() {
       onFilter: (value: boolean | Key, record: any) => record.category === value,
     },
     {
-      title: 'Supplier',
-      dataIndex: 'supplier',
-      key: 'supplier',
+      title: 'Partner',
+      dataIndex: 'partner',
+      key: 'partner',
       width: 180,
       ellipsis: true,
-      sorter: (a: any, b: any) => a.supplier.localeCompare(b.supplier),
-      filters: uniqueSpareSuppliers.map(sup => ({ text: sup, value: sup })),
-      onFilter: (value: boolean | Key, record: any) => record.supplier === value,
+      sorter: (a: any, b: any) => a.partner.localeCompare(b.partner),
+      filters: uniqueSparePartners.map(sup => ({ text: sup, value: sup })),
+      onFilter: (value: boolean | Key, record: any) => record.partner === value,
     },
     {
       title: 'Batch',
@@ -1199,12 +1199,12 @@ function ChargingStationDetail() {
             {(() => {
               // Shared spare parts data with stock and minimum quantity information
               const spareData = {
-                'SP001-01': { partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 15, minimumQuantity: 10, location: 'A-12-3', batch: 'B-2024-01' },
-                'SP001-02': { partName: 'DC Connector Type 2', category: 'Connectors', supplier: 'ABB Ltd', currentStock: 12, minimumQuantity: 10, location: 'A-12-4', batch: 'B-2024-01' },
-                'SP002-01': { partName: 'AC Wallbox Controller', category: 'Controllers', supplier: 'Siemens', currentStock: 8, minimumQuantity: 10, location: 'B-03-7', batch: 'B-2024-02' },
-                'SP003-01': { partName: 'Power Module 50kW', category: 'Power Modules', supplier: 'Delta', currentStock: 4, minimumQuantity: 5, location: 'C-09-2', batch: 'B-2024-03' },
-                'SP004-01': { partName: 'Communication Board', category: 'Communication', supplier: 'Phoenix Contact', currentStock: 6, minimumQuantity: 8, location: 'D-05-1', batch: 'B-2024-04' },
-                'SP005-01': { partName: 'Display Screen 7"', category: 'Display Components', supplier: 'TechCorp', currentStock: 9, minimumQuantity: 10, location: 'E-08-4', batch: 'B-2024-05' }
+                'SP001-01': { partName: 'DC Connector Type 2', category: 'Connectors', partner: 'ABB Ltd', currentStock: 15, minimumQuantity: 10, location: 'A-12-3', batch: 'B-2024-01' },
+                'SP001-02': { partName: 'DC Connector Type 2', category: 'Connectors', partner: 'ABB Ltd', currentStock: 12, minimumQuantity: 10, location: 'A-12-4', batch: 'B-2024-01' },
+                'SP002-01': { partName: 'AC Wallbox Controller', category: 'Controllers', partner: 'Siemens', currentStock: 8, minimumQuantity: 10, location: 'B-03-7', batch: 'B-2024-02' },
+                'SP003-01': { partName: 'Power Module 50kW', category: 'Power Modules', partner: 'Delta', currentStock: 4, minimumQuantity: 5, location: 'C-09-2', batch: 'B-2024-03' },
+                'SP004-01': { partName: 'Communication Board', category: 'Communication', partner: 'Phoenix Contact', currentStock: 6, minimumQuantity: 8, location: 'D-05-1', batch: 'B-2024-04' },
+                'SP005-01': { partName: 'Display Screen 7"', category: 'Display Components', partner: 'TechCorp', currentStock: 9, minimumQuantity: 10, location: 'E-08-4', batch: 'B-2024-05' }
               };
 
               // Spare parts data for stock validation
@@ -1275,7 +1275,7 @@ function ChargingStationDetail() {
                           </div>
                           <div style={{ fontSize: 12, color: '#333' }}>{spare.partName}</div>
                           <div style={{ fontSize: 11, color: '#777' }}>
-                            {spare.category} • {spare.supplier} • Loc {spare.location} • Batch {spare.batch}
+                            {spare.category} • {spare.partner} • Loc {spare.location} • Batch {spare.batch}
                           </div>
                         </div>
                       );

@@ -23,7 +23,8 @@ import TemplateCompletion from './pages/TemplateBuilder/TemplateCompletion';
 import RoleManagement from './pages/RoleManagement';
 import RoleDetail from './pages/RoleManagement/RoleDetail';
 import PreventiveMaintenance from './pages/PreventiveMaintenance';
-import SuppliersPage from './pages/Suppliers/SuppliersPage';
+import PartnersPage from './pages/Partners/PartnersPage';
+import PartnerDetailsPage from './pages/Partners/PartnerDetailsPage';
 import WorkManagementPage from './pages/WorkManagement';
 import WorkDetailsPage from './pages/WorkDetails';
 import WorkDetail from './pages/WorkDetail';
@@ -103,7 +104,8 @@ const App = () => {
                     <Route path="/template-completion" element={<TemplateCompletion />} />
                     <Route path="/role-management" element={<RoleManagement />} />
                     <Route path="/role-management/:id" element={<RoleDetail />} />
-                    <Route path="/suppliers" element={<SuppliersPage />} />
+                    <Route path="/partners" element={<PartnersPage />} />
+                    <Route path="/partners/:partnerId" element={<PartnerDetailsPage />} />
                     <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
                     <Route path="/work-management" element={<WorkManagementPage />} />
                     <Route path="/work-details/:workId" element={<WorkDetailsPage />} />

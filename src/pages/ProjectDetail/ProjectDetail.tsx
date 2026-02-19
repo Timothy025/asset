@@ -67,6 +67,39 @@ const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { Option } = Select;
 
+const SPARE_OPTIONS = [
+  "AC-Socket type-2 22kW/32A with shutter",
+  "AC-type 2 cable 3,5m",
+  "AC-type 2 cable 5m",
+  "Fondazione in Cemento",
+  "KIT RETROFIT",
+  "Assieme plinto stand OPT compact",
+  "OPT Compact Embedded LTE",
+  "Stand. Mod.",
+  "Kit Wall Mount per Opt Compact (accessorio backlight retroilluminato)",
+  "Kit retrofit PAX IM-30 per HYC50 Alpitronic",
+  "Smart OPT Compact Wallmount",
+  "7KM2200-2EA30-1EA1 (SIEMENS)",
+  "7KM2200-2EA40-1EA1 (SIEMENS)",
+  "LinkRay 32 Charger Versione",
+  "Reduxi Controller STANDARD",
+  "Reduxi controller STANDARD DIN",
+  "Gateway Plug & Play",
+  "Ground Sensor - LoRa",
+  "NB- IoT Ground Sensor",
+  "OPT Stands (generic)",
+  "Solar gateway"
+];
+
+const OPT_INST_OPTIONS = ['EMBEDDED', 'STAND ALONE', 'WALLMOUNT'];
+const POS_OPTIONS = ['SI', 'NO'];
+const PARTNER_LIST_OPTIONS = [
+  'WOLFTANK', 'DP', 'PROGER', 'MIDES', 'HEMAG', 'TSG', 'CARGOVE', 'JAM',
+  'ALTERECO', 'GRUPHELCO', 'ALL PROJECTS', 'VIATEK', 'RT', 'ARCHIGIA',
+  'INGINIUS 2000', 'VOLTING', 'CANARY CHARGER', 'COX', 'MADIC', 'EVECTRA',
+  'SELEKTRA', 'LANDLORD'
+];
+
 interface DsoValidationErrors {
   connectionOwnership?: string;
   voltageType?: string;
@@ -198,6 +231,35 @@ export interface ProjectDetailData {
       endDate?: string;
     };
   };
+}
+
+interface MasterDataCustomField {
+  id: string;
+  title: string;
+  datatype: 'text' | 'number' | 'textarea' | 'date' | 'select' | 'image' | 'video' | 'document' | 'checkbox' | 'radio';
+  value?: any;
+  options?: string[];
+  mandatory?: boolean;
+  category: 'charging-stations' | 'project-details';
+  sectionName?: string;
+  selectionMode?: 'single' | 'multiple';
+  optionSource?: 'manual' | 'spares-list' | 'partner-list' | 'partners-dso' | 'partners-supplier' | 'partners-municipality';
+}
+
+const MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY = 'masterDataCustomFields';
+
+const DEFAULT_PROJECT_DETAIL_SECTIONS = [
+  'Station Details',
+  'Team Details',
+  'DSO',
+  'Contractor Details',
+  'Sub Contractor Details',
+  'Other Details'
+];
+
+interface ProjectPartnerForCompletion {
+  name: string;
+  role: string;
 }
 
 const ProjectDetail: React.FC = () => {
@@ -556,13 +618,17 @@ const ProjectDetail: React.FC = () => {
     partnerDetails: boolean;
     contractorDetails: boolean;
     subContractorDetails: boolean;
+    chargersDetails: boolean;
+    partnersSectionDetails: boolean;
   }>({
     stationDetails: false,
     dsoDetails: false,
     otherDetails: false,
     partnerDetails: false,
     contractorDetails: false,
-    subContractorDetails: false
+    subContractorDetails: false,
+    chargersDetails: false,
+    partnersSectionDetails: false
   });
   const [editableData, setEditableData] = useState({
     stationName: 'Sri Saravana Bhavan',
@@ -572,6 +638,30 @@ const ProjectDetail: React.FC = () => {
     signatureDate: '',
     dsoApplicationNumber: 'A10283999',
     dsoName: 'Wiener Netze',
+    dsoDataRichiestaDiAllaccio: '',
+    dsoRichiestaAllaccio: [] as any[],
+    dsoSpecificaTecnica: [] as any[],
+    dsoPreventivo: [] as any[],
+    dsoIstanzaUrbanistica: [] as any[],
+    dsoQuietanzaPagamento: [] as any[],
+    dsoCdr: '',
+    dsoScadenzaPreventivo: '',
+    dsoRichiestaConnessione: [] as any[],
+    dsoRichiestaConnessioneData: '',
+    dsoPreventivoRicevuto: [] as any[],
+    dsoPreventivoRicevutoData: '',
+    dsoPreventivoAccettato: [] as any[],
+    dsoPreventivoAccettatoData: '',
+    dsoPodPosatoData: '',
+    dsoPodAttivoData: '',
+    spares: [] as string[],
+    optInst: '',
+    pos: '',
+    ownerEng: '',
+    ownerInst: '',
+    ownerHse: '',
+    ownerFrazionamento: '',
+    ownerNonAggravio: '',
     country: 'Austria',
     processStartDate: '14/04/2023',
     contactPerson: 'Oliver Thompson',
@@ -631,6 +721,93 @@ const ProjectDetail: React.FC = () => {
     dsoDaysLeft: 'NA',
     dsoAttachments: [] as any[]
   });
+  const [projectDetailCustomFields, setProjectDetailCustomFields] = useState<MasterDataCustomField[]>([]);
+
+  useEffect(() => {
+    try {
+      const storedCustomFields = localStorage.getItem(MASTER_DATA_CUSTOM_FIELDS_STORAGE_KEY);
+      if (!storedCustomFields) {
+        setProjectDetailCustomFields([]);
+        return;
+      }
+
+      const parsedCustomFields = JSON.parse(storedCustomFields);
+      if (!Array.isArray(parsedCustomFields)) {
+        setProjectDetailCustomFields([]);
+        return;
+      }
+
+      setProjectDetailCustomFields(parsedCustomFields as MasterDataCustomField[]);
+    } catch (error) {
+      console.error('Failed to load master data custom fields:', error);
+      setProjectDetailCustomFields([]);
+    }
+  }, [isInfoModalVisible]);
+
+  const customProjectDetailSections = useMemo(() => {
+    const groupedFields = new Map<string, MasterDataCustomField[]>();
+
+    projectDetailCustomFields
+      .filter(field => field.category === 'project-details')
+      .forEach(field => {
+        const sectionName = field.sectionName?.trim();
+        if (!sectionName) return;
+
+        const isDefaultSection = DEFAULT_PROJECT_DETAIL_SECTIONS.some(
+          defaultSection => defaultSection.toLowerCase() === sectionName.toLowerCase()
+        );
+        if (isDefaultSection) return;
+
+        if (!groupedFields.has(sectionName)) {
+          groupedFields.set(sectionName, []);
+        }
+        groupedFields.get(sectionName)!.push(field);
+      });
+
+    return Array.from(groupedFields.entries()).map(([sectionName, fields]) => ({
+      sectionName,
+      fields
+    }));
+  }, [projectDetailCustomFields]);
+
+  const getCustomFieldDisplayValue = (field: MasterDataCustomField): string => {
+    const fieldValue = field.value;
+    if (Array.isArray(fieldValue)) {
+      return fieldValue.length > 0 ? fieldValue.join(', ') : '-';
+    }
+    if (fieldValue === null || fieldValue === undefined || fieldValue === '') {
+      return '-';
+    }
+    return String(fieldValue);
+  };
+
+  const projectPartnersForCompletion = useMemo<ProjectPartnerForCompletion[]>(() => {
+    const partnerCandidates: Array<{ name?: string; role: string }> = [
+      { name: editableData.dsoName, role: 'DSO' },
+      { name: editableData.contractorName, role: 'Contractor' },
+      { name: editableData.subContractorName, role: 'Sub Contractor' },
+      { name: editableData.installationPartner, role: 'Installation Partner' }
+    ];
+
+    const uniquePartners = new Map<string, ProjectPartnerForCompletion>();
+
+    partnerCandidates.forEach(({ name, role }) => {
+      const normalizedName = (name || '').trim();
+      if (!normalizedName) return;
+      const normalizedKey = normalizedName.toLowerCase();
+
+      if (!uniquePartners.has(normalizedKey)) {
+        uniquePartners.set(normalizedKey, { name: normalizedName, role });
+      }
+    });
+
+    return Array.from(uniquePartners.values());
+  }, [
+    editableData.dsoName,
+    editableData.contractorName,
+    editableData.subContractorName,
+    editableData.installationPartner
+  ]);
 
   const mockSuppliers = [
     {
@@ -1516,6 +1693,22 @@ const ProjectDetail: React.FC = () => {
   const handleProjectComplete = (completionData: any) => {
     console.log('Project completed with data:', completionData);
     message.success(`Project completed successfully on ${completionData.completionDate}`);
+
+    if (Array.isArray(completionData?.partnerRatings)) {
+      try {
+        localStorage.setItem(
+          `project-partner-ratings-${project.id}`,
+          JSON.stringify({
+            projectId: project.id,
+            savedAt: new Date().toISOString(),
+            partnerRatings: completionData.partnerRatings
+          })
+        );
+      } catch (error) {
+        console.error('Failed to save partner ratings:', error);
+      }
+    }
+
     setProject(prevProject => ({
       ...prevProject,
       status: 'completed'
@@ -1580,20 +1773,22 @@ const ProjectDetail: React.FC = () => {
     setIsEditing(true);
   };
 
-  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails') => {
+  const handleSectionEdit = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: true }));
   };
 
-  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails') => {
+  const handleSectionSave = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: false }));
     const sectionName = section === 'stationDetails' ? 'Station' :
       section === 'partnerDetails' ? 'DSO' :
         section === 'contractorDetails' ? 'Contractor' :
-          section === 'subContractorDetails' ? 'Sub Contractor' : 'Other';
+          section === 'subContractorDetails' ? 'Sub Contractor' :
+            section === 'chargersDetails' ? 'Chargers' :
+              section === 'partnersSectionDetails' ? 'Partners' : 'Other';
     message.success(`${sectionName} details updated successfully`);
   };
 
-  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails') => {
+  const handleSectionCancel = (section: 'stationDetails' | 'dsoDetails' | 'partnerDetails' | 'otherDetails' | 'contractorDetails' | 'subContractorDetails' | 'chargersDetails' | 'partnersSectionDetails') => {
     setEditingSections(prev => ({ ...prev, [section]: false }));
   };
 
@@ -3188,28 +3383,15 @@ const ProjectDetail: React.FC = () => {
                 </div>
 
                 <div style={{ padding: '0 12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
-                    {/* Row 1 */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Application Number</span>
-                      {editingSections.partnerDetails ? (
-                        <Input value={editableData.dsoApplicationNumber} onChange={e => handleFieldChange('dsoApplicationNumber', e.target.value)} placeholder="Enter application number" size="small" style={{ fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }} />
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber || '-'}</span>
-                      )}
-                    </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
+
+                    {/* DSO Name & Application Number */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>DSO Name</span>
                       {editingSections.partnerDetails ? (
-                        <Select
-                          showSearch
-                          placeholder="Select DSO"
-                          value={editableData.dsoName}
-                          onChange={val => handleFieldChange('dsoName', val)}
-                          size="small"
-                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
-                        >
+                        <Select value={editableData.dsoName} onChange={val => handleFieldChange('dsoName', val)} size="small" style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}>
                           <Option value="Wiener Netze">Wiener Netze</Option>
+                          <Option value="Enel Distribuzione">Enel Distribuzione</Option>
                           <Option value="EVN">EVN</Option>
                         </Select>
                       ) : (
@@ -3217,66 +3399,478 @@ const ProjectDetail: React.FC = () => {
                       )}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Process Start Date</span>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Application Number</span>
                       {editingSections.partnerDetails ? (
-                        <DatePicker value={editableData.processStartDate ? dayjs(editableData.processStartDate, 'DD/MM/YYYY') : null} onChange={(date, dateStr) => handleFieldChange('processStartDate', dateStr as string)} format="DD/MM/YYYY" size="small" style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }} placeholder="Select date" />
+                        <Input value={editableData.dsoApplicationNumber} onChange={e => handleFieldChange('dsoApplicationNumber', e.target.value)} size="small" style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }} />
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.processStartDate || '-'}</span>
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoApplicationNumber || '-'}</span>
                       )}
                     </div>
 
-                    {/* Row 2 */}
+                    {/* New Grid Fields */}
+                    {/* DATA RICHIESTA DI ALLACCIO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Region</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoRegion || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Person Name</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactPerson || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Contact Person Number</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.contactNumber || '-'}</span>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>DATA RICHIESTA DI ALLACCIO</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoDataRichiestaDiAllaccio ? dayjs(editableData.dsoDataRichiestaDiAllaccio) : null} onChange={(_, dateStr) => handleFieldChange('dsoDataRichiestaDiAllaccio', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoDataRichiestaDiAllaccio || '-'}</span>
+                      )}
                     </div>
 
-                    {/* Row 3 */}
+                    {/* _RICHIESTA ALLACCIO */}
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Status</span>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_RICHIESTA ALLACCIO</span>
+                      <Upload listType="picture-card" fileList={editableData.dsoRichiestaAllaccio} onChange={({ fileList }) => handleFieldChange('dsoRichiestaAllaccio', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      </Upload>
+                    </div>
+
+                    {/* _SPECIFICA TECNICA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_SPECIFICA TECNICA</span>
+                      <Upload listType="picture-card" fileList={editableData.dsoSpecificaTecnica} onChange={({ fileList }) => handleFieldChange('dsoSpecificaTecnica', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      </Upload>
+                    </div>
+
+                    {/* _PREVENTIVO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_PREVENTIVO</span>
+                      <Upload listType="picture-card" fileList={editableData.dsoPreventivo} onChange={({ fileList }) => handleFieldChange('dsoPreventivo', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      </Upload>
+                    </div>
+
+                    {/* _ISTANZA URBANISTICA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_ISTANZA URBANISTICA</span>
+                      <Upload listType="picture-card" fileList={editableData.dsoIstanzaUrbanistica} onChange={({ fileList }) => handleFieldChange('dsoIstanzaUrbanistica', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      </Upload>
+                    </div>
+
+                    {/* _QUIETANZA PAGAMENTO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>_QUIETANZA PAGAMENTO</span>
+                      <Upload listType="picture-card" fileList={editableData.dsoQuietanzaPagamento} onChange={({ fileList }) => handleFieldChange('dsoQuietanzaPagamento', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      </Upload>
+                    </div>
+
+                    {/* CDR */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>CDR</span>
                       {editingSections.partnerDetails ? (
-                        <Select value={editableData.dsoStatus} onChange={val => handleFieldChange('dsoStatus', val)} size="small" style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}>
-                          <Option value="Application pending">Application pending</Option>
-                          <Option value="Approved">Approved</Option>
+                        <Input value={editableData.dsoCdr} onChange={e => handleFieldChange('dsoCdr', e.target.value)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoCdr || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* SCADENZA PREVENTIVO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>SCADENZA PREVENTIVO</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoScadenzaPreventivo ? dayjs(editableData.dsoScadenzaPreventivo) : null} onChange={(_, dateStr) => handleFieldChange('dsoScadenzaPreventivo', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoScadenzaPreventivo || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* RICHIESTA CONNESSIONE */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>RICHIESTA CONNESSIONE</span>
+                      <Upload listType="picture-card" fileList={editableData.dsoRichiestaConnessione} onChange={({ fileList }) => handleFieldChange('dsoRichiestaConnessione', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      </Upload>
+                    </div>
+
+                    {/* RICHIESTA CONNESSIONE DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>RICHIESTA CONNESSIONE DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoRichiestaConnessioneData ? dayjs(editableData.dsoRichiestaConnessioneData) : null} onChange={(_, dateStr) => handleFieldChange('dsoRichiestaConnessioneData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoRichiestaConnessioneData || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* PREVENTIVO RICEVUTO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO RICEVUTO</span>
+                      <Upload listType="picture-card" fileList={editableData.dsoPreventivoRicevuto} onChange={({ fileList }) => handleFieldChange('dsoPreventivoRicevuto', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      </Upload>
+                    </div>
+
+                    {/* PREVENTIVO RICEVUTO DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO RICEVUTO DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoPreventivoRicevutoData ? dayjs(editableData.dsoPreventivoRicevutoData) : null} onChange={(_, dateStr) => handleFieldChange('dsoPreventivoRicevutoData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoPreventivoRicevutoData || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* PREVENTIVO ACCETTATO */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO ACCETTATO</span>
+                      <Upload listType="picture-card" fileList={editableData.dsoPreventivoAccettato} onChange={({ fileList }) => handleFieldChange('dsoPreventivoAccettato', fileList)} beforeUpload={() => false} disabled={!editingSections.partnerDetails}>
+                        {editingSections.partnerDetails && <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />}
+                      </Upload>
+                    </div>
+
+                    {/* PREVENTIVO ACCETTATO + DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>PREVENTIVO ACCETTATO + DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoPreventivoAccettatoData ? dayjs(editableData.dsoPreventivoAccettatoData) : null} onChange={(_, dateStr) => handleFieldChange('dsoPreventivoAccettatoData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoPreventivoAccettatoData || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* POD POSATO DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>POD POSATO DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoPodPosatoData ? dayjs(editableData.dsoPodPosatoData) : null} onChange={(_, dateStr) => handleFieldChange('dsoPodPosatoData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoPodPosatoData || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* POD ATTIVO DATA */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>POD ATTIVO DATA</span>
+                      {editingSections.partnerDetails ? (
+                        <DatePicker value={editableData.dsoPodAttivoData ? dayjs(editableData.dsoPodAttivoData) : null} onChange={(_, dateStr) => handleFieldChange('dsoPodAttivoData', dateStr)} size="small" style={{ width: '100%' }} />
+                      ) : (
+                        <span style={{ fontSize: '13px' }}>{editableData.dsoPodAttivoData || '-'}</span>
+                      )}
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              {/* Chargers Section */}
+              <div style={{ marginBottom: '12px' }}>
+
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '16px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                    Chargers
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {!editingSections.chargersDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('chargersDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('chargersDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('chargersDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
+
+                    {/* Spares Field */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Spares</span>
+                      {editingSections.chargersDetails ? (
+                        <Select
+                          mode="multiple"
+                          placeholder="Select spares"
+                          value={editableData.spares}
+                          onChange={val => handleFieldChange('spares', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                          maxTagCount="responsive"
+                        >
+                          {SPARE_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
                         </Select>
                       ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoStatus || '-'}</span>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                          {editableData.spares && editableData.spares.length > 0 ? (
+                            (editableData.spares as string[]).map((spare, idx) => (
+                              <Tag key={idx} style={{ margin: 0, fontSize: '12px' }}>{spare}</Tag>
+                            ))
+                          ) : (
+                            <span style={{ fontSize: '13px', color: '#8c8c8c', fontFamily: 'IBM Plex Sans, sans-serif', fontStyle: 'italic' }}>No spares selected</span>
+                          )}
+                        </div>
                       )}
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Status End Date</span>
-                      {editingSections.partnerDetails ? (
-                        <DatePicker value={editableData.dsoStatusEndDate ? dayjs(editableData.dsoStatusEndDate) : null} onChange={(date, dateStr) => handleFieldChange('dsoStatusEndDate', dateStr as string)} size="small" style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }} placeholder="Select date" />
-                      ) : (
-                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.dsoStatusEndDate || '-'}</span>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>Days left</span>
-                      <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif', fontWeight: 600 }}>{editableData.dsoDaysLeft}</span>
-                    </div>
-                  </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
-                    <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, fontFamily: 'IBM Plex Sans, sans-serif' }}>Attachments</span>
-                    <Upload
-                      listType="picture-card"
-                      fileList={editableData.dsoAttachments}
-                      onChange={({ fileList }) => handleFieldChange('dsoAttachments', fileList)}
-                      beforeUpload={() => false}
-                    >
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                        <FontAwesomeIcon icon={faUpload} style={{ fontSize: '14px', color: '#8c8c8c' }} />
+                    {/* OPT INST Field */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OPT INST</span>
+                      {editingSections.chargersDetails ? (
+                        <Select
+                          placeholder="Select OPT INST"
+                          value={editableData.optInst}
+                          onChange={val => handleFieldChange('optInst', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {OPT_INST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.optInst || '-'}</span>
+                      )}
+                    </div>
+
+                    {/* POS Field */}
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>POS</span>
+                      {editingSections.chargersDetails ? (
+                        <Select
+                          placeholder="Select POS"
+                          value={editableData.pos}
+                          onChange={val => handleFieldChange('pos', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {POS_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.pos || '-'}</span>
+                      )}
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              {/* Partners Section */}
+              <div style={{ marginBottom: '12px' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '6px 12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  marginBottom: '16px',
+                  marginRight: '12px',
+                  border: '1px solid #e9ecef'
+                }}>
+                  <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                    Partners
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {!editingSections.partnersSectionDetails ? (
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<FontAwesomeIcon icon={faEdit} />}
+                        onClick={() => handleSectionEdit('partnersSectionDetails')}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: '0',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#6b778c'
+                        }}
+                      />
+                    ) : (
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faCheck} />}
+                          onClick={() => handleSectionSave('partnersSectionDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#52c41a'
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<FontAwesomeIcon icon={faXmark} />}
+                          onClick={() => handleSectionCancel('partnersSectionDetails')}
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            padding: '0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ff4d4f'
+                          }}
+                        />
                       </div>
-                    </Upload>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ padding: '0 12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '20px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER ENG</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner Eng"
+                          value={editableData.ownerEng}
+                          onChange={val => handleFieldChange('ownerEng', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerEng || '-'}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER INST</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner Inst"
+                          value={editableData.ownerInst}
+                          onChange={val => handleFieldChange('ownerInst', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerInst || '-'}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER HSE</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner HSE"
+                          value={editableData.ownerHse}
+                          onChange={val => handleFieldChange('ownerHse', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerHse || '-'}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER FRAZIONAMENTO (SE DOVUTO)</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner Frazionamento"
+                          value={editableData.ownerFrazionamento}
+                          onChange={val => handleFieldChange('ownerFrazionamento', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerFrazionamento || '-'}</span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: '#6b778c', fontWeight: 600, marginBottom: '4px', fontFamily: 'IBM Plex Sans, sans-serif' }}>OWNER NON AGGRAVIO (SE DOVUTO)</span>
+                      {editingSections.partnersSectionDetails ? (
+                        <Select
+                          showSearch
+                          placeholder="Select Owner Non Aggravio"
+                          value={editableData.ownerNonAggravio}
+                          onChange={val => handleFieldChange('ownerNonAggravio', val)}
+                          size="small"
+                          style={{ width: '100%', fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif' }}
+                        >
+                          {PARTNER_LIST_OPTIONS.map(option => (
+                            <Option key={option} value={option}>{option}</Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>{editableData.ownerNonAggravio || '-'}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3985,6 +4579,43 @@ const ProjectDetail: React.FC = () => {
 
                 </div>
               </div>
+
+              {customProjectDetailSections.map(section => (
+                <div key={section.sectionName} style={{ marginBottom: '12px', marginTop: '12px' }}>
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '6px 12px',
+                    background: '#f8f9fa',
+                    borderRadius: '6px',
+                    marginBottom: '8px',
+                    marginRight: '12px',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <span style={{ fontSize: '14px', color: '#6b778c', fontWeight: 500, fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                      {section.sectionName}
+                    </span>
+                    <Tag color="geekblue" style={{ marginRight: 0, fontSize: '11px' }}>Custom Section</Tag>
+                  </div>
+
+                  <div style={{ padding: '0 12px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                      {section.fields.map(field => (
+                        <div key={field.id} style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ fontSize: '11px', color: '#666', fontWeight: 600, marginBottom: '4px' }}>
+                            {field.title}
+                            {field.mandatory ? <span style={{ color: '#ff4d4f' }}> *</span> : null}
+                          </span>
+                          <span style={{ fontSize: '13px', color: '#000000', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+                            {getCustomFieldDisplayValue(field)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
 
             {/* Right Side - Attachments */}
@@ -6710,6 +7341,7 @@ const ProjectDetail: React.FC = () => {
         onComplete={handleProjectComplete}
         projectName={project.name}
         chargerData={chargerData}
+        projectPartners={projectPartnersForCompletion}
       />
     </div>
   );

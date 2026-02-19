@@ -47,6 +47,7 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         chargerDetails: false,
         teamDetails: false,
         dsoDetails: false,
+        sparesDetails: false,
         contractorDetails: false,
         subContractorDetails: false,
         otherDetails: false
@@ -58,6 +59,7 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         signatureDate: project?.signatureDate || '',
         dsoApplicationNumber: 'DSO-2024-001',
         dsoName: 'Wiener Netze',
+        spares: [],
         contractorName: 'Rapid Logistics',
         subContractorName: 'BrightBlu Charging',
         municipalityName: project?.municipality || 'Vienna'
@@ -90,6 +92,30 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
     const handleFieldChange = (field: string, value: any) => {
         setEditableData(prev => ({ ...prev, [field]: value }));
     };
+
+    const spareOptions = [
+        "AC-Socket type-2 22kW/32A with shutter",
+        "AC-type 2 cable 3,5m",
+        "AC-type 2 cable 5m",
+        "Fondazione in Cemento",
+        "KIT RETROFIT",
+        "Assieme plinto stand OPT compact",
+        "OPT Compact Embedded LTE",
+        "Stand. Mod.",
+        "Kit Wall Mount per Opt Compact (accessorio backlight retroilluminato)",
+        "Kit retrofit PAX IM-30 per HYC50 Alpitronic",
+        "Smart OPT Compact Wallmount",
+        "7KM2200-2EA30-1EA1 (SIEMENS)",
+        "7KM2200-2EA40-1EA1 (SIEMENS)",
+        "LinkRay 32 Charger Versione",
+        "Reduxi Controller STANDARD",
+        "Reduxi controller STANDARD DIN",
+        "Gateway Plug & Play",
+        "Ground Sensor - LoRa",
+        "NB- IoT Ground Sensor",
+        "OPT Stands (generic)",
+        "Solar gateway"
+    ];
 
     if (!project) return null;
 
@@ -192,6 +218,56 @@ const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                             <Col span={12}>
                                 <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>APPLICATION NUMBER</Text>
                                 <Text style={{ fontSize: 13, color: '#262626' }}>{editableData.dsoApplicationNumber}</Text>
+                            </Col>
+                        </Row>
+                    </div>
+
+                    {/* Spares Details */}
+                    <div style={{ background: '#fff', borderRadius: 8, padding: '16px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                            <Space>
+                                <div style={{ width: 4, height: 16, background: '#722ed1', borderRadius: 2 }} />
+                                <Text strong style={{ fontSize: 13, color: '#262626', textTransform: 'uppercase', letterSpacing: '0.02em' }}>Spares</Text>
+                            </Space>
+                            <Space>
+                                {!editingSections.sparesDetails ? (
+                                    <Button type="text" size="small" icon={<FontAwesomeIcon icon={faEdit} style={{ color: '#8c8c8c' }} />} onClick={() => handleSectionEdit('sparesDetails')} />
+                                ) : (
+                                    <Space size={4}>
+                                        <Button type="text" size="small" icon={<FontAwesomeIcon icon={faCheck} style={{ color: '#52c41a' }} />} onClick={() => handleSectionSave('sparesDetails')} />
+                                        <Button type="text" size="small" icon={<FontAwesomeIcon icon={faXmark} style={{ color: '#ff4d4f' }} />} onClick={() => handleSectionCancel('sparesDetails')} />
+                                    </Space>
+                                )}
+                            </Space>
+                        </div>
+                        <Row gutter={[24, 20]}>
+                            <Col span={24}>
+                                <Text type="secondary" style={{ fontSize: 11, display: 'block', marginBottom: 4, fontWeight: 500 }}>SELECTED SPARES</Text>
+                                {editingSections.sparesDetails ? (
+                                    <Select
+                                        mode="multiple"
+                                        size="small"
+                                        style={{ width: '100%' }}
+                                        placeholder="Select spares"
+                                        value={editableData.spares}
+                                        onChange={val => handleFieldChange('spares', val)}
+                                        maxTagCount="responsive"
+                                    >
+                                        {spareOptions.map(option => (
+                                            <Option key={option} value={option}>{option}</Option>
+                                        ))}
+                                    </Select>
+                                ) : (
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                                        {editableData.spares && editableData.spares.length > 0 ? (
+                                            (editableData.spares as string[]).map((spare, idx) => (
+                                                <Tag key={idx} style={{ margin: 0 }}>{spare}</Tag>
+                                            ))
+                                        ) : (
+                                            <Text style={{ fontSize: 13, color: '#bfbfbf', fontStyle: 'italic' }}>No spares selected</Text>
+                                        )}
+                                    </div>
+                                )}
                             </Col>
                         </Row>
                     </div>
