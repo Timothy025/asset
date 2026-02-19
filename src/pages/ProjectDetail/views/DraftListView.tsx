@@ -35,7 +35,7 @@ import {
   type ProjectDateImpact
 } from '../../../utils/dependencyUtils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faTrash, faCalendar, faChevronDown, faGripVertical, faFlag, faImage, faInbox } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faForwardStep, faCalendar, faChevronDown, faGripVertical, faFlag, faImage, faInbox } from '@fortawesome/free-solid-svg-icons';
 import { DeleteOutlined, CalendarOutlined } from '@ant-design/icons';
 import { Task, ProjectStage } from '../ProjectDetail';
 import { mockChecklists, Checklist } from '../data/mockData';
@@ -1259,10 +1259,10 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                 </div>
                 <Button
                   type="text"
-                  icon={<FontAwesomeIcon icon={faTrash} />}
+                  icon={<FontAwesomeIcon icon={faForwardStep} />}
                   onClick={() => onDeleteChecklist(stage, checklist.id)}
                   size="small"
-                  className="delete-checklist-button"
+                  className="not-applicable-checklist-button"
                 />
               </Space>
             }
@@ -1725,11 +1725,11 @@ const DraftListView: React.FC<DraftListViewProps> = ({
           <Col>
             <Button
               type="text"
-              icon={<FontAwesomeIcon icon={faTrash} />}
-              onClick={() => message.info('Delete functionality would be implemented here')}
+              icon={<FontAwesomeIcon icon={faForwardStep} />}
+              onClick={() => message.info('Not Applicable functionality would be implemented here')}
               size="small"
               style={{
-                color: '#E23151',
+                color: '#666',
                 border: 'none',
                 boxShadow: 'none'
               }}
@@ -2041,7 +2041,7 @@ const DraftListView: React.FC<DraftListViewProps> = ({
                         <Button
                           type="text"
                           size="small"
-                          icon={<FontAwesomeIcon icon={faTrash} />}
+                          icon={<FontAwesomeIcon icon={faForwardStep} />}
                           onClick={(e) => {
                             e.stopPropagation();
                             setChecklists(prev => ({
