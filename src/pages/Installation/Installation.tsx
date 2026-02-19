@@ -2955,25 +2955,12 @@ const Installation: React.FC = () => {
                                                     fixed: 'left' as const,
                                                     sorter: (a: any, b: any) => a.key.localeCompare(b.key),
                                                     sortDirections: ['ascend', 'descend'] as any[],
-                                                    render: (text: string, record: any) => (
-                                                        <Space size="small">
-                                                            <span
-                                                                style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}
-                                                            >
-                                                                {text}
-                                                            </span>
-                                                            <Button
-                                                                type="text"
-                                                                size="small"
-                                                                icon={<FontAwesomeIcon icon={faEye} style={{ fontSize: '11px', color: colors.primary.main }} />}
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    setSelectedProjectForModal(record);
-                                                                    setProjectDetailsModalVisible(true);
-                                                                }}
-                                                                style={{ padding: '0 4px', height: '22px' }}
-                                                            />
-                                                        </Space>
+                                                    render: (text: string) => (
+                                                        <span
+                                                            style={{ fontSize: '13px', color: '#666666', whiteSpace: 'nowrap' }}
+                                                        >
+                                                            {text}
+                                                        </span>
                                                     )
                                                 },
                                                 {
