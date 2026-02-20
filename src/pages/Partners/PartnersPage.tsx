@@ -240,8 +240,8 @@ const PartnersPage: React.FC = () => {
     };
 
     const getRatingColor = (value: number) => {
-        if (value >= 80) return '#52c41a'; // Green
-        if (value >= 50) return '#faad14'; // Amber
+        if (value >= 90) return '#52c41a'; // Green
+        if (value >= 61) return '#faad14'; // Amber
         return '#f5222d'; // Red
     };
 
