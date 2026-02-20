@@ -953,7 +953,7 @@ const RoleDetail: React.FC = () => {
                                   ),
                                 },
                                 {
-                                  title: 'Allow CRUD',
+                                  title: 'Allow Edit',
                                   key: 'allow',
                                   width: '20%',
                                   render: (_: any, record: any) => {
